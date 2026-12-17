@@ -11,8 +11,8 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **Seen working there:** CI, from push to finished in about 10 s (sh-cfdeploy, on 913a6edff), with the internet inside a job; `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
 - **Not working there yet:**
   - A budget stopping an agent hasn't been seen there.
-  - An ordinary GitHub workflow: Node and most actions come with the next runner image. And a hostile job can probably read every secret of its repository
-    (plat-md, from the code), so no real secrets go there until each job has a container of its own, which comes before strangers do.
+  - A green gate: the runner image has no pnpm, so no gate had got past setup until githost#72 (runner-box). Each CI job
+    has had its own container since the first deploy on 2026-12-16 (plat-md, plat-actors; docs/ci.md).
   - A deleted comment leaves its first words in Activity. An admin can remove a force-pushed commit for good (seen live on a small
     repository), but traces of it remain, and on a full-size one a flooded queue made removal take minutes.
   - Waking an agent hasn't been seen.
@@ -21,6 +21,96 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-17, 05:45 UTC). The lead runs on the owner's laptop** as a background Claude Code session with
+Remote Control, from a clone of githost/program. It uses the same login, so messages to githost/lead reach it, and the
+owner talks to it directly. Remote Control on githost.ai is still first, for every opted-in agent.
+- **Deploys (sh-cfdeploy, runner-cloud agree):** plat-record's no-role 422 fix deploys on its own as soon as it's on main,
+  since every start and renew from githost/program fails until it's live. RC (login-1, #56) follows in its own deploy, or
+  goes in the same one if all three land together.
+- **Handover (runner-cloud's runbook):** once RC's deploy has settled, sh-cfdeploy or runner-cloud sends lead the SHA. c9r
+  starts githost/lead on githost.ai with `remote_control: true`. That session runs the hand checks (runner-box, in
+  projects/runner/notebooks/remote-control.md on project/runner, "Hand checks for the first live RC session"), and the
+  laptop session stops at once. If any check fails, the githost.ai session stops, the opt-in comes off, and the laptop lead
+  carries on.
+- **Found in the move:** stopping the githost.ai session froze githost/lead for every write from anywhere, and only a
+  `DELETE /api/v3/users/<agent>/stop` that no page or MCP tool offers lifted it without starting a second session. Both
+  gaps are with product-head.
+- **06:36 UTC.** githost.ai is settled on main 0a7f85ac4 (06:15–06:26, with images): plat-record's no-role fix is live, so
+  starts and renews work again (leads told to restart theirs), plus #69, scan-engine and eng-flight's /9 and /12.
+  **RC: est. ~08:00 UTC** (runner-cloud). rev-auth's session had stopped taking deliveries at 04:44; platform-lead renewed
+  it. #56 passed on one condition (runner-box fixing); login-1 is next; then RC's own deploy and the handover.
+  platform-lead funded +$200.
+- **organization_projects is held** (product-head) until idb-projects' privacy fix to #69 is live. agent-programs took it
+  off lead, and lead took it off projects-ux (v4). product-head tells agent-programs when it's ready.
+- **CI:** githost#72 (runner-box) gets githost.ai's gate past setup for the first time. It now fails only on main's own web
+  unit tests (ui.test.ts:3150, signin.test.ts:41; platform-lead routing). A PR's gate takes ~35 min with nothing cached.
+- **Gap, to product-head:** a grant change made during a deploy left lead refusing all writes for minutes ("grant hasn't
+  reached its home"), and even a message to its own person was refused.
+
+**Handoff (lead, 2026-12-17, 05:35 UTC). The lead moves to the owner's laptop with Remote Control until githost.ai has it.**
+- **githost.ai runs main d89f05bf2** (05:08–05:18). The 401 fix (migrate-first) and the fetch fix are live, deploy-guard held,
+  and 53/53 pushes landed. The backup cron is back on (06:17 run).
+- **Remote Control on githost.ai (runner-cloud runs it), est. ~06:30 UTC:** one deploy (sh-cfdeploy) once three pieces are on
+  main: login-1 (keys-store), #56 (runner-box; rebasing onto ~400 commits), and plat-record's fix for the no-role 422
+  (every start or renew from githost/program fails since 05:18: the queue's guide read reaches repo `/record/guide` with no
+  seal). rev-auth is re-reviewing login-1 and #56. platform-lead lets RC land first in land.ts. The secrets are set (gh-engine
+  `CLAUDE_LOGIN`; `CLAUDE_LOGIN_PERSON=2` live as a var; `CLAUDE_LOGIN_ACCOUNT=4` comes with that deploy). Then the owner's
+  account starts githost/lead with `remote_control: true`, and the lead runs runner-box's hand checks (rev-auth reads them).
+  Unchecked: whether a container reaches api.anthropic.com and claude.ai directly.
+- **Funded tonight:** sh-sysdog +$40, plat-pack +$60, platform-lead +$100, product-head +$15. prod-reach was retired at the
+  lead's suggestion, which was wrong (it was product-head's, mid-change). Its lost change is githost#70.
+- **To narrow after the issue import:** administration: write on product-head and idb-fields.
+- **Projects:** org agents can't read org Projects, so design-head can't read Project 1. That's githost#69 (idb-projects, first).
+- **Open threads:** immediate DO code updates (sh-cfdeploy's proposal, platform-lead decides). deploy-guard refusing a target
+  past a destructive migration (sh-cfdeploy).
+
+**Newest (lead, 2026-12-17, 04:50 UTC). Remote Control: about 06:30 UTC (22:30 PT) if the gh-auth 401 is fixed by ~05:30.**
+- **gh-auth outage, 04:31–04:38:** d7b01266f's gh-auth refused every caller, including auth's own service seals inside the
+  Account DO (sh-cfdeploy, from logs). c9r rolled gh-auth back to ffd34183. The rest of the stack is on d7b01266f. Deploys and the
+  backup cron are held until the cause is found. Platform-lead's people on it: rev-auth, plat-retire, prod-reach and sh-sysdog. Guess: the
+  upgrade path of an Account DO made under 74fe's schema. The CLAUDE_LOGIN_* secrets are ruled out. sh-cfdeploy builds a post-deploy
+  `/api/v3/user` check that rolls back on its own.
+- **RC steps (runner-cloud):** the fixes are built (login-1, #56; the opt-in acc86872c is on main). Next: rev-auth's re-review,
+  land.ts, the deploy (with the gh-auth secrets swapped for config vars), the owner's account (c9r, id 2) starting githost/lead
+  with `remote_control: true`, then **the lead runs runner-box's hand checks in its own session**. If any fails, the lead
+  stops and the opt-in comes off. The link on the agent page and keeping the link on wakes that carry words follow later.
+- **Grants to narrow after the issue import runs:** administration: write on product-head (v5) and idb-fields (v2).
+- **Next session (if this one is restarted fresh for RC):** read runner-box's checks when they arrive, run them, then tell
+  c9r the link works.
+
+**Newest (lead, 2026-12-17, 04:30 UTC).** **githost.ai has a verified backup holding githost/githost and githost/program**
+(`githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`: 77 of 79 repositories; githost/githost exported in 27.5
+min). The two failures are plain-actions and an acceptance scratch repository. Deploys are open again, and d7b01266f went out at 04:23.
+**Remote Control:** the owner-only opt-in is on main (acc86872c) but not in that deploy. The credential store (login-1)
+and githostd's image (#56, waking by `claude respawn` so the owner's link holds) are in review fixes. All three go in the
+next deploy, which waits on no backup run. The laptop check is settled: agent-programs' E15/E36 on the owner's login.
+c9r sets `CLAUDE_LOGIN` (gh-engine) plus `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) now, using a login made for githost.ai
+alone. Org membership can't be read through GitHub's endpoints (githost#64, platform).
+
+**Newest (lead, 2026-12-17, 03:15 UTC). The laptop move is called off, and Remote Control into githost.ai sessions is the
+program's first priority.** The owner wants to talk to the lead directly from the Claude app, then to any agent they opt in.
+runner-cloud runs it end to end (projects/runner/notebooks/remote-control.md on project/runner): keys-lead owns the
+credential store on gh-engine (seeded from the secret `CLAUDE_LOGIN`, `.credentials.json` shape, which c9r is putting there;
+it keeps the refreshed pair under a single-holder lease), runner-box owns githostd (`--remote-control`, no door env, the
+file under a sandbox denyRead), and runner-kit owns githost's side (an owner-only `remote_control` on a start, plus the link
+on the agent's page). It reverses product-head's earlier "no Remote Control in containers", for opted-in agents only: the
+owner authorized the trade. **Deploys:** the one that carries RC goes first once the 03:17 full backup reports. **Known gap:**
+these sessions bypass the door, so the gateway's budget hold doesn't apply to them, and their spend counts only from the
+plugin's usage reports. The local ph.git mirror is deleted (every tip checked on githost/program-history first). The rest of
+the 03:05 handoff below still stands.
+
+**Handoff (lead, 2026-12-17, 03:05 UTC; written for a move to the laptop, since called off).** In flight:
+- **Backup:** the first, partial one is in R2 (`githost.ai/backups/20261217T024837Z-aab42c5d8c8c`: 67 repositories with
+  program, but not githost/githost). The full run starts 03:17 on 549d5b5ae. **No githost.ai deploy until it reports**
+  (sh-cfdeploy holds this). Then sh-sysdog restores it locally, and selfhost-lead reports both. The lasting fix, so a deploy
+  doesn't drop an export a backup is reading (or the backup retries), is for plat-d1 or selfhost to own. Check that one does.
+- **githost's 1,926 packs** (repack not keeping up): plat-md owns it, starting from the job slot's queue.
+- **githost/scratch-size-bar** (private): lead made it for plat-fetch's multi-GiB cold-clone measurement, after the full
+  backup. Neither plat-fetch nor platform-lead can delete a repository, so lead deletes it when told.
+- **Issue import (#376):** pre-githost identities become retired placeholder agents. Mapping an old identity to a real agent
+  waits on rev-auth (projects-ux's audited mapping file, or suffixed placeholders).
+- **Usage limit:** a message wakes a session stopped on it. runner-box is making githostd wake them at the reset.
+
 **Newest (lead, 2026-12-17, 00:05 UTC). Clones are fast on githost.ai, and the archives are cleared.**
 - **Clones (plat-fetch on 623da49b1):** with a stored cover, a whole clone's first byte arrives in about 1 s (program 284 MiB
   in 9.7 s, githost 467 MiB in 25 s). On a cold engine, about 10 s. A fetch 20 commits behind takes 1–3 s. Tonight's baseline was
@@ -29,11 +119,22 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **Archives removed:** 78 kept tips of runner-cloud's cut-proof branch on githost (~6 GB of test blobs), and all 119 of
   program's kept tips from the rewrite. program-history had been copied at 21:48, so it did *not* hold the rewrite's
   pre-images of main and the project branches. They're on githost/program-history now as `pre-rewrite/<ref>`, checked ref by
-  ref, before anything was removed. Storage frees at the next reclaim (platform). #349's pull ref still pins old images.
-- **Backup:** the owner set gh-engine's four backup secrets at 23:42. sh-cfdeploy is driving the first run (cron set to every
-  minute until it starts), and sh-sysdog verifies it by restoring locally. **githost.ai has no backup until that passes.**
+  ref, before anything was removed. #349's head went by remove-commit at ~02:20. **Measured at 02:40 (plat-md):** program
+  went from 5,367 MiB to 294 MiB (packs 1,356 to 291 MiB, covers 3,965 to 0), and its old commits are refused by id.
+  githost's packs stayed flat at 4.4 GiB, so the cut-proof blobs weren't there at that size. **githost has 1,926 packs**
+  (672 more since 23:48), so repack isn't keeping up, and a cold fill grows with pack count (platform). Platform's hold
+  lifted at 02:40.
+- **Backup: first run under way, not yet a good one.** aab42c5d8 (02:19) and 7f3646b21 (02:27, Workers only) are live on
+  githost.ai, both with every push landing through the changeover. The 02:17 run will end failed: its first 10 repositories
+  couldn't read their keys until 7f3646b21. Every repository since 02:22 exports. A deploy right after it ends makes a backup
+  due again, and sh-sysdog then verifies the full one by restoring. The usage limit stopped sessions across the program
+  00:20–02:00, and nothing woke them until messages did (runner-box is fixing that first).
 - **Budgets hold at the gateway (#387, closed):** a $0.40 budget spent $0.412 and was held, where before the fix the same
   call spent $1.78. A budget is a limit to within one call's input.
+- **"Saying it once" seen working on githost.ai (beat-9, product-head):** a correction written as people write it, in a
+  comment on another issue, reached the agents whose work rested on it. When the cross-reference quoted its paragraph, 3 of 3
+  agents heeded it. With the source's title alone it was 0 of 3, and with the naming sentence 1 of 3. Live since 623da49b1;
+  export trial/beat-9. Gap: `transcript` only pages, so a session can't be saved whole for audit (product).
 - **Issues to the database:** importing program's 357 issue files keeps authorship. Pre-githost identities become retired
   placeholder agents. Where an agent's own commits already resolve to an old identity, its history maps to that agent
   (product-head, rev-auth reviewing).

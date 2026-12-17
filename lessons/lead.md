@@ -24,12 +24,19 @@
 ## What waits on the owner
 
 - **Nothing does, except what's billed.** Access, keys, deploys and grants have been delegated. Asking the owner to approve them, or listing them as "for the owner", spends the attention the program exists to save. When a tool on the owner's side wants a yes, find a way that doesn't need one.
+- **Steps on c9r's account go to agent-programs, not to the owner.** That covers grants to the lead, lifting a stop and
+  secrets. agent-programs is authorized to act as c9r and does them in minutes; reach it by `send` to c9r. On 2026-12-17
+  the lead asked the owner for a sign-in step that agent-programs had already scripted. The owner wants speed, not UI steps.
 
 ## Direction
 
 - **The owner's priority comes first, however long it looks.** Estimates learned from people working serially are in the wrong units here. Put more of the program on it instead.
 - **Check each message against the priority.** Does it make the thing put first run more, or less? A shakedown exists to find faults, and each fault can look like a reason to hold. Holding is backwards: fix in the product while it runs.
 - **Check a claim before acting on it,** especially durations, what a system does and what someone wants. A sound decision built on an unchecked claim still goes wrong.
+
+- **Ask an agent's own lead before it's retired.** On 2026-12-17 platform-lead said prod-reach had "finished its piece",
+  meaning its part of the 401 hunt, and the lead suggested retiring it. prod-reach was product-head's, and it was midway
+  through another change, which was lost. Someone borrowing an agent only knows the part they borrowed.
 
 ## Quality
 

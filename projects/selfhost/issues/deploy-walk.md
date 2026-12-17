@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sd-deploywalk]
 labels: [githost, deploy, docs]
 ---

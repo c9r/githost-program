@@ -1,0 +1,25 @@
+22:31:02.421 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 2 packs since don't stream from its heads
+22:31:02.451 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 2 packs since don't stream from its heads
+22:31:20.626 do=d354d77391 v=f0362f51 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 5 packs since don't stream from its heads
+22:38:48.219 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 2 packs since don't stream from its heads
+22:40:40.819 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 3 packs since don't stream from its heads
+22:40:40.909 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 3 packs since don't stream from its heads
+22:41:56.358 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 4 packs since don't stream from its heads
+22:42:46.713 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack not served: the 5 packs since don't stream from its heads
+22:42:57.724 do=d354d77391 v=91e78492 packs: r24 cover base ready: 57521 objects, 1288570178 bytes, in 249505 ms
+22:42:57.724 do=d354d77391 v=91e78492 packs: r24 reclaim settled: under threshold: 11410 duplicated bytes of 1396853680 live, threshold 174606710
+22:45:11.627 do=d354d77391 v=91e78492 packs: cover r24/cover-1797459733816-f6e15afa-51c5-403f-b53f-fea3482f083d.pack dropped: a newer base serves
+22:48:29.481 do=d354d77391 v=91e78492 packs: job e096dd79-f047-4b35-ac0b-b50cf53487c5 (repack) of r24 refused: engine: the engine doesn't know the job: it restarted
+22:50:19.802 do=d354d77391 v=91e78492 packs: cover r24/cover-1797460728219-0d73e135-d33e-4b00-ab26-b67f880be429.pack dropped: its ref moved away: refs/heads/main
+22:50:53.200 do=d354d77391 v=91e78492 packs: r24 cover base ready: 49830 objects, 240060870 bytes, in 33398 ms
+22:53:17.204 do=d354d77391 v=91e78492 packs: r24 reclaim settled: under threshold: 224 duplicated bytes of 1402955958 live, threshold 175369495
+22:53:44.177 do=d354d77391 v=91e78492 packs: r24 cover rest ready: 34566 objects, 1079843995 bytes, in 93314 ms
+22:54:01.664 do=d354d77391 v=91e78492 packs: cover r24/cover-1797461419802-b3f30491-7bf2-447a-ab7e-a76d2d68dd24.pack dropped: a newer base is ready
+22:54:01.664 do=d354d77391 v=91e78492 packs: r24 cover base ready: 49830 objects, 240060870 bytes, in 17487 ms
+23:00:26.136 do=d354d77391 v=91e78492 packs: cover r24/cover-1797461530863-fb0783e2-c56e-42b2-ab1d-7882b7e3ab1c.pack dropped: a newer base serves
+23:04:14.212 do=d354d77391 v=91e78492 packs: r24 cover rest ready: 34595 objects, 1079948381 bytes, in 228076 ms
+23:04:32.784 do=d354d77391 v=91e78492 packs: cover r24/cover-1797462026136-b133acd8-d564-470e-8a59-bd75e6d82990.pack not served: the 7 packs since don't stream from its heads
+23:04:51.079 do=d354d77391 v=91e78492 packs: cover r24/cover-1797461624177-1d6e22e2-9594-4b0a-9caf-0f1d32f623a9.pack dropped: a newer base is ready
+23:04:51.079 do=d354d77391 v=91e78492 packs: r24 cover base ready: 49842 objects, 240080640 bytes, in 36867 ms
+23:05:57.794 do=d354d77391 v=91e78492 packs: cover r24/cover-1797462026136-b133acd8-d564-470e-8a59-bd75e6d82990.pack dropped: a newer base serves
+23:06:02.134 do=d354d77391 v=91e78492 packs: r24 reclaim settled: under threshold: 448 duplicated bytes of 1403400036 live, threshold 175425005

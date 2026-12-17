@@ -133,6 +133,44 @@ before that run: rev-authority's go-ahead is for 26208f3cc with the settings abo
 said `stopping` eight minutes later, beside the new one; a Bash call past 120 s goes to the background by itself and
 the session stays awake for it.
 
+## Before githost.ai's next deploy (rev-authority, keys-lead, product-head, 2026-12-16)
+
+d6d1f1518 has no agent containers. main from 5a29ef7e6 does, and anyone who signs up could start them on the owner's
+account with a Claude key of their own. So the next deploy of githost.ai waits for the `AGENT_CONTAINERS` switch, off by
+default, on main; after the deploy, check it's off there. If the switch isn't ready: unset CLAUDE_PUBLIC_KEYS for that
+deploy, or have sign-up closed first. **try.githost.ai the same** (lead): its upgrade test waits for the switch too. The switch is auth's `AGENT_CONTAINERS`
+(runner-hosted/switch): only `on` turns containers on. githost.ai and try leave it unset; **run.githost.ai needs
+`AGENT_CONTAINERS=on` once it moves past 26208f3cc**, in VARS, or its agents stop starting. Sign-up on githost.ai was open at 02:09 (the owner was asked to make it invite only).
+
+## New keys: the recipe for the rotation before launch (rehearsed on try at d6d1f1518, 2026-12-16 02:53 to 03:09)
+
+`tools/new-keys.ts <secrets folder>` rewrites the kept file (every Worker's signing keys, PRINCIPAL_KEYS, AUTH_SEAL_KEYS,
+IMAGE_PROXY_KEYS, RUNNER_SECRET, the Claude-key and saved-key sealing keys, ADMIN_CLAIM, ACCEPTANCE_TOKEN; a new first
+DATA_KEYS entry, the old kept to open what it sealed; R2's credentials dropped, so the deploy makes a new token; VAPID
+kept), then an ordinary deploy installs them (2 min here, no images to build). Afterwards delete the old R2 token by
+the id in `githost-system.prod.env.before-new-keys`. **What broke: nothing, once the deploy ended.** Made before it and
+all working after: a signed-in session (API and web), a full token, a fine-grained token, an enrolling token (it still
+made an agent), an agent's token (API and MCP), a connected app (MCP, and its refresh), and a CI secret (a job on the
+new keys read it). **During it, for about five minutes** (02:55 to 03:00), every kind of login got 401s (a session on the
+web was sent to sign in) and about a third of pushes failed (an unpacker error, or an internal error), as Workers with
+old and new keys answered side by side. So the rotation wants a quiet moment, not a re-enrollment. Not covered: the
+owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's to renew.
+
+## For githost.ai deploys from here (2026-12-16)
+
+- Settings: `--config ~/.config/githost/githost.ai/githost.config.jsonc` (AGENT_CONTAINERS and KEYS_PAGES on) and
+  `--secrets-dir ~/.config/githost/githost.ai`. From a2a15ad1b containers are on by default anyway.
+- Never replace `KEYS_PRIVATE_KEYS`/`KEYS_PUBLIC_KEYS` or `CLAUDE_KEYS`/`CLAUDE_PUBLIC_KEYS`: saved keys become unreadable.
+- **When the containers cap lands** (runner-hosted; defaults 2 at once, 8 hours a day): straight after that deploy, raise
+  the owner's account and `githost` with `PUT /api/v3/admin/accounts/<login>/places` (fields in its deploy notes).
+- A deploy that changes the token seal gives every login 500s for about three minutes while Workers change over
+  (457066dac, 03:17 to 03:20:47 UTC); plat-d1 has the fix. Warn everyone first until it's in.
+- The engine runs agents on the owner's Claude token: `CLAUDE_TOKEN` on gh-engine, set from stdin, kept across
+  deploys. `CLAUDE_TOKEN_ACCOUNT=4` (the `githost` org), so anyone who can start agents in that org spends it. After
+  each deploy, read back `CLAUDE_API` (exactly https://api.anthropic.com) and `CLAUDE_TOKEN_ACCOUNT` with
+  `tools/live-claude.ts githost gh-engine`, and the same on gh-auth once auth reads `CLAUDE_API` (after 457066dac).
+  run.githost.ai is the same with account 2.
+
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
 `tools/upgrade-keeps.ts before` has run there (01:51): an organization, tokens of five kinds, a connected app, a secret,
@@ -149,3 +187,74 @@ free -m; df -h /; rustup --version`.
 A new hostname's `api.`, `mcp.` and `www.` names had no certificate for about six minutes after the first
 deploy, because they're two levels below the zone and Cloudflare's shared certificate covers one. Until
 then TLS fails with a handshake error. It's only the first time.
+
+## The shakedown's deploys (sh-cfdeploy, 2026-12-16, 03:40 to 04:50 UTC)
+
+Where each instance stands, and what the night's deploys taught:
+
+- **run.githost.ai** runs main 7dcaf2573 (the plugin fix, wake copy and trust). The owner's long-lived
+  setup-token is its engine's CLAUDE_TOKEN, account 2. agent-programs set it on run-engine, gh-engine
+  and try-engine, with no watcher. Deploys tonight: 8eed808db (03:41), 83c679f34 (03:57),
+  f25497466 (04:07), fc4d43732 (04:29), 7dcaf2573 (04:40), all with agents running.
+- **try.githost.ai** runs 7dcaf2573 with CLAUDE_API=https://api.anthropic.com and
+  CLAUDE_TOKEN_ACCOUNT=13 (keys-door-tester, for the first-key test). Sign-up is open. The trial
+  sign-in's signing key was replaced at 04:08 after it showed in a transcript; the passphrase stands.
+- **githost.ai** still runs 457066dac, with CLAUDE_TOKEN_ACCOUNT=4 (the githost org) and the token.
+  Its f25497466 deploy was stopped during the build (nothing uploaded) when the plugin fault
+  turned up. Next: 7dcaf2573 once its suites pass and run shows an agent's usage counted.
+- **After a deploy, old code answers for about five minutes** whatever Cloudflare's deployments say
+  (run at 8eed808db: 401s then 500s from 03:42:39 to 03:47:49). The deploy now ends by checking
+  every Worker is wholly on its tagged commit (scripts/selfhost/serving.ts); that catches a split or
+  a missed Worker, not this window. Only versions that read each other's seals cover it
+  (seal-overlap-1).
+- **Invocation logs were off nowhere,** so Workers Logs held every request's headers: people's and
+  agents' tokens, cookies, containers' egress tokens. Every Worker's config now sets
+  `invocationLogs: false` (main fc4d43732), read back on try. Subrequests' headers were never
+  logged. Events already written can't be deleted and age out in 7 days; ending every session and
+  token at launch is on lead's list.
+- **The plugin's hooks failed to load on f25497466** (register.ts), so no usage was reported and no
+  budget held. Fixed in 9c19253cb with a load test. The engine's door counts usage itself from
+  d5308259b, so a missing plugin can't hide spend again.
+- **tools/try/down.ts** empties each bucket before deleting it.
+- **The deploy walk:** docs/selfhost/deploy.md is a procedure from a fresh clone (main cd6291457).
+  The fresh walk to a throwaway prefix, with Docker building every image, is still to do.
+
+## A class leaving the engine split run (sh-cfdeploy, 2026-12-16, 06:00 to 06:50 UTC)
+
+- **run at f2c3b8aba stopped halfway.** jobs-apart removed RunnerDomain from the engine, but the live
+  run-repo still bound it, and the engine uploads before repo. Cloudflare refused run-engine's
+  upload ("orphaned_provisioned_namespace … still bound by other Worker(s): run-repo") after
+  run-hooks had gone up. run ran split (hooks new, the rest d30c0bc83) until ea216f9a6; probes saw
+  only 200s meanwhile (runner-reliable).
+- **A Durable Object class leaves in two releases.** In the first, its definer keeps exporting it (a
+  stub) while every caller drops the binding. In the second, its definer declares
+  `{ type: "durable-object", state: "deleted" }`. The fix is plat-actors' stub (ea216f9a6), and step
+  two is githost/githost#1, after all three instances run the stub. ARCHITECTURE.md's overlap
+  section and upgrading.md say so.
+- **The suites never deploy over a live release, so the plan does that check now** (main
+  cc67690a8, scripts/selfhost/drops.ts). After the build, it reads each Worker's live version
+  (exports and DO bindings) and walks the upload order. It stops before anything uploads if an
+  upload would drop a bound class, drop one without a tombstone, or bind a class not yet exported.
+  At the old main, against run, it named the exact refusal. At ea216f9a6 it said "8 of 8 Workers
+  live, no Durable Object class dropped while bound".
+- **run.githost.ai is on ea216f9a6** (finished 06:48 UTC). Images: engine src-aac2f4d5c277,
+  runner src-d94a5d6da603, agent src-6367e5826721. Sign-up is open (join: open, the trial's OIDC)
+  for keys-door's CI-keys run. `operator` is run's only account, at 50 session places.
+- **`pnpm selfhost --remove --host H --prefix P [--confirm P]`** (main 1f1996572) replaces
+  tools/try/down.ts. Without --confirm it lists; with it, it empties buckets and deletes everything
+  under `P-`. It leaves what a longer prefix owns and removes an older release's leftovers. Proven
+  on rmt.githost.ai: deployed at cc67690a8+, removed, and a recheck listed nothing. Listed on run,
+  it shows ten old queues, run-runner and up.ts's run-signin as leftovers it would take.
+- **try** goes down for sh-sysdog's restore drill. Its move to main waits until that's done.
+
+### Owed after githost.ai's next deploys (sh-cfdeploy)
+
+- Free plan 2,000 CI minutes and 5 GB is in githost.ai's config; check `/api/instance` after the
+  deploy and tell product-head and brand-page.
+- Tell product-head and githost-docs when githost.ai runs ≥ 902ca5eb9 (keys-web's start form), and
+  product-head when it runs ≥ 309234071 (coming back, putting one thing right).
+- A day after ≥ e86da853f (plat-fetch's request log) is on githost.ai: requests per owner per hour
+  from it; send plat-fetch the busiest owner's hour.
+- Tell hooks-lead when ≥ 1def42608 ($.start) is on githost.ai.
+- Key rotation rehearsal on run.githost.ai: --plan, then principal through publish/switch/retire, and
+  an engine rotation with a push in flight.

@@ -12,7 +12,7 @@
 // `githost.env` (no secret: the three addresses and the login, for the harness's MCP and plugin):
 //   GITHOST_URL=https://githost.ai           git, on the apex: <GITHOST_URL>/githost/program.git
 //   GITHOST_API_URL=https://api.githost.ai   the GitHub-style REST API
-//   GITHOST_MCP_URL=https://mcp.githost.ai/mcp
+//   GITHOST_MCP_URL=https://githost.ai/mcp
 //   GITHOST_LOGIN=githost/<name>
 //
 // --into DIR: write <name>/DIR instead of <name>/.githost (DIR is .githost-something). For the move,
@@ -33,7 +33,7 @@
 // program enrolls agents, so it is never the owner's broader OWNER_TOKEN. Runs as the owner,
 // unsandboxed, writing into agents' folders: dogfood-lib's checks refuse symlinks there.
 // Addresses: GITHOST_AI_URL (https://githost.ai), GITHOST_AI_API_URL (api.<host>),
-// GITHOST_AI_MCP_URL (mcp.<host>/mcp). Node built-ins only. sh-sysdog, 2026-12-15.
+// GITHOST_AI_MCP_URL (<host>/mcp, where githost serves MCP since 2026-12-16). Node built-ins only. sh-sysdog, 2026-12-15.
 import { existsSync, readdirSync, readFileSync, rmdirSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { LOGIN, agentDir, errorMessage, readPlain, writeSecret } from "../dogfood-lib.ts";
@@ -43,7 +43,7 @@ import { mcpCall } from "./mcp.ts";
 const ORG = "githost";
 const HOST = (process.env.GITHOST_AI_URL ?? "https://githost.ai").replace(/\/+$/, "");
 const API = (process.env.GITHOST_AI_API_URL ?? HOST.replace("://", "://api.")).replace(/\/+$/, "");
-const MCP = process.env.GITHOST_AI_MCP_URL ?? `${HOST.replace("://", "://mcp.")}/mcp`;
+const MCP = process.env.GITHOST_AI_MCP_URL ?? `${HOST}/mcp`;
 const RECORD = process.env.RECORD_REPO ?? `${ORG}/program`;
 const ENROLL_FILE = enrollFile(API);
 /**
@@ -88,6 +88,9 @@ async function newToken(name: string): Promise<{ token: string; how: "made" | "n
     if (made.json.token === undefined) throw new Error("made, but the answer held no token");
     return { token: made.json.token, how: "made" };
   }
+  // A refusal of the grant (wider than the token, an expiry the token has and the grant doesn't) is the
+  // same for every agent: stop at the first rather than try each one (43 refused alike, 2026-12-15).
+  if (/grant/i.test(made.text)) throw new Refused(`githost refused the grant this tool gives every agent: ${made.text.slice(0, 300)}. The enrollment token has to allow it: no expiry, limited to ${RECORD}, with the org permission "Agents: write"`);
   if (!made.text.includes("already_exists")) throw new Error(`githost refused the new agent (422): ${made.text.slice(0, 300)}`);
   return { token: await replaceToken(name), how: "new" };
 }
@@ -226,7 +229,18 @@ if (all.length === 0) {
   console.error(`enroll: no agent in ${agentsDir}: --all takes each folder that holds a program clone`);
   process.exit(1);
 }
+// The token first, once: a wrong, expired or revoked one stops here, before any agent is touched.
+try {
+  const me = await api<{ login?: string }>("GET", "/api/me");
+  say(`the enrollment token answers on ${API}${me.json.login === undefined ? "" : ` as ${me.json.login}`}`);
+} catch (e) {
+  console.error(`enroll: ${errorMessage(e)}`);
+  console.error("enroll: stopped before any agent: nothing was written");
+  process.exit(1);
+}
 let failed = 0;
+/** The last error and how many agents in a row met it: the same one three times is the token's, not theirs. */
+let same = { message: "", times: 0 };
 const counts = { kept: 0, made: 0, new: 0, skipped: 0 };
 for (const n of all) {
   try {
@@ -238,6 +252,12 @@ for (const n of all) {
       process.exit(1);
     }
     failed++;
+    const message = errorMessage(e).replace(/githost\/[A-Za-z0-9-]+/g, "<agent>");
+    same = message === same.message ? { message, times: same.times + 1 } : { message, times: 1 };
+    if (same.times >= 3) {
+      console.error(`enroll: stopped at ${n}: three agents in a row met the same error, so the rest would too. Agents before them are as the lines above say`);
+      process.exit(1);
+    }
   }
 }
 say(`${String(all.length - failed)} of ${String(all.length)} agents on ${HOST}, in <agent>/${into} (made ${String(counts.made)}, new token ${String(counts.new)}, kept ${String(counts.kept)}, skipped ${String(counts.skipped)})`);
