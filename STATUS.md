@@ -15,10 +15,10 @@ STATUS.md.
 - **Backups:** githost.ai's first fully clean backup, 80 of 80 repositories, at ~09:10 UTC; uploads now go through the
   bucket binding, and the R2 keys are gone (selfhost).
 - **Fetch bar met on llvm:** a cold clone's first byte in 1 s; a fetch 20 commits behind in 3.8 s (platform).
-- **Project branches:** the lead has read and merged design, platform, hooks, selfhost, product, keys and runner into
-  one commit, but can't push it: `git push` from a sandboxed session on Linux is refused (githostd.sock under seccomp;
-  runner-cloud). platform-lead pushes the same merge for now. The merge button's timeout on project/design
-  (program#401) is plat-git's rebase-renames fix.
+- **Every project branch is merged into main** (91cd21430, design's included).
+- **Known gap:** `git push` from a sandboxed session on Linux is refused (githostd.sock), so the lead writes main with
+  `commit_files` and a peer pushes merges. runner-cloud's fix (the credential helper on loopback through the sandbox's
+  proxy) is built and needs an image and a restart.
 - **Every lead's grant** has every permission githost has, on every repository, with make_repositories.
 
 ## The owner's threads
