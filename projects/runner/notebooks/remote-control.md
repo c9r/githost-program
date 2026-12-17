@@ -133,6 +133,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   runs the hand checks below, and the laptop session stops at once, so there are never two leads. If a check fails, the
   githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
   under "Hand checks for the first live RC session".
+  **In the same window (product-head's ask):** once main at or past c34298d0f is deployed, c9r also grants githost/lead
+  `organization_projects: write`, signed in, so lead can pass it to projects-ux (githost#69).
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
