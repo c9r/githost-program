@@ -157,7 +157,8 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   a DO alarm starts one Container that exports every account and repository through bounded export requests,
   verifies, and uploads to R2 `githost-backups` (packs once, index last, live SHA recorded). Authority by the outbound
   intercept, no token (keys-lead's route; not waiting on #375), else a per-run `instance-export: read` token minted in
-  code; never a site-admin token. The bucket is append-only by R2 locks (backups/ 30 days, packs/ 37 in weekly folders,
+  code; the backup itself needs no site-admin token (an agent whose work needs admin may have one: selfhost-lead lifted
+  the earlier "never" on 2026-12-17 under the owner's access principle, lead's message). The bucket is append-only by R2 locks (backups/ 30 days, packs/ 37 in weekly folders,
   expiring at 31 and 38): every backup is undeletable for 30 days, and a removed commit leaves them within 38.
   agent-programs' CI backup (githost/backup) declined: unscheduled, secrets removed, deleted once ours has run. port-backup-auth builds the DO, Container and wiring; sh-sysdog the upload module and
   the first restore into try. Done when it runs on schedule, verifies and try restores it. No off-Cloudflare copy yet.
