@@ -1662,3 +1662,13 @@ What passes:
 - The output is capped at 32 MiB (413 past it), in the fetches' lane.
 
 Should: `View::of` fills every listed pack whole, so a cold engine or reader waits on the whole repository (about 2 GiB and 40 s on llvm) before the tail. Fix: a ranged open (Store), or a narrower `packs`. Measure the tail's `fill` on the first cold reader.
+
+## /16 (eng-flight, 7e7bd08c0, read whole): Odb and prefetch pass; one should on new_objects (rev-eng, 2026-12-17)
+
+Pass:
+- The `Odb` trait.
+- `Store::get` takes its slot with fetch_add before the check (race-free).
+- `prefetch`: capped at KEPT/2 per call, 32 gets at once from the Container, best-effort.
+- Note: prefetch gets count against `most`. Watch the "filled instead" fallbacks.
+
+Should: `new_objects` holds every commit-parent pair's additions at once, and drops the per-commit early exit. A merge's second-parent set never goes out, and nothing weighs it. Batch commits (about 256), or top up by set size.
