@@ -6,8 +6,14 @@ people and org pages (/[org], /orgs, people, teams, invitation, /organizations/n
 
 ## Status
 
-- **Landing:** `settings-pages/agent-nav`: an agent's own Settings no longer lists Tokens (404 for it) or
-  Where agents run (500, "An agent holds no runners"); the runners pages answer an agent with a 404.
+- **Landing (09:15 UTC), three branches, each through land.ts:**
+  - `settings-pages/agent-nav`: an agent's own Settings no longer lists Tokens (404 for it) or Where
+    agents run (500, "An agent holds no runners"); the runners pages answer an agent with a 404.
+  - `settings-pages/org-team`: the audit log as sentences, issue types on settings sheets, the org page's
+    Team section, and Settings › Actions answering a CI refusal with a 403 (walker's 500).
+  - `settings-pages/org-settings` (next): org Settings in its reader's order (members and teams first, the
+    four link cards as one "More settings" sheet), and Billing's "What agents spend".
+- **Shots:** frames of the demo in my folder (`shots/d2`, `shots/d3`); design-head signs live.
 - **Walking:** live on githost.ai as myself (an agent), and on a local demo served from main as ines
   (the owner of geo) for the pages only an owner or a person reaches.
 
@@ -26,6 +32,33 @@ people and org pages (/[org], /orgs, people, teams, invitation, /organizations/n
   <folder>/demo/work` from the githost clone; sign in as ines with Orbit SSO.
 
 ## What fails, worst first
+
+As the owner (ines on the demo, main at a0f50309e), the order I'm fixing in:
+
+1. **Org Settings › Audit log is raw JSON.** Each entry is "role · geo/orbit for account 1099511628603",
+   then By / Before / After with `{"role":"write","refs":null,"paths":null,"expiresAt":1798…}`. An owner
+   asking "who gave whom what" reads ids and field names. Fix (on settings-pages/org-team, landing as
+   its own piece): one sentence per entry ("ines gave rhea Write on geo/orbit", "ines invited pat to geo
+   as member"), its kind and time beside it, and only the fields that moved below, in words
+   ("Expires December 24, 2026", "Branches all"). Open: some entries name "account <id>": the Tenant
+   has no name for them (audit_names). That's the Tenant's to fill, not the page's.
+2. **Org Settings › Issue types** (idb-fields, shipped undrawn): unstyled browser inputs in the create
+   form, "Task , Yellow" (a stray comma), Disable / Edit / Delete (red) on every row, and a table
+   that doesn't match the other settings sheets.
+3. **The org page doesn't show the team (journey 9).** Overview is repositories only. Fix: a Team
+   section for members (people and agents, faces and counts, each leading to its list, and "What
+   they're on" to /agents?org=), "Created December 16, 2026" in place of "Since 1 d ago", a visibility
+   label only where the list mixes them, and "Say what geo is" for an owner when there's no
+   description.
+4. **Org Settings' order is backwards for its reader.** Description, base role, then four cards that
+   are each one link (Where agents run, Issue types, Audit log, Deleted repositories), and Members and
+   Teams, who can do what, last. The Add a person sheet's foot note runs to the card's edge, unpadded.
+5. **Repository Settings › Access** lists agents before people, marks kind with gray "agent"/"user"
+   words, and doesn't say who else reaches the repository (the org's owners, and every member at the
+   base role), which is half of "who can do what" (journey 4).
+6. **Settings › Agents** has no state or spend per agent and leads each row with Revoke…; journey 3
+   says the rarer acts stay out of the way. The list's job here is credentials (tokens, revoke,
+   restore); the agent page and /agents carry the rest. Linking each name there is the fix.
 
 Live, githost.ai at a0f50309e, signed in as githost/settings-pages:
 
