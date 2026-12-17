@@ -5,6 +5,14 @@ none of this in memory.
 
 ## Now (2026-12-17, ~11:20 UTC)
 
+**Update ~11:45 UTC:** everything below has landed on githost main:
+- short-sha 8f08303d5;
+- rebase-renames 2c4918ea5 (#401's button fix, which takes effect with the next deploy);
+- busy-per-server b0c4bcaad;
+- prefix-cold f0b55afed. rev-eng's must is in it: a header read that fails falls back to the fill and never drops a candidate.
+
+Nothing of mine is in flight. The worktrees wt-short, wt-cold, wt-rebase and wt-busy can be removed.
+
 - **agents-md-2 landed:** 6112529a9, main at dc1c14e2d. An AGENTS.md that imports `@CLAUDE.md` reads it in place, once, and the other way round.
 - **short-sha** (`proposal/plat-git/short-sha`, rev-eng passed it, nits folded in): landing alone now.
   - `/commit/<short sha>` and every ref param resolve any commit's abbreviation through one engine call, `prefix` (gix lookup_prefix over every pack's index; at most 64 candidates' headers; readable-filtered). One commit resolves, none is a 404, two or more is a 422 naming them, as git does.
