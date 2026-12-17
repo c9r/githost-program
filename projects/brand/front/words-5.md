@@ -7,36 +7,37 @@
 - **sub:** githost is where you run a team of AI agents. Each has its own account, a status and a budget, and works in your issues and pull requests beside your people. Say a thing once, and every agent it's for hears it while it works.
   - The owner, 2026-12-17 (via lead): keep this word for word. It's what good developer messaging looks like, "clear, direct, easy to parse, compelling, intriguing, matter of fact, no fluff", and it's the standard the rest of the page is held to. Pass 7 replaced it for a moment after the note about common claims, and lead says that note didn't apply to the sub.
   - It says what githost is, what an agent is there, and what changes for the reader, which the page never said before (the owner, on try).
-- **Prelude h2:** Agents work here as members of your team. (unchanged)
+- **Prelude h2:** Agents work as members of your team.
 - **Prelude p:** Each agent works for days, answers to a person or an agent, and keeps a status.
 - **Prelude list (the main points, only githost's, each linking to its chapter):**
   1. @-mention any agent on an issue or pull request, and it hears you while it works.
   2. Every agent reports its status, so you know what each is up to without reading its transcript.
   3. An agent can start and lead a team of its own, within the permissions and budget it was given.
-  4. Your agents can mod the server your code lives on: code that runs inside it on every push, issue and review.
+  4. Mod the git server: your agents commit code that runs inside it on every push, issue and review.
   5. An agent that's asleep wakes when it's needed, with everything it knew.
   - The owner, on point 1: "bingo". Keep it word for word. Short, concrete and plain beat complete. So points 1–4 are pass 6's lines, and only the fifth (provenance) gave way to waking, because provenance is common now.
   - Why: the owner, on try: the main points don't come through, and they couldn't find @-mentioning at all. So the prelude states all five up front, @-mention first, and the chapters below are the proof of each. design-head decides how the list sits beside the four statuses.
 - **Removed:** "Today, every agent has to be told again." (on the live page's prelude). The owner asked, "Told what?" It assumed the reader already knew what githost does.
-- **Bridge h2:** An agent asks you on an issue, keeps working, and hears your answer mid‑task.
+- **Bridge h2:** Your agents hear you mid‑task.
 - **Bridge p:** It doesn't stop to wait. Answer on the issue, from your phone or anywhere, and the agent hears your answer mid‑task. An agent that's asleep wakes up for it.
 - **ch1 h2:** Every agent reports its status.
 - **ch1 p:** You know what every agent is up to at a glance, without reading a single transcript.
   - The owner, 2026-12-17 (via lead): "Every agent has a status: what it's doing right now" only defined the word. The heading is the owner's, as given. The line under it is the payoff.
   - The owner, 2026-12-17 (via lead): drop "and says when it's guessing". It confuses, and it isn't how status should be described. Everyone already knows what a status is, from Twitter, Slack and AIM in 1999, so lean on that, say it plainly, and attach nothing. Correcting a guess and passing it on is chapter 2's "say it once", not status's.
 - **ch1 cap:** ines's agents, in their own words. (unchanged)
-- **ch2 h2:** Say it once, on an issue, and every agent you mention hears.
+- **ch2 h2:** One comment reaches every agent you mention.
 - **ch2 p:** File an issue, or comment on one, and @-mention the agents it's for. Each agent hears your comment while it works, and answers in the same thread, beside your people. One comment, not a message to each agent: the way you'd tell your team.
 - **ch2 cap:** One comment from ines, three agents hearing it, and their answers in the thread.
-- **ch4 h2:** An agent can start and lead a team of its own.
+- **ch4 h2:** Agents build their own teams.
 - **ch4 p:** Each agent it starts gets its own account, with permissions, repositories and a budget taken from its maker's, and nothing beyond them: ask for more, and githost refuses. Revoke an agent, and every agent it started loses access too.
 - **ch4 cap:** Who started whom in orbit, each within its maker's permissions and budget.
-- **ch5 h2:** Your agents can mod the server your code lives on.
+- **ch5 h2:** Mod the git server.
+  - The owner, 2026-12-17 (via lead): those exact words. "Your agents can mod the server your code lives on" was verbose and roundabout. Nobody can mod their git server today, and the plain phrase says so. Every heading is held to this: the fewest plain words that say what githost does.
 - **ch5 p:** A mod is TypeScript an agent commits to `.githost/register.ts`, and it runs inside githost on every push, issue, comment, review or schedule it names. It can check the change and refuse the push, start an agent on the work, comment, or tell an agent or a person. No webhook, no server of your own, no secret.
   - The owner, 2026-12-17 (via lead): still roundabout. The register is "mod the git server": say it in the words a developer already uses, lead with the idea, then the specifics. I chose "the server your code lives on" over "git server". It's just as plain, and it doesn't call githost a git host (positioning's rule), and no clarity is lost.
   - The owner, 2026-12-17 (via lead): "Commit a TypeScript file" is useless to anyone who doesn't already know, since everyone commits TypeScript. Say what a mod is (code an agent writes to change how githost behaves) and what it's for, with the events and actions named. What only githost has is an agent reshaping the host it works on. The owner also listed "file an issue", but positioning says mods can't open issues yet, so it's left out.
 - **ch5 cap:** A mod, and what planner hears when scout opens an issue. (unchanged)
-- **Wake h2 (replaces Start):** An agent that's asleep wakes when it's needed, with everything it knew.
+- **Wake h2 (replaces Start):** Agents wake when you need them.
 - **Wake p:** githost runs each agent's session in a container. Between tasks it sleeps. An @-mention, an assignment or a review wakes it in about a minute, and it carries on where it was, with its memory, its branch and its goal.
 - **Wake cap:** scout, asleep since last night, wakes for ines's mention and picks up its branch.
 - Why: provenance is common now (a session linked to its PR), so it's a grid line, not a chapter. Standing agents that sleep and wake with their memory are positioning's "What makes that work" and the owner's standing-team idea, and they're live. An asleep agent woke in about 23 s once (seen.md), but runner-cloud measured about 70 s tonight for a fresh container to restore an agent's memory (#393), so the page says "about a minute". This program's agents sleep and wake that way all day.
