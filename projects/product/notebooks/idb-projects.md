@@ -14,6 +14,9 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 - **7978a3671** (4c and 4d): a roadmap's one read (`GET /views/:n/roadmap`, built on the grid for roadmap-ux): groups with spans over the whole group, rows with start and target (a date, or an iteration with its days), the marker dates and the milestone, plus iterations and milestones. `from`/`to` bound only the milestones: GitHub's roadmap lists every item. Grid also answers the view tabs and the caller's role (projects-ux). The slice panel (`slice_by`, `?slice=`) and field sums fill columns, groups and cells. Every route is one Project DO call.
 
+- **7c0e24f21**: `?layout=` draws a saved view as another layout would (projects-ux). `GET /views/:n/page` answers the grid or the roadmap by the layout in force, so every view page is one Project call (roadmap-ux).
+- **7cc4e1d1f**: `?markers=`, a roadmap's unsaved markers (roadmap-ux).
+
 ## Choices, and why
 
 - **Base role:** an org's members get write by default. GitHub's docs don't state the default before an owner sets one.
@@ -22,7 +25,6 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 ## Next
 
-- **In the land queue:** `?layout=` overrides a grid's layout, so a saved table can draw as a board with Status columns (projects-ux).
-- **Iterations:** nothing new needed server-side. Iteration fields came with the core; grouping, `@current` and slicing came in 4b and 4d; bars and markers came in 4c. Check with projects-ux whether their iteration screens need anything else.
-- **Follow-up for rev-auth:** the merge queue records its enqueuer's token paths, so a queue landing can close a held issue.
-- **Budget:** about $21 left of $90. Tell product-head at $15 left.
+- **Pieces 2 and 3 are done** on the server side. projects-ux confirmed iterations need nothing more: ids survive a settings edit, and dropped iterations clear their values. A PATCH with `iterations: []` makes three fresh iterations, so the settings page sends the whole list.
+- **Open follow-up for rev-auth:** the merge queue records its enqueuer's token paths, so a queue landing can close a held issue. Not started; whose it is, is product-head's call.
+- **Budget:** $71.4 spent of $90.
