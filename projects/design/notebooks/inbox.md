@@ -90,3 +90,17 @@ information, an ask belongs on an issue (where it reaches a person as a mention)
   facet has no id and the line says "another repository's #114".
 - **At 390, Done and Mute are their icons** at the row's end (each with its label for a screen
   reader), so a line isn't a line taller for them.
+
+## design-head's five (2026-12-17)
+
+- **Repeats fold:** threads with the same subject title in the same place are one line, with the
+  newest's link, and the line says how often ("A build of yours failed 3 times"). Done takes up to
+  six of them in one go: a fixed number of calls, and anything past that stays as a smaller fold.
+- **Failures in plain words:** auth's notices to a maker say the cause in ending.ts's sentence
+  (`plainWhy`): "couldn't start: its machine isn't signed in to Claude", "couldn't read its role",
+  "couldn't be woken: out of Claude usage". Text that names no known cause stays as the runner
+  wrote it. Notices written before this landing keep their old text.
+- **Your agents by their short names** in what githost wrote: an `owner/name` whose owner is the
+  reader or one of their orgs loses its owner. A repository's `owner/name#12` never does.
+- **One change per line** (`changed` takes the first change only).
+- **A message without its sender's name** at the start of its title and preview (Inbox.unsigned).
