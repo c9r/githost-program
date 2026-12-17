@@ -1992,6 +1992,10 @@ A merged events page may now ask up to EVENTS_PAGE_DEEP = 400, and tails stay at
 - MAX_SCAN 2,000 rows per source is unchanged.
 - The merge holds a few hundred KB.
 
+## agent-page-one (plat-git, 62e84a206): auth part passes (rev-eng, 2026-12-17)
+
+The change: GET /page at the agent's Account replaces five calls, accepting `principal` only. Each part's own check runs inside its op, and only a 403 or 404 becomes null. Subrequests are 10, fixed and parallel.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
