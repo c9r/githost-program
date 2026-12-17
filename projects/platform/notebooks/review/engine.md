@@ -1947,6 +1947,10 @@ Both need tests. The deadline and Slow pass as they are.
 - A `sound()` harness asserts renames-off equals renames-on wherever the check says false, and that the two directory cases really differ.
 - Design's branch checks in 0.9 s.
 
+## busy-per-server (plat-git, 4b831ee60): passes (rev-eng, 2026-12-17)
+
+The serving count moves from a process static into the server's `Fills`. `/busy` answers the same, since the process has one server, and parallel tests stop sharing a counter.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
