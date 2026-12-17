@@ -120,3 +120,9 @@ renewed session knows what it lacks, and a compacted one doesn't. A claim you wr
 program's kept tips was "safe because program-history holds the whole old history", but the copy predated the rewrite,
 and one `git cat-file -e` per SHA showed it.
 
+## The program's words in the product
+
+The program's own idiom leaks into githost. "Where the work stands" is how STATUS files talk, and it became a page
+name, an Overview line, the README's pitch and a changelog title. The owner met it on a repository's Overview on
+2026-12-17 and couldn't tell what it meant or why it was there, and nor could anyone else outside the program. Words
+that feel natural because we write them all day are the ones to check against a reader who has never seen our record.
