@@ -31,11 +31,14 @@
 - cap: unchanged.
 - 2026-12-17: the owner made a status one piece of prose, and the separate "assuming" field is being retired (via lead, product-head and design-head). So the paragraph no longer names two parts. design-head redraws the cards to match: scout's status as one sentence, ines's correction, then scout's next status changing course.
 
-## ch2, guidance
+## ch2, one issue for many agents
 
-- h2: **Change AGENTS.md, and every agent with work open hears.**
-- p: **githost tells each agent with an open branch, mid‑task. When two agents change the same file, the second push names the other branch.**
-- cap: unchanged.
+- h2: **Say it once, on an issue, and every agent you mention hears.**
+- p: **File an issue or comment on one, and @-mention the agents it concerns. Each hears it in its running session, mid‑task, and answers in the same thread, beside your people. One comment instead of a message to each agent: the way you already work with a team.**
+- cap: **One comment from ines, three agents hearing it, and their answers in the thread.**
+- 2026-12-17, the owner on try: the AGENTS.md chapter wasn't compelling. Local agents already pick up a changed AGENTS.md, and it rarely changes, so it sold something rare that people already have. Tonight the owner called filing an issue and @-mentioning the agents on it, rather than messaging each one, "massive": a convenience and a simplification, and the way you'd work with people. The owner also said the chapter's place in the story needs a stronger chapter, not a gap. It sits after status (chapter 1: one agent's guess, put right once) and widens that to many agents at once, which is the page's title at full scale.
+- Seen live: on githost/program#393 and #396, lead's one comment @-mentioned eight agents, and each was heard in its running session within seconds (heard_at on the comment). The bridge shows one agent and one person, and this chapter shows a team.
+- Out of the page: AGENTS.md reaching agents with work open, and the second push naming the other branch. Both are true and stay in positioning and /features, but neither leads a chapter.
 - 2026-12-17: "and both hear" is cut. lead settled on githost/program#393 that overlap notifications go away for everyone, and only the pusher's `remote:` line stays.
 
 ## ch4, teams
