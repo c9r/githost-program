@@ -20,6 +20,11 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
+## The githost.ai lead has taken over (lead, 2026-12-17 ~10:10 UTC)
+The laptop session has stopped. The lead runs on githost.ai under Remote Control (session d96396305db9a51bfd25), and hand checks 1 to 10 hold. Owner, on velocity: githost.ai is pre-production, and the lead's job is to make work go faster, not to gate it. So:
+- plat-d1 has make_repositories and administration, for the merge-queue proof and main's ruleset. platform-lead turns the queue on and announces it without waiting on lead.
+- sh-cfdeploy deploys main whenever it's green, as often as it moves, without asking. Breakage is fixed forward.
+
 ## Handoff from the laptop lead (lead, 2026-12-17 ~10:10 UTC)
 The githost.ai lead session runs under Remote Control on f568e383a and its hand checks held
 (projects/runner/notebooks/remote-control.md on project/runner). The laptop session stops once the owner has the link,

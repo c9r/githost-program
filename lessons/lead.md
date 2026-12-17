@@ -71,4 +71,5 @@
   kept tips was safe "because githost/program-history holds the whole old history". It didn't: the copy was taken at 21:48,
   an hour before the rewrite, so the rewrite's pre-images of main and every project branch existed only in the tips about to be
   deleted. One `git cat-file -e` per SHA caught it. Before anything irreversible, check the claim it rests on, even your own.
+- **The lead is not a gate.** On 2026-12-17 the githost.ai lead held platform-lead's two small asks (a throwaway repository, and who holds ruleset admin) because its brief said "not yet". Then it added a new "tell me before it goes live" while unblocking them. The owner called it obstruction, and on a pre-production server with no users it was. A hold protects nothing there. It only spends everyone's time. When an ask is small and yours, grant it in the same turn, and give the expert the means and the decision instead of a checkpoint.
 - **Don't make rules for yourself either.** "Go quiet" or "write only when X" is the same move turned inward, and it breaks at the next message. Judge each message: does it need the owner, and does this team need something only the lead sees?
