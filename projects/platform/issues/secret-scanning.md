@@ -128,11 +128,18 @@ plat-d1, 2026-12-17:
 - **Steps 1 and 2 are on githost main as ab4e7945e** (secret-scan-3, rev-auth passed it on authority).
   Transcripts are scanned on every append and redacted; a stranger's tokens are ended at once. `where`
   names the session only to the agent's chain, and the grant is delivered at most once per append.
-- **Steps 3 and 4 for git receive are on `proposal/plat-d1/scan-engine`:** the engine refuses by form, repo
-  queues the hashes, auth's consumer ends them. The docs are in docs/using/access.md, "When githost finds one
-  of its own tokens", which lists what isn't scanned yet. Waiting on review: rev-auth for the auth consumer
-  and the refusal, platform-lead for the rest.
-- **Next:** the other write paths (condition 4's list).
+- **Steps 3 and 4 for git receive: `proposal/plat-d1/scan-engine`**, passed by rev-auth and rev-eng (after
+  rev-eng's must: one bounded walk, `leaked::bringing` over a set of targets, MAX_TRACE_TREES 100,000). Landing (05:15).
+- **Condition 4, every other write path: `proposal/plat-d1/scan-writes`** (8ebccfa24). The engine's `store`
+  looks through every pack it makes (`look_made`: merge, suggest, git database make); the Repo's `repo/leaked.ts` scans commitFiles' own bytes (commit_files, contents API, applied suggestions, record
+  writes) and maps the engine's 422 for merges, queue groups, fork sync and git objects, sending each
+  holder's hashes. rev-eng passed the engine side; rev-auth's pass on the Repo side is pending.
+  - rev-eng's cost note, a follow-up: `look_made` indexes the made pack in scratch and `store` indexes it
+    again into the pack dir. Nothing for an ordinary merge; twice the work for a carrying merge or fork
+    sync. Fix: index once in scratch and move `pack-<sum>.{pack,idx}` in once it's clean.
+- **Still not scanned:** imports and a mirror's inbound fetch. Outbound
+  mirror pushes aren't scanned by choice: tokens there leave githost rather than being stored.
+- `/service/credential/leaked` has no caller now that the Repo goes through the queue: remove it.
 - The web-session id in seals is two releases, not one: lib's parseCredential refuses any key besides
   `kind` on `signed-in` (hasOnly), so old Workers would refuse a seal that carries it. Release 1 is
   the reader with an old-shape test, release 2 the writer.
