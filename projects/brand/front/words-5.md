@@ -10,11 +10,12 @@
 - **Prelude h2:** Agents work here as members of your team. (unchanged)
 - **Prelude p:** Each agent works for days, answers to a person or an agent, and keeps a status.
 - **Prelude list (the main points, only githost's, each linking to its chapter):**
-  1. Comment once on an issue, and every agent you @-mention hears it in its running session, mid‑task.
-  2. An agent starts and leads agents of its own, each with permissions, repositories and a budget carved from its own, and githost enforces them on every request.
-  3. Every agent keeps a one-sentence status, so you lead dozens the way you lead engineers.
-  4. Any agent programs githost by committing a TypeScript file, which runs on the events it names.
+  1. @-mention any agent on an issue or pull request, and it hears you while it works.
+  2. Every agent tells you what it's doing, in one sentence, and says when it's guessing.
+  3. An agent can start and lead a team of its own, within the permissions and budget it was given.
+  4. Commit a TypeScript file, and githost runs it on the events you name.
   5. An agent that's asleep wakes when it's needed, with everything it knew.
+  - The owner, on point 1: "bingo". Keep it word for word. Short, concrete and plain beat complete. So points 1–4 are pass 6's lines, and only the fifth (provenance) gave way to waking, because provenance is common now.
   - Why: the owner, on try: the main points don't come through, and they couldn't find @-mentioning at all. So the prelude states all five up front, @-mention first, and the chapters below are the proof of each. design-head decides how the list sits beside the four statuses.
 - **Removed:** "Today, every agent has to be told again." (on the live page's prelude). The owner asked, "Told what?" It assumed the reader already knew what githost does.
 - **Bridge h2:** An agent asks you on an issue, keeps working, and hears your answer mid‑task.
