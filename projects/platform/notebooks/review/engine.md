@@ -1492,3 +1492,19 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **Discarded covers on r23 (plat-fetch's probe: 59–105 s to first byte).** Every refusal is 'packs since don't stream from its heads', even N=1. My lead for plat-pack: planStream's haves are only the cover's exact heads, but a push's cut.bottom is an older tip inside the cover, so a thin push fails. Fix direction: count covered tips (exactly, for counted covers), and test index-pack --strict on cover plus since.
 - **97 follow-up (plat-mainfix):** 42 of 45 r23 tips really are unreachable (land.ts queue and lock refs, rebased proposals). The recommendation, rev-auth's call: move marks stop blocking an unrestricted clone (the objects are already readable by id), unknown and hidden marks still block, and expiry marks unknown. Engine view: support it, since the reach walk grows with history; take the check out rather than fold it; keep since-packs' isStray consistent.
 - **since-stream (plat-pack, 1083de521): passes.** selectHeldTips counts a since-pack bottom as held when a ref was at it by the cover's ask with no replaced update since and stood at a cover head then. One DO SQL statement on ref_log_new, no engine call, planStream's bounds unchanged. r23 also needs 98 (move marks not blocking).
+
+## repack-turn (plat-md, f04bef54a): passes (rev-eng, 2026-12-17)
+
+What it does: a reclaim step yields while a repack is marked and the last job that ended wasn't a repack. Repack's swap, or a repack that finds nothing to merge, sends reclaim again.
+
+Why it can't stall:
+- Every end path re-sends reclaim, and every end of a non-repack job re-marks repack.
+- So the two alternate while both have work.
+
+Should: `selectLastEndedKind` sorts `pack_jobs` by `started_at`. That column has no index, and the table is never pruned, so every reclaim step reads every job the repository has ever run. It grows with history, though not with subrequests. Two older queries already do the same.
+
+Note:
+- A repack mark left with no queued message, after a transaction that threw and ran out of retries, now stalls reclaim as well as repack.
+- I haven't checked whether QueueSql ever gives up on a message.
+
+Checked, on plat-md's question: the engine stores no pack for a 0-object push. It stores only when `duplicates < num_objects` (main.rs:2971), so git-receive.ts:1238 lists nothing for a ref-only push.
