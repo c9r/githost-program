@@ -78,3 +78,45 @@ shell is one WebSocket held through the chain: a fixed count, whatever is typed.
   the endpoint rebuilds it so they're mutable). First seen live.
 - That a DO can relay a WebSocket it got from `getTcpPort().fetch` (Cloudflare's containers websocket
   example does it).
+
+## Codespaces secrets: the path (proposed by plat-codespaces, 2026-12-17; to agree with keys-lead and runner-cloud)
+
+The owner's first priority (lead, via platform-lead): GitHub's Codespaces secrets at the user, org and
+repository levels, sealed like Actions secrets, with selected repositories, present as environment
+variables in every codespace they apply to. The owner's Claude login becomes their codespace secret
+(`CLAUDE_CODE_OAUTH_TOKEN`). Here a codespace is an agent's machine.
+
+1. **Where the sealed value is kept:** in the keys store, sealed to the engine like the keys agents use
+   today (keys-lead's). A person's secrets at the person's object, an org's at the org's, a repository's
+   at the repository's. Each has a name and, at the user and org levels, its selected repositories.
+2. **Who opens it, and when:** the engine's ContainerDomain, **at the container's start**, in `options()`
+   beside `AgentKeys.agentKeys`. It makes one call to api's runner door, "the codespace secrets for this
+   agent", which answers the sealed boxes that apply. The DO opens them with KEYS_PRIVATE_KEYS and puts the
+   values in `ContainerStartupOptions.env`. That's the same moment GitHub sets them, when the codespace
+   starts.
+3. **How it reaches githostd:** only in the start options, from the DO to the platform. It never passes
+   through a queue, a job, the RunnerQueue or a log, and never through repo or auth in the clear (they hold
+   only sealed boxes). githostd passes the names on to sessions as it does keys' (`GITHOST_PASS_ENV`), so
+   the agent's Claude Code and its Bash see them, as in a GitHub codespace.
+4. **What a change does to a running agent:** nothing until **the container's next start**. That's
+   GitHub's rule too: a codespace takes a new or changed secret when it next starts. The agent's machine
+   restarts when it next sleeps and wakes. A "restart its machine" act can come later if it's wanted.
+
+**Which apply to an agent's machine:** GitHub's rule, with the agent's codespace standing for "a codespace
+for repository R", where R is the repository of the agent's goal (its issue's). They are the agent's
+owner's user secrets whose selected repositories include R, its org's secrets (an org's agent) selected
+for R, and R's own repository secrets. Names collide by GitHub's precedence (repository over org over
+user).
+
+**Real values, not stand-ins.** Keys keep their value outside the container and swap it in at the egress.
+Codespaces secrets can't do that, because a program uses them over anything, not only an HTTPS header. So
+the value is in the container's environment, as on GitHub. Since githost#111 the agent's Bash reads
+everything in its container anyway.
+
+**What it does to who may open a machine:** a shell reads the environment. So a machine holding a
+person's own user-level secrets opens only for that person, the same as Remote Control's rule (rev-auth's
+rule 2, made general). Repository and org secrets are readable by whoever may write there anyway (as on
+GitHub, where a repository's codespace secrets reach any codespace on it). rev-auth reviews.
+
+**Assumed, not checked:** that Claude Code takes `CLAUDE_CODE_OAUTH_TOKEN` from the environment for a
+login from `claude setup-token`, and that a container's start options can carry a few dozen variables.
