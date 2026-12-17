@@ -185,6 +185,22 @@ every further step would spend runner minutes. Turning Actions off needs a REST 
 called it large enough for the bar and took `workflows: write` off. So the size bar is measured at 410k commits,
 not the whole of llvm's main. In total, 33 pushes and about 30 minutes of pushing for 2.6 GiB.
 
+**The re-run, 2026-12-17 07:54, 2ea46d955: the bar is met for a clone.** That deploy carries /14 (cover parts
+past 64 MiB), /15 (clones beside jobs, builds weighed at 400 MiB + 256 B an object), clone-cap (a cold clone
+streams up to 48 stored packs, with no build) and 98. r112 was quiet, with 1 live pack and 410,529 commits:
+
+| operation | path | first line | first pack byte | total | received |
+|---|---|---|---|---|---|
+| clone (cold) | stream | 1.0 s | 1.0 s | 194.8 s | 2.08 GiB |
+| clone 2 | stream | 1.0 s | 1.0 s | 192.8 s | 2.08 GiB |
+| fetch (20 behind) | engine | 31.4 s | 32.3 s | 32.5 s | 999 KiB |
+
+A 2 GiB clone starts streaming in a second, cold or warm, at about 11 MB/s, with no build. The fetch waited
+30.1 s for an engine cache fill another request had begun (`cache filled by another request, waited 30.1 s`),
+most likely the search alarm's fill: gh-repo's commit walk of r112 fails (422, then no answer in 40 s) and each
+try fills the pack, 34–39 s. So a fetch of a large repository waits on whole-pack fills. That's the next item
+for the bar.
+
 **The clone, at 60%: fails.** A cold clone at 06:53:20 and another at 06:55:42 each gave 121 s with no
 `remote:` line, then `githost: the engine answered this clone whole, after its negotiation; try again`, exit
 128, no bytes. From sh-cfdeploy's lines:
