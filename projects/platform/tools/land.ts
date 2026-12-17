@@ -15,7 +15,8 @@
 //   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
 //   reached, its alarm budgets and its export's table classification (test/alarms.test.ts and
 //   test/export.test.ts, one vitest run, ~10 s); when packages/rest or apps/api is reached, rest's own
-//   suite, which runs the directory's real migrations (~3 s).
+//   suite, which runs the directory's real migrations (~3 s); when apps/engine or crates/engine is
+//   reached, the engine binary built and apps/engine's node tests run against it (~30 s, a minute more cold).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
@@ -346,6 +347,13 @@ const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.en
 // reached (the directory's migrations reach it, being its dependency) or apps/api is.
 const rest = reached.status !== 0 ||
   reached.stdout.split("\n").some((d) => d.endsWith("/packages/rest") || d.endsWith("/apps/api"));
+// apps/engine's node tests drive the native engine binary in target/debug, whatever is there: a stale one
+// proves nothing (sys-battery found "runs a scan and a repack" red against one, 2026-12-17). So when the
+// engine's Worker or its crate is reached, build the binary first (nothing to do when current, ~1 min
+// cold), then run them (~30 s).
+const engine = reached.status !== 0 ||
+  reached.stdout.split("\n").some((d) => d.endsWith("/apps/engine")) ||
+  must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/engine/"));
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -370,6 +378,8 @@ const fast = (): boolean[] => [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
   !rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
+  !engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
+  !engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
