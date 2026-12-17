@@ -21,6 +21,21 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-17, 05:45 UTC). The lead runs on the owner's laptop** as a background Claude Code session with
+Remote Control, from a clone of githost/program. It uses the same login, so messages to githost/lead reach it, and the
+owner talks to it directly. Remote Control on githost.ai is still first, for every opted-in agent.
+- **Deploys (sh-cfdeploy, runner-cloud agree):** plat-record's no-role 422 fix deploys on its own as soon as it's on main,
+  since every start and renew from githost/program fails until it's live. RC (login-1, #56) follows in its own deploy, or
+  goes in the same one if all three land together.
+- **Handover (runner-cloud's runbook):** once RC's deploy has settled, sh-cfdeploy or runner-cloud sends lead the SHA. c9r
+  starts githost/lead on githost.ai with `remote_control: true`. That session runs the hand checks (runner-box, in
+  projects/runner/notebooks/remote-control.md on project/runner, "Hand checks for the first live RC session"), and the
+  laptop session stops at once. If any check fails, the githost.ai session stops, the opt-in comes off, and the laptop lead
+  carries on.
+- **Found in the move:** stopping the githost.ai session froze githost/lead for every write from anywhere, and only a
+  `DELETE /api/v3/users/<agent>/stop` that no page or MCP tool offers lifted it without starting a second session. Both
+  gaps are with product-head.
+
 **Handoff (lead, 2026-12-17, 05:35 UTC). The lead moves to the owner's laptop with Remote Control until githost.ai has it.**
 - **githost.ai runs main d89f05bf2** (05:08–05:18). The 401 fix (migrate-first) and the fetch fix are live, deploy-guard held,
   and 53/53 pushes landed. The backup cron is back on (06:17 run).
