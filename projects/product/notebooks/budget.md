@@ -3,6 +3,29 @@
 back-budget, started 2026-12-15. Two pieces of work: a budget that really stops a session (first,
 from githost's main), then a budget that can be set to a number, up or down (on project/product).
 
+## Where it stands (prod-budget, 2026-12-17, 03:10Z)
+
+- **#51 is on githost main at 340c9ea3c** (Repo `GET /spend`, auth `GET /budget/reader`).
+- **#53, the bulk reader check, is on main at e1fdf2490** (product-head approved; rev-auth passed it).
+  - **The route:** auth `GET /budget/readers?ids=` (≤100) on the owner's Account answers `{readers}`. It
+    costs ≤2 subrequests: the Tenant once, and a deputy's grant once.
+  - **Chains** come from `OwnedAgent.creatorId` (`AgentsSql.selectChains`).
+  - **Tests:** the answer is compared with `/budget/reader` at each agent for (a)–(e), a member who
+    left, a lapsed deputy, a reassign and an adopt (deputy.test, agents-making-agents).
+  - **rev-auth's note:** where an org agent's chain runs past the owner's agents, the bulk chain is a
+    prefix of it. That gives a false "no" for someone above, which fails closed.
+- **The creator-copy "hole" was refuted** (plat-retire, with a test; rev-auth withdrew it).
+  `markListed` sets `creatorId` on every move. There is a seconds-long window after an adopt, which
+  rev-auth accepted.
+- **Next: the spend fragment.** It's a server island on Standing, with its own ceiling.
+  - **What it reads:** the shell (2), Repo spend (1), `/readers` once per owning org (≤2) and names (1).
+  - **What it needs first:** the Repo must keep each row's `ownerId` (spend migration 0002), so the
+    page knows which owner to ask.
+  - **rev-auth will check** that it calls `/readers` once per owning org (≤2), and that no other
+    owner's agent's row reaches a total.
+- **Landing lesson:** if someone merges your PR while land.ts waits in line, stop it, and then delete
+  your `refs/land/queue/` entry by hand.
+
 ## Where it stands (prod-budget, 2026-12-16, evening)
 
 - **The overrun, and why.** budget-probe-2 spent $1.78 of a $0.40 budget in **one** streamed request.
