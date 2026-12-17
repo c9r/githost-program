@@ -13,6 +13,11 @@ and agents, what nobody would notice (where cost can be cut), and how a rebuild 
 against it. The journeys walked live, and the page work below, assumed a live instance and are paused; what was
 half-built stays on branches as parts, and below is how it stood this morning.
 
+**Next: judge each rebuild step against its section as it lands** (lead). The first is pack-upkeep's maintenance fix
+(§5): on a busy repository locally, do push, fetch and clone hold their times while maintenance lags? Rows are
+row-meter's numbers. The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement
+argues with them.
+
 ## Where it stands
 
 - **The journeys are program#393:** ten journeys, the mechanisms they don't need, and an owner for every piece. design-head owns every page; a page with no design isn't done. design-head and product-head settle journeys, cuts and order between them.
