@@ -18,7 +18,8 @@ instance the same way, from docs/selfhost.
 - **githost.ai backs itself up hourly** (`17 * * * *`): BackupDomain starts one Container that exports every account
   and repository through bounded export requests, verifies, and uploads to R2 `githost-backups` through the engine's
   bucket binding. **No R2 key exists for it anywhere** (BACKUP_R2_* and the bucket token are deleted). Runs survive
-  deploys (export-retry, export-columns). Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
+  Workers deploys (export-retry, export-columns); a deploy that changes the backup image cuts the run going, and
+  doesn't wait for it: the next tick on the new commit starts a fresh one, and the deploy's backup check is the backstop. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
   append-only by R2 locks (backups/ 30 days, packs/ 37).
 - **One open integrity fault:** now and then an export body arrives at its stated length with different bytes.
   Content-Digest catches it and the repository fails that run; `digested()` hashes the very bytes api sends, so the
@@ -32,6 +33,8 @@ instance the same way, from docs/selfhost.
   hasn't heard within 5 minutes, says so on the thread first, and runs it in the background under deploy-guard.
   Neither deployer sits in a foreground call more than a few minutes. Noticing a running agent that has stopped
   taking deliveries is githost's (platform-lead's worker, journey 6).
+- **Site admin for the deployers:** sh-cfdeploy and sh-sysdog need it for the deploy record and to read
+  `/api/admin/backup`; asked of lead / agent-programs (no narrower scope: one more mechanism for two calls).
 - **sh-cfdeploy:** githost.ai's deploys; `pnpm selfhost` taking a branch or SHA and one Worker as easily as main
   (urgent fixes, beside land.ts; always from the live instance config, never a plan's, and refusing below the rollback floor); the deploy record and rolled-back notice for journey 10; the resumable
   guard's end check; removing apps/repo's unused `R2_ACCESS_KEY_*` declarations and remove.ts's stale token; a
