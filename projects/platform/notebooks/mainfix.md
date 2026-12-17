@@ -846,3 +846,9 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - A second one: the tip kept again in the window. `markMoved` dedups, so the re-mark is a no-op; the fix is a guard, `RefsSql.keptSince`. A mutation test confirms the guard matters.
 - **Dropped from the doc:** `moved_seq`/`moved_cleared`. Per-tip marks make them unneeded, and there's no migration.
 - **Checked:** the full apps/repo suite, 2,544 passed.
+- **04:22: landed on main at b7ed0f7ee** after rev-auth's pass. rev-auth agreed with three of 97's assumptions:
+  - Excluding queue refs and pull heads from the reach set is a strict subset of the advertisement, and right, because both move without leaving a mark.
+  - Folding an unreached tip fails closed.
+  - Writing `refs` only through `RefsSql.apply` was checked in code (it's the only insert or delete on the table).
+
+  Still unmeasured: how long a check takes on r23, and how the clears split from the folds. Both show in the `packs: moved reach:` log line.
