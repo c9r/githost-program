@@ -16,6 +16,12 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 - **plat-git lines-on (926a564cb): passes.** RepoService's fetch sends `Accept: LINES`; the system
   test pushes until a clone waits for its cover (v2 and v0), checks each clone whole, before the
   subrequest-bound check. Optional: a `-q` clone in the system test too.
+- **plat-d1 export-columns (8267ef67f), a snapshot kept through a deploy: one fix asked**
+  (2026-12-17). "Whole" (manifest columns live, saved and copied tables there) misses a table
+  rebuilt without carrying rowid (SQLite's create-copy-drop-rename): rowids renumber, so `top` and
+  the saved `_rowid_`s point at other rows and pages read wrong, silently. Asked to record each
+  table's rootpage at the snapshot and drop on a change (fails safe under auto_vacuum). Noted: a
+  backfill on a big table copies every row at or below `top` into the saved table.
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
