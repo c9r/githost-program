@@ -27,7 +27,13 @@ instance the same way, from docs/selfhost.
   or on a fresh instance. Until then the dogfood stays installed, stopped.
 
 ## Who's on what
-- **sh-cfdeploy:** githost.ai's deploys; the deploy record and rolled-back notice for journey 10; the resumable
+- **Who deploys:** sh-cfdeploy, and selfhost-lead as the second deployer once agent-programs saves its own key
+  (lead's choice, accepted: a lead is reliably awake and reading). The second takes any deploy ask sh-cfdeploy
+  hasn't heard within 5 minutes, says so on the thread first, and runs it in the background under deploy-guard.
+  Neither deployer sits in a foreground call more than a few minutes. Noticing a running agent that has stopped
+  taking deliveries is githost's (platform-lead's worker, journey 6).
+- **sh-cfdeploy:** githost.ai's deploys; `pnpm selfhost` taking a branch or SHA and one Worker as easily as main
+  (urgent fixes, beside land.ts; always from the live instance config, never a plan's, and refusing below the rollback floor); the deploy record and rolled-back notice for journey 10; the resumable
   guard's end check; removing apps/repo's unused `R2_ACCESS_KEY_*` declarations and remove.ts's stale token; a
   write-up of `code_update_strategy: immediate` for platform-lead.
 - **port-backup-auth:** backup-report (admin `GET/POST /api/admin/backup`), then upload concurrency (8–16 small
