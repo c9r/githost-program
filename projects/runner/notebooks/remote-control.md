@@ -45,6 +45,19 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   token: `GET /claude-login` takes the lease, answers 409 while another container holds it and 404 when the agent isn't
   opted in; `PUT` keeps a pair only if `expiresAt` is newer; `DELETE /claude-login/lease` on the session's end. A
   lease must also expire on its own, for a container killed without the DELETE.
+- **rev-auth's conditions on the store's design** (03:30Z), which the code is held to:
+  - auth reads the agent's standing and the owner's flag as they stand now, on every door call. A stop, a retire, a
+    revoke or the flag turned off frees the lease at once and cuts the login at the next renewal, within a minute. The
+    flag the job's boot carries is only the engine's early 404 (runner-kit keeps the flag where auth's call reads it).
+  - a 409 to a non-holder says "held, until T" and never names the holder.
+  - tests: no export or backup returns the pair, checked by table name. In githostd, the agent's sandboxed session is
+    refused when it tries `cat`, `cp` or a symlink to the credentials file, and the file is never in a save, a transcript
+    or a backup.
+- **Known limit, until a second agent opts in:** a holder can PUT any well-formed pair with a later `expiresAt`, so a
+  compromised container could swap in another claude.ai account. The next holder's sessions, and what the owner types
+  into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
+  a second holder exists, either the engine ties a PUT to the seeded account (it compares the account id the new token
+  answers to with the seed's), or githost does the refreshing and containers never PUT.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
