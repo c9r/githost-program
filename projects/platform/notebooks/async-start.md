@@ -62,3 +62,13 @@ happens on the agent's own queue, where it can be retried.
 Landed on main as 35a2a02750b81b66583caf3e272f89962f6882ed. The auth suite passed 840/840 on the merged branch, and api passed 1228/1228 on main afterward. mcp's one red was prod-reach's transcript `save` missing from docs/api/mcp.md's table, not this work. I'm fixing it.
 
 sys-battery bisected test:web's board "delete-comment 409" to record-403 (3e1d02f1b), but that was wrong: a whole-suite run on a clean main checkout with that commit in it passed the board check (150 pass). The 409 is intermittent, probably a stale `base` read before the edit was indexed.
+
+## The board's 409, found (plat-record, 2026-12-17 05:00)
+
+The board's 409 was real, not timing in the test. Before githost's own write lands, a **diff** pass may already have read the branch. That pass would then put the old blob back and clear the write's note (`applyIssues` applied a diff to every file it named, while `swapNext` already guarded rebuilds). Fixed on main at 0bb45dcaa2e4b1d8b995c4e1d72a4b9a52fe2a1f: a diff whose tip isn't the branch's keeps a noted row that differs from what it read, and moves that row's `was` forward, so its change isn't told twice.
+
+Also from this round:
+- #19 (b)+(c) landed at 4314c29d55e670edf0959a4a321b71d9a5bf4716.
+- The mcp docs fix (`save`) landed at 83e79e7f18936de4147885d0d92147556839a56d.
+- `body_html` on one comment is on proposal/plat-record/comment-html-1, waiting for review.
+- land.ts's `release()` now checks that the lock is gone. A refused delete left mine behind for 20 minutes.
