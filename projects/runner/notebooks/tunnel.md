@@ -66,8 +66,11 @@ project/platform.
   scp takes the quotes literally. `cp -e` and `cp -- -O` work.
   - Making the server unquote would break real SFTP paths, so I left it as GitHub's behavior. The
     codespaces docs should say so (told plat-codespaces).
-- **gh's management API host must start with `cp.`,** or gh prefixes the cluster id. Locally, a
-  `cp.localtest` name reaches the stand-in through HTTP_PROXY, because /etc/hosts is read-only here.
+- **gh's management API host:** go/tunnels prefixes `<clusterId>.` to it unless the host starts with
+  `cp.` or already starts with the cluster id (`buildUri`). Tested: `serviceUri` githost.localtest
+  with `clusterId: "githost"` gets no prefix, and `clusterId: "other"` does. So the instance's own
+  origin works, with `clusterId` set to its hostname's first label. cs-rest's plan. Locally, the
+  stand-in's names reach it through HTTP_PROXY, because /etc/hosts is read-only here.
 
 ## Left out, on purpose or for later
 
@@ -78,6 +81,6 @@ project/platform.
 
 ## For the chain (told plat-codespaces and cs-rest)
 
-- `serviceUri`'s host must start with `cp.` (or `<clusterId>.<host>` must exist). go/tunnels
-  prefixes the cluster id otherwise (manager.go:202, `isCustomDomain`). `clientRelayUri` is free.
+- `serviceUri` on the instance's origin, with `clusterId` its hostname's first label (`githost`
+  on githost.ai), or a `cp.` host. Either avoids go/tunnels' cluster prefix. `clientRelayUri` is free.
 - The JSON shapes gh accepted are in crates/githostd/gh-tunnel.ts on githost#125.
