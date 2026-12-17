@@ -75,9 +75,9 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   Code runs git in its cwd outside the sandbox, so a planted fsmonitor or hook would run with the login readable. Fix:
   `denyWrite` covers what the Edit denies cover, or the cwd is never a repository. Hand-run refusals go in the PR, with
   Grep and Glob checked on the file. The login door's host also gets a WebFetch deny. Once per boot, settled
-  (rev-auth): a boot may take the login again only after its own DELETE and while no lease is held. A boot that lost its
-  lease doesn't, until it boots again. The deploy gate's `curl` test includes a background process left behind by the
-  agent, refused after the DELETE.
+  (runner-cloud, on rev-auth's preference): strict, with no retake. A stop and resume after the login was given and
+  released gets a fresh container start, and githostd never keeps the pair in memory between sessions. The deploy gate's
+  `curl` test includes a background process left behind by the agent, refused.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
