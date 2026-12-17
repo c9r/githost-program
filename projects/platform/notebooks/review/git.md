@@ -6,6 +6,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-pack rehead (rehead.rs, cover.rs `reheaded`), wire half: passes** (2026-12-17).
+  - Checked: the OFS encoding, the rewritten distances, the entry bounds, the CRC on the original
+    bytes, and no trailer after a failure.
+  - Suggested tests: 64-bit offsets via `pack-objects --index-version=2,0x20`, and a REF_DELTA pack on
+    a dropped base.
+  - Asked whether the flight's `bytes` (the sum of the sources) is ever treated as an upper bound,
+    since re-pointed offsets can grow. Pushed, waiting to land.
 - **plat-pack's re-headed cover design (cover-flight.md): the wire claims hold** (2026-12-17).
   - Measured with git 2.47.3: `index-pack --stdin` accepts a pack holding one id twice, and `--strict`
     refuses it ("appears twice in the pack"). A client with fsckObjects set gets `--strict`, so dropping
