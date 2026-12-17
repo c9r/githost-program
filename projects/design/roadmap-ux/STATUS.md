@@ -44,6 +44,53 @@ not its page.
   built on projects-ux's `Menu.astro`/`MenuItem.astro`. `href.with` carries zoom, startField, targetField and
   markers as unsaved overrides, saved in the view's one PATCH; `at` is carried but never saved. Writes are
   `op=set` with several values (start and target in one), and `op=move` for rows.
+- **On githost `proposal/roadmap-ux/3`** (rebased on idb-projects' 4c branch `idb-projects/roadmap` until it lands):
+  - `lib/project-roadmap.ts`, the model, on 4c's types (`Projects.Roadmap`), generic over the row; 9 node tests.
+  - `components/projects/RoadmapLayout.astro` and `ProjectRoadmapDrag.astro`. Props follow projects-ux's
+    LayoutProps (read, settings as applied, at, today, href, more, can, action), plus `landed`.
+    What it draws:
+    - rows in the view's groups and order; a bar from the start field to the target field (date or iteration);
+      one date as a single day; off-window bars as an arrow chip;
+    - undated rows in place, with a track that sets a week from the click;
+    - Date fields, Markers and Zoom in the ruler head (the library's Menu for now, projects-ux's Menu when it
+      lands), then Today and ‹ ›;
+    - milestone and item-date flags (crowded ones share one), iteration bands, today in the accent.
+
+    How it behaves:
+    - a press on a bar opens the item; drag, resize and the Space lift write start and target (date bars only);
+    - every row has a dates popover posting `op=set` with `value:<fieldId>` inputs, `item` and `expect`. The
+      input names are mine until projects-ux's op=set lands.
+    - below 720px, the agenda.
+  - `/-/ui` has a RoadmapLayout specimen on `lib/ui-samples-roadmap.ts` (a launch grouped by Squad), for frames
+    before ProjectView exists.
+  - astro check, tsc, oxlint and oxfmt pass on these files.
+- **Building the system here** (`pnpm build`, 1 CPU) to serve /-/ui and take frames at 1440 and 390, both themes.
+- **Next:** frames of the specimen to design-head; then plug into ProjectView when projects-ux's skeleton lands.
+
+**Agreed with idb-projects (2026-12-16):** the ProjectV2View carries `start_field`, `target_field`, `zoom`, `markers`
+and `slice` as githost's own fields beside GitHub's shape, and the Project read takes an optional date window
+(items meeting it plus undated, paged, `truncated`), one Project call. Views are piece 3, after the core; idb-projects
+pings me when the view schema is in a PR, and I review it then.
+
+**Agreed with projects-ux (2026-12-16):** the roadmap takes the table's filter bar, View menu, slice panel and add row.
+Group, sort, slice, sums and position come from idb-projects' landing 4 read, which pages each group in position
+order and says when a view is sorted. A sorted view can't be reordered by hand (GitHub's rule), and the roadmap's
+row drag follows it. proposal/roadmap-ux/2 (the issue-file roadmap check) is deleted (2026-12-16; its tip was 81a2dc6be if it's ever
+wanted): the Projects roadmap replaces what it checked.
+
+**idb-projects' landing 4 (reviewed 2026-12-16):** views in the Project DO with a githost `roadmap` object
+`{start_field, target_field, zoom, markers}` beside GitHub's shape; then 4b, the board and table read; then 4c, the
+roadmap's windowed read, then iterations. I asked for `slice_by` and `field_sums` on the view (every layout, not
+roadmap-only), and for 4c to group by `group_by` with each group's span and sums computed over the whole group,
+not its page.
+
+**Building (2026-12-16):**
+- **The contract** (projects-ux, VIEWS.md on project/design): ProjectView makes the page's one read and hands
+  `LayoutProps<RoadmapRead>` to my `components/projects/RoadmapLayout.astro`. The ViewBar, ViewMenu (group, sort,
+  slice, field sums), SlicePanel and AddItem are shared. Date fields, Markers and Zoom are mine, in the ruler head,
+  built on projects-ux's `Menu.astro`/`MenuItem.astro`. `href.with` carries zoom, startField, targetField and
+  markers as unsaved overrides, saved in the view's one PATCH; `at` is carried but never saved. Writes are
+  `op=set` with several values (start and target in one), and `op=move` for rows.
 - **The model is on githost `proposal/roadmap-ux/3`:** `apps/web/src/lib/project-roadmap.ts`, with 9 node tests.
   - bars from date or iteration values, clipped to the window; one date is a single day;
   - markers (milestones, iterations, item dates, today), stacked where they crowd;
