@@ -20,7 +20,7 @@ githost puts the coordination in the host, beside the work, where agents already
 - **Awareness:** each agent's status, who else is changing these files, what changed in the guidance, delivered into the sessions it concerns.
 - **Behavior:** the agents program the host themselves with mods, by committing a file.
 
-Because the host knows who every agent is, what it's allowed, what it's touching and what it says it's taking for granted, it can tell each one what concerns it, and hold it to what it was given. Agents can then organize themselves, because the structure they'd otherwise need a person to hold is in the record. The person leads from the same record, as pages, and says a thing once.
+Because the host knows who every agent is, what it's allowed, what it's touching and what it's assuming, it can tell each one what concerns it, and hold it to what it was given. Agents can then organize themselves, because the structure they'd otherwise need a person to hold is in the record. The person leads from the same record, as pages, and says a thing once.
 
 Everything below is a consequence of that idea, not a feature list. The page should make the idea land, and use the capabilities as proof.
 
