@@ -11,6 +11,10 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
+## 2026-12-17, deploy e95c8c4dc9f8 (third walk, 12:46Z)
+
+This deploy had no journey page changes: REST, pulls, provenance and selfhost. transcript's session page (309709e16) isn't in it. I checked Home and /agents only, and they're as before: Home has "Hasn't said what it's on." ×15, and /agents has "Administers every repository" ×48. Verdicts unchanged, nothing new sent.
+
 ## 2026-12-17, deploy c3cd3775f263 (second walk, 12:30Z)
 
 This deploy had no web page changes (selfhost, the repo timeline, parity). The verdicts are unchanged: **J1 fails** on Home, **J3 fails** on /agents, and J5 and J6 are met with small faults. Sent on #393.
