@@ -135,6 +135,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   under "Hand checks for the first live RC session".
   **In the same window (product-head's ask):** once main at or past c34298d0f is deployed, c9r also grants githost/lead
   `organization_projects: write`, signed in, so lead can pass it to projects-ux (githost#69).
+- **06:26Z:** rev-auth's session stopped taking deliveries at 04:44Z, so the re-reviews of login-1 (now 742c94725) and #56
+  (4a8f44d0d, approved by runner-cloud) went unheard. platform-lead renewed rev-auth with both first, and reviews #56
+  itself if it hasn't passed by 07:00Z. The no-role fix deployed (main 0a7f85ac4, engine at 06:19Z). Estimate to lead and
+  c9r: the lead live on githost.ai at about 08:00Z.
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
