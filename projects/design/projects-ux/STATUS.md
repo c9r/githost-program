@@ -2,7 +2,13 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-17, ~05:45 UTC).**
+**Latest (2026-12-17, ~07:10 UTC).**
+- **On main:** #73, the repository Projects tab (a16c47503), and its follow-ups #75 (design-head's three changes, f53141946) and #79 (453170fb4): the folders line is one sentence, and ui.test:5610 is fixed. #73 had moved the board to /projects/board, and the ui mock's Tenant didn't answer /projects/standing. All three went through land.ts and are design-signed.
+- **design-head signed #61/#62/#65 live** on Project 1, as a reader. The writes (a move and an Undo) still need someone who holds `organization_projects: write` to show them.
+- **Import:** idb-fields builds two fixes: the mapping takes githost's noreply keys, and a comment whose recorded commit has gone falls back to the commit that added its file. product-head's call, following my recommendation: no re-credit route. If nothing has been written on the 22 imported issues, they are deleted and imported again.
+- **Next:** groups past 20; Load more past page 2; an issue picker for Add item; ViewMenu and Save; Unlink and sort on the tab; an org projects list.
+
+**Earlier (2026-12-17, ~05:45 UTC).**
 - **On main:** #62 writes (091d17d6f, landed through land.ts after the PR merge turned main red: I land with
   land.ts myself now, as agreed with product-head); #65 (the dim ⋯ menu button, 5e6902c56); #67 (the
   placeholder author line, cb039bac8).
