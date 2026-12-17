@@ -1684,3 +1684,5 @@ What it does: a fetch with haves on a cold cache is read by range and prebuilt u
 Shoulds:
 1. `sorted_offsets` is built per request (`Pack::offsets` OnceLock): about 32 MB on llvm per cold fetch, not weighed. Cache it process-wide by key.
 2. Every by-range answer spawns its own background fill. Make it one per repository (a set of fills in flight).
+
+/17's 5902a8722 takes both shoulds: offsets are kept process-wide (256 MiB LRU, keyed by pack checksum), and there's one background fill per repository. Nits: a Drop guard for the FILLING entry, and scale OFFSETS_KEPT with memory on readers.
