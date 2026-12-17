@@ -318,3 +318,9 @@ cs-3, one branch per step, through the merge queue:
 a person's own agents that can already push to R. The person's lever there is the agent's grant (MECHANISMS §2).
 cs-3 writes that lever into the docs' Codespaces section: "to keep a secret from one of your agents, don't let it write
 the repositories the secret is selected for".
+
+**A plain `{value}` on PUT goes (keys-lead, keys-store, 2026-12-17).** GitHub takes only `{encrypted_value, key_id}`,
+sealed to the level's key, and so will githost: Codespaces and Actions, user, org and repository. It never bought
+secrecy, since repo opens a `gh`-sealed value and reseals it to the engine pair or DATA_KEYS. Dropping it is about one
+path, GitHub's. The web pages seal in the browser with the level's public key, as `gh` does (tweetnacl's sealed box).
+This is in cs-3's first step, with secret-names.ts.
