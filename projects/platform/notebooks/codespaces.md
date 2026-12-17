@@ -240,7 +240,7 @@ login from `claude setup-token`, and that a container's start options can carry 
   - It makes 5 subrequests at most.
   - It answers `{secrets: [{name, level, deliver: "value", box} | {name, level, deliver: "stand-in",
     secret, where}], more}`, with precedence already settled and at most 100.
-  - The login is not in it: it's the user secret `CLAUDE_CODE_CREDENTIALS`, given through the existing
+  - The login is not in it: it's the user secret `REMOTE_CONTROL_CREDENTIALS_JSON`, given through the existing
     login door (lease, reseed, write-back) only when Remote Control is on and `remoteControlBy` is its
     person.
   - **keys-store writes `CodespaceSecrets.forStart`** and its merge into ContainerDomain's `options()`,
@@ -262,7 +262,7 @@ design is keys-store's in projects/keys/notebooks/codespace-secrets.md on projec
 | What | Secret name | Level, and where to PUT it | Who may set it |
 |---|---|---|---|
 | The setup-token (`claude setup-token`) | `CLAUDE_CODE_OAUTH_TOKEN` | **Org: githost.** Sealed to `GET /api/v3/orgs/githost/codespaces/secrets/public-key`, then `PUT /api/v3/orgs/githost/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN {encrypted_value, key_id, visibility}` | an owner of the org who is a site admin (Anthropic's subscription terms) |
-| The Remote Control login (`.credentials.json`'s text) | `CLAUDE_CODE_CREDENTIALS` | **User: c9r**, the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/CLAUDE_CODE_CREDENTIALS {encrypted_value, key_id}` | the person themself, as for the setup-token |
+| The Remote Control login (`.credentials.json`'s text; the name is githost's, since Claude Code has no variable for the login, and deliberately not under Anthropic's `CLAUDE_CODE_` prefix) | `REMOTE_CONTROL_CREDENTIALS_JSON` | **User: c9r**, the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/REMOTE_CONTROL_CREDENTIALS_JSON {encrypted_value, key_id}` | the person themself, as for the setup-token |
 
 Both are sealed with GitHub's sealed box (libsodium `crypto_box_seal`) to that level's public key, as `gh secret set
 --app codespaces` does.
@@ -273,7 +273,7 @@ Both are sealed with GitHub's sealed box (libsodium `crypto_box_seal`) to that l
   from every running agent's next call. Claude Code's own process never gets it: it keeps its placeholder. The
   agent's commands get the org secret in their environment only if its selected repositories include the agent's
   repository (GitHub's rule), through `CLAUDE_ENV_FILE`.
-- `CLAUDE_CODE_CREDENTIALS` is never an environment variable. githostd takes it through the container's login door
+- `REMOTE_CONTROL_CREDENTIALS_JSON` is never an environment variable. githostd takes it through the container's login door
   (`login.internal`, the lease route, runner-box's #116) and writes it to `.credentials.json` under
   `CLAUDE_CONFIG_DIR`, only when the agent has Remote Control on and `remoteControlBy` is c9r. A refreshed pair is
   written back to the same secret by the holder. A new value reaches a running RC session at its next lease renewal
