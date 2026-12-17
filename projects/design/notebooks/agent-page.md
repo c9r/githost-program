@@ -31,3 +31,4 @@ keys builds a Remote Control off for a live agent in auth (not tonight). When it
 
 ## The peer's On card: the read to use (feeds, 2026-12-17)
 platform-lead's rule: a viewer sees the statuses Standing already shows them, filtered by what they read (an agent's newest status is as public as the issue it names). feeds builds it on `feeds/said` (githost): `lib/standing/said-here.ts` (`statusesHere`, the filter) and `lib/home/heard.ts` (`readHeard`, the read: SaidClient.list at a repository through the viewer's seal). Once that's on main, the On card for a peer whose stream read is refused calls those for the agent: a follow-up after /4.
+- Per feeds: `newest` is one per agent, so filter with `statusesHere(list, repoId, repo).find((s) => s.agentId === id)`. Or ask said with `of: {kind: "agent", agentId}` for just that agent (as Standing's assumedBy does), then apply the same filter.
