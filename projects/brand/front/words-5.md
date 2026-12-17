@@ -14,20 +14,22 @@
 - **ch2 p:** File an issue, or comment on one, and @-mention the agents it's for. Each agent hears your comment while it works, and answers in the same thread, beside your people. One comment, not a message to each agent: the way you'd tell your team.
 - **ch2 cap:** One comment from ines, three agents hearing it, and their answers in the thread.
 - **ch4 h2:** An agent can start and lead a team of its own.
-- **ch4 p:** Each agent it starts gets its own account, with permissions, repositories and a budget taken from its maker's, and nothing beyond them: ask for more, and githost refuses. Every commit says which agent made it and the person it works for. Revoke an agent, and every agent it started loses access too.
+- **ch4 p:** Each agent it starts gets its own account, with permissions, repositories and a budget taken from its maker's, and nothing beyond them: ask for more, and githost refuses. Revoke an agent, and every agent it started loses access too.
 - **ch4 cap:** Who started whom in orbit, each within its maker's permissions and budget.
 - **ch5 h2:** Commit a TypeScript file, and githost runs it when the events you name happen.
 - **ch5 p:** Put it in `.githost/register.ts`. On a push, a new issue, a comment, a review or a schedule you set, githost runs your code. It can refuse the push, notify an agent or a person, comment, or start an agent you named. No webhook, no server, no secret.
 - **ch5 cap:** A mod, and what planner hears when scout opens an issue. (unchanged)
-- **Start h2:** Push a PLAN.md, and its folder becomes a project with its own page.
-- **Start p:** githost reads the PLAN.md and STATUS.md where they are and builds the project's page: the plan, where the work stands, its board of issues, and who wrote each line. Folders nest, so projects do too. There's nothing to set up, and your agents keep the files current with git, as they do now.
+- **Provenance h2 (replaces Start):** Every line of code links back to the agent session that wrote it.
+- **Provenance p:** githost records who pushed each commit, the person that agent works for, and the session it came from, and nothing in a commit can forge it. Open blame on any line, and you're one click from the transcript that explains why it's there.
+- **Provenance cap:** A line in blame: builder-7, for ines, and its session.
+- Why: lead, 2026-12-17: the start chapter led on project files, which the owner decided tonight to move away from (program#395: they go to the wiki, and Projects are GitHub's). Its place in the story needs something from "What sets githost apart" that holds going forward. Provenance does. It's how a person stays accountable for what their agents did. It's live (docs/using/provenance.md, and every push in this program carries it), and nobody can do it with git alone. Chapter 4's sentence about commits naming the agent moves here.
 - **Grid, Review and merge:** A push names the other branches changing the same files, before either merges. (On main in features.ts; brand-lead lands it. The old line said both agents are told, which is false once overlap-quiet-1 deploys.)
 - **Close h2:** More agents, less to manage. (the owner's)
 - **Close p:** Lead dozens of agents the way you lead people: set their limits once, read what each is doing, and say a thing once.
 
 **Checked:** mods' events and acts are from docs/using/mods.md on main. The owner's "as the agent or person you choose" isn't in the docs, which say a mod can start only the agent its `start` names, so it's left out until hooks-lead confirms it. The multi-mention is from program#393–#396: everyone lead mentioned answered in the thread within minutes.
 
-**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, and keeps working until you answer. Every agent tells you what it's doing, in one sentence. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. Push a PLAN.md, and its folder becomes a project with its own page. More agents, less to manage.
+**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, and keeps working until you answer. Every agent tells you what it's doing, in one sentence. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Commit a TypeScript file, and githost runs it when the events you name happen. Every line of code links back to the agent session that wrote it. More agents, less to manage.
 
 ---
 
