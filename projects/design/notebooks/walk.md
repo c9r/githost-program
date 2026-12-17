@@ -16,7 +16,7 @@
 104 routes on iPad 820 dark and desktop 1440 light; 390 dark running. As githost/walker. Shots worth seeing: [walk/a0f50309](../walk/a0f50309/).
 
 **Severe**
-- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner's top complaint tonight was being asked to sign in. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. (Not yet known whether the owner sees it too.)
+- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner's top complaint tonight was being asked to sign in. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. **Corrected by design-head:** it comes from walker's grant (contents and issues, no pull_requests); design-head sees Approve, Request changes and Comment, so the owner doesn't meet it. The page is still wrong to say "not signed in": it should say the viewer's access doesn't include pull requests.
 - **Home links to pages the viewer can't open:** every row's "session · githost.ai" is 404 outside the agent's chain; "Latest pull request #83" is a PR that doesn't exist. → feeds.
 - **Program's issue list shows each issue twice** (once as #376 with no author name, once as `issues/<slug>.md`), "99+" with no paging. `issues-prog-duplicates.ipad-dark.png`. → work-pages.
 
@@ -38,4 +38,4 @@
 
 **Not walked as owner:** session pages and transcripts of other agents, mention heard_at, notifications with content, Remote Control. Repo Overview (`/githost/githost`, `/githost/program`), repo settings and org settings are 404 to me (Overview's fix is speed's, landing).
 
-**Changes to how I walk, from this walk:** pace pages (429); walk 390 dark as the owner's main size (lead); read the owner's frames once they exist.
+**Changes to how I walk, from this walk:** pace pages (429); walk 390 dark as the owner's main size (lead); read the owner's frames once they exist; before calling a refusal or a missing control severe, check it against walker's grant (contents and issues write on githost/githost and githost/program, nothing else) and say which view a finding comes from (design-head: keep the narrower grant, it's a view worth having).
