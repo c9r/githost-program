@@ -1834,6 +1834,12 @@ At 10:02:49, covers were dropped with "a rewrite in doubt of what it kept". I ch
 - A stale record without `visible` is re-run (reclaim.rs `finished`).
 - So only an old engine causes it: the changeover. It shouldn't recur.
 
+**Correction (plat-md, with a failing test): that was wrong.**
+- Every report is read back from the record, as `Record.kept: Option<Option<Extra>>` with `serde(default)`.
+- So a `"kept": null` written for `Some(None)` reads back as `None`.
+- So a rewrite that kept nothing apart reports no `kept`, and the Repo calls it unsplit: `markUnknown("all")` plus `dropAll`, on most of r23's rewrites. It likely also causes the 10:07 "hidden pack is marked".
+- I checked how a fresh run answers, not the read-back. plat-md's fix: a deserializer that keeps a present null as `Some(None)`.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
