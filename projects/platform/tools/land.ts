@@ -213,10 +213,10 @@ function stop(why: string): never {
   const program = git("-C", dirname(self), "rev-parse", "--show-toplevel");
   const fetched = program.ok && git("-C", program.out, "fetch", "-q", "origin", "project/platform").ok;
   const kept = fetched ? git("-C", program.out, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
-  const mine = git("hash-object", self);
-  if (kept === undefined || !kept.ok || !mine.ok) {
+  const ours = git("hash-object", self);
+  if (kept === undefined || !kept.ok || !ours.ok) {
     console.error("land: couldn't compare this land.ts with project/platform's; carrying on.");
-  } else if (kept.out !== mine.out) {
+  } else if (kept.out !== ours.out) {
     stop(
       "this land.ts isn't project/platform's current one. Run the current one:\n" +
         `  git -C ${program.out} show origin/project/platform:projects/platform/tools/land.ts > ${join(tmpdir(), "land.ts")}\n` +
@@ -388,9 +388,13 @@ const pointersOnly = (ours: string, theirs: string): boolean => {
 
 /** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
 function mergeMain(): void {
+  unmoved();
   must("fetch", "-q", "origin", "main");
   if (git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) return;
-  if (git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, "origin/main").ok) return;
+  if (git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, "origin/main").ok) {
+    mine = must("rev-parse", "HEAD");
+    return;
+  }
   const files = must("diff", "--name-only", "--diff-filter=U").split("\n").filter((f) => f !== "");
   const moved = files.length > 0 && files.every((f) => {
     if (!f.startsWith("tests/parity/")) return false;
@@ -411,16 +415,19 @@ function mergeMain(): void {
     writeFileSync(f, readFileSync(f, "utf8").replace(CONFLICT, (_all: string, _ours: string, theirs: string) => theirs));
   must("add", "tests/parity");
   must("commit", "-q", "--no-edit");
+  mine = must("rev-parse", "HEAD");
 }
 
 /** Point the parity record at where the code is now, and commit it when that changed anything. */
 function repoint(): boolean {
+  unmoved();
   if (!check("parity-repoint", "node", ["scripts/parity-repoint.ts"])) return false;
   const rows = must("ls-files", "tests/parity/*.ts").split("\n");
   if (!check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows])) return false;
   if (!git("diff", "--quiet", "--", "tests/parity").ok) {
     must("add", "tests/parity");
     must("commit", "-q", "-m", `parity: repoint\n\n${TRAILER}`);
+    mine = must("rev-parse", "HEAD");
   }
   return check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
 }
@@ -430,6 +437,24 @@ const rootTypes = (): boolean => check("types-root", "pnpm", ["-s", "exec", "tsc
 process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
+// What this run lands: the commit checked out now, and nothing else. Another checkout in this clone while
+// it ran once had it push main as the branch and report "landed" for a branch that never did (sh-cfdeploy,
+// 2026-12-17). So HEAD is pinned: `mine` follows only this run's own merges and repoints, every step that
+// reads or moves HEAD checks it first, the push names the commit, and a landing is reported only once main
+// holds the pinned commit.
+const PIN = must("rev-parse", "HEAD");
+const ON = git("symbolic-ref", "-q", "HEAD").out;
+let mine = PIN;
+/** Stop, pushing nothing, if anything but this run moved HEAD or switched the checkout. */
+function unmoved(): void {
+  const now = git("rev-parse", "HEAD").out;
+  const on = git("symbolic-ref", "-q", "HEAD").out;
+  if (now === mine && on === ON) return;
+  stop(
+    `HEAD moved during the run (${ON || "detached"} at ${mine.slice(0, 9)}, now ${on || "detached"} at ${now.slice(0, 9)}): ` +
+      "another checkout in this clone. Nothing was pushed. Land from a worktree of its own (git worktree add), and switch nothing there while this runs.",
+  );
+}
 mkdirSync(LOGS, { recursive: true });
 for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   const at = join(LAND_LOGS, e.name);
@@ -513,6 +538,8 @@ const slow = !all ? [] : [
   check("config", "pnpm", ["-s", "check:workers"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
+// The checks ran on the working tree: a checkout switched under them checked something else.
+unmoved();
 
 if (!dryRun) await acquire();
 for (let i = 0; i < TRIES; i++) {
@@ -522,16 +549,21 @@ for (let i = 0; i < TRIES; i++) {
     if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
     continue;
   }
-  const sha = must("rev-parse", "HEAD");
+  unmoved();
+  const sha = mine;
+  if (!git("merge-base", "--is-ancestor", PIN, sha).ok) stop(`${sha.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
     console.log(`could land ${sha}`);
     process.exit(0);
   }
   const before = must("rev-parse", "origin/main");
-  const pushed = git("push", "-q", "origin", "HEAD:main");
+  const pushed = git("push", "-q", "origin", `${sha}:refs/heads/main`);
   if (pushed.ok) {
     release();
-    console.log(`landed ${sha}`);
+    // Said only of what main is seen to hold: a push git called fine is not yet a landing.
+    const holds = git("fetch", "-q", "origin", "main").ok && git("merge-base", "--is-ancestor", PIN, "origin/main").ok;
+    if (!holds) stop(`githost.ai took the push of ${sha}, but main doesn't hold ${PIN}: look at main before running this again.`);
+    console.log(`landed ${sha}${sha === PIN ? "" : ` (holding ${PIN.slice(0, 9)})`}`);
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
