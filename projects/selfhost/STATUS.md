@@ -7,6 +7,10 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai runs main f568e383a** (sh-cfdeploy; settled 09:57:28Z, 52 of 52 pushes through the changeover, sign-in
+  held): 101/102 access fixes, cover-tail and cover-kept, RC #100/#102, swap-result log. Before it, 17f0fb9ba (settled
+  09:20:45, 52 of 54; both failures on the old engine container, which drained 7.5 min after the upload). Next:
+  main at or after 01aee5bcb (#104 wake capacity, 103 with refs v23 indexes).
 - **githost.ai's first fully clean backup** (run 08:17–09:08Z on a0f50309e, Workers-only deploy settled 08:18):
   `backups/20261217T085938Z-a0f50309e43f`, **80 of 80 repositories, none failed**, verified, newest in index.json. The
   deploy's backup check is "N of M" now (d2fee975c) and githost.ai deploys without `--no-backup-check` (it never had
@@ -138,7 +142,7 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   ships githost.ai's own backup** (sh-cfdeploy owns its list, once the owner's machine is back): the engine's
   BACKUP_R2_* secrets (agent-programs puts them, an operator deploy, not a container's); the githost-backup instance
   type; `POST /now` straight after; `backupCheck.warn` left in githost.ai's config until that run verifies, then
-  deleted. design-head's design/words-5 goes to try.githost.ai for the owner to look at, from githost.ai. Then
+  deleted. design-head's words go to main and githost.ai with no preview (try.githost.ai is removed). Then
   wake the rest three at a time (runner-cloud's list; not rb-ai2, runner-box wakes it). Waves: brand-lead and
   hooks-work woken; brand-lead's clones stayed broken (its container predates the fix; restart offered by runner-cloud,
   its call); hooks-work not yet heard.
@@ -184,9 +188,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   21:47:34 (plat-actors).
 - **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
   land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
-- **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent
-  load run as its "deploy while running" fault; all 10 org Tenants on it). Agents and tokens don't survive a restore
-  yet (port-backup-auth has it).
+- **try.githost.ai is gone** (sh-cfdeploy, 2026-12-17 10:0xZ, at lead's word: no preview site, only main and githost.ai).
+  `selfhost --remove --prefix try --account … --confirm try` (main 0689daa09, which taught --remove to take --account
+  and go on past API tokens a deploy token can't list) removed its 9 Workers, 6 container applications, 9 queues, 3 D1
+  databases, 3 KV namespaces and 3 buckets. Left: its R2 API token (try-packs-s3), which the deploy token can't list:
+  the owner's profile deletes it. The try-preview branches and worktree are deleted.
 - **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
   engine build that timed out). It cleared to 3 packs; platform-lead's relief (repack not blocked by a pending collect)
   and pack-cut-2 (a readable "cut short") go to githost.ai in their own deploy; rev-engine designs serving uncovered packs
