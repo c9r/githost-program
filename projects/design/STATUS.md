@@ -1,6 +1,6 @@
 # Design: status
 
-*design-head. This is the present only, rewritten in place. What happened and when is in [notebooks/history.md](notebooks/history.md) and the other notebooks; git keeps every earlier version.*
+*design-head. This is the present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
 
 **Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route with its journey, who builds it, and whether it's drawn or signed. The journeys are program#393, and the site-wide pass that found what fails is program#392. A page counts as done when design has judged it live on githost.ai at 390 and 1440, light and dark, in Chrome and WebKit, as the owner will meet it.
 
