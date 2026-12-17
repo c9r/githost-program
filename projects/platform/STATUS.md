@@ -5,6 +5,38 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **10:45 UTC, 2026-12-17.** githost.ai deploys since 09:15: f568e383a (09:57: cover-tail, cover-kept, RC #100/#102,
+  overlap-quiet-1), 8c7bf0197 (10:17: #104 wake capacity, follow-end, AGENTS.md at the root, closing githost#101) and
+  e2c1d8eee (from 10:22: kept-null, clone-why).
+  - **Bar on githost/githost: not met yet.** The engine-built tail hung: a streamed body piped through two
+    IdentityTransformStreams into the binding never ended, so clients got headers and then nothing (CI checkouts
+    too). tail-off turns tails off (Repo Worker only); tail-fixed (a fixed-length body, a 30 s answer deadline that
+    falls back to the built pack, an end log line per concat, and a workerd binding test) and tail-once (one copy of
+    the tail) passed rev-eng and are landing. Separately, the engine wrote a rewrite's `"kept": null` and read it back
+    as absent, so most rewrites marked every object doubtful and dropped every cover. kept-null (795e77a5d) fixes the
+    reading. Marks clear at the next scan. After the deploy: plat-fetch's two-clone check, one right after a push.
+  - **Hidden packs:** ~513 of r23's packs are hidden and repack never merged them. plat-md's hidden-merge (b26600672 on
+    main) merges unmarked hidden packs with each other, 64 a job. After the deploy, sh-sysdog reads 30 minutes of swaps.
+  - **Account stream stall (c9r's find):** an account's ordered stream to gh-repo stalled on a session moment
+    ('remote-control') that the tenant's timeline CHECK refused, which held lead's grant change (githost#107).
+    runner-cloud's githost#108 rebuilds the table to allow it (reviewed). plat-record makes an unappliable event go to
+    `refused` instead of stalling, and logs status, type and message on a failed delivery.
+  - **Grants (githost#105):** the owner's principle is no limits by default; only a person's explicit choice holds.
+    plat-actors builds open-grant-1: no nesting by default (the account is the limit), a new agent inherits its
+    maker's grant, and a person's narrowing is a ceiling that binds every writer and cascades to children, made later
+    or reassigned. Messaging is open within an owner or organization.
+  - **Merge queue (handed to platform by lead):** plat-d1's mq-proof shows merge_group firing, parallel groups landing
+    in one step, and a stuck group removed at 15 minutes. Two blockers: the runner didn't end a hung step at
+    `timeout-minutes` (runner-box's #106 is landed, waiting on an image deploy), and a checkout hang under concurrent
+    gates (plat-pack, checking whether it's the tail hang). Then, with main green, plat-d1 applies ALLGREEN, 20/20,
+    MERGE, a 60-minute timeout, and announces the land.ts end date in landing.md.
+  - **land.ts:** cold-build timeouts fixed (one cargo target per clone, and serve starts prebuilt), and a failed web
+    build and missing crates now handled (project/platform 66bc69851). Waiting for lead to merge it into program main.
+  - **Main's web reds:** back-page's /30 and settings-pages' una-h2 fix the three.
+  - **Person web sign-in:** still plat-retire's. Its auth-timeout fix lands alone first.
+  - **program#401:** project/design's merge times out the 40 s mergeability check (88 commits, many PNGs). plat-git has it.
+  - **Owner's journeys (program#393):** platform's parts are posted there (comment 304).
+
 - **09:15 UTC, 2026-12-17. Deploying main 17f0fb9ba** (sh-cfdeploy, restarted 09:09 with new engine, agent, agent-web
   and backup images). It carries:
   - RC #91 and #92;
