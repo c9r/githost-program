@@ -1707,3 +1707,9 @@ Correction to the cover + tail must, from Cloudflare's docs (workers/platform/li
 - The 128 MB is per isolate and shared across concurrent requests, as I said.
 - But past it, the runtime lets in-flight requests complete and starts a new isolate. It's not a reset of all requests.
 So the fix (one copy, smaller cap) stands, but the failure is milder. A single copy at 32 MiB is acceptable as a should; platform-lead decides.
+
+cover + tail 1beea049a: passes.
+- One copy: chunks are never joined, and DigestStream runs over spanOf views.
+- MAX_TAIL_BYTES is 8 MiB.
+- The tail's Store is capped at most_gets(1000).
+It's landing. After the deploy, measure the tail's cold gets on githost/githost.
