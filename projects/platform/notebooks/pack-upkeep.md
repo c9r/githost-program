@@ -124,5 +124,5 @@ the pack count, which repack bounds; the simulation runs no repack, so its pack 
 
 ## Landed
 
-Proposed as githost `proposal/pack-upkeep/1`, on main 6cdc83225, for platform-head to review and land. The landed SHA
-goes here. Checked on the branch: the repo suite (132 files, 2,636 tests), repo typecheck, lint, and format all pass.
+githost main **47ae896316** (platform-head, 2026-12-17, a fast-forward from 6cdc83225e). Checked on it: the repo suite
+(132 files, 2,636 tests), repo typecheck, lint, and format.
