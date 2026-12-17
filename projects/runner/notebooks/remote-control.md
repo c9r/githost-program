@@ -90,9 +90,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   Only the person whose login it is may turn it on: auth's `CLAUDE_LOGIN_PERSON` (one source, set by c9r alongside the
   seed). The setter goes on the row and in `/session/ends`, and the store refuses a flag set by anyone else, so a re-seed
   by another person doesn't inherit it. Off may be set by anyone who may start the agent.
-  Built at runner-kit's d3f860d96 and passed by rev-auth (03:56Z), landing now. Follow-up before the deploy: the setter
-  row is `DO NOTHING` on conflict, so a new login person turning the flag on again leaves the old setter, and the store
-  refuses. It fails safe, but the fix is `DO UPDATE`, with a test.
+  **Landed on githost main at acc86872c**, with the `DO UPDATE` setter fix and its test. It does nothing until
+  `CLAUDE_LOGIN_PERSON` is set.
 - **The link (runner-kit, 04:00Z):** githostd sends `remote_control_url` (only `https://claude.ai/code/<id>`) on the job's
   ack and on every reconcile report's session entry, which covers a link that comes late. auth keeps it on the session.
   Only `CLAUDE_LOGIN_PERSON` gets the URL, from the sessions API and on the agent's page. Others see `remote_control:
