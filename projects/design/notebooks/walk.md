@@ -11,9 +11,9 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
-## 2026-12-17, deployed 8c7bf0197d8d (third walk)
+## 2026-12-17, deployed 8c7bf0197d8d, then e2c1d8eee63b (third walk)
 
-Deployed 10:10. 106 routes at 390 dark and 1440 light. **My grant widened** before this walk (design-head: every repository, with pull requests, agents, administration), so pages that were 404 or refused to walker now open: repo Overview, code tree, repo settings, people, record. That's an admin's view, closer to the owner's, but still not the owner's identity. Shots: [walk/8c7bf019](../walk/8c7bf019/).
+Deployed 10:10; e2c1d8eee63b deployed at 10:27, mid-walk. Its changes are engine, receive and status plumbing, with no web pages, so this walk stands for both. Before each walk and after it, I check `whoami`'s commit, so a deploy mid-walk is noticed. 106 routes at 390 dark and 1440 light. **My grant widened** before this walk (design-head: every repository, with pull requests, agents, administration), so pages that were 404 or refused to walker now open: repo Overview, code tree, repo settings, people, record. That's an admin's view, closer to the owner's, but still not the owner's identity. Shots: [walk/8c7bf019](../walk/8c7bf019/).
 
 **Seen working live:**
 - The agent page's On card: state, the status as written, its age and issue (`agent-on-card.narrow-dark.png`, my own page).
