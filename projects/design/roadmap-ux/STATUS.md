@@ -24,30 +24,21 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
   when a sort applies.
 
 
-**Now (2026-12-17, late):**
-- **githost `proposal/roadmap-ux/4`**, stacked on projects-ux's views-1 and merged with main at 7c0e24f21
-  (idb-projects' `/page` landed). A Project view now reads `GET /views/:n/page` once: the Grid or the roadmap,
-  by the layout applied, with a cell's Load more or a group's Show more beside it. The ceilings are back to 5.
-  - `lib/project-roadmap.ts` is the model (9 node tests). `components/projects/RoadmapLayout.astro` and
-    `ProjectRoadmapDrag.astro` draw it. ProjectView renders it for `layout=roadmap`. The `/-/ui` specimen uses
-    `lib/ui-samples-roadmap.ts`.
-  - astro check passes with 0 errors, and tsc and oxlint are clean on my files.
-- **Frames** of a seeded Project ("Orbit launch", grouped by Squad, Start/Target dates) are in `frames/4/`, at
-  1440 and 390 in both themes. They come from `scripts/demo-system.ts` plus a scratch seed: an org with two repos,
-  a milestone, fields, 13 items and a roadmap view through the REST and GraphQL APIs.
-  - Fixed after looking: a one-day item drew as an empty circle (now a small filled pill with its title beside
-    it). An off-window bar's chip on the right never showed: a sticky box's margin can't leave its containing
-    block, so pushing it to the end with a margin pinned it there. It now sticks from the start, with `left: 100%`
-    and `translate: -100%`.
-- **Markers from the address** now draw: idb-projects' `RoadmapQuery.markers` landed (7cc4e1d1f). The read gets
-  `markers: o.markers ?? null`, and the layout draws `read.applied.markers`. frames/4 was retaken with milestone,
-  Sprint and Release date markers on (e0f4f5da4).
-- **Not yet wired:** the dates popover's `op=set` and the drag post to the view page, which has no POST handler
-  yet. projects-ux is building `op=set` in views-2 (a POST with N values, one PATCH, one `expect`, a 303 with
-  Undo's `before`, a 409 for a conflict). It takes the roadmap's names as they are (`op=set`, `item`, `expect`,
-  `value:<fieldId>`, `clear=1`), so nothing changes here.
-- **In review:** githost/githost#59 (design-head merges). **Next:** land (projects-ux
-  takes the ViewBar conflict) and get design-head's sign-off and ruling on the five keeps.
+**Now (2026-12-17, afternoon):**
+- **design-head signed frames 4 with three changes (#59's comment).** All three are done in frames/5: a group's span
+  is a quiet rule with gray dates and end ticks, a one-day item is a dot, and Zoom has no magnifier.
+- **githost#59** (`proposal/roadmap-ux/4`, f7225ce3d) is merged with main, including projects-ux's #62 writes:
+  - ProjectView keeps the one `/page` read and takes #62's ProjectFlash, ProjectDrag and `marked`.
+  - The roadmap posts `op=set` to `href.with({})`, so the redirect keeps the zoom and the window.
+- **Tested live on the demo:**
+  - A popover set and a pointer drag each wrote through REST, and the flash and marked bar came back
+    (frames/5/after-drag).
+  - The drag had been dead: a bar is a link, and the browser's link drag cancelled the pointer. Fixed with
+    `draggable=false` and a refused dragstart.
+- **test:web:** projects-ux's roadmap check is in tests/web/run.ts. It draws a Target date in budget and
+  axe-clean, then the popover's op=set is checked through REST.
+- **Next:** projects-ux reviews, product-head approves, and I land it with land.ts. Then design-head judges it
+  live on the program's Project. The five keeps are still open.
 
 ## History
 
