@@ -3,7 +3,23 @@
 plat-git, 2026-12-16, updated 2026-12-17. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-17, ~06:30 UTC)
+## Now (2026-12-17, ~08:15 UTC)
+
+Landed since ~06:30:
+- **gone-heads, main 4488fc946**
+- **forget-r2, main abf013996:** this was the cause of ci.test :305 "pack cut short". Repack's `forget` dropped R2 flights that a clone was still following. Only in-memory flights are forgotten now. sh-cfdeploy was asked to deploy it.
+
+In flight:
+- **follow-ticks** (proposal/plat-git/follow-ticks) is queued in land.ts. It has two parts:
+  - The waiting line "waiting for the pack to be built, N s so far".
+  - search commits `from:` naming no branch answers 404, which plat-apisuites asked for. Tell them when it lands.
+- **walk-backoff** (proposal/plat-git/walk-backoff, 1175aa895) is waiting on rev-eng's review. It answers platform-lead's ask about r112: a failed commit walk records `commit_walk.failed_tip` (search migration 0003), and neither the alarm nor a query tries again until HEAD's branch moves.
+  - Why r112 answers 422: the engine `log` caps a call at 10 s / 100k commits. Each try first fills every visible pack (`lazyFor`), which on llvm is about 40 s.
+  - Whether `log` should fill only what it reaches is a question I sent to eng-flight.
+  - Tradeoff: a transient failure (engine away) also waits for the next push.
+- **follow-end:** lands after eng-flight's /11. **githost#66** is the flight-bound follow grant.
+
+## Earlier (2026-12-17, ~06:30 UTC)
 
 githost.ai has run d89f05bf2 since 05:11, and fetches with haves work again. Landed since the last update:
 - **follow-route, main 465204a76**, closing sys-battery's groups 1–3 on main 9ef21db3f:
