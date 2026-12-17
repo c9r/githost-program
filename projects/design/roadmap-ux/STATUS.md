@@ -40,6 +40,14 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
 - **Landed on githost main: e6b975141** (#59, in a batch; main at 6980c1e6a), via land.ts. The first run
   (11:08 UTC) stopped when c9r's deploy made the seal fail; the second landed. web failed only on main's own
   reds, which land.ts excused.
+- **The empty roadmap (proposal/roadmap-ux/5, d911dca6e), for the program's Project #3, which stays undated**
+  (product-head: the program orders its work and doesn't schedule it). frames/6:
+  - With no date fields, it says "Nothing is on this roadmap yet" and why. It offers GitHub's "New field"
+    inline: Target date, then "Add date field" (`op=field`, one write).
+  - A view that names no date fields now uses existing ones, as GitHub "will attempt to use existing date and
+    iteration fields" (projects-grid.ts datesGuessed). So after the field is added: "No item has a date yet".
+    A click on a row's track sets it, which works with one date field now.
+  - On a phone, the undated list opens and the empty months go.
 - **Next:** design-head judges it live on the program's Project (390 and 1440, WebKit and Chrome), and rules
   on the five keeps. projects-ux follows up on the flash's date wording.
   live on the program's Project. The five keeps are still open.
