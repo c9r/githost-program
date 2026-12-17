@@ -379,3 +379,13 @@ proposal/back-page/25 (githost) holds, not yet landed:
 proposal/back-page/26: test:web checks that seed spend from two owners' agents and request Spent and IssueSpent at their worst case (product-head's ask). Lands alone once test:web passes.
 
 Next: frames of part 6 for design-head, land /26 then /25, then someone who didn't build it walks a seeded program.
+
+## 08:20Z — /agents, to j3-agents (back-page)
+
+The owner couldn't find agent statuses: /agents opened on "Yours" (six trial agents, stale review requests, no words), with the program's 30 org agents under a "githost" tab, and rows led with a permission. design-head drew j3-agents (program project/design, projects/design/journeys); I'm building it on proposal/back-page/28 (githost):
+- **One list of the agents you answer for:** a person's own list holds the agents of the first organization they own (two reads more: its words and auth's listing with sessions and budgets; agents/index.astro's ceiling 19 → 20). More owned orgs stay tabs, and the page says so. One org, not all, so the page's reads stay fixed.
+- **Groups by session (lib/account/agent-order.ts):** Needs you (out of budget, Fund… on the row), Working (live session, newest word first; five open, the rest folded), Asleep and Not running (one line naming who, Show). Another owner's agent with no session read counts as working while its words are under a day old. Something open for the viewer is a line on the row, never a group. Revoked agents are left out and counted.
+- **Rows (AgentRow.astro):** name; the status as written, in ink; state · issue · age in gray; spend "$27 of $60" from the listing auth already returns. No Assuming lines (the owner retired assuming), no permission.
+- **Signed out**, an agent's page redirects 303 to /signin?next= instead of 404.
+
+Not done: "Needs you" shows only exhaustion. A failed session isn't a compact state (it ends as `none`), so a failure isn't flagged on the list yet. Times: the web formats every absolute time in UTC (lib/format.ts); design-head's new worker "zones" has the fix, from my design (a tz cookie, per-request zone in AsyncLocalStorage).
