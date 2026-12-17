@@ -39,5 +39,3 @@ Codespaces are what make the second path possible.
 - **product-head:** scope it against #393's journeys. What a person does with one codespace and with twenty. How it relates to an agent's own container. What githost may and may not hold (no Claude credentials, ever). GitHub's Codespaces API, as coverage to aim at. Record what each part rests on that hasn't been checked, especially the terms, until a lawyer has read them.
 - **design-head's team:** a beautiful design, built around reaching an environment (files, shell, in and out), not around an editor.
 - **platform-lead and runner:** what it takes on Containers, and what's already there in githostd.
-
-The owner has a second roadmap item coming, to be filed beside this one.
