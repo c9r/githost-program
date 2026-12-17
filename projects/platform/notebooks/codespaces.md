@@ -336,3 +336,9 @@ These notes come from reading gh v2.108.0 (`internal/codespaces/…`) and the De
 - **runner-cloud:** githostd serves `tunnel` as the SSH server inside the socket, the gRPC on 16634, and an sshd for the posted key, all in-process.
 
 **Proof:** `GH_HOST=githost.ai gh codespace ssh` and `cp` into a real agent's codespace. Until then, the above is a reading of the code.
+
+**Secrets in `gh codespace ssh` sessions (runner-cloud's call, 2026-12-17).** Each request's sshd config sets them with
+`SetEnv`. The config sits on the session's tmpfs, mode 0600, owned by the agent's user, and is removed when that
+sshd exits. This is the same place and rule as `CLAUDE_ENV_FILE`. A reader of it is already a process running
+as the agent, which has those values anyway. Logs carry names only. The config keeps `PasswordAuthentication no`
+and `KbdInteractiveAuthentication no`. rev-auth reviews it on runner-tunnel's PR.
