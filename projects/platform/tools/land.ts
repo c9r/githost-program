@@ -690,7 +690,7 @@ async function onMainToo(
   const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}-${key}.txt`);
   // One comparison at a time on this machine: runs side by side shared main's tree, its builds and its serve's
   // state, and one's died of the other (back-page's three lands, 2026-12-17). The next one reads the first's results.
-  const unlock = await lockMain();
+  const unlock = await lockMachine("main", "comparing with main");
   let theirs: Set<string>;
   try {
     if (existsSync(cache)) {
@@ -702,7 +702,7 @@ async function onMainToo(
         console.log(`land: couldn't run main's ${name} suite: main's tip didn't check out or install. This change's failures count.`);
         return false;
       }
-      const passed = check(`${name}-main`, cmd, argv, env, tree);
+      const passed = await oneSuiteAtATime(() => check(`${name}-main`, cmd, argv, env, tree));
       const text = readFileSync(join(LOGS, `${name}-main.log`), "utf8");
       theirs = failedTests(text);
       // A run that failed without naming a test didn't run the suite (a serve that died, a build that broke): it
@@ -734,11 +734,11 @@ async function onMainToo(
 }
 
 /**
- * Hold this machine's lock on main's tree (LAND_LOGS/main.lock, naming its holder's pid) until the returned
- * function is called. A holder that's gone (killed before it let go) loses it.
+ * Hold one of this machine's locks (LAND_LOGS/<name>.lock, naming its holder's pid) until the returned function is
+ * called, saying once what it waits for. A holder that's gone (killed before it let go) loses it.
  */
-async function lockMain(): Promise<() => void> {
-  const dir = join(LAND_LOGS, "main.lock");
+async function lockMachine(name: string, what: string): Promise<() => void> {
+  const dir = join(LAND_LOGS, `${name}.lock`);
   const owner = join(dir, "pid");
   let said = false;
   for (;;) {
@@ -764,10 +764,25 @@ async function lockMain(): Promise<() => void> {
         rmSync(dir, { recursive: true, force: true });
         continue;
       }
-      if (!said) console.log(`land: another land on this machine is comparing with main (pid ${String(pid)}); waiting for it.`);
+      if (!said) console.log(`land: another land on this machine is ${what} (pid ${String(pid)}); waiting for it.`);
       said = true;
       await pause(2000);
     }
+  }
+}
+
+/**
+ * Run a test suite (unit, web, their builds, main's run of one) while no other land on this machine runs one. Side by
+ * side they share the CPUs: on a 1-CPU container two lands' unit suites ran past the 60-minute ceiling where either
+ * alone fits (runner-box's #129 and #117, 2026-12-17). Taken inside the main lock, never around it, so the two
+ * can't deadlock. Its wait isn't counted against the suite's ceiling.
+ */
+async function oneSuiteAtATime(run: () => boolean): Promise<boolean> {
+  const unlock = await lockMachine("suite", "running a test suite");
+  try {
+    return run();
+  } finally {
+    unlock();
   }
 }
 
@@ -974,7 +989,7 @@ const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n
   .some((f) => ["apps/web/", "tests/web/", "tests/ui/"].some((p) => f.startsWith(p)));
 const unitEnv = { UI_TEST_BROWSER: pagesTouched ? "1" : "0" };
 const unit =
-  check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv) ||
+  (await oneSuiteAtATime(() => check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv))) ||
   (await onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv));
 if (!unit) stop("A package's tests failed; the log is named above.");
 // The gate's selfhost suite (scripts/gate.ts, tests/selfhost/run.ts --no-build): pnpm selfhost's refusals, its
@@ -996,11 +1011,11 @@ const webBin = join(LOGS, "bin");
 const webEnv = { PROGRAM_BROWSER: "", GITHOST_PREBUILT: webBin };
 const webRun = 'node scripts/prebuild.ts "$GITHOST_PREBUILT" > /dev/null && node tests/web/run.ts --serve';
 // A build that fails is this change's to fix: it stops here, and has no suite to compare with main's.
-if (pagesTouched && !check("web-build", "node", ["scripts/prebuild.ts", webBin]))
+if (pagesTouched && !(await oneSuiteAtATime(() => check("web-build", "node", ["scripts/prebuild.ts", webBin]))))
   stop("The web suite's build failed; its log is named above.");
 if (
   pagesTouched &&
-  !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
+  !(await oneSuiteAtATime(() => check("web", "node", ["tests/web/run.ts", "--serve"], webEnv))) &&
   !(await onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") }))
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
