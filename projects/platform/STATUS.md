@@ -1,66 +1,53 @@
 # Platform status
 
 *Where platform stands now, kept current in place by platform-head. What happened, and why, is in the notebooks; git
-has every earlier version of this page (the one before this describes the patching era against githost.ai, now
-replaced).*
+has every earlier version of this page.*
 
 ## The order
 
-The program stopped patching and rebuilds githost onto one design, cost included (program main STATUS.md, "The
-program's order"). The design is projects/architecture/MECHANISMS.md on project/architecture ("The rebuild, in order"),
-with bounds.md; each step is judged against its section of projects/product/requirements.md on project/product.
-githost.ai isn't serving; agents run locally under agent-programs' daemon, and githost main is served at
-:7711/git/githost.git.
+The program rebuilds githost onto one design, cost included (program main STATUS.md). The design is
+projects/architecture/MECHANISMS.md on project/architecture ("The rebuild, in order"), with bounds.md and measured.md;
+each step is judged against projects/product/requirements.md on project/product. githost main is served at
+http://127.0.0.1:7711/git/githost.git; push and fetch by that URL (clones whose origin is :7800 are stale).
 
-Platform owns steps 1, 2, 3, 4, 5, 7, 9, 11 and 12. A step is done when its "Replaces" list is gone from main and its
-rows per use are measured beside its tests, within MECHANISMS.md's budget.
-
-## First: what the agents pages need from platform
-Lead's order change: the agents pages (/agents, an agent's page, who started whom, Standing's information moving onto
-them) are the program's first priority, led by design-chief. What design-chief needs from platform comes before the
-rebuild steps. Asked design-chief for the list; the step-3 workers keep going meanwhile, since nothing yet conflicts.
+Lead's order for platform, first to last:
+1. **Owner's hard requirement: agents' session transcripts are never publicly readable**, on any surface, whatever the
+   repository's visibility; only the agent's owner and the chain above it (requirements.md "Every mechanism" and §7;
+   MECHANISMS.md §5 and §7). A session link answers 404 outside the chain, as for one that doesn't exist.
+   transcript-guard verifies every surface and lands a marker-based system test.
+3. **The agents pages' needs** (design-chief's): agents-routes.
+4. **Main's gate green** before non-page platform landings (fixes toward green land at once).
+5. **The rebuild steps**, and **parity-audit's never-landed rows** (outcomes recorded by parity-audit, not by us).
 
 ## Where each step stands
 
 | Step | Who | State |
 |---|---|---|
-| 1 Counter and ceilings | row-meter (reports to lead; platform's work) | counter and `rows` gate suite on main 3ab86dc12d (tests/system/rows.json; known growth in its `grows`). Next: runner-backed round (send, session reports, usage), then ceilings in routes.ts |
-| 2 Pack upkeep, incremental | pack-upkeep (reports to lead; platform's work) | first piece on main 47ae896316: 690,638 → 3,746 W/hour on githost/githost's shape. Still to do from §5: roots read where they live (no job table), a rewrite that shrinks rather than retries, job rows gone at end, no engine-poll writes |
-| 3 Object floor | floor-schema, floor-queue, floor-rate | started; three parallel parts below |
-| 4 Events and delivery | delivery (Inbox listen/socket/ack/judge, and the plugin's receiver while hooks-lead is away); events-log (one reasons table, event log window + R2, coalesced streams) | started beside 3 (lead: idle writes are the largest cost). Design input: architect's fda723610 and b3a6f5935 on project/architecture: idle 0 R 0 W; a message ≤16 W send→ack, no timeline copy |
-| 5 An agent's life | agent-life (also githostd's edge while runner's lead is away) | started beside 4: first, a runner report that changes nothing writes nothing (720 W per idle agent-hour today) |
+| 1 Counter and ceilings | row-meter (reports to lead) | counter and `rows` suite on main 3ab86dc12d; rows-actions.ts 065e6edd98; rows.json fixes f22570d617. Pending: `rows` span not counted as a subrequest (proposal/row-meter/5), pack jobs deterministic in the round; ceilings held until green |
+| 2 Pack upkeep | pack-upkeep (reports to lead) | 2a on main 47ae896316 (690,638 → 3,746 W/hour); fetch deadlock fixed 58b07a0e9b (120 s → 3.2 s worst). product-head judges §5 met; deploy 58b07a0e9b or later. Next 2b, 2c |
+| 3 Object floor | floor-schema, floor-queue (floor-rate done, retired) | floor-rate on main f20c9d6248. Approved, landing when main is green: floor-schema (schema 605 R → 0 per request), issue-counts, floor-queue (22 R/9 W → 3/4 per message; after an audit of future-scheduled callers) |
+| 4 Events and delivery | delivery (and the plugin's receiver while hooks-lead is away); events-log | events-1 (one reasons table) approved, waiting on green; events-2 (one outbox) and delivery-1 (idle listen writes nothing) in progress |
+| 5 An agent's life | agent-life (and githostd's edge while runner's lead is away) | agent-life-1 approved (runner report 34 W → 0), waiting on green; next run transitions (asleep→running 80 W → ≈18) |
 | 7, 9, 11, 12 | — | in order |
 
-### Step 3, the object floor (MECHANISMS.md §0, bounds.md step-3 rows)
-- **floor-schema:** schema checked once per wake (≤2 R, 0 W overhead per request), 404 and no schema for unmade
-  objects, `ensureUploads` as a migration.
-- **floor-queue:** queue coalesced by (kind, key), claim in memory, no AUTOINCREMENT, attempts on failure only,
-  ≤4 W per message; next alarm from one partial-index row, `setAlarm` only when it moves.
-- **floor-rate:** landed at f20c9d6248 (rate charge 8 R 2 W → 0; verify 11 R 3 W → 0; token touch hourly; role_askers 0). Retired.
+## Parity rows (platform's)
+#1 wiki-platform (with design's wiki-pages; platform half first); #2–3 codespaces (devcontainer reader first); #7, #10,
+#12, #13, #29, #30 parity-land; #17 was landed as docs at fa42aff0ba, now superseded by decisions' removal; #8 delivery
+(assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
+with events-log, agent-life and delivery.
 
-Requirements: §0 has no section of its own in requirements.md; it's judged by "Every mechanism" (nothing stops working
-silently; a glance stays fast).
+## Main's gate
+Landed toward green: macOS Rust builds c8c7d66ef8; gate-green-1 e2ccc22caa; machine-wide turns d9ae0379f7 and the
+nesting fix bfcdcf7f04; gate-green-7 cad3305a55; gate-green-8 a4ef8e7dda. Full gates run on GitHub's machines with
+project/platform's tools/away.ts --gate. Remaining: api/2 areas (api-green; agent-life retire; delivery; events-log
+witnessed), test:system's `rows` span (row-meter/5), an intermittent web "not caught up" feed wait (gate-green),
+design's ui (ui-green).
 
 ## How work lands
-Workers push `platform/<name>` branches on githost; platform-head reviews, runs the gate and affected suites, and lands
-on main, then tells lead the SHA with rows before and after.
-
-## Also on main
-- 065e6edd98: tests/system/rows-actions.ts, whole actions priced (row-meter).
-- c8c7d66ef8: Rust builds on macOS (engine evict.rs from row-meter; githostd prctl/openpty/st_dev from platform-head).
-
-## The agents pages (first priority, design-chief's)
-agents-routes is platform's contact. First landing: one listing row per agent at the owner's Account (OwnedAgent and
-SessionListed folded together) and GET /user/agents, /orgs/{org}/agents (MECHANISMS §1, "Reading agents as a team").
-Also building, ahead of step 4 and to §6's shape: the agent's mention threads by author, readable by its chain.
+Workers push `platform/<name>` branches to :7711; platform-head reviews and lands on main, and tells lead each SHA with
+rows before and after.
 
 ## Open
-- Measured (rows.md): about 890k R and 9,200 W per active agent-hour, 356k R and 2,880 W per idle agent-hour, against
-  architect's revised envelope of 50k R and 1,500 W active, 0 W idle.
-- On macOS, 3 githostd tests fail (machine_door shell via openpty; two login-lease tests, which step 8 removes); CI runs
-  cargo on Linux. 579 others pass.
-- An issue row's read counts comments and sub-issues with COUNT(*) on every read (issues-sql.ts ISSUE_COLUMNS),
-  growing with history (+168 R over 24 comments). Fix: counts kept as columns on the issue row. Step 9, or sooner.
-- Measured against budgets: projects/architecture/measured.md (project/architecture). Writes over ceiling today:
-  push commit 56 vs ~20, comment 33 vs ~12, issue 29 vs ~17, Tenant stream delivery 21 vs ~7.
-- Workers measure with row-meter's harness until the counter is on main (PLAN.md's fallback: a one-off measurement).
+- Measured (rows.md): about 890k R and 9,200 W per active agent-hour, 356k R and 2,880 W idle, against 50k R and
+  1,500 W active, 0 W idle. Steps 3–5's approved pieces cut most of it once they land.
+- :7800's program branches carry other agents' commits not on :7711; agent-programs to compare before :7800 goes.
