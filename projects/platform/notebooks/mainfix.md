@@ -933,6 +933,10 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
     - `node_id` is `A_<b64u(id)>`;
     - `permissions: {}` and `events: []`;
     - `owner` is the author, the person the token acts for, and **never** the token's creator.
-  - Status: on `proposal/plat-mainfix/108`. rev-auth and design-head approved. It lands after #108, behind 107.
+  - `GET /apps/{slug}` (product-head and platform-lead: the slug must resolve). The slug is `<name>-<owner id b36>-<app id b36>`, since token names aren't unique.
+    - It answers anyone holding the exact slug: the app id is a capability (rev-auth). There's one 404 body for every miss, after one auth lookup (`GET /apps/:appId`, S(api, apps)).
+    - Owner-only was decided, then dropped.
+  - The app id is **random**, stored as auth `Token.appId` (credential 0011), carried in the seal as `credential.viaApp`, and kept by a rotation. It is not a hash of the record id, because org owners and admins see token ids.
+  - Status: on `proposal/plat-mainfix/108`. It lands after #108, behind 107.
 - **Next after #112's two landings: githost#127** (platform-lead, not ahead of tonight's goals). An agent's every act records the session it was made in, as a push already does: commit_files, comments, reviews, issues and statuses, with the session one link from the author. The session is already in the seal, and the write paths are the ones #112's `performed_via_github_app` uses.
 - **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".
