@@ -62,6 +62,7 @@ How this works: a newly found hole (someone reaching, changing or spending what 
   - Next from keys-run: a mirror's key gift is dropped when someone other than its giver changes the key's value.
   - plat-actors home-state-1 (0e48d1506) passed: callers without a seal (canFor) now meet the agent's stop at its home, through the role answer's `stopped` and homeGrantOf. Detail is withheld until live. plat-fetch repo-invitations-admins-1 (28838ff98) passed: REST repository invitations are admins' only, with `administers` computed at the Tenant.
   - plat-retire's reach migration 0020 (5696fba75) passed: chain roles are found from `accounts.chain` and made rows rather than the audit log, so roles written before the audit go too. Accepted: a pre-audit invitation role held by a chain agent goes with them, and so would an upper co-maker's role (none expected).
+  - plat-pack small-repack (60f86f025) passed: a re-headed cover is kept through a merge of visible packs, whose packs become the outputs, and is still dropped by a rewrite or a hidden output. Watching the outputs for hidden is equivalent, since hidden changes only with a key, through a rewrite.
 
 - **rev-auth, 2026-12-16 evening (verdicts; githost.ai on cee5a0e25 since 17:17 UTC):**
   - runner-tree/reassign at 40805d2ff (REST `POST /users/:agent/reassign`): PASSED. The same auth decision as MCP, on the caller's seal and its own Account; auth refuses fine-grained tokens.
