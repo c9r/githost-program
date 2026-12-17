@@ -1746,3 +1746,13 @@ rev-auth ruled it allowed:
 platform-lead agreed and lifted the hold. cover-kept lands after cover-tail. Changing what a force push takes back would be a product change to 98, not this branch's.
 
 rev-auth suggests a `remote:` line on forced updates and deletions: replaced commits stay readable; rotate, then remove for good. It goes to receive's owner.
+
+## agents-md (plat-git, e195b8ac6, githost#101): passes (rev-eng, 2026-12-17)
+
+Requested though outside the engine; checked for limits and logic.
+- The guide still makes 3 subrequests: can() 1 + blobs ≤ 2. The top read names 5 paths in one call, and imports are capped at 4 across both files.
+- programOf's cases match the test and runners.md.
+
+Two nits to plat-git:
+- AGENTS.md importing `@CLAUDE.md` leaves that line literal.
+- `@./AGENTS.md` isn't normalized, so with both files AGENTS.md would be read twice.
