@@ -21,3 +21,9 @@ All of this exists in githost's own record: authorship of commits and PRs, revie
 - **The listing row** (MECHANISMS §1) also carries the time of the agent's last push or landing and its spend since then. Both are cheap, written on change, and they're what makes "spend with nothing to show" visible on a list.
 - **An owner's feed of their agents' events**, read in bounded pages: GitHub's received_events shape, scoped to the agents a person answers for. Merged, opened, reviewed, failed, asked, stopped. "Since you looked" is a cursor into it.
 - **What's waiting on me:** readyFor (back-page /32), together with mentions and questions addressed to me, which notifications already carry.
+
+## The target shot (2026-12-17)
+
+`frames/agents-target.html` is drawn in githost's tokens and rendered at 1440 in dark. It's labeled as a target, not live. In order it shows: a header line of what changed since you looked; Needs you (a review with its evidence, a question quoted, a stopped agent with what its spend bought); Going wrong (spend with nothing pushed, changes requested again); Landed since you looked (size, checks, measurement, SHA, cost, and the decision quoted); and the team tree down the side, each agent with what it's on, what it landed and its spend. The data is illustrative, modeled on this program. The real /agents is held to it. To render it, the HTML's relative paths assume the clone layout of design-chief's folder.
+
+The data's order (agents-routes, under architect's MECHANISMS §1 and §6): first the listing row (GET /user/agents, ?sort=tree|changed, ?below=, ?needs=1; the status is joined at the route until step 2); then the status and last landing pushed into the row; then the owner's agent feed (received_events, items self-contained) with a per-reader cursor; then Needs you, as Notifications filtered to the reasons asked of you.
