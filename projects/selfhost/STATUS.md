@@ -193,27 +193,25 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   githost has been restored from its backup (step 17 then).
 
 ## What happens next
-1. **Deploys, several a night:** sh-cfdeploy puts main on run.githost.ai, then githost.ai, whenever a fix the program
-   needs passes platform-lead's suites. `--plan` checks the upload; the end check waits for every Worker (a version
-   probe for busy Durable Objects is coming). Next: platform-lead's r24 relief and pack-cut-2.
-2. **Deploys from a container** (keys-lead decided the keys, project/keys notebooks/deploy-keys.md): githost.ai's
-   secrets stay Worker secrets and never enter a container; sh-cfdeploy alone gets a scoped *deploy* token (14 days,
-   given again), sh-sysdog a read-only *observe* one. Images built by CI on main (sh-cfdeploy's list to runner-cloud).
-   **Keys saved on githost/githost** (runner-cloud, 2026-12-16): deploy to sh-cfdeploy, observe to both (without
-   Observability Read); images.yml builds all four images on main. Left: sh-cfdeploy's instance-repo (`--instance`:
-   config and public halves from githost/instance-githost.ai, no secret put, refuse mismatched halves, fail on a missing
-   image); agent-programs makes that repo private, writers sh-cfdeploy and agent-programs only, and fills it with one
-   operator deploy. Then the first container deploy to run.githost.ai, and both workers are re-made on githost.ai.
-   Earlier plan, kept for its reasons: **Deploys from a container,** so selfhost's deploying moves too: a Cloudflare token reaching the container as a saved
-   key (keys-door), and images built by githost's CI or Docker in the container. sh-cfdeploy owns the list.
-3. **The restore drill and break-it** (sh-sysdog): try deleted and restored whole, what didn't come back to
-   port-backup-auth; then githost broken on purpose under load. A whole restore proven retires the dogfood (step 17).
-4. **New keys before launch, all at once.** githost has no users yet, so keys within many agents' reach cost nothing
-   now. No work on key access until then. Try's rehearsal of the rotation is in notebooks/second-githost.md.
-5. **Someone else's install works** (sh-walk, 2026-12-16, notebooks/fresh-walk.md): a fresh clone, following only
-   docs/selfhost/deploy.md, deployed walk.githost.ai with Docker building all three images, was claimed in a browser,
-   served a push and a clone, and was torn down. Removal is one command, `pnpm selfhost --remove --confirm <prefix>`
-   (1f1996572). Not exercised: the browser `cf` login and a real GitHub/Google provider.
+*(selfhost-lead, 2026-12-17 08:00Z; the earlier list is in git.)*
+1. **The backup's own chain, each deployed alone:** binding-upload (no S3 secret in the Container) → backup-report
+   (admin `GET/POST /api/admin/backup`, the run's report) → read-back (ranged reads) + progress lines; plat-d1's
+   Content-Digest on export pages (rev-wire) ahead of read-back. The owner's side deletes BACKUP_R2_* and the bucket
+   token after binding-upload's first run verifies. The cron stays on `17` through deploys now (no pausing): the first
+   run that spans a deploy is the live proof of export-retry and export-columns.
+2. **The deploy's backup check, "N of M"** (sh-cfdeploy): the newest verified entry ≤24 h passes whatever its failures,
+   said plainly; then githost.ai drops `--no-backup-check` and `backupCheck.warn`.
+3. **A resumable deploy-guard** (sh-cfdeploy): the guard dies with its machine when gh-engine's upload restarts agent
+   containers (07:30); `--resume` compares each Worker's live version with the target and finishes the window.
+   Rollback only to versions at or after the newest destructive migration (docs/selfhost/deploy.md).
+4. **A restore proven from the bucket:** a Container drill, or a reviewed read route; then githost/backup deleted and the
+   dogfood retired.
+5. **Journey 10 of #393, "keep my instance safe":** one admin line (version, newest verified backup N of M, last deploy
+   and whether it held) and the instance's failures in Notifications: BackupDomain notifies on a failed run
+   (port-backup-auth); the deploy records what it did with the instance (sh-cfdeploy). Design draws the line.
+6. **Integrity end to end:** manifest sizes and checksums for prefix objects (sh-sysdog with plat-d1).
+7. Later: new keys before launch, all at once; the off-Cloudflare copy (the owner's call); unify `--instance` with
+   `--keep-live`; stream the backup per repository before the Container's disk bites.
 
 ## selfhost on githost.ai (2026-12-17)
 - **selfhost-lead runs on githost.ai** (since 2026-12-16 08:20 UTC, a githostd container, goal #359), started fresh
