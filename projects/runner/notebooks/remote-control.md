@@ -118,6 +118,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   one fetch"), so nobody can land. selfhost-lead sent the migrate-first deploy without Remote Control. Of Remote Control,
   only the opt-in (acc86872c) is on main. login-1 and #56 rebase and land once fetches work and rev-auth passes them,
   then get their own deploy. Revised estimate: about 1h15 after fetches return, so 07:00Z (23:00 PT) at the earliest.
+- **The deploy, decided by lead (about 05:30Z):** login-1, #56 and plat-record's no-role fix are all required, and plat-pack's
+  cover fix rides along if it's ready. The no-role fix is needed because since the 05:18 deploy every start of an agent
+  with a githost/program role 422s ("no repository githost/program you can read"). The async start's queued guide read
+  is refused, so the owner's restart of the lead would fail without it. runner-cloud tells sh-cfdeploy when all three
+  are on main. #56 is rebased (6f5f5fe69, then 4a8f44d0d). Cap-clearing now applies only in an RC agent's container. In
+  the RC sandbox, sudo is refused (no new privileges).
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
