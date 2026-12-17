@@ -57,19 +57,6 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
   takes this line out.
 - Once githost/githost#112 is live, agent-programs acts through a token of its own named "agent-programs" (a device-flow
   sign-in has no name and still reads as plain c9r), so what it does reads "agent-programs, for c9r".
-  2. **The Remote Control login**, which githost alone will use, because a refresh on either side revokes the other's
-     copy: `CLAUDE_CONFIG_DIR=$(mktemp -d) claude`, `/login`, quit. On Linux, take `claudeAiOauth` from that folder's
-     `.credentials.json`. **On macOS Claude Code keeps it in the Keychain**, not the file: find the item with
-     `security dump-keychain | grep -i 'Claude Code-credentials'` (with a custom config folder its service name
-     has a suffix; unchecked), then `security find-generic-password -s '<that name>' -w`. Then
-     `wrangler secret put CLAUDE_LOGIN --name gh-engine` with `{"claudeAiOauth": {...}}`. Nothing else is needed:
-     the next login call sees the new digest, re-seeds, and frees the lease. Delete the folder (and that Keychain
-     item) without `/logout`, which would revoke it. Not during a deploy (two versions flip the seed): ask
-     selfhost-lead first.
-  3. **A renew isn't enough for a Remote Control session.** The login is given once per container start, and a
-     renew stays in the same container. Stop the session and start it again, so it gets a fresh container start
-     (`stop_agent`, then `start_agent`; that this restarts the container is runner-box's side, unchecked by
-     keys-lead).
 - Give githost/journey-walk a web sign-in as c9r, as soon as plat-retire's web-session link is live (or by any way
   that works sooner), so it walks journeys 1, 3, 5 and 6 as the owner sees them tonight.
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
