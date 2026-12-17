@@ -30,9 +30,9 @@ failed." with a `custom` field error; /new shows the field error).
   through pnpm's hoisted node_modules/.pnpm/node_modules/astro, which an install's history decides
   (port-backup-auth's pointed into a deleted worktree). Reproduced by removing the link; a
   packageExtensions peer entry fixes it.
-- (1)-(3) on program `proposal/plat-d1/land-debts` (afec514d7), for project/platform once
-  platform-lead has run the heartbeat against a local bare repository (my sandbox refused that test)
-  and the queue is empty: a `--hold` heartbeat renews the lock each minute (lease, run id in the
+- (1)-(3) on program `proposal/plat-d1/land-debts` (afec514d7); platform-lead ran the heartbeat
+  against a local bare repository and it passed (renews within 70 s, keeps off another's lock, stops
+  within 70 s of its lander dying), and pushes it to project/platform when the queue is empty: a `--hold` heartbeat renews the lock each minute (lease, run id in the
   subject, its own refs/land-seen/ refs, never FETCH_HEAD), STALE_S 5 min; a failed queue renewal
   re-creates the place, QUEUE_STALE_S 10 min; repo-wasm stages commit.wasm whenever apps/repo is
   reached (0.15 s warm from the bin cache, ~28 s cold).
@@ -81,12 +81,13 @@ deploys are paused while the laptop is off.
 **Next:** secret-scan, below.
 
 **Needs work before it can land:**
-- `secret-scan-2`: secret-scan-1's four commits on main's tip after 27b6cfcdf, no conflicts.
-  Auth's tests pass (771/771), lib's do too, and the lib and auth typechecks are clean. With
-  rev-auth for review since 2026-12-16; land it with land.ts once rev-auth passes it. It merges
-  cleanly with keys-run/2. The design is in projects/platform/issues/secret-scanning.md. Still
-  to build after it: the engine's pattern, the repo's revoke and refusal,
-  docs.
+- `secret-scan-3` (2026-12-17 ~02:45): secret-scan-2's four commits with main merged in (five
+  conflicts in auth's credential aspect, all additions on both sides, kept both; the merged diff
+  against main equals -2's against its base, file for file). lib 218+10 and auth 79+845 pass, typechecks
+  clean. -1 and -2 deleted (they kept raising overlap notices). With rev-auth for review since
+  2026-12-16, asked again. Land with land.ts once rev-auth passes it. The design is
+  projects/platform/issues/secret-scanning.md. Still to build after it: the engine's pattern,
+  the repo's revoke and refusal, docs.
 
 **Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
 githost/githost. What's still open there (the engine's speed, covers that survive ref moves,
