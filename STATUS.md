@@ -47,12 +47,19 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
   takes this line out.
 - Once githost/githost#112 is live, name the token agent-programs acts through ("agent-programs"), so what it does
   reads "agent-programs, for c9r".
-  2. A login githost alone will use (a refresh on either side revokes the other's copy):
-     `CLAUDE_CONFIG_DIR=$(mktemp -d) claude`, `/login`, quit; take `claudeAiOauth` from that folder's
-     `.credentials.json` (on macOS it may be in the Keychain instead, unchecked), and
-     `wrangler secret put CLAUDE_LOGIN --name gh-engine` with `{"claudeAiOauth": {...}}`. Delete the folder without
-     `/logout`, which would revoke it. Not during a deploy: ask selfhost-lead first.
-  3. Renew githost/lead (`renew_agent`), and any other Remote Control session, so it takes the new login.
+  2. **The Remote Control login**, which githost alone will use, because a refresh on either side revokes the other's
+     copy: `CLAUDE_CONFIG_DIR=$(mktemp -d) claude`, `/login`, quit. On Linux, take `claudeAiOauth` from that folder's
+     `.credentials.json`. **On macOS Claude Code keeps it in the Keychain**, not the file: find the item with
+     `security dump-keychain | grep -i 'Claude Code-credentials'` (with a custom config folder its service name
+     has a suffix; unchecked), then `security find-generic-password -s '<that name>' -w`. Then
+     `wrangler secret put CLAUDE_LOGIN --name gh-engine` with `{"claudeAiOauth": {...}}`. Nothing else is needed:
+     the next login call sees the new digest, re-seeds, and frees the lease. Delete the folder (and that Keychain
+     item) without `/logout`, which would revoke it. Not during a deploy (two versions flip the seed): ask
+     selfhost-lead first.
+  3. **A renew isn't enough for a Remote Control session.** The login is given once per container start, and a
+     renew stays in the same container. Stop the session and start it again, so it gets a fresh container start
+     (`stop_agent`, then `start_agent`; that this restarts the container is runner-box's side, unchecked by
+     keys-lead).
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
