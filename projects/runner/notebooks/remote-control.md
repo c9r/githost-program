@@ -396,12 +396,16 @@ Open:
   there (sandbox-runtime's README; reproduced through Claude Code 2.1.348 with and without read denies). It's the same in every
   sandboxed session on Linux, not RC only. Meanwhile, MCP commit_files works. The fix is the helper reached through the sandbox's own
   proxy: the proxy runs outside, so it can reach githostd's helper on loopback (runner-cloud).
-  **githost#110 (11:3xZ):** githostd also serves the helper on loopback TCP (`helper-tcp`) for sandboxed sessions on
-  Linux. Their git's helper points there, the sandbox allows exactly `127.0.0.1:<port>` (Claude Code's docs: keep the port,
-  since a bare host opens every local port), and the helper client falls back to CONNECT through `http(s)_proxy`. The
-  previous session checked it through Claude Code's real sandbox. The fix almost died with that session: it was
-  uncommitted in a worktree under the job's tmp, and the runner kept only committed work. Commit work in progress.
-  Waiting: sh-cfdeploy rolls the agent image, then a plain `git push` from a fresh RC session.
+  **Superseded (owner, via c9r, 11:27Z): an RC session in a container runs unsandboxed**, like every other container
+  session. The container is the sandbox, and keeping the login file from the session's shell isn't worth breaking its git to
+  the owner. githost#111 sets `sandbox.enabled false` for every container session, drops `remote_control_sandbox`, and keeps
+  the permission denies (rules on the Read, Edit and WebFetch tools, at no cost). Given up: the RC shell can read the login, the
+  runner token and the lease, and can PUT to login.internal (the "Known limit" above now covers the agent's own shell). The
+  proxy-helper route (#110, closed) was checked through the real sandbox, and it is the fix for sandboxed sessions on a
+  person's Linux computer, which have the same gap. Its branch is proposal/runner-cloud/sandbox-helper. Lesson: that fix almost died with
+  its session, uncommitted in a worktree under the job's tmp, since the runner keeps only committed work. Commit work in
+  progress.
+  Waiting: sh-cfdeploy rolls the agent image from #111, then a plain `git push` from the lead's next session.
 - The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
   words, so the link survives.
 - GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.
