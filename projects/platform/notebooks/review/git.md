@@ -6,6 +6,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **runner-reliable githost#120 (an unanswered renewal no longer marks the old session renewed): one
+  must** (2026-12-17).
+  - Must: auth's NOT_RENEWED revert needs the new session's end to arrive first. session-moved
+    messages retry independently, so out of order the revert is skipped with its seq spent, and the
+    old session stays `stopping` in auth for good. Fix: retry it, or end the new session in auth
+    first.
+  - Asked for a test that the lead hears the old session went on.
 - **port-backup-auth meta (`GET /api/v3/meta`): one must** (2026-12-17).
   - Must: `installed_version` is GHES's semver release, which clients parse to gate features. A commit
     hash breaks that. Leave it out and carry the commit as our own `githost_version`.
