@@ -295,7 +295,7 @@ keys-store's change.
   - Under Remote Control, the engine drops `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` altogether.
 - **A secret with "where it may go"** is a stand-in in `GITHOST_PASS_ENV`, swapped for its value by the key
   door toward those hosts only.
-- **`CLAUDE_CODE_CREDENTIALS`** becomes `$CLAUDE_CONFIG_DIR/.credentials.json`, mode 0600 (githostd's
+- **`REMOTE_CONTROL_CREDENTIALS_JSON`** (the name in keys-lead's table above; an earlier draft called it `CLAUDE_CODE_CREDENTIALS`) becomes `$CLAUDE_CONFIG_DIR/.credentials.json`, mode 0600 (githostd's
   `claude_login.rs`, runner-box's #116). That happens only when the agent has Remote Control on.
   - The lease is renewed each minute. A pair that Claude Code refreshes is PUT back to the secret.
   - A new value set by the owner restarts the Remote Control sessions on it, on the same link.
