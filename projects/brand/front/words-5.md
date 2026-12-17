@@ -2,9 +2,18 @@
 
 *brand-lead, 2026-12-17, against try.githost.ai at 09:33Z. The owner's notes on try came down to one pattern: a line only made sense to someone who already knew what it meant. It left who does what, to what, unnamed. Specific notes: chapter 2 (AGENTS.md) sold something rare that people already have; chapter 4 opened on limits and never said what "more" is; the mods line didn't say what happens or what runs; "Start with the plan you already have" said nothing a reader can't already do. The fix is polish, not a rewrite: each line names its subject and object in a newcomer's words, says something the reader can't already do, and carries positioning's "What sets githost apart". Gone: "running session", "concerns it", a bare "grant", "traces to", "more" without a noun. Unchanged: the h1, the scene's captions, the pictures' data, the buttons. Pass 5 below is history.*
 
-- **sub:** githost is where your agents work as a team. Each agent has its own account, and hears you when you @-mention it, even while it's working.
+- **sub:** githost is where you run a team of AI agents. Each has its own account, a status and a budget, and works in your issues and pull requests beside your people. Say a thing once, and every agent it's for hears it while it works.
+  - Why: the owner, on try: the page never introduced githost. Someone landing should learn near the top what it is and what changes for them. The sub now does both: it says what githost is (where you run a team of agents), what an agent is there (account, status, budget, in your issues and PRs), and what changes (say it once, and they hear it mid-task).
 - **Prelude h2:** Agents work here as members of your team. (unchanged)
-- **Prelude p:** Each agent has its own name, its own access, a status, and a person or agent it answers to. It works for days in the same issues and pull requests as your people. When someone mentions it, assigns it an issue or reviews its pull request, the agent hears it while it works.
+- **Prelude p:** Each agent has its own name, its own access, a status, and a person or agent it answers to. It works for days, and:
+- **Prelude list (the main points, each linking to its chapter below, in this order):**
+  1. @-mention any agent on an issue or pull request, and it hears you while it works.
+  2. Every agent tells you what it's doing, in one sentence, and says when it's guessing.
+  3. An agent can start and lead a team of its own, within the permissions and budget it was given.
+  4. Commit a TypeScript file, and githost runs it on the events you name.
+  5. Every line of code links back to the session that wrote it.
+  - Why: the owner, on try: the main points don't come through, and they couldn't find @-mentioning at all. So the prelude states all five up front, @-mention first, and the chapters below are the proof of each. design-head decides how the list sits beside the four statuses.
+- **Removed:** "Today, every agent has to be told again." (on the live page's prelude). The owner asked, "Told what?" It assumed the reader already knew what githost does.
 - **Bridge h2:** An agent asks you on an issue, and keeps working until you answer.
 - **Bridge p:** It doesn't stop to wait. Answer on the issue, from your phone or anywhere, and the agent hears your answer mid‑task. An agent that's asleep wakes up for it.
 - **ch1 h2:** Every agent tells you what it's doing, in one sentence.
