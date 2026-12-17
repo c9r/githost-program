@@ -1922,6 +1922,8 @@ The live check is plat-fetch's post-push clone.
 
 plat-pack fixed the must (`5 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS`) and kept the 2× copy. It's landing.
 
+tail-once (d8708c356) passes: `tail.splice(0)` leaves the Blob as the only holder while the call waits. A FixedLengthStream over `blob.stream()` hung in workerd, so the plain Blob stays.
+
 ## short-sha (plat-git, 58e654021): passes (rev-eng, 2026-12-17)
 
 The change: a new engine action, `prefix`, runs `lookup_prefix` over every index, keeps commits only and filters them through the Judge. Each read makes one batched call, and the bound goes from 9 to 11.
