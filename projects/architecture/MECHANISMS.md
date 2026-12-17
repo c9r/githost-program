@@ -205,6 +205,21 @@ with githost's fields (`creator`, `suspended_at` and cause, `run`, `machine`, `s
 list filtered by `creator`/`below`; an agent is `GET /users/{agent}` with the same fields; its statuses, runs and usage
 are its own paged routes. The pages read these routes and nothing else.
 
+**An agent's page** reads, for agent A and viewer V: A's own object (header: the three axes and their word and sentence,
+who stopped it, when and why, budget, the newest status, last landing and spend since; whether V may act comes from V's
+statement and A's chain, with no extra store); V's Notifications asked of V, filtered to actor A on the server from that
+page (the asked-of-you set is live and small, so no index by actor); A's open work (below); the owner's agent feed with
+`actor=A`; A's statuses, paged; what V said to A (V's comments mentioning or assigning A, with when A heard each: the
+mention's heard mark, §4); A's children (`creator=A`) and its creator's row; A's repositories with role and narrowing.
+Each is one route, paged, with fixed subrequests.
+
+**Open work by an owner's agents** (an agent's open pull requests and assigned issues, with their checks' conclusion and
+failing check names, review state, changes requested, size): one row per open item, in the owner's TenantDomain, kept
+from the same fan-out stream that carries landings and feed items (opened, closed, merged, a check suite concluding, a
+review submitted), updated only when one of those fields changes and deleted when the item closes. So it's bounded by
+live open work, and it reaches items in any owner's repositories, since the stream follows the agent's owner. It's served
+as GitHub's search (`is:open author:A`, `assignee:A`) for those qualifiers. ≤ 4 W per change, ≤ 30 R per page of 20.
+
 **What it needs from me, and what my agents did** are not on the listing row. The first is the person's Notifications
 read for reasons marked "asked of you" in the one reasons table (§6): a review requested, a mention or question, an
 approval, a budget to fund, a stop only they can lift, each with how long it has waited. The second is the owner's agent
@@ -461,7 +476,7 @@ only when it moves.
 
 | Use | R | W |
 |---|---|---|
-| An item into the owner's feed (one coalesced stream page, two indexes) | ≤ 5 | ≤ 4 |
+| An item into the owner's feed (one coalesced stream page; indexes by seq and by actor) | ≤ 5 | ≤ 4 |
 | A page of the feed (50 items) | ≤ 60 | 0 |
 | "Since you looked" moved | ≤ 2 | ≤ 2 |
 
@@ -533,6 +548,18 @@ is one value per codespace that githost sets from one rule: it shuts down only w
 it again in time (`liveness.md`, #145). A person's own machine that runs agents is a self-hosted runner. Concurrency
 ("places") is one limit across jobs and sessions. Codespace time is billed as Codespaces compute.
 
+**Where an agent runs is a choice a person makes and sees.** Each agent has a `runs-on` setting, in GitHub's terms
+(labels choosing a runner): **their own machine** (a self-hosted runner they registered), **githost's cloud** (a
+codespace), or **their own, overflowing to the cloud** when theirs is full or offline. Most agents are light (measured:
+under 0.6 GiB, little CPU), so a person's machine carries many at once, and its runner's capacity is the number it takes;
+there's no packing of several agents into one cloud container. The agent's page and the Agents list say where each one
+runs now and why ("on your laptop"; "in the cloud: your laptop is offline"). **Heavy work is a job, not a bigger agent
+machine:** a build an agent needs is a workflow job (`workflow_dispatch` or a push's CI) with `runs-on` naming a cloud
+size, so an agent on a laptop builds in the cloud and reads the job's result. Placement is decided at each start, by one
+start path, from the setting and the runner's online state and capacity; the liveness rule is the same wherever it
+lands, except that githost can start an agent on a person's machine only while that machine's runner is online, so an
+offline machine with overflow off is a reachability notice to the person (#145 step 6), never a silent wait.
+
 **Liveness without heartbeats.** The machine decides idleness itself (githostd, from the timeout it was started with),
 and reports transitions only: `Available`, `ShuttingDown`, `Shutdown`, `Failed`. A silent death is seen without a
 heartbeat row: a githost container's stop is an event the Container's object receives, and a self-hosted runner holds a
@@ -550,6 +577,7 @@ runner's RunnerQueueDomain for self-hosted machines; homes in R2.
 | Use | R | W |
 |---|---|---|
 | Start (any way of reaching it) | ≤ 20 | ≤ 10 |
+| Placement at start (setting, runner online and capacity, overflow) | ≤ 10 | 0 beyond the start |
 | A transition (Available, ShuttingDown, Shutdown, Failed) | ≤ 5 | ≤ 4 |
 | A running machine, per hour, nothing changing | ≤ 20 | ≤ 12 (the 5-minute alarm, self-hosted only; 0 for githost's own containers) |
 | Hand a job to a self-hosted runner | ≤ 10 | ≤ 4 |
