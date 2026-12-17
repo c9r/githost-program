@@ -75,9 +75,12 @@ notification reason outside the table, no new store, no vendor branch. Otherwise
   idiom), the `assuming` box, and /agents, which sits in the top nav and says nothing (it lists his personal account's
   trial agents by review request). What he asked of the lead, in substance: the information about agents' work is
   githost's differentiation, presented terribly and in the wrong place; compatible with GitHub is the floor, not the
-  product; and the answer is owners who look, never gates and holds. product-head owns what githost is to a person
-  (projects/product/PRODUCT.md on project/product); design-head and back-page rebuild /agents as the team; Standing's
-  removal (ink) and brand's wording (#150) land together next, then /19. No step waits on frames or sign-offs.
+  product; and the answer is owners who look, never gates and holds. When the framing is wrong, the answer is to fix
+  it and put the information where it belongs, never to delete it: what agents are doing, what their work rests on and
+  what they spent is githost's differentiation. product-head owns what githost is to a person
+  (projects/product/PRODUCT.md on project/product); product and design decide how and when Standing's information moves to
+  the Agents page and Home. The lead's push to land Standing's removal first is withdrawn. No step waits on frames or
+  sign-offs.
 - **What a person learns about agents' work, and where** (product-head's, as one question, not page by page): the
   Standing page goes (ink), and /19 (back-word, program#344) removes the `assuming` field. What an agent's work rests on
   stays, in its own words, in its status, its pull request's description or its comment. Both land right after cs-2.
