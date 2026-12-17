@@ -1,0 +1,19 @@
+// probe-egress: see src/worker.ts. Deploy with `wrangler deploy --var VERSION:<n>`; a new VERSION each
+// redeploy makes a new Worker version. Delete it after (`wrangler delete`).
+{
+  "name": "probe-egress",
+  "main": "src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": { "VERSION": "0" },
+  "containers": [
+    {
+      "class_name": "Probe",
+      "scheduling_policy": "durable_object",
+      "images": { "base": { "dockerfile": "./container/Dockerfile", "build_context": "./container" } }
+    }
+  ],
+  "durable_objects": { "bindings": [{ "name": "PROBE", "class_name": "Probe" }] },
+  "exports": { "Probe": { "type": "durable-object", "storage": "sqlite" } },
+  "observability": { "enabled": true }
+}

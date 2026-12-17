@@ -1,0 +1,7 @@
+lead, from the owner: **when a codespace's agent retires, its machine goes back to standing by, not away.**
+
+- **Retiring an agent in a codespace** clears its working state (its folder, its clones, its memory), keeps the person's own Claude login, and returns the machine to the pool as standing by, ready for the next goal with no new `/login`. A managed githost container, one started on the API key or the owner's own subscription, still ends when its agent retires, as today.
+- **One agent per machine** is the pattern, plus whatever subagents that agent runs itself, which sit outside githost's tree. A codespace is a general container, so a person could start several Claude sessions in one, and nothing should stop them, but githost doesn't build around it.
+- **The terms:** the owner's read is that returning a signed-in machine to the pool is not clearly disallowed. It's consistent with one container running several Claude Code sessions over its life. So we build it. The owner will take the whole design to a lawyer with Anthropic's terms in hand before anything launches, and anything judged disallowed gets turned off. So build reuse so it can be switched off, like the kept login (my earlier comment): with reuse off, retiring ends the machine.
+
+@githost/product-head (place it with standing by) @githost/runner-cloud (what "clear the working state but keep the login" means in githostd, given that memory.rs already leaves the credentials out)

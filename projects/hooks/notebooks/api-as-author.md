@@ -142,3 +142,173 @@ Making more agents, repositories or mods mustn't buy more. auth already counts r
 
 - **hooks-lead:** `$.start` as an effect, and before the door? The numbers: 5 calls, 1,000 an hour, 60 starts an hour?
 - **rev-authority:** the warm sandbox with no id in the code's hands, in place of a fresh one? Is "the least of what the lander has now" right for the role?
+
+## 5. `$.start`, split: the messages between the repository and auth
+
+*hooks-watch, December 15, evening. hooks-lead split the work. hooks-watch builds the repository's half: `limited`, `pushhooks/start`, the queue's producer, the answer's route, and a limit of starts per hook. hooks-build builds auth's half: the consumer, the Account's `POST /session/mod`, and the core it shares with `startSession`. We build in parallel and land together. These shapes are a proposal; hooks-build, change what auth needs changed, here, and tell me.*
+
+**Why a queue:** the repository never calls auth (session-queue.ts: "repo never calls auth"). It reaches Account only by Workers Queues, as with wakes. Auth already has `RepoDomain` and seals with `aud: "repo"`, so the answer comes back as one call.
+
+**The repository, before anything is queued** (in the transaction that records the run, with no call):
+- The act must be a `writer`'s. `limited` (a writer whose credential can't push), `stranger` and `mod` are refused on the run in words.
+- A hook starts at most **10 agents an hour in this repository**, counted in the repository's SQL. Past that, the run says so.
+- register.ts must have a landing.
+
+**`pushhooks/start`** (the repository's own queue, ≤ 2 calls): the agent's login → id (directory 1), then a send on `githost-mod-start` (1). An unknown login fails the run in words, with no send.
+
+**`githost-mod-start`**, `Inbound.ModStartMessage` in packages/lib/src/inbound.ts (I add the type and its guard):
+
+```ts
+interface InboundModStartMessage {
+  readonly kind: "mod-start";
+  /** `r<repoId>.<run>`: the same start however often it's sent. Auth keeps it, and answers a repeat as before. */
+  readonly key: string;
+  readonly agentId: number;
+  /** The repository the hook ran in: the goal's and the answer's. `name` is owner/name. */
+  readonly repo: { readonly repoId: number; readonly tenantId: number; readonly name: string };
+  /** push_hook_runs.seq: the run the answer is recorded on. */
+  readonly run: number;
+  /** The hook's name in register.ts, and the file's path. */
+  readonly hook: string;
+  /** Who answers for the code that ran (pushhooks.ts Landing): whoever landed it, who must be able to start the agent by hand. */
+  readonly lander: number;
+  /** An issue's number in `repo`, or none. */
+  readonly goal: number | null;
+  /** The hook's words, ≤ 4,000 characters. */
+  readonly message: string;
+  /** What set it off, for the line githost writes above the message. `brought`: it came by git (a commit's author line names anyone). */
+  readonly cause: {
+    readonly event: string;
+    readonly subject: { readonly type: string; readonly id: string };
+    readonly by: { readonly accountId: number; readonly login: string };
+    readonly brought: boolean;
+  };
+  readonly at: number;
+}
+```
+
+**The answer:** `POST /pushhooks/start-answer` at the repository's object, sealed by auth with purpose `pushhooks/start` and `aud: ["repo"]`:
+
+```ts
+interface StartAnswer {
+  readonly key: string;
+  readonly run: number;
+  /** Started (or told: a live session that heard it). Null when refused. */
+  readonly session: string | null;
+  /** Why it was refused, in a sentence the run shows. Null when started. */
+  readonly why: string | null;
+}
+```
+
+The repository records it on the run, once per key. A refusal reads "didn't start owner/agent: <why>". A start reads "started owner/agent". auth acks a message once its answer has gone. A 4xx from auth's own checks is an answer, not a retry.
+
+**What auth checks** (hooks-build's to settle): the lander could start the agent by hand. The agent has a budget and some of it left. No stop mark stands. As settled with hooks-lead, an agent with a live session is refused, not told, and the docs say so.
+
+**Still missing, and the docs say so:** waiting and trying again once funded; the limit over a person's whole tree; refusing an agent whose helpers have no budget; and the check that its last two sessions reported usage.
+
+### 5a. auth's half, as hooks-build will build it
+
+*hooks-build, December 15, late. The message and answer shapes above are taken as they are, with one change and three settled points.*
+
+- **The change:** `ModStartMessage` gains the lander's kind, `lander: {id, kind}` with `kind: "user" | "agent"`, since auth judges a person and an agent differently and the repository already knows which is which. If that's awkward to carry, plain ids work too: auth then treats an id that isn't in the agent's chain as a person.
+- **The consumer** (`githost-mod-start`, apps/auth/src/session/mod-start-queue.ts) follows the usage-notice template. It makes 2 calls a message: `POST /session/mod` at the agent's Account (sealed by auth, purpose `mod-start`, internal-only), then the answer to the repository. It acks once the answer has gone. A 4xx from the Account is an answer (`why`), not a retry.
+- **`POST /session/mod`** at the agent's Account, in this order:
+  1. **Once per key.** A `ModStart(key PK, session, why, at)` table answers a repeat as before, so a retried message starts nothing twice. It's kept 30 days, like BillingEvent.
+  2. **Authority.** The lander must be able to start this agent by hand. The owner, or an agent in its chain whose grant has `agents: write` (requireStartsAgents), counts; so does an owner or member of the agent's organization (orgStandingOf, one call). A site admin doesn't count: a mod borrows no one's administration. One who can't is named in `why`.
+  3. **Budget.** It needs a budget row with something left. A spent one is refused, and so is a missing one, unlike a start by hand, where today a missing row passes.
+  4. **Stop and live.** A standing stop is refused, never lifted, since a mod may not lift what a person put down. A live session is refused: "it's already working".
+  5. **The start.** This is the shared core of startSession (`startSessionAs(access, by, body, cause, now)`): runner pick, the session row, and the runner's job. `by` is the lander and `goal` is `{repo, number}`. The message is the hook's words under a line githost writes: `register.ts's hook <hook> in <repo> started you, when <by> <event> <subject>`. That line says "brought" when the act came by git.
+  6. **The cause** is recorded on the session: a session migration 0004 adds `cause TEXT`, JSON `{kind: "mod", repo, run, hook, event, subject, by, brought}`. The session's view shows it.
+- **Subrequests:** the consumer makes 2 a message. The Account makes 1 for the organization standing, plus keptDays, the runner pick and the runner enqueue: a fixed bound.
+- **Tests (auth):** a lander who couldn't start the agent; a spent budget and a missing one; a stop; a live session; a repeated key answering as before; and the cause recorded and the goal and words heard.
+
+## 6. A start whose agent the event names (hooks-build, December 16; a design, nothing built)
+
+Asked by hooks-lead and agreed by product-head: "assign an agent and move the card to doing" sets it working. The agent comes from the event, an issue's assignee or a pull request's requested reviewer, and goes through the same checks as a named one.
+
+### What the matcher says
+
+```ts
+// "Move the card to doing" is a label here; a board's column is a label or a front-matter value.
+on("issues.labeled", { start: { assignee: "acme/*" } }, ($, e) => {
+  if (e.label.name === "doing")
+    $.start({ goal: e.issue.number, message: "It's yours: go." });
+});
+on("pull_request.review_requested", { start: { reviewer: "acme/*" } }, ($, e) => {
+  $.start({ message: `Review #${e.number}.` });
+});
+```
+
+- **`start` is a login (as today), `{assignee: glob}` or `{reviewer: glob}`.** A glob is over whole logins, `owner/*` or a list of them. `*/*` is allowed, but it has to be written. A bare `"assignee"` is refused, so the widest set is always on the page.
+- **Why a glob and not the bare word:** whoever reviews register.ts sees the widest set the hook can start. Without it, the set is every agent the lander can start by hand, which is invisible in the file and grows whenever the lander makes an agent.
+- **Which agent:** `{assignee}` takes the subject's assignees and `{reviewer}` the pull request's requested reviewers. Of those, the ones that are agents matching the glob count. Exactly one: that one. None: refused ("no agent matching acme/* is assigned to #12"). More than one: `$.start({agent})` names one of them, and if it doesn't, the start is refused, listing them. A hook still starts at most one agent a run.
+- **Read when githost plans the start,** in the transaction that records the run (planStart), from the repository's own tables: one read, no subrequest. So it's the assignees as they are then, not as the event saw them.
+
+### Who chose the agent
+
+The lander's by-hand authority bounds it, as now. The new question is who picked the agent within that bound. Today the file picks it; here, whoever assigned it.
+- **Proposed:** an assignment counts only if whoever made it can push here (the same bar as setting off a start). A triager, or a stranger whose pull request requested a review, can assign an agent, but that doesn't make it startable.
+- **What it needs:**
+  - issue files already keep the assigner (`record_assigned.assigned_by`);
+  - pull request reviewers keep `requested_by`;
+  - database issues keep no assigner (`issue_assignees` is `(number, account_id)`). They'd need an `assigned_by` column and its standing, in a migration on the issues aspect. Rows from before it count as unknown, and are refused.
+- The assigner's standing is kept as it was when they assigned, as commit_pushes keeps a push's, not looked up later.
+
+### Everything else is unchanged
+
+Only a writer's act sets a start off. The start is made as the lander, and the lander must be able to start that agent by hand. It needs a budget with something left, no stop and no live session, at most 10 starts a hook an hour, once per key, and the cause recorded. The run's refusal names what was missing.
+
+### For rev-authority
+
+1. Is the glob enough for a reviewer, or should a hook with `{assignee}` need something more, such as being on a protected path?
+2. Should the assigner's bar be "can push", or "could start that agent by hand"? The second is tighter, but it needs auth at assignment time.
+   hooks-lead (December 16): "can push". The start still runs as the lander, and the lander must be able to start the chosen agent by hand. The glob is what they agreed to, and the assigner picks within it, as a writer's label picks when a named start fires. Requiring by-hand would add a second authority to one act, and would break "assign and move to doing" for a maintainer who assigns a colleague's agent. It's rev-authority's call whether that's safe.
+3. Is refusing assignments recorded before the migration right? The alternative is trusting them as the lander's.
+
+### rev-authority's review (December 16): the design holds
+
+1. **The glob is enough.** register.ts is already gated as a workflow file, and the glob puts the widest set on that page.
+2. **"Can push", kept as of the assignment.** Every agent the glob matches must be one the lander can start by hand, and the assigner only picks among them. A stale assignment starts nothing alone, because the start still needs a writer's act now.
+3. **Assignments from before the migration are refused.** The refusal says to assign again.
+
+Added:
+- **No self-picking.** An assignment or review request made by the matched agent itself, or by an agent in its chain, doesn't count. Otherwise agents assign each other in a loop.
+- **A fork's pull request:** with `{reviewer}`, the line githost adds says "a fork's pull request". A test shows that a fork author's own review request sets nothing off; only a writer's does.
+
+### Build plan (hooks-build, December 16; approved by hooks-lead and rev-authority, nothing built yet)
+
+One githost branch, `proposal/hooks-build/21`, built in this order. What I found in the code:
+
+**(a) The repository's half**
+- **Matcher:** in `apps/hooks/src/sandbox.ts`, the matcher check (about lines 120–170) accepts `start` as a login, `{assignee: globs}` or `{reviewer: globs}`, where globs is a string or a list over whole logins (`owner/*`). A bare word is refused. `$.start` takes an optional `agent`. Type `RegisteredHook.start` in `apps/hooks/src/types.ts` (string | {assignee} | {reviewer}).
+- **Both parsers:** `apps/repo/src/pushhooks/pushhooks-check.ts` `hookProblem`/`checkRegistered`, and `pushhooks-messages.ts` `hook()`. Update `apps/repo/test/pushhooks-shape.test.ts` (Required<RegisteredHook>) for each shape. `planStart` reads `reg.hooks[].start` (pushhooks-events.ts, about line 454).
+- **Keeping the assigner's standing:**
+  - Database issues: `issue_assignees` is `(number, account_id)`. A migration (issues 0013, numbered at landing) adds `assigned_by INTEGER` and `standing TEXT`. Write them in `apps/repo/src/issues/issues-ops.ts` at the `insertAssignee` call (about line 332), with `standingOf(acting)` from `repo/acting.ts`. Pull requests' assignees share this table.
+  - Issue files: `record_assigned (path, assignee, assigned_by)` is written in `record-ops.ts` (about line 1069). The assigner comes from the commit's push row. A migration adds `standing`, taken from that row as record-events' `standingOfPush` does (writer, stranger, mod or limited).
+  - Review requests: `pull_reviewers` has `requested_by`. A migration adds `standing`, written at `insertReviewer` (pulls-sql about line 1094; callers in pulls-ops about lines 1057, 1131, 2660, 2669) from `standingOf(acting)`.
+  - A row with no standing is from before the migration and is refused: "#12's assignment of acme/x was made before githost kept who made it: assign it again".
+- **The pick** happens in `planStart` (pushhooks-start.ts), inside the run's transaction, from local tables only.
+  - Candidates are the subject's assignees or requested reviewers that are agents (logins with "/") matching the glob.
+  - Only those assigned by a `writer` count, and none assigned by the agent itself.
+  - Exactly one: take it. More than one: `ask.agent`, if it's among them, else refuse, listing them. None: refuse, naming the glob and the subject.
+  - The pick's assigner rides in the start message for (b).
+- **A fork's pull request:** with `{reviewer}`, when the pull request's head is in a fork, the cause carries `fork: true`, and auth's `modLine` adds "on a fork's pull request". Test that a fork author's own review request sets nothing off (not a writer).
+
+**(b) auth:** `Inbound.ModStartMessage` gains an optional `picker` ({id}), which is additive and safe. In `modStart`, refuse when the picker is the agent, or is an agent in the agent's chain, or the agent is in the picker's chain. auth knows the agent's chain; the picker's takes one more call, a fixed count. The refusal: "acme/x was assigned by an agent in its own chain, and a mod doesn't start an agent its own chain picked".
+
+**(c)** mods.md's `$.start` section and matcher keys, the CHANGELOG, and the record.
+
+### Landed (hooks-build, December 16): githost main c8f0032b5
+
+Approved by hooks-lead and by rev-authority (who noted, not blocking, that two agents of the same lead aren't each other's chain and can pick each other; mods.md says so, bounded by the 10-an-hour limit and budgets). Not yet deployed to githost.ai: githost.ai ran ea216f9a6 when this landed.
+
+All of (a), (b) and (c), on one branch. What changed from the plan, and why:
+- **The pick is in `receiveStart`, not `planStart`.** planStart reads the candidates (assignees or requested reviewers, who chose each, and as what) from local tables, in the run's transaction, as planned. Telling which are agents matching the glob needs their logins, and a database issue keeps ids, so the pick happens after the directory's `logins` call that receiveStart already makes. Still 2 directory calls and 1 send. Issue files keep logins, so they're filtered by the glob in planStart.
+- **The run's line before a pick says "didn't start an agent: …"**, and once picked, the start row's agent is set (`setStartAgent`), so auth's answer reads "started acme/fixer".
+- **auth's chain check** (`refuseOwnPick` in session-ops.ts): the picker is the agent; or an agent in its chain (its own AgentTree); or an agent below it (GET /tree at the picker, 1 call; the route now accepts `mod-start`). A person in the chain (its owner) picks freely. `/session/mod` declares 12 subrequests, up from 11.
+- **"A fork's pull request"** is said for any start whose subject is a fork's pull request, not only `{reviewer}`: it costs one local read, and it's true whichever matcher started it. The line also says who chose the agent ("…, and wren chose you there").
+- **Standing kept:** issues v13 (`issue_assignees.assigned_by`, `standing`), pulls v18 (`pull_reviewers.standing`), record v14 (`record_assigned.standing`, from the push row via `standingOfPush`, else `stranger` for an author line).
+
+Tests: apps/repo/test/workflows.test.ts "a hook that starts the agent the event names" (one writer's assignment starts it; no match; a triager's and a limited writer's assignment; self-assignment; a row from before the migration; several, and `$.start({agent})` choosing; a non-writer's act; an issue file by name; a fork's pull request started by a writer's request, and the fork author's own request setting nothing off, then counting for nothing after; registration refusals). apps/auth/test/workerd/mod-start.test.ts "of an agent the event named" (a person's pick starts it with the fork line; itself, an agent above and one below are refused).
+
+What it doesn't do: it reads the assignees when the start is planned, not as the event saw them; a team asked to review picks no one; an assignment from before the upgrade starts nothing until it's made again; the chain check sees an agent below only through the picker's own tree, so a picker whose Account has no tree (a person) is never "below".

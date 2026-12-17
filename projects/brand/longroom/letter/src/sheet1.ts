@@ -162,7 +162,7 @@ dirs.push({
   const lit = alt.arch(w.at[6]).d;
   dirs.push({
     id: 'E', name: 'The lit window',
-    idea: 'Every o is drawn as a round-topped window. One is lit. The owner’s line, “each agent has a window into the room”, said by the letters themselves.',
+    idea: 'Every o is drawn as a round-topped window. One is lit. The owner’s idea, that each agent has a window into the room, said by the letters themselves.',
     doubt: 'Round 1’s doorway was rejected; this is its cousin. Arch-o’s slow the read.',
     pal: [['paper', P.paper], ['ink', P.ink], ['lamplight', P.lamp]],
     ink: P.ink, paper: P.paper, accent: P.lamp, night: '#15130f', nightInk: '#ece6da', nightAccent: P.lamp,

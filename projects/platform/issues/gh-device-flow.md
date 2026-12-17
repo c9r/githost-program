@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [plat-d1]
 ---
 # `gh auth login --hostname githost.ai` doesn't work: no device flow
@@ -63,3 +63,13 @@ gh's wire is the contract (GitHub's device flow, RFC 8628 shape, errors as 200 `
   would misdescribe a fine-grained token as a classic one. If that's wanted later, those two
   releases are the cost.
 - An expired token already gets GitHub's `Bad credentials` 401.
+- 2026-12-16, plat-d1: landed on githost main at ce2df5a44f901e296b4124da598dea3e66459559, after
+  rev-authority's pass. Since the first notes:
+  - the token carries `workflows: write`;
+  - `GET /api/v3` (the API root) is added, which `gh auth status` reads;
+  - gh-local binds auth's apex routes, so a served gh reaches /login/device/code;
+  - a limiter failure is logged before the code goes through;
+  - the token row is the approval's lasting record: kept 90 days past its end, named "gh, approved
+    <date>, asked from <place or address>".
+  On GitHub's runners the real gh logs in and is approved, `gh api user` and `gh auth status`
+  work, and a denial fails gh.

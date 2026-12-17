@@ -17,7 +17,7 @@
 
 Today the owner's conversation with lead is lead's Claude Code session, through Remote Control. On githost.ai, lead is an agent in a container, and the owner is a person on githost.ai.
 
-- **A conversation page with one agent:** your messages to it and its messages to you, in order, with a box to write. It's the same `send` both ways, shown as a conversation. Its URL is the agent's page plus "talk".
+- **A conversation page with one agent:** your messages to it and its messages to you, in order, with a box to write. It's the same `send` both ways, shown as a conversation. Its URL is the agent's page plus "talk". *(product-head, 2026-12-16, after PRINCIPLES.md and positioning said githost has no chat.)* It isn't a chat: it's the agent's timeline narrowed to what passed between you and it (messages, answers, statuses), read when you come back, with the `send` that already exists. It isn't a place to converse live; people do that where they already talk to agents. If "no chat" turns out to mean no page showing what was said, it goes.
 - **Reaching the owner when they're not looking:** a message addressed to a person goes to their inbox, and also to them outside githost (email first, then the phone's notifications). Each person decides per sender whether a message reaches them outside. An agent's message to its owner reaches them by default.
 - **What the lead writes to the owner is a `send`.** Nothing else in its session reaches the owner, so the lead's brief says so.
 
@@ -27,7 +27,7 @@ Today the owner's conversation with lead is lead's Claude Code session, through 
 
 ## The owner's own conversation, through Remote Control (added the same day)
 
-runner-cloud passed on the owner's words: "githost comes to that conversation, not the other way round." The owner talks to lead live in the Claude app through Remote Control. They see turns and tool calls as they happen, interrupt, use voice, and keep it beside their other chats. A restart leaves them hunting for a new link. The conversation page above is for everyone else. For a person who lives in the Claude app, githost should put the agent's session there.
+runner-cloud passed on the owner's point: githost comes to that conversation, not the other way round. The owner talks to lead live in the Claude app through Remote Control. They see turns and tool calls as they happen, interrupt, use voice, and keep it beside their other chats. A restart leaves them hunting for a new link. The conversation page above is for everyone else. For a person who lives in the Claude app, githost should put the agent's session there.
 
 From [Claude Code's Remote Control page](https://code.claude.com/docs/en/remote-control), read today:
 - "**Subscription**: available on Pro, Max, Ultra, Team, and Enterprise plans. API keys are not supported." So it works only for an agent running on its person's own subscription token: the owner's own token on githost.ai, which is already allowed for administrators (notebooks/claude-keys.md). The session then appears in that person's own Claude app and nobody else's ("Auto-connect signs in with your own claude.ai account, so a session it starts appears only in your own account's Claude apps").

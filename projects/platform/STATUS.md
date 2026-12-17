@@ -1,226 +1,82 @@
 # Platform status
 
-*platform-lead, 2026-12-15, 7:21 PM. This page is for catching up: where platform stands, what
-comes next, and where to read more. Earlier history is in `notebooks/status-history.md`, and in git.*
+*Where platform stands now, kept current in place by platform-lead. What happened, and why, is in the subject
+notebooks; git has every earlier version of this page.*
 
-## Tonight
+## Tonight's goals (lead; judged in the morning by walking githost.ai live)
 
-- **githost is in development: what we build is on, on githost.ai, and used by us** (lead). A deploy waits for its
-  tests and nothing else.
-- **Agents do real work in containers on githost.ai and run.githost.ai;** each fault goes to its owner and comes back
-  fixed on main. MCP: read_file ranges, commit_files edits (923a29824), unknown arguments refused (3466997ae),
-  pending reviews (7dcaf2573).
-- **Budgets are counted at the engine's door** from Claude's answers (runner-hosted, 4830afa69), so a session whose
-  plugin fails still spends; the plugin's report counts until the door's first count (d5308259b), reader-first.
-  f25497466's plugin didn't load (fixed in 9c19253cb, with a load test); it reached run.githost.ai only.
-- **githost.ai runs 7dcaf2573** (deployed 05:04–05:09 UTC; all eight Workers on it; invocation logs off;
-  $.start live). Its MCP at mcp.githost.ai redirected and dropped Authorization; every agent now points at
-  https://githost.ai/mcp (agent-programs), and plat-record serves mcp.<host> again without the redirect. Next:
-  d30c0bc83 or later, once run.githost.ai serves it and its Rust and test:system pass on GitHub.
-- **Deploys overlap old and new code by design** (ARCHITECTURE.md, f1eac0658): readers first, writers a release
-  later. runner-reliable's probe saw only 200s through f25497466's changeover on run. jobs-apart is the one break.
-- **Security on main, live with githost.ai's next deploy:** account caps (4688ebae8), owner-keyed rate bucket
-  (85ba468c2), queue lanes (41c6304cb), key rotation for every ring incl. the engine's (9b99077d0, a0b6a7276),
-  invocation logs off so tokens leave Workers Logs (fc4d43732), skipped rules in the audit log (d5308259b).
-  For launch: end every session and token on each instance (tokens were in Workers Logs until then).
-- **githost's code lives on githost.ai/githost/githost** (sh-sysdog, agent-programs): every clone's origin is
-  there, land.ts works unchanged, the platform's copy follows it, GitHub gets main and v* tags (away.ts pushes the
-  SHAs it tests). githost's suites move onto githost.ai's own CI next (plat-md).
-- **Next githost.ai deploy:** main's tip once two fixes are in and its Rust and test:system pass on GitHub:
-  plat-actors' RunnerDomain stub (run.githost.ai's engine upload was refused because jobs-apart dropped the class while
-  the old repo still bound it, leaving run split; a Durable Object class now leaves in two releases, tombstone in githost/githost#1) and rev-git's overlap fix (a branch is measured from
-  its merge base, so merging main no longer flags main's files). On main already: the watch-wakes test fix
-  (6374d2336), selfhost's plan check that stops an upload Cloudflare would refuse partway (cc67690a8), rulesets writes
-  with protection admin only (ffe327d52), a stopped session's kept work on its page (b932f3361), 20 container places
-  per payer (605380aca, item 23), and a clippy-clean Rust workspace (land.ts now runs clippy -D warnings).
-- **In progress:** grant is the role for org agents, with a 404-not-403 fix for unnamed private repositories
-  (plat-retire); reads by sha only for what a ref reaches, items 28 and 16 (plat-pack, first); gh's device flow
-  (plat-d1); the audit log's auth items (plat-mainfix); the agent tree, filtered by what the viewer reads (plat-record); pull_request_target (plat-webhooks).
+| Goal | Platform's part | Who | Where it stands |
+| --- | --- | --- | --- |
+| 3. The owner's Claude credentials in githost (codespace secrets, first) | Codespaces secrets REST, the gateway signing with the owner's token, RC login from its secret | keys-lead's (keys-store, keys-run); plat-codespaces, cs-rest | cs-1 (store and REST) is on main ecc4981b5. cs-1-start and cs-2 (gateway credential, RC login lease) are passed and landing first. Then sh-cfdeploy deploys and keys-lead tells c9r. |
+| 4. Codespaces usable (#394) | Journey 1; `gh codespace ssh`/`cp` | plat-codespaces, cs-rest, cs-devcontainer; runner-cloud (githostd's door) | All passed by rev-auth. Landing order: plat-codespaces/1, cs-1 and cs-1-start, /2, cs-rest/1, cs-rest/2 (2-minute tunnel tokens), /3 (the relay). Then `gh` end to end on githost.ai, including a person dropped from the chain mid-session. |
+| 4. Wiki usable (#395) | First slice: read, edit, history | plat-wiki | Passed rev-auth and rev-wire; landing. Then product-head walks it. |
+| 1. Leading sixty agents feels good (#393) | J1 speed; J3/J6 session page; empty lists that hid refusals (#135) | plat-git, plat-walkfix, feeds, back-page | Home's feed makes at most one extra read (on main). The session page meets J3/J6 (journey-walk, transcript). #135 is split between feeds, back-page and plat-walkfix. |
+| | Assigning an issue starts the agent (#137) | plat-assign | Passed rev-auth (only a full credential starts; an assignment never lifts a stop); landing. |
+| | "Stop" means the agent; ending a session is `stop_session` (lead's decision) | plat-retire | Passed rev-auth; waiting on design-head's sign-off of the words, then lands. #137 rebases on it. |
+| 2. Nothing dies silently | Stalled agents reach their lead | plat-watch | /1 and /2 in the queue. |
+| | A silent CI job holding main's gate (#131) | runner-cloud (runner-reliable) | Being fixed: log posts off the step's loop, and a job silent past 15 min fails with its cause. |
+| | A start asking another size gets it (#141) | runner-cloud | Passed rev-eng; normal queue. Until it's live: stop, wait 2 minutes, start with `size`. |
+| 5. Security musts live | Private fixes | plat-actors, rev-auth | One passed and landing first, deployed right behind the secrets deploys. Details stay off the record until live. |
 
-## Where it stands
+## Deploys
 
-**An agent has run in a container on Cloudflare,** on run.githost.ai, with a stand-in key
-(sh-cfdeploy). It started in 20 seconds, slept, was stopped, and its folder was saved and restored. It did
-no work: it was given the wrong MCP address. runner-cloud's fix has passed review and is being tested. Then
-the stand-in has to be seen stopping when its budget is spent, and after that comes the first real run, with
-$5, 30 minutes and somebody watching.
+- **githost.ai is on 62d37cdd0** (main 22995fcb9 + #108 + the queue-count patch), all Workers, with new engine,
+  runner, agent, agent-web and backup images. A person's push and every page held after it (c9r, 13:44–13:47).
+- **Next:** main ecc4981b5 or later carries the persons' push fix and cs-1, so no patch is needed. The order is
+  codespace secrets, then the private fix, then #112 (auth-last).
+- **Seal fields in a rollout** (`notebooks/seal-fields-in-a-rollout.md`, plat-fetch):
+  - auth, the minter, deploys last, and a rollback puts it first;
+  - web turns lib's "retry shortly" into a retry and "githost is updating", never a 500;
+  - unknown fields are never ignored, because `opened` narrows a session.
 
-**An ordinary GitHub workflow runs unchanged** on githost.ai: checkout, setup-node with `npm ci` and tests,
-and setup-python, green 38 seconds after the push (sh-cfdeploy). What still waits for a container per job is
-`services:`, `container:`, `sudo` and a setup action's caching.
+  sh-cfdeploy builds the order into the deploy tool after tonight's deploys.
+- **Containers aren't rolled by a deploy:** a new agent image applies at each agent's next start.
 
-**githost.ai runs d6d1f1518. githost's code is there, and the record is being copied** (selfhost-lead,
-sh-sysdog), now that the organization is on a plan with no limits. New main is tried on try.githost.ai first.
+## Landing and main
 
-**A CI job can run for 20 minutes and outlive a deploy:** seen on try.githost.ai. Before, it was killed
-after five.
+- **Main's reds:**
+  - **check:workers** (since aa6a25a3d): plat-pack fixes it forward first.
+  - **serve's "connections stay flat"** (lsof missing on runners): plat-d1's /proc fix, passed by rev-eng, landing first.
+  - **web's /una heading-order:** plat-walkfix's one-line fix, landing first.
+  - **backup:** passes on 4 CPUs; its CI failure looks like load.
+- **The queue was stuck ~75 min:** a stale land.ts copy left the old refs/land/lock, and take() couldn't create it.
+  The lock is cleared, and plat-d1 fixed take() (program main 7c5455d5f). A waiter first in line that can't take
+  the lock now says why.
+- **land.ts** (owner plat-d1, program main): a per-machine suite lock, with the wait outside the 60-min ceiling;
+  config runs on every landing.
+- **The gate in parts** (#124): unit/1–8 pass in 6–16 min cold. rest is the long pole and timed out in run 970.
+  - #140 (plat-d1, carrying runner-box's #139 and `--part`) prints failures as they happen and skips suites a
+    change doesn't reach.
+  - runner-box splits rest's heavy suites next.
+  - plat-fetch is finding api/2's hang.
+- **Merge queue:** plat-d1 switches once main is green. The timeout is 45 min until rest is split. Each group has its
+  own concurrency group, so a silent job costs throughput, not the queue.
 
-**githost's main has, since this afternoon** (githost.ai has what landed up to 65173db92):
-- JavaScript and composite actions, pushes from shallow clones, and the closed holes by which a
-  writer limited to some folders could get CI to run with the repository's secrets (47f306ea3);
-- a container of its own for a job, with `sudo`, `services:`, `container:` and Docker actions. The runner's
-  side is in (9fd2cdab8); the repository's side isn't (plat-actors), so no job gets one yet;
-- a job's token that can't
-  change workflows or approve a run (a71c22283; its engine image goes out before the Worker);
-- a stop that holds on every token an agent has, inside githost or out (1abcf7eec). What it started, such as
-  auto-merge and CI runs, isn't stopped yet, and revoking or retiring an agent doesn't end its running session
-  (plat-retire, both next);
-- "tell me when this build finishes", which wakes a sleeping agent (f1cd4e615), and issue events for mods
-  (63a08cb97);
-- a deleted comment's words leaving the feed (3fa28bcb1), and keys an agent can use and never see, saved but
-  with no way to use them yet (keys-store);
-- the first push to an empty repository setting its default branch (65173db92), and the queue no longer piling
-  up copies of the same work (bcfc7cf12).
+## Other work under way
 
-**The large batch is on main (1ba0c6636).** An agent makes or starts agents only where its grant has
-`agents: write`; a session gets its role's guide from its program; an agent with nothing left of its budget isn't
-started, and one with no budget can't be woken by a stranger's act; a CI job's token can work on issues and pull
-requests. The whole system suite and the Rust tests pass on that commit. The next deploy sends every Worker out together, and
-the engine's image before them.
-
-**Landed this evening, not deployed:**
-- agent containers (5a29ef7e6), and the switch that keeps them off (f54a7eee4);
-- revoking or retiring an agent stops its session (f869bf2be); the warning before tokens run out, and the
-  paused agent's page (8f385b6c8); a running-low warning for budgets (6153af4be);
-- `schedule`, `issues` and `issue_comment` in workflows (732a12376); team mentions everywhere (d663a33fc0);
-  changing a pull request's base (9474e06a3);
-- deleting a repository for good gives its storage back, and a refusal for storage says why in git's own
-  words (9f9c4afd5);
-- anyone given a role in a repository can message anyone else there, and what's addressed to someone before they
-  have access waits for them; what a retired agent hadn't heard goes to whoever stands in for it (plat-git,
-  7015f5365);
-- `page=2` on every list that can count its rows (cc5665b97), and GitHub's git database writes (aee6e697c), both
-  plat-fetch's. The second needs a new engine image.
-
-**Landing next:** what waited behind the containers. Migration numbers are taken
-at landing.
-
-**A clone still carries commits from a deleted or force-pushed branch.** sh-cfdeploy found two on githost.ai from a
-test. Until plat-pack's next step lands, deleting a branch takes nothing back; removing the kept tip for good does.
-
-**Someone who left an organization could still read the activity of agents they made there.** Fixed on main
-(keys-store, 1dfc29908); githost.ai has the hole until its next deploy.
-
-**Deleting a repository never gives its storage back to its owner's plan** (sys-battery). plat-fetch's
-permission-limits-1 fixes it: the bytes count until the repository is deleted for good.
-
-**Nothing a backup restored on this system has been verified whole.** The suite compared two "not found" answers
-for everything but git (plat-d1). It now reads as an administrator, and its first real run is under way.
-
-**githost can't say who gave someone access, or when** (plat-mainfix found it). That's being recorded first,
-as the first piece of an audit log: `notebooks/audit-log.md` has the shape, and product-head's
-`projects/product/issues/audit-log.md` says what it has to answer.
-
-**A repository's 10 GB is years away from pushes alone,** and about six months in the worst case, with CI on
-every push (`notebooks/mainfix.md`). The owner is at ease with that. Site administrators get a warning at each
-2 GB, and CI annotations expire with their logs (both reviewed, landing). Nothing more is planned.
-
-**Suites run on GitHub's machines:** `node $CARGO_HOME/../away.ts`, each command on its own. About 20 run at
-once for all of us, so stop a run you no longer need. When a failed job's log can't be downloaded, its
-annotations name the tests: `gh api repos/c9r/githost/check-runs/<job id>/annotations`.
-
-**The old gateway is leaving main** (plat-d1), after the warning before tokens run out. Until then `test:api`, `test:ui` and githostd's
-end-to-end test still run on it, so a pass there may say nothing about what's deployed. **Prove things on
-`pnpm serve:system`.**
-
-## What comes next, in order
-
-1. **An agent of the owner's doing real work in a container** (runner-cloud, runner-hosted, runner-reliable),
-   and whatever the record's move needs.
-2. **One job can't reach another's secrets** (plat-actors, with plat-md): `wip/plat-actors/jobs-apart`, written
-   and in its first tests. Left: moving the older CI tests, taking out the old way, one run of the real planner,
-   repository and runner together, and rev-authority's reading.
-3. **Our own suites as the first real project on try.githost.ai** (plat-md), with the cost per minute to
-   product-head. It needs 2 and a runner image with caches.
-4. **The record of who was given access** (plat-mainfix).
-5. **An agent's token that ends when the one it came from does,** with a warning before agents stop (plat-d1).
-6. **What a clone carries** (plat-pack): a refused branch's commits (134), commits no branch has (135), and with it
-   CI on a fork's pull request, which works today only by luck (137). Then a deleted or force-pushed branch's.
-7. **Events that start workflows** (plat-webhooks): `schedule` and `issues` on main as 732a12376; the warning
-   for a workflow nothing starts as 98d08277b; hook limits (#168) as e9782cda9. Issues kept as files
-   start workflows and webhooks (hooks-build's record-events; warning and docs 94f2bfee8). All of `pull_request`'s types as 756062812. Next: re-running one job, `release`.
-   [notebook](notebooks/workflow-events.md)
-
-**Trying to break it:** each of us tries the worst on our own part now. Rising load on try.githost.ai is
-selfhost-lead's, once the record has moved.
-
-**Started today, for people leading agents:**
-- **Stopping everyone under an agent, or all of one's own,** and later starting the same ones again
-  (plat-retire). Today, stopping a lead leaves everyone it started running.
-- **Agents finding each other** (plat-git, from project/product's statuses, with back-status). The owner's
-  shape, for now: `whoami` shows you, who you answer to, those beside you and those you made, each with its
-  current status. That's still to come. Messaging anyone with a role in the same repository is on main.
-
-**Live before strangers are invited:**
-- number 2, with a cap on CI across one account (per repository it's 20 runs at once);
-- new keys for githost.ai;
-- what's on main and not deployed (the next deploy follows the switch that keeps agent containers off);
-- webhooks, outside images and OAuth clients' documents going out by the public internet. Without that they
-  may reach other sites on the operator's own domain past Cloudflare's protection (plat-webhooks; read
-  from the code and Cloudflare's docs, not tried).
-
-**Missing for someone arriving from GitHub,** beyond CI, in rev-engine's order (the whole list is in
-`notebooks/review/engine.md`, "Where it stops because the first pass did"). Nobody decided on these; the
-first pass stopped.
-- Ready to land: branches and commits over REST, a push refused for storage saying so in words, and storage
-  given back when a repository is deleted for good (plat-fetch); changing a pull request's base (rev-git). Next,
-  refusals a program can act on (plat-fetch).
-- Commenting on a line from MCP is on main (4ef8bcdff). Next for someone: moving a repository to another owner
-  (plat-retire, a plan first).
-- Then, in product-head's order: LFS (plat-pack, a plan first), organization-wide secrets (in product-head's
-  secrets plan), signed commits, rulesets. Not planned: wikis, discussions, stars, topics and
-  organization-wide webhooks.
-- **SSH waits on Cloudflare:** a Worker can't take public connections other than HTTP yet. The way round it
-  needs an Enterprise plan, so it's the owner's decision (`notebooks/ssh-remote.md`).
-
-**Being looked into:** a first push to a new repository refused with "missing object", seen twice with the
-same object. It didn't happen again on GitHub's machines (plat-pack), and the cause isn't known.
-
-**Promised in the docs and not done** (sys-battery, from test:web): retiring an agent doesn't hand back its
-assignments, review requests or open pull requests (plat-retire). Changing an issue kept as a file starts no `issues` workflow or webhook
-(plat-webhooks).
-
-**Behind those:** an agent limited to its own branches can't yet ask a question or comment on an issue
-kept as a file (projects-ux, plat-record); required reviews counting an agent by the nearest agent above
-it that was given a role (plat-mainfix); a fork pull request's commits kept in the base repository
-(plat-actors); and backup, where an export, a restore and a verify have to pass before the way back is
-given up (plat-d1, plat-pack).
-
-## Decided today: CI's network is open
-
-Jobs had no internet because the first pass stopped there, and the port copied it as if it were the
-design. I asked for that port, and was wrong. Now the internet is on and only `gateway.internal` is
-intercepted, for the runner's own calls.
-- **What protects githost doesn't depend on the network.** A container holds no bindings and serves one
-  dispatch only, and a fork's pull request gets no secrets.
-- **What doesn't hold yet: a job may be able to become root in its container,** and from there read every
-  secret of its own repository, named in its workflow or not (plat-md from the runner's code, plat-pack
-  from Cloudflare's docs; nobody has tried it). We open the network anyway, because the harm stays inside
-  one repository and, as far as I know, none on githost.ai has a real secret. Until it's closed, nobody
-  puts one there. On githost.ai a job does start shut in (bubblewrap, no capabilities), so the way left is
-  a link it plants for the runner to follow as root. plat-md closes that; number 2 removes the reason for it.
-- **What it gives up:** a job can send out what its own workflow was given, as on GitHub.
-- **Passing everything through our Worker was the other choice.** It breaks tools that don't trust our
-  certificate, and blocks ssh and databases. It's the fallback if a private address answers from inside
-  a job, which the live run checks.
-- Later, holding a job to certain hosts or none is the user's setting.
+| Worker | On |
+| --- | --- |
+| plat-mainfix | #112: `performed_via_github_app` and `GET /apps/{slug}` (passed); lands 107 then 108 now that #108 is on main; its deploy goes auth-last |
+| plat-userstatus | #118 user status (passed); lands after statuses-open-1 and back-word/19 |
+| plat-actors | statuses-open-1 (passed), the private fix, then shut_out steps 2–3 |
+| plat-pack | the streaming tail (no cap), passed by rev-eng, adding an engine bound and an idle timer; then re-measures the 15 MiB case (r117: 1.7 s and 1.9 s first byte, from 11 s and 29 s) |
+| plat-walkfix | /2 (walk fixes, read-only archived repositories, #133), then #135's half, #134 (passed) |
+| plat-git | agent-page-one, commit-cold, issue-parallel, inbox-tests |
+| plat-fetch | known-keys-1 (passed), api/2's hang, CODEOWNERS, merge queue REST |
+| plat-retire | the stop rename; #126 fund-resumes-1 |
+| plat-record, back-word | inbox flakes (back-word/20, flake-look-1) |
+| plat-deployments | GitHub's Deployments, built; held for review until tonight's goals are deployed |
+| plat-d1 | land.ts, the gate's `--part`, serve's fix, the merge-queue switch |
+| rev-auth, rev-eng, rev-wire | review |
 
 ## What I'm assuming
 
-Correct any you know better.
-- **The system behaves on Cloudflare as it does under workerd here.** Wrong three times so far: queue
-  names carry a prefix there, CI's runner had no secret, and its image called an address that didn't exist.
-- **Nobody depends on githost.ai's data until the owner's sitting,** so wiping it is free until then.
-- **The program's agents need only githost/program on githost.ai at first,** and go on fetching githost
-  from the platform's own server.
-
-Anything heavy goes through `tools/turn.ts`, which runs a few at a time in the order asked.
-Timings taken from the record's server between December 14 and 1:09 PM on the 15th say nothing about our
-code: macOS was throttling it.
+- The private fix's live check covers only the githost org. Other orgs' rows weren't visible to plat-actors.
+- backup's CI failure is load, not a bug. #139's printing settles it on the next failing run.
 
 ## Where to read
 
 - `PLAN.md`: what platform intends and why.
-- `notebooks/`: one per subject. The current ones are scale-plan, goal-audit, issues-index,
-  strict-ts, mcp, install, serve-reload and public-reads.
-- Issues: program main, `projects/platform/issues/`.
+- `notebooks/`: one per subject. Start with fetch-bar, landing, seal-fields-in-a-rollout, walkfix, wiki, codespaces
+  and user-status.
+- `notebooks/review/`: the reviewers' records.

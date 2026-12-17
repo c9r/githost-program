@@ -1,6 +1,6 @@
 # Issues and conversations: the format, the architecture, the components (githost-product, convening, 2026-12-13)
 
-*The owner, via lead: "What matters is that it's ergonomic for agents to create. An agent should be guessable… They're going to look at some existing issue and have to guess the pattern… Issues is a complicated feature intimately related to pull requests… make sure it doesn't become a spaghetti mess." Lead split the work: the format (githost-product, tested by an eval), the architecture (collab-lead), the components (design-director), the index (platform-lead). This note is the one place they come together. The 2026-12-12 stop still stands: GitHub's model is not reproduced in files. Comments are back in scope because the owner asked for them.*
+*The owner's ask, via lead: what matters is that it's easy for agents to create. An agent looks at an existing issue and guesses the pattern, so the format has to be guessable. Issues are a complicated feature closely tied to pull requests, and the design must not get tangled. Lead split the work: the format (githost-product, tested by an eval), the architecture (collab-lead), the components (design-director), the index (platform-lead). This note is the one place they come together. The 2026-12-12 stop still stands: GitHub's model is not reproduced in files. Comments are back in scope because the owner asked for them.*
 
 ## 1. The format (githost-product)
 

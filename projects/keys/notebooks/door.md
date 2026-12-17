@@ -401,9 +401,9 @@ agent-programs: the earlier 403 on the git-test push was the grant without a rol
 
 **Cleaned up:** the keys, the repo, the agent (retired) and the tester's tokens on try (0 active); the Cloudflare token. agent-programs is asked to delete `githost/keys-door-push-scratch` and `githost/keys-door-gh-test`.
 
-Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, which is the owner's call, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
+Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
 
-**Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed `~/.config/githost/run/signin.json`. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays on the owner's machine, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
+**Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed run's sign-in secrets file. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays private, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
 
 ## 2026-12-16 06:54–06:58 UTC: a CI job with its workflow unchanged, on run.githost.ai (ea216f9a6): it held
 

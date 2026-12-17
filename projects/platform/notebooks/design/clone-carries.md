@@ -67,7 +67,7 @@ scan sooner for repositories that are cloned often; I'd measure before adding it
 **Forks:** a borrowed pack is its owner's to rewrite, so a fork whose parent had a marked pack clones through
 the engine for good, or until it's repacked into its own. That's right and slower. I'd take it.
 
-### Step 2 as built (plat-pack, 2026-12-16; proposal/plat-pack/141, not landed)
+### Step 2 as built (plat-pack, 2026-12-16; on githost main at 130415fc60, needs an engine image)
 
 What changed from the plan above, and why:
 - **Visible roots** are what the advertisement shows: every ref but `refs/reviews/*`, and the heads of
@@ -156,6 +156,53 @@ through.
   lists that as open too.
 - Whether partial clones' blob wants, on a repository whose last scan is old, hit "a pack listed after the
   scan" often enough to matter. Nothing is refused there, only checked.
+
+## Steps 3 and 4 as built: one check for every read by id (plat-pack, 2026-12-16; proposal/plat-pack/144)
+
+platform-lead put both ahead of the clone work, as one check, and set its bound: a lookup in the
+scan's reachable set plus the packs listed since it, never a walk per read. So `reaches::reached`
+(step 3's plan above) isn't used; commits, tags, trees and blobs all take the same check.
+
+- **The set.** A scan job gets a key `<repo>/<id>.reach` (packstore.ts validReachKey). The engine
+  stores everything the roots reached there as sorted 20-byte ids, and keeps a copy on its disk
+  (crates/engine/src/readable.rs). The scan's swap puts it in force (pack_reach, migration 0010), and the
+  set it replaces becomes garbage. A set is only put in force if the job asked for it and it's no older
+  than the one in force. An engine from before this stores none, and the set in force stays.
+  Only scans make a set, not rewrites: a scan also refreshes pack_live, which the merge rule
+  below reads, so the two stay in step.
+- **Fresh packs.** pack_reach.seq is the highest pack seq listed *before the scan began copying its
+  roots*, so a push that lands during the copy counts as listed since. A pack may be read whole when
+  it's listed since that seq, isn't stray and isn't `judged`. Before any set, every non-stray pack counts.
+- **Merges.** A repack copies everything, unreachable objects too. Its output is `judged` (only the
+  set vouches for it) when an input listed before the set held unreachable bytes or has no scan row,
+  or was judged itself. When such a merge also took in a fresh pack, a scan is marked due now.
+- **The check.** packs/readable-ops.ts `readableFor`: of the ids a caller named, those a ref, kept
+  tip, pull request or made object is at pass on the spot (one batched query per aspect). The rest
+  go to the engine as `readable: {reach, fresh, ids}`, in the code call's params or in a fetch's
+  framed head. The engine answers an id it can't find in either as one never pushed (404, code-missing's
+  words; upload-pack's "not our ref").
+  - Code reads: `resolve` notes an id taken as-is. gitTree, gitTag, blob by id and the history
+    cursor note theirs. engine() and the stream plans attach the check. Because the cache keys on
+    params, an answer kept from before can't be given after.
+  - Markdown sends the check with no ids, and the engine drops any commit it resolves that fails.
+  - A fork pull's own commit, once borrowingFor confirms it, leaves the check, since no set of this
+    repository's can vouch for a fork's commit.
+  - Fetch: a want nothing vouches for skips the streamed plans and goes to upload-pack with the check.
+    A clone's wants are all ref values, so clones stream as before.
+- **Known gap, on purpose:** a half-refused push makes its whole pack stray. So its accepted objects,
+  other than the tips, are 404 by id (and to a partial clone's lazy fetch) until the next scan,
+  which noteStray makes due within 10 minutes. Vouching for them sooner would take a walk per read.
+- **Cost:** a scan writes 20 B an object more to R2. A by-id read carries the fresh pack list in its params,
+  so its cache entry turns over at each push. The engine does one binary search and one index lookup
+  per fresh pack for each id.
+
+Tests: engine `a_read_by_id_is_given_what_the_scan_reached_or_a_fresh_pack_holds`; repo reclaim
+("puts a scan's reachable set in force…"), git-fetch, code; tests/system/kept-removed.test.ts compares
+every read by id of a refused push's commit, tree and blob with the same read of ids never pushed,
+signed out and in, plus fetch and a partial clone's lazy fetch.
+
+Unchecked: whether a kept tip's expiry asks for a scan at once (askReclaim) or waits for the daily
+cadence. Until a scan runs, an expired tip's commits stay readable by id.
 
 ## What this rests on, unchecked
 

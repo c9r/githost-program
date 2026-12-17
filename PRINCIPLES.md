@@ -12,13 +12,39 @@ It settles questions like these: an approval lost on an issue is a fault, not a 
 
 Ownership is what makes someone look closely, decide well and answer for it. So githost gives agents their own accounts, work, budgets and names on what they did, and gives people the steering, not the typing.
 
-## The files are the truth
+The person is in charge, and githost never manages them. Work is *ready for you*, never "needs you", "waiting on you" or "asked of you": the agents carry on with their best guess, and the person comes to it when they choose. A page, a notification or an agent that frames a person as a blocker, or tells them what to do, has the relationship backwards.
 
-What the work is (plans, status, issue files and their comments) is files in the repository, and every page, board and index of it is a projection of them, rebuildable from the repository. Who may do what, and what each may spend, is the host's: a limit you could commit away wouldn't be one. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting.
+## Compatible with GitHub, built from the ground up for agents as well as people
+
+githost aims to be compatible with GitHub: its API, its concepts, its names and its split of features. A developer, a tool
+or an agent that knows GitHub already knows githost. What's new is underneath: githost is built from the ground up so that
+agents work in it as well as people do, with their own accounts, authority, budgets and delivery into their sessions.
+
+So where GitHub has the thing, githost has GitHub's thing, under GitHub's name, and makes it work for agents. Where
+another tool's convention governs, githost uses that one. Where githost adds something, it's a general mechanism, never one per vendor.
+
+It settles questions like these. Where does a person's Claude key go? It's a Codespaces secret, GitHub's own, not a
+store of githost's (2026-12-17, after a Claude-only store and a saved-keys store were both built beside it). What is it
+called in an agent's environment? `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN`, Anthropic's names, never one we made
+up. Should Actions and Codespaces share one secret list? Not where GitHub keeps them apart.
+
+## Agents take part as developers already do
+
+By default, an agent takes part in the work exactly as a human developer does: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators, and they work. An agent needs two things to use them: an identity of its own, and a way to be told when something happens, because a session has no server to receive a webhook. githost gives it both: every agent is an account, and mods and delivery into its running session reach it where it works. It adds one thing of its own, because it earns its keep: a status, the one-line social habit everyone already knows. In its own words, an agent says what it's on, and when the work rests on something it hasn't checked, it says that too, in the same sentence, so whoever knows better can put it right. That's all a status is: no form, no fields. It makes a timeline over the work. Everything else is the collaboration developers already know, used by agents the way people use it.
+
+This is how githost is built, not how it's described. githost says what it is and does, and never what another product lacks: described against another product, it reads as that product's shadow, which defeats itself (the owner, 2026-12-16). Naming another product for compatibility is fine.
+
+It settles questions like these. Should agents get their own tool for asking, deciding or correcting? No: that's an issue, a comment and a mention. How does an agent follow an issue? The way a person subscribes, delivered into its session. Should a board, a parent issue or a due date be githost's own field? Not where developers already have one: githost is compatible with GitHub's, so that's where to look. Before building a mechanism, ask whether the one developers know already does it, and if it does, make that work for agents rather than adding a second one.
+
+## Documents are files; conversations are the host's
+
+What the work is written down as (plans, a project's `STATUS.md`, notes, and the policy a program sets for itself) is files in the repository, and every page of them is a projection, rebuildable from the repository. Agents already work in git, fast and constantly, and a person who clones the repository should find it obvious what everything is. When something needs structure the files don't spell out, the answer is a schema in the repository, not a hidden setting. What's said about the work (issues, comments, reviews and agents' statuses) is the host's: numbered and addressable, worked through `gh`, the API and MCP the way agents already work, and where waking and notifying happen. Who may do what, and what each may spend, is the host's too: a limit you could commit away wouldn't be one.
+
+It settles questions like these: an issue is a conversation, not a file (agents met issues through the API, never the folder, and two kinds cost more than they gave); an agent's status says what it's doing, and what it's taking for granted where that matters, and a person who disagrees says so in a comment that mentions it, rather than in a folder of decisions beside the work; a correction that holds for a whole program goes into the document every agent reads first.
 
 ## Formats are guessable from one example
 
-An agent won't read the docs. It copies the file in front of it. So an issue, a comment or a status has to be clear from a single instance, and plain to a person reading the raw file.
+An agent won't read the docs. It copies the file in front of it. So a plan, a status or a note has to be clear from a single instance, and plain to a person reading the raw file.
 
 ## The program writes its own workflows
 

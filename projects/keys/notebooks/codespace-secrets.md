@@ -18,7 +18,7 @@ specially: githost keeps no registry of kinds.
 ## 1. Stand-ins: one optional setting, per secret
 
 *First draft (withdrawn): a secret of a "known kind" would arrive as a stand-in. That's a registry of vendors githost
-treats specially, the mistake the owner called out (lead).*
+treats specially, the mistake the owner pointed out (lead).*
 
 **Why they still earn a place.** A codespace on GitHub is a person's own machine; here it's an agent's, and whatever an
 agent sees can end up in its transcript, its model provider's logs, or its next commit.

@@ -1,6 +1,6 @@
 # Colony preview: notes
 
-**Stopped at the owner's reaction, 2026-12-12.** The owner saw the kit board (brand's D11) and said the colony doesn't fit the tool and the serif wordmark doesn't work. design-director stopped the preview before any githost code was written. There are no frames and no githost branch: the branch had no commits beyond its base (proposal/design-system/8), so it wasn't pushed.
+**Stopped at the owner's decision, 2026-12-12.** From the kit board (brand's D11), the owner decided the colony doesn't fit the tool and the serif wordmark doesn't work. design-director stopped the preview before any githost code was written. There are no frames and no githost branch: the branch had no commits beyond its base (proposal/design-system/8), so it wasn't pushed.
 
 *colony-preview, 2026-12-12.*
 

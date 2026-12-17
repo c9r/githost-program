@@ -33,7 +33,7 @@ What follows jumps from one sentence to a charter. "Is any of it wrong?" catches
 
 ## Templates, and how little to build
 
-The owner was thinking aloud (through lead): perhaps templates for a charter, to pick and switch between; principles have turned out to matter, but they're wary of a field for them. **Their plainest point was a caution: don't overstructure it, because that defeats the flexibility of AI.**
+The owner was thinking aloud (through lead): perhaps templates for a charter, to pick and switch between; principles have turned out to matter, but a field for them may not be right. **The plainest point was a caution: don't overstructure it, because that defeats the flexibility of AI.**
 
 lead's view: a template would shape the conversation and not the document. Picking "a website" or "something for my family" changes what Claude is briefed to ask, and the charter takes whatever shape the thinking took.
 

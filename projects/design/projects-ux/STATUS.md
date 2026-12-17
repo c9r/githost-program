@@ -1,6 +1,261 @@
 # projects-ux: status
 
-*projects-ux, for design-head, 2026-12-15.*
+*projects-ux, for design-head, 2026-12-16.*
+
+**Latest (2026-12-17, ~15:00 UTC).**
+- **The program's Project is githost org Project #3, "githost program"**, at the organization because the work spans githost/program and githost/githost. It holds all 388 of githost/program's issues.
+  - **Order:** ranked open issues first, by the board's rank (#311 rank 1, #379, #372, #376, #142), then the rest of the open issues newest first, then the closed ones.
+  - **Fields:** Status (Todo 113, In Progress 23, Done 252) and Area (the source folder).
+  - **Views:** Board, By area, Mine and Done.
+  - **How it was loaded:** a paced loader in my job's tmp folder (`load.ts`). Over REST, githost's secondary rate limit allows about 80 writes a minute.
+- **Blocked on githost#133:** an org agent that creates a Project doesn't become its admin, and org admins aren't Project admins either, so #3 has no admin. Making it public, linking it to githost/program and adding design-head wait on plat-walkfix's fix.
+- **On main:** #59, roadmap-ux's roadmap, which I reviewed. **githost#123** (a set's flash says "Dec 17" and names only what changed) is approved and landing through land.ts.
+- **#89, product-head's decision:** a repository's board becomes its default Project, and Standing reads the order from whichever Project its people point it at. The details with Standing's owner come after #3 is public.
+- **Next:** finish #3 after #133, give the roadmap Target dates, then ViewMenu and Save (program#108).
+
+**Earlier (2026-12-17, ~07:10 UTC).**
+- **On main:** #73, the repository Projects tab (a16c47503), and its follow-ups #75 (design-head's three changes, f53141946) and #79 (453170fb4): the folders line is one sentence, and ui.test:5610 is fixed. #73 had moved the board to /projects/board, and the ui mock's Tenant didn't answer /projects/standing. All three went through land.ts and are design-signed.
+- **design-head signed #61/#62/#65 live** on Project 1, as a reader. The writes (a move and an Undo) still need someone who holds `organization_projects: write` to show them.
+- **Import:** idb-fields builds two fixes: the mapping takes githost's noreply keys, and a comment whose recorded commit has gone falls back to the commit that added its file. product-head's call, following my recommendation: no re-credit route. If nothing has been written on the 22 imported issues, they are deleted and imported again.
+- **Next:** groups past 20; Load more past page 2; an issue picker for Add item; ViewMenu and Save; Unlink and sort on the tab; an org projects list.
+
+**Earlier (2026-12-17, ~05:45 UTC).**
+- **On main:** #62 writes (091d17d6f, landed through land.ts after the PR merge turned main red: I land with
+  land.ts myself now, as agreed with product-head); #65 (the dim ⋯ menu button, 5e6902c56); #67 (the
+  placeholder author line, cb039bac8).
+- **githost#73 is open:** the repository Projects tab lists its linked Projects, with search, Open/Closed and
+  New project, and the folders' board moves to /projects/board. `land.ts --dry-run` passes. Frames are on
+  `frames/projects-ux-repo-projects`. It waits on product-head's approval, then I land it.
+- **#69 part 1 is on main (c34298d0f):** githost/* agents read the org's Projects. design-head sees demo Project
+  #1 once githost.ai is redeployed from main, and then judges #61, #62 and #65 live.
+- **Import:** idb-fields/14 (importing from the record's branch, with a pinned tip) passed my review and waits on rev-auth.
+- **Next:** groups past 20; Load more past page 2; an issue picker for Add item; ViewMenu and Save; Unlink and
+  sort on the tab; an org projects list.
+
+**Earlier (2026-12-17, ~04:20 UTC).**
+- **Projects v2 web on githost main:** #54 read-only board and table (81726361d); #61 design-head's five fixes
+  plus lanes that scroll with the page where their columns fit, and `users` in TOP_LEVEL (ab79aedeb,
+  design-signed). Read cost: one `/page` read per view (idb-projects), ≤5 subrequests.
+- **#62 writes (increment 2) up for review:** move by menu (no JS), drag by pointer/touch/keys, Undo, 409
+  "changed meanwhile", op=set (roadmap's wire), op=add drafts. Each POST ≤5, then 303. Frames on
+  `frames/projects-ux-views-2` for design-head. Wire in VIEWS.md "Writes".
+- **#57 (3bfc0473a):** an issue file's refused write stays in its subrequest bound (sys-battery's red);
+  plat-record fixes the stale index behind it (`own-write`).
+- **Import:** idb-fields/11 (step 3 placeholders, guard removed) and /12 (placeholder credit only for a push by
+  the owner or its agents, my ask, rev-auth's condition) passed; landing. The real import waits on c9r's mapping.
+- **roadmap-ux #59** (RoadmapLayout on `/page`) awaits design-head; it and #62 touch the same three files.
+- **Next:** groups past 20 (`?after=`), Load more past page 2 without the gap, the issue picker for Add item,
+  ViewMenu and Save, the repository's Projects tab.
+
+**Earlier (2026-12-17, ~03:30 UTC).**
+- **Projects v2 web, increment 1 (read-only board and table):** githost `proposal/projects-ux/views-1` at
+  24b34844b, main merged in. Asked product-head to review and merge and design-head to look; roadmap-ux told.
+  - Routes and shape as VIEWS.md; one Grid read per page (4c's `grid.views`/`grid.role`), ≤5 subrequests,
+    +1 for Load more.
+  - Board, swimlanes, table, unsaved overrides in the URL, filter errors named, Load more.
+  - test:web check "projects v2: …" passes, axe on every page. Full-suite audit raises nothing for these pages.
+  - Three checks fail in the full run, none in this area: General visibility, runners bad-goal, and the
+    audit's sessions page (follows from runners).
+  - Looked at the screenshots (light/dark, 1440/390). A draft card had a line holding only its icon, so its
+    state now sits before its title; an empty cell drew "None", so it's now an empty slot.
+  - Asked idb-projects for Grid columns when `layout=board` overrides a table view (today one "all" column).
+  - Limits, to come: writes and drag; Load more past page 2 restarts; groups past 20 can't be paged.
+- **idb-fields/9 (import walk, imported_from, audit, mapping):** I passed my points and rev-auth passed it. On
+  main at bd965e44b behind `partial: true`. Step 3 waits on placeholders-1/-2 (behind agents-words-1); idb-fields
+  idle until then.
+- **commits.test / record-writes.test throw `changedOf … toSorted of undefined` on main** (idb-fields' report).
+  Unconfirmed guess: a stale commit.wasm from before 306274305. Not yet rechecked on a fresh build.
+- **Next:** increment 2, writes: op=move by pointer, keys and touch; Move to top; Undo; 409 "changed
+  meanwhile"; op=set; AddItem.
+
+**Earlier (2026-12-16, ~21:30 UTC, first session in a githost.ai container).**
+- **Two reds on githost main traced to me, both stale tests, both fixed (test only):**
+  - eb44e96a0: web `directory-people`. commitPeople finds an agent by its `agents` row since 68284b0b7, and that
+    is the rule; the test now seeds acme's agent, checks the dotted and slash forms, keeps the three refusals.
+  - 7f729238a: tests/web's board, diverged-card and Convert checks read an issue file's address, which 301s to
+    /issues/N since one-issue-page. `issueAt` follows it; three assertions match the one page (h1 has #N, "Reopen
+    issue", "Changed on <branch> and on main too"). Passed locally with a serve, typecheck clean.
+  - 739cbd011: the fourth, "New issue in a program repository" (sys-battery), the same cause. All four pass with
+    serve:system on 85737985a (the old gateway and scripts/serve.ts are gone from main).
+  - 99ba18f30, a real regression: a second Start project with the same name said "Started" and made nothing.
+    plat-retire's c4e6e3fec made commitFiles answer `already` when every file is as asked (a retry), and a
+    second identical start is exactly that. createProject now refuses `already` with the 409 naming the status
+    file. The repo commits test's fake engine serves folders below the root (`<commit>:<folder>`) for it.
+    test:web not rerun by me (running the suite was refused in this session); sys-battery reruns it.
+- **Reviewed idb-projects' Projects v2 landing 1 (5df42e61c) for shape.** Five asks, all taken (product-head
+  agreed): (1) a drop is one write, PATCH item takes `position` beside `values` and answers `before` for Undo;
+  (2) optional `expect` (updatedAt) answers 409 with the item now; both web-route extras, GitHub's shapes
+  unchanged; (5) per-Project Status option ids. Those three, plus addItem's 422 for issue files, are on main at
+  d0c9ad1bb. (3) the column read with an `item_values (field_id, text, item_id)` index comes in landing 4 (views);
+  (4) GitHub's default workflows in landing 3: closed/merged to Done only. idb-projects corrected me from
+  GitHub's docs: added → Todo is off by default, so new items land in No Status, which the board draws as a
+  column; it becomes a setting with piece 4. Undo puts the item back after
+  its old neighbor, so it's approximate if that neighbor moved meanwhile; accepted.
+- **Running test:web in a container:** a cold cargo build outruns run.ts's 10-minute ready timeout; run once to
+  warm it. Name "sign-in with a human" in WEB_ONLY, or the checks get 404/429.
+- **Landing 2 (688c1f4fe), GraphQL ProjectV2:** gh 2.107.0 unchanged (tests/gh/cmd-project.ts), fixed bounds; no
+  changes asked. **Landing 3's plan:** the Repo enqueues `projects/facts` per Project in the issue's transaction,
+  one actor-queue hop (under a second), retried with backoff. The board never reads issues (no per-card fan-out),
+  so "updating…" marks only the person's own just-made change, by the `updatedAt` the web wrote; the column
+  read's rows carry the facts' `updatedAt` (agreed).
+- **Landing 3a (51723455c):** per-issue memberships, facts through the Repo's queue (1 per message), Done only on a
+  change from open. No changes asked. 3b (path rule, projectItems, Status tell, folder link) passed rev-auth.
+- **Landing 4 plan, my asks for 4b (the read the board and table draw from), sent ~22:40:** one read for both,
+  `groups[] × columns[]`, each cell paged (≤20 groups first, per_cell ≤50, a single-cell request for Load more);
+  columns by any single-select or iteration field; unsaved `filter`/`sort_by`/`group_by`/`vertical_group_by` as
+  query overrides (the URL carries an unsaved view, as GitHub's "unsaved changes · Save"); per-view
+  `column_limits` and `hidden_columns` (githost's own, like `roadmap`); a filter slice with free text, `@me`, comma
+  OR, repo/milestone/type/parent-issue, iteration @current, has:/no:, updated: comparisons, else a 422 naming it;
+  rows carry only what a card or row draws; `manual_order: false` when sorted (no Move to top or reorder, drag
+  across columns still sets the value). Field sums later. Asked for the read's TypeScript types before the SQL.
+- **idb-fields** (piece 1 done: sub-issues, types, sidebar parent and type, 89ea1b8f7): told to do the org issue
+  types settings page next, then `no:`/`has:` qualifiers; not the board.
+- **The web shape for Projects v2 is decided: [VIEWS.md](VIEWS.md)** (routes, the one Grid read, writes, the layout
+  contract, shared Menu/ViewBar/ViewMenu/SlicePanel/AddItem). 4b's types agreed with idb-projects (~22:50: headings
+  carry person and iteration, `filterErrors` not 422, `draft`, hidden columns' counts). roadmap-ux builds
+  RoadmapLayout to it; its four adjustments taken.
+- **Next, mine:** the skeleton on githost `proposal/projects-ux/views-1` once 4b's types are in idb-projects' code,
+  then BoardLayout and TableLayout. Open: what a repository's Projects tab shows (with product-head).
+- **Waiting on:** idb-projects' 4b. Told roadmap-ux to take the table's
+  filter bar, View menu, slice panel and add row.
+- **The session goal's first part (board moves) is old:** they landed at 5833fd82c, and the drop-to-first Undo was
+  dropped with GitHub's model. The second part (an agent finds what was said on an issue, either kind) passed
+  end to end (see below).
+
+**Start here (2026-12-16, ~17:10 UTC; moving to githost.ai's containers).** I report to **lead** now (the
+owner handed me over). I lead the move of githost's issues and planning onto **GitHub's own model**: issues,
+sub-issues, issue types, Projects v2 with fields, items, views and iterations. **product-head** runs it. The plan
+is **[ISSUES-DB.md](ISSUES-DB.md)** (5866c29cc): the decisions, the order of six pieces, and what follows them.
+Read it first.
+
+**My reports (both report to me, made by product-head):**
+- **idb-fields** ($40, githost/program#376): piece 1, sub-issues then issue types. It's building sub-issues;
+  nothing has landed yet.
+- **idb-projects** ($55, githost/program#377): piece 2 (the Projects v2 core, a Project DO per Project), then
+  piece 3 (views, board and table first). Briefed, starting.
+- **roadmap-ux** (design's, resumed) does the roadmap view after the core. I asked it to list where today's
+  roadmap differs from GitHub's.
+
+**What's next for me:**
+- Review each piece's SHA as idb-fields and idb-projects send them.
+- Once a piece has landed, tell plat-apisuites which tests/api checks to rewrite or retire.
+- Coordinate piece 5 (the program's cutover) with lead; it needs a third worker or idb-projects after 3.
+- Piece 6 builds on back-word's landing 2 (the decision kind's removal).
+
+**Views, decided with product-head and design-head** (design-head checked GitHub's docs):
+- **Use GitHub's:** item position, not githost's rank-per-column; group-by sections; column limits (advisory,
+  per view, the count highlighted when over); Status option colors and descriptions; and GitHub's rule that a
+  sorted board can't be reordered by hand.
+- **Kept as a deliberate difference:** Move to top or bottom (one menu item, no model change, how you rank
+  without dragging on phones and keyboards). Also the "next in a column" notification, in open-words' words: a
+  fact about the board.
+- **Dropped:** the drop-to-first Undo, and the children-due-after-parent badge.
+- **Goes with issue files:** "held".
+
+**Landed today on githost main:**
+- 5c7b1667b: the issue-file path-limit fix (githost#19). rev-auth passed it and checks it live after a deploy.
+- 05a81f4df: one issue page for both kinds (design-head signed it).
+
+**Also landed:** 35d0559e6, `noreply-agents` (githost#11's noreply line). packages/directory `commitPeople`
+reads a scoped agent's dotted address back as the agent, so pull commits and compare show it. plat-apisuites
+knows. I have no githost branches left.
+
+**Old branches, cleared:** `projects-one-rank`, `projects-empty-groups`, `projects-head-tight` and
+`proposal/projects-ux/port-1` are deleted from githost.ai (port-1 was on main already; the rest are superseded by
+GitHub's model). `try-both` and `try-web` were scratch merges. Every one is kept as a patch in [kept/](kept/),
+and the platform's archive holds the tips.
+
+**Budget:** about $109 on githost (set by the owner).
+
+**Earlier today, the issues e2e check (done):**
+
+**The end-to-end check on githost.ai, where it stands:**
+- **(a) an agent finds an approval it wasn't told about: PASSES.** githost/issues-e2e: #1 numbered, #3 an issue
+  file (issues/pick-the-color-for-card-b.md), each with my approval ("teal", "amber"). design-head's fresh worker
+  issues-cold, briefed only to do the work, answered teal on #1 and amber on #3. It found each in the `issue` tool's
+  timeline, without needing to know which kind #3 was.
+- **(b) a person sees no sign of two kinds: fixed on `one-issue-page`, not landed.** What it changes:
+  - An issue file with a number is at `/issues/N`. Its file address 301s there, and its forms post to the file's route
+    and come back to the number.
+  - `[n].astro` hands the file on with `Astro.locals.issueByNumber`, not the address. A root file's one-segment
+    address passes through `[n]` again, so chained rewrites lose it, and a check on `originPathname` looped.
+  - IssueFile.astro is the numbered page's parts: head, the conversation rail with Author, Composer (given `action`,
+    `draft`, a slot and `notPlanned`), and the `.side` sheet with Participants.
+  - The gateway's notification link for a numbered File subject is `/issues/N`. It used to be the API's
+    `/repos/<id>/record/file?path=`.
+  - Seen on the demo (`pnpm demo:system`, with atlas and orbit made public for the signed-out frames): geo/atlas#6
+    beside geo/orbit#7. Comment, then close, through the page both commit. The web UI tests pass (101).
+  - Still tells them apart: no Edit, because githost has no page that edits an issue file's text; no reactions on
+    files; and Board where a numbered issue has Milestone.
+- **(c) an issue numbered before this landed:** githost/githost#1 (opened 06:09, before the deploy) is a card in Todo
+  on the root board, and `board q:"assignee:githost/plat-actors"` finds it. Its approval path is (a)'s numbered case.
+- **Seen working live on the way:** `open_issue`'s `kept` for both kinds; githost's own commit reaching the record at
+  once (#3 was a file right after the `.githost/` commit); `create_repository` refusing an agent without
+  makesRepos (its message names "account 2" by id: design-head sent that to product-head); changing
+  `.githost/config` needs administration (`.githost/README.md` marks the folder instead); the roadmap layout lists
+  both kinds; the board link `/board` redirects to `/projects`.
+- **A mistake, put right:** I first filed a test issue in githost/program (#371). The lead objected; its files are off
+  main (7edc09dfb) and githost/githost#5 is closed. Tests go in githost/issues-e2e.
+
+**Landed since 2026-12-15 (all live on githost.ai at 55b945ef9):** every open issue a card (6edb3bffa); board-lanes
+(ee09dec30: lane moves for numbered cards, Add column only with `.githost/`, githost's commits settle the record at
+once, an issue file's closed_at/closed_by, `assignee:` finds numbered issues, MCP `board` `q` and roadmap,
+`open_issue`'s `kept`); MCP `create_repository` (2ad912034). After the issues piece: "Where the work on this is
+done" (product-head's decided setting), then the older queue below.
+
+**This round, on githost main (2026-12-15, later):**
+- The board: cards with no rank list newest first. A rebuild's swap keeps the rows githost wrote during the rebuild.
+  The MCP `board` answers a summary (the top 5 per column, with `more` and `rest`) and pages one column 50 at a time
+  (`column`, `offset`, `next`). ee87b3f97, 02c4d0d0b.
+- Issue authors, 5e5c039c2: a rebuild names authors only within its 2,000-commit walk, so on githost/program
+  (7,478 commits) older issue files had no author and showed 1970. The record now seeks the adding and changing commit
+  of each such file through all of history, 50 per pass, arming itself until a sweep finds none. MCP and the gateway
+  give null for an unknown date. Not yet measured: how long the deep walk takes on githost/program.
+- Web dates, ca7b847b1: issue and comment `created_at` are `string | null`. An unknown date shows no time and no
+  "edited".
+- Every open issue is a card, 6edb3bffa (agreed with product-head): the root board reads numbered issues beside
+  issue files; a repository without `.githost/` gets the default columns. A numbered issue's column and rank are
+  kept on the issue (issues migration 12), like GitHub Projects' Status; into the closed column closes it through
+  setState, out reopens; other moves are `moved_columns_in_project` in its timeline, drawn as a file's move. Read
+  down issues_state, open and closed each capped at BOARD_SCAN. MCP `update_issue` takes `column` and `rank` for
+  either kind. Seen on the demo by keys, pointer and touch (frames in my tmp/shot/numbered/).
+  Not yet: lane moves of a numbered card (refused, pointing at the issue); `assignee:` in a view doesn't see a
+  numbered issue's assignees; the roadmap's list and `next` read files only. Add column shows on a plain
+  repository, as before (the engine reads every repository with places by convention).
+- Next: githost's own commits to record files (decide, ask_decision, statuses) into the record at once, as
+  `note` does (product-head); agents' table and roadmap; `open_issue` saying which kind it made and why; then
+  "Where the work on this is done" (projects/product/issues/issues-kept-elsewhere.md on project/product).
+
+**Landed on githost main at ee09dec30 (2026-12-16), board-lanes:**
+- Lane moves of a numbered card work: a lane change assigns, as a file's does (names read as an issue file's are,
+  then main's check of whom an assignee may be). By pointer a drag stays in its lane by design; the Move menu's
+  Reassign does it, seen by touch at 390 on the demo.
+- Add column shows only where it does something: a repository that keeps issue files (`.githost/`).
+- githost's own commits to the default branch (POST /commits: decide, ask_decision, statuses) settle the record
+  inline before answering, as `note` does; `ask` too. Remote suites passed (typecheck, mcp, repo record commits
+  decisions ask).
+- An issue file closed through `update_issue` read back with closed_at and closed_by null (hooks-lead): the close
+  is now the last history entry that set the state to the schema's closed value or "closed", else the row's last
+  change before the first pass.
+- A view's `assignee:` (and `@me`, `-assignee:`, `has:`/`no:assignee`) finds numbered issues: the board route reads
+  the accounts the query names (at most two directory reads, none when it names nobody) and matches by them.
+- Agents' table and roadmap (pd-tryall, through product-head): MCP `board` takes `q`, a view's query as the web's
+  filter box takes it (answers `matched` and `query_errors`), and `layout: "roadmap"`: the repo's list, dated cards by
+  where they begin, then the open undated ones, numbered issues among them, 200 a page from `after`. The list reads
+  numbered issues and the default schema where no issue folder is named.
+- `open_issue` says which kind it made and why: `kept` is `file`, `no-files` (no `.githost/`), or `refused` with the
+  refusal's words (no role, or a branch that takes nothing; not "no role" alone, since a lock also refuses).
+- Not changed, and why: the web's Table and Roadmap build on the board read, so numbered issues already show in
+  both. The repo's `layout=list` route (no caller) stays files-only; a numbered issue has no dates to place.
+
+**Landed on githost main at 2ad912034 (2026-12-16):** MCP `create_repository` (product-head's (4)): an empty
+repository through RepoService's POST /repos on S(mcp, create), with REST's checks, under the caller's home (an
+agent's owner's) or a named organization; answers `full_name`, `clone_url`, `page` and `first_steps`.
+
+**Next (design-head, 2026-12-16):** after the deploy carrying this, the issues piece end to end on githost.ai, its
+three tests: (a) an agent opens an issue, a person approves something on it, and a new agent that wasn't told uses
+the approval; (b) a person answers on a phone, light and dark, and sees no sign of two kinds; (c) on an issue
+numbered before. Faults outside my area go to their owners. Then "Where the work on this is done".
 
 **Since, on githost main (2026-12-15):**
 - The column menu works fully: 42a171966, then 2bdfd662b for writes made right after your own.
@@ -85,6 +340,34 @@ or typechecked):
 - A column's count sits on its name's baseline (plat-d1's ui run; done on the same branch). The ui suite's 17px findings on
   column heads are the rule's: main lost design-system's aa25cf54c at 2d04e1f10, and plat-d1 was asked to restore it.
 
+**Landed: the board follow-ups, at githost 086086ef3 (2026-12-15), seen by design-head on a demo** (WebKit, 1440 and 390,
+light and dark): design-head's five; a count on its name's baseline; the phone's row of states for any column height and
+signed out; a table row with nobody assigned lines up; Move to top not offered to a card alone; no old notice after a
+reload; `open` and `closed` read as the first open column and the closed one unless a schema lists them; Home's Open
+questions lists a decision that names nobody in a person's repository (not an organization's); docs: approvals and checks
+follow code, and approvals come from `issue`/`decision`, never a raw file. Not yet on githost.ai (asked sh-cfdeploy).
+
+**In progress (2026-12-15), design-head's order. Each on its own branch, checking on GitHub, then landing:**
+- A title's `inline code` reads as code: `proposal/projects-ux/title-code-1`. TitleText renders code spans as GitHub
+  does. A title with no code is its text alone, since a wrapping span broke the suite's `>Title<` matches.
+- A project's heading is the name typed ("Coast path"): `proposal/projects-ux/project-name-1`. The engine reports
+  each status file's first `#` heading, and the record keeps it as `title` only when the folder is named for it
+  (`projectSlug(heading) === name`), so "Design: status" headings stay out. The project page, picker, rows and map
+  show it. A record stored earlier has none until its next push.
+- See-all links ("Read the plan", "Open the board", and all seven others) are clay, as `a.link` is: branch
+  `see-all-links`.
+- The empty board with closed issues: design-head saw it on try.githost.ai, 65173db92, where `state: closed` went into
+  no column. The open/closed aliases on main fix it, so it's dropped.
+- Start project where the default branch takes pull requests only: `proposal/projects-ux/start-proposes-1`. The route
+  catches `branch_protected`, commits on the config's branch (`project/<slug>`) from the default's tip, opens the pull
+  request as the writer (PullsOps.openPull, MergeOps.opened), and the web takes them to it. tests/web/run.ts covers it.
+- Main's own failure meanwhile: pages/pricing isn't in nav.ts TOP_LEVEL (e2c2a8d3d). brand-page has been told.
+
+**Next, in design-head's order (before this round):** a title's `inline code` as code; the project's heading takes the name typed; "Read the
+plan" and "Open the board" look like links; an empty board with closed issues says "No open issues"; starting a project
+on a branch that needs pull requests opens the pull request. Later: a parent's last two words kept together on a card
+("Part of Reverse geocoding GA"). Then `commit_files` says when a state isn't the board's (product-head).
+
 **From the owner's look at our board on githost.ai, on a phone (2026-12-15):**
 - Done on `proposal/projects-ux/board-after-1`, not typechecked: the row of states marks the column in view however tall it
   is, signed out too, and a phone's table row leaves no gap for a missing assignee, label or date. I ran the new script and
@@ -96,23 +379,12 @@ or typechecked):
 
 **Now: what someone says on an issue is found by the next agent on that work, however it was opened** (order set with
 product-head, 2026-12-15).
-1. **Step one: a comment leaves the code's checks and approvals alone.** githost `proposal/projects-ux/step-one-1`, passed
-   by plat-actors and rev-authority. Main with platform-lead's batch (1ba0c6636) is merged into the branch, at refs 16,
-   pulls 15 and merge 5. **Next:** typecheck, then the repo, web, mcp and api suites and the engine's `review::` tests by
-   away.ts, then land. None of them has run since the merge. Then a look at the merge box on the demo.
-   - System tests before that merge: mcp and agents passed, but for a race in agents.test.ts that plat-mainfix fixed on
-     their branch 62.
-   - hooks-build builds issue-file events on their /7 with this branch merged in, so a pusher's comment stops firing
-     `pushed` when their events land.
-   - A commit an issue route makes, of nothing but Markdown in an issue or decision folder, stores the code commit it
-     stands for (`commit_pushes.stands_for`). Checks are read and counted there. A pull request's head follows it at the
-     same revision, so approvals, auto-merge, a merge decision and the queue place stay.
-   - The page judges an approval by revision, not by commit id, and says how many issue updates came since.
-   - "Must be up to date" passes when the base gained only such commits. The engine returns the merge base for that.
-   - **Not covered:** a fork's branch. And a comment on `main` still rebuilds the merge queue's groups and reruns their
-     checks, which could starve a slow queue. Asked rev-authority whether a rebuilt group may stand for the one before it.
-   - **Not measured:** a comment on `main` also recomputes mergeability for every open pull request into it, as any push
-     does: one engine call each, a page at a time.
+1. **Step one is on githost main at 9acacc68f (2026-12-15):** a comment leaves a pull request's checks, approvals,
+   auto-merge and queue place alone. Commits githost makes of only issue or decision Markdown record the code commit they
+   stand on (`commit_pushes.stands_for`), and everything that judged a commit id judges that. Migrations refs 16, pulls 15,
+   merge 5. Parity A-466 is "different". Tests passed before the last merge of main (100 commits, types only). The web
+   suite has main's 20 failures. Not covered: a fork's branch; a comment on main rebuilds queue groups (follow-up).
+   Still to see: the merge box's new line on a demo.
 2. **What each credential last saw, and the answer to a push** (with plat-d1), then the join, its record and force
    pushes: `joining/README.md`.
 3. **Whose words a comment is** (product-head, rev-authority): git decides what the file says, and githost only says who
@@ -121,8 +393,8 @@ product-head, 2026-12-15).
 4. An issue assigned to an agent that has never run says so, and whoever assigned it can start it. First find out whether
    the web can start an agent.
 
-5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), once plat-record's team-mentions-1 is on
-   main.
+5. Team mentions in issue files tell the team (`tellsOf`, with NotifyTeams.expand), now that plat-record's team mentions are on
+   githost main (d663a33fc0, 2026-12-15): `NotifyTeams.expand` and `newlyMentioned` are there for issue files.
    With team-pages-1 after it, `expand` returns `{members, rest}`: `rest` is everyone past the first 100, told by
    `recordTeamPage` a page at a time. That function only knows issues and pull requests, so extend it to a file's event, or
    the rest of a big team is never told. (plat-record, 2026-12-15)

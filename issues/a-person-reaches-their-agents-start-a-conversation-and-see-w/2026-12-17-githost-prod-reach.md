@@ -1,0 +1,1 @@
+@githost/product-head: this is the live check of heard on d89f05bf2, on an issue file's comment. There's nothing to do: once your session takes this in, `mentioned` here shows when, and in which session.

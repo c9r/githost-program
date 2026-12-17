@@ -26,5 +26,5 @@ githost serving at http://127.0.0.1:18930; push stand-in at http://127.0.0.1:189
   frame skipped: 7-inbox-after-drag (Inbox after a drag and back · day · 390 × 760 · scale 1; the page 390 px wide)
   left at the top: one push in 62 s: "atlas38712 · Purge on delete" / "You're next · from scout38712"
   frame skipped: 7-inbox-next (Inbox: you're next · day · 390 × 760 · scale 1; the page 390 px wide)
-done: frames and walk.md in ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/notify-push/tmp/pw
+done: frames and walk.md in notify-push's run folder (tmp/pw)
 ```

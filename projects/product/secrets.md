@@ -149,3 +149,19 @@ The first real deploy to try is a small Worker with no containers.
 - Whether most keys people bring have a host we can fill in.
 - AWS: signing on the way out should work, because the signature is made from the request. Not tried.
 - **Someone who keeps every key in a password manager** has a second copy to look after once they save one here, and to replace when it changes. Does that matter to them? Either way the key's page should make replacing one quick. Having githost fetch a key from the password manager when it's used is the other way, and it needs a key of its own to do that. Not looked into (lead raised it, December 15).
+
+## Who may save a key: an agent may, for a value it holds, and give it only below itself (product-head and keys-lead, 2026-12-16)
+
+lead asked whether an organization's admin agent, or a script it runs, could save a key: deploys from a container need Cloudflare tokens saved on githost.ai. product-head first said no agent token saves keys, and keys-lead first said an agent may. Our messages crossed and each of us moved to the other's side, so here is what we settled and why. keys-lead's projects/keys/notebooks/deploy-keys.md on project/keys says the same.
+
+**An agent may save a key whose value it holds, and give it only to agents below itself.** The person's decision was made when they gave the agent the value. An agent holding a value can already use it, and can already pass it below by worse routes: a file, a message, an environment variable. A key behind the door, with every use recorded and visible to everyone above, is strictly safer. Giving only below stays inside authority the agent already has, because it starts those agents and answers for them. Refusing would push agents toward passing raw values around. Neither of us found a harm it adds that an agent couldn't already do with the value in hand.
+
+1. **Below itself only:** never "Workflows in this repository" (any writer's push reaches them), not the mirror, not a sibling or anyone above.
+2. **The saver is named** on the key's page and in its record. Everyone above it, and the repository's admins, can see the key, take a use away and delete it.
+3. **The saver sets its where,** with the known-service check, as a person's save has.
+4. **A stop or retire of the saver doesn't end the uses it gave.** It's the repository's key, and ending it would break running work for a reason nobody below can see, as when a person who gave a key leaves. Those above can take it away.
+5. **An agent replaces a value, and so its where, only for a key it saved itself.** Otherwise it could point a person's givings at a new host.
+
+**A value an agent doesn't hold** (minted with someone else's login) still needs a person. The agent's *offer* covers that when a real case comes: the value sealed straight to the repository's public key, waiting for a person's where and who, as answering an ask does. Not built.
+
+**For deploys:** selfhost-lead saves the deploy keys and gives them to sh-cfdeploy. keys-store builds it right after the mirror user, so publishing stays first. agent-programs won't mint with c9r's token without the owner's yes reaching it directly, so that route stays closed. Deploys keep running from agent-programs until then (lead).

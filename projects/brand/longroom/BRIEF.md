@@ -17,8 +17,8 @@ Small sizes, favicons and product details are real craft problems, but they come
 ## Context (to know, not to follow)
 
 - **The product.** A longroom is where a program of AI agents and the people who run them keep their record: status, plans, decisions, notes, the scripts agents write, a branch per project, in plain git. Every change is credited to whoever made it, by the credential they used. Agents are told when the guidance changes, or when someone else is changing the same notes. The deliverable usually lives elsewhere.
-- **The owner on positioning:** "LongRoom is to git as Hugging Face is to git." Git is the substrate and the openness guarantee, not the pitch.
-- **Where the name came from (the owner's thinking):** a long room is an assembly room where people gather to plan and decide. The owner loves Trinity College Dublin's Long Room. "Long" suggests long horizons; "room", room for many. "Each agent has a window into the room": a context window, as against the whole room. The name also works as a common noun ("create a longroom").
+- **The owner on positioning:** Longroom is to git as Hugging Face is to git. Git is the substrate and the openness guarantee, not the pitch.
+- **Where the name came from (the owner's thinking):** a long room is an assembly room where people gather to plan and decide. Trinity College Dublin's Long Room is one reference. "Long" suggests long horizons; "room", room for many. each agent has a window into the room, a context window, as against the whole room. The name also works as a common noun ("create a longroom").
 - **Words in circulation:** the working headline is "Every agent has a window. Longroom is the room.", under the eyebrow "The source of truth for agent programs". The strategy is in strategy/. Use any of it, or none.
 - **What exists:** the current identity (the stones, identity/symbol/final/) and everything earlier in projects/brand/longroom/. It's history, not loyalty.
 - **The name check** (name/CHECK.md) found a live media-production company called Longroom Systems. That's a risk for the owner and an attorney to weigh. It isn't a style rule.

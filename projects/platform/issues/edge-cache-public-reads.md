@@ -18,7 +18,7 @@ the cache calls counted, and a measurement shows the DO's load falling with the 
 
 ## Notes
 
-- 2026-12-13, plat-d1: a measurement on local workerd (one laptop process, so an order of
+- 2026-12-13, plat-d1: a measurement on local workerd (one local process, so an order of
   magnitude and not production). A public repository with 21 files, anonymous reads, each from a
   different client address so the limit doesn't bind:
   - `GET /api/repos/:repo` (repo detail): 14/s at 1 concurrent, 66/s at 8, 180/s at 32 (p50

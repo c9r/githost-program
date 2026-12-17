@@ -50,7 +50,7 @@ const dirs: Dir[] = [
     word: (i) => grot('Longroom', i),
     fav: (p, dk) => tile(p.a, leanBody(INK, '#f1ece2')),
     story: 'Change only the word. The stones already say “two unlike, side by side, room between”, which is what a longroom holds.',
-    helps: 'Zero cost to the product; the owner already loves it; the story still fits.',
+    helps: 'Zero cost to the product; the owner already chose it; the story still fits.',
     holds: 'Nothing in it says long, room, or record. It was drawn for githost and reads as a fallback.',
   },
   {
@@ -88,7 +88,7 @@ const dirs: Dir[] = [
     word: (i) => grot('Longroom', i),
     fav: (p) => tile(INK, `<ellipse cx="46" cy="52" rx="9" ry="30" transform="rotate(-8 46 52)" fill="${LAMP}"/>` + path_(L[0], '#3a342e') + path_(L[1], '#3a342e')),
     story: 'Both stones go dark; the gap between them is lit. The brand’s measure, the room between, becomes the figure: a window into the room.',
-    helps: 'Turns the stones’ best idea (the gap) into the mark. The owner’s “each agent has a window into the room”.',
+    helps: 'Turns the stones’ best idea (the gap) into the mark. The owner’s idea: each agent has a window into the room.',
     holds: 'Lamp yellow edges toward cozy; the lit sliver is tiny at 16px unless drawn wider.',
   },
   {

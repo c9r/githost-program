@@ -7,7 +7,7 @@ parent: /projects/product/issues/program-runs-on-githost.md
 
 # Spend in grants for agents githost runs (V9)
 
-This is a child of "This program runs on githost" (on project/product). VISION V9 says what and why. The owner: "budget is meaningful even on a subscription."
+This is a child of "This program runs on githost" (on project/product). VISION V9 says what and why. The owner decided that a budget is meaningful even on a subscription.
 
 **Outcome.**
 - Amounts on grants, held by leads and passed down.

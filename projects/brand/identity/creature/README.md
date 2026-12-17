@@ -54,7 +54,7 @@ What's open: the lockup's creature rule (1.3× the ascender, centered) is a firs
 
 ## Round 2 (creature v2): A refined, C regrown, a lowercase g
 
-*mark-creature, 2026-12-14, after brand-lead's notes on round 1. The direction moved on before this was presented: first to the colony itself (the owner, "What represents the colony itself?"), then to the G critter made unmistakable from Google's. It's kept as the comparison.*
+*mark-creature, 2026-12-14, after brand-lead's notes on round 1. The direction moved on before this was presented: first to the colony itself (the owner asked what would represent the colony as a whole), then to the G critter made unmistakable from Google's. It's kept as the comparison.*
 
 Boards: `v2-1-survivors-1024.webp` (side by side at 1024, day and night), `v2-2-beside-critters-512.webp` (beside review-2's berries, ines and builder-7), `v2-3-lockup-githost-GitHost-2x.webp`, `v2-4-tabs-16-and-32-at-2x.webp` and `…-1x-enlarged-3x.webp`, and `v2-5-google-consent-night-tile.webp`. Build with `ROUND=2 node sheet.ts` and `ROUND=2 NM=… node inplace.ts`.
 
@@ -64,7 +64,7 @@ Boards: `v2-1-survivors-1024.webp` (side by side at 1024, day and night), `v2-2-
 
 ## The G critter, told apart from Google's G (g-apart v1)
 
-*mark-creature, 2026-12-14. The owner: "The g-critter is still the strongest. It's the f-ing Google G that is so ubiquitous that is the problem." So the work is the G critter kept, with its thin glass, inner line, the person's light and the agent's in one body, and its critter character, and made unmistakable from Google's G at a glance. No line is thickened anywhere.*
+*mark-creature, 2026-12-14. The owner judged the G critter still the strongest; the problem is how ubiquitous Google's G is. So the work is the G critter kept, with its thin glass, inner line, the person's light and the agent's in one body, and its critter character, and made unmistakable from Google's G at a glance. No line is thickened anywhere.*
 
 `g-apart.ts` draws each move from githost's master (`brand/mark/g-critter.ts` at main 2021e70b3: the same centerline, half-width profile, glass, inner line, highlight and lights), changing only what the move names. `g-sheet.ts` builds the boards. githost is unchanged.
 
@@ -93,7 +93,7 @@ Boards:
 
 ## The G critter as a lowercase g (g-apart v2)
 
-*mark-creature, 2026-12-14. The owner asked what the G critter would be turned 180° into a lowercase g, "Or otherwise tweaked it in that vein?" Hang's landing is held meanwhile; it's on githost branch `proposal/mark-creature/hang`. Each g is the same creature: one glass body with its inner line and highlight, a person's light and an agent's, hung from the thread above its center of mass (as hang now is in the master).*
+*mark-creature, 2026-12-14. The owner asked what the G critter would be turned 180° into a lowercase g, or otherwise tweaked in that vein. Hang's landing is held meanwhile; it's on githost branch `proposal/mark-creature/hang`. Each g is the same creature: one glass body with its inner line and highlight, a person's light and an agent's, hung from the thread above its center of mass (as hang now is in the master).*
 
 - **g1, turned over:** the G critter rotated 180°, with its lights moved low.
 - **g2, single-story g:** one stroke from the descender's tip, hooking up into the stem, up it to the shoulder, then over the bowl and round it to close on the stem. The person's light is in the bowl and the agent's at the descender's tip.
@@ -112,7 +112,7 @@ Boards (`G=1 NM=… node g-sheet.ts <dir>`):
 - **g3, the double-story g,** reads as an 8 or an ampersand at 16 and 20. Its two chambers carry the story well large, but not small. Drop it.
 - **Hang** is still the one that works everywhere: in the lockup it's a G beside "githost" as today's is (which the owner accepts), and beside Google's G it reads as a creature hanging, not as their logo.
 
-**Recommendation: land hang** (it's ready on the branch, hung above its center of mass so it hangs rather than tilting). If the owner loves g2, it can only be the mark where the mark stands alone (the app icon, the favicon, the consent screen, avatars), with the header carrying the word alone and no mark beside it. That's a real option, but it's a different identity system, and it's the owner's call.
+**Recommendation: land hang** (it's ready on the branch, hung above its center of mass so it hangs rather than tilting). If the owner chooses g2, it can only be the mark where the mark stands alone (the app icon, the favicon, the consent screen, avatars), with the header carrying the word alone and no mark beside it. That's a real option, but it's a different identity system, and it's the owner's call.
 
 **The g's two placements in the lockup** (the owner: a lowercase g is expected to descend, and one sitting on the baseline will probably look weirder still; drawn so it's judged rather than assumed). `gs4-lockup-githost-2x.webp` now shows g2 and g3 both ways, at 46 and 20px, day and night. Descending, the g is set from the x-height down to the word's own descender. On the baseline it's the same height with its foot on the line, so it rises to about the ascender.
 - **g2, descending:** "ggithost". It doubles the word's g, as before.
@@ -123,4 +123,4 @@ Boards (`G=1 NM=… node g-sheet.ts <dir>`):
 
 ## Settled: the hang (the owner, 2026-12-14)
 
-"The hang is the winner." The mark is the G critter turned 27° on its hanging point, hung above its center of mass, on githost main since f02a7256f. The creature readings, the colony and the lowercase gs are closed. The g lost beside the word every way it was set: "ggithost" descending, "9githost" on the baseline, "ithost" as the word's own g. Google's OAuth logo, favicon.ico and the app icons are the night tile.
+The owner chose the hang. The mark is the G critter turned 27° on its hanging point, hung above its center of mass, on githost main since f02a7256f. The creature readings, the colony and the lowercase gs are closed. The g lost beside the word every way it was set: "ggithost" descending, "9githost" on the baseline, "ithost" as the word's own g. Google's OAuth logo, favicon.ico and the app icons are the night tile.

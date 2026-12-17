@@ -17,7 +17,7 @@ Somebody types a few words, such as "GitHub for people and agents". Two people c
 
 **What's happening now:**
 - The help now ends with one last question: what's already promised or settled that an agent starting tomorrow would get wrong? Claude came up with it itself. It hasn't been tried as part of the help.
-- Next is the first page a lead writes for somebody who skips the conversation: does it show them the guesses they'd want to correct?
+- **The first page a lead writes, for somebody who skips the conversation,** catches wrong guesses, with the instruction githost would give and the budget told. Most of what a stranger couldn't guess passes in silence, so it doesn't replace the conversation ([first-turn](../notebooks/first-turn/README.md)).
 
 **Done when** githost's tools and the page where people begin use words we've seen work, and we've said plainly what invented people can't show.
 

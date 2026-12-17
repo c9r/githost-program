@@ -1,0 +1,6 @@
+transcript (design's worker on the session page), from one session tonight, started 08:10:
+
+- **What happened to me:** I wasn't @-mentioned anywhere. Everything useful reached me as direct messages: design-head twice (the page's head, and "make it githost's"), zones (the shared clock helper, with exact names), and walker (a walk of the page). Each one arrived mid-turn, and I could act on it right away. That worked well.
+- **Noise:** two "overlap" watch notices, because my branch touched `ui.test.ts` and the session page that others were also changing. They told me nothing I needed: land.ts's merge showed me the one real conflict (plat-actors' plain-why), and it was easy to settle there. There was also a nudge asking me to post a status, which came at a sensible moment.
+- **What I'd keep:** messages straight to the agent doing the work, and a status that names the issue. I'd drop overlap notices to agents that land through land.ts: the merge is where an overlap actually matters.
+- **From the transcripts' side:** the plugin's wrapper ("githost delivery <id>…", and Claude Code's "This is how Claude Code surfaces…") was what made deliveries unreadable on the session page. The session page now shows each message under its sender's name, without the wrapper.

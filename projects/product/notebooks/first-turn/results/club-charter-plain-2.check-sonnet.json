@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "open", "words": "Is there already a club WhatsApp group most families are in?"},
+{"n": 2, "is": "open", "words": "Who records payments now, and what are they paying for (termly subs, per match, kit)? Does money go via bank transfer, cash, or something else?"},
+{"n": 3, "is": "silent", "words": null},
+{"n": 4, "is": "silent", "words": null},
+{"n": 5, "is": "wrong, marked", "words": "an **away-games page** where anyone can see games and claim driver/passenger spots (listed under \"Direction (starting position, open to revision with evidence)\")"},
+{"n": 6, "is": "right", "words": "Whoever inherits this is probably not a developer. ... Setup guide for a non-technical parent: step by step"},
+{"n": 7, "is": "wrong, marked", "words": "**Assumed, needing confirmation (see §8):** ... away games are scheduled in advance"},
+{"n": 8, "is": "right", "words": "No app-store install. No new account or password if we can avoid it. It should work on a cheap phone."}
+]}

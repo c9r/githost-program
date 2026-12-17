@@ -1,11 +1,11 @@
 // Takes down one of the program's own githosts (up.ts) whole: every Worker, container application,
 // queue, database, KV namespace, bucket and R2 token whose name starts with its prefix, then lists
-// them again. Lists only, unless --delete is given. It knows no instance but its own two, so
-// githost.ai's (gh-) can't be named.
+// them again. Lists only, unless --delete is given. TRY names the prefix: try, run, or a throwaway
+// instance's (walk, say). githost.ai's (gh) is refused, as is any prefix that's part of another's.
 //   TRY=run NODE_USE_ENV_PROXY=1 CLOUDFLARE_ACCOUNT_ID=… node down.ts [--delete]     (in the githost checkout)
 import { spawnSync } from "node:child_process";
 const name = process.env.TRY ?? "";
-if (!["try", "run"].includes(name)) throw new Error("TRY is try or run");
+if (!/^[a-z][a-z0-9]{2,}$/.test(name) || ["gh", "githost"].includes(name)) throw new Error("TRY is an instance's prefix: try, run, walk…; never githost.ai's");
 const remove = process.argv.includes("--delete"), prefix = `${name}-`;
 const cf = (args: string[]): { ok: boolean; out: string } => {
   const r = spawnSync("node_modules/.bin/cf", args, { encoding: "utf8", maxBuffer: 1 << 28, env: { CLOUDFLARE_AUTH_PROFILE: "githost", ...process.env } });
@@ -41,6 +41,21 @@ if (remove)
     if (!r.ok) throw new Error(`${q.name}'s consumers: ${r.out.slice(0, 400)}`);
     for (const c of JSON.parse(r.out) as Row[]) { const d = cf(["queues", "consumers", "delete", "--queue-id", q.id, String(c["consumer_id"]), "--force"]); if (!d.ok) console.log(`  refused ${q.name}'s consumer: ${d.out.trim().split("\n")[1] ?? ""}`); }
   }
+// R2 refuses to delete a bucket that holds anything, so each is emptied first, a thousand keys at a time.
+function empty(bucket: string): void {
+  let gone = 0;
+  for (;;) {
+    const r = cf(["r2", "objects", "list", "--bucket-name", bucket, "--per-page", "1000"]);
+    if (!r.ok) throw new Error(`${bucket}'s objects: ${r.out.slice(0, 400)}`);
+    const keys = (JSON.parse(r.out.slice(r.out.search(/^\[/m))) as Row[]).map((o) => String(o["key"]));
+    if (keys.length === 0) break;
+    const d = cf(["r2", "objects", "bulk-delete", "--bucket-name", bucket, "--body", JSON.stringify(keys), "--force"]);
+    if (!d.ok) throw new Error(`emptying ${bucket}: ${d.out.slice(0, 400)}`);
+    gone += keys.length;
+  }
+  if (gone > 0) console.log(`  emptied bucket ${bucket}: ${gone} objects`);
+}
+if (remove) for (const b of ours(KINDS.find((k) => k.what === "bucket")!)) empty(b.name);
 let left = 0;
 for (const k of KINDS) {
   // A Worker another still binds is refused at first, so what's left is tried again.

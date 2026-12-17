@@ -1,8 +1,66 @@
 # roadmap-ux: status
 
-*roadmap-ux, 2026-12-15 (updated after the port to the system).*
+*roadmap-ux, 2026-12-17, on githost.ai's containers. Start here.*
 
-**Now:** the roadmap is on the system's `main` (since 1b1c9a187). projects-ux ported Projects back
+**Goal (design-head):** on githost main, a Project's roadmap is a ProjectV2View over its fields (issues in the
+database) and behaves as GitHub's Projects roadmap layout does: date fields, zoom, grouping, sort, filter, field
+menus and markers, in githost's look. Where it differs from GitHub's, bring it to GitHub's or tell design-head why
+it should stay. Judged in both themes at 1440 and 390, landed, signed by design-head.
+
+**Decided:**
+- **GitHub's behavior wherever it has one** (design-head's ruling, ROADMAP-VS-GITHUB.md). Going: "ends after its
+  goal/milestone", past due, muted done bars, the one-date fades, parent-as-milestone; the dates popover once the
+  side panel exists. I asked to keep five, ruling open: keyboard lift, phone agenda, accent today line,
+  screen-reader structure, `at=` in the URL.
+- **The view** (idb-projects, on main since d7b099161): `roadmap {startField, targetField, zoom, markers}`,
+  `sliceBy`, `fieldSums` beside GitHub's ProjectV2View shape.
+- **The read** (idb-projects' 4c, `GET /views/:n/roadmap` → `Projects.Roadmap`, in main's land queue): Grid's
+  groups with a whole-group `span`, RoadmapRows (GridRow + `start`, `target`, `dates`, `milestone`), `iterations`,
+  `milestones`. Every row comes whatever the window, as on GitHub; `from`/`to` bound the milestones.
+- **The page** (projects-ux, VIEWS.md): ProjectView makes the one read and hands `LayoutProps<Roadmap>` to my
+  RoadmapLayout. ViewBar, ViewMenu, SlicePanel and AddItem are shared. Date fields, Markers and Zoom are mine, in
+  the ruler head, on projects-ux's Menu. `href.with` carries zoom, startField, targetField and markers as unsaved
+  overrides; `at` is carried, never saved. Writes: `op=set` with several values; `op=move` for rows, refused
+  when a sort applies.
+
+
+**Now (2026-12-17, afternoon):**
+- **design-head signed frames 4 with three changes (#59's comment).** All three are done in frames/5: a group's span
+  is a quiet rule with gray dates and end ticks, a one-day item is a dot, and Zoom has no magnifier.
+- **githost#59** (`proposal/roadmap-ux/4`, f7225ce3d) is merged with main, including projects-ux's #62 writes:
+  - ProjectView keeps the one `/page` read and takes #62's ProjectFlash, ProjectDrag and `marked`.
+  - The roadmap posts `op=set` to `href.with({})`, so the redirect keeps the zoom and the window.
+- **Tested live on the demo:**
+  - A popover set and a pointer drag each wrote through REST, and the flash and marked bar came back
+    (frames/5/after-drag).
+  - The drag had been dead: a bar is a link, and the browser's link drag cancelled the pointer. Fixed with
+    `draggable=false` and a refused dragstart.
+- **test:web:** projects-ux's roadmap check is in tests/web/run.ts. It draws a Target date in budget and
+  axe-clean, then the popover's op=set is checked through REST.
+- **Landed on githost main: e6b975141** (#59, in a batch; main at 6980c1e6a), via land.ts. The first run
+  (11:08 UTC) stopped when c9r's deploy made the seal fail; the second landed. web failed only on main's own
+  reds, which land.ts excused.
+- **The empty roadmap (proposal/roadmap-ux/5, d911dca6e), for the program's Project #3, which stays undated**
+  (product-head: the program orders its work and doesn't schedule it). frames/6:
+  - With no date fields, it says "Nothing is on this roadmap yet" and why. It offers GitHub's "New field"
+    inline: Target date, then "Add date field" (`op=field`, one write).
+  - A view that names no date fields now uses existing ones, as GitHub "will attempt to use existing date and
+    iteration fields" (projects-grid.ts datesGuessed). So after the field is added: "No item has a date yet".
+    A click on a row's track sets it, which works with one date field now.
+  - On a phone, the undated list opens and the empty months go.
+- **Next:** design-head judges it live on the program's Project (390 and 1440, WebKit and Chrome), and rules
+  on the five keeps. projects-ux follows up on the flash's date wording.
+  live on the program's Project. The five keeps are still open.
+
+## History
+
+**Where things are:** githost.ai rewrote history, so the SHAs below are the old host's. On githost.ai main the last
+roadmap fix is 430f6cafa6 (the room a title's marks leave it). The roadmap check ported from old main's web suite
+is on proposal/roadmap-ux/2 (on githost.ai main), waiting for the web suite to serve the system. Older local
+branches (the wip port, the pre-views state, a copy of port-1) were superseded and not pushed.
+
+
+**Port to the system (done):** the roadmap is on the system's `main` (since 1b1c9a187). projects-ux ported Projects back
 (f266d1539..e8009acc9), with the roadmap files byte-identical to old main (1b1c9a187^2) and the dates write moved
 onto `code.blob` and `CommitsClient.commitFiles`. I walked it against old main in Chrome and WebKit (light 1440,
 dark 390), including the dates post and clear, and design-head signed it through b2241ff16. Two fixes followed on main:
@@ -49,10 +107,4 @@ Lead read the four views and raised two points; both landed in 4c2017e07, signed
 - Frames: `$TMPDIR/rm/frames.ts` and `all.sh` (scratch, not in any repo). They sign in as the seed's human and
   drive the platform's Chrome (screencast frames) or WebKit (DOM clicks, since its pointer coordinates are off).
 
-**Known, not mine:** root `pnpm typecheck` fails on main in `components/repo/RepoSide.astro` (`RefList`, from
-plat-mainfix's ref picker, d7971c2e9).
-
-**Next:**
-- Move to collab-port's `readBoardList` (layout=list, 200 a page, `during:` the window) when /22 lands. Its
-  `truncated` gets a line on the roadmap (plat-actors' review); `movable` stays a hint.
-- The phone's one Filter menu is projects-ux's (cf4fff255); it fits Board | Table | Roadmap at 390.
+proposal/roadmap-ux/2 (the issue-file roadmap check) was deleted on 2026-12-16, superseded; its tip was 81a2dc6be.

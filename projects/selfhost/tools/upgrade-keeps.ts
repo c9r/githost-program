@@ -17,7 +17,7 @@ const say = (s: string) => console.log(`${new Date().toISOString().slice(11, 19)
 const must = async (what: string, r: Promise<{ status: number; text: string; json: any }>) => { const x = await r; if (x.status >= 300) throw new Error(`${what}: ${x.status} ${x.text.slice(0, 400)}`); say(`${what}: ${x.status}`); return x.json; };
 /** Connect a made-up app as the operator, with PKCE, as claude.ai does: its access and refresh tokens. */
 const connect = async (session: string): Promise<{ access_token: string; refresh_token: string }> => {
-  const client = `https://signin.${host}`, verifier = randomBytes(32).toString("base64url"), resource = `https://mcp.${host}/mcp`, redirect = `${client}/app-callback`;
+  const client = `https://signin.${host}`, verifier = randomBytes(32).toString("base64url"), resource = `${base}/mcp`, redirect = `${client}/app-callback`;
   const r = await fetch(`${base}/oauth/authorize?${new URLSearchParams({ response_type: "code", client_id: `${client}/client.json`, redirect_uri: redirect, code_challenge: createHash("sha256").update(verifier).digest("base64url"), code_challenge_method: "S256", state: "st", scope: "mcp offline_access", resource })}`, { redirect: "manual" });
   const consent = new URL(r.headers.get("location") ?? `/none-${r.status}`, base);
   const p = await fetch(consent, { method: "POST", redirect: "manual", headers: { cookie: `__Host-githost_session=${session}`, origin: base }, body: new URLSearchParams({ req: consent.searchParams.get("req") ?? "", action: "approve" }) });
@@ -27,7 +27,7 @@ const connect = async (session: string): Promise<{ access_token: string; refresh
   if (!t.ok) throw new Error(`app: token ${t.status} ${(await t.text()).slice(0, 200)}`);
   return (await t.json()) as { access_token: string; refresh_token: string };
 };
-const init = async (token: string) => (await call("POST", `https://mcp.${host}/mcp`, token, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "keeps", version: "1" } } })).status;
+const init = async (token: string) => (await call("POST", `${base}/mcp`, token, { jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-06-18", capabilities: {}, clientInfo: { name: "keeps", version: "1" } } })).status;
 interface Kept { org: string; repo: string; agent: string; tokens: Record<string, string>; app: { access_token: string; refresh_token: string } }
 const work = mkdtempSync(join(tmpdir(), "keeps-"));
 const gitArgs = (k: Kept, who: string): string[] => { const conf = join(work, `${who}.conf`); writeFileSync(conf, `[http "${base}/"]\n\textraHeader = Authorization: Basic ${Buffer.from(`x:${k.tokens[who]}`).toString("base64")}\n`, { mode: 0o600 }); return ["-c", `include.path=${conf}`, "-c", "user.name=keeps", "-c", "user.email=keeps@agents.invalid", "-c", "commit.gpgsign=false"]; };
@@ -67,7 +67,7 @@ const all = async () => { for (const [n, ask] of Object.entries(asks(k))) say(`$
 if (what === "before" || what === "after") await all();
 if (what === "after") {
   await must("the enrolling token makes another agent", call("POST", `${api}/orgs/${k.org}/agents`, k.tokens["enroll"]!, { name: `later-${Date.now().toString(36)}`, grant: { permissions: { metadata: "read" }, repositories: [`${k.org}/${k.repo}`], expires_at: new Date(Date.now() + 86_400_000).toISOString() } })).catch((e) => say((e as Error).message));
-  const fresh = await fetch(`${base}/oauth/token`, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: k.app.refresh_token, client_id: `https://signin.${host}/client.json`, resource: `https://mcp.${host}/mcp` }) }); const next = (await fresh.json()) as Kept["app"]; say(`the connected app's refresh: ${fresh.status}, then mcp ${fresh.ok ? await init(next.access_token) : "not asked"}`); if (fresh.ok) writeFileSync(file, JSON.stringify({ ...k, app: next }), { mode: 0o600 });
+  const fresh = await fetch(`${base}/oauth/token`, { method: "POST", body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: k.app.refresh_token, client_id: `https://signin.${host}/client.json`, resource: `${base}/mcp` }) }); const next = (await fresh.json()) as Kept["app"]; say(`the connected app's refresh: ${fresh.status}, then mcp ${fresh.ok ? await init(next.access_token) : "not asked"}`); if (fresh.ok) writeFileSync(file, JSON.stringify({ ...k, app: next }), { mode: 0o600 });
   for (const r of (await call("GET", `${api}/repos/${k.org}/${k.repo}/actions/runs`, k.tokens["full"]!)).json?.workflow_runs ?? []) for (const j of (await call("GET", `${api}/repos/${k.org}/${k.repo}/actions/runs/${r.id}/jobs`, k.tokens["full"]!)).json?.jobs ?? []) say(`run ${r.event} ${j.name}: ${j.status} ${j.conclusion ?? ""}; ${(j.steps ?? []).map((s: any) => `${s.name.slice(0, 24)} ${s.conclusion ?? s.status}`).join(", ")}`);
   say(`a job on the new version reads the secret: ${(await call("POST", `${api}/repos/${k.org}/${k.repo}/actions/workflows/kept.yml/dispatches`, k.tokens["full"]!, { ref: "main" })).status} asked`);
 }

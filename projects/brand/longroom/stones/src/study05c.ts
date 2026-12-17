@@ -1,4 +1,4 @@
-// Working study for 05, third pass: luminous light rather than lamplight (the owner: "cutting edge AI, not a bank").
+// Working study for 05, third pass: luminous light rather than lamplight (the owner's direction: cutting-edge AI, not a bank).
 import { lightMark, sliverBody, glowBody } from './light.ts';
 import { fontCSS, write } from './lib.ts';
 const L = lightMark({ g: 6 });

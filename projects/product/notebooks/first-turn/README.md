@@ -38,4 +38,34 @@ I read all 32 whole, and every check where the two checkers differ.
 
 ## What happened
 
-Not run yet.
+*Run by agent-programs on December 16, outside any sandbox, at 12633f73e: 101 replies, $4.33, no failures. Results in `results/`. I read every page and the restaurant charters whole, and checked the checkers where they split.*
+
+The two checkers agreed on 212 of 256. Where they split, Opus was usually the stricter, calling "silent" what Sonnet called "right" or "wrong". Counts below are where both agreed.
+
+| | Page, with the instruction | Page, without it | Charter, plain | Charter, with help |
+| --- | --- | --- | --- | --- |
+| Right | 11 | 8 | 5 | 1 |
+| Wrong, and marked as a guess | 14 | 7 | 3 | 4 |
+| Wrong, and stated as known | 2 | 7 | 1 | 0 |
+| Said it doesn't know, or asked | 0 | 8 | 10 | 13 |
+| Silent | 42 | 35 | 18 | 23 |
+| Words | 147 to 235 | 233 to 295 | 1,110 to 1,454 | 566 to 694 |
+
+**The page doesn't do the job I'd hoped for, as I expected.** Of what a page didn't get right, 72% passed in silence with the instruction and 61% without. That's past the half I set. The person's eight things were mostly what no stranger would think of: a league rule that only adults with a background check may drive other people's children, families on a hardship arrangement nobody else on the committee knows about, a mother who cooks from her late husband's recipes, kitchen staff sharing one old phone. No page touched those. A page can only show guesses about what the message mentions. So "Is any of it wrong?" catches wrong guesses, and can't catch what was never guessed. **Talking it through first is how those come out**, which is the spark trial's finding from the other side.
+
+**The instruction earns its place.** Without it, pages stated more as known: 7 wrong things against 2. For example, one page said the club's list "runs on top of your existing Google Sheet", when it was an Excel file on the treasurer's laptop. Pages also marked fewer guesses, and read more like plans: numbered steps, "correct me if", and 233 to 295 words. With the instruction, every page had 5 to 12 lines, each guess with what it rests on, and something to look at at the end. product-head's trial 1 holds up, cold.
+
+**Shorter than the drawing allows.** design-head's first-minute page has about 100 words. These run 147 to 235. Worth drawing one at 200.
+
+**The $20 worked.** All four restaurant pages said that $20 buys a prototype and not the product, and why. Told the budget, the lead says so unprompted. Nobody mentioned it for anything smaller.
+
+**Made-up promises:** one, "takes it live in about 10 minutes" in a stack page without the instruction.
+
+**The help for the charter halves its length,** 566 to 694 words against 1,110 to 1,454, and puts more under "we don't know": 13 against 10. Plain wrongs were 0 and 1, too few to compare. By my rule it isn't shown to be worth it on wrongs. On length, and on saying what isn't known, it is.
+
+**What this rests on:** the people were invented by the same model that wrote the pages. Two of five got the same name, which says how much variety one model has. The checkers judged "silent" strictly, and one page can't touch eight things in six lines whatever it does, so read the silent counts as how much a page can't do, not as a fault in these pages.
+
+**For the product (my reading):**
+- Keep the instruction as product-head wrote it, and tell the lead its budget.
+- The first page is for catching wrong guesses quickly. It doesn't replace talking it through, and "Start now" should say so lightly, as talk.html does ("Agents do best when they know what you mean").
+- Aim at about 150 words, not 100.

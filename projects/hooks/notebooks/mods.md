@@ -196,6 +196,12 @@ budget rules hold, and with no budget it waits in the inbox. product-head: the w
   Suites are running on GitHub (run 49696990844: hooks, api, mcp, packages, repo in two halves, two system tests). One web test fails, "the Actions tab lists repo's runs": it's main's own, where the page's wording changed and the test didn't.
   **To land it:** merge main, run what the merge touched, then land.ts on `proposal/hooks-build/7`. Tell hooks-lead the SHA, because the record's own `register.ts` has to change right after it's deployed.
 - **What that merge decided:** a CI job's token still can't change `register.ts`, on any branch (main's rule, newer than the gate's removal). An issue or comment githost writes as a commit sets off no `push` mod.
+- **Issue files raise events: built on `proposal/hooks-build/10`** (on `/7`; not yet reviewed or run whole). `record-events.ts` from `/4`, with:
+  - the writer's standing, kept with the commit; a row that doesn't say on an issue commit is a stranger's; a mod's stays a mod's, so a mod that answers comments doesn't hear its own;
+  - a fork's commit put down to the opener of the pull request that brought it, merged or squashed, never as a writer; else whoever moved the branch (pulls migration 15, an index on merged pulls by base);
+  - one push's events share the limits on what a hook does (`push:<tip>` as the cause);
+  - `/7`'s skip of issue commits for `push` hooks removed, as a webhook gets the push.
+  Tests: 11 of 12 in record-events pass; the new merge test's setup was wrong (fixed, not rerun). Still to do: the system test that opens an issue through the API after the record knows `.githost/`, docs, and merging projects-ux's step-one-1.
 - **Next for hooks-build: issue files** (`/4`, parked at 33cda4743, to be rebuilt on `/7`). It matters more than it looked. A repository that has a `register.ts` has a `.githost/`, and there every new issue by someone with a role is a file, which no mod hears.
   hooks-lead found it by reading, and the code agrees (`keepsIssueFiles`, record-ops.ts). Our system test passed only because it opened its issue before the record had read `.githost/`; it now sets `issues: []`, and the docs say to.
   - **Standing** (settled by hooks-lead, hooks-watch and rev-authority): taken from `standingOf` when the person acts, kept on the commit's row, passed on as it is. An issue commit whose row doesn't say is a stranger's. A mod's own comment stays a mod's.
@@ -359,3 +365,61 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 
 **Missing, and easy to take for a decision:** in hooks-build/3 a mod's notice or comment wakes no one at all. That's only where this step stops (lead asked, December 15). Waking an agent is close to what mods are for. It should wake
 whomever the mod's lander could wake, under the same conditions as starting one, and it lands with starting (2).
+
+## 2026-12-15 (hooks-build): the event list is on main
+
+Landed at eafeff431. Merging main brought in issue- and comment-started workflows (ci/trigger). Their dispatch now carries the event's standing. Schedules and the refusal record count as writer: whoever pushed the file is a writer. CI standings is migration ci 0024. In the merge, /7's rule held: an issue or comment commit sets off no push hook for anyone. Main had an interim rule where a writer's comment still fired `pushed`; it is gone. Issue-file events (/10) bring these back as issue and comment events. After the deploy, the record's own register.ts must use `pre-receive`. Leftovers of the admin hooks rule remain in apps/gateway (the old gateway), not in the repo app.
+
+## 2026-12-15 (hooks-build): migration 0004 changed; issue files' events merged with step one
+
+- **0004, at 88c420fb1 on main.** As /7 landed it, 0004 renamed a stored `push` hook to `pushed`, and `pushed` is refused by name. Every push to the record would then be refused until an admin changed its file, from the moment githost.ai was deployed. Now a stored `push` (always a refusing hook) becomes `pre-receive`, and a stored `pushed` (a reaction) becomes `push`, in that order. The sandbox runs a stored pre-receive hook by its place in the file, so an old file refuses what it did until changed. An old reaction that reads `e.new` fails in its own run until it reads `e.after`. Checked on a sample row in sqlite, and the hook tests pass. try.githost.ai (6058c10d5) predates /7. The deploy was held for this change.
+- **/10 (issue files' events)** has main merged in, step one included. Its migrations now follow step one's: refs 0017-commit-standing, pulls 0016-merged-into. `commit_pushes` gets both `stands_for/stands_since` and `standing`. Locally, 14 repo test files pass (378 tests). hooks.md now says issue files are heard like any issue, each commit raising its own events, as whoever brought the change. The tracker system test no longer sets `issues: []`: it opens issues until one is a file (main moves), labels it, and expects the mod's comment. Unchecked: whether an issue file on a project's branch raises events; the record does index those files. The docs say nothing either way.
+- **Later, same day.** A merge message on /10 named this machine's home folder, so /10 was rewritten as one commit on main; nobody had pulled it. Changing 0004 broke /7's workflows.test, which still expected the old refusal; the test was rewritten on main at 23e5bd854. /10 is at f43a4bf20, with pulls' migration renumbered to 0017 after main's 0016-run-people. On GitHub (run 49710019353) the hooks system test and the whole repo suite pass. Sent to hooks-lead and rev-authority for review, and to hooks-watch for the wait fix.
+
+## 2026-12-15 (hooks-build): issue files' events are on main
+
+Landed at e0a31204b, with hooks-lead's and rev-authority's approval. Issue and comment files raise `issues.*` and `issue_comment.*`, commit by commit, as whoever brought each commit, with the standing their row kept (refs 0017). A fork's commit, and a squash of it, are the pull request's opener's, as a stranger's; an index of merges into a branch (pulls 0017) finds the opener. Anything githost can't tell is the branch's mover's, as no writer; a mod's own commit stays a mod's. A project branch's issue files raise events too, tested, with that branch's own mover as the fallback. Not yet: the "wait for one thing" fix for issue files (hooks-watch) and `$.start` (hooks-watch). What's left of the goal is `$.start`: starting an agent, plus its tests (authority, budget, strangers, loops) and the docs for it.
+
+## 2026-12-15 (hooks-build): one source for issue files' events
+
+plat-webhooks' issue-files-2 also raised issue-file acts (`record.issue_action`), for webhooks and workflows. Mine, from record-events.ts, already reach workflows, webhooks, hooks and watches through events/record.ts, so both together would have sent every webhook and started every workflow twice. Agreed with plat-record and platform-lead: mine is the one source; plat-webhooks drops `record.issue_action` and brings its shaping (CI's assignee as an account, github-shapes fields) onto these events. No "only when something hears it" filter.
+
+Fixed on main at db4d26aa3: a title-only change is `issues.edited`, and a comment added in the push that moves its issue is a new comment. Still not done: a deleted issue file raises no `issues.deleted`; an issue moved between projects with different closed values may read as closed or reopened.
+
+## 2026-12-15, night (hooks-build): issue files' gaps closed; `$.start`'s auth half built
+
+- **On main at f25497466:** a deleted issue file raises `issues.deleted`, as whoever brought the push. Its last row rides in the event (`was`), since the file is gone, and webhooks-body shapes the issue from it. CI starts `issues: deleted` workflows. A move between projects is judged by each project's own closed value. Earlier on main: cbef8a7b4 fixed record-events' lint, which land.ts now catches; db4d26aa3 made a title-only change an edit and a comment added with its issue's move a comment.
+- **`$.start`, auth's half,** is on proposal/hooks-build/15 (91cb1be2e), on top of hooks-watch's /4 (the repository's half). It's waiting for the joint suites, and then we land together.
+  - The consumer `githost-mod-start` asks the agent's Account `POST /session/mod` (internal, purpose `mod-start`), then answers the repository `POST /push-hooks/start-answer` (purpose `pushhooks/start`).
+  - The start is made as the lander. It needs the lander to be able to start the agent by hand. A site admin counts for nothing, so a mod borrows no one's administration.
+  - It needs a budget row with something left: a missing budget is refused, unlike a start by hand. A stop is refused, never lifted. A live session is refused.
+  - It's answered once per key (`ModStart`, 30 days). The session keeps `cause` (session 0004) and hears "register.ts's hook X in R started you, on E (S) by L." above the words.
+  - The start itself is shared with startSession as `startAs`.
+  - Tests: apps/auth/test/workerd/mod-start.test.ts (5).
+- **Decided, and why:**
+  - the lander's kind and login ride in the message, because the repository knows them and auth would otherwise need a lookup;
+  - a missing budget refuses, because the goal says a mod's agent must have one;
+  - a site admin counts for nothing, so a mod borrows only what whoever landed it could do by hand.
+- **Not yet:** waiting and trying again once the agent is funded; a limit over a person's whole tree; refusing an agent whose helpers have no budget. hooks-watch's docs say so.
+
+## 2026-12-15, late (hooks-build): `$.start` is on main
+
+Landed at 1def42608, both halves (hooks-watch's repository half and my auth half), approved by hooks-lead and rev-authority.
+- Fixes during review: the consumer's batch went from 10 to 5, so 2 calls a message stays within auth's 16-call bound (contract.test). `POST /session/mod` got its client fixture, call and case (client.test checks every route).
+- Checked: auth's whole suite and repo's workflows and export tests on GitHub; earlier joint runs passed repo shards 1–3, typecheck, check:workers, parity and the hooks system test. land.ts passed.
+- The deploy creates the `githost-mod-start` queue; sh-cfdeploy has been told.
+- Follow-up: a message the consumer's guard refuses is acked without an answer, so its run waits. That's impossible while the two bounds are one constant; if they're ever loosened, answer `why` from the key.
+- With this, the goal's pieces are all on main. A mod starts an agent when an issue changes, for an issue in the database or kept as a file. It runs as whoever landed the file, within what they could do by hand. The session hears its goal and words and keeps its cause, and refusals are readable on the hook's run. Tests cover authority, a missing or spent budget, strangers (only a writer's act starts one; a stranger's file refuses) and loops (a mod's own act sets off no mod; 10 starts a hook an hour). hooks.md teaches `$.start`.
+
+## 2026-12-16 (hooks-build): what githost.ai showed, fixed
+
+hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.ai. Their transcripts are in githost/hk-docmod-hooks and githost/hk-attack-1.
+- **F4, the one fault: a `register.ts` landed by git push dropped `start`.** On main at 480f92021. A push's verdict is read back field by field in apps/repo/src/pushhooks/pushhooks-messages.ts, and `start` wasn't among the fields, so every start said "its matcher names no agent". MCP and the contents API take another path, which is why hk-docmod's start worked. The guard is apps/repo/test/pushhooks-shape.test.ts: a `Required<RegisteredHook>` goes through both parsers (pushhooks-check and pushhooks-messages, the only two), so a new field fails to compile there, and a dropped one fails the test. The hooks system test now lands mods.md's start example by git push and waits for auth's answer on the run. It had been reading hooks.md, which the rename left failing. A repository whose file was pushed before the deploy needs a changed `register.ts` pushed again to register its `start`.
+- **The cap over one push holds:** 150 issue files in one push give 150 runs, and a hook notifying on each sends 50 notices, with 100 runs saying "did nothing". The cause is `push:<sha>` (workflows.test "one push of many issue files").
+- **/19, on main at 2613373fd** (system test, repo, auth and typecheck passed on GitHub):
+  - A refused start is noted first in the run's message, and the run keeps its outcome (`pass`), its `$.log` lines and its effects. Only a start githost couldn't get an answer to (11 tries) fails the run. failRun keeps the log, which a failed comment had overwritten.
+  - "Who brought it by git" is said only for a commit someone pushed. An issue file githost committed for an API or MCP act (its row's `as: issue`) doesn't get it; this is the event's `payload.pushed`.
+  - auth's refusals read like the docs' list: "<agent> is already running, and a mod starts only an agent that isn't", "<agent> is retired or revoked". Anything else is lowercased at the start.
+  - mods.md names `start` among the matcher keys, uses whole logins, and says how to make an agent without starting it.
+- **Decided:** a refused start isn't a fault in the hook, which did what it should. So the run passes, and the refusal comes first in its message, where a long log can't push it past the 2,000-character cut. Whoever lists runs by outcome doesn't see it; that's the tradeoff hooks-lead accepted.
+- **Next, from hooks-lead:** a start that takes its agent from the event (an issue's assignee, a pull request's requested reviewer). Design it in api-as-author.md, including what the matcher says and how a reviewer of register.ts still sees who it can start, then send it to rev-authority before building.

@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [sd-restore]
 labels: [githost, backup, restore]
 ---

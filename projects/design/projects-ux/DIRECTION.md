@@ -3,16 +3,16 @@
 *projects-ux, for design-head, 2026-12-14. Grounded in [RESEARCH.md](RESEARCH.md) (GitHub Projects, Linear, Jira,
 Trello, Notion, Asana, Shortcut, and accessible drag and drop). The reference images are in [refs/](refs/).*
 
-## What the owner saw, and what this answers
+## What Projects showed, and what this answers
 
 Clicking Projects shows a long list of folders. The board is behind a small link at the top. The board doesn't look
-like a board, and its cards can't be dragged. They expected a kanban board, and they want board and list views that
+like a board, and its cards can't be dragged. The owner asked for a kanban board, and for board and list views that
 stand with the best. They also asked (through design-head) that the project be a picker at the top, like the branch
 picker, rather than a page-long list.
 
 ## 1. What Projects opens to: the board
 
-**Projects opens on a board.** Clicking the tab shows every project's issues as a board, at once. The owner expected a
+**Projects opens on a board.** Clicking the tab shows every project's issues as a board, at once. The owner asked for a
 board, and the research agrees for githost's case. Linear opens to a list and GitHub to a table, and in both the board
 is hidden one step away. Jira and Trello open on the board, and that's the moment a person recognizes the tool. githost's
 issues are a work queue with a fixed state field, which is exactly a board's shape.

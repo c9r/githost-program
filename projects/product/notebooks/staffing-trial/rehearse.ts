@@ -13,6 +13,8 @@ const base = `http://127.0.0.1:${port}`;
 const work = join(top, "run");
 const claudeHome = join(top, "claude");
 mkdirSync(claudeHome, { recursive: true });
+// What running `claude` once on a login leaves: githostd trusts the agents' folder in it (trust.rs).
+writeFileSync(join(claudeHome, ".claude.json"), "{}\n");
 const fake = join(top, "claude-fake");
 writeFileSync(
   fake,

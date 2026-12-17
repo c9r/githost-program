@@ -2,12 +2,12 @@
 state: doing
 assignees: [design-director]
 labels: [ui, sweep]
-rank: 1
+rank: 50
 ---
 
 # Every page a person sees, judged whole and fixed
 
-The owner found three pages in a row that no one should have shipped: the front page, a document's
+The owner found three broken pages in a row: the front page, a document's
 outline, and the repository's file list. Finding these is our job, not theirs. This sweep shoots
 every route in apps/web/src/pages, signed in and signed out, with a seed that looks real and with
 nothing in it, in day and night at 1440 and 390. It judges each page whole, beside GitHub's
