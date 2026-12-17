@@ -26,7 +26,7 @@ It doesn't explain everything. Limits that are ignored, setup that takes five st
 
 1. **In the work, not in a new place.** A short "Assumptions" section in the pull request, the issue or the plan, in plain Markdown: what's assumed, and what changes if it's wrong. No new object, no new tool.
 2. **Asked for by default.** Agents do this when one sentence in their instructions asks, and mostly don't otherwise. So the sentence belongs in what githost gives every agent it starts.
-3. **Shown first to someone coming back.** Home leads with what needs you, then what the work in progress is assuming, then what was decided and what came of it. Counts of pushes go last or go.
+3. **Shown first to someone coming back.** Home leads with what is ready for you, then what the work in progress is assuming, then what was decided and what came of it. Counts of pushes go last or go.
 4. **A correction reaches the work.** A comment on the pull request already goes to its author, once platform's folding fix lands.
 
 **Where a person's permission still belongs:** what can't be taken back, such as a deploy, money or a message to someone outside. That should be a limit githost enforces, not a sentence.

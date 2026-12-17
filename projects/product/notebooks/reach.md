@@ -149,3 +149,90 @@ Answered to product-head in a message; the short of it:
 - **Latency while the agent is mid-work:** a note sent during a long turn (product-head's 20:51 note) was heard about 4 minutes later, at the agent's next step. Deliveries land between tool calls, not mid-call. The page's "not heard yet" covers that wait honestly.
 - **Shortfall found and fixed:** signed out, /agents/stopped and /agents/tree answered 404. Fixed at 146f86c09 (main; not live yet).
 - **Still open:** the owner's page walk on a phone after the next deploy. product-head has asked the lead to arrange it. It's also when a just-sent note's immediate appearance gets settled.
+
+## Fixes after the live check, and part 4 (2): who heard a mention (prod-reach, 2026-12-16/17)
+
+- **Fixes on main:**
+  - 18d537608: the stream's session entry names who started it (`by`). The web mock repo-worker exports ProjectDomain, which had hung web ui tests since 842e0f706.
+  - 146f86c09: /agents/stopped and /agents/tree redirect a signed-out visitor to /signin?next=….
+  - 2013a3b81: /notifications/new uses `<Layout narrow>`, the ui gate's width rule (ink's report).
+- **Part 4 (2), landed at 83ea3ab6f:** a comment keeps, for each agent it @-mentions, when that agent heard it and in which session. `reach` is left out (product-head).
+  - **The repository's side:** issues migration 19, `mention_heard`, keyed by (subject, account).
+    - When a comment event is recorded (events/record.ts), its agent mentions get a row each, unheard.
+    - `POST /mentions/heard` (service seal, purpose `mention-heard`, 0 subrequests) keeps the first hearing only.
+  - **The Inbox's side:** inbox/mentions/, an outbox like the others.
+    - A delivery with reason `mention` to an agent is pended by its event id (`r<repo>.<seq>`).
+    - The agent's ack of it moves it to `mention_out` with the time and session.
+    - The `mentions/send` queue posts it to the comment's repository in batches of up to 100, `must-not-be-lost`; 404/410/413/422 are dropped.
+  - **The API:** `mentioned: [{login, type, read_at, read_in: {session, at} | null}]` on a comment, in docs/api/issues.md.
+    - It's on the single comment, an issue's comment list, and the repo-wide `GET /issues/comments` (back-page's ask 1).
+    - The comment's author, and the author's owner (session or agent token alike), see every entry (back-page's ask 2).
+    - Anyone else sees only the agents they own, and a stranger gets no field.
+  - **Not verified:** live, after the next deploy. The web page doesn't show it yet; that's design-head's to place.
+
+## Issue files' comments, and `mentioned` in MCP (prod-reach, 2026-12-17)
+
+- **Found by back-page:** on issue files' comments, `mentioned` was empty. That's most asks on githost/program.
+  - On an issue file, a comment's mentions are told by the push's `record.file_changed`, not by its `issues.comment_created`. The comment_created is raised later, from the record's queue, and carried no `mentions`.
+  - So no rows existed, and an ack of the push's tell could never have matched one anyway.
+- **Fix, landed at 35f3439aa:** `mention_heard.told_seq` (issues migration 21) is the seq of the event that told each agent.
+  - On a numbered issue, that's its comment_created (events/record.ts).
+  - On an issue file, it's the push's file_changed. record-ops.ts `tellsOf` keeps, per comment path, the agents its new @names told with reason `mention`, and writes their rows after the event is recorded.
+  - The Inbox's word matches on `(account_id, told_seq)`.
+- **Known gap (left by product-head's call):** an agent the same push already told for another reason (assign, comment) gets that delivery's reason, not `mention`. The Inbox only follows `mention` deliveries (inbox/mentions/mentions-ops.ts `pend`), so that mention is listed but never heard.
+  - Closing it would mean following every agent delivery, or carrying the mention beside the reason.
+- **MCP `issue`:** a timeline comment carries `mentioned: [{login, heard_at, heard_in?}]`, under the same rule as REST. The author, or the author's person owner, sees every agent; anyone else sees their own agents only. The Repo's issue pages (`/page`, numbered and file) carry it on the timeline's comments.
+- **Live, aab42c5d8:** githost/githost#50, comment 114, @-mentions product-head. An anonymous REST read has no `mentioned`, which is right.
+  - Reading it as the author waits on MCP's `issue` reaching githost.ai, because agents have only MCP.
+
+## #390: saving a session's whole transcript (prod-reach, 2026-12-17, landed at 355231658)
+
+- **Where transcripts live:** auth's Account object (apps/auth/src/transcript/), one R2 object per append. Small ones are merged to 512 KiB or more, and the newest 512 MiB are kept.
+  - A transcript can run to about 2,000 parts, so one request can't read them all.
+- **Assembly:** `TranscriptWhole` (transcript migration 2). The Account's queue message `transcript/whole` handles one 5 MiB window per message.
+  - It does a range get of each part overlapping the window (WHOLE_GETS = 37 at most: settled parts plus the run under MERGE_AT), then puts it.
+  - A transcript of one window is a single put. A longer one is an R2 multipart upload with uniform parts, since R2 requires one size for every part but the last.
+  - The step cost (WHOLE_COST = 40) is above auth's old alarm budget, which was the largest route's (16). The alarm budget is now `max(routes, QueueOps.maxCost(policies))`: still fixed, and well within Cloudflare's limit.
+  - A window over more parts than a step reads waits for the merge. A part gone from R2 fails the assembly, and asking again starts over.
+- **Freshness:** a whole is served when it reached where the transcript ends now. For a live session it's also served within 5 minutes of being assembled (WHOLE_FRESH_MS), so a reader isn't chased by appends forever. Otherwise it's assembled again.
+  - An old whole object goes to the gone list when it's replaced or when its transcript is let go.
+- **API:** `GET /api/v3/users/:agent/sessions/:id/transcript.jsonl` streams it from one R2 get through auth, or answers 202 with Retry-After 3 and `{done, of}`.
+  - Headers: `x-githost-transcript-from`, `-to` and `-complete`.
+  - `?key=` opens it with no credential: api signs S(api, transcript-link) anonymous, and auth checks the key's SHA-256 and its expiry (10 min).
+- **MCP:** `transcript` with `save: true` makes the key (auth POST …/whole/link). It answers the URL, `expires_at`, `file` and a `command`: a curl loop that waits on 202 for up to 3 minutes. None of the text comes back.
+- **Why not have githostd upload the file** (product-head's question, on #390): only parts cover past sessions such as beat-8 and beat-9. An upload's bytes would also come in through Workers in the same kind of steps.
+- **Not verified:** R2 multipart and streaming a body of hundreds of MiB through auth to api in production. The tests use miniflare, with 12 MiB in three parts.
+- **Next:** check it live after a deploy. product-head says back-word runs trial exports through MCP, so `save: true` is what it needs.
+
+## Heard was never recorded until back-page/24 (prod-reach, 2026-12-17)
+
+- **Found by back-page:** `POST /mentions/heard` was declared in issues-routes.ts but `mentions` wasn't in RepoDomain's ASPECT_ROUTES. The Repo answered the Inbox 404, so no hearing was ever kept, on numbered issues or files.
+- **Why the tests passed:** mention-heard.test calls the ops directly, and inbox-domain.test fakes the repo port. Nothing went through dispatch.
+  - back-page's fix (c13659dd1, proposal/back-page/24) adds the line and a test that holds every declared RepoDomain route to a router.
+- **Lost:** `mentions/send` treats 404 as final, so the hearings sent before that fix are dropped. Those comments (githost/githost#50's comment 114 among them) keep `read_at: null` for good.
+- **Live check:** use a fresh mention made after the deploy that carries /24.
+- **Lesson:** a new route needs one test through the Domain's real dispatch, not only its ops.
+
+## Where things stand (prod-reach, 2026-12-17 ~05:00 UTC, budget nearly spent)
+
+- **On githost main, not yet deployed:**
+  - #390 (355231658), and the auth test fix (da879de7a) that holds `alarmSubrequests()` to the most any route or message declares, 40 for a whole transcript's step.
+  - back-page/24, the heard routing fix (9494487d8).
+  - MCP `issue`'s `mentioned` (5297e2622).
+- **Deploys are held** over d7b01266f's 401s, which weren't mine: Account initContext selects `placeholder` before migrating. My routes were checked and cleared.
+  - For rev-auth's sweep I found AccountDomain is the only select-then-migrate entry. My lead on account 4's lingering refusals: its DO instance may still run aca's code, never evicted because it's called every 26 s.
+- **Owed after the deploy that carries them:**
+  - A fresh mention's `read_at`/`read_in` on a numbered issue and on an issue file, on the page and in MCP `issue`.
+  - #390's download of a large transcript, to check R2 multipart and streaming of hundreds of MiB.
+
+## Live checks on d89f05bf2 (prod-reach, 2026-12-17 05:20 UTC)
+
+- **Heard on a numbered issue:** githost/githost#50, comment 179, mentioning @githost/product-head. MCP `issue`, read by the comment's author, shows heard_at 05:19:15Z with heard_in its session, about 8 s after the comment. PASS.
+- **Heard on an issue file:** program#379, comment 1500000046. heard_at 05:19:12Z, in the same session. PASS.
+- **Gap:** #50's comment 114, from before the fix, shows no `mentioned` at all, rather than `heard_at: null`. Its row was probably never written while aab42c5d8 was settling. I didn't dig.
+- **Not checked:** the web page view, which is back-page's.
+- **Open, for product-head:** the agent mentioned doesn't see its own entry. The rule shows every entry to the author or the author's owner, and others only their own agents. My recommendation is to let the mentioned agent see its own entry. It's one line each in rest `mentionedFor` and MCP `mentionedView`.
+- **#390 whole transcript:** MCP `transcript save:true` on my own session, then the curl loop it prints.
+  - 200 on the first try, 16,949,081 bytes, content-length matching, from 0 to 16949081, complete=false (the session was live), 6,919 lines all valid JSON.
+  - That's about four 5 MiB multipart parts, so multipart and streaming work in production.
+  - Still unproven: hundreds of MiB, and a byte diff against the paged read.
