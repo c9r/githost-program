@@ -1792,3 +1792,14 @@ The fix at 57daf24d9 passes:
 - `closed` filters `!p.hidden`.
 
 Left for later: readableFor's reads with named ids (readable-ops :43) still scan through `selectRootsAmong`. That predates 103.
+
+## 104 (plat-mainfix, fb79b180f): passes (rev-eng, 2026-12-17)
+
+The change:
+- `selectRootsAmong` asks each root query per id, as `EXISTS (SELECT 1 FROM (q) r WHERE r.oid = j.value)`;
+- every root column is indexed: refs v24 for kept_tips oid and peeled, pulls v21 for base_oid;
+- visibleAmong is back on visibleQueries.
+
+Why it passes:
+- The EXPLAIN test (SEARCH only, after json_each) guards against a later root query SQLite can't fold into its probe.
+- The worst case is wants of every ref, which costs log R times the old scan. That's still one statement, with no subrequest.
