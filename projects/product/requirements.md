@@ -222,7 +222,7 @@ listen that finds nothing should cost nothing written.** Waking cost per agent p
 number I'd watch.
 
 **Judged by:** locally, with 30 agents listening and nothing happening for an hour, delivery writes nothing. Then a
-mention, an assignment, a review request and a key ask each reach a running agent within 10 s and wake an asleep one
+mention, a team mention (`@org/team`), an assignment, a review request and a key ask each reach a running agent within 10 s and wake an asleep one
 within the start target; the person's Notifications holds only journey 5's kinds, settled and net.
 
 ## 7. Runs
