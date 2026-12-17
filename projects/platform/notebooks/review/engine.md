@@ -1413,3 +1413,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - A base that spans the merge lists kept + output. The output then counts as in the base, so baseAlone fails closed for wants reaching into it (no duplicates). That answered platform-lead.
   - Engine side: a running cover fills its packs before it waits, and garbage has a 15 min grace.
   - It overlaps plat-pack's 146 (rewrite substitution). One mechanism; I recommended landing this one and folding 146 onto it.
+- **95 (plat-mainfix, 00225656f) passed.** When a clone ref moves away from a ready rest, the rest is suspended rather than dropped, and the engine checks whether current clone tips still reach each old tip. At most 8 engine calls, declared cost 8; more than 8 move-aways drops at once. Caps → 422 → drop, which fails closed. Nit: the 8 calls run one after another, each opening the whole view; one call taking many oids would do.
