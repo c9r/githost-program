@@ -333,7 +333,12 @@ So after follow-long, a follower's real ceiling is **the build's duration**: abo
    - The reader's FlightHolds stop sharing FOLLOW_CAP_MS (rev-eng): a hung build mustn't hold a reader's permit for an hour. They keep their own bound, either 10 minutes or a stall measured by the same events. Which one is eng-flight's call.
 4. **What doesn't change.** NotFollowed and the fallback for covers; band 3 for any failure after the first byte; R2 as the last resort once the engine forgets the flight.
 
-**For rev-auth:** the only new authority is a grant RepoDomain mints after the same read check as the plan, for a flight already bound by its hash, at most FOLLOW_OPENS times per request. Nothing is ever extended without that check.
+**rev-auth's conditions on the re-mint (accepted; the built form goes to rev-auth):**
+1. **Authenticate again in full.** `/git/follow-grant` opens the original Authorization as a new request would: signature, expiry, revocation, a retired account, a narrowed grant. Only then does it run `can()`. An expired or revoked credential ends the follow, so a long clone never outlives the credential that started it. Test: a token revoked mid-follow, then a forced reopen, is refused.
+2. **RepoDomain works out the scope; the caller never supplies it.** The body is `{hash, prefix}` only. `read` and `keys` come from the caller's access now, derived as the plan derives them. If that differs from the flight's scope, the renewal is refused: never the old scope, never a narrower grant for a build that holds more. The new grant is bound to the hash and prefix, and EngineDomain checks both at the open. Tests: a reader narrowed mid-follow is refused at the renewal, and a grant minted for flight A doesn't open flight B.
+3. **A cover's renewal re-checks that the reader is still unrestricted,** as the plan does before offering a cover at all.
+
+**A known limit:** a follow that's open and never reopens isn't checked again, as today. With the 60-minute backstop, that window grows from 10 minutes to 60. The bytes were decided at the start, and stopping a running stream on revocation isn't worth a mechanism (rev-auth).
 
 **Order:** after /8, the re-headed cover and the mark clearing, as platform-lead set. follow-long goes first, being independent.
 
