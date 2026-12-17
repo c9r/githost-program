@@ -344,4 +344,8 @@ deploys, **not for a deploy that changes the backup image.**
 A cut run costs only itself. `running` is read live from the Container, so nothing sticks. A failed or unseen run
 on another commit than the deployed one is due at once, so the next cron tick starts a fresh run. Export snapshots
 expire on their own (sh-sysdog checks for any left open). No forced run after a deploy. If we ever want the backup
-within minutes rather than within the hour, `POST /api/admin/backup?force=1` is the step to add.
+within minutes rather than within the hour, `POST /api/admin/backup?force=1` is the step to add. The backstop if
+cuts ever repeat is the deploy's own backup check (a verified backup ≤24 h old). selfhost-lead agreed: a run is busy
+~50 of every 60 minutes, so waiting would hold nearly every backup-image deploy. **To learn once the deploy holds an
+admin-scoped token:** after the next backup-image deploy, read `/api/admin/backup` to see whether Cloudflare restarts
+the Container on the new image (`running` true, fresh `startedAt`) or only stops it.
