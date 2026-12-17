@@ -141,6 +141,41 @@ leave it, and an access-token route would be a fifth door route. Only the single
   chain back.
 - **409 says only `{until}`.** It never names the holder.
 
+## Settled in the code's review (rev-auth, runner-cloud, platform-lead, 2026-12-17 ~04:00 UTC)
+
+Built on `proposal/keys-store/login-1`. Where this differs from the design above, this wins:
+
+- **The lease is held by a container start (its boot), not by the agent.** Two starts of one agent (an old
+  container alive after a renew) would otherwise both renew and PUT and rotate each other out. PUT, renew and DELETE
+  carry the boot. Another start, the same agent's included, hears `held {until}`, and `hold` is `lost` unless the
+  caller's boot holds it. Columns: `holder` (boot), `holderAgent`.
+- **Every boot given the pair is kept** (`ClaudeLoginBoot`, pruned after a day), so A, then B, then A is refused.
+  It's strictly once per boot: no retake after a start's own DELETE (rev-auth and runner-cloud, final). A resume
+  after the login was released gets a fresh container start (runner-box's side).
+- **A start's boot is made only when the container starts.** ContainerDomain makes it inside the egress factory,
+  which `startContainer` calls once per start for all hosts, and never for a container already running. So a
+  rebuilt ContainerDomain (deploy, eviction) keeps the running start's boot. Tested in container-start.test.ts.
+- **Only the login's person may turn Remote Control on.** Without this, any owner of the org could put an agent on
+  the owner's personal login. The single source is auth's var `CLAUDE_LOGIN_PERSON`, the person account whose
+  claude.ai login `CLAUDE_LOGIN` is. The seed can't carry it, since no person is recorded with an engine secret.
+  runner-kit's set-on check requires that person. `/session/ends` carries `remoteControlBy`, and `standing` requires
+  it to equal `CLAUDE_LOGIN_PERSON`. Unset or empty refuses everywhere. A change of person refuses every old flag.
+- The door's wire is #56's: GET `{claudeAiOauth, generation}`, PUT 204 kept / 200 `{kept: false}` / 409 lost,
+  lease 204 / 409 / 404, DELETE 204. The engine sets `GITHOST_LOGIN_DOOR=http://login.internal` in agent containers.
+
+### For the runbook (c9r and runner-cloud)
+
+- Seeding: set the engine secret `CLAUDE_LOGIN` (`.credentials.json`'s JSON), the vars `CLAUDE_LOGIN_ACCOUNT` (the
+  agents' owner, githost) on auth and the engine, and `CLAUDE_LOGIN_PERSON` (c9r's account id) on auth. Then turn
+  Remote Control on for the agent, as c9r.
+- **A re-seed isn't given to a start that already took the login.** After setting a new `CLAUDE_LOGIN`, the
+  holder's container needs a fresh start to pick it up. Its githostd hears `lost` at its next renew or PUT.
+- **During a rollout, two engine versions with different `CLAUDE_LOGIN` digests flip the generation** on each
+  call, and the holder keeps losing until one version remains (platform-lead). Rare, and it recovers by itself.
+  Avoid re-seeding mid-deploy.
+- A githostd restarted in the same container gets 404 (once per boot). Claude Code still has the file, so githostd
+  mustn't treat that as fatal (platform-lead).
+
 ### Known limit, said plainly: a PUT isn't tied to the owner's account
 
 The holder can PUT any well-formed pair with a later `expiresAt`. Something in the container that reaches the route
