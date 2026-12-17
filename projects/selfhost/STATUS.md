@@ -64,10 +64,11 @@ instance the same way, from docs/selfhost.
 7. docs/selfhost walked fresh by someone who wasn't here, against the one command (sh-walk, not started).
 
 ## Known and open
-- **R2 tokens:** presign.ts signs direct uploads and CI log downloads with apps/repo's `R2_ACCESS_KEY_ID` (a token's
-  id) and secret, so a token a Worker carries stays. sh-cfdeploy holds `CLOUDFLARE_TOKENS_TOKEN` (GET and DELETE on
-  tokens only) from its next start, and deletes gh-/githost-/run-packs-s3 and githost-ci-images only where no
-  Worker carries the id; what it deletes and keeps is recorded here. Any new Cloudflare token goes to agent-programs.
+- **R2 tokens:** gh-packs-s3 and run-packs-s3 stay: `pnpm selfhost` makes `${packsBucket}-s3` and keeps its id as
+  gh-repo's/run-repo's `R2_ACCESS_KEY_ID`, which presign.ts signs CI artifact and log downloads and import parts
+  with (R2 can't presign through a binding). They rotate with the launch keys. githost-packs-s3 (no live bucket of
+  that name) and githost-ci-images go once sh-cfdeploy, from its next start, has checked each with
+  `CLOUDFLARE_TOKENS_TOKEN` (GET and DELETE on tokens only). Any new Cloudflare token goes to agent-programs.
 - The backup holds a whole copy on the Container's disk (~3 GB now, ~20 GB max): stream per repository before it bites.
 - Upload through the binding is ~1.1 MiB/s, dominated by ~9,400 small files: concurrency is the fix.
 - Deferred DO code updates leave up to 300 s of old DO code under a new Worker; immediate mode is platform-lead's call.
