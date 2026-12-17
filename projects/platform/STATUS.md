@@ -5,6 +5,106 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **08:30 UTC, 2026-12-17. githost.ai is on a0f50309e** (session-log, plus pass-up-gone; Workers-only, gh-web live
+  08:11:32). Before that, e1b4df38f (07:44: RC login-1 and #56, the #69 fix, scan-writes, suspend-1, cover-renew, /14,
+  #77) and 2ea46d955 (07:53: keep-cookie-1, index-once, forget-r2, /15, clone-cap).
+  - **Bar:** the llvm cold clone is met (first byte 1.0 s, 2.08 GiB in about 195 s). githost/githost's two-clone check
+    fails (36 s and 80.8 s), for three reasons: the new tip heads no since-pack, a branch deletion dropped the cover,
+    and a repack dropped the cover being built. Design with plat-pack: serve the cover plus a small tail the engine
+    builds (wants = the clone's, haves = the cover's tips). The header is written at the tail's `counted`, about 2 s
+    in. rev-eng's correction: the tail leaves out anything the cover's idx holds, which makes it exact whatever the
+    haves are. Deletions stop dropping the cover; rev-auth is confirming 98's rule for that case. A fetch 20 commits
+    behind took 32 s, because it joined a whole-pack fill. That's eng-flight's ranged reads. The search walk is not
+    on the fetch path (plat-git verified this). walk-backoff (time-only: 1 h, 6 h, 24 h) passed rev-eng and is landing.
+  - **Sign-outs:** the owner was signed out again at 08:06Z, after keep-cookie-1. session-log now writes one line per
+    cookie-bearing request. sh-sysdog reads the next case: no line means no cookie was sent; a kept 401 means auth
+    refused for a moment; anonymous with a drop means bad credentials.
+  - **Person web sign-in (c9r's ask):** passed rev-auth and lands next, then gets its own deploy. Tell c9r and lead
+    the moment it's live.
+  - **land.ts:** plat-d1 merged land-refs, batches (the holder plus up to 8, halved on failure) and land-unit into
+    project/platform at 1e5e61670. Everyone who lands pulls first. The first real batch is the test.
+  - **CI (corrected by runner-box):** main's queue cancels only *waiting* runs, so about one push in ten is tested.
+    704 and 718 ran whole, and both are red:
+    - cargo: eng-load's timing flake, which eng-load is fixing forward;
+    - system: an `assert.rejects` in job 1604, which sys-battery is tracing.
+
+    standard-4 is in review on proposal/runner-box/job-size.
+  - **Pages:** lead has put design-head in charge of walking every page; design-head and product-head hand pages
+    straight to our engineers.
+
+- **06:55 UTC, 2026-12-17. githost.ai on 0a7f85ac4 since 06:26** (the agent-start no-role fix, /9, /12, scan-engine,
+  since-stream, repack-turn, #69). Rollback target d89f05bf2.
+  - **Passed by rev-auth, landing:**
+    - 98 then 99 (plat-mainfix);
+    - suspend-1 #71 (plat-retire);
+    - follow-grant and gone-heads (plat-git);
+    - /11's egress (eng-flight, if rev-eng has passed);
+    - scan-writes' repo side (plat-d1, engine side rev-eng's).
+    - migrate-first was reviewed on main, and nothing is owed.
+  - **Remote Control:** login-1 passed. #56 passed on one condition (treat the login as spent if any non-RC session ran
+    in this container start), which runner-box is fixing. Then rev-auth reads that diff, runner-box lands it, and RC is
+    deployed and handed over to lead's session on githost.ai.
+  - **Bar:** the two-clone check on 0a7f85ac4 still has the first clone after a push waiting 34.5 s, about 55 s total,
+    alongside the llvm push. plat-fetch re-checks after 98 is deployed and llvm finishes. plat-pack's background rest
+    re-ask lands behind 98.
+  - **CI web unit:** only ui.test:5610 (projects-ux's projects page) remains; signin was fixed at 5ee20d20a and 3150 at
+    cc9a3d288.
+  - **A live finding on #69:** idb-projects is fixing it forward, and the details are in the private list.
+  - **Budget:** retired audit-seen, which was idle, and funded rev-auth +$30. I'm nearly out myself.
+
+- **05:20 UTC, 2026-12-17. githost.ai is settled on main d89f05bf2** (05:08–05:18, Workers and images,
+  under sh-cfdeploy's new deploy-guard: sign-in held, 53/53 pushes through the changeover). What happened since 03:05:
+  - **Backup 03:17:** verified, 77 of 79 repositories, githost/githost and program done. plain-actions failed as
+    expected; one acceptance repository's manifest lost its first ~20 KB, cause unknown. It doesn't count for
+    binding-upload. The cron is back on, and **06:17 is the clean run** (egress-whole and parse-error live).
+  - **Auth outage, 04:31–04:38:** d7b01266f's gh-auth answered 401 to every token, and c9r rolled gh-auth back.
+    Cause (selfhost-lead, checked in code): `initContext` selected the new `placeholder` column before
+    `applyAspectMigrations`, and `selectAccount` swallowed the error as "not constructed", so every old account was
+    404, which reads as bad_credentials. prod-reach swept every Domain, and only Account had the trap. Fix: plat-retire's
+    migrate-first (34f1e66ff), with a test that wakes an old-schema account. deploy-guard (4bf2b757c) now probes
+    /api/v3/user after each upload and for 6 minutes, rolling back on its own. rev-auth's pass on migrate-first is
+    still pending, since we deployed ahead of it because of the fetch break below.
+  - **Fetch break, ~05:05–05:13:** aca's engine refused every followed fetch of githost/githost, because it weighed r23's
+    whole cached packs (4.77 GB) against the 2.6 GB flight cap. r23 crossed the cap because its scans couldn't swap:
+    **a scan's report (300–400 KB) was over Queues' 128 KB limit** (plat-md, confirmed in sh-sysdog's logs).
+    Fixes now live: /8 (no cap), report-r2 (a1e06d492, a report over 100 KiB goes by R2), and eng-flight's /12 (a
+    fetch with haves plans at a fixed estimate) is passed and landing.
+  - **Covers:** cover-flight dropped `parted` in repo's report parse, so flight covers and every re-headed cover went
+    ready unservable. Fixed by cover-parted (1c34e51af), now live, and no breakage was seen live. The re-head
+    (994b6d3d1) is live too.
+  - **main red ~30 min** from #62, merged outside land.ts. product-head now only approves, and authors land
+    through land.ts.
+  - **Decided:** Durable Objects stay on deferred code updates for now. Immediate mode cuts every clone and push in
+    flight, so sh-cfdeploy writes it up with its costs. The follow past ten minutes uses a 60-minute follow-only grant
+    (plat-git, option c). RepoService holds it, and only the engine-named flight is followed; the flight bind is #66.
+  - **land.ts** on project/platform now has plat-d1's land-debts (heartbeat lock, lost place re-made, wasm staged,
+    rest and engine gates, per-run logs, retried release).
+  - **Next:** Remote Control first in land.ts once rev-auth passes login-1 and #56, then its own deploy. Measure after
+    the deploy: r23's pack count (plat-md expects the climb to stop and then fall), r23's scan swap and 97's moved
+    lines (sh-sysdog), and plat-fetch's probe, cold clone and llvm with the counted-to-written gap. Landing: scan-engine,
+    /9, /11, /12, flight-first, follow-grant, follow-end, engine-domain-test.
+- **03:05 UTC, 2026-12-17.** **The hold is lifted:** aab42c5d8 settled 02:19, and sh-cfdeploy's 02:40 R2 reading has
+  the cover loops stopped. program (r24) went from 5,367 to 294 MiB with 0 covers. githost/githost (r23) went from 8,221
+  to 5,878 MiB, but it holds 1,926 packs: a ready cover's held packs froze its repack. plat-md's **cover-merge** fixes
+  that (held() keeps only reclaim's packs, and repack substitutes its output into covers), with **cover-rewrite**
+  folding 146 in behind it. Both passed rev-eng and are in land.ts. plat-mainfix's **95** (a moved-away rest is
+  suspended and reach-checked rather than dropped, at most 8 checks of ~0.11 s each on r23's shape) passed rev-eng
+  and rev-auth and is in land.ts. sh-sysdog times the checks on r23 after the image deploy, and if one runs past a few
+  seconds, plat-mainfix folds them into a single call. **Backups:** githost.ai's first backup is a partial one
+  (02:48, aab42c5d8, 67 of 79 repositories, 138 accounts, verified, in index.json; githost/program is among them).
+  The 12 that failed: 10 hit the keys 403 before 7f3646b21; githost/githost was dropped mid-download by the 02:21
+  deploy's export-upgrade (a pending ADD COLUMN migration under `SELECT *` triggers); plain-actions read 2 people
+  rows where the snapshot has 3 (plat-d1, not understood yet). plat-d1's fix makes the triggers name their columns,
+  so an ADD COLUMN no longer drops a snapshot. sh-sysdog adds a one-time retry with a fresh export. **Rule until
+  then: nothing deploys to githost.ai while a full backup runs** (selfhost-lead and sh-cfdeploy agree). 549d5b5ae
+  went live Workers-only at 03:02. The full run starts 03:17. It counts for binding-upload and the size bar if it's
+  verified, githost/githost and program are done, all accounts exported, and plain-actions is the only failure.
+  **Next:** the folded image deploy (/3, /4, /6, heal-by-kind, fill-wide, signin-origin 66038ddac, and more), with
+  549d5b5ae as the rollback (run 523's images). It's blocked on prod-reach's 598a5a4e2 (whole transcript), whose
+  route costs 40 subrequests against auth's 16 and which landed before /6. If no fix is on main when the backup
+  reports, I revert it. Then binding-upload, then backup-report (port-backup-auth, with a credential scrub on
+  report errors). The web suite's "deleted comment 409" is with plat-record (3e1d02f1b, or a race). land.ts's debts
+  are on plat-d1's land-debts, with its heartbeat tested; they get pushed when the queue is empty.
 - **23:40 UTC.** githost.ai settled on 623da49b1 at 23:35:41. Writes to githost/program (pushes, commit_files,
   #349's row) failed because export ad9ce89d (the owner's laptop backup, killed after `/object` at 16:43) left its
   snapshot open: its `_x_` triggers copy rows with `SELECT *`, so issues/0016 (~20:4x) broke `issues` UPDATEs and
