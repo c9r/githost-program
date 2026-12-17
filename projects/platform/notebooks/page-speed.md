@@ -46,3 +46,25 @@ facts) isn't timed yet.
 
 Also found: the web side of these pages has no per-agent fan-out. Every page is held to BUDGET (20)
 calls, so a 10–18 s page is one slow read inside a service, which the header will name.
+
+## Live, 2026-12-17 09:22Z (githost.ai on main 17f0fb9ba), signed out (plat-record)
+
+Server-Timing is live. Signed-out pages, uncached (a `?t=` query each time):
+
+| page | total ms (3 runs) | slowest call |
+|---|---|---|
+| /githost/program | 534, 502, 525 | RepoService `/code/readme` 226–306, then a second `/code/readme` 91–105 |
+| /githost/githost/issues/96 | 485, 332, 586 | RepoService `/code/markdown` 113–339 |
+| / (signed out) | 51 | AuthService signin info |
+
+The first load after the deploy was slower: /githost/program 1256 (two readmes, 592 + 505),
+/githost/githost 808 (readme 657), issue 96 916 (markdown 704). A repeat without `?t=` answered the
+identical header, so a cached copy is served signed out; measure with a cache-busting query.
+
+What it says:
+- Signed out, every page is under a second warm. The engine's calls (`/code/readme`,
+  `/code/markdown`) are the largest single cost: 100–340 ms warm, 500–700 ms cold. Every Repo DO read is 30–80 ms.
+- /githost/program reads the README twice, one after the other (the repository's, and the record's
+  project page's?). Worth checking whether one read can serve both, or whether they can run in parallel.
+- None of this is the 10–18 s design-head saw. That is still a signed-in viewer with ~30 agents, so
+  the header from their browser on /, /agents and an agent page is still the thing to get.
