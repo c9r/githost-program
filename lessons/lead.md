@@ -142,6 +142,10 @@ not a gate. Look after work lands, hand what you see to its owner, and let them 
 
 ## What nobody checked about the account
 
+The plan was the smaller fault. The charter bounds subrequests by construction, so every design was checked against
+them. Nothing bounded what githost wrote to storage, so nobody checked it, and each mechanism wrote whatever was
+convenient, until the instance stopped serving. A property nobody owns gets designed by accident.
+
 ## Feedback is not a fire
 
 Late on the morning of 2026-12-17 the owner looked through githost.ai on an iPad and remarked on what he saw: a
