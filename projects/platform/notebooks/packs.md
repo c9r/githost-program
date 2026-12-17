@@ -197,3 +197,14 @@ Reading it:
 - **Bytes rose 06:19 → 06:47.** Merged outputs are listed at once, while their inputs wait out COLLECT_GRACE (15 min) as garbage before collect deletes them. Expect bytes to fall back below about 1 GiB at the next reading.
 
 Still open: 60% of r23's pushes carry ≤ 1 object (sh-sysdog). Those look like land.ts's queue renewals and heartbeats, which platform-lead is weighing fixing at the source.
+
+**06:15–08:20, from sh-sysdog's engine logs:**
+- The first repack after repack-turn merged 3,093 packs, and live packs fell from 3,459 to 388 by 06:30.
+- From 07:20 the count crept up by about one a minute: 447 at 07:20, 499 at 08:00, 494 at 08:10.
+- Each 10 minutes: 25–43 repacks merged 106–239 packs, against 330–640 receives. Most repacks merge 2–6 packs of a few hundred bytes each, which are land.ts's 0–1-object coordination pushes.
+- So repack keeps pace, and the floor is set by the push rate.
+
+**Since then:**
+- **#83** is fixed on main (6f5493b51). A rewrite that turns a hidden pack visible now marks every visible pack after it as having duplicates until the next scan.
+- **land-refs** moved land.ts's coordination to `refs/landing/` with batched landings (project/platform 1e5e61670, 08:11Z). It acts as each lander copies land.ts; no deploy is needed.
+- **Next reading:** sh-cfdeploy's at about 09:20Z, comparing 08:20–09:20 with 07:00–08:00. It counts pushes per hour split into 0–1 objects and more, plus the live `.pack` count and bytes.
