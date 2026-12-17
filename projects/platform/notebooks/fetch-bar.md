@@ -167,6 +167,24 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**Post-deploy probe, 2026-12-17 06:27, 0a7f85ac4** (settled 06:26; progress endings, eng-flight /9 /12 and
+since-stream live; plat-pack's cover fix not yet):
+
+| repository | operation | path | first line | first pack byte | total | received |
+|---|---|---|---|---|---|---|
+| githost/githost | clone | stream | 0.6 s | 21.1 s | 42.3 s | 511.82 MiB |
+| githost/githost | clone 2 | stream | 0.7 s | 0.7 s | 19.7 s | 511.82 MiB |
+| githost/githost | fetch (20 behind) | engine | 1.9 s | 1.9 s | 2.5 s | 7.14 MiB |
+| githost/program | clone | stream | 0.5 s | 0.5 s | 7.9 s | 300.84 MiB |
+| githost/program | clone 2 | stream | 0.6 s | 0.6 s | 8.2 s | 300.84 MiB |
+| githost/program | fetch (20 behind) | engine | 1.1 s | 1.1 s | 1.1 s | 657.57 KiB |
+
+The wait lines now reach the client as said: `building one pack …` at 0.56 s, then a tick every 5 s (5.47,
+10.48, 15.49, 20.48 s). The first line is 0.6 s where it was 41–74 s. githost's first clone waited 21 s for its
+cover, which this time was finished before main moved, and streamed; the second streamed from it at once. So
+the 21 s is the cover's build, paid by the first clone after a push. The "moved on" throwaway (05:19) didn't
+happen here only because main stood still for those 21 s. plat-pack's fix is still needed for it.
+
 **Post-deploy probe, 2026-12-17 05:19, d89f05bf2** (settled 05:18; `--clones 3`, then a fetch):
 
 | repository | operation | path | first line | first pack byte | total | received |
