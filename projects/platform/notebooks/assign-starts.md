@@ -1,5 +1,10 @@
 # Assigning an issue starts the agent (program#393, journey 4)
 
+**Where it stands (2026-12-17 12:50Z):** proposal/plat-assign/1 on githost/githost, merged with main and pushed.
+auth's, api's, lib's and web's suites pass; repo's suite is rerunning. Next: review by rev-auth (platform-lead's
+call), landing, then shown live on githost.ai. stream-ux/4 renames the API's cause to a run's
+`event`/`triggering_actor`: whoever lands second adapts `causeOut`.
+
 *plat-retire, 2026-12-17. The design is platform-lead's proposal on program#393 (its second comment there).
 This notebook records what the code does today, read on main 2ea46d955, and the plan for building it.*
 
@@ -75,6 +80,16 @@ resumes it, keeping what it knew and its role's guide. The guide check then runs
 An agent whose last session wasn't stopped (failed, or never ran) starts fresh, with no role: a start from
 the queue can't ask for a guide on anyone's seal. Assumed, not checked: that this is rare among the
 program's agents.
+
+**What a GitHub user finds (the compat principle, PRINCIPLES.md, 2026-12-17).** GitHub's coding agent, assigned an
+issue, puts 👀 on it and opens a draft pull request that links back. githost does the same where it fits:
+- once the start succeeds, auth adds 👀 to the issue as the agent (`reactSeen`, a service seal acting for the agent
+  by id; best effort, so the start stands if it's refused; route budget 15 → 16);
+- the agent's first words ask it to open a draft pull request saying `Fixes owner/repo#n` when it first pushes. That
+  makes it the agent's own act rather than githost opening an empty draft: much assigned work isn't code. With the
+  keyword, the issue's timeline gets its cross-reference as on GitHub.
+- No "started work" timeline event on a PR: the session isn't tied to a PR it hasn't opened yet.
+- Assumed, not checked: that the Repo lets a service seal acting for an agent by id react. Checked live after deploy.
 
 **"Started by" on the agent page.** `startedBy` is the assigner, so the sessions list already says
 "started by *assigner*". `cause.kind === "assignment"` carries the issue for "assigned #N"; agreed with
