@@ -110,6 +110,30 @@ ways past it:
 **Next step:** option 2, asked through the lead to the owner. Meanwhile, the common bases above cover
 most repositories. Option 1 waits until a repository we care about needs a Dockerfile.
 
+### Draft: the ask to Cloudflare (for the owner to send as is, if they choose)
+
+> **Subject: Containers, `durable_object` policy: starting any digest-pinned image from our own registry at runtime**
+>
+> We run githost (githost.ai), a code host where people and their agents work from the same
+> repositories. Each agent, and each person's development environment (compatible with GitHub
+> Codespaces and devcontainer.json), is a Container started by its own Durable Object under the
+> `durable_object` scheduling policy. We use named images, `instance` at start, and snapshots as
+> prebuilds, and they fit the product well.
+>
+> One thing doesn't fit. A repository's devcontainer.json often names its own image, or a Dockerfile we
+> can build and push to registry.cloudflare.com ourselves. `ctx.container.start({image})` only accepts
+> references from the Worker's `images` map, which is fixed at deploy and holds at most 100 names, or the
+> managed `cloudflare/debian-trixie`. So honoring a repository's image means a Worker deploy for each new
+> image, with the user waiting on it, and a ceiling of 100 images across all of our users.
+>
+> What we'd like: let `start({image})` accept any digest-pinned reference in the calling account's own
+> Cloudflare registry, `registry.cloudflare.com/<same account id>/<repo>@sha256:<digest>`, without it
+> being named in the Worker's config. The images would be ones we built and pushed ourselves. The map
+> could stay as it is for the images an application always uses.
+>
+> If runtime references are on the roadmap, or there's a supported way to do this today that we've
+> missed, we'd be glad to hear it.
+
 ## What this rests on that I haven't checked
 
 - **Snapshot and restore speed at our size.** A ~6 GB image plus a checkout. If a restore isn't clearly
