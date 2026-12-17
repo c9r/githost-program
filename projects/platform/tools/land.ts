@@ -94,6 +94,18 @@ const LOCK = "refs/landing/lock";
  */
 const BEATS = "refs/landing/beat/";
 /**
+ * The earlier land.ts's lock and beats (refs/land/). Stale copies of it still run, and don't know refs/landing/:
+ * plat-fetch's day-old copy landed six times past this one's lock (platform-lead, 2026-12-17). So the holder here
+ * holds that lock too, as those copies read it: a fresh commit on refs/land/lock (the first copies' age test) and
+ * a beat under refs/land/beat/ (the later ones'), both renewed each minute and dropped on release. A stale copy
+ * then waits its turn like anyone, until it's replaced.
+ */
+const OLD_LOCK = "refs/land/lock";
+const OLD_BEATS = "refs/land/beat/";
+/** A commit made now on `base`, for refs/land/lock: the first copies read a lock's age from its commit time. */
+const oldLockCommit = (base: string, who: string): string =>
+  must("commit-tree", `${base}^{tree}`, "-p", base, "-m", `land lock: ${who}`);
+/**
  * A lock its heartbeat hasn't renewed this long is a dead holder's. It was 30 minutes with no heartbeat,
  * and a holder killed mid-check held the queue for 25 (platform-lead, 2026-12-17); renewed each minute,
  * five misses are a holder gone, not a slow push.
@@ -167,7 +179,20 @@ function take(who: string): boolean {
   if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) return false;
   for (let i = 0; i < 3; i++) {
     const beat = `${BEATS}${RUN}.${who}.${String(nowS())}`;
-    if (git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) return true;
+    if (!git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) continue;
+    // The earlier land.ts's lock as well, made only where it doesn't exist: an old copy that took it meanwhile
+    // is landing, so this lets both of its own go and waits again.
+    const old = oldLockCommit(sha, who);
+    const oldBeat = `${OLD_BEATS}${RUN}.${who}.${String(nowS())}`;
+    if (
+      git(
+        "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:`, `--force-with-lease=${oldBeat}:`,
+        "origin", `${old}:${OLD_LOCK}`, `${sha}:${oldBeat}`,
+      ).ok
+    )
+      return true;
+    git("push", "-q", "--atomic", `--force-with-lease=${LOCK}:${sha}`, `--force-with-lease=${beat}:${sha}`, "origin", `:${LOCK}`, `:${beat}`);
+    return false;
   }
   git("push", "-q", `--force-with-lease=${LOCK}:${sha}`, "origin", `:${LOCK}`);
   return false;
@@ -195,6 +220,19 @@ if (hold) {
     if (mine === undefined) process.exit(0);
     const login = who.exec(mine.ref.slice(BEATS.length))?.[1] ?? "lander";
     rename(mine.ref, mine.sha, `${BEATS}${run}.${login}.${String(nowS())}`);
+    // The earlier land.ts's lock and beat too, while they're this run's: a new commit on the lock (with a lease on
+    // the one there) and the beat renamed, in one atomic push.
+    const oldMine = listed(OLD_BEATS)?.find((b) => b.ref.startsWith(`${OLD_BEATS}${run}.`));
+    const oldLock = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK);
+    if (oldMine !== undefined && oldLock !== undefined) {
+      const next = oldLockCommit(mine.sha, login);
+      const beat = `${OLD_BEATS}${run}.${login}.${String(nowS())}`;
+      git(
+        "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${oldLock.sha}`,
+        `--force-with-lease=${oldMine.ref}:${oldMine.sha}`, `--force-with-lease=${beat}:`,
+        "origin", `${next}:${OLD_LOCK}`, `:${oldMine.ref}`, `${oldMine.sha}:${beat}`,
+      );
+    }
   }
 }
 /** Where this lander waits its turn, while it waits (refs/landing/queue/<ms since epoch>-<login>). Declared
@@ -208,7 +246,6 @@ let bare: number | undefined;
  * waits for it rather than lose its checks to the race (platform-lead, 2026-12-17). Its heartbeat makes a new
  * commit each minute, so one whose sha this waiter has seen unchanged for STALE_S is a dead holder's, and ignored.
  */
-const OLD_LOCK = "refs/land/lock";
 let oldSeen: { sha: string; since: number } | undefined;
 /** Whether the earlier land.ts's lock is held by a live holder. */
 function oldHeld(): boolean {
@@ -286,6 +323,14 @@ function release(): void {
   if (home !== undefined && git("symbolic-ref", "-q", "HEAD").out === "") git("checkout", "-q", home);
   if (!held) return;
   held = false;
+  // The earlier land.ts's lock and this run's beat there, only while the beat is this run's.
+  const oldMine = listed(OLD_BEATS)?.find((b) => b.ref.startsWith(`${OLD_BEATS}${RUN}.`));
+  const oldLock = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK);
+  if (oldMine !== undefined && oldLock !== undefined)
+    git(
+      "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${oldLock.sha}`,
+      `--force-with-lease=${oldMine.ref}:${oldMine.sha}`, "origin", `:${OLD_LOCK}`, `:${oldMine.ref}`,
+    );
   // The lock and this run's beat go together, in one atomic push, and only while the beat is this run's:
   // one taken as abandoned has lost its beat, so the push fails and the new holder's lock stays. A delete
   // githost refused in passing (a 500) would leave the lock for STALE_S, holding up every landing behind it
