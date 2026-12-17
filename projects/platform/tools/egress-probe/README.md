@@ -20,6 +20,10 @@ Each 1 KiB block starts with its index and the body's seed. It downloads the way
 5. Read the results: `/results` gives totals by path and direction, counts by minute and Worker version, and every bad body with its block map: each wrong block and the index of the block it holds. A `?` after an index means the block isn't from this body.
 6. Delete it after: `npx wrangler delete probe-egress`.
 
+To run a changed `container/probe.ts`, deploy, then `POST /restart`. That stops the Container and starts it again with the new script; counts are kept, and `byMinute` separates the two.
+
+A download answered with anything other than a 200 `application/octet-stream` (an error page, a route that isn't live yet) is logged and not judged. The first run counted two Cloudflare pages of 19,984 bytes, served in its first seconds, as short bodies.
+
 The Container keeps running across redeploys. The object's alarm restarts it only if it has stopped. The intercepts last until the Container stops.
 
 Checked locally only on its net path, with Miniflare and the Container script run natively: 70 uploads judged, none wrong. The intercepts and the Container image are untested until it's deployed.

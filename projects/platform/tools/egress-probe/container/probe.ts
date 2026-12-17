@@ -1,6 +1,6 @@
 // The probe's Container (src/worker.ts): without a pause, each of three paths downloads a tagged body
 // to a file and uploads one from a file, as githost's backup does (fetch → Readable.fromWeb →
-// pipeline → file; createReadStream → Readable.toWeb → fetch), two lanes a path. It checks each
+// pipeline → file; createReadStream → Readable.toWeb → fetch), LANES lanes a path (4 by default). It checks each
 // download itself; Source checks each upload. What it saw goes to the object every 10 s.
 import { createReadStream, createWriteStream, readFileSync, writeFileSync } from "node:fs";
 import { Readable } from "node:stream";
@@ -23,9 +23,14 @@ function expected(seed: number, at: number): number {
   return (block * 31 + off * 7 + seed * 13) & 0xff;
 }
 
+const bodies = new Map<number, Buffer>();
 function body(seed: number): Buffer {
-  const b = Buffer.alloc(SIZE);
-  for (let i = 0; i < SIZE; i++) b[i] = expected(seed, i);
+  let b = bodies.get(seed);
+  if (b === undefined) {
+    b = Buffer.alloc(SIZE);
+    for (let i = 0; i < SIZE; i++) b[i] = expected(seed, i);
+    bodies.set(seed, b);
+  }
   return b;
 }
 
@@ -54,6 +59,13 @@ async function lane(path: string, n: number): Promise<never> {
     const seed = 1 + ((k + n) % 4);
     try {
       const r = await fetch(`${base}/o?seed=${seed}`);
+      // Not a body at all (an error page, a route not live yet): said as such, never judged.
+      if (r.status !== 200 || r.headers.get("content-type") !== "application/octet-stream") {
+        const text = (await r.text()).slice(0, 120).replace(/\s+/g, " ");
+        console.log(`${path} ${n}: answered ${r.status} ${r.headers.get("content-type")}: ${text}`);
+        await new Promise((d) => setTimeout(d, 1000));
+        continue;
+      }
       const file = `/tmp/down-${path}-${n}`;
       await pipeline(Readable.fromWeb(r.body as WebReadableStream), createWriteStream(file));
       const why = judge(readFileSync(file), seed);
@@ -85,4 +97,6 @@ setInterval(() => {
   );
 }, 10_000);
 
-await Promise.all(Object.keys(PATHS).flatMap((p) => [lane(p, 0), lane(p, 1)]));
+/** Lanes a path: LANES, default 4. */
+const LANES = Number(process.env.LANES ?? 4);
+await Promise.all(Object.keys(PATHS).flatMap((p) => Array.from({ length: LANES }, (_, n) => lane(p, n))));

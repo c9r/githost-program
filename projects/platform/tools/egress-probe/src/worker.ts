@@ -31,20 +31,26 @@ function expected(seed: number, at: number): number {
   return (block * 31 + off * 7 + seed * 13) & 0xff;
 }
 
-/** Body `seed`, whole. */
+/** Body `seed`, whole: built once an isolate, since building it is most of a request's CPU. */
+const built = new Map<number, Uint8Array>();
 function body(seed: number): Uint8Array {
-  const b = new Uint8Array(SIZE);
-  for (let i = 0; i < SIZE; i++) b[i] = expected(seed, i);
+  let b = built.get(seed);
+  if (b === undefined) {
+    b = new Uint8Array(SIZE);
+    for (let i = 0; i < SIZE; i++) b[i] = expected(seed, i);
+    built.set(seed, b);
+  }
   return b;
 }
 
 /** What's wrong with `got` as body `seed`: "" when nothing. Names each wrong block's source. */
 function judge(got: Uint8Array, seed: number): string {
   if (got.length !== SIZE) return `${got.length} bytes of ${SIZE}`;
+  const want = body(seed);
   const wrong: string[] = [];
   let first = -1;
   for (let i = 0; i < SIZE; i++)
-    if (got[i] !== expected(seed, i)) {
+    if (got[i] !== want[i]) {
       first = i;
       break;
     }
@@ -54,7 +60,7 @@ function judge(got: Uint8Array, seed: number): string {
     const at = b * BLOCK;
     let ok = true;
     for (let i = at; i < at + BLOCK; i++)
-      if (got[i] !== expected(seed, i)) {
+      if (got[i] !== want[i]) {
         ok = false;
         break;
       }
@@ -68,11 +74,12 @@ function judge(got: Uint8Array, seed: number): string {
 function served(seed: number): Response {
   const whole = body(seed);
   let at = 0;
+  // Each piece is a view of the cached body: never written to, so it can be shared.
   const stream = new ReadableStream<Uint8Array>({
     pull(c) {
       if (at >= whole.length) return c.close();
       const n = 1 + Math.floor(Math.random() * 20_000);
-      c.enqueue(whole.slice(at, at + n));
+      c.enqueue(whole.subarray(at, at + n));
       at += n;
     },
   });
@@ -145,6 +152,14 @@ export class Probe extends DurableObject<Env> {
     return "started";
   }
 
+  /** The Container stopped and started again: to run a new probe.ts after a deploy. Counts are kept. */
+  async restart(origin: string): Promise<string> {
+    const c = this.ctx.container;
+    if (c === undefined) return "no container";
+    if (c.running) await c.destroy();
+    return await this.start(origin);
+  }
+
   /** Kept running across deploys: a restarted object finds its Container running and leaves it. */
   override async alarm(): Promise<void> {
     const origin = await this.ctx.storage.get<string>("origin");
@@ -202,6 +217,8 @@ export default {
     if (url.pathname === "/start" && req.method === "POST")
       return new Response(await env.PROBE.getByName("one").start(url.origin));
     if (url.pathname === "/results") return Response.json(await env.PROBE.getByName("one").results());
+    if (url.pathname === "/restart" && req.method === "POST")
+      return new Response(await env.PROBE.getByName("one").restart(url.origin));
     return await bodies(req, env, "net");
   },
 } satisfies ExportedHandler<Env>;
