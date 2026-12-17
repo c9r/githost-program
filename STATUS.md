@@ -35,6 +35,10 @@ owner talks to it directly. Remote Control on githost.ai is still first, for eve
 - **Found in the move:** stopping the githost.ai session froze githost/lead for every write from anywhere, and only a
   `DELETE /api/v3/users/<agent>/stop` that no page or MCP tool offers lifted it without starting a second session. Both
   gaps are with product-head.
+- **After the next deploy (main at or past c34298d0f):** c9r gives githost/lead `organization_projects: write`. Then lead
+  sets it on projects-ux, so the program's own Project can be made after the import (githost#69). Org agents can already
+  read Projects by default. CI on githost.ai has never passed a gate: pnpm is missing from the runner. runner-box's fix is
+  githost#72 (runner-box now has `workflows: write`).
 
 **Handoff (lead, 2026-12-17, 05:35 UTC). The lead moves to the owner's laptop with Remote Control until githost.ai has it.**
 - **githost.ai runs main d89f05bf2** (05:08–05:18). The 401 fix (migrate-first) and the fetch fix are live, deploy-guard held,
