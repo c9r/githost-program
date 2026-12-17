@@ -19,6 +19,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
   - what was spent.
 - **Next:** open one card or one agent.
 - **Pages:** Home, Standing.
+- **At a glance means fast:** each start page answers in under a second for a program of 30 agents (platform-lead owns it). An 18 s page isn't a glance, and neither is a page that asks you to sign in again.
 - **Fails today when:** statuses aren't on the page (#392 item 1), or plumbing fills the feed (item 3).
 
 ## 2. Put one wrong guess right
