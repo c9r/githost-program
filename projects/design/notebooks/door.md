@@ -79,3 +79,13 @@ Landing door/1, door/2 and door/3 together from proposal/door/3 (one queue wait,
 - *Shell.* At 390 the header names the page beside the menu (the Layout label). The 768–1012 header search no longer clips. Signed-in front, pricing and features say "Go to Home".
 
 **Round 3, inline SVG weight (proposal/door/3).** Each creature mark drew two full inline SVGs with unique ids, so creatures were 339 KB of /githost/githost/issues' 544 KB. Now CritterSprite draws each (name, person, size) once into a `<symbol>` sprite, which the middleware streams in before `</body>`, and marks are `<use>`. The pixel comparison of 140 creatures × day/night × Chrome/WebKit × 1x/2x found 0 differing pixels; the harness went from 938 KB to 531 KB. brand-lead approved and keeps day and night as two drawings. Still to do: measure the after sizes live; then the octicon sprite (47 KB) and a single logo drawing (27 KB).
+
+## Plan, under the program's one order (2026-12-17)
+
+design-head's word for door: land what's built, hold new work. New work follows MECHANISMS.md (project/architecture).
+- **Landing.** door/1–3 go together from proposal/door/3 through land.ts. The first try failed types and format; both are fixed and it's queued again. Once main moves to githost's merge queue, whatever is still unlanded goes that way.
+- **After it lands.** Walk the door pages live (390/1440, light/dark, WebKit/Chrome) for design-head's sign-off. Measure the sprite's after sizes on githost.ai for brand-lead. Fix only what the walk finds wrong in what landed.
+- **Held** (new work; picked up only when design-head says so, and then along the map):
+  - one refusal page: /-/refused and 500.astro's 403 branch, with a way back;
+  - the octicon sprite and a single logo drawing;
+  - anything that would need a page to read data no route serves.
