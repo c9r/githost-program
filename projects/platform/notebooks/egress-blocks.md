@@ -23,7 +23,7 @@ Some bodies arrived at the right length with the right bytes in the wrong 4 KiB 
 | case | where | what | result |
 |---|---|---|---|
 | Node alone, loopback | plat-pack's container, 127.0.0.1 | 400 × 8 MiB down (fetch → fromWeb → pipeline → file) and up (createReadStream → toWeb → fetch), 16 at once, tagged 4 KiB blocks, server writing in random 1–20,000-byte pieces | 0 wrong of 800 (6.7 GB) |
-| Node alone, loopback | same | 4,000 × 4 MiB each way, 16 at once | running |
+| Node alone, loopback | same | 4,000 × 4 MiB each way, 16 at once | 0 wrong of 8,000 (33.5 GB) in 250 s |
 | (a) no intercept | runner-cloud's microVM | 2,000 Node + 500 curl GETs of a 1.1 MB npm tarball | 0 wrong (2.8 GB) |
 | (a) no intercept | keys-run's runner | 250 × 4 MB npm tarball, Node | 0 wrong (1 GB) |
 | (a′) R2 API host, no key | — | to run | |
