@@ -235,6 +235,11 @@ vocabulary of seven), and the pages reading Account and Tenant objects directly.
 
 ### 2. Authority
 
+*Being reworked (lead, 2026-12-17): product-head leads a curated access-control set for agents and people, at the owner's
+ask, with GitHub's roles and protection as the vocabulary; most of the grant machinery below (chosen ceilings, shut-out
+lists, deputies' special cases, per-agent grant variants) is expected to go, as decisions did. Build nothing in this
+section until product-head and lead have the set; this section is then rewritten to it.*
+
 **GitHub's:** credentials (personal access tokens, fine-grained tokens, OAuth and App user tokens, `GITHUB_TOKEN`, under
 GitHub's prefixes and meanings, with GitHub's checksum), repository roles, teams, CODEOWNERS, rulesets and branch
 protection.
