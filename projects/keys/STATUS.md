@@ -38,6 +38,12 @@ keys-run has that. What's left:
   - **runner-box:** githostd taking a reseeded pair without a restart.
   - **sh-cfdeploy:** deploys, then deletes the secrets once the owner's new values are in githost.
   - **The mirror leak** (private): keys-run's fix passed rev-auth and is landing. Live with the next deploy.
+  - **The live login is carried across, not dropped** (lead's ask; rev-auth passed it): the start holding the lease
+    adopts it once, for its agent's `remoteControlBy`, and only if that person passes setLogin's own rule. With no live
+    holder it's dropped. If keys-store can't build that quickly, it deploys with the drop, and keys-lead warns c9r first,
+    because lead's RC session would end.
+  - Next after tonight: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
+    to stop the session (stream-ux ships "stop its session" until then).
   - Until then, the setup-token already rotates through githost (the githost org's Claude key wins over the secret).
     The login still needs the secret and a stop and start of the session (program STATUS, "Rotating").
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
