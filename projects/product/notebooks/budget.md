@@ -12,8 +12,25 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   limit lives at the gateway.
 - **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
   tells only an agent that's running or resumed.
-- **Spend by goal, part 2: proposed 23:43Z** to product-head, rev-auth and design-head. Nothing is
-  built yet.
+- **Spend by goal, part 2: intake built, PR githost/githost#46 (02:06Z 12-17, prod-budget).** The read
+  rule is settled on #389: rev-auth's `requireBudgetReader` plus their two conditions. design-head
+  set the look.
+  - **Intake:** auth queues `usage/goal` (may-be-dropped, cost 2) to the issue's Repo.
+    - The Repo `spend` aspect keeps a row only if the issue exists and the agent can read the repo.
+    - Otherwise the Repo answers `accepted: false`, and auth moves that goal's spend to "not said"
+      (`UsageSql.moveGoalToNotSaid`).
+    - The table is left out of export, with a test.
+  - **Still to build (the read path):**
+    - A Repo GET of the per-issue rows.
+    - A bulk `requireBudgetReader` check at auth.
+    - The Standing card "$X spent", the lede and "Spent elsewhere".
+    - The issue sidebar "Spent on this".
+    - Frames for design-head.
+  - **Open:** "since you last looked" needs a per-viewer last-visit time, and I haven't found one in
+    the code. It may need adding.
+  - **The repo suite** shows 45 failures locally (commits.test `toSorted` of undefined, and others).
+    Clean origin/main showed the same count, but I haven't diffed the two lists.
+  - What follows is the original proposal (23:43Z 12-16):
   - **Where:** the Standing page (`/<owner>/<repo>/standing`, #344's view) and the issue sidebar.
   - **What each card says:** "$X spent on this", then each agent's share, at most 5 plus "and N more".
   - **"Spent elsewhere":** off-board issues, goals in words, and "not said".
