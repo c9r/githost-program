@@ -3,6 +3,18 @@
 Goal (platform-lead, the owner's words): a fetch or clone on a cold engine starts streaming within
 seconds, whatever the repository's size.
 
+## Live (2026-12-17): fill-wide holds
+
+Cold fills since fill-wide went live at 05:18 (sh-cfdeploy's engine lines; on githost.ai r23 is
+githost/githost, r24 githost/program):
+- r23: 115 to 332 packs in 0.8 to 2.2 s, 12 to 13 times less than the gets' summed time: about one
+  wave. Before, 31 cold packs took 10 s in 8 waves.
+- r24: its 8 packs in 1.3 to 3.1 s, once 6.4 s; only 2 to 3 times parallel, because one large pack
+  bounds the wall time (4 ranges at once, under the process's 16 streams). Fills of 1 to 6 small
+  packs take 70 to 210 ms.
+- Next lever, if a big pack's fill ever matters: the fill line doesn't log bytes, so bandwidth and
+  stream contention can't be told apart from it. Add bytes before tuning FILL_PARTS/FILL_STREAMS.
+
 ## Correction (2026-12-17): a build's memory is anon, not RSS
 
 flight.rs's BUILD_PER_OBJECT (2 KiB) came from this bench's 464-473 MB peak RSS at 132k objects.
