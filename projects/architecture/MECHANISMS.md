@@ -106,7 +106,10 @@ is a projection of the files. A program's conventions (a project is a folder wit
 **GitHub's:** one event per thing that happened, under GitHub's webhook event names. Notifications, with GitHub's
 reasons and subject types, read/done and subscriptions. Webhooks. Activity feeds.
 
-Every write records its event once, in its repository's (or account's) log. Webhooks, notifications, feeds and runs
+Every write records its event once, in its repository's (or account's) log. githost's own event kinds are few and named
+so they can't be mistaken for GitHub's: `provenance`, and `user_status` (actions `created` and `deleted`; subject the
+status itself, with the issue it names in the payload, so a removed status's words are withdrawn everywhere they were
+shown; a status naming no issue stays off repository feeds; #118). Webhooks, notifications, feeds and runs
 all read from that log. Notification reasons are **one table**: GitHub's reasons, plus the few githost adds, each with
 its properties (does it wake, does it count as asked of you, its priority).
 
