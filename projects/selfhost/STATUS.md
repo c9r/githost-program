@@ -22,13 +22,14 @@ instance the same way, from docs/selfhost.
   keep their startup image until their next start (runner-cloud, from config and Cloudflare's docs). The newest
   verified backup (80 of 81 at 11:59Z, the first with no R2 keys) is printed by every deploy. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
   append-only by R2 locks (backups/ 30 days, packs/ 37).
-- **Backups are verified locally, not end to end.** sh-sysdog's full download of the 13:07 backup (84 of 84,
-  "verified") found 4 of githost/selfhost-check's 260 packs in the bucket with the right size and wrong bytes (two
-  with the PACK header moved to byte 4096/8192). The Container verified them before upload, so the change came on
-  the way in, or from an earlier damaged copy of the same weekly key that later runs skip as "already there" by
-  size. Export pages arriving changed is likely the same fault in the other direction; both cross the Container's
-  egress (hypothesis, unproven). Fix under way (port-backup-auth): sha256 on every PUT and part, checked by R2;
-  "already there" by checksum; content hash in pack keys. read-back (sh-sysdog) checks it on every run.
+- **Backups are verified locally, not end to end.** sh-sysdog's full download of the 13:07 backup found 4 of
+  githost/selfhost-check's packs with the right size and wrong bytes. Only one (61a7891e) is damaged in the bucket
+  (R2's MD5 matches the bad bytes; put by the backup Container at 07:27 and carried forward by "already there" by
+  size). The others were damaged on the download itself. **Where it happens:** sh-sysdog's paired run (17:31–17:45Z, one container) found 0 bad of 15,536 bodies on
+  plain egress against 11 of 2,638 through the key door. The door reorders 4 KiB blocks at the same length, more so
+  under load. keys takes the cause (keys-run with plat-pack, project/keys). The 07:27 bucket PUT, which went out
+  with no door, is plat-pack's open end. Whatever the cause, upload integrity (sha256 on every write, RFC 9530
+  `Content-Digest`, landing) refuses a damaged write, and read-back (sh-sysdog) checks it on every run.
 - **A restore from the bucket brings back 6 of 84 repositories today: the top backup fault.** sh-sysdog restored
   the 13:07 backup locally (serve:system). 56 refuse with "the export comes from a newer githost (migrations
   answers/1)". The `answers` aspect was removed from the code, but older repositories still record its migration,
