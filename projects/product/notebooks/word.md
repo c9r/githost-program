@@ -498,3 +498,10 @@ prod-decided counted them in decided.md §16–§18; the exports are on `trial/b
 
 No false alarms. Holding cost about $0.20 an agent, against about $0.41 for building. **What it says:** an agent heeds a correction when the reason reaches it in the first thing it reads, and nobody has to write for githost for that to happen. Raw transcripts aren't in the exports: `transcript` returned pages only into the caller's context. prod-reach's #390 (`transcript` with `save: true`) is the way to save them from now on.
 
+
+## After the removal: served suites, and #7 (2026-12-17, back-word)
+
+- **Served tests/api, main 960fa4c8c vs d7b01266f** (core, ci, v3, collab, conversations, mcp, plugin, roles, oauth rerun on both): only two checks failed after and not before. ci "a failed run notifies whoever triggered it" was mine (I'd removed `Told.mine`, which ci-notify had just started using); plat-actors restored it. collab "304 after a status" was a race in the check, fixed by plat-apisuites at 5494ad46b. delegation ×7 and retire ×5 failed identically before. The removal went live in d89f05bf2 with nothing to fix forward.
+- **ui.test:3150** expected a 409 from a Convert with no blob; projects-ux's b56878cf0 made it redirect with why. Test fixed at cc9a3d288.
+- **#7 landed at 96c8b69f3:** `subject.url` is GitHub's API url or null; `subject.html_url` is the page. An issue file's page is `/<owner>/<repo>/record/<path>`; MCP show_open's rows use it (closing oauth's "row links to its page" gap).
+- Lesson: a full suite run before a merge of main isn't enough when main moves under you; a removed field someone just started using only shows after the merge. Rerun what the merge brought in.
