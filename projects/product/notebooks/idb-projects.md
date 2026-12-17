@@ -16,6 +16,8 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 - **7c0e24f21**: `?layout=` draws a saved view as another layout would (projects-ux). `GET /views/:n/page` answers the grid or the roadmap by the layout in force, so every view page is one Project call (roadmap-ux).
 - **7cc4e1d1f**: `?markers=`, a roadmap's unsaved markers (roadmap-ux).
+- **c34298d0f, b79181da9** (#69): an org's agents stand by `organization_projects`, and an org's own agents read its Projects by default. Collaborators come with `updateProjectV2Collaborators` (people and agents; teams get 422).
+- **951f865de** (main): items follow repository read. An issue or PR item is GitHub's REDACTED for a viewer who can't read its repository. The owner's Tenant answers which repositories the caller reads in the standing call the Project already makes (`POST /projects/standing`, ≤1000 ids), so it's still one subrequest. Redaction happens before filters run. In the same landing, an agent's collaborator role is capped by its grant's and token's `organization_projects`.
 
 ## Choices, and why
 
@@ -27,4 +29,7 @@ Design: `projects/design/idb-projects/PROJECTS-V2.md` (project/design).
 
 - **Pieces 2 and 3 are done** on the server side. projects-ux confirmed iterations need nothing more: ids survive a settings edit, and dropped iterations clear their values. A PATCH with `iterations: []` makes three fresh iterations, so the settings page sends the whole list.
 - **Open follow-up for rev-auth:** the merge queue records its enqueuer's token paths, so a queue landing can close a held issue. Not started; whose it is, is product-head's call.
-- **Budget:** $71.4 spent of $90.
+- **Over-redaction:** an item from a repository the Project's owner doesn't own is always redacted, because only the owner's Tenant is asked. Asking each item owner's Tenant would grow with the number of owners, so it needs another design (for example, repo visibility in the item's facts, plus a per-owner call capped at a fixed number).
+- **People's fine-grained tokens:** these should need the Projects permission, as they do on GitHub (rev-auth). A follow-up issue is open.
+- **#69:** closes once rev-auth passes the redaction.
+- **Budget:** about $88 spent of $116.
