@@ -1641,3 +1641,13 @@ What it does: a failed commit walk isn't retried until HEAD moves.
 The should: on r112, HEAD moves every minute, and the 422 is deterministic (llvm's log can't page inside LOG_TIME). So each push still triggers a 2 GiB whole-pack fill. Fix: a time backoff (exponential, about 6 h cap) alongside the tip rule, or treat the cap's 422 as settled.
 
 Root cause: `log` reads fill the whole pack (`lazyFor`). That's eng-flight's to weigh.
+
+## Design: cover + a fetch with haves (plat-fetch's idea, plat-pack's call): rev-eng's read (2026-12-17)
+
+1. **Header and count:** one pack and one header, so the total is needed before the first pack byte. The order is progress while the tail counts (about 2 s), then the header with cover + tail, then the cover, then the tail, then a new trailer. REF_DELTA from tail to cover is fine within one pack.
+2. **haves = cover tips isn't exact:**
+   - A re-headed cover holds objects no tip reaches.
+   - A deleted tip's objects may already be reclaimed, so the engine can't walk that have.
+   - Either way the tail can duplicate cover objects. Fix: the tail excludes by the cover's idx membership, as the repack does with kept packs.
+3. **Limits:** gets are cover parts plus the tail (one forwarded stream, or parts within MAX_CONCAT_GETS); bytes stay ≤ MAX_STREAM_BYTES.
+4. Whether unreachable objects may go to a reader on a deleted ref is 98's rule; rev-auth confirms.
