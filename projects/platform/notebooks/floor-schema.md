@@ -23,6 +23,9 @@ schema.
 
 ## What it is now (lib/migrate.ts `Schema`)
 
+- `_schema (name TEXT PRIMARY KEY, version) WITHOUT ROWID`: one row per schema an object holds. A Domain's
+  own is named `domain`. A keys object can hold two (`keys`, and `codespaces` for a level's codespace
+  secrets), and a single shared row would have made the two overwrite each other's version on every wake.
 - `schemaVersion(list)` is a 32-bit FNV-1a hash of every entry's `aspect/version/name`, in order. Any change to
   a class's list moves it, including an edit or a removal (githost keeps no compatibility, so edits happen;
   floor-rate edits ratelimit's migrations in place).
@@ -30,7 +33,8 @@ schema.
   answer is held in memory, so every later request of the wake pays 0. If the row differs, it reads
   `_migrations`, applies what's new, and writes the row. If there's no `_schema` table and no `_migrations`,
   the object was never constructed: it answers false and writes nothing, and the false is not cached, so
-  construction can flip it.
+  construction can flip it. "No `_migrations`" here means none for *this list's aspects* (a primary-key
+  probe), so a schema the object doesn't hold is never built just because another one is there.
 - `build()` is construction: it applies and records. `forget()` goes next to every `deleteAll()`, and test
   helpers that wipe storage from outside the instance call it too.
 - Repo passes `ExportOps.migrate` as its apply, so the export snapshot's handling stays on the slow path.
@@ -63,6 +67,28 @@ schema.
 A request ran `initContext` 1 to 3 times, so before it was roughly 2× the table above (Repo about
 1,200 R a request on the schema alone). After, what's left of the floor is the entity row: 1 R per
 `initContext`, within ≤ 2 R.
+
+**Per route, row-meter's counter** (`tests/system/rows.test.ts`, the fresh-repository round; rows.json
+before on main 3ab86dc12d, after on the branch). Writes didn't change; reads:
+
+| Use | R before | R after |
+|---|---|---|
+| AccountDomain GET /whoami | 439 | 7 |
+| AccountDomain POST /rate/charge | 613 | 6 |
+| RepoDomain GET /record | 641 | 32 |
+| RepoDomain GET /issues | 652 | 43 |
+| RepoDomain POST /git/fetch | 644 | 35 |
+| RepoDomain POST /git/receive/commit | 1,435 | 212 |
+| RepoDomain POST /issues/:n/comments | 735 | 126 |
+| RepoDomain alarm | 666 | 58 |
+| TenantDomain GET /reach/role | 686 | 41 |
+| TenantDomain GET /reach/grants/:accountId | 656 | 10 |
+| TenantDomain POST /usage/reserve | 687 | 42 |
+| InboxDomain GET /threads | 79 | 13 |
+| InboxDomain POST /deliveries/take | 91 | 25 |
+
+Every Repo and Tenant use drops by about 610 to 650 R, Account's by about 430 to 600, and Inbox's by about
+66. The queued-message rows (`message ...`) move by a few either way, with when the alarm ran.
 
 **A stray request** (an object nobody constructed). Before, it wrote its whole schema: Inbox 557 R / 154 W,
 RunnerQueue 238 / 72, Keys 83 / 50, Project 11 / 25, Network 4 / 11, codespaces 5 / 10. After: 1 R, 0 W, and
