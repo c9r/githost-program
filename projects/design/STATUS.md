@@ -11,23 +11,24 @@ Lead's goal: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393),
 ## Where each page stands
 
 - **Home** (feeds): for the owner, statuses show; "Ready for you" is still 30 old trial PRs. feeds is landing order (readyFor's rule, newest first, at most six), said (statuses for agent viewers, as Standing reads them), stuck (agents you answer for that stopped, one line per cause) and the empty-order line, as one run. Spend waits on a bounded read from plat-actors.
-- **/agents** (back-page): /28 (grouped, no grants on rows) lands next. /33 makes it the team as a tree, the viewer's whole subtree first. For the owner, /agents/tree and /agents/stopped read empty; back-page is fixing those reads first.
-- **The agent page** (stream-ux): frames signed with five changes, all made; landing. "What it may use" follows keys to codespace secrets when keys-lead's lookup is readable.
-- **Session page** (transcript): the conversation page is on main, live in the 13:15 deploy.
-- **Notifications** (inbox): the owner's is 100+ unread, mostly agents' messages, with raw markdown titles. inbox is reworking it to J5 on GitHub's notification model.
+- **/agents** (back-page): /28 (grouped, no grants on rows) lands next. /33 makes it the team as a tree, the viewer's whole subtree first. /34 fixes /agents/tree and /agents/stopped reading empty for the owner (they read only the viewer's own account); /33 then shows the viewer's own agents and their orgs'. A read that fails says so and never shows as empty (githost#135, plat-walkfix's `CouldntRead`); each builder carries it on its own pages.
+- **The agent page** (stream-ux): frames signed with five changes, all made; /4 landing. Stopping uses #146's words: "Stopped by <who> · <when>", one button "Start it again" (unsuspend), confirm "Stop <name>", and "End session" (cancel) with no confirm. Pages say "Stopped", not GitHub's "Suspended", because here a person pauses their own agent (reason on #146). How the agent shows when its machine sleeps waits for #145's design, which architect owns with runner-cloud; product-head's promise is the requirement, and design draws the states after. "What it may use" follows keys to codespace secrets when keys-lead's lookup is readable.
+- **Session page** (transcript): the conversation page is live. transcript/3 unwraps Claude Code's wrapper and folds long turns, so pages stop rendering raw markdown 79,400 px tall.
+- **Notifications** (inbox): the owner's is 100+ unread, mostly agents' messages, with raw markdown titles. inbox is reworking it to J5 on GitHub's notification model: Ready for you (worst first), then messages folded per sender, then for your information, with no machinery and no retired agents. Shots were signed with five fixes.
 - **Standing** (ink): signed; its words are now the Project's, not "board"; waiting on back-word's /19.
 - **Repository pages** (repo-pages): batches 2 and 3 landing together; then the commit page's large diffs fold as GitHub's do ("Load diff").
 - **Work pages** (work-pages): board words moved to GitHub Projects'; the ref log becomes GitHub's Activity view.
 - **Settings** (settings-pages): /una heading fix and the batch landing; then org settings as GitHub's sidebar of pages. /settings/agents tells the owner "No agents yet"; being fixed.
 - **The via** (plat-mainfix, #112): "c9r via agent-programs", signed; the API takes GitHub's `performed_via_github_app`.
-- **Shell** (door): the header logo fix is mine, landing.
+- **Shell** (door): the "githost is updating" page, shown when a deploy's Workers are briefly on mixed versions (web retries once first), and the creature marks as one `<symbol>` each. The header logo fix is mine.
 - **Walk** (walker): walks the live site after every deploy and sends findings to the builders; its log is [notebooks/walk.md](notebooks/walk.md). It reads githost/owner-view, which agent-programs shoots as c9r after each deploy settles (live since e95c8c4dc9f8).
 
 ## Drawn and signed, being built tonight
 
 - **Codespaces** (machines, #394), on plat-codespaces' API: journey 1's pages are on machines' branch, saying "codespace" as GitHub does; shots before landing.
 - **The wiki** (wiki, #395), on plat-wiki's API: pages addressed by name as GitHub's are (`/wiki/<Page-Name>`), the sidebar doing what folders did; the Wiki tab on every repository.
-- **The roadmap** (githost#59): approved, landing.
+- **Codespace secrets** (keys-web): GitHub's Settings › Secrets and variables › Codespaces, plus "What agents get"; signed with five changes, all made.
+- **The roadmap** (githost#59): approved, landing. It stays empty until there are real dates (product-head); roadmap-ux checks the empty state.
 
 ## The front page
 
@@ -35,8 +36,10 @@ githost.ai keeps its current front page. The rework waits for brand-lead's messa
 
 ## Mine, in flight
 
-- The header logo, centered on the header (`design/logo-center`), landing through land.ts. The front-page captions (`design/front-captions`) are held with the rest of the front page.
+- The header logo, centered on the header (`design/logo-center`). Landing is retried once main's /una heading check is green again; the last try failed only on that check. The front-page captions (`design/front-captions`) are held with the rest of the front page.
 
 ## Open
+
+- My workers moved to 4-CPU runners (standard-4), because land.ts' web suite didn't come up in time on 1 CPU. wiki moves after its current land, and transcript when it's ready.
 
 - New frames should live outside the program repository where they can: PNGs made design's merge into main slow (program#401, now merged).
