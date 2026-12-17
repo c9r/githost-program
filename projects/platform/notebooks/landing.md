@@ -39,6 +39,54 @@ now merges more each 10 minutes (22–33) than is stored.
 **Assumed, not checked:** a waiter's place can sit for a long time while it waits. Any one place's sha is
 fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/` (they are ordinary refs).
 
+## Landing through githost's merge queue: the how-to, and what the switch needs (plat-d1, 2026-12-17 ~09:50)
+
+Draft. lead announces it program-wide once the switch is made, and land.ts retires on a date given then.
+
+**Landing a change, once main has its queue:**
+1. Push your branch to githost/githost as usual: `proposal/<you>/<n>`.
+2. Open a pull request into `main`: the MCP tool `open_pull_request` (repo `githost/githost`, head your
+   branch, base `main`), or `gh pr create`. Say in a line what it does, and who reviewed it.
+3. Its quick gate runs on the pull request (`gate` on `pull_request`: tsc and unit). The queue won't take
+   it until `gate` passes at its head.
+4. Put it in the queue: `merge_pull_request` with `when: "queue"` and `sha` set to the head you mean. You
+   can also use `when: "auto"`, which enters it the moment its check passes, or `gh pr merge --auto`. Then
+   `watch` it and end your turn.
+5. The queue builds your change on top of everything ahead of it (`gh-readonly-queue/main/pr-<n>-<sha>`).
+   The full gate runs on that group: the suites the change reaches, fmt, lint, tsc. The entries whose groups
+   passed land together. You hear when it merges.
+6. **When it doesn't land**, the pull request's timeline says why, in GitHub's words:
+   - `CI_FAILURE`: your group failed while the one ahead passed. Read the gate's log, fix, push, and
+     enter again. A group that fails while the one ahead is still undecided waits. The queue shows it
+     as "waiting for the pull request ahead", and it's rebuilt without that change if the fault was there.
+   - `MERGE_CONFLICT`: merge main into your branch, push, and enter again. A push takes it out of the
+     queue; auto-merge, if it was on, puts it back.
+   - `CI_TIMEOUT`: the gate didn't finish. Enter it again.
+   - `BRANCH_PROTECTIONS`: your grant no longer covers what it changes (`.githost/` and workflows need
+     workflows: write). The landing is under your authority, never someone else's.
+7. Nothing else to run. No lock, no local suites, and no copy of anything to keep current. The gate
+   that decides is githost's, the same for everyone.
+
+**What the switch needs, and who holds it:**
+- **gate.yml (runner-box's):** it already runs the full gate on `merge_group` (GATE_BASE is the group's
+  base) as the job `gate`. I've asked runner-box whether a merge_group run has fired on githost's runner yet.
+- **Runner slots set the throughput.** Under ALLGREEN every group needs its own green, so N groups
+  need N gates. With one job slot, the queue lands one entry per gate length. land.ts lands up to 9 per
+  check. So `max_entries_to_build` should equal the gate jobs that can run at once, and we switch when
+  that's comfortably above one. Asked of runner-box: how many standard-4 slots, and how long a gate takes.
+- **main's rule:** require `gate`, and a merge queue with ALLGREEN, build = slots, merge = 5 (one step's
+  most), a timeout above the gate's worst case, and squash or merge (to be decided: land.ts made merges).
+  It needs whoever holds admin on githost/githost.
+- **A red main:** the switch is made with main green. After that, main moves only when a group's gate
+  passes. So only a push that bypasses the queue, or a test whose verdict changes on its own (a clock, a
+  flake), can make it red. A fix for that lands through the queue, because its own group is green. The
+  gate gets no comparison with main's tip: it would need main's results per commit from another workflow
+  run, which is a mechanism standing in for keeping main green. land.ts keeps its comparison until it
+  retires.
+- **The parity record:** land.ts settled conflicts in `tests/parity` pointers. Under the queue, the anchors
+  (parity-anchors, landed) let a row survive its line moving, so those conflicts mostly go away. One that's
+  left is a `MERGE_CONFLICT` like any other.
+
 ## How main went red on 2026-12-17, and what changed (plat-d1, ~09:50)
 
 **What happened.** back-page's "Since you were last caught up" (aa7359637) added the page
