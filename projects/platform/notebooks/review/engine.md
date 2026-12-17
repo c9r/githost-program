@@ -1381,3 +1381,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - commit-var (2026-12-17): passed, both halves.
   - port-backup-auth's reader half (tip d82944c21): `codeVersionOf(VERSION, GITHOST_COMMIT)` in lib, a required parameter, and every reader goes through it. backupStart refuses anything but 12–40 hex.
   - sh-cfdeploy's deploy half (562f621a0): `GITHOST_COMMIT` is a plain var on every production Worker, from the build's own commit (`-dirty` when dirty). A plain var survives a secret change, verified live.
+- fillrace-fast (plat-pack, githost#45, test only): passed. A drop guard ends the drop loop however the scope ends, which fixes the hang. The test is back on at 8 × 100 fills (36 s). Nit: count the fills that succeeded, so an all-busy run can't pass.
