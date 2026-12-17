@@ -5,6 +5,26 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **06:55 UTC, 2026-12-17. githost.ai on 0a7f85ac4 since 06:26** (the agent-start no-role fix, /9, /12, scan-engine,
+  since-stream, repack-turn, #69). Rollback target d89f05bf2.
+  - **Passed by rev-auth, landing:**
+    - 98 then 99 (plat-mainfix);
+    - suspend-1 #71 (plat-retire);
+    - follow-grant and gone-heads (plat-git);
+    - /11's egress (eng-flight, if rev-eng has passed);
+    - scan-writes' repo side (plat-d1, engine side rev-eng's).
+    - migrate-first was reviewed on main, and nothing is owed.
+  - **Remote Control:** login-1 passed. #56 passed on one condition (treat the login as spent if any non-RC session ran
+    in this container start), which runner-box is fixing. Then rev-auth reads that diff, runner-box lands it, and RC is
+    deployed and handed over to lead's session on githost.ai.
+  - **Bar:** the two-clone check on 0a7f85ac4 still has the first clone after a push waiting 34.5 s, about 55 s total,
+    alongside the llvm push. plat-fetch re-checks after 98 is deployed and llvm finishes. plat-pack's background rest
+    re-ask lands behind 98.
+  - **CI web unit:** only ui.test:5610 (projects-ux's projects page) remains; signin was fixed at 5ee20d20a and 3150 at
+    cc9a3d288.
+  - **A live finding on #69:** idb-projects is fixing it forward, and the details are in the private list.
+  - **Budget:** retired audit-seen, which was idle, and funded rev-auth +$30. I'm nearly out myself.
+
 - **05:20 UTC, 2026-12-17. githost.ai is settled on main d89f05bf2** (05:08–05:18, Workers and images,
   under sh-cfdeploy's new deploy-guard: sign-in held, 53/53 pushes through the changeover). What happened since 03:05:
   - **Backup 03:17:** verified, 77 of 79 repositories, githost/githost and program done. plain-actions failed as
