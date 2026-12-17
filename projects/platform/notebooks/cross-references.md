@@ -41,3 +41,14 @@ inside code spans or fenced blocks.
 - Review comments and review summaries don't tell yet.
 - api's REST timeline needs the same readable step (collab-port agreed: later).
 - A source's later title change isn't propagated; the snapshot stands.
+
+## In the same repository (plat-record, 2026-12-15)
+
+On main at 77c6727ec. `#n` in an issue, a pull request or a comment now puts `cross-referenced` on #n,
+in the write's own transaction, and a default-branch commit that names an issue puts `referenced`.
+"Fixes #3" used to close #3 without saying what did it.
+
+- At most 20 references a text. A reference notifies no one, as on GitHub: naming the person does.
+- A caller who can read issues and not pull requests, or the reverse, gets the event with its source
+  withheld (rev-authority's find: a narrow token could read a pull request's title this way).
+- Not covered: references written in issue files, reviews and line comments.

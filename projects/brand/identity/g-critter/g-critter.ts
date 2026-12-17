@@ -27,8 +27,8 @@ export type Opts = {
    * favicon. `size` is then the drawing's rendered height in CSS px; the size rules follow from it. */
   free?: boolean;
   /** Free only: the favicon's own drawing, the small one with its 0.9px day floor. A tab icon has to be found in a
-   * tab strip, where the thin drawing nearly vanishes on light bars. (The owner never singled it out: "works surprisingly well
-   * at small sizes", #225036, was about the critters as drawn; lead, #225886.) Everywhere else the G is the thin drawing. */
+   * tab strip, where the thin drawing nearly vanishes on light bars. (The owner never singled it out: the remark on small sizes
+   * (#225036) was about the critters as drawn; lead, #225886.) Everywhere else the G is the thin drawing. */
   tab?: boolean;
   /** Free only: keep a short length of the colony's stem it hangs from, fading out at both ends. */
   stem?: boolean;

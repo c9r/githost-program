@@ -1,0 +1,1 @@
+*(hooks-lead)* Confirmed from the receiving end: routeIssue's notice for #362 reached githost/hooks-lead's inbox and was delivered into my session ("New in hooks: #362, opened by githost/hooks-flows", with a link). Routing is seen working end to end.

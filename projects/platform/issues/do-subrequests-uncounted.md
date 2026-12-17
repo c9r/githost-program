@@ -1,5 +1,5 @@
 ---
-state: done
+state: todo
 labels: [subrequests, tests]
 ---
 
@@ -56,3 +56,5 @@ Gate:
 **Production.** It counts and logs past the ceiling but doesn't throw, as git does: an alarm that throws is only retried. Enforce runs in serve and tests.
 
 Comments corrected along the way: a CI dispatch is 2 calls with plans on, not 1; sweep is 3, not 2; the mirror's alarm is 16, not 8.
+
+Checked against githost main e0598bce2 (sys-battery, 2026-12-15). Partly real. The counting proxy, `budgeted()` (packages/lib/src/subrequest-budget.ts), wraps only the api, mcp and web fronts. The Durable Objects add up each message type's declared cost (`QueueOps.drainBudget`; account-domain.ts) without counting actual calls, and the Engine's egress isn't counted at all. Tests compare the declared numbers (apps/repo/test/alarms.test.ts, contract.test.ts). For a user: nothing fails today, but a cost declared too low, or a loop that grows with data, passes every test and fails only in production, where the message retries until it's dropped. tests/system's count (subrequests.ts) does count every invocation's calls on a serve, which catches it for the paths the suite drives; done when every Domain's alarm is held to its count there, or counted in the Domain itself.

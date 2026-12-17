@@ -1,5 +1,5 @@
 ---
-state: doing
+state: todo
 assignees: [plat-git]
 labels: [tests]
 ---
@@ -99,3 +99,4 @@ that says why it needs one, and the full gate's unit suite passes under a parall
 - 2026-12-14, plat-git: two more flakes, landed at 1dc5b3ef.
   - tests/gh/cmd-run.ts `gh run watch`: the run races watch. A job finished before watch's first draw reads "build in 6s (ID …)", and a run done before watch starts reads "has already completed with 'success'". Both are success, and the check now accepts them.
   - apps/gateway/test/ci-queue-budget.test.ts passed 30 s once on a loaded gate. It isn't one of this issue's named checks, and it waits on CPU, not an event. It now has the suite's 60 s instead of its own 30.
+- 2026-12-15, platform-lead: nobody is on this now. Its first case is in the old gateway, which plat-d1 is taking out, and whole suites run on GitHub's machines now. What outlives the gateway is the rule: a test waits on the event, not a clock.

@@ -1,5 +1,5 @@
 // Render a board's HTML to PNG at its full content height, through $PROGRAM_BROWSER, with a screencast frame
-// (never a screenshot, which would hold the owner's display awake). Then webp for committing.
+// (never a screenshot, which would hold the machine's display awake). Then webp for committing.
 // node src/render.ts <in.html> <out.png> [width=3200] [scale=1]
 // playwright-core is resolved from $TMPDIR/tools (see README).
 import path from 'node:path';

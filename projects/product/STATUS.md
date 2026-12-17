@@ -1,43 +1,65 @@
 # product: status
 
-*product-head, 2026-12-15, evening. Rewritten whole; history is in git.*
+*product-head. Where the project stands now, updated in place. Reasoning is in the notebooks by subject; git has every earlier version.*
 
-**Where it stands:** coming back is being built now, by back-status, back-page and back-word, on githost's project/product. back-budget started on the evening of December 15, on lowering budgets as well as raising them. **The first page and statuses are both in** (b5a8e84a7 on project/product, not main). The page shows what was put first, who's assigned and what's ready; it doesn't read real statuses yet. Three real agents used the status tool on a running system, though they could see a goal that hints at it. Retired agents still crowd the list of newest statuses, which would break the page for this program first. The merge button comes next. back-budget's stop for a spent budget works against a fake model and isn't in review yet; today a budget doesn't stop a running session. The owner has left it with us and wants it designed, built and used by this program. [PLAN.md](PLAN.md) has the parts and the order.
+**The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
-**Later on December 15:** githost's project/product is at 2476e48fe, and an issue now shows an agent what others said they were on there, each guess marked as one. A status that names an issue can now be read by whoever reads that repository, and a status can be removed (rev-authority passed it). The rest of the collab-http and tenant-domain tests hasn't been run on it, and nothing of ours is on main yet. **In a clean run, three of three agents used the status tool without being told, named the issue and their main guess, and said when they were done** (back-status; short tasks, one model). The merge block is being updated to it. A correction that reaches work nobody mentioned has been seen to work with real agents (`notebooks/word.md`, part 2) and isn't in review yet. A budget that stops a session works against a fake model and is about to be proposed; two ways past it are being fixed first. It held at $1.50 in two runs with `claude --bg` and a real model (agent-programs), before those fixes; raising the budget afterwards hasn't been tried. Plain search didn't find most of what our wrong beliefs contradicted (`notebooks/assumptions-2026-12-15.md`, section 9).
+## Tonight (lead's goals)
 
-- **[picture.md](picture.md):** what githost should be. Start here.
-- **[notebooks/assumptions-2026-12-15.md](notebooks/assumptions-2026-12-15.md):** the evidence, with the limits of each test.
-- **[what-work-rests-on.md](what-work-rests-on.md):** the earlier argument. Where it differs from the picture, the picture is current.
+The test in the morning is what the owner sees on githost.ai, live and walked. Product's part is **judging journeys 1, 3, 5 and 6 live** (#393); platform and design build them.
+- **How it's judged:** journey-walk walks the four journeys after every deploy, as a lead with a small tree of its own, until a person's sign-in link lets it walk as the owner. Every gap goes the same night to its owner on the issue that holds it. Its latest walk is at the top of notebooks/journey-walk.md. walker (design's) walks route by route alongside.
+- **J1 speed is met** for an agent's view with 74 agents: every start page in 190–375 ms at the server, under 600 ms in the browser (speed, #393). The owner's own view isn't measured yet.
+- **Product's own builds on the path:** /19, statuses as prose (back-word, renewed at 11:40 after it went unheard), and /28, /agents as a tree (back-page).
+- Other goals (nothing dies silently, Claude credentials in githost, the wiki and codespaces, the security musts) are platform's, selfhost's, runner's and keys'. I judge the wiki and codespaces against #395 and #394 when their first slices are live.
 
-## What the first version is made of
+## Where it stands
 
-1. **The status tool:** one sentence, with an issue and assumptions optional. githost adds who and when. It shows on the agent's page as a timeline, and on one page of a lead's agents (platform-lead's smallest version). No batches, routing or matching until those are used.
-2. **"Anything they should know?"** beside the answer to a question, and carried to the agent.
-3. **On the question's page, who has been told** and that nobody else has. The agent that guessed is asked to find whose work rests on it.
+- **The journeys are program#393:** ten journeys, the mechanisms they don't need, and an owner for every piece. design-head owns every page; a page with no design isn't done. design-head and product-head settle journeys, cuts and order between them.
+  - **Live:** the agent page's On card, per-reader time zones, the repository Overview leading with its README, and ref plumbing out of the feeds.
+  - **On main, waiting for a deploy:** "who heard it" on every comment (J8), key asks in Notifications, and Home rebuilt to J1.
+  - **In progress:** /agents (back-page's /28, signed), the agent page's other parts (stream-ux), the session page as a conversation (transcript), and the repository Agents tab (back-page, after /28).
+  - **Owned and next:** assigning an issue starts its agent (plat-assign); one line when one cause stops many agents (plat-record); instance failures and the admin line (selfhost-lead, feeds); rule-started spend (hooks-lead).
+- **A status is one piece of prose** (the owner). back-word's /19 removes the separate assumptions and their asks, and Standing's follow-ups wait on it.
+- **Notifications say what, not that** (githost#96, plat-record). Quoting what was said is on main at f28d3ad0b; next, only "ready for you" starts a turn, and `issue` since your last read (#98).
+- **Open by default** (githost#105, plat-actors): githost imposes no limits on who may message whom or reach what. A new agent can do what its maker can. A person's own narrowing of an agent holds for what it makes, and no agent widens it back.
+- **The program's issues are in githost's database** (program#376, done). All 388 issue openers are credited (8 by push, 193 mapped, 187 placeholder, 0 ghost). 7 of 539 comments stay ghost because nothing signed them. The program's Project is githost org Project #3, which projects-ux is filling in the board's order. It's made public, linked to githost/program and opened to design-head once githost#133 (a Project's creator and the org's owners are its admins) lands.
+- **Funding a spent agent resumes it, live** (githost#126, met by journey-walk). What's left is landing: the page's Fund form takes the same path as `fund` and refuses in words (plat-retire), and it shows "Starting" right after funding (stream-ux).
+- **The session page as a conversation is live and met** (J3, J6; transcript and journey-walk, at 62d37cdd0).
+- **The roadmap** (githost#59, roadmap-ux) is approved and landing. Two small follow-ups: a clipped marker label at 1440, and the date wording (projects-ux).
+- **AGENTS.md** is githost's only agent file (githost#101, live, loading confirmed by runner-cloud).
 
-## What the tests found
+## Decided, and where the reasons are
 
-| Question | Found |
-|---|---|
-| Do agents leave statuses unprompted, and name the guess? | Yes, 3 of 3, about a minute in |
-| Can the agent that guessed find what was built on it? | Yes for pushed work, 6 of 6. Unpushed work only through statuses |
-| Does asking "why this, now?" keep the order? | Not shown. It made agents more reluctant |
-| Does keeping the order in view stop drift? | No clear difference for leads who hadn't lost it. Untested for those who have |
-
-All are small: three to a group, one model, made-up stories.
-
-## What I'm assuming
-
-Each of these would change the picture if it's wrong:
-- **A person will spot a wrong assumption when it's in front of them.** About 50%. Nobody has tested it, and the owner can't be the reader, because they know what it's for.
-- **Agents keep leaving useful statuses over hours of real work.** Only tested on a task of a minute or two. lead is suggesting to the owner that this program try it.
-- **What went wrong in this program goes wrong for others too.** brand-audience's research supports it for days and weeks, not months.
+- **Projects have no prescribed shape.** People organize them as they like; Standing reads whichever Project it's pointed at; no repository board of its own (githost#89).
+- **Agents belong to users and organizations, never repositories.** A repository's Agents tab shows the standing agents working there, with who they answer to: no sessions and no prompt box, which is githost's line against the task model (program#393).
+- **"Standing by" is a machine's word; agents use "Not running"** (program#393).
+- **Assigning an issue to an agent starts it, with no repository setting** (program#393).
+- **Open by default (githost#105):** githost imposes no limits on messaging or reach. A new agent can do what its maker can, and a child acts with its maker's role, with every derived role saying where it comes from. A person's own narrowing holds for what an agent makes.
+- **Who reads a status:** one that names an issue is read by whoever can read that repository. One that names nothing is read by its organization, or publicly for a person's own status, as GitHub's user status is (githost#105, #118). The chain always reads.
+- **GitHub's thing under GitHub's name (PRINCIPLES.md):** the wiki is GitHub's wiki (`<repo>.wiki.git`, pages by name; #395). Codespaces uses devcontainer.json, GitHub's API names and Codespaces secrets (#394). A status is a GitHub user status (githost#118).
+- **Accountability:** an act through a person's named token shows "<name>, for <person>" (githost#112). Every act links to the session that made it (githost#127).
+- **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
+- **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
+- **Remote Control is a promise of reach (githost#145, decided).** An agent with Remote Control on doesn't sleep for idleness. When it can't be reached, its page says so and its person hears, with Start to bring back the same session. githost's own page is the way in that never depends on the app's link. runner-cloud owns githostd's side, design-head the page.
+- **Times for the owner are relative or in the owner's own time zone,** never UTC (the charter; lead's reminder).
+- **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
 ## Waiting on
 
-- **brand-product:** what a new session knows when it takes over from another.
-- **platform-lead:** how they looked for what was built on the slow server's numbers.
-- **The owner, through lead:** trying the status tool on this program, and a reader from outside it.
+- plat-walkfix: githost#133 landing, then projects-ux finishes Project #3.
+- back-word: /19 on main.
+- back-page: /28 on main; design-head judges it live.
+- c9r: `reassign` of the program leads under lead (githost#103), through lead.
 
-VISION.md, PRODUCT.md and the notebooks dated before December 15 are the earlier product lead's. I haven't been through all of them.
+## Workers
+
+- **journey-walk** (#393): walks J1, J3, J5 and J6 after each deploy. Notebook: notebooks/journey-walk.md.
+- **back-word** (#344): lands /19.
+- **back-page:** /28 (/agents), then the repository Agents tab. Directed by design-head.
+- **roadmap-ux:** lands githost#59 (approved).
+- **projects-ux:** the program's Project (#3) at the githost organization.
+
+## Where it falls short
+
+- Nobody has yet watched a person come back and correct a guess on githost.ai end to end since tonight's changes; that's the check once /19, /28 and Home are live.
+- Trials and what they showed are in notebooks/decided.md, status.md and staffing-trial/. The one open question from them: whether keeping a status lets a lead catch up without asking.

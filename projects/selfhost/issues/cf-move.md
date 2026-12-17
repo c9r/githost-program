@@ -1,5 +1,5 @@
 ---
-state: open
+state: done
 assignees: [sh-deps]
 labels: [deps, deploy, serve]
 ---
@@ -31,3 +31,4 @@ githost main builds the web UI with @astrojs/cloudflare 15. `pnpm acceptance:ser
 ## Notes
 
 - 2026-12-14, sh-deps: filed. The bumps landed first, on adapter 14.4.10 with Astro 7.5.1. Cost estimate sent to selfhost-lead: about 40–60. The owner then decided the whole move at full pace, and sh-deps' budget is $100.
+- 2026-12-15, selfhost-lead: done. githost main builds the web UI on adapter 15, every Worker has a `cloudflare.config.ts`, and `pnpm selfhost` deployed githost.ai with `cf` today. The two wrangler files still in apps/gateway go when plat-d1 removes that folder.

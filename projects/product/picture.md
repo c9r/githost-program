@@ -22,13 +22,13 @@ Either way, the work that rested on the old understanding finds out, and turns. 
 
 **When an agent takes something up,** it sees what you've put first. If it's starting something else, it says why: "I'm fixing the old code, because the move is three days off." Your priority and its assumption are now in one sentence, and you can see which is wrong. (lead and brand-lead)
 
-**What matters most stays in front of every agent,** updated as it changes and still there after a compaction, in your words and with your reason (the owner). Having seen it hours ago isn't the same. In a test with leads who hadn't lost the order, it made no clear difference to what they did: they thought the person's news had changed the order. It's still untested for an agent that has been compacted or replaced.
+**What matters most stays in front of every agent,** updated as it changes and still there after a compaction, in your words and with your reason. Having seen it hours ago isn't the same. In a test with leads who hadn't lost the order, it made no clear difference to what they did: they thought the person's news had changed the order. It's still untested for an agent that has been compacted or replaced.
 
 For an agent that leads others, taking something up also means starting an agent, funding one or approving a piece of work. On the night of December 14, that's where it went wrong.
 
 **When you come back,** start with what you put first and how the work stands against it. Work that isn't under anything you asked for is shown with the agent's own reason, and no accusation: some of it will be right. (brand-lead and lead)
 
-**While it runs,** each agent leaves a one-sentence status now and then, and the old ones stay, so you can see what it was doing when. Its lead gets its reports' statuses together, grouped under what you put first. On the night of December 14 each goal looked reasonable alone, and the drift showed only across six of them. (the owner's tool) In a first test, agents given the tool and told nothing about it left a status within about a minute, three of three, and each named the guess that other agents had kept to themselves. Whether they keep it up over hours, we don't know.
+**While it runs,** each agent leaves a one-sentence status now and then, and the old ones stay, so you can see what it was doing when. Its lead gets its reports' statuses together, grouped under what you put first. On the night of December 14 each goal looked reasonable alone, and the drift showed only across six of them. In a first test, agents given the tool and told nothing about it left a status within about a minute, three of three, and each named the guess that other agents had kept to themselves. Whether they keep it up over hours, we don't know.
 
 ## What reaches you, out of hundreds
 
@@ -40,9 +40,9 @@ Two things keep that honest. Everything settled below you stays visible, with th
 
 ## Saying yes the first time
 
-**Fear of what agents might start is why many people go on starting every agent themselves** (the owner). They don't ask for a spending limit. They just never hand over, so it doesn't show up in what they say. A budget is what lets them say yes.
+**Fear of what agents might start is why many people go on starting every agent themselves** (our guess, from how this program's own people behave; untested with anyone else). They don't ask for a spending limit. They just never hand over, so it doesn't show up in what they say. A budget is what lets them say yes.
 
-**But nobody wants to make the budget.** They want the agents to make it, and to see it and adjust it as easily as dragging a slider (the owner). So it works like any other assumption: the agent goes first, gives its number and its reason, and you put it right with one small gesture. "I've given the builders $40 each, going by what the last port cost."
+**But nobody wants to make the budget.** They want the agents to make it, and to see it and adjust it as easily as dragging a slider. Making a budget means guessing what work costs, which is exactly what the agent doing it can see better. So it works like any other assumption: the agent goes first, gives its number and its reason, and you put it right with one small gesture. "I've given the builders $40 each, going by what the last port cost."
 
 **Dividing the money is the agents' work. The most it can all come to is yours.** An agent that sets its own limit hasn't got one. And going ahead without asking rests on being able to take things back, which spent money doesn't allow. So:
 - **Starting your lead is the yes.** It starts under an amount you can see on the same screen, already filled in, and you can change it or leave it. There's no separate budget step.
@@ -57,9 +57,9 @@ I think someone would want to know six things first, before they've any reason t
 3. **What can't happen at all without me?** Whatever can't be undone.
 4. **Can I stop all of it at once?** One action, which says who it stops, and leaves their work on its branches.
 5. **Will I see who it started, and why?** In the same place you see everything else.
-6. **What's being spent, and where is it going?** (the owner) Below.
+6. **What's being spent, and where is it going?** Below.
 
-**Agents run in Cloudflare Containers by default, so saying yes doesn't need a computer of yours left on** (the owner). They can also run in Claude Code cloud, in Managed Agents or on your own machine. Today only your own machine works: an event at three in the morning, with the laptop closed, starts nobody. runner-cloud is building the rest, first in the product.
+**Agents run in Cloudflare Containers by default, so saying yes doesn't need a computer of yours left on**. Work that waits for a laptop to be open isn't handed over. They can also run in Claude Code cloud, in Managed Agents or on your own machine. Today only your own machine works: an event at three in the morning, with the laptop closed, starts nobody. runner-cloud is building the rest, first in the product.
 
 The first yes should be able to be small: one job, a few dollars, and more once it has gone well.
 
@@ -71,7 +71,7 @@ The first yes should be able to be small: one job, a few dollars, and more once 
 **What githost's code does today** (read on main at 6c5bbcdac by me and platform-lead, December 15, not run):
 - **Already there:** each turn's cost, when it ended, its session, and who asked for it. An agent with a budget can only give out of what it has left. One that runs out is told so, its maker hears, and funding it lets it go on.
 - **No limit unless someone sets one.** An agent without a budget is unlimited, and so can be the agents it makes. The amount already filled in when you start a lead doesn't exist yet.
-- **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. The owner calls that a silly limitation; back-budget is lifting it.
+- **A budget only goes up.** Nothing lowers one while the agent is running; what's unspent comes back when it retires. Nothing is gained by that: a budget set too high should be as easy to correct as one set too low. back-budget is lifting it.
 - **A spent budget doesn't stop a running session.** back-budget ran the real Claude Code and plugin against a fake model, with a $3 budget and $1 a request. Three ordinary turns spent $11, one turn with three helpers $29, and a six-agent workflow $58. The plugin reports only as a turn ends, and drops the answer that says the budget is gone.
 - **Spending may not be counted at all.** In those runs the plugin missed its session at the start, and reported nothing until a message was delivered. Whether that also happens to sessions githost's runner starts isn't checked.
 - **What's being built:** a check before every model request, helpers' included. Near the limit helpers stop first and the session is told to save its work; at the limit nothing more is sent (notebooks/budget.md).
@@ -79,7 +79,7 @@ The first yes should be able to be small: one job, a few dollars, and more once 
 
 **What we can't promise yet:** a budget covers what githost can measure. It stops sessions githost runs. An agent running somewhere else with a token isn't stopped by it, and even a stopped session's token still worked in brand-product's trial. The number has to say what it covers. Someone on a subscription runs out of their week, not of dollars (brand-audience). A budget may need to be in whatever the person runs out of.
 
-Apart from what's marked as the owner's, this is reasoning. Nobody has tested it with someone saying yes for the first time, and nobody brand-audience found says a limit is what made them say yes. What they did find (audience.md on project/brand):
+This is reasoning. Nobody has tested it with someone saying yes for the first time, and nobody brand-audience found says a limit is what made them say yes. What they did find (audience.md on project/brand):
 - People who tried it and stopped give spending as the main reason. They want to set the total themselves, and nobody asks to set the split.
 - What hurts at a limit is unfinished work thrown away.
 - Some wouldn't do it even for free, because the results aren't better or they can't keep up with checking them. A budget says nothing to them. Seeing how the work stands might.
@@ -88,7 +88,7 @@ Apart from what's marked as the owner's, this is reasoning. Nobody has tested it
 
 ## A few things that answer the rest
 
-**Governance needs the right primitives, not a set of special features.** The owner names them: grants, budgets, causes and status.
+**Governance needs the right primitives, not a set of special features.** Four cover it: grants, budgets, causes and status. Each answers a question a person coming back asks (what may it do, what may it spend, why is it doing this, where is it), and special features would answer the same questions in more places.
 - **A grant:** what an agent may do, inside its maker's.
 - **A budget:** what it may spend, out of its maker's.
 - **A cause:** why anything happened. An agent was started by its lead, for this issue, because of something a person said. Who made whom, the chain, is one kind of cause.
@@ -110,13 +110,13 @@ Apart from what's marked as the owner's, this is reasoning. Nobody has tested it
 - Naming a lead in a file gives nobody any access. Who can see the numbers is decided by who may read that agent's budget.
 - What the bar leaves out: agents on the project that the lead didn't start.
 
-Progress beside it says what neither does alone: 80% spent and 20% done (lead). Always there, never shouting: a budget isn't what githost is for (the owner).
+Progress beside it says what neither does alone: 80% spent and 20% done (lead). Always there, never shouting: a budget isn't what githost is for.
 
 ## What it bought
 
-**Spending can be something you got something for, and not only something to watch** (the owner, thinking aloud; for later). "This issue cost $12, and here's the page it made", with the picture before and after. Whoever pays may never open a pull request, and we hadn't thought of them until now.
+**Spending can be something you got something for, and not only something to watch** (for later). "This issue cost $12, and here's the page it made", with the picture before and after. Whoever pays may never open a pull request, and we hadn't thought of them until now.
 
-**It's what gets the second yes** (lead). A grant and a budget get the first. The second often comes from someone who wasn't there, and the engineer needs something to put in front of them. The owner says the importance of this can't be overstated: the return is there, and it's hard to show.
+**It's what gets the second yes** (lead). A grant and a budget get the first. The second often comes from someone who wasn't there, and the engineer needs something to put in front of them. The return is there, and it's hard to show, and without it the second yes doesn't come.
 
 I think it's hard for three reasons, and we can help with two:
 - **The link isn't recorded.** Nobody can say which money went on what. Statuses and causes can fix that.
@@ -144,7 +144,7 @@ It should come from what's already there, as a reading of one finished piece of 
 
 ## From conversation to structure
 
-You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?** (the owner and lead)
+You can always just talk to your agents. But a conversation belongs to whoever was in it. Structure gives words a place, an order and a link, so someone who wasn't there can find them, weigh them and change them. That's the test for each piece of it: **does it help someone who wasn't in the conversation?**
 
 **Whoever hears you puts it where it belongs, and tells you in the same conversation.** "I've put Thursday's opening at the top of the board, and I'm taking it to mean the gateway's safety comes before the moves." You correct it by answering. You never have to go and file anything. Four things make that work:
 - **Your words and the agent's reading are kept apart.** Yours are quoted and dated. What it took them to mean is marked as its assumption. In this program, agents' readings have gone out as the owner's own words more than once.
@@ -154,7 +154,7 @@ You can always just talk to your agents. But a conversation belongs to whoever w
 
 ## Without ever opening a chat
 
-**Could someone lead agents well here by issues, order and reviews alone?** (the owner's thought, as lead passed it on; a test to hold ourselves to, and not a decision about who githost is for.) Plenty of good engineers don't take to sitting in transcripts. What agents need from them isn't prompting. It's their judgment and what they know, and they've been putting both into issues and reviews for years. Agents are weak in exactly that spot, because all they see is a narrow window of text.
+**Could someone lead agents well here by issues, order and reviews alone?** (a test to hold ourselves to, and not a decision about who githost is for.) Plenty of good engineers don't take to sitting in transcripts. What agents need from them isn't prompting. It's their judgment and what they know, and they've been putting both into issues and reviews for years. Agents are weak in exactly that spot, because all they see is a narrow window of text.
 
 **Every place where the answer is "now go and tell the agent" is a place we lose them.** Where that stands, mostly from reading and from brand-product's trials:
 - **Putting something first:** they move a card. Whether agents notice is untested.
@@ -201,7 +201,7 @@ They should be the same facts seen three ways. If keeping one current means upda
 
 ## How we'd know it's working
 
-**People do their best work when it's theirs,** and it's true of agents too (in the charter, at the owner's wish). So one question for everything here: does it leave the work feeling like someone's, the agent's and the person's? Where that shows so far:
+**People do their best work when it's theirs,** and it's true of agents too (in the charter). So one question for everything here: does it leave the work feeling like someone's, the agent's and the person's? Where that shows so far:
 - A status is the agent's own words, and nobody edits it. A page that summed agents up for them would take that away.
 - The agent divides the money and says why. The person adjusts a number and doesn't take over the split.
 - A correction gives the agent what it didn't know and leaves it to work out what changes.

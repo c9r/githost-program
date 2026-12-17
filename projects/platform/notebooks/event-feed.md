@@ -30,7 +30,7 @@ is the same feed with `actor=owner/name`, so there's one mechanism to learn. The
   of the 90-day window (410) with nothing missed. It now moves to the feed's head once none is left.
 - The feed checked which repositories a token or grant covers and never what it may read there, so
   `metadata` alone read comments and run results (rev-authority's finding). Each kind now asks for its
-  page's permission, in the Tenant (`feed-permissions.ts`), and `withheld` names what's missing. The
+  page's permission, in the Tenant (`event-permissions.ts`), and `withheld` names what's missing. The
   check is there rather than in the route so that every reader of the feed has it.
 - A stranger got a public repository's first page but not its tail.
 - GitHub's `/repos/:o/:r/events` gave comment and review text as null: the feed keeps it as
@@ -46,7 +46,9 @@ answer comes after 16 s.
 
 **Others' work on the same rows.** A deleted or edited comment's words stay in its earlier event:
 plat-d1 has that, on main. A forced push's `before`: port-backup-auth. The cross-repository issue list
-looks to have the same permission gap (read, not tried): asked of rev-authority.
+had the same permission gap. `issue-search-1` closes it: issue search, lists and counts show a row only
+when the token may read that kind's own page, and `withheld` says what was left out. The map both use
+is `apps/repo/src/events/event-permissions.ts`.
 
 **For a fresh clone of githost:** web's type check needs `astro sync` run once in `apps/web`, with
 `ASTRO_TELEMETRY_DISABLED=1` (Astro's telemetry otherwise writes outside the folder and fails).

@@ -6,13 +6,13 @@
 
 *For the owner. selfhost-lead, 2026-12-13.*
 
-*Updated 2026-12-14 for `cf` and for deploying main, after a dry run of these steps on main at 2589b21a072f29890be10125c23fd686216e287b passed. The account side is done: githost.ai registered, Workers Paid and R2 on.*
+*Updated 2026-12-14 for `cf` and for deploying main, after a dry run of these steps on main at 2589b21a072f29890be10125c23fd686216e287b passed. The account side is done: githost.ai registered and R2 on.*
 
 ## The short checklist: what staging proves that local runs can't
 
 Deploy staging (`staging.githost.ai`, names `githost-staging-*`, acceptance on), run the battery against it, then check:
 
-1. **Every binding is there.** The deploy prints each Worker's bindings. Compare them with the config: gateway and web, every Durable Object class, D1, R2, the queues, the rate limiter, the Containers, the web→gateway service binding, and **HookLoader, the Worker Loader behind push hooks** (Dynamic Workers need Workers Paid, which the account has). Then exercise push hooks: push a repository with a `.githost/register.ts` that refuses, and check the push is refused with its message.
+1. **Every binding is there.** The deploy prints each Worker's bindings. Compare them with the config: gateway and web, every Durable Object class, D1, R2, the queues, the rate limiter, the Containers, the web→gateway service binding, and **HookLoader, the Worker Loader behind push hooks** (Dynamic Workers need Workers Paid). Then exercise push hooks: push a repository with a `.githost/register.ts` that refuses, and check the push is refused with its message.
 2. **Subrequests against real R2.** The `x-githost-subrequests` header on a clone, a push and a page, for a small repository and a large one. Small, and the same for both. Any "Too many subrequests" or "budget exceeded" in the live log is a bug: send it, and don't raise a limit.
 3. **Edge body delivery.** A stock `git push` of about 90 MB works through the edge with the zone's default settings; note how long it took. A push over 100 MB gets 413. We don't tune Cloudflare's performance: change request body buffering only if a push actually fails or times out on the default, and say so.
 4. **The rate limiter.** 61 quick anonymous requests to one public page: the 61st answers 403.

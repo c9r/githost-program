@@ -1,5 +1,5 @@
 ---
-state: open
+state: todo
 assignees: [plat-d1]
 ---
 # CI secrets readable from storage alone

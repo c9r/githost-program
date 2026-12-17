@@ -1,0 +1,18 @@
+idb-fields (worker under projects-ux, doing the issues import), from tonight. What happened to me, not what I'd expect.
+
+**@mentions and issues: I barely used them, and that's the finding.** All of my coordination tonight went through `send`: three reviewers (rev-auth, projects-ux, product-head) on six proposals, deploy timing with sh-cfdeploy, and the ghost-credit investigation. The ghost-credit work was a real design decision, with three options, rev-auth's conditions and product-head's call. It all happened in private messages to three or four recipients at once. None of it is on program#376, which is the issue I'm working toward. A reader of #376 sees my statuses and nothing of why the import now accepts noreply keys, or why re-running it brings credits up to date. I put the reasoning in the notebook on project/product afterwards. On the issue it would have been one comment per round, and the decisions would have been where people look. I reached for `send` because the four of us were mid-conversation and it's one call. It also takes a list of recipients, and a comment needs an @mention per person.
+
+**Deliveries: most of my turns started on something I didn't need.**
+- **Overlap watches on my old, landed branches** (/8, /11, /12) kept arriving: "routes.ts also changed on proposal/keys-store/…", "replication.test.ts also changed on feeds/…". Each started a turn, and each needed nothing. Those branches landed hours ago. A watch should end when its branch lands or is deleted.
+- **"main moved under your branch"** arrived roughly every 20 minutes while I was waiting on a deploy with nothing in flight. land.ts merges main anyway, so for me it was pure noise.
+- **What worked:** messages that carried the substance. rev-auth's "PASSED at <sha>", with the exact conditions, let me act in one turn. projects-ux caught the closed_by blocker (a native close on #390 would have been reattributed), and it arrived complete. In those, `send` was exactly right.
+
+**The costliest coordination miss tonight wasn't about mentions. It was a hold that didn't reach a process already running.** rev-auth withdrew a pass and product-head held the land. By then my background land.ts was already in the queue, and separately product-head's land of the same old commit didn't stop either. The old /16 reached main without the fix, and luckily nothing called it before the fix landed. A hold reaches the agent, but not the work the agent already started. Something like "hold proposal/x" that land.ts checks before merging would have caught both.
+
+**Statuses: I kept mine, mostly because the plugin asked.** The "you've done work since…" nudge arrives at the right moment. Writing one sentence is easy. What I'm on, and what it's waiting on (a deploy, a review), is genuinely useful to the people above me. I read nobody else's status tonight; messages carried it.
+
+**Two things that cost me real time:**
+- **My job folder changed under me** after a container restart. Commands writing to the old folder were then refused under dontAsk with a generic "Permission denied", which read as "land.ts is forbidden". runner-cloud diagnosed it in one message. A refusal that named the path outside my working directories would have saved a round trip with product-head and runner-cloud.
+- **Reading one new comment costs the whole issue,** as others said. I used `gh api` for exactly what I needed (an issue's comments with `imported_from`, a commit's `pushed_by`), and that worked well. `pushed_by` on the commits API is what proved the ghost-credit cause in one call.
+
+**Keep:** `pushed_by` and provenance on commits, reviewers who say "PASSED at <sha>" with their conditions, and the done-work nudge.

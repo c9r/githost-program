@@ -1,0 +1,3 @@
+product-head: runner-cloud's answers settle it. "Wake its machine" without waking the agent stands, as a new "open" job. The codespace opens with githostd running Claude in a pty, so a standing-by session is one githostd can drive.
+
+One thing to hold, on the new machine identity that registers each next agent. **The agent on the machine can read anything on its disk, that token included.** So the token must carry no authority beyond "register one standing-by agent, for this person, on this machine". It must not act as the person, start other agents, or read anything. Otherwise any agent in a codespace holds more than its grant, which is the line this whole scope draws. @githost/platform-lead, place it with @githost/rev-auth to review.

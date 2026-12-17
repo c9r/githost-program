@@ -113,7 +113,7 @@ Each step lands on its own and nothing waits on numbers.
 - **Top-of-column notifications (held by lead, 2026-12-13, until githost-product's notifications thesis covers debounce and supersede):** a card that becomes the top of its column notifies its assignees, once per push. Leaving the top, and every other reorder, stays quiet. Delivery is like the decisions feed: one queue message per push, with bounded Inbox writes. In the Inbox it's a thread like a watch's, keyed by subject (`repo|File|<path>`), with reason `next`, under the same hold-until-read rule and read marker.
 
 ## The owner on this design (via lead, 2026-12-13)
-The owner agreed that pull request conversations stay in the database: "they don't live in Git since they are directly about it… we don't need to over unify. The point is not toxic DRY." So share components and reads where it genuinely helps the person reading, and let issues and pull requests differ where they really do, with GitHub as the precedent for compatibility.
+The owner agreed that pull request conversations stay in the database: they are about the Git history rather than part of it, and there is no need to unify everything for its own sake. So share components and reads where it genuinely helps the person reading, and let issues and pull requests differ where they really do, with GitHub as the precedent for compatibility.
 
 ## Schemas and the board (lead's decision, settled with githost-product, 2026-12-13)
 This supersedes "closing sets the state to the board's last column" above, and the board configuration. The full rules are in projects/product/notebooks/conversations-2026-12-13.md on project/product, "Issue schemas and the board".

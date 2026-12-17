@@ -709,5 +709,22 @@ Found on the way:
   with "no ready line": no result, not a failure.
 - The outdated hunk's missing syntax colors ("the Files tab highlights code"): cause still not found.
 
-Open: run and look at /65, /66 and /67; when plat-mainfix/48 lands, carry `chains` into
-packages/rest/src/reach.ts and set the viewer's own chain in POST /reach/roles for web as for api.
+Second round (plat-web, 2026-12-15):
+- **Web told nobody whom a review, a line comment or a reply named** (plat-fetch found part of it). The
+  port sent the body without `mentions`, and repo never reads names out of a text itself. Every write
+  now goes through `namedIn` (apps/web/src/lib/repo/collab.ts), which uses rest's own rule, so web and
+  the API tell the same people: a bare name is the owner's agent when there is one, and not also the
+  person, which web's comments got wrong. A pending review's drafts are read and told as it's sent. In /68.
+- **A stand-in that accepts anything hides a missing field.** The mock answered these writes whatever
+  they carried, so no test saw it. It now refuses a write that names builder-1 without its id.
+- **Someone signed in with a token is never offered what a token can't do:** no Connect, no Link, no
+  Unlink, and each page says why and what to do instead.
+- **`iss` again:** POST /reach/roles bounds every caller but repo by the viewer's own chain.
+- **astro-check catches what land.ts doesn't:** a type error inside a .astro file (the Access page, once
+  two branches met) passed the dry run. Run it after merging, too.
+- **A new page needs three things in tests/web:** a ceiling in budget.ts, a request in run.ts (a ceiling
+  nobody measured fails), and its worst case counted. The front pages cost 15 at most, not 12 or 13.
+
+Where it stands: /65 is tested and in platform-lead's next deploy tree. /66 (reach), /67 (the grant page)
+and /68 (mentions) pass web's page tests on that tree; their checks on the real stack (tests/web,
+tests/signin) are queued and haven't run.

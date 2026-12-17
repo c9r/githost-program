@@ -4,7 +4,7 @@
 
 ## Where things stand
 
-The owner has an identity they love: **the colony**, lr-room's drawing of a siphonophore-like creature. It is many small living lights in one long translucent body, drifting in the deep at night and clear and bright on white by day. Look at it before you think about names: `projects/brand/longroom/room/boards/` (start with D1, D4, D5 and D10) and `room/motion/colony-hero.mp4` and `colony-clear-hero.mp4`. The owner's words for it: "beautiful and artistic and intriguing" (#109996); "the intrigue is part of what makes it so great. The etherealness is what makes it so beautiful" (#111302).
+The identity chosen is **the colony**, lr-room's drawing of a siphonophore-like creature. It is many small living lights in one long translucent body, drifting in the deep at night and clear and bright on white by day. Look at it before you think about names: `projects/brand/longroom/room/boards/` (start with D1, D4, D5 and D10) and `room/motion/colony-hero.mp4` and `colony-clear-hero.mp4`. What it has to keep: beauty, artistry and intrigue, with its etherealness carrying the beauty (#109996, #111302).
 
 The identity was drawn for the name **Longroom**, and the owner concluded the name pulls against the creature. "Longroom" brings its own picture (a hall, a library), and the colony has to fight it. GitHub works the other way: "github" is a nearly empty word, and the octocat fills it. So the choice the owner framed is a name that goes with the colony, or an identity that goes with Longroom. The lead and I recommend keeping the colony and finding the name. That's this round.
 
@@ -14,21 +14,21 @@ githost: the home where people delegate work to agents and stay accountable for 
 
 ## What seems to be wanted
 
-The owner's and lead's reactions so far, as context:
+The owner's and lead's direction so far, as context:
 
 - **A word with no strong prior picture, or one whose picture is the colony's own** (light, many living things as one, the deep), so the creature can define it the way the octocat defines GitHub.
 - **Short and easy to say.** It will be typed into clone URLs and said on calls all day.
 - **Ownable,** ideally with the .com or the .ai free (registering stays the owner's call; we only look).
-- **Modern without being weird.** The owner's taste is beauty and craft, never generic or default-looking.
+- **Modern without being weird.** Beauty and craft, never generic or default-looking.
 
 **Tried and set aside:**
-- **Lumizoa:** liked, but felt too tenuous.
-- **Velella:** interested the owner, but velella.ai is taken.
+- **Lumizoa:** too tenuous.
+- **Velella:** a candidate, but velella.ai is taken.
 - **colony.ai:** squatted.
-- **gitcolony:** felt wrong.
+- **gitcolony:** set aside.
 - **Longroom:** pulls against the creature. Also, a "Longroom Systems" already exists and the .com is taken.
 
-**The baseline to beat is githost itself.** The owner noted, half joking, that githost.ai would work with the colony ("githost.ai would work with the colony identity, lol", #112562). Lead's reasons why (#119378): it's an empty word the creature can fill, as with GitHub, and "host" is biological: what a colony lives on, a host of lights. Against it: it's descriptive, hard to protect, and it puts git first. githost.ai is free. A candidate earns a place on the list only by being better than githost for this creature, and saying why.
+**The baseline to beat is githost itself.** The owner noted that githost.ai would work with the colony (#112562). Lead's reasons why (#119378): it's an empty word the creature can fill, as with GitHub, and "host" is biological: what a colony lives on, a host of lights. Against it: it's descriptive, hard to protect, and it puts git first. githost.ai is free. A candidate earns a place on the list only by being better than githost for this creature, and saying why.
 
 ## What's been learned about the market
 

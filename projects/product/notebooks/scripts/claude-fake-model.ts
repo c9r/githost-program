@@ -8,7 +8,8 @@
 // CROWD (how many helpers), STEPS (commands each runs), TURNS, SLOW (ms a helper's answer takes),
 // DOWN=from-to (ms during which githost is away), RUNS=1 (as githostd starts a session),
 // LINGER (ms to wait after the last turn, to see what it does by itself), HUNG=from-to (githost takes calls and never answers), DELIVER=1 (deliver one thing first: without it the plugin on main before the stop never
-// reports), DEBUG_GREP (lines of Claude Code's debug log to print).
+// reports), RESUME=1 (end the session and resume it once, with the same prompts again),
+// MODEL, DEBUG_GREP (lines of Claude Code's debug log to print).
 import { createServer } from "node:http";
 import { spawn } from "node:child_process";
 import { mkdtempSync, writeFileSync, existsSync, readFileSync, realpathSync } from "node:fs";
@@ -87,7 +88,7 @@ const modelPort = (model.address() as { port: number }).port;
 
 // ---- githost: the stub's wire, with a budget
 const BUDGET = Number(process.env.BUDGET ?? 3); // dollars; each model request below costs $1 (40k out at $25/M)
-let spent = 0, sentOne = false;
+let spent = 0, sentOne = false, told = 0;
 const reply = (v: object) => ({ content: [{ type: "text", text: JSON.stringify(v) }], structuredContent: v, isError: false });
 const session = { id: "s1", state: "running", started_at: "2026-12-15T10:00:00Z", goal: null, goal_version: 0, goal_set_at: "2026-12-15T10:00:00Z", guide: null, role: null };
 const tools = ["take_delivery", "ack_delivery", "session", "report_usage"].map((name) => ({ name, description: name, inputSchema: { type: "object", properties: {} } }));
@@ -112,8 +113,9 @@ const host = createServer((req, res) => {
       else if (n === "session") result = reply({ session });
       else if (n === "report_usage") {
         for (const t of a.turns) for (const u of t.usage ?? []) spent += u.output_tokens * 25 / 1e6;
+        for (const t of a.turns) told += t.cost_usd ?? 0;
         const out = mode === "spent" && spent >= BUDGET;
-        say(`report_usage ${JSON.stringify(a.turns.map((t: { state: string; usage: { requests: number }[] }) => [t.state, t.usage.reduce((s, u) => s + u.requests, 0)]))} -> spent $${spent} of $${BUDGET}, exhausted ${out}`);
+        say(`report_usage ${JSON.stringify(a.turns.map((t: { state: string; usage: { requests: number }[] }) => [t.state, t.usage.reduce((s, u) => s + u.requests, 0)]))} -> spent $${spent} of $${BUDGET}, exhausted ${out}; Claude Code's own cost so far $${told.toFixed(2)}`);
         result = reply({ recorded: a.turns.length, exhausted: out, budget: { budget_usd: BUDGET, spent_usd: spent, allotted_usd: 0, headroom_usd: Math.max(0, BUDGET - spent), exhausted: out } });
       } else result = reply({});
     }
@@ -130,11 +132,14 @@ for (const [k, v] of Object.entries(process.env)) if (v !== undefined && !/^(CLA
 // RUNS=1: as githostd starts one, so the plugin knows githost keeps its budget
 writeFileSync(join(work, "settings.json"), JSON.stringify({ env: process.env.RUNS ? { GITHOST_SESSION: "n1" } : {} }));
 Object.assign(env, { ANTHROPIC_BASE_URL: `http://127.0.0.1:${modelPort}`, ANTHROPIC_API_KEY: "fake-key-for-loopback", CLAUDE_CONFIG_DIR: join(work, "cfg"), CLAUDE_CODE_TMPDIR: work, CLAUDE_TMPDIR: work, TMPDIR: work, CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC: "1", NO_PROXY: "127.0.0.1,localhost", no_proxy: "127.0.0.1,localhost" });
-const child = spawn(process.env.CLAUDE_CODE_EXECPATH ?? "", ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--plugin-dir", plugin, "--mcp-config", join(work, "mcp.json"), "--strict-mcp-config", "--settings", join(work, "settings.json"), "--permission-mode", "bypassPermissions", "--model", "claude-opus-5-5", "--debug-file", join(work, "debug.log")], { cwd: work, env });
+let native = "", child: ReturnType<typeof launch>;
+const launch = () => spawn(process.env.CLAUDE_CODE_EXECPATH ?? "", ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose", "--plugin-dir", plugin, "--mcp-config", join(work, "mcp.json"), "--strict-mcp-config", "--settings", join(work, "settings.json"), "--permission-mode", "bypassPermissions", "--model", process.env.MODEL ?? "claude-opus-5-5", "--debug-file", join(work, "debug.log"), ...(native === "" ? [] : ["--resume", native])], { cwd: work, env });
 const prompt = (text: string): void => void child.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: text } }) + "\n");
 let turns = 0, buf = "";
 const TURNS = Number(process.env.TURNS ?? 2);
-child.stdout.on("data", (c) => { buf += c; let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line === "") continue; const m = JSON.parse(line);
+async function run(): Promise<void> {
+child = launch(); turns = 0; buf = "";
+child.stdout.on("data", (c) => { buf += c; let i; while ((i = buf.indexOf("\n")) >= 0) { const line = buf.slice(0, i); buf = buf.slice(i + 1); if (line === "") continue; const m = JSON.parse(line); native = m.session_id ?? native;
   if (m.type === "assistant") for (const b of m.message.content) if (b.type === "text") say(`   [${m.parent_tool_use_id ? "helper" : "main"}] says: ${b.text.slice(0, 300)}`);
   if (m.type === "result") { turns++; say(`turn ${turns} ended: ${m.subtype}`); setTimeout(() => { if (turns < TURNS) { say("next prompt sent"); prompt("go on"); } else if (process.env.LINGER) { if (turns === TURNS) setTimeout(() => child.stdin.end(), Number(process.env.LINGER)); } else if (scenario !== "workflow" || process.env.TURNS) child.stdin.end(); else setTimeout(() => child.stdin.end(), 5000); }, 1500); }
 } });
@@ -142,6 +147,9 @@ child.stderr.on("data", (c) => say("stderr: " + String(c).slice(0, 400)));
 const timer = setTimeout(() => { say("TIMEOUT"); child.kill(); }, 90_000);
 prompt("start");
 await new Promise((r) => child.on("close", r)); clearTimeout(timer);
+}
+await run();
+if (process.env.RESUME) { say("---- the session ended; resumed"); await run(); }
 console.log(log.join("\n"));
 console.log(`\n${scenario}: ${requests} model requests, $${cost.toFixed(2)} used of $${BUDGET} (${((cost / BUDGET) * 100).toFixed(0)}%); commands run: ${existsSync(join(work, "steps.txt")) ? readFileSync(join(work, "steps.txt"), "utf8").trim().split("\n").length : 0}`);
 if (process.env.DEBUG_GREP) { const d = readFileSync(join(work, "debug.log"), "utf8"); console.log(d.split("\n").filter((l) => new RegExp(process.env.DEBUG_GREP ?? "").test(l)).slice(0, 30).join("\n")); }
