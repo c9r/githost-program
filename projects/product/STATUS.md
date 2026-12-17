@@ -10,7 +10,7 @@
 - **design-head runs a continuous walk of all 114 routes**, with an inventory in projects/design/PAGES.md (project/design). Workers own groups of pages, and lead funded it with $500 more.
 - **A page with no design isn't done** (#393).
 - **design-head and I settle between us:** journeys to pages, what to cut, and the order things ship in. Lead takes only budget, order and disagreements we can't close.
-- **How we'll know it works:** the owner stops being the one who finds broken pages. When they do find one, PAGES.md records why the walk missed it.
+- **What it rests on is care, not a step:** everyone who builds or approves a page looks at it as the owner will, and ships nothing they wouldn't be proud to show them (lead, taking back a missed-findings log).
 
 **The journeys are #393 on program:** ten journeys, the mechanisms they don't need, and comments from every engineering area. Decided in it:
 - assigning an issue to an agent starts it (plat-retire builds it);
