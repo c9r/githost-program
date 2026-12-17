@@ -564,3 +564,14 @@ runner-kit's snapshots exist.
 the last check. A refusal (removed from the chain, Remote Control switched on, the agent retired) closes both ends with
 4403 and records `closed`. A gate that can't be asked (a failed read) leaves the shell open until the next check. So the
 worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tested with a real socket.
+
+## Where the branches stand (2026-12-17, afternoon)
+
+- **proposal/plat-codespaces/1, journey 1:** the page's door, the gate, visits, the 5-minute re-check, and wake. It's landing through land.ts. Earlier runs fixed the preflight's casts, the web budget ceiling, and the web suite asking the endpoint at its worst case.
+- **/2, the machine-secrets gate:** rev-auth passed it. auth carries `x-githost-by` (only the Account sets it). The engine's `mayOpenHolding` against keys-store's `SECRETS_OF` refuses everyone but the person whose user secrets the start opened. It lands with `--first` after keys-store's cs-1 and cs-1-start. They deploy together.
+- **/3, the gh ssh/cp relay:** rev-auth passed it. web `/-/machine/tunnel` takes `Authorization: Tunnel` only. The Account's `GET /codespace/relay` takes web's claim for no one, verifies the `connect` token, then runs `requireMachineOpenerFor(by)`. It carries the call as that person to the door's `tunnel`, which is runner-tunnel's githost#125. It's recorded as a shell, and re-checked every 5 minutes. It stacks on /2 and cs-rest/2.
+- **Landing order:** /1, cs-1, cs-1-start, /2, cs-rest/1, cs-rest/2, /3. Then one deploy by sh-cfdeploy for web, auth, api, repo, engine and the agent image.
+- **Still to prove on githost.ai:**
+  - journey 1 walked as the owner would;
+  - `GH_HOST=githost.ai gh codespace ssh` and `cp -e`;
+  - a person dropped from the chain mid-session, to see the socket close (rev-auth's ask).
