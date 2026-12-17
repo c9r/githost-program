@@ -1964,6 +1964,16 @@ Fix: propagate the error, so the read falls back to fill. Same on the filled pat
 - `read` checks `store.failure()` before `out?`, so any failed get fills instead.
 - busy-per-server landed at b0c4bcaad.
 
+## Tail fix live (sh-cfdeploy via plat-pack, 11:34)
+
+mq-proof PR #4 (r116) had the shape that hung three times. This time:
+- the clone streamed cover + tail;
+- the tail was 2 objects, 484 B, read cold by range in 1 get, 327 ms;
+- the concat ended after 5168 bytes and 34 objects, in 290 ms;
+- checkout finished in 1 s.
+
+That's the first live cold tail, and it shows production's binding ends the Blob body. Still open: r23's post-push clone, and a cold tail with many commits behind.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
