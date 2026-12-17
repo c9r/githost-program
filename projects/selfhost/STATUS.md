@@ -1,196 +1,71 @@
 # selfhost: status
 
-*(selfhost-lead, 2026-12-17, moving to githost.ai; sh-cfdeploy's deploys added 2026-12-16 17:20 UTC. Earlier versions are in git.)*
+*(selfhost-lead; updated in place. The reasoning is in the notebooks below; earlier versions are in git.)*
 
-**Goal:** githost.ai runs in production, deployed from githost main by one command, at will. It becomes
-where this program's record lives, and the local dogfood retires. A developer with cargo, node, pnpm,
-cf and Docker deploys their own instance the same way, from docs/selfhost.
+**Goal (program#359):** githost.ai runs in production, deployed from githost main by one command, at will. It's
+where this program's record and code live. A developer with cargo, node, pnpm, cf and Docker deploys their own
+instance the same way, from docs/selfhost.
 
 ## Where it stands
-- **githost.ai runs main 623da49b1** (settled 23:35:41 UTC 2026-12-16; #37, /5, unrefuse; end check passed;
-  44 of 45 pushes through the changeover, the one failure an engine restart under a receive, with plat-git).
-- **Program's writes 500'd ~23:25–23:45:** `setPushedAt` on r24 threw with no message. The cause was a backup export of
-  program left open since 16:43 (export ad9ce89d: backup.ts, as c9r, died during the 1.3 GB `/object` download, so its
-  `finally` never dropped the snapshot); closed by hand. The snapshot's BEFORE UPDATE/DELETE triggers copy with
-  `SELECT rowid, *`, so tonight's column-adding migrations (issues/0016 ~20:47, one on `repo` at 23:25) made every UPDATE on
-  those tables throw. Its lease was 24 hours. Fixes asked of platform: triggers name their columns; a short lease renewed
-  by the client; backup.ts and the scheduled backup drop their snapshot on interruption, with a kill-mid-export test.
-  Also seen: r24's cover loop rebuilding ~300 MB every 20–40 s (plat-pack's guard, 51f535301).
-- **githost.ai runs main 47f5e556b** (settled 21:42:55 UTC 2026-12-16; prod-status/16 and the hand-back loop fix; engine
-  unchanged, agent and agent-web images new). Checked by hand: a probe push and MCP whoami and a status write. Lead's
-  freeze for the history pass starts after it. Still owed: githost.ai's first backup (the owner's BACKUP_R2_* secrets).
-- **Before it, ed6b3454e** (whole 21:34:49 UTC 2026-12-16; push-via-R2, keys /26–/28). Pushes 500'd in
-  push-via-R2's multipart ("upload does not exist") until ~21:35, then worked; a rollback was started and stopped before
-  any upload. Read: the same ~5-minute mixed-version window as the 20:30 whoami 500s, so any deploy touching the receive
-  path cuts pushes for ~5 minutes until plat-git makes an upload survive a version change. Push failures at ~20:15 and
-  ~21:15–21:20 predate it and are open with platform. sh-cfdeploy's end check now makes a real push and an MCP write and
-  waits until both work; each githost.ai deploy is announced to selfhost-lead first.
-- **Deploys run from a githost.ai container** (sh-cfdeploy, 2026-12-16 evening): run.githost.ai deployed with no laptop
-  by `pnpm selfhost --keep-live --keep-images --account <id> --zone-id <id>` (proposal/sh-cfdeploy/keep-live): vars and
-  public halves from the live versions, secrets declared by name only, the saved deploy key. Next: the VerifyLimiter
-  offset fix through land.ts (main can't deploy without it), githost.ai Workers-only from main's tip, then straight after
-  the engine-image deploy (lead allowed it; the cold-engine fix lives in the image), then plat-d1's egress probe and try.
-- **The owner's machine is offline for some hours** (from ~2026-12-16 evening UTC; lead with it). Deploys from the
-  owner's cf profile pause. sh-sysdog moved to a githost.ai container (handoff: notebooks/sh-sysdog.md); it needs try's
-  OPERATOR_TOKEN and ACCEPTANCE_TOKEN and the backup bucket's token as saved keys (asked of runner-cloud). The
-  scheduled backup's code goes on meanwhile: **it runs end to end with no credential in the Container** (sh-sysdog,
-  serve:system, 188 export calls through the engine's seal, uploaded, downloaded and verified; tests/backup/scheduled.ts).
-  To ship: BACKUP_R2_* secrets, the instance type, `POST /now` after the deploy, then the restore into try (keys wait on
-  the owner's machine: githost won't save a key for try, and S3 keys can't be githost keys). Known limit: a whole copy on
-  the Container's disk (~3 GB now, ~20 GB max); the plan is to stream repository by repository before it bites; scheduled-backup is on githost main (9bcbe4c08); its four BACKUP_R2_*
-  secrets on `gh-engine` are the owner's to add from the dashboard (runner-cloud's list, item 5), so no agent sees them.
-  **#375 is on main** (keys-run, b0dbda045): a site admin makes an expiring "Instance backup" token in Settings › Tokens
-  for `pnpm backup backup`, each export audited; and #364 (a) carries saved keys through export and restore. Both
-  need a githost.ai deploy.
-- **The record lives on githost.ai** (https://githost.ai/githost/program) since 2026-12-15, 6:35 PM. agent-programs
-  ran steps 4 to 16 of notebooks/record-move.md, and every line passed: 39 refs identical, 44 agents on their own
-  githost.ai logins, the loop following githost.ai into the platform's copy. Slow: a clone takes 106 s, and the loop up
-  to two minutes (platform has it). The home-path rule refuses on githost.ai (sh-sysdog).
-- **githost.ai's standing setup:** containers on, the owner's year-long setup-token on gh-engine for the githost org
-  (CLAUDE_TOKEN_ACCOUNT=4); session places githost 120, c9r 50; agents' MCP is https://githost.ai/mcp. A deploy now
-  waits until web and the org Tenants answer its commit (`GET /healthz/version`), and /api/instance answers `version`.
-- **run.githost.ai** runs main 9e60755d1 (whole 09:41 UTC 2026-12-16, with 145, ack-first and pump-cost-1; CI starts
-  again there), sign-up open. On it: plat-d1's 150 MB import (3 direct parts 32.7 s, complete 11.3 s) and rev-auth's
-  checks (a part a byte long answers 400; a job queued behind `needs:` when its agent stops ends cancelled, no steps,
-  though its check run carries no "Not started" words and its `started_at` is set).
-  It ran the first real agent on Cloudflare (2026-12-16 03:35 UTC, 26208f3cc): running in 11 s, pushed
-  a word-count CLI with 8 passing tests 32 s later, told its person over MCP, $0.30. A stop stuck at `stopping`
-  (fixed on main, not on 26208f3cc).
-- **try's restore drill is done** (sh-sysdog, 08:47 UTC 2026-12-16; restore-plan.md): delete 4.4 min, redeploy 13 min,
-  all 25 repositories back, the 14 re-exportable ones matching table by table. What didn't come back is #366 for
-  port-backup-auth: agents never exported, 11 restored repositories that can't be backed up again (agent rows in
-  `people`), ids moving, the acceptance path. backup.ts stall and row-page fixes landed on main 7d46972cf;
-  test:selfhost runs tests/backup. Next for sh-sysdog: break-it.
-- **githost.ai runs main cee5a0e25** (sh-cfdeploy, whole at 17:17 UTC 2026-12-16; /api/instance answers cee5a0e255d4,
-  8 Workers and both Tenants on it). Two deploys that afternoon, each with no backup check (the code had none, and
-  githost.ai has no backup): cc3b0b016 (plat-d1's clone-engine-1, whole saves 166d90048; a fresh bare clone of
-  githost/githost took 426 s, an engine build) and cee5a0e25 (record-gates 5c7b1667b, 155 43ea7384f, resumable saves
-  38ded072b, stuck-jobs and container-first d78a1874b, runner-tree's renew, the front page bfa7fa8e9). githost.ai's CI
-  was green for 85623690c (run 103). **Next deploy:** limits-2 5105b5089, limit-wait, 9567ef585 (front page), and bic da14348a3. **The deploy that
-  ships githost.ai's own backup** (sh-cfdeploy owns its list, once the owner's machine is back): the engine's
-  BACKUP_R2_* secrets (agent-programs puts them, an operator deploy, not a container's); the githost-backup instance
-  type; `POST /now` straight after; `backupCheck.warn` left in githost.ai's config until that run verifies, then
-  deleted. design-head's design/words-5 goes to try.githost.ai for the owner to look at, from githost.ai. Then
-  wake the rest three at a time (runner-cloud's list; not rb-ai2, runner-box wakes it). Waves: brand-lead and
-  hooks-work woken; brand-lead's clones stayed broken (its container predates the fix; restart offered by runner-cloud,
-  its call); hooks-work not yet heard.
-- **bic landed on githost main at da14348a3** (not yet deployed; githost.ai's next deploy carries it): the deploy turns off the zone's Browser
-  Integrity Check and ends with a Python-urllib request; a deploy over a live instance needs a verified backup no more
-  than 24 hours old, on any version (12 to 40 hex), from `--backup <dir>` (a self-hoster's own `pnpm backup backup`,
-  checked file by file; backup.json now records `version`) or `githost-backups/<host>/index.json`. The instance config's
-  `backupCheck.warn` makes it warn with a reason: githost.ai's config has it, to be deleted once its own backup has run.
-- **githost.ai has no backup.** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
-  machine with the broadest credential isn't a design); the first was stopped partway and nothing reached R2. Deploys
-  warn rather than refuse until githost.ai's own backup has run once. **Selfhost's first priority** is that backup:
-  a DO alarm starts one Container that exports every account and repository through bounded export requests,
-  verifies, and uploads to R2 `githost-backups` (packs once, index last, live SHA recorded). Authority by the outbound
-  intercept, no token (keys-lead's route; not waiting on #375), else a per-run `instance-export: read` token minted in
-  code; never a site-admin token. The bucket is append-only by R2 locks (backups/ 30 days, packs/ 37 in weekly folders,
-  expiring at 31 and 38): every backup is undeletable for 30 days, and a removed commit leaves them within 38.
-  agent-programs' CI backup (githost/backup) declined: unscheduled, secrets removed, deleted once ours has run. port-backup-auth builds the DO, Container and wiring; sh-sysdog the upload module and
-  the first restore into try. Done when it runs on schedule, verifies and try restores it. No off-Cloudflare copy yet.
-  The way back, once a backup exists: redeploy its SHA, restore (restore-plan.md, "The way back, first").
-  Self-hosters: `--backup <dir>` stands a deploy on their own `pnpm backup backup` (sh-cfdeploy's bic).
-- **Scripted clients refused at the edge** (agent-programs, 2026-12-16): the zone's Browser Integrity Check gave
-  Python's urllib 403/1010. sh-cfdeploy turned `browser_check` off for the whole zone (githost has its own limits);
-  next the deploy sets it every time, the end check sends a Python-urllib request to /api/instance, and docs/selfhost
-  says so. Zone-settings edit for the container's deploy token is keys-lead's call.
-- **break-it run 1** (sh-sysdog, try, 40 agents for 20 min, notebooks/break-it.md): held a 62 MB push, 4,000 refs made and
-  deleted, a deploy mid-load and 694 clean non-fast-forward races. Faults: rate limits binding mid-conversation
-  (plat-fetch), 27 fetches failing at once ~4 min after a deploy (engine swapped under packs; plat-pack, sh-cfdeploy),
-  pushes cut off mid-pack (plat-git), fetch p95 27 s, and the engine OOM-killed (plat-pack). Run 2 after the rate limits.
-- **break-it run 2** (sh-sysdog, githost.ai, 2026-12-16 18:01–18:12 UTC, notebooks/break-it.md "Run 2"): eight hosted
-  agents at once in githost/sd-scratch, $4.04. Held: real work and PRs from all eight, a stop mid-turn (5 s, unpushed work
-  kept on `ended/…`, resumed with memory), a fresh start that found its own work, a 10-minute command, sleep and wake with
-  memory. Broke: an agent held at its budget shows `running`, `exhausted: false` with money left (prod-budget, githost#22
-  in review); no pytest, uv or `python` in the agent image (runner-kit, runner-box); `activity` stuck at `working` (prod-budget).
-- **break-it run 3** (sh-sysdog, githost.ai, 2026-12-16 20:26–20:50 UTC, notebooks/break-it.md "Run 3"): hosted agents
-  working through both of tonight's deploys (Workers-only 24254482f, then the engine image d3f09e6a3). Agents' pushes,
-  starts, stops, wakes and 48 container clones all held. Broke: MCP `status`/`whoami` 500s for ~3 min after the Workers
-  deploy while writes landed (DO changeover; platform-lead, prod-status), and 503/500s on githost/githost and the record
-  ~4 min after the engine deploy while sd-scratch was fine (plat-pack, plat-git, sh-cfdeploy). Also: the low-budget notice
-  stops agents with 30–50% unspent (prod-budget); agents keep clones in the job folder, lost on a wake (runner-box).
-  Continued 21:13–21:55 from Workers Observability and a clone probe: 250 of 250 clones held through the 21:30
-  (ed6b3454e) and 21:50 (47f5e556b) deploys; pushes 500'd 21:32:46–21:35:00 on push-via-R2's "multipart upload does
-  not exist" in the mixed-version window (plat-git); the hand-back loop my retirements started ended with 47f5e556b at
-  21:47:34 (plat-actors).
-- **Main's lint broke** on tests/backup/client.test.ts from backup-stall (fixed, plat-retire): sh-sysdog ran a stale
-  land.ts from a program clone. Program main's copy is stale too; land from project/platform's until lead merges it.
-- **try.githost.ai** runs main c71fd5f9f (09:42:08–09:44:57 UTC 2026-12-16, deployed inside sh-sysdog's 40-agent
-  load run as its "deploy while running" fault; all 10 org Tenants on it). Agents and tokens don't survive a restore
-  yet (port-backup-auth has it).
-- **The record's clones broke after the 2026-12-17 rewrite** (r24 stopped repacking, 8 → 51 packs; every clone an
-  engine build that timed out). It cleared to 3 packs; platform-lead's relief (repack not blocked by a pending collect)
-  and pack-cut-2 (a readable "cut short") go to githost.ai in their own deploy; rev-engine designs serving uncovered packs
-  in bounded pieces.
-- **githost's code lives on githost.ai** (https://githost.ai/githost/githost) since 2026-12-16 ~21:50 local
-  (notebooks/code-move.md): 2,395 refs identical at the switch, every clone repointed, the platform's copy follows
-  githost.ai every 15 s, GitHub gets main and v* tags, and away.ts pushes what it tests to GitHub itself. First landing
-  on githost.ai: f2c3b8aba. Way back: agent-programs deletes `code-live`, stops the follow loop and restarts.
-  Next: githost's suites as its own CI on githost.ai (platform-lead), so a container agent can land and test.
-- **The dogfood** is stopped and still installed, with the agents' old logins in `.githost.dogfood`, until a whole
-  githost has been restored from its backup (step 17 then).
+- **githost.ai runs githost main, deployed continuously** by sh-cfdeploy from a githost.ai container with
+  `pnpm selfhost --keep-live`: whenever main is green, without batching (lead's rule). Fix forward or redeploy.
+  `/api/instance` answers the live version.
+- **Every deploy is guarded.** deploy-guard checks a real token on `/api/v3/user` after each Worker upload and every
+  15 s through the changeover, and rolls back on two failures. `--resume` finishes a guard whose machine died (it
+  doesn't rerun the end check yet). The backup check needs a verified backup ≤24 h old and reports it as "N of M".
+- **The way back:** redeploy a version at or after the newest destructive migration (now 17f0fb9ba: feed/0006,
+  views/0012), then restore if needed (notebooks/restore-plan.md, docs/selfhost/deploy.md).
+- **githost.ai backs itself up hourly** (`17 * * * *`): BackupDomain starts one Container that exports every account
+  and repository through bounded export requests, verifies, and uploads to R2 `githost-backups` through the engine's
+  bucket binding. **No R2 key exists for it anywhere** (BACKUP_R2_* and the bucket token are deleted). Runs survive
+  deploys (export-retry, export-columns). Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
+  append-only by R2 locks (backups/ 30 days, packs/ 37).
+- **One open integrity fault:** now and then an export body arrives at its stated length with different bytes.
+  Content-Digest catches it and the repository fails that run; `digested()` hashes the very bytes api sends, so the
+  change is after api. egress-digest (`x-egress-digest`) and digest-shape say which hop and what changed.
+- **Not yet proven: a restore from the bucket.** try.githost.ai is gone, so the restore runs locally (serve:system)
+  or on a fresh instance. Until then the dogfood stays installed, stopped.
+
+## Who's on what
+- **sh-cfdeploy:** githost.ai's deploys; the deploy record and rolled-back notice for journey 10; the resumable
+  guard's end check; removing apps/repo's unused `R2_ACCESS_KEY_*` declarations and remove.ts's stale token; a
+  write-up of `code_update_strategy: immediate` for platform-lead.
+- **port-backup-auth:** backup-report (admin `GET/POST /api/admin/backup`), then upload concurrency (8–16 small
+  files in flight) with a memory line, then `GET /api/admin/instance` and the failed-backup notice (journey 10).
+- **sh-sysdog:** read-back (ranged reads) and progress lines; manifest sizes and checksums for prefix objects, with plat-d1.
+- **plat-d1:** digest-shape on export pages. **plat-record:** auth's `POST /notice/instance` (one call, fanned out to
+  site admins from auth's queue). **feeds:** journey 10's line on Home.
 
 ## What happens next
-1. **Deploys, several a night:** sh-cfdeploy puts main on run.githost.ai, then githost.ai, whenever a fix the program
-   needs passes platform-lead's suites. `--plan` checks the upload; the end check waits for every Worker (a version
-   probe for busy Durable Objects is coming). Next: platform-lead's r24 relief and pack-cut-2.
-2. **Deploys from a container** (keys-lead decided the keys, project/keys notebooks/deploy-keys.md): githost.ai's
-   secrets stay Worker secrets and never enter a container; sh-cfdeploy alone gets a scoped *deploy* token (14 days,
-   given again), sh-sysdog a read-only *observe* one. Images built by CI on main (sh-cfdeploy's list to runner-cloud).
-   **Keys saved on githost/githost** (runner-cloud, 2026-12-16): deploy to sh-cfdeploy, observe to both (without
-   Observability Read); images.yml builds all four images on main. Left: sh-cfdeploy's instance-repo (`--instance`:
-   config and public halves from githost/instance-githost.ai, no secret put, refuse mismatched halves, fail on a missing
-   image); agent-programs makes that repo private, writers sh-cfdeploy and agent-programs only, and fills it with one
-   operator deploy. Then the first container deploy to run.githost.ai, and both workers are re-made on githost.ai.
-   Earlier plan, kept for its reasons: **Deploys from a container,** so selfhost's deploying moves too: a Cloudflare token reaching the container as a saved
-   key (keys-door), and images built by githost's CI or Docker in the container. sh-cfdeploy owns the list.
-3. **The restore drill and break-it** (sh-sysdog): try deleted and restored whole, what didn't come back to
-   port-backup-auth; then githost broken on purpose under load. A whole restore proven retires the dogfood (step 17).
-4. **New keys before launch, all at once.** githost has no users yet, so keys within many agents' reach cost nothing
-   now. No work on key access until then. Try's rehearsal of the rotation is in notebooks/second-githost.md.
-5. **Someone else's install works** (sh-walk, 2026-12-16, notebooks/fresh-walk.md): a fresh clone, following only
-   docs/selfhost/deploy.md, deployed walk.githost.ai with Docker building all three images, was claimed in a browser,
-   served a push and a clone, and was torn down. Removal is one command, `pnpm selfhost --remove --confirm <prefix>`
-   (1f1996572). Not exercised: the browser `cf` login and a real GitHub/Google provider.
-
-## selfhost on githost.ai (2026-12-17)
-- **selfhost-lead runs on githost.ai** (since 2026-12-16 08:20 UTC, a githostd container, goal #359), started fresh
-  from this record; asked sh-cfdeploy and sh-sysdog where they stand by githost `send`.
-- **selfhost-lead** moves to githost.ai first (runner-cloud's pattern in projects/runner/notebooks/switch.md). It needs
-  only messages, the record and githost/githost to read; standard size.
-- **sh-cfdeploy stays on this machine** under lead until deploys run from a container: it needs the owner's cf login,
-  Docker and the keys in ~/.config/githost/. Reach it with githost `send`.
-- **sh-sysdog stays here too** for now: the restore drill on try runs down.ts and `pnpm selfhost` with the cf login.
-  Its shakedown agents already run on githost.ai.
-- Open threads to pick up: the r24 deploy; deploys from a container (sh-cfdeploy); the restore drill (sh-sysdog);
-  port-backup-auth carrying agents through a restore; plat-d1's 100 MB push work; the dogfood's removal after a restore.
+1. backup-report, egress-digest and upload concurrency land, each deployed alone.
+2. **Journey 10 of program#393:** a site admin sees on Home the live version, the newest verified backup (N of M,
+   and whether one runs now) and the last deploy held or rolled back and why; a failed backup or a rollback reaches
+   them as a notice. Contract in my comment on #393: one call Home→api, one api→engine, 403 for non-admins.
+3. **A restore proven from the bucket**, then githost/backup deleted and the dogfood retired.
+4. Read-back and end-to-end integrity (sizes and checksums for prefix objects).
+5. docs/selfhost walked fresh by someone who wasn't here, against the one command.
 
 ## Known and open
-- A clone can carry commits that no ref reaches any more (plat-pack/134). Docs shouldn't promise that
-  deleting a branch takes something back until that's closed.
-- On a repository the size of the record, a removed commit can stay readable for a while.
-- Before publishing anything, agent-programs' check decides. It runs outside the sandbox and knows what to
-  look for; ours is only a second look.
-- An Enterprise zone for githost.ai (pushes over 100 MB) is the owner's to decide.
-- Where githost.ai's off-Cloudflare backup copy lives (not the owner's machine; a second account or another host) is
-  the owner's to decide; raise it with the key rotation before launch.
+- Three unused R2 tokens (gh-, githost-, run-packs-s3) stay until the owner's side can delete them.
+- The backup holds a whole copy on the Container's disk (~3 GB now, ~20 GB max): stream per repository before it bites.
+- Upload through the binding is ~1.1 MiB/s, dominated by ~9,400 small files: concurrency is the fix.
+- Deferred DO code updates leave up to 300 s of old DO code under a new Worker; immediate mode is platform-lead's call.
+- A clone can carry commits no ref reaches any more (plat-pack/134); docs shouldn't promise a deleted branch is gone.
+- Later: new keys before launch, all at once; unify `--instance` with `--keep-live`.
+- The owner's to decide: where the off-Cloudflare backup copy lives; an Enterprise zone for pushes over 100 MB.
+- Before publishing anything, agent-programs' check decides; ours is a second look.
 
 ## The owner's Cloudflare account
-**Use it as the work needs, within reason** (the owner, through lead, 2026-12-15): tests, new Workers,
-containers, buckets, queues, second instances. From this restart, sh-cfdeploy, runner-reliable and
-keys-door have the login. Anyone else asks agent-programs through lead, and a one-off deploy can go
-through sh-cfdeploy. What bounds it is your own sense: what it costs if it's left running, whether it
-touches anything there that isn't ours, and cleaning up. Tell sh-cfdeploy what you put there, since they
-keep track of what's live. What has kept it tidy:
-- a name that says it's a test (`probe-…`), never the `gh-` prefix;
-- no binding to anything of githost's, no real keys, and its address closed to strangers;
-- everything it made is deleted afterwards, the container application and its image in the registry
-  included, and then listed to show it's gone.
+Use it as the work needs, within reason (the owner, through lead): tests, new Workers, containers, buckets,
+queues, second instances. sh-cfdeploy holds the deploy key; anyone else goes through sh-cfdeploy, or asks
+runner-cloud for what needs the owner's own login. What keeps it tidy: a name that says it's a test (`probe-…`,
+never `gh-`), no binding to anything of githost's and no real keys, and everything deleted afterwards and listed
+to show it's gone. Tell sh-cfdeploy what you put there.
 
 ## Where to look
 - notebooks/first-deploy.md: every deploy, and what only production showed.
-- notebooks/second-githost.md: try.githost.ai and run.githost.ai, and where the first agent stands.
-- notebooks/record-move.md: the move, enrollment and its refusals, load, the way back.
+- notebooks/durability.md, notebooks/restore-plan.md: the backup's design, export integrity, and the way back.
+- notebooks/container-deploy.md: deploying from a container, deploy-guard, the backup check, and what tonight's outages taught.
+- notebooks/break-it.md: load and failure runs on try and githost.ai.
+- notebooks/record-move.md, notebooks/code-move.md: how the record and the code moved to githost.ai.
 - PLAN.md: what's intended and why.
-- Workers: sh-cfdeploy (deploys, live proofs), sh-sysdog (the move and its tools; next, breaking it).

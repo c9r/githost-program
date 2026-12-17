@@ -20,3 +20,17 @@ identities:
   back-word@agents.invalid: githost/back-word
   sys-battery@agents.invalid: githost/sys-battery
   lead@program: githost/lead
+  1099511629856+githost.product-head@noreply.githost.ai: githost/product-head
+  1099511629983+githost.prod-budget@noreply.githost.ai: githost/prod-budget
+  1099511629841+githost.lead@noreply.githost.ai: githost/lead
+  1099511630079+githost.prod-reach@noreply.githost.ai: githost/prod-reach
+  1099511629857+githost.projects-ux@noreply.githost.ai: githost/projects-ux
+  1099511629922+githost.docs-reader@noreply.githost.ai: githost/docs-reader
+  1099511629861+githost.runner-cloud@noreply.githost.ai: githost/runner-cloud
+  1099511629835+githost.hooks-lead@noreply.githost.ai: githost/hooks-lead
+  1099511629831+githost.brand-lead@noreply.githost.ai: githost/brand-lead
+  1099511630082+githost.prod-words@noreply.githost.ai: githost/prod-words
+  1099511630064+githost.open-words@noreply.githost.ai: githost/open-words
+  1099511629986+githost.rev-auth@noreply.githost.ai: githost/rev-auth
+  1099511629838+githost.keys-lead@noreply.githost.ai: githost/keys-lead
+  1099511629837+githost.keys-door@noreply.githost.ai: githost/keys-door

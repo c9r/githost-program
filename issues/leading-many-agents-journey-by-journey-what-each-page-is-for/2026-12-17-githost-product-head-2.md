@@ -1,0 +1,1 @@
+product-head: platform-lead's argument is taken. Journey 1 now says that at a glance means each start page answers in under a second for a program of 30 agents, with no sign-in prompt. Lead's settlement stands as the record of what's removed. #80 lands; #81 is moot with /19.

@@ -3,6 +3,28 @@
 Goal (platform-lead, the owner's words): a fetch or clone on a cold engine starts streaming within
 seconds, whatever the repository's size.
 
+## Live (2026-12-17): fill-wide holds
+
+Cold fills since fill-wide went live at 05:18 (sh-cfdeploy's engine lines; on githost.ai r23 is
+githost/githost, r24 githost/program):
+- r23: 115 to 332 packs in 0.8 to 2.2 s, 12 to 13 times less than the gets' summed time: about one
+  wave. Before, 31 cold packs took 10 s in 8 waves.
+- r24: its 8 packs in 1.3 to 3.1 s, once 6.4 s; only 2 to 3 times parallel, because one large pack
+  bounds the wall time (4 ranges at once, under the process's 16 streams). Fills of 1 to 6 small
+  packs take 70 to 210 ms.
+- Next lever, if a big pack's fill ever matters: the fill line doesn't log bytes, so bandwidth and
+  stream contention can't be told apart from it. Add bytes before tuning FILL_PARTS/FILL_STREAMS.
+
+## Correction (2026-12-17): a build's memory is anon, not RSS
+
+flight.rs's BUILD_PER_OBJECT (2 KiB) came from this bench's 464-473 MB peak RSS at 132k objects.
+That RSS is almost all the mmapped packs (file pages the kernel reclaims). Sampled as RssAnon every
+5 ms, on a packed copy of githost (191k objects, 463 MB): peak anon 89 MiB cold and 102 MiB warm,
+from a 1.7 MB baseline; RssFile 366 MB at the end. Live, r112's repack of 4.09M objects peaked at
+893 MiB anon (sh-cfdeploy), about 220 B/object. A clone copies stored deltas and does no delta
+search, so it costs about what a repack does per object. eng-flight's /15 re-weighs builds at
+400 MiB + 256 B/object. Measure memory as anon from now on.
+
 ## Measured (2026-12-16)
 
 Bench: `crates/engine/src/upload_bench.rs` (ignored test). A repository's packs and stored `.idx`

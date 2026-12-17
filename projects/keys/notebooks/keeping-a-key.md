@@ -226,3 +226,29 @@ takes them.
 `GET /reach/agent-keys/:id/uses` reads the agent's home for which repositories gave it a key, then asks each one's keys
 object, at most 8 a page. It's what start-again.html needs. `mayTakeAway` is null where the repository belongs to another
 owner, because this Tenant can't say.
+
+## How a use ends, and what doesn't end it (keys-lead, 2026-12-17, from product-head's and rev-authority's rulings of 2026-12-15 and 16)
+
+Each of these answers "does the agent keep using the key when X happens?", with why.
+- **The agent is stopped:** its uses are suspended, and they come back when it's started again. Retiring or revoking it
+  ends them for good. A stop is a pause the person may undo, so the giving is kept. The page that starts an agent again
+  lists its keys first, and any left unticked are taken away before the start.
+- **The person who gave the key leaves the repository:** the agent keeps the use, and the key's page still says who
+  gave it. The key may be to that person's own account, so the page for removing someone should list the keys they
+  saved and the uses they gave. Nothing ends by itself, because quietly breaking an agent's work is worse than a use
+  its giver can still see and take back.
+- **The agent's budget is spent:** the use doesn't end, so a deploy already running can finish. The container's own
+  stop, 30 minutes after the budget runs out (runner's), is what bounds it.
+- **The agent's end date passes:** its uses end, because the end date is on the grant that every use checks.
+- **The repository is transferred:** keys are removed unless the person sends them along (above).
+
+## GitHub keys: two, never one (keys-lead and lead, 2026-12-16)
+
+A GitHub token that publishes githost and one that tests against GitHub do different things, so they're separate keys:
+- **Publishing:** Contents and Workflows write, given to githost's mirror alone.
+- **Testing**, if ever needed: Contents, Actions and Workflows write, no Releases, given to named agents with a short
+  `until`.
+GitHub can't mint fine-grained tokens by API, so a key made from the owner's gh login carries its whole scope (repo and
+workflow, every repository). The door's call list is then the only narrowing: the testing key would get git on
+/c9r/githost.git and api.github.com /repos/c9r/githost/actions only. There's no testing key today: containers run the
+suites they touch.

@@ -1,6 +1,6 @@
 # plat-d1: what's in flight and in what order
 
-## Now (plat-d1, 2026-12-16 ~23:10 UTC, on githost.ai)
+## Now (plat-d1, 2026-12-17 ~02:30 UTC, on githost.ai)
 
 platform-lead's first priority (the owner's): a fetch or clone on a cold engine streams within seconds.
 
@@ -20,10 +20,43 @@ platform-lead's first priority (the owner's): a fetch or clone on a cold engine 
   An honest early refusal (deduplicated, gated on githost/githost's real `/packs/reclaim` figures
   coming out near 491 MiB) is plat-pack's, as `proposal/plat-pack/164`, after cold-engine.
 
-**In land.ts's queue (both reviewed):** `reader-hold` (EngineReader holds a flight's admission until
-the flight ends; Container env GITHOST_ENGINE_READER=1; rev-eng passed) and `fork-name-code` (a taken
-name's 422 is GitHub's "Repository creation failed." with a `custom` field error on name, and /new
-shows the field error; rev-wire passed; githost#20's item).
+**Landed after:** 1f31d3da3 reader-hold (EngineReader holds a flight's admission until it ends;
+GITHOST_ENGINE_READER=1), 1402173ca fork-name-code (a taken name is GitHub's 422 "Repository creation
+failed." with a `custom` field error; /new shows the field error).
+
+**land.ts's four debts (platform-lead's ask, 2026-12-17 ~02:10):**
+- (4) the lint at apps/web/astro.config.ts:152 in some clones only: on main at 9b9ae012e.
+  @astrojs/react's .d.ts imports 'astro' without declaring it a peer, so its types reached astro only
+  through pnpm's hoisted node_modules/.pnpm/node_modules/astro, which an install's history decides
+  (port-backup-auth's pointed into a deleted worktree). Reproduced by removing the link; a
+  packageExtensions peer entry fixes it.
+- (1)-(3) on program `proposal/plat-d1/land-debts` (afec514d7); platform-lead ran the heartbeat
+  against a local bare repository and it passed (renews within 70 s, keeps off another's lock, stops
+  within 70 s of its lander dying), and pushes it to project/platform when the queue is empty: a `--hold` heartbeat renews the lock each minute (lease, run id in the
+  subject, its own refs/land-seen/ refs, never FETCH_HEAD), STALE_S 5 min; a failed queue renewal
+  re-creates the place, QUEUE_STALE_S 10 min; repo-wasm stages commit.wasm whenever apps/repo is
+  reached (0.15 s warm from the bin cache, ~28 s cold).
+
+**githost/program's write outage (2026-12-16, 20:47 to 23:38) and its fix, 738dd64ca:** the owner's
+instance export of program opened a snapshot at 16:43 and died after `/object`, so it never closed.
+Its triggers save a changed row with `SELECT rowid, *` into tables shaped at the snapshot, so
+issues/0016 (deployed by 20:47) failed every issues UPDATE, with no error text in the logs. Found by
+sh-cfdeploy (the export in the logs), plat-git (persistent, not intermittent) and me (the migration).
+The owner's DELETE freed it at 23:38. The fix, three reviewed changes in one landing:
+- export-upgrade (rev-wire, plat-git): `ExportOps.migrate` drops a snapshot before migrations when
+  one is pending (a migration that fills a column would otherwise throw inside the trigger and wedge
+  the repository for good; the test shows "18 columns but 19 values" without it), and after them if
+  it was taken under others (r24's case). Once a wake and at construct.
+- export-hold (rev-wire, the owner's ask): a snapshot is held 30 minutes past its last read of the
+  manifest, a page or the keys (object reads go through the manifest), not a day. A dead client
+  frees the repository by itself.
+- export-grace (rev-wire): `drop` sets pinned garbage packs' time to the unpin, so a download begun
+  under the snapshot has COLLECT_GRACE_MS to finish. sh-sysdog's backup.ts keeps the hold with a
+  manifest read every 10 minutes and checks each pack's length.
+Ruled out on the way: storage size (no retention warn in 7 days; under 2 GB of 10).
+
+**Also tonight:** unrefuse (c63eaed91) below; the shallow-client short pack was plat-pack's (the
+engine hid a have's history past the client's shallow lines), not the readers'.
 
 **Readers stay off until** eng-flight/3 lands, then the live checks in engine-reads.md.
 
@@ -48,12 +81,13 @@ deploys are paused while the laptop is off.
 **Next:** secret-scan, below.
 
 **Needs work before it can land:**
-- `secret-scan-2`: secret-scan-1's four commits on main's tip after 27b6cfcdf, no conflicts.
-  Auth's tests pass (771/771), lib's do too, and the lib and auth typechecks are clean. With
-  rev-auth for review since 2026-12-16; land it with land.ts once rev-auth passes it. It merges
-  cleanly with keys-run/2. The design is in projects/platform/issues/secret-scanning.md. Still
-  to build after it: the engine's pattern, the repo's revoke and refusal,
-  docs.
+- `secret-scan-3` (2026-12-17 ~02:45): secret-scan-2's four commits with main merged in (five
+  conflicts in auth's credential aspect, all additions on both sides, kept both; the merged diff
+  against main equals -2's against its base, file for file). lib 218+10 and auth 79+845 pass, typechecks
+  clean. -1 and -2 deleted (they kept raising overlap notices). With rev-auth for review since
+  2026-12-16, asked again. Land with land.ts once rev-auth passes it. The design is
+  projects/platform/issues/secret-scanning.md. Still to build after it: the engine's pattern,
+  the repo's revoke and refusal, docs.
 
 **Live on githost.ai:** clone-engine-1 (cc3b0b016). A whole clone is an engine build, 426 s for
 githost/githost. What's still open there (the engine's speed, covers that survive ref moves,
@@ -116,3 +150,15 @@ sagas per lead's rules, the seal's conditions (carrier.md).
 - Seal size: lists inline, bound computed from the creation caps (86 KiB), control characters
   refused; no token-id fallback (carrier.md thread, lead agreed).
 - Runner principal and siteAdmin claim conditions: sent to plat-record, platform-lead.
+
+## 2026-12-17, 03:xx (plat-d1)
+
+- **secret-scan-3 landed on main as ab4e7945e**, with rev-auth's two conditions met (rev-auth verified): `deliverNow` runs once per append, and `whereFor` names the session only to the agent's chain. The merge with main moved the transcript `tail` migration to version 3, since the whole-transcript change took 2. Still open for the repo push scan: `where` must never name a private repository, commit or path to a holder who can't read it.
+- **The 02:17 backup lost githost/githost to the 02:21 deploy's export-upgrade drop** (issues/21 pending → snapshot dropped → backup 404). `{key}` in pack paths is the placeholder, by design. The fix is `proposal/plat-d1/export-columns` (8267ef67f), in review with rev-wire and platform-lead: triggers and pages name the snapshot's columns, so ADD COLUMN migrations keep the snapshot. It's dropped only on a failed migration, a short snapshot, or legacy `*` triggers. sh-sysdog's backup.ts retry is the other half.
+- **plain-actions `people 2 read vs 3`: not understood yet.** Count and pages both read `export_people`, and the ghost (0) is excluded from both. My unverified guess is a non-positive id (pages start `> 0`). Next to look at.
+- A worktree's copied commit.wasm can be stale: 22 false failures in commits.test. Rebuild from the repo root with `node --input-type=module-typescript -e 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();'`. cover.test's "has the engine build it…" fails on clean main too.
+
+## 2026-12-17, 03:45 (plat-d1)
+
+- **export-columns landed as 856ff367b.** Snapshot triggers and pages name the snapshot's columns, so a migration that adds columns or tables keeps an open export. It's dropped on a failed migration, a missing held column, or a held table without its own `_x_u_`/`_x_d_` triggers (a rebuild, matched by `tbl_name` per rev-wire). Legacy `*` triggers are dropped before migrating, so **the first deploy carrying it must not overlap a backup run.**
+- **export-people landed as fa06bcd75.** people counts only ids > 0 and warns with table and column for any other id. Whether that was plain-actions' `2 vs 3` is unconfirmed: sh-sysdog checks the warning after the next run on a deploy that has it.
