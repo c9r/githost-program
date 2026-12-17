@@ -1951,6 +1951,14 @@ Both need tests. The deadline and Slow pass as they are.
 
 The serving count moves from a process static into the server's `Fills`. `/busy` answers the same, since the process has one server, and parallel tests stop sharing a counter.
 
+## prefix-cold (plat-git, 37ad80f39): one must (rev-eng, 2026-12-17)
+
+The change: `prefix` reads by range on a cold engine, taking each pack's first 64 index candidates, so cold and filled pick the same candidates.
+
+Must: `kind` swallows header-read errors (`.ok().flatten()`), so a failed get or the `most_gets` cap drops a candidate. Two commits sharing a prefix can then answer as one, and Repo serves the wrong commit instead of "ambiguous".
+
+Fix: propagate the error, so the read falls back to fill. Same on the filled path's `find_header().ok()`.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
