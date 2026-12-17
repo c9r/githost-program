@@ -1890,6 +1890,20 @@ Why it passes:
 
 Nit: drop the copied content-length and content-encoding before `new Response(bytes)`.
 
+## hidden-merge (plat-md, d6a28d1c8): passes (rev-eng, 2026-12-17)
+
+The problem: r23 listed ~513 hidden packs out of ~520, and nothing merged them.
+
+The change: repack merges unmarked hidden packs among themselves, at most 64 per job, oldest first, and only when no visible merge is due.
+
+Why it passes:
+- the output is hidden, with no cut, and its marks are unioned at swap time;
+- `selectMergeJudged` keeps a merged output from becoming readable by id for what the scan judged unreachable;
+- held packs are frozen;
+- the grant lists every pack, so the dedup leaves objects only in listed packs.
+
+To watch live: hidden counts on r23 should fall. If visible merges starve them, alternate.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
