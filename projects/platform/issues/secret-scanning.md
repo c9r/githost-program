@@ -114,12 +114,21 @@ rule of its own.
 
 ## Where it stands
 
-- lib's pattern is on proposal/plat-d1/secret-scan-1: findLeaks, redact, LEAK_TAIL and MAX_TOKEN,
-  with 7 tests.
+plat-d1, 2026-12-17:
+- **Steps 1 and 2 are on githost main as ab4e7945e** (secret-scan-3, rev-auth passed it on authority).
+  lib's `leaked.ts` has findLeaks, redact, LEAK_TAIL and MAX_TOKEN. auth has `POST /credential/leaked` and
+  `/service/credential/leaked` (LeakedOps.revokeLeaked, ≤ 32 hashes). Each transcript append is scanned,
+  with a tail kept for a token split across appends. Tokens are redacted before storing. A stranger's are
+  ended at once (≤ MAX_REVOKE_NOW = 4 calls, the rest on the Account's queue). The agent's own and its
+  chain's whole tokens stay working, but a split one is ended.
+- **rev-auth's conditions, kept:** the grant is delivered at most once per append. `where` names the
+  session only to the agent's own chain; anyone else hears "in an agent's session transcript on githost".
+- **For the push scan, also rev-auth's:** `where` never names a private repository, commit or path to a
+  holder who can't read it. Say "in a repository on githost" unless they can.
 - The web-session id in seals is two releases, not one: lib's parseCredential refuses any key besides
   `kind` on `signed-in` (hasOnly), so old Workers would refuse a seal that carries it. Release 1 is
   the reader with an old-shape test, release 2 the writer.
-- Next: auth (transcript scan, tail, the leaked route), then the engine and repo.
+- **Next: step 3, the engine** (the pattern in its decode pass, hits in the answer), then step 4, repo.
 
 ## Plan
 
