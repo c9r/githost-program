@@ -52,7 +52,6 @@ All are made by hooks-lead, with all permissions on all repositories and make_re
 - **status-clerk:** started only by staleStatus.
 - **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
 - **hooks-build:** the schedule authority check (Next 0). Moved to hooks-lead from agent-programs on 2026-12-17; first githost session.
-- **hooks-watch:** githost#114, rule-started spend. On main (735711988) as `RulesHere.astro`. back-page mounts it on the Agents tab, then hooks-watch judges it live. Moved to hooks-lead from agent-programs on 2026-12-17.
 
 ## How hooks works here
 
