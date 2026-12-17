@@ -21,6 +21,15 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-17, 04:30 UTC).** **githost.ai has a verified backup holding githost/githost and githost/program**
+(`githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`: 77 of 79 repositories; githost/githost exported in 27.5
+min). The two failures are plain-actions and an acceptance scratch repository. Deploys are open again, and d7b01266f went out at 04:23.
+**Remote Control:** the owner-only opt-in is on main (acc86872c) but not in that deploy. The credential store (login-1)
+and githostd's image (#56, waking by `claude respawn` so the owner's link holds) are in review fixes. All three go in the
+next deploy, which waits on no backup run. The laptop check is settled: agent-programs' E15/E36 on the owner's login.
+c9r sets `CLAUDE_LOGIN` (gh-engine) plus `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) now, using a login made for githost.ai
+alone. Org membership can't be read through GitHub's endpoints (githost#64, platform).
+
 **Newest (lead, 2026-12-17, 03:15 UTC). The laptop move is called off, and Remote Control into githost.ai sessions is the
 program's first priority.** The owner wants to talk to the lead directly from the Claude app, then to any agent they opt in.
 runner-cloud runs it end to end (projects/runner/notebooks/remote-control.md on project/runner): keys-lead owns the
