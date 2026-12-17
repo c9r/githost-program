@@ -245,3 +245,65 @@ githost `proposal/keys-login/cs-2`, one commit on cs-1, with rev-auth. Two landi
   "holds the login" line read from the keys object.
 - **Known:** the "same start asks again for a version it was given" case is logged (`claude-login-again`), not
   audited: the codespaces path has no audit wired yet.
+
+## The fold: saved keys and key asks into the secrets (keys-store, 2026-12-17)
+
+After cs-2 is deployed and tested. What it decides, beside "Saved keys fold in too" above and MECHANISMS.md §9
+(project/architecture): a held-back secret is an attribute of a GitHub secret, never a store of its own.
+
+**A saved key is a held-back Codespaces secret.** Its "where it may go" is the secret's `where` (KeyPlace.Place, the same
+shape). Per level, as GitHub selects: a person's (selected repositories), an org's, a repository's. A key a workflow
+uses is an Actions secret, as today. The keys object's saved-keys tables, routes, client, pages and its stand-in list
+go. The key door asks one thing per use: `POST /api/runner/secrets/use` (cs-1b) names the stand-in id the start gave
+(`r<R>:NAME`, `a<id>:NAME`), and the keys object of that level answers the box only while the secret still has that
+`where` and still applies to this start's repository. So taking a key away still works from the next request, and every
+use is a row there: the "recorded use" is the held-back secret's, at its level.
+
+**KeyAsk goes.** An agent that needs a key says so where people already answer it: a comment on its issue, or a
+question to its person. The person sets a secret. There's no ask object, no ask wording, and no ask on the agent page.
+A secret's page links to where it's used. That's the conversation and GitHub's own surfaces, not a mechanism.
+
+**known-keys.ts stays, as what it is:** the form's suggestion of hosts for a well-known name, and a stand-in's prefix so
+programs that check a key's shape accept it. Nothing is judged by it after a person saves. That's data for a form,
+not a vendor registry. The door goes only by the secret's own `where`.
+
+**The mirror's token** moves into the mirror's settings (keys-run), as a webhook's secret lives in its hook.
+
+### One name rule, in one place
+
+`packages/lib/src/secret-names.ts`, used by Actions (ci-secrets-ops), Codespaces (codespaces-ops and its Repo
+front), auth's claim, the engine's start, and devcontainer's env names:
+
+- GitHub's: letters, digits and underscores; not a digit first; not `GITHUB_`; upper-cased; at most 255 (GitHub's).
+- githost's own, refused at every scope: `GITHOST_`, `GITHOSTD_`, `CLAUDE_ENV_FILE` (the runtime's).
+- The subscription rule, said once: `CLAUDE_CODE_OAUTH_TOKEN` and `REMOTE_CONTROL_CREDENTIALS_JSON` only from a site
+  administrator, only at an account (never a repository), the second only at a person's own account. auth still
+  decides who the caller is. The rule says which names need what, and each caller asks it.
+
+Today the first is written five times (ci-secrets-ops, codespaces-ops, keys-parse, the engine's codespace-secrets,
+devcontainer), and the subscription rule three times (auth's codespaces-ops, Repo's codespaces front, api's REST).
+
+### Rings, per purpose (architect's ask, my read)
+
+What exists now, and why:
+
+| Ring | Sealed by | Opened by | Holds | Why it's its own |
+| --- | --- | --- | --- | --- |
+| DATA_KEYS (symmetric) | repo | repo | Actions secrets, webhook secrets, each level's GitHub public-key private half, exports | data at rest that repo itself must open: it hands Actions secrets to a job, signs hooks, opens a `gh`-sealed PUT |
+| KEYS_PUBLIC_KEYS → KEYS_PRIVATE_KEYS | repo (public half) | the engine only | Codespaces values, held-back ones included, the login, the runtime credential | repo stores and serves them, but can't open them. Only the machine's start and egress can. A repo bug or a leaked DO read shows boxes. |
+| CLAUDE_KEYS | auth | the engine | the Claude store | goes in cs-2b |
+
+**Proposal:**
+- **Two rings.** DATA_KEYS for data at rest that repo opens, and one "opened only by the engine" pair. KEYS_* is that pair (rename it `ENGINE_SEALED_*` if the name should say its purpose). The contexts sealed-box binds
+  (`codespace-secret r12 NAME`, …) keep one purpose's box from opening as another's.
+- **Actions secrets stay on DATA_KEYS:** a job needs the value in the open, as on GitHub, and repo hands it over.
+- **One thing to settle with architect:** "every secret store seals at rest under one data-at-rest ring" would put
+  Codespaces values on DATA_KEYS. That loses what the engine pair buys, so I'm keeping the pair, as architect allowed
+  ("if it's what makes a held-back value openable only at egress").
+
+### Order
+
+cs-3, one branch per step, through the merge queue:
+1. secret-names.ts, and every caller onto it.
+2. cs-1b: held-back secrets as stand-ins at the start, and `/secrets/use` at the door.
+3. Saved keys, gifts and KeyAsk go: the keys object keeps only the codespaces aspect.
