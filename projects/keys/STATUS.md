@@ -44,8 +44,6 @@ keys-run has that. What's left:
     because lead's RC session would end.
   - Next after tonight: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
     to stop the session (stream-ux ships "stop its session" until then).
-  - Until then, the setup-token already rotates through githost (the githost org's Claude key wins over the secret).
-    The login still needs the secret and a stop and start of the session (program STATUS, "Rotating").
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
   sealed so only the engine opens it, handed through the door's `login.internal` once per container start to one lease
   holder, only for an agent opted in by `CLAUDE_LOGIN_PERSON`. Never logged, exported or backed up. Deploy and checks
