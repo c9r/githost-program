@@ -216,6 +216,17 @@ most likely the search alarm's fill: gh-repo's commit walk of r112 fails (422, t
 try fills the pack, 34–39 s. So a fetch of a large repository waits on whole-pack fills. That's the next item
 for the bar.
 
+**2026-12-17 09:21, 17f0fb9ba (/17 and /18: a fetch with haves on a cold cache reads by range):**
+
+| operation | path | first line | first pack byte | total | received |
+|---|---|---|---|---|---|
+| clone (cold) | stream | 1.0 s | 1.0 s | 190.4 s | 2.08 GiB |
+| fetch (20 behind) | engine | 3.3 s | 3.7 s | 3.8 s | 999 KiB |
+
+`githost engine d0fd: cache cold, read by range (69 gets of 7488 KiB, indexes in 0.0 s); gate 0.0 s`. The fetch
+read 7.3 MiB in 69 ranged gets instead of waiting on a 2 GiB fill, and dropped from 32.3 s to 3.7 s. **The size bar is met
+for clone and fetch** on a 2 GiB repository: first byte within seconds, cold.
+
 **The clone, at 60%: fails.** A cold clone at 06:53:20 and another at 06:55:42 each gave 121 s with no
 `remote:` line, then `githost: the engine answered this clone whole, after its negotiation; try again`, exit
 128, no bytes. From sh-cfdeploy's lines:
