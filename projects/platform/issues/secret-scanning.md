@@ -138,6 +138,8 @@ plat-d1, 2026-12-17:
   - rev-eng's cost note, a follow-up: `look_made` indexes the made pack in scratch and `store` indexes it
     again into the pack dir. Nothing for an ordinary merge; twice the work for a carrying merge or fork
     sync. Fix: index once in scratch and move `pack-<sum>.{pack,idx}` in once it's clean.
+    Proposed as `proposal/plat-d1/index-once` (look_made uploads, then renames the scratch pack and index
+    into the pack folder); with rev-eng for review.
 - **Still not scanned:** imports and a mirror's inbound fetch. Outbound
   mirror pushes aren't scanned by choice: tokens there leave githost rather than being stored.
 - `/service/credential/leaked` has no caller now that the Repo goes through the queue: remove it.
