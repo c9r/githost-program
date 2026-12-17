@@ -21,7 +21,12 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
   rebuilt without carrying rowid (SQLite's create-copy-drop-rename): rowids renumber, so `top` and
   the saved `_rowid_`s point at other rows and pages read wrong, silently. Asked to record each
   table's rootpage at the snapshot and drop on a change (fails safe under auto_vacuum). Noted: a
-  backfill on a big table copies every row at or below `top` into the saved table.
+  backfill on a big table copies every row at or below `top` into the saved table. Fixed at
+  efe9160c6 by a better test than rootpage: a held table must still have its `_x_u_`/`_x_d_`
+  triggers (a rebuild's DROP TABLE takes them). Passes; suggested matching by `tbl_name` for a
+  rename-first rebuild that keeps the old table.
+- **plat-d1 export-people (d999544c9): passes.** `people` counts only ids above 0, as its pages serve
+  them; an id at or below 0 restored to the ghost already. A snapshot warns with its table and column.
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
