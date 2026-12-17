@@ -124,7 +124,14 @@ const hold = process.argv[2] === "--hold";
  * the same batch.
  */
 const firstAt = hold ? -1 : process.argv.indexOf("--first");
-const firstWhy = firstAt < 0 ? undefined : (process.argv[firstAt + 1] ?? "").trim();
+// A stale copy hands its run to the current one with argv, and with LAND_FIRST as well: plat-codespaces' --first was
+// lost in that hand-off once (2026-12-17, cause not found), and its landing waited 16th in line.
+const firstWhy =
+  firstAt >= 0
+    ? (process.argv[firstAt + 1] ?? "").trim()
+    : !hold && process.env.LAND_PROGRAM !== undefined && (process.env.LAND_FIRST ?? "") !== ""
+      ? (process.env.LAND_FIRST ?? "").trim()
+      : undefined;
 const unknown = hold
   ? []
   : process.argv.slice(2).filter((a, i) => a !== "--dry-run" && a !== "--all" && i + 2 !== firstAt && i + 2 !== firstAt + 1);
@@ -136,6 +143,8 @@ if (unknown.length > 0 || firstWhy === "" || firstWhy?.startsWith("--") === true
   );
   process.exit(2);
 }
+// Said at once, by every copy that runs, so a lost --first shows in the first lines and not 16 places later.
+if (firstWhy !== undefined && !hold && process.argv[2] !== "--run") console.log(`land: --first: ${firstWhy}`);
 const dryRun = process.argv.includes("--dry-run");
 const all = process.argv.includes("--all");
 
@@ -384,11 +393,22 @@ if (!hold) {
     if (shown.status !== 0) stop(`git show failed:\n${shown.stderr.trim()}`);
     writeFileSync(current, shown.stdout);
     console.log(`land: this copy isn't project/platform's current land.ts; running that one (${current}).`);
-    const r = spawnSync(process.execPath, [current, ...process.argv.slice(2)], {
+    // Not spawnSync: a stale copy killed while its current one ran left that one running, orphaned, holding its
+    // queue place and writing into the same log, so a new run's lines and the orphan's mixed (plat-codespaces'
+    // "lost" --first, 2026-12-17). A signal to this copy goes on to the current one; and the current one, on its
+    // side, ends itself once this copy is gone (below).
+    const child = spawn(process.execPath, [current, ...process.argv.slice(2)], {
       stdio: "inherit",
-      env: { ...process.env, LAND_PROGRAM: top },
+      env: {
+        ...process.env,
+        LAND_PROGRAM: top,
+        LAND_PARENT: String(process.pid),
+        ...(firstWhy === undefined ? {} : { LAND_FIRST: firstWhy }),
+      },
     });
-    process.exit(r.status ?? 1);
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => child.kill(signal));
+    const code = await new Promise<number>((done) => child.on("exit", (c, sig) => done(c ?? (sig === null ? 1 : 130))));
+    process.exit(code);
   }
 }
 
@@ -577,6 +597,19 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
     release();
     process.exit(130);
   });
+// Run in a stale copy's place (LAND_PARENT): once that copy is gone, so is whoever started this, and a run nobody
+// waits on mustn't keep a queue place or move main. Checked between steps: a check under way runs to its end.
+const parentPid = Number(process.env.LAND_PARENT ?? NaN);
+if (!hold && Number.isInteger(parentPid) && parentPid > 0)
+  setInterval(() => {
+    try {
+      process.kill(parentPid, 0);
+    } catch {
+      console.log("land: the copy that started this run is gone; stopping, and giving up its place.");
+      release();
+      process.exit(130);
+    }
+  }, 5000).unref();
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
