@@ -47,8 +47,8 @@ deploy and before the old store's refresh at about 12:22 PM Pacific. The store a
    landed, so the lead's session doesn't drop tonight.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
-6. Security musts live: a stopped agent's schedule stops (met, probed live with a suspended agent; "stop" is being
-   renamed so it means the agent, and ending a session gets its own name, platform); the mirror leak is closed. platform,
+6. Security musts live: a stopped agent's schedule stops (met for a suspended agent, probed live; what "stop" means
+   for a person is product-head's and architect's to settle, then platform builds it); the mirror leak is closed. platform,
    hooks, keys.
 
 ## The owner's threads
