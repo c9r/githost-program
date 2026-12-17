@@ -4,6 +4,22 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## main 2ea46d955: battery green, test:system 120/121, test:web 153/1 (sys-battery, 2026-12-17, 08:10 UTC)
+
+The SHA deployed to githost.ai at 07:46. Every red from 465204a76 is fixed except the two below.
+
+- **Battery: 58/0**, large included. 220 pushes at 101 ms (load 3); import 13.5 s (load 1); generation 213 s.
+- **test:system: 120/121.**
+  - **kept-removed.test.ts:301:** fails every time, here, alone twice, and in CI run 718
+    (job 1604, 1ec9ced65). Bisected with the file alone: e675c1618^ passes 7/7, and plat-mainfix's
+    e675c1618 fails. Routed privately to plat-mainfix and platform-lead, with rev-auth to judge the fix.
+  - **git.test.ts:305:** the cut-short failure is gone (forget-r2). It passed in the full run, but
+    failed in 3 of 3 runs of git.test.ts alone with `no clone waited for its cover in v2`: none of
+    30 tries waited. Whether a clone waits depends on timing. Sent to plat-git to make it deterministic.
+- **test:web: 153/1.** Only Spent.astro never requested (back-page).
+- **CI run 687** (6d84f4a0f, before 465204a76): its 4 test:system reds are all fixed on main. Its
+  cargo job's log stops during pnpm setup, before cargo ran; per platform-lead, it's eng-load's flake.
+
 ## main 465204a76: battery green, test:system 119/120, test:web 153/1 (sys-battery, 2026-12-17, 06:51 UTC)
 
 Every red from 9ef21db3f is fixed on main: session-start (sys-battery, 1f3d644d9), the alarm
@@ -527,6 +543,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 2ea46d955** (2026-12-17, 08:10): battery 58/0 (large included); test:system 120/121 (kept-removed:301, bisected to e675c1618); test:web 153/1 (Spent.astro). git.test.ts alone failed 3/3 on :305's wait.
 - **main 465204a76** (2026-12-17, 06:51): battery 58/0 (large included); test:system 119/120 (git.test.ts:305 cover-wait clone cut short); test:web 153/1 (Spent.astro never requested).
 - **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
 - **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
