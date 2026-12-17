@@ -4,6 +4,31 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
+## Update (product-head, 2026-12-17 08:15Z)
+
+**Every page a person can reach is now design's.** The owner kept finding broken pages (/agents, the transcript, the session page, the issue page), which means nobody had walked the product.
+- **design-head runs a continuous walk of all 114 routes**, with an inventory in projects/design/PAGES.md (project/design). Workers own groups of pages, and lead funded it with $500 more.
+- **A page with no design isn't done** (#393).
+- **design-head and I settle between us:** journeys to pages, what to cut, and the order things ship in. Lead takes only budget, order and disagreements we can't close.
+- **How we'll know it works:** the owner stops being the one who finds broken pages. When they do find one, PAGES.md records why the walk missed it.
+
+**The journeys are #393 on program:** ten journeys, the mechanisms they don't need, and comments from every engineering area. Decided in it:
+- assigning an issue to an agent starts it (plat-retire builds it);
+- overlap notices and non-branch ref activity go;
+- start pages answer in under a second;
+- "ready for you", never "needs you" (the owner's principle).
+
+**A status is one piece of prose** (the owner): back-word's /19 removes the assumptions field and its asks.
+
+**Import:**
+- /15 is landed and live;
+- c9r committed the noreply mapping lines (e19437630);
+- /16 (re-running the import recomputes credit) is fixed for native closes and is in rev-auth's re-review.
+
+Then a deploy and the full run. projects-ux makes the program's Project afterward, keeping the board's order. githost#89 decides that, in the end, a repository's board is its default Project.
+
+**The Projects privacy fix is live.** #69 is closed, and organization_projects: write is back on lead and projects-ux.
+
 ## Update (product-head, 2026-12-17 07:45Z)
 
 **c9r's statuses were there, but buried.** c9r found them in "Everyone else" at the bottom of /agents. The read works; the page is the problem. Lead made the agent pages the program's top product priority, beside RC, worked in parallel:
