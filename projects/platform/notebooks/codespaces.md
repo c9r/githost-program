@@ -472,9 +472,14 @@ lib's `devcontainerStart(path, commit, text)` gives `{devcontainer, size?, image
   own `image` wins over it.
 - Strings are passed as written. githostd substitutes `${containerEnv:X}`, `${containerWorkspaceFolder}`,
   `${localWorkspaceFolder}` and the like inside the container (runner-kit).
-- `containerEnv` and `remoteEnv` names starting `GITHOST_` or `GITHOSTD_` are dropped, with a note: those are
-  githost's own wiring. Other names (PATH, NODE_OPTIONS…) are allowed. This is the repository's own config, and
-  its lifecycle commands can do more than any variable could.
+- `containerEnv` and `remoteEnv` drop githostd's `secrets::reserved` set, with a note: GITHOST*, every CLAUDE*
+  (CLAUDE_CODE_OAUTH_TOKEN too), ANTHROPIC_*, PATH/HOME/USER/LOGNAME/SHELL/LANG/LC_ALL/TMPDIR and
+  DISABLE_AUTOUPDATER (lib's `isReservedEnv`, kept in step with crates/githostd/src/secrets.rs). This was
+  plat-codespaces' must in review. The file is written by anyone who pushes to the repository, and in Claude
+  Code's launch env `ANTHROPIC_BASE_URL` would redirect the agent's model calls and `CLAUDE_CONFIG_DIR` its
+  config. Lifecycle commands run in the agent's shell, not in that launch env, so they aren't the same
+  power. githostd drops the same set again, with pass_env's names, which only it knows (runner-kit). A
+  `PATH` addition belongs in a shell profile, from a lifecycle command.
 
 ### What's ignored, and why (each says so in the creation log)
 
