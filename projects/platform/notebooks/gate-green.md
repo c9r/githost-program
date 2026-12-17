@@ -39,6 +39,12 @@ gap. My `--all` run didn't reproduce it; battery, gh and api passed.
 Fix (gate-green-2): serve-system holds each port listening from its first line until just before
 Miniflare, the engine or the runner binds it. The gap goes from minutes to the moment between
 close and bind. That matters more now that a serve may wait for a turn before building.
+**Wrong for $PORT** (gate-green-4): a held port accepts and resets connections, and battery checks
+that a request sent as soon as the port opens succeeds. So $PORT is only checked again. Holding it
+needs bind without listen, which Node doesn't offer. The engine, runner and egress ports stay held:
+nothing reaches them before their binder starts. design-chief's case, a fixed $PORT taken during a
+build, stays open. Its real fix is for the serve to pick its own port and say which, rather than
+the test picking one.
 A gap remains between a test's `servePort()` and its serve's first line: the serve process's
 start-up, seconds. Closing it would mean handing the listening socket to the child.
 
@@ -61,6 +67,30 @@ line:
 Known costs: a full gate asks for ~15 turns at once, and a later ask waits behind all of them.
 FIFO is by ask, not by agent, which is fine while full gates move to GitHub. Not yet in turns: a
 bare `cargo test` or `pnpm build` run by hand (use turn.ts).
+
+## Nesting (gate-green-6)
+
+`turn.ts -- node tests/web/run.ts --serve` deadlocked (design-chief, docs-500): program main's
+turn.ts doesn't set GITHOST_TURN_HELD (only project/platform's does), so the serve queued behind its
+own command's turn. The sandbox refuses ps and sysctl, so a process can't find its ancestors. The fix
+reads what turn.ts leaves instead: the same share in VITEST_MAX_WORKERS, CARGO_BUILD_JOBS and
+RUST_TEST_THREADS, plus a running turn.ts file (empty) under the same agent's name, means it's
+inside. Turn files are now `<when>Z-<agent>.<what>.<n>-<pid>`, and agentOf() reads either format.
+
+Known: tests/web starts its serve with `pnpm serve:system`, which counts as a kept serve and gives
+its turn back at ready. Outside a gate, then, its load isn't queued.
+
+## Away (full gates on GitHub)
+
+`gate.ts --plan` prints the chosen suites as one command per machine. `away.ts --gate [-- --all]`
+dispatches them to the public mirror's suites.yml. First full run (main 884a0e5a04 plus --plan): 15
+jobs, about 7 min wall time.
+- Passed: unit parts 1–5, 7 and 8, cargo (397 s), serve, signin/billing/backup/rows.
+- Failed: fmt (main's ui.test.ts), web (team-pages' new agents/everyone.astro never requested),
+  battery (my $PORT hold, above), unit/6 (parity anchors moved, and agent-page's stopped page over
+  the 20-subrequest ceiling: a 500 in production too), and ui (36 on /agents, ui-green's).
+Browser suites there use Playwright's own Chromium, since there's no endpoint. That worked: ui ran
+and reported layout findings.
 
 ## Next
 
