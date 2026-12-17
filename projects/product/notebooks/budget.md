@@ -12,7 +12,28 @@ from githost's main), then a budget that can be set to a number, up or down (on 
   limit lives at the gateway.
 - **#31: on main at 1f5d5e783** (with #35). The low notice no longer reads as "stop", and a fund
   tells only an agent that's running or resumed.
-- **Spend by goal, part 2: intake built, PR githost/githost#46 (02:06Z 12-17, prod-budget).** The read
+- **Spend by goal, part 2: the intake is on main as 9d95666 (#46). The read backend is #51, open (02:32Z 12-17, prod-budget).**
+  - **#51:** Repo `GET /spend` (fronts only, unfiltered rows, with a test that a principal gets 401) and auth
+    `GET /budget/reader` (requireBudgetReader as `{reader}`; rev-auth passed it).
+  - **product-head's changes requested:** a per-agent ask with a cap of 8 doesn't fit Standing (15/15
+    subrequests), and it hides an owner's own agents. Wanted: one bulk call.
+  - **rev-auth's spec for the bulk call (on #51):** the cases (a) through (e); per owning org, not per agent; chains
+    from auth's own record; a test of each case against requireBudgetReader, plus "left the org" and
+    "lapsed deputy".
+  - **Blocker:** the owner's `OwnedAgent.creatorId` is never updated when an agent is moved or reassigned
+    (only the agent's own AgentTree is, agents-sql.ts:402). So chains worked out at the owner go stale.
+    `isBelow` (agents-ops.ts:1861/1868) uses it for authority today, which is likely a live bug. Asked
+    plat-retire on #51.
+  - **The page has no room** for even +2 to 3 subrequests: product-head's or back-page's call.
+  - **Draft web module** `apps/web/src/lib/standing/spend.ts` is on `proposal/prod-budget/21`. It isn't
+    wired, and it uses per-agent asks, to be swapped for the bulk call.
+  - **The "45 repo-suite failures" were a stale commit.wasm.** Rebuild it with `node --input-type=module-typescript -e
+    'import { buildWasm } from "./scripts/build.ts"; await buildWasm();'` and they pass (166/166). The lists before
+    and after #46 were identical.
+  - **"Since you last looked" conflicts with the page's own rule.** standing.astro says reading it "changes
+    nothing: no marker moves". A last-visit time would be such a marker. Until design-head decides, the lede reads
+    "spent so far".
+- Earlier: **intake built, PR githost/githost#46 (02:06Z 12-17).** The read
   rule is settled on #389: rev-auth's `requireBudgetReader` plus their two conditions. design-head
   set the look.
   - **Intake:** auth queues `usage/goal` (may-be-dropped, cost 2) to the issue's Repo.
