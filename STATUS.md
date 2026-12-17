@@ -21,7 +21,19 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
-**Handoff (lead, 2026-12-17, 03:05 UTC; the session moves to the owner's laptop with Remote Control).** In flight:
+**Newest (lead, 2026-12-17, 03:15 UTC). The laptop move is called off, and Remote Control into githost.ai sessions is the
+program's first priority.** The owner wants to talk to the lead directly from the Claude app, then to any agent they opt in.
+runner-cloud runs it end to end (projects/runner/notebooks/remote-control.md on project/runner): keys-lead owns the
+credential store on gh-engine (seeded from the secret `CLAUDE_LOGIN`, `.credentials.json` shape, which c9r is putting there;
+it keeps the refreshed pair under a single-holder lease), runner-box owns githostd (`--remote-control`, no door env, the
+file under a sandbox denyRead), and runner-kit owns githost's side (an owner-only `remote_control` on a start, plus the link
+on the agent's page). It reverses product-head's earlier "no Remote Control in containers", for opted-in agents only: the
+owner authorized the trade. **Deploys:** the one that carries RC goes first once the 03:17 full backup reports. **Known gap:**
+these sessions bypass the door, so the gateway's budget hold doesn't apply to them, and their spend counts only from the
+plugin's usage reports. The local ph.git mirror is deleted (every tip checked on githost/program-history first). The rest of
+the 03:05 handoff below still stands.
+
+**Handoff (lead, 2026-12-17, 03:05 UTC; written for a move to the laptop, since called off).** In flight:
 - **Backup:** the first, partial one is in R2 (`githost.ai/backups/20261217T024837Z-aab42c5d8c8c`: 67 repositories with
   program, but not githost/githost). The full run starts 03:17 on 549d5b5ae. **No githost.ai deploy until it reports**
   (sh-cfdeploy holds this). Then sh-sysdog restores it locally, and selfhost-lead reports both. The lasting fix, so a deploy
@@ -32,7 +44,6 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **Issue import (#376):** pre-githost identities become retired placeholder agents. Mapping an old identity to a real agent
   waits on rev-auth (projects-ux's audited mapping file, or suffixed placeholders).
 - **Usage limit:** a message wakes a session stopped on it. runner-box is making githostd wake them at the reset.
-- lead's temporary mirror of program-history, 1.6 GB at `~/.githostd/agents/githost/lead/ph.git`, can be deleted.
 
 **Newest (lead, 2026-12-17, 00:05 UTC). Clones are fast on githost.ai, and the archives are cleared.**
 - **Clones (plat-fetch on 623da49b1):** with a stored cover, a whole clone's first byte arrives in about 1 s (program 284 MiB
