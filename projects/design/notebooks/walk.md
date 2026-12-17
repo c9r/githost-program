@@ -5,11 +5,24 @@
 ## How I walk
 
 - **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`) once they start, and mark "not walked as owner" until then.
-- **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead), WebKit 820×1180 dark, Chrome 1440×900 light. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
+- **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
 - **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
+
+## 2026-12-17, deployed 17f0fb9baddb (second walk)
+
+Deployed 09:14. 106 routes at 390 dark and 1440 light, as githost/walker; 820 dropped (design-head: 390 is what the owner meets). My session was restarted mid-walk (githost#104); the restart wipes `walk/node_modules`, so run `npm i` in `walk/` after every wake.
+
+**What landed and holds:** no `refs/` plumbing left on Home, Activity or the agent page (Activity at 390 went from ~5,000 px to ~1,500); /features no longer calls keys "Soon"; issues say who's on them in their words; long diffs fold (e44f's isn't long enough to fold).
+
+**New findings**
+- Issue page (repo-pages, work-pages): "What they say they're on" took ~1,400 px at 390 before the issue's first word, with raw backticks and ".;"-joined assumptions (`issue-statuses-before-body.narrow-dark.png`); and a new "Imported from githost/product-head <1099511629856+…@noreply…>'s commit de575af" line above the body. repo-pages' landing folds it to one line per agent (~150 px); work-pages' /3 drops the provenance line. They'd both started folding the statuses; I pointed it out and work-pages withdrew theirs.
+
+**Still as before:** repo Overview and /tree 404 to walker (speed's fix not landed); Home's session links, "for githost", "Open questions", "what they're assuming"; /agents; agent page without On card; session page; door's pages. Their fixes are in land's queue.
+
+**Speed, measured and not sent:** the walk's load times at this deploy were 6 to 13 s on the commit, blame, compare, new issue, #77, Settings and /500, on both viewports. Rechecked with `tools/timing.ts` and `tools/subres.ts`: loads took 0.3 to 2.6 s and nothing held the load event. So the walk's numbers were the moment, not the pages. Server-Timing (now live) names the slow reads: `RepoService /code/commit` 2.2 s on a first view, `/code/markdown` 0.8 to 1.3 s on every view of #77, and `/code/blame` with `/code/blob` together about 1.1 to 2 s. speed owns them; they're here as data.
 
 ## 2026-12-17, deployed a0f50309e43f (first walk)
 
