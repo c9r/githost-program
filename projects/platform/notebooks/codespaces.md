@@ -435,7 +435,7 @@ against githost. Built on githost `proposal/cs-rest/1`, on top of plat-codespace
 - As built (`apps/auth/src/session/tunnel-token.ts`), a token is not a claims seal, so no seal verifier can take
   one for a seal. It's `ght1.<b64url {v, p, a, b, e, k}>.<Ed25519 sig>`, signed with auth's SERVICE_KEYS over a
   context string of its own plus the payload. The fields are `p` (purpose `connect` or `ports`), `a` (agent),
-  `b` (person), `e` (exp, 15 minutes) and `k` (kid). It's verified against the ring entry its kid names, so a
+  `b` (person), `e` (exp, 2 minutes: rev-auth asked for short, as a bearer token outlives its person's revoked credentials) and `k` (kid). It's verified against the ring entry its kid names, so a
   rotation doesn't break tokens already out.
 - The ports check is `POST /codespace/tunnel` at the agent's Account. It accepts only `service(["api"], "tunnel")`,
   which api signs acting for nobody. The Account verifies the token, then runs `requireMachineOpenerFor(by)`:
