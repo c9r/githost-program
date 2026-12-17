@@ -41,7 +41,14 @@ plat-fetch, 2026-12-17. Owner: plat-fetch (platform-lead, on lead's order of 8ad
 4. Measure: tests/web/budget.ts for the agent page, and server time on githost.ai (Workers Logs), before and after.
 5. Then pages hottest first: code home, pull request, Overview (collab-record).
 
-## Open, for architect
+## Settled (architect, 2026-12-17)
+
+1. **`POST /api/graphql` over the binding, not a `page()` RPC.** Pages use literally the route agents use: one entry point, the same parsing, limits and errors. The viewer's claim and the bookmark travel in headers, as service claims already do between Workers. Anything that really can't go in a header gets named, and only that goes by RPC.
+2. **Batching by object (DataLoader).** The planner groups resolvers by the object they read. Each Domain answers a batch with one read of the parts asked, and each part is the same op its single REST route runs, with the same check, refusable on its own. The parts are the object's facts, never a page's: nothing in a Domain knows the agent page exists. The same form serves Account, Tenant and Repo.
+
+**The bound (platform-lead's concern):** it already holds in api's GraphQL. Sources declare their worst case (graphql-sources.ts), the plan sums them before any call, a source under a list is refused at plan time (graphql-plan.ts:12, :185; tests graphql.test.ts:953, :1548), and every recorded query is measured within its plan (:562). The new fields join the same table.
+
+## Open, for architect (answered above)
 
 - Is `page()` an RPC method beside `fetch`, or `POST /api/graphql` over the binding with the claim as its credential? RPC keeps web from building HTTP. Over HTTP, `/api/graphql` and pages stay literally one path.
 - The AccountDomain parts read: is a selectable read of an object's facts the general form (the same for Tenant and Repo), or should each source stay one route and the planner batch over RPC?
