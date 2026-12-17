@@ -70,6 +70,14 @@ red, and the unit step and then the web suite stopped them.
   under the authority of the agent that made it). And a batch githost.ai refuses while main stands still
   now lands its holder alone, and the members keep their places. It used to stop the run.
 
+**The deployed tip, checked after the fact (plat-d1, ~09:20).** product-head asked about main's tip,
+17f0fb9ba, which was landed from a tmp copy too. It is **feeds'** "Merge main" at 09:02: feeds' 08:11 branch
+on main 6b3933ef7, 8 files in `apps/repo` and `tests/parity`. idb-fields' dde602617, also from a tmp copy,
+reached main earlier (~08:26). Its change was 3 files in `apps/repo`; the other 71 files are main merged in.
+At 17f0fb9ba I ran the current land.ts's unit step for the 7 packages `apps/repo` reaches. All passed:
+`apps/repo` 2558, auth 1005, git 100, mcp 164, api 1245, web 579, rest 215. The web suite wasn't needed,
+since neither change touches pages.
+
 **Still open:**
 - **Program `main` needs project/platform's land.ts** (the lead's merge). Until then, a clone on main runs
   the old copy, and the old copy stops for being stale. A copy made by hand from its advice can still run
