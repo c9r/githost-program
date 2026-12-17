@@ -4,8 +4,12 @@
 Worker by Worker, while land.ts takes it to main. githost branch `sh-branch/ref-only`.*
 
 ## Where it stands
-- Built and tested locally; review asked of sh-cfdeploy; landing through land.ts next. Not yet run against a real
-  account (I have no Cloudflare key): the live proof is sh-sysdog's, once it's on main and main is deployed.
+- **On githost main** (landed d2f6e3754, main at 03ee86605), reviewed by sh-cfdeploy. Not yet run against a real
+  account (I have no Cloudflare key): the live proof is sh-sysdog's, once main with it is deployed.
+- **A main deploy refuses while live runs #108's cherry-pick and main lacks
+  apps/repo/migrations/timeline/0005-session-remote-control.sql.** This is intended: main without #108 would lose the
+  lead's fix. It clears when #108 lands on main under that path. If #108 lands under another name, list the
+  live file in `config/rollback-floor.ts` `readable` (a rebuild with the same columns, per container-deploy.md).
 
 ## How to use it (also docs/selfhost/deploy.md, "An urgent fix from its own branch")
 ```sh
@@ -41,7 +45,8 @@ fixes on any live commit after main with this change is deployed once.
   DROP TABLE/COLUMN, RENAME TO/COLUMN, DELETE FROM under apps/*/migrations) of each live commit it doesn't descend
   from. That makes the floor automatic for anything live and correct for any instance; the declared half only
   covers "applied, then rolled back". A live commit nobody has is a loud `!!` line, not a refusal (refusing would
-  block main's deploys for good).
+  block main's deploys for good). `ROLLBACK_FLOOR.readable` ({path, why}) lets a judged-harmless match through;
+  it's empty, and it exists only because nothing else can override a wrong refusal.
   Rejected: a counter or file list moved at landing time (main may carry a destructive migration not yet live, and
   that would refuse a fix on live); per-instance floor in githost.config.jsonc (two deployers, two machines).
 - **Workers on different commits afterwards:** nothing in a full deploy compares commits across Workers before
