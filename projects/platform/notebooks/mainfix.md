@@ -937,6 +937,7 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
     - It answers anyone holding the exact slug: the app id is a capability (rev-auth). There's one 404 body for every miss, after one auth lookup (`GET /apps/:appId`, S(api, apps)).
     - Owner-only was decided, then dropped.
   - The app id is **random**, stored as auth `Token.appId` (credential 0011), carried in the seal as `credential.viaApp`, and kept by a rotation. It is not a hash of the record id, because org owners and admins see token ids.
-  - Status: on `proposal/plat-mainfix/108`. It lands after #108, behind 107.
+  - Status: on `proposal/plat-mainfix/108`. rev-auth passed it at b72d44c6d. It lands after #108, behind 107.
+  - **New seal fields:** `via` (107) and `viaApp` (108) are in lib's KNOWN_KEYS (seal-fields-in-a-rollout.md). **When they're on main, tell sh-cfdeploy that the deploy goes auth-last**, after every reader is on the new build.
 - **Next after #112's two landings: githost#127** (platform-lead, not ahead of tonight's goals). An agent's every act records the session it was made in, as a push already does: commit_files, comments, reviews, issues and statuses, with the session one link from the author. The session is already in the seal, and the write paths are the ones #112's `performed_via_github_app` uses.
 - **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".
