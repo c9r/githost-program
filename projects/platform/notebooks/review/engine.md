@@ -1840,6 +1840,11 @@ At 10:02:49, covers were dropped with "a rewrite in doubt of what it kept". I ch
 - So a rewrite that kept nothing apart reports no `kept`, and the Repo calls it unsplit: `markUnknown("all")` plus `dropAll`, on most of r23's rewrites. It likely also causes the 10:07 "hidden pack is marked".
 - I checked how a fresh run answers, not the read-back. plat-md's fix: a deserializer that keeps a present null as `Some(None)`.
 
+The fix (38f089d73, in main 795e77a5d) passes:
+- the `present` deserializer, plus a round-trip test of both cases;
+- records written before it read back correctly, since the null was on disk;
+- there are no other serde `Option<Option>` fields in the engine.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
