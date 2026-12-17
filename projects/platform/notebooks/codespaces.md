@@ -349,10 +349,14 @@ GitHub's Codespaces REST API over agents' machines, so `gh codespace list|view|s
 against githost. Built on githost `proposal/cs-rest/1`, on top of plat-codespaces/1. User docs: githost
 `docs/api/codespaces.md`.
 
-**Where it stands:** the first increment is on the branch. It covers list, repo list, get, start, stop, machines,
-and repo machines. auth, rest and engine tests pass, and it's waiting on plat-codespaces's review and rev-auth's
-look at who sees a codespace. Next is `connection` for `gh codespace ssh`/`cp`: the tunnel tokens (agreed with
-rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
+**Where it stands:**
+- `proposal/cs-rest/1` covers list, repo list, get, start, stop, machines and repo machines. Both reviews have
+  passed it: rev-auth on who sees a codespace, plat-codespaces on the race between a stop and a wake, and state.
+  It merges plat-codespaces/1 and lands after that branch does.
+- `proposal/cs-rest/2` adds `connection` for `gh codespace ssh`/`cp`/`ports`: the tunnel tokens, the Account's
+  ports check, and the Dev Tunnels management API at the origin's root. It's waiting on review. The relay that
+  checks the `connect` token is plat-codespaces's.
+- Not yet run end to end with gh. That waits for a deploy to githost.ai.
 
 ### The design, and why
 
@@ -378,8 +382,9 @@ rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
   - none or ended → `Shutdown`
   - asleep → the container decides. For an asleep agent, `GET /codespace` asks its ContainerDomain
     `GET /machine/state`, which the DO answers itself from `ctx.container.running` without calling the door. A
-    machine woken for a visit is `Available`, it's `Starting` for 5 minutes after a wake, and otherwise
-    `Shutdown`.
+    machine woken for a visit is `Available`. It's `ShuttingDown` while the container is asked to stop (the
+    state op answers `{running, stopping}`), `Starting` for 5 minutes after a wake (a stop clears the wake), and
+    otherwise `Shutdown`.
 
   The list can't ask each container, so it says `Shutdown` for an asleep agent whose machine was woken. That's
   documented.
@@ -387,13 +392,21 @@ rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
   no live session it's 409 `no-machine`, because waking needs a session. gh ignores a 409 on start.
 - **Stop** (plat-codespaces's call): 409 `agent-working` while the agent is starting, running or stopping,
   because a machine call never ends an agent's work. For an asleep agent, the ContainerDomain's new
-  `POST /machine/down` → `ContainerLife.askStop` signals SIGTERM once, as an idle container is asked, and ends
-  it STOP_CHECKS later if it's still there. A session started in that window is cut, and githost wakes it, as
-  for any stop.
+  `POST /machine/down` → `ContainerLife.askStop` runs:
+  - It first asks githost's view of the runner (`GET /api/runner`, as the idle check does). If a job is open,
+    a session isn't asleep, or githost doesn't answer, the result is 409 `agent-working`.
+  - Otherwise it signals SIGTERM once and ends the container STOP_CHECKS later if it's still there. The record
+    is marked `visitStop`.
+  - A session that starts after the check is told as `cut` when the container ends, so repo's cutOff wakes it.
+    cutOff wakes only a running session, so an asleep one is untouched.
+  - The first pass sent no `cut` after any asked-for stop, so a session started in the window was never woken.
+    plat-codespaces's review found it.
 - **The name is `<owner>-<name>-<agent id base36>`, lowercased.** It's unique because of the id, and stable
   because an agent's id never changes. It's URL-safe, and resolves by its id to the Account with no lookup.
   start and stop check the words against the directory before acting, and GET checks them after. A mismatch is
   404.
+- **repository** is shown only when repo's `/reads/readable` says the caller reads it, and is otherwise null
+  (rev-auth: a goal set by someone else must not leak a private repository's id or owner). That's one more call.
 - **owner** is the agent, a Bot with agent_owner, because the machine is the agent's. **billable_owner** is the
   agent's owner. **machine** comes from cs-devcontainer's `@githost/lib/codespace-machines` (`machineOf`),
   so standard-1's ½ vCPU shows as `cpus: 1`.
@@ -405,15 +418,32 @@ rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
 - Organizations' agents whose chain the reader heads aren't in `/user/codespaces`, because that would be one
   call per org. Each still opens by name.
 - The list's total counts a revoked or retired agent until it tells its list again. Those rows are filtered
-  out of the page itself.
-- Create, delete, and PATCH (machine) aren't built. `connection` isn't either: next.
+  out of the page itself, so a page can come back short while still having a `next`. Filtering in SQL would mean
+  the session aspect's query reading OwnedAgent, the agents aspect's table. gh pages by Link, so it's left as is.
+- The repository filter matches the goal's `owner/name` text, so it breaks on a rename. SessionListed keeps no
+  repository id.
+- An agent appears in the list only after its next container start, because that's when `machineSize` is
+  first recorded.
+- Create, delete, and PATCH (machine) aren't built.
+- Ports aren't stored, so `gh codespace ports` lists none. The `/tunnels` calls aren't rate limited: each makes
+  at most 2 calls, and a call without a token makes none.
 
-### Tunnel tokens (agreed: rev-auth and plat-codespaces, 2026-12-17)
+### Tunnel tokens (agreed: rev-auth and plat-codespaces, 2026-12-17; built on cs-rest/2)
 
 - They're minted at the agent's Account in the answer to `GET /user/codespaces/{name}?internal=true`, only after
   `requireMachineOpener`. Nothing is stored.
-- Each is an auth service seal: `aud: ["auth"]`, `purpose` `codespace.connect` (connectAccessToken) or
-  `codespace.ports` (managePortsAccessToken), `acting: {for: agentId}`, `by: personId`, and a 15-minute exp.
+- As built (`apps/auth/src/session/tunnel-token.ts`), a token is not a claims seal, so no seal verifier can take
+  one for a seal. It's `ght1.<b64url {v, p, a, b, e, k}>.<Ed25519 sig>`, signed with auth's SERVICE_KEYS over a
+  context string of its own plus the payload. The fields are `p` (purpose `connect` or `ports`), `a` (agent),
+  `b` (person), `e` (exp, 15 minutes) and `k` (kid). It's verified against the ring entry its kid names, so a
+  rotation doesn't break tokens already out.
+- The ports check is `POST /codespace/tunnel` at the agent's Account. It accepts only `service(["api"], "tunnel")`,
+  which api signs acting for nobody. The Account verifies the token, then runs `requireMachineOpenerFor(by)`:
+  owner, or in the chain and still an org member, plus the login-person check. api's `/tunnels/{id}` takes
+  only `Authorization: Tunnel`.
+- `serviceUri` is the instance's origin, and `clusterId` is its host's first label: gh's SDK skips the cluster
+  prefix when the host already starts with it, which runner-tunnel tested with gh 2.108. So `/tunnels/*` is on
+  api's apex, and `tunnels` is a reserved login. `tunnelId` is the codespace name.
 - Each purpose is accepted on one route only: connect where the relay socket opens, and ports on
   `/tunnels/{id}/ports`. `aud` and purpose are matched exactly.
 - The tunnel id comes from the path and must equal `acting.id`.
@@ -426,8 +456,8 @@ rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
 
 ### Assumed, not checked
 
-- That `gh codespace` follows the host gh is signed in to (gh's `api.New` reads `GITHUB_API_URL`, else the
-  default host's REST prefix). That's from reading trunk, not from running it.
+- That `gh codespace` reads `GITHUB_API_URL` and `GITHUB_SERVER_URL`, and otherwise the default host's REST prefix
+  (gh's `api.New`). That's from reading trunk, not from running it, and the docs tell people to set both.
 - That a container start without a size keeps the RunnerQueue's own size. auth assumes the size it recorded
   last. A size changed only at RunnerQueue would make the codespace's machine wrong until the next sized
   start.
