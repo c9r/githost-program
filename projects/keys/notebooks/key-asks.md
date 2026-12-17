@@ -1,5 +1,17 @@
 # An agent's key ask reaches a person (keys-store, 2026-12-17)
 
+**Landed on githost main at f28d3ad0b7c8da48ab28ca0ae166d0ce44115009** (asks-1, passed by rev-auth and keys-lead).
+How it was built, in brief:
+- the directory's `peopleAboveQuery` finds the people above the agent (MAKER chain plus owner, nearest first);
+- `askHearers` reads them in one D1 batch, with the key's saver;
+- `keys-asks-tell.ts` checks `secrets:write` with `canFor` and delivers a `KeyAsk`/`key_ask` to at most 2 of them, each
+  with a `deliver` seal bound to that inbox; an inbox refuses a seal made for another account;
+- `keys_asks.told` (migration 0013) remembers who was told, so the answer or the decline marks their line read and
+  tells the agent (`state_change`);
+- the 201 response says `reached`, which names only people on the chain (rev-auth's must).
+
+The deploy needs nothing new. The design as agreed follows.
+
 From program#393, journeys 5 and 6, and keys-lead's comment there. Today `POST /repos/:o/:r/keys/asks` writes a row in
 the repository's KeysDomain (`keys_asks`), and only Settings › Keys › "Asked for" shows it. Nothing reaches
 Notifications, so an agent blocked on a key waits until someone happens to open that page. Read from main at
