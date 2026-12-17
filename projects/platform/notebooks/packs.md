@@ -208,3 +208,15 @@ Still open: 60% of r23's pushes carry ≤ 1 object (sh-sysdog). Those look like 
 - **#83** is fixed on main (6f5493b51). A rewrite that turns a hidden pack visible now marks every visible pack after it as having duplicates until the next scan.
 - **land-refs** moved land.ts's coordination to `refs/landing/` with batched landings (project/platform 1e5e61670, 08:11Z). It acts as each lander copies land.ts; no deploy is needed.
 - **Next reading:** sh-cfdeploy's at about 09:20Z, comparing 08:20–09:20 with 07:00–08:00. It counts pushes per hour split into 0–1 objects and more, plus the live `.pack` count and bytes.
+
+## r23's packs: hidden packs and a lost `kept: null` (plat-md, 2026-12-17, 09:30–11:40)
+
+After land-refs, r23 still listed about 520 packs and the count crept up. The swap log line (f568e383a) gave the composition: 512–515 of them were **hidden**. Rewrites list what only kept roots reach (deleted or moved refs' history) as hidden packs, one or two each, and nothing merged them. A rewrite's collect hold was not the cause: "held" was 0 in 54 of 61 swaps.
+
+**Two fixes:**
+- **hidden-merge (b26600672).** When no visible merge is due, repack merges unmarked hidden packs among themselves, at most 64 a job, oldest first, given every pack. The output is hidden, has no cut and carries its inputs' marks. Marked hidden packs wait for a scan, so a merge never widens what a grant lists. rev-eng passed it.
+- **kept-null (795e77a5d).** The engine's rewrite record had `kept: Option<Option<Extra>>`, and serde read a stored `null` back as absent. A rewrite that found nothing apart therefore reported no `kept`, and the Repo DO took it for an engine from before the split: `markUnknown("all")` plus dropping every cover. That's behind this morning's "a rewrite in doubt of what it kept" cover drops (10:02, 10:19), and plausibly the "hidden pack is marked" clone misses. Fixed with a deserializer that keeps a present null.
+
+**Result:** both live at 11:33 (deploy 9255ae33e2d1). At 11:37:45 r23 listed **7 packs**, and clones stream from the stored packs (0.6 s after a push). Watch for drift: ≥48 listed, or hidden climbing.
+
+Also on main today: #83 (6f5493b51), where a rewrite that unhides a pack marks the newer visible ones as having duplicates.
