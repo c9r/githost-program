@@ -28,5 +28,9 @@ question (how the Workers and objects are built).
   agent-hour, which replace the envelope's assumed load.
 - **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep. Asked to check it against rule 7.
 
-**Next.** Take
-row-meter's frequencies when they land; tell lead the design is ready to build from.
+**Accepted** by lead as the program's basis (8e163b8ac). platform-head leads platform and is starting step 3 beside
+steps 1 and 2. My part now: argue each step's design with whoever builds it, and keep this design current as they find
+what it missed.
+
+**Next.** Take row-meter's frequencies into the envelope when they land; check pack-upkeep's design against rule 7; review
+step 3's design with platform-head.
