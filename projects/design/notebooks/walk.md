@@ -20,7 +20,7 @@ This deploy is sh-cfdeploy's full deploy of main 7a3de9161 plus githost#108, liv
 - **Notifications:**
   - The reason line has raw markdown asterisks.
   - It says "mentioned in #114" for githost/githost#114, under a githost/program heading.
-  - An issue-file row reads just "Issue". → feeds.
+  - An issue-file row reads just "Issue". → feeds; design-head moved it to githost/inbox, which now owns Notifications (header → door).
 - **My own agent page:** the Repositories tab's accessible text is ",50+at least 50". → stream-ux.
 
 **Still as before** (sent again to each builder, as not yet deployed)
