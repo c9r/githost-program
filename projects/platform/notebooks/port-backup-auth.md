@@ -16,6 +16,27 @@ All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 - binding-upload: the Container writes `githost-backups` through the egress at `http://githost.internal/bucket/<host>/…` (HEAD, GET, PUT, and multipart with 32 MiB parts) to an R2 binding. No S3 token is left in the Container. The account's bucket (`account: true` in config/resources.ts) is never removed with an instance. Merged with main and export-instance-read, it's rerunning tests/backup/scheduled.ts. Then come the reviews: rev-auth for the egress, rev-eng for multipart. After it lands, the owner can delete the BACKUP_R2_* secrets and the bucket token.
 - export-reads-check (52d7d078d, at rev-auth): tests/backup/export-reads.test.ts runs backupAll against fakes and holds every request to isExportRead. It's the fast check for this whole class of miss.
 
+**Update ~03:20 UTC:**
+- export-reads-check landed at dfb793b38. The landed proposal branches and the wt-due worktree are deleted.
+- **binding-upload at 0c746470b:** rev-auth and rev-eng both passed it, and the end-to-end test passes.
+  - rev-eng's catch: a HEAD's size now travels in `x-object-size`, because workerd sets a null body's content-length itself. If it read as 0, every stored pack would be sent again into the bucket lock, and every backup after the first would fail. In Miniflare's workerd the stated content-length did survive; checked by mutation.
+  - backupBucket moved to src/backup-r2.ts. Node's tests import backup-egress.ts, so it can't hold Workers' globals.
+  - test/backup-workerd.test.ts runs the egress on Miniflare's real R2.
+  - The bucket's locks were read by sh-cfdeploy: `githost.ai/backups/` 30 d, `githost.ai/packs/` 37 d. index.json is unlocked by design. This is now in docs/selfhost/backup.md.
+- **backup-report at eb5133c01, on binding-upload:** rev-auth passed it on authority, rev-eng on BackupDomain, and the end-to-end test passes. This is design A, chosen by selfhost-lead and platform-lead.
+  - The Container POSTs githost.internal/report at every way a run ends. The egress checks it with lib's backup-run.ts parseReport (1 MiB, errors scrubbed of credentials and export ids, cut to 2,000 characters), and BackupDomain keeps it with the run.
+  - `GET /api/admin/backup` returns `{running, last, report}`. `POST /api/admin/backup[?force=1]` starts a run; force never starts a second one, and a `starting` flag closes the cron/admin race.
+  - S(api, backup) is a new purpose, minted only in admin-backup.ts. The new api → engine binding goes to EngineService `/backup`.
+  - The Container's log carries counts only; the names are in the report.
+- **Landing order** (platform-lead): githost.ai's first full backup succeeds on the current S3 path, then binding-upload lands and deploys alone, then backup-report. The owner deletes BACKUP_R2_* only after binding-upload's first run verifies. Tell platform-lead on queueing.
+- **Follow-ups:**
+  - When secret-scan-3 lands, fold parseReport's scrub into lib's findLeaks/redact.
+  - sh-sysdog adds `readback` to the report on their read-back branch (rebased on backup-report).
+- **Lesson:** tests/backup/scheduled.ts never exited after its verdict, so three runs overlapped and wrote one log. It exits now (backup-report). Run one end-to-end at a time, with a timeout.
+- From the 02:17 run (plat-d1's area):
+  - githost/githost's export was dropped by the 02:21 deploy's migration. plat-d1 is fixing it: triggers will name the snapshot's columns.
+  - plain-actions' people count disagrees with its own snapshot. Not yet understood.
+
 **Next, mine:**
 - Container logging carries no repository names (runner-cloud via selfhost-lead: Container output counts as published). Names go in a run report POSTed through the egress to an admin-only route, kept with BackupDomain's last run. This comes after binding-upload; sh-sysdog's read-back verify goes on top of binding-upload.
 - sh-cfdeploy's `POST /api/admin/backup` (run now): not yet started.
