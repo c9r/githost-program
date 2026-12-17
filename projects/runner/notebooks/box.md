@@ -283,3 +283,31 @@ That is everything the goal asked for, measured on githost.ai.
   WebKit goes in everyone's image.
 - Whether a wake's reinstall (no store, no registry, no target) is acceptable. It's the price of a small home.
   If it isn't, the next step is a cache that isn't the home (an R2-backed store read on demand), not a bigger home.
+
+## 2026-12-17, afternoon (runner-box): image builds dying, the login re-seed, gate sizes
+
+**Image jobs that died silently** (images 880 job 1974 agent, 890 job 1997 agent-web)
+- **How they failed:** both were failed by repo's pump ("Nothing was heard … 15 minutes"). Each went silent 7 and 4.5 min into "Build and push", while `cargo build --release` of githostd and `npm install -g` ran together on standard-2 (1 vCPU, 6.7 GB).
+- **Ruled out:**
+  - Disk: about 3 GB of 12 at the end.
+  - The job's timeout: 90 min.
+  - The registry push: it comes after the build.
+  - A Cloudflare rollout: every class has `schedulingPolicy: "durable-object"` (config/worker-config.ts), which takes no part in rollouts. Deploy times don't line up either (sh-cfdeploy: 11:26 image, 11:51 secret-only).
+- **Still possible:** memory, or the runner process dying. Not proven.
+- **What we did:**
+  - #115 moves images.yml to `[githost, standard-4]` on githost.
+  - #117 makes JobDomain `monitor()` the Container and fail the job at once with the exit code (137, 143, 0, or other), so the next death says which.
+- **Also seen:** the failed jobs' logs stop about 10 s in (setup-node), though the runner streams parts every second. That's unexplained. The ceiling of 1000 parts at one flush a second would also cut long jobs at about 17 min. Worth a look once #117 gives an exit code.
+
+**The Claude login set in githost (#116)**
+- **Wire:** keys-store's login-seed-1 (docs/api/runners.md). A PUT or renewal can answer 200 `{claudeAiOauth, generation}` (reseeded) or 410 (gone).
+- **Reseed:** githostd stops the RC sessions, writes the pair (0600), records the generation in the lease, and respawns them (same link).
+- **Lost, refused or gone:** the file goes first, then the sessions are stopped, not ended. They sleep, and wake in a new container, on the setup-token if RC is off.
+- **Expired unrefreshed token:** the lease is asked within 10 s.
+- **Reviews:** rev-auth passed it on authority, and runner-cloud approved.
+- **The nonce was dropped:** in a container the agent has the same uid and ambient CAP_SYS_PTRACE, so githostd's memory is readable.
+
+**Gate on standard-4** (probe 881, `--only tsc,unit`)
+- **standard-4:** build 312 s, tsc 78 s, unit 1137 s; 25 min for the job.
+- **standard-2:** still running past 55 min.
+- **What follows:** the queue timeout is 45 min for now, with a second run still to do. platform-lead wants unit sharded so the gate is under 10 min. plat-d1 owns `--shard` and runner-box the workflow.

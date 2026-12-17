@@ -53,6 +53,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   - tests: no export or backup returns the pair, checked by table name. In githostd, the agent's sandboxed session is
     refused when it tries `cat`, `cp` or a symlink to the credentials file, and the file is never in a save, a transcript
     or a backup.
+- **Since githost#111 (owner's call, 17 Dec) the RC session's own shell reads the login file directly**, and the
+  permission denies are hygiene, not a boundary (rev-auth). What follows was written while the sandbox kept it out.
 - **Known limit, until a second agent opts in:** a holder can PUT any well-formed pair with a later `expiresAt`, so a
   compromised container could swap in another claude.ai account. The next holder's sessions, and what the owner types
   into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
@@ -396,6 +398,17 @@ Open:
   there (sandbox-runtime's README; reproduced through Claude Code 2.1.348 with and without read denies). It's the same in every
   sandboxed session on Linux, not RC only. Meanwhile, MCP commit_files works. The fix is the helper reached through the sandbox's own
   proxy: the proxy runs outside, so it can reach githostd's helper on loopback (runner-cloud).
+  **Superseded (owner, via c9r, 11:27Z): an RC session in a container runs unsandboxed**, like every other container
+  session. The container is the sandbox, and keeping the login file from the session's shell isn't worth breaking its git to
+  the owner. githost#111 sets `sandbox.enabled false` for every container session, drops `remote_control_sandbox`, and keeps
+  the permission denies (rules on the Read, Edit and WebFetch tools, at no cost). Given up: the RC shell can read the login, the
+  runner token and the lease, and can PUT to login.internal (the "Known limit" above now covers the agent's own shell). The
+  proxy-helper route (#110, closed) was checked through the real sandbox, and it is the fix for sandboxed sessions on a
+  person's Linux computer, which have the same gap. Its branch is proposal/runner-cloud/sandbox-helper. Lesson: that fix almost died with
+  its session, uncommitted in a worktree under the job's tmp, since the runner keeps only committed work. Commit work in
+  progress.
+  **Closed (12:3xZ):** #111 is on main (c4cf25c54) and live (githost.ai c3cd3775f263, 12:25Z). The lead's session, started 12:25:47Z on
+  the new image, pushed and deleted a branch on githost/program over HTTPS through the credential helper.
 - The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
   words, so the link survives.
 - GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.
