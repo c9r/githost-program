@@ -34,3 +34,6 @@ platform-lead's rule: a viewer sees the statuses Standing already shows them, fi
 - Per feeds: `newest` is one per agent, so filter with `statusesHere(list, repoId, repo).find((s) => s.agentId === id)`. Or ask said with `of: {kind: "agent", agentId}` for just that agent (as Standing's assumedBy does), then apply the same filter.
 
 **Superseded (design-head, later on 2026-12-17):** product-head's rule on githost/githost#105 lets an organization's members and agents read its agents' statuses. plat-actors builds it at the home, and then a peer gets the On card from the page's existing read. Don't build the issue-scoped read above. Wait for #105.
+
+## What it may use, next (keys-lead, 2026-12-17)
+Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.
