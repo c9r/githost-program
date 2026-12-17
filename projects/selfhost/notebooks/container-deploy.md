@@ -349,3 +349,21 @@ cuts ever repeat is the deploy's own backup check (a verified backup ≤24 h old
 ~50 of every 60 minutes, so waiting would hold nearly every backup-image deploy. **To learn once the deploy holds an
 admin-scoped token:** after the next backup-image deploy, read `/api/admin/backup` to see whether Cloudflare restarts
 the Container on the new image (`running` true, fresh `startedAt`) or only stops it.
+
+### 12:12–12:25: c3cd3775f263 (main a477836c5 + #108 + the queue fix)
+
+Every Worker, with new engine, runner, agent and backup images from images run 890 (4efead210; no image input changed
+up to a477836c5, and the computed tags matched). agent-web stayed live: run 890's agent-web job, like 880's agent
+job, died silently ~20 min into "Build and push" (runner-box: "nothing heard for 15 minutes"). Rerun, and images now
+build on standard-4 (#115). First live run of the sealed guard (sign-in, whoami, read_file, ls-remote): held 6
+minutes. The deploy record answered "not recorded" (no site-admin token yet), as designed.
+
+- **Containers aren't rolled by a deploy** (runner-cloud): every Container class is `schedulingPolicy:
+  "durable-object"`, which Cloudflare leaves out of rollouts. A running agent, job or backup keeps its image until
+  its next `start()`. So the 11:33 deploy didn't cut the 11:17 backup by rolling it. A full backup finished at
+  11:59:32 on 5cd76d608f1f, 80 of 81. Whether the 11:17 run was cut at all is open (sh-sysdog saw r23's export
+  stop at 11:31).
+- **Told on each deploy:** platform-lead, selfhost-lead, the owners of what it carries, and journey-walk (walks
+  #393's journeys 1, 3, 5, 6), with a one-line commit message.
+- **Never move HEAD in a worktree land.ts is running in.** land.ts switched drec back to its branch, and my next
+  commits landed there. Use a fresh worktree for every branch and every deploy.
