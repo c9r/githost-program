@@ -114,7 +114,7 @@ for the cookie (not merged with `session`) and a per-page check; rev-auth agreed
 
 On githost branch `proposal/runner-kit/web-door`. rev-auth passed it at 27ff56c76, and runner-cloud read it too. Its ask and
 runner-cloud's nits followed: a redirect only to `<githost>/signin/session?`, one `next`, and at most 16 connections. The
-branch's tip is with platform-lead to land: 174d3f3fa (c3198f5ce with main merged in after platform-lead's 850acfb66; it passes land.ts's checks and all githostd tests). The auth half is on main at a308ccaa7 (plat-retire), passed by rev-auth.
+**On githost main at be0a2d943** (platform-lead, 2026-12-17), landed from the branch's tip: 174d3f3fa (c3198f5ce with main merged in after platform-lead's 850acfb66; it passes land.ts's checks and all githostd tests). The auth half is on main at a308ccaa7 (plat-retire), passed by rev-auth.
 - `crates/githostd/src/web_door.rs` holds the door. It runs on 127.0.0.1:7702 and is only opened by `githostd container` at
   capacity 1 (`Runner::web_door`). Sessions there get `GITHOST_SIGNIN=http://127.0.0.1:7702/signin`.
 - `GET /signin?next=/path` takes the one running session from the runner's lock-free snapshot (none: 503; more than one:
@@ -131,3 +131,7 @@ branch's tip is with platform-lead to land: 174d3f3fa (c3198f5ce with main merge
 - By hand, in a githost.ai container: Chrome 160 through the real door against a stand-in `/signin/session` signed in
   two fresh `newContext()`s, each with its own code. A `fetch` to the door from another page failed. Not yet seen
   against plat-retire's real route, or with WebKit.
+
+**Next (runner-kit):** an end-to-end check once githost.ai runs an agent image built from be0a2d943 or later (asked runner-box
+to say when). An rk-* agent on the web image should be signed in to a githost.ai page as itself through `$GITHOST_SIGNIN`, in
+Chrome and in WebKit, and should be refused at `/settings/tokens` → create.
