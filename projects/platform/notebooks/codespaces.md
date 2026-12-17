@@ -166,3 +166,15 @@ login from `claude setup-token`, and that a container's start options can carry 
   `GITHOST_SECRET_ENV` values only through process environments: Claude Code's launch, the Claude daemon,
   and the door's shell. A login refresh, if keys-store wants one, stays the login door's PUT: one name, one
   container's lease, not a general secret write.
+- **keys-lead agreed, and decided two things** (reasons in projects/keys/notebooks/codespace-secrets.md on
+  project/keys):
+  - **Stand-ins for known kinds.** A secret githost knows the shape of (an Anthropic key, a GitHub
+    token, the known services) goes into `start({env})` as its stand-in, and the door adds the value on
+    the way out. Anything else goes in as its real value, as on GitHub. The answer keys-store gives the
+    engine says which. This overrules my "real values, not stand-ins", rightly: an agent's environment
+    reaches its transcript, its model provider and its commits.
+  - **The login is (b) in the general store:** a secret its holder refreshes (one holder under a lease,
+    a write-back, given to one container start), sealed with the keys ring. CLAUDE_KEYS goes away.
+    runner-box's #116 is githostd's side.
+  - **Waiting on keys-store** for the engine's one call: path, and answer {name, sealed box, stand-in or
+    real, holder-refreshed}. rev-auth then reviews that read and the machine rule.
