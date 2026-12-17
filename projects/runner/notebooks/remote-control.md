@@ -26,16 +26,30 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   resume, renew and wake jobs; the link on the agent's page and in its timeline; a moment when a session was steered
   live (from the transcript, without the words).
 - **Spend:** these sessions bypass the door, so spend counts from the plugin's usage reports, as on a person's computer.
-  The budget can therefore overrun by one turn: the opt-in says so, and githostd stops the session at the first report
-  past budget (platform-lead). **Known gap (lead's call, not built around):** the gateway's spend hold (#387) can't stop these sessions, so
-  their budget is only as good as the plugin's reports. Accepted for the owner's opted-in agents.
-- **Egress:** direct reach to api.anthropic.com and claude.ai only for a `remote_control` job's container; the door stays
-  the only way out for every other container (platform-lead).
+  The plugin's `ask` hold runs inside Claude Code before each model request, turns typed in the app included, so it
+  holds an RC session to within one call. githostd refuses a `remote_control` start, resume or wake whose session
+  doesn't run githost's plugin, since the plugin is then the only limit (runner-box, with a test). **Known gap (lead's
+  call, not built around):** the gateway's spend hold (#387) can't stop these sessions, so their budget is only as good
+  as the plugin. Accepted for the owner's opted-in agents.
+- **Egress:** nothing to open. Agent containers are already on the internet (agent-egress.ts). runner-box checked from a
+  container: api.anthropic.com and console.anthropic.com's token endpoint answer. The door keeps *credentials* out of a
+  container. It isn't a network fence. What sets an RC container apart is that its settings drop the door's base URL and
+  token, and that only it is given the login. A real fence (`enableInternet` off plus an allowlist) would apply to
+  every container and break crates.io, npm and WebFetch, so it isn't built (runner-cloud, 03:40Z). claude.ai answers a
+  bare curl with Cloudflare's bot challenge. Whether that bites Claude Code from a container shows only with a real
+  login.
+- **The sandbox:** githostd turns Claude Code's sandbox off in containers. For RC sessions only, it turns the sandbox
+  on with `denyRead` on `~/.claude/.credentials.json`, and bwrap and socat go into the image. If bwrap won't run in a
+  Cloudflare container, the fallback is permission denies, which are weaker. Saved memory already skips the file.
+- **The store's door routes** (runner-box's proposal, keys-lead's call), answered from the container's props with no
+  token: `GET /claude-login` takes the lease, answers 409 while another container holds it and 404 when the agent isn't
+  opted in; `PUT` keeps a pair only if `expiresAt` is newer; `DELETE /claude-login/lease` on the session's end. A
+  lease must also expire on its own, for a container killed without the DELETE.
 
 **Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
 1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
    reconnects (else githostd holds a foreground process for these sessions);
-2. whether a container reaches api.anthropic.com and claude.ai directly.
+2. ~~whether a container reaches api.anthropic.com and claude.ai directly~~: it does (runner-box, 03:35Z).
 
 **What this gives up, said plainly:** the owner's full login sits in the opted-in agent's container. The sandbox keeps
 the agent's tools from reading it, and nothing saves it, but Claude Code's own process holds it. That's the owner's
