@@ -51,3 +51,20 @@ is a rendering fault, all of it is what the pages say and where they send people
 
 Fine as they are: signed-in /signin ("You're already signed in", continue to where you were),
 /join/link both ways, /connect with no request, /new, 404 signed in and out, docs 404.
+
+## Round 1 fixes (2026-12-17 08:50 UTC)
+
+- **proposal/door/1** (in land's queue): items 1–6 above. A session that ends sends every page,
+  Home and repositories too, to `/signin?again=1`: "Sign in again", "Your session on githost ended,
+  so you've been signed out", and "Sign in and you'll go straight back to issue #393 in
+  githost/program". Places are named in words by `lib/place.ts`; a path it can't name isn't shown
+  (walker: "`-/front`" in code). /join and "Get started" for someone signed in: "You already have an
+  account". 429: the wait in words, no clock, no API paths.
+  - Rests on: auth's `dropCookie` meaning "this session is over". A passing fault keeps the cookie
+    and goes signed out for that one request (identity.ts), unchanged here. If that's the owner's
+    "every other page load", sign-in will say "You're already signed in" on the next click; the
+    cause is platform's keep-cookie-1.
+- **proposal/door/2** (next): refusals as "Not yours to see" (403) from 500.astro, agreed with
+  settings-pages and keys-web (pages that know more keep their own words, same title); direct /500
+  is a 404; signed-in /pricing, /features and /-/front offer Home; header search gets the
+  drawer-width room (the shell is the door's now, design-head); device page names the account.
