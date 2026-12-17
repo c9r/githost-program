@@ -24,7 +24,6 @@ owner may argue it differently in writing. Rows go when they land. Nothing here 
 | Connector (MCP OAuth) tokens carry the person's whole reach; scopes are only `mcp` and `offline_access` | GitHub App user tokens with a grant | Consent chooses a grant, like a fine-grained token. A connector becomes an OAuth app's user token, not a third principal kind. | platform |
 | `x-githost-by` header beside seals | RFC 8693 `act` | **Settled.** plat-codespaces building. | platform |
 | New seal fields breaking old readers | JWS `crit` | **Settled.** plat-fetch, one rule for every message kind. | platform |
-| "Grants don't nest", "chosen", "deputy": three delegation rules | The grant narrowing down the chain | Ask platform whether one rule ("a grant is at most its maker's, and only a person's limit binds") covers all three; write it once. | platform |
 | `ACCEPTANCE_TOKEN` is an accountless `site_admin`; acceptance org has its own error shape, bare-name paths, `/r/<name>` alias | Accounts, site admin | Acceptance runs as an ordinary org with an ordinary admin account's token; tests use the real paths. | selfhost/ci |
 
 ## 3. Budgets and spend

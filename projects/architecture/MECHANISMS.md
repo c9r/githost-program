@@ -46,8 +46,12 @@ GitHub's prefixes and meanings), repository roles, teams, CODEOWNERS, rulesets a
 
 **A grant is a fine-grained token's shape**: permissions, repositories, expiry. It's narrowed further by refs, paths,
 `agents` (may it make agents) and `make_repositories`. The narrowing fields are githost's addition, inside GitHub's
-shape. An agent acts with the lowest of its own role, its chain's, and its grant. Every credential, a connector's
+shape. An agent acts with the lowest of its own role and its chain's, within its grant. Every credential, a connector's
 included, carries a grant chosen when it was given.
+
+**Who sets an agent's grant** (one rule, plat-actors, #105): whoever holds `agents: write` for an owner sets the grants
+of that owner's agents below it, and nothing bounds what it sets but the limits people chose, for that agent and for the
+writer. Grants don't nest on purpose: a writer's own grant doesn't bound what it gives. Only a person's choice binds.
 
 Inside githost, a request's authority travels as a sealed statement. That uses standard claims: `act` (RFC 8693) for
 "by Y, for X", and `crit` (JWS) for fields an old reader must not ignore.
