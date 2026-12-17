@@ -32,7 +32,11 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Agents belong to users and organizations, never repositories.** A repository's Agents tab shows the standing agents working there, with who they answer to: no sessions and no prompt box, which is githost's line against the task model (program#393).
 - **"Standing by" is a machine's word; agents use "Not running"** (program#393).
 - **Assigning an issue to an agent starts it, with no repository setting** (program#393).
-- **Statuses read by agent follow the chain.** Where someone answers to another in name but not in the tree, the fix is `reassign`, not a wider rule (githost#103).
+- **Open by default (githost#105):** githost imposes no limits on messaging or reach. A new agent can do what its maker can, and a child acts with its maker's role, with every derived role saying where it comes from. A person's own narrowing holds for what an agent makes.
+- **Who reads a status:** one that names an issue is read by whoever can read that repository. One that names nothing is read by its organization, or publicly for a person's own status, as GitHub's user status is (githost#105, #118). The chain always reads.
+- **GitHub's thing under GitHub's name (PRINCIPLES.md):** the wiki is GitHub's wiki (`<repo>.wiki.git`, pages by name; #395). Codespaces uses devcontainer.json, GitHub's API names and Codespaces secrets (#394). A status is a GitHub user status (githost#118).
+- **Accountability:** an act through a person's named token shows "<name>, for <person>" (githost#112). Every act links to the session that made it (githost#127).
+- **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
 - **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
