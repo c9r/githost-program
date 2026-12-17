@@ -56,6 +56,10 @@
   Gather the reactions, find what they share, give the expert that with the purpose and the examples the owner loved,
   and let it write. When an expert has been pushed into defensiveness, a fresh session with a brief that hands
   the work back does better than one more correction.
+  The opposite failure is as bad: withholding the owner's feedback so the expert never learns it. The middle is
+  the principle with its reasoning and the owner's own example ("@-mention an agent and it hears you" says what
+  githost does; "agents work as members of your team" says nothing a reader can picture), so the expert can apply it
+  to cases nobody foresaw.
 
 - **Look at the real thing whole, as its reader would, before calling it good or passing on a verdict.** Judge it against what it was for. Tests protect correctness, and they never stand in for looking.
 - **Ask how a trial was run** (what the agents were told, how many runs, who wrote the words) before reporting its result.
