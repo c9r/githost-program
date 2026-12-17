@@ -172,10 +172,11 @@ const pause = (ms: number): void => {
 function postSync(path: string, body: unknown): { status: number; json: unknown } {
   for (let tries = 0; ; tries++) {
     const r = postOnce(path, body);
-    // A 503 from the engine (seen as "engine: not found" on a first read, fine on the next) is retried
+    // A 503 from the engine ("engine: not found" on a first read, fine on the next) or a 401 while a
+    // deploy changes keys over ("the seal's signature doesn't verify") is retried
     // a few times: the import answers it before writing anything.
-    if (r.status === 503 && tries < 3) {
-      console.log("  (engine unavailable: trying again in 10 s)");
+    if ((r.status === 503 || r.status === 401) && tries < 3) {
+      console.log(`  (${String(r.status)}: trying again in 10 s)`);
       pause(10_000);
       continue;
     }
