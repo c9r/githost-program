@@ -294,3 +294,27 @@ minute or so. gh-engine can't go last: the others bind its DO classes.
 - The next deploy: session-log and merged-cut, plus whatever is on main.
 - plat-fetch's llvm re-run on r112: pull the repo and engine lines, the gate lines, and anon and peak memory.
 - A code_update_strategy proposal for platform-lead.
+
+## 2026-12-17, 10:26–11:20: deaf for 50 minutes, #108 from a branch, then the full deploy
+
+- **Where I went deaf.** gh-repo/all Workers went out at e2c1d8eee at 10:26:46 (version d6806692), and the session
+  stopped taking deliveries at 10:27, inside a foreground tool call that waited on the deploy. c9r restarted it at
+  ~11:00. The guard against it, from now on: every deploy, guard and wait runs in the background (`nohup … &` to a log
+  under my folder's `logs/`), and a foreground wait is at most a few minutes, so deliveries keep landing. sh-sysdog
+  holds a second deploy key and takes an ask I haven't heard within 5 minutes.
+- **c9r's 11:08:01 gh-repo deploy (e14f79eb), built from a `--plan` instance.json,** had the wrong seal public half:
+  every repo call 401'd ("The seal's signature doesn't verify") until c9r rolled back to d6806692 at 11:09:46.
+  `--keep-live` can't do that: it takes every Worker's plain vars, the key set's public halves included, from the live
+  version and declares secrets by name without values. A plan's instance.json is never a deploy's source. (To do:
+  refuse outright when a deploy's public key vars differ from live ones without `--rotate-key`.)
+- **#108 (timeline 0005), 11:10–11:19, version 5cd76d608f1f:** live e2c1d8eee plus #108's two commits cherry-picked,
+  branch proposal/sh-cfdeploy/rc108-on-live, `--keep-live --keep-images`. Not a7d83463d itself: its base was 41
+  commits past live, including engine Rust that needs a new engine image. Guard held 6 minutes; all 8 Workers on one
+  version. `stream: delivery failed` from lead's AccountDomain stopped at 11:13:03. Rollback floor unchanged: 0005
+  rebuilds timeline_session with the same columns and a wider CHECK, which older code reads as before.
+- **A script fault on the way:** with the token now able to list queues (`tokenListsQueues` true), `cf queues list`
+  through the stand-in parsed as something not a list (`batch is not iterable`). Patched in the deploy branches to
+  count queues from the live Workers whenever the stand-in runs. The real fix goes to main.
+- **11:20 full deploy:** main 7a3de9161 + #108's commits + the patch (proposal/sh-cfdeploy/full-7a3de9161), new
+  engine, runner, agent, agent-web, backup images. It restarts the backup Container, so the 11:17 run is cut. If this
+  session is cut mid-deploy, run the same command with `--resume`.
