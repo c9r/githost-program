@@ -85,3 +85,13 @@ Web checks run on the landing, all passing:
 - the /agents part of the old Standing check, which now waits for the pull request to be read.
 
 Unchecked: back-word/19 hasn't landed. Its conflicts with this landing are deletions in lib/standing/*.
+
+Looked at whole on the shared team instance (githost main 58b07a0e9b, signed in as mara), at 390 and
+1440, light and dark: [../standing-move/land-3](../standing-move/land-3).
+- `/harbor/host/standing` lands on the Project's order.
+- /agents carries what Standing said about agents: each status whole with its issue, "No status yet",
+  Ready for you, stopped/spent/unheard.
+- An agent's page says whether it heard each note. This seed has no comment from mara that mentions
+  an agent, so the comments line isn't in these shots. The web test and agent-page cover it.
+
+Done: none of Standing's information was deleted; each piece lives where the table above says.
