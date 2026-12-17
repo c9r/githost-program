@@ -2037,3 +2037,23 @@ Outside the engine, reviewed at the author's request: the backup Container scrip
 Should: the 404 alone decides. A seal or route fault that 404s would quietly turn real failures into `gone`, and a backup that saved nothing would report itself healthy. Asked for the listing to be read again when `gone` is non-empty, moving any name still listed to `failed`.
 
 Nit: the StatusError insert stranded DigestMismatch's doc comment.
+
+## merge3 (plat-merge3, 0fa91aea9): passes, with a condition on the caller (rev-eng, 2026-12-17)
+
+The change: a new code action, the wiki's three-way merge on save by lines. Its region grouping is ported from gix-merge's text driver, and it answers with passages as data.
+
+The port is sound:
+- grouping joins only hunks from different sides;
+- the offsets can't underflow;
+- the tokens share one interner (gix-imara-diff 0.3.4's update_after keeps it).
+
+The limits:
+- 1 MiB per side, checked by header before inflating, and by base64 length before decoding;
+- non-minimal Myers keeps the HEUR_MIN_COST bound;
+- all of it in the Container.
+
+The condition: a `base` (or `theirs`) id that comes from the client must be named in `readable.ids`, or the wiki must resolve it itself. Otherwise a save could read any blob in the packs, hidden ones included, through `passages[].base`. Check this when the wiki's caller comes in.
+
+Nits:
+- find_header's errors all map to 404;
+- an unparsable oid is a 500, not a 400.
