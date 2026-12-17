@@ -23,7 +23,25 @@ So it isn't 4 KiB pages swapped. Something on the way queued about ten chunks of
 
 **When.** sh-sysdog's script writes each try to a fresh, truncated file, with no offsets and no resume, so a retry can't do this. All three damaged copies were written at 15:09:59, 15:10:03 and 15:10:11Z, inside sh-cfdeploy's cs-1 deploy of all 8 Workers (15:06–15:16), gh-engine included. In about an hour of the same download before that, no pack came out damaged.
 
-Whether 07:27Z was also during a rollout: asked of sh-cfdeploy. If it was, the repro is a soak straight across a deploy, and that's what goes to Cloudflare.
+**The cases against deploy times** (container-deploy.md, and sh-cfdeploy's reading of Cloudflare's version list):
+
+| case | when | shape | inside a deploy? |
+|---|---|---|---|
+| sh-sysdog's 3 downloads | 15:09:59–15:10:11Z | one chunk ahead of ~10 | **yes**: cs-1, uploads ~15:08–15:10, changeover to 15:16 |
+| the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **disputed**: container-deploy.md says e1b4df38f's 8 Workers uploaded 07:26:53–07:30:55, but sh-cfdeploy reads gh-engine's first upload in Cloudflare's version list at 07:29:57 |
+| the lost start (acceptance/…-other) | the 03:17 run, early | the body lost its first ~20 KB: short, not reordered | no deploy recorded between 03:02 and 04:23 |
+| program-history's POST | the 09:17 run, which spanned three deploys | full length, different from its digest | not yet placed |
+| r112's bad export page | the 06:37 run, which ended 07:27:46 | not valid JSON | not yet placed |
+
+## The probe
+
+`projects/platform/tools/egress-probe` (README there) is a Worker and a Container with no githost code. The Container moves tagged 4 MiB bodies both ways, by three paths:
+
+- an HTTP intercept;
+- an HTTPS intercept, as the key door does;
+- the internet, as the 07:27 upload went.
+
+It does this while the Worker is redeployed every minute. If bodies reorder only under redeploy, that's the repro for Cloudflare. sh-cfdeploy deploys it, and deletes it after.
 
 ## The 07:27 upload's path (checked at 0a7f85ac4)
 
