@@ -1488,3 +1488,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **follow-end (plat-git, 77a7b731b): passes.** R2 mode reads <prefix>/end once at the first missing part, counted in gets, validated, then checked by whole().
 - **05:13: after the deploy, fetches of githost/githost work again** (sh-sysdog; /8's engine is serving). Next readings: r23's scan swap, 97's moved-reach lines, the cover-parted clone.
 - **scan-writes (plat-d1, 8ebccfa24), the engine side: passes.** look_made scans every made pack (for tokens) in scratch, removed by a guard. Cost note: the made pack is now indexed twice (scratch, then the store's own), which matters only for merges that carry a head's objects. Index once and move.
+- **/9 and /12 landed on main at a80f8ef51.** After their deploy, watch the 'built in memory … waited X on its parts' uploads' lines and the 2× line on fetches. /11 waits on rev-auth's egress pass, then follow-end.
