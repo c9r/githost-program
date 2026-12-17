@@ -69,6 +69,9 @@ notification reason outside the table, no new store, no vendor branch. Otherwise
   is written).
 
 ## The owner's threads
+- **What a person learns about agents' work, and where** (product-head's, as one question, not page by page): the
+  Standing page goes (ink), and /19 (back-word, program#344) removes the `assuming` field. What an agent's work rests on
+  stays, in its own words, in its status, its pull request's description or its comment. Both land right after cs-2.
 - **Leading many agents, whole:** product-head, journey by journey, program#393.
 - **The program repository goes to zero** (program#395): into githost/githost's wiki and issues; AGENTS.md replaces
   CLAUDE.md and CHARTER.md (githost#101).
