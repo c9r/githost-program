@@ -358,6 +358,31 @@ was running through it.
   21-minute fetch with "bad pack header" (20:34:55). So a deploy costs a working agent its git transfers in flight, and some
   minutes of slow or failing MCP, but not its session.
 
+## Nothing dies silently, waking is fast (2026-12-17, runner-reliable; goal from runner-cloud)
+
+Three pieces, each in its own worktree and landed through land.ts:
+
+1. **githostd's stdout says why a job failed** (`runner-reliable/failed-at`). githostd marks each step of a job with
+   `util::step("…")` (a thread-local, in githostd's own words: "checking the disk", "starting Claude Code", "ending the old
+   session"…). A job whose answer has `ok:false`, or that panics, records `failed_at` with the step it was on, and `failed_at` is
+   echoed to stdout. The `error` itself isn't echoed, because it can carry a session's or a tool's words.
+2. **A renewal that never got an answer doesn't mark the old session 'renewed'** (githost#120, `runner-reliable/renewal`). Cause
+   (brand-lead, 09:50–10:56): the queue ended the old session "renewed" whenever the fresh job finished at all, even with no
+   answer. Now:
+   - githostd answers `ended` (how the old session's end went) even when the new session fails to start.
+   - The queue counts the renewal only on `ok`, or when githostd said it ended the old session or didn't hold it. Otherwise the
+     new session ends first, and the old one goes back from stopping to running with why `NOT_RENEWED`, unless a stop for it
+     waits.
+   - auth takes it back out of stopping, unless its agent was stopped, revoked or retired since, or another session of its is
+     live. Order matters: auth allows one live session per agent, so the new session's end must come first. The first version
+     sent the old session's move first and auth returned 500, a UNIQUE failure on SessionOneLive.
+   - The runner's next report settles the old session: asleep if the runner doesn't hold it.
+3. **Restore at a container start** (`runner-reliable/restore`). Before: 131–203 s on brand-lead. `memory::restore` read its
+   ~16 MiB packs one after another. Now it reads 8 at a time and writes each at its offset. githostd records `restored` with the
+   time spent in each phase (manifest, layout, packs, reading, times) so the after can be measured from records.jsonl.
+
+Measurements: to follow below as each piece goes live.
+
 ## To remove when done
 
 Worker `githost-probe-standin` (reliable-standin.githost.ai, try's stand-in Claude) after the try run. Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
