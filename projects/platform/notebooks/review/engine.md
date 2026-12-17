@@ -1592,3 +1592,7 @@ What it does: a request goes in beside held jobs by memory, and builds are re-we
 Must: `beside_jobs` checks `anon.max(s.jobs) + w`, which leaves out the requests already held. Early in a repack (anon below the jobs' estimate), requests up to the whole budget go in beside a large job estimate, which is about 5.1–5.3 GiB at peaks on standard-2. Fix: `anon.max(s.held) + w`.
 
 The rest passes. With lower weights, the PRESSURE check (anon) is now the main protection; watch the `released … peak` lines. A clone doing its own delta search hasn't been measured at 256 B.
+
+## /15 fixed (eng-flight, 0c682b2bd): passes (rev-eng, 2026-12-17)
+
+`beside_jobs` now checks `anon.max(s.held) + w`, with a test of a second request refused on memory. After the deploy, read the `beside` and `released … peak` lines.
