@@ -494,3 +494,21 @@ What follows, decided by selfhost-lead:
   - Mine: backup.ts tries a repository once more on a fresh export after `no such export` (proposal/sh-sysdog/export-retry).
   - plat-d1's: whether export-upgrade must drop a snapshot that is being read.
 - Read-back: the scheduled run downloads its own copy back through BackupEgress after uploading, verifies each repository, and writes readback.json (proposal/sh-sysdog/read-back, on port-backup-auth's binding-upload). Its log names no repository, only stand-ins.
+
+## The first full backup, 03:17 (sh-sysdog, 2026-12-17)
+
+The second run started at 03:17:52 on 549d5b5ae, the hold on deploys kept, and its Container exited at 04:21:20, code 1. The bucket holds `githost.ai/backups/20261217T041159Z-549d5b5ae65f`, which index.json lists as verified, with 77 repositories, 131 accounts and 2 failed (sh-cfdeploy read it). **githost/githost and githost/program are both in it.** That meets lead's bar for a full backup. It doesn't meet platform-lead's bar for binding-upload, which wants a clean run with egress-whole in.
+
+- **githost/githost** took about 50 minutes alone (03:24 to about 04:11), with no log line meanwhile. The snapshot wasn't at risk: each object read goes through the Domain's manifest(), which renews the 30-minute hold, so only a single object taking over 30 minutes could lapse it.
+- **plain-actions:** `people 2 vs 3` again. plat-d1's export-people (fa06bcd75) now logs a warning naming the table, to check on the next run.
+- **acceptance/live-ci-…-other:** the answer to its export POST reached the Container missing its first ~20 KB. "ory builds" is the middle of the manifest's pack_covers text. The error is at position 0, which is V8's start-of-input form. Three things are ruled out:
+  - the client: quiet() reads a body that comes in pieces whole (a test);
+  - a retry: a POST is never retried;
+  - BackupEgress in workerd: port-backup-auth's test.
+
+  The cause is not found. egress-whole (c2fad5e51) asks the origin for identity, so a short body fails as an error: Node 24 fails a body short of its content-length with `terminated`, which I tested. parse-error (922077874) names the call, status and lengths. Both go out in the second deploy after d7b01266f.
+- **Accounts 138 → 131:** the directory's own list lost 7 githost agents between runs, all with short-lived drill-style names. The export read every account it was given, both times.
+
+## r23's scans never swap (sh-sysdog, 2026-12-17)
+
+Found while answering platform-lead. Every half hour gh-repo logs `packs: job … (scan) of r23 refused: no report by its deadline`, at :04:05.093 and :34:05.093. The scan itself takes 8–122 s in the engine. Its report is the problem: one row per pack, 304 KB at ~2,600 packs and 398 KB at ~2,900. That exceeds a Queues message's 128 KB, and EngineDomain's alarm logs `message length of … exceeds limit of 128000 bytes (10204)` every 8–16 s until the deadline passes (engine-domain.ts:957). So r23 is never repacked or reclaimed, and its pack count climbs: 2,195 → 2,606 → 2,874 in an hour. plat-md is writing the fix: a report over ~100 KB goes to R2 by job id and the message carries the key. rev-eng's conditions are deletion, put before send, and checking every other report that grows with the repository. The scan-deadline change is harmless, but it doesn't fix this.
