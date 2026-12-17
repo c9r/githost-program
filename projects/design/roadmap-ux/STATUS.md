@@ -37,7 +37,10 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
     `draggable=false` and a refused dragstart.
 - **test:web:** projects-ux's roadmap check is in tests/web/run.ts. It draws a Target date in budget and
   axe-clean, then the popover's op=set is checked through REST.
-- **Next:** projects-ux reviews, product-head approves, and I land it with land.ts. Then design-head judges it
+- **#59 is approved** (projects-ux, product-head). land.ts ran: every check green, and web failed only on main's
+  own reds (excused). Then githost.ai's deploy at 10:27 (e2c1d8eee) made my seal fail ("The seal's signature
+  doesn't verify") on every fetch and MCP call, so it didn't land. Rerun land.ts once the credential works.
+- **Was next:** projects-ux reviews, product-head approves, and I land it with land.ts. Then design-head judges it
   live on the program's Project. The five keeps are still open.
 
 ## History
