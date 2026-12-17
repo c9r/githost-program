@@ -117,3 +117,23 @@ Frames: `projects/design/inbox/rc-1440-light.png` and `rc-390-dark.png`. They're
 - It clears itself: the next `live: true` report marks the thread done.
 - Building waits on githostd's typed `remote_control: {live, since, cause}`. runner-tree is building it and will say when it lands.
 - Open: the existing "planner couldn't start: no machine picked it up" line still says "machine". It comes from ending.ts's cause table, not from this notice.
+
+## Failures in plain words, each with its act (design-head's three fixes, 2026-12-17)
+
+These are on proposal/inbox/2, which branches from inbox/1.
+
+- ending.ts has a `TOLD` table: for each cause, the words a person reads and the one act (start, login, fund, billing). It contains no lease, container or machine words.
+  - A cause that is githost's own, or one nobody named, reads "X didn't start: githost couldn't run it just now", with the act **Start it again**.
+  - Login reads "X can't use your Claude login", with **Sign it in again**. Its link is `/settings/runners#claude`.
+  - Budget reads "X ran out of budget" or "used up its budget", with **Fund**. Its link is `?tab=sessions&fund=1#fund`.
+  - The runner's raw text never reaches a title.
+- The act travels as the notice's link. `askOf()` in apps/web lib/inbox/subject.ts names the button from that link. No new field and no new mechanism: it's GitHub's subject url.
+- The section counts now count the lines shown, so a folded line counts once.
+- One cause gives one line: the reach notice must use the same title, "X can't use your Claude login", so the fold merges it with a start failure.
+- Checks run: auth session, spend and mod-start (174 tests pass); ending (pass); web inbox-subject (pass). Seen live in the seeded demo at 1440 light and 390 dark: the Fund and Sign it in again buttons render. The count fix needs a demo restart before it shows.
+
+## Plan (design-head's order of 2026-12-17)
+
+1. inbox/1 lands through the queue as built, then inbox/2.
+2. Reachability notice: when runner-tree's typed `remote_control` lands, auth tells the maker as an account notice. The subject is `reach:<agent>` and the words and acts come from TOLD (ended or disconnected gives Start it again; login gives Sign it in again). The next live report marks it done. It uses the existing deliver path and adds no page reads.
+3. Later, when platform moves decisions, their cards become review requests and run approvals in Ready for you. Ready for you stays an ordering over GitHub's notifications. Any data no route serves becomes a route, never a domain read.
