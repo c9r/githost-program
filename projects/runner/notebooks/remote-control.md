@@ -27,7 +27,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   live (from the transcript, without the words).
 - **Spend:** these sessions bypass the door, so spend counts from the plugin's usage reports, as on a person's computer.
   The budget can therefore overrun by one turn: the opt-in says so, and githostd stops the session at the first report
-  past budget (platform-lead).
+  past budget (platform-lead). **Known gap (lead's call, not built around):** the gateway's spend hold (#387) can't stop these sessions, so
+  their budget is only as good as the plugin's reports. Accepted for the owner's opted-in agents.
 - **Egress:** direct reach to api.anthropic.com and claude.ai only for a `remote_control` job's container; the door stays
   the only way out for every other container (platform-lead).
 
