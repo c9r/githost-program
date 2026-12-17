@@ -2088,3 +2088,19 @@ A refusal now also answers the draft: theirs where they don't overlap, ours else
 - The line count is exact, because only a side's last line can lack its newline.
 
 Noted for the wiki's Worker: a worst-case refusal is about 6–8 MiB of JSON, the largest answer outside packs. That's fine within 128 MB.
+
+## tail-stream (plat-pack, 00186d1b8): passes, with two shoulds (rev-eng, 2026-12-17)
+
+The change replaces the 8 MiB held-whole tail with a streamed one.
+- The engine writes the tail to an unlinked temp file and answers it with x-githost-bytes.
+- EngineService fetches the tail itself (one EngineDomain call, MAX_CONCAT_GETS + 1) and streams its entries ahead of the cover's. It holds back 20 bytes and checks the length and the trailer at the end.
+- Repo's /git/fetch drops its own tail call.
+
+Worker memory no longer grows with the tail: a chunk and 20 bytes. The grant is checked in both EngineService and EngineDomain. Cancellation is checked on every way out.
+
+Should 1: nothing bounds the tail in the engine.
+- `room` is 32 GiB less the plan, and it's checked only after the tail is written.
+- When a cover is stale, a large repository's clone writes a near-whole-history tail to disk. Past the 30 s header deadline, Repo falls back to builtPack while the tail build runs on unseen: two builds and a large temp file per clone.
+- Asked for a bound and a deadline sent to the engine, refused as a 413.
+
+Should 2: no idle deadline on `tail.next()` once streaming. A mid-tail stall holds the clone until the platform's limit. Asked for a per-read idle timer.
