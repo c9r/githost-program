@@ -14,7 +14,8 @@
 //   changed files' format; when crates/ changed, `cargo clippy --workspace --all-targets -D warnings`; and the whole
 //   repository's lint (oxlint's type-aware rules can fail a file the change didn't touch; ~30 s); when apps/repo is
 //   reached, its alarm budgets and its export's table classification (test/alarms.test.ts and
-//   test/export.test.ts, one vitest run, ~10 s).
+//   test/export.test.ts, one vitest run, ~10 s); when packages/rest or apps/api is reached, rest's own
+//   suite, which runs the directory's real migrations (~3 s).
 // - Not checked here: tests. Run the ones your change reaches before you land; you know which they are.
 //   With --all, every suite the change reaches runs too, with the Workers' config and, when crates/
 //   changed, the Rust workspace. platform-lead runs that on main's tip for everyone, one at a time, and
@@ -326,6 +327,12 @@ const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.e
 // export.test.ts beside it: a table that's neither exported nor left out makes every export answer 500,
 // and a fixture's missing table fails a hundred tests (main carried the mirror's, 2026-12-16).
 const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
+// packages/rest's own suite seeds a real SQLite with the directory's real migrations, so it catches the
+// schema mismatch the api's fakes hide: forks-mine-1 selected a column the directory's repos never had,
+// and every forks list would have answered 500 (2026-12-17). A few seconds; run whenever rest is
+// reached (the directory's migrations reach it, being its dependency) or apps/api is.
+const rest = reached.status !== 0 ||
+  reached.stdout.split("\n").some((d) => d.endsWith("/packages/rest") || d.endsWith("/apps/api"));
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -349,6 +356,7 @@ const fast = (): boolean[] => [
     check("repo-budgets-export", "pnpm", [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
+  !rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
