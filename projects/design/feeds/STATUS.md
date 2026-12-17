@@ -4,7 +4,14 @@
 
 ## Where it stands (2026-12-17, evening)
 
-- **Landing now, one land.ts run of githost `feeds/unread`**, which carries the whole Home stack:
+- **Blocked on one web check, githost `feeds/unread`** (main merged in, pushed): land.ts's web suite
+  fails "a review whose required check fails … isn't offered for approval": Home's Ready for you
+  still lists "Turn lint on" after its required lint check fails; main passes it. Not yet found: the
+  index.astro filter for failing required checks is unchanged from main; suspects are the reviews read
+  with `sort: "updated"` (main reads "waiting") or the asked decision card. Local web suite can't start
+  on 1 CPU (no ready line in 10 min): moving to a 4-CPU runner to run it with
+  `WEB_ONLY="a review whose required check fails" pnpm test:web`.
+- The branch carries the whole Home stack:
   - `feeds/order`: Ready for you is design-head's three tests (waiting-on names you; by an agent you
     answer for, waiting on review; approved and you can merge), newest first, at most six; ended/* out
     of every feed and Lately (refs.ts isEnded); What comes first from the Projects your issues are on.
