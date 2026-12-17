@@ -148,3 +148,17 @@ So the 0 of 4,439 covers quiet time and three Worker-only changeovers of the pro
 Still untested, and where every damaged copy through a door fell: **image preparation** (gh-engine at 15:06–15:10) and **a new application's first deploy** (15:36). Next:
 1. probe-egress-2 as a new app at about 17:26, with sh-sysdog soaking 17:25–17:45.
 2. A CI-built probe image with a fresh digest, deployed to probe-egress, under a soak.
+
+**Redeploy phase (sh-cfdeploy, 16:45–17:21):** 8 deploys about 5 minutes apart, alternating image-map (no real prepare) and Worker-only. Probe counts: **0 wrong**:
+- http 4,196;
+- https 3,377;
+- net 3,000.
+
+There were 22 slow uploads, mostly on net. So a probe DO's code changeover doesn't reproduce it.
+
+**New-app test (17:27):**
+- probe-egress deleted 17:27:30.7.
+- probe-egress-2's first deploy started 17:27:33.8 and was live at 17:27:42.4.
+- `POST /start` 17:27:50.4.
+
+sh-sysdog soaks across it; the results are due about 17:46.
