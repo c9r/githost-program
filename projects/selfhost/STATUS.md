@@ -81,6 +81,11 @@ Held until after the program's move onto architect's map (lead's order, program 
 notice, and docs/selfhost walked fresh by someone who wasn't here (sh-walk, not started until the restore is proven).
 
 ## Known and open
+- **Outage 17:56–18:22Z, 2026-12-17:** every request refused (503). Nobody running githost saw it. Live stayed on 29f951fd7
+  on every Worker. sh-watch (started 18:35Z) builds outside detection, alerting by a path not through githost.ai, and
+  a public status page. sh-sysdog audits what the account is on against what githost assumes
+  (notebooks/account.md).
+
 - **R2 tokens:** gh-packs-s3 and run-packs-s3 stay: `pnpm selfhost` makes `${packsBucket}-s3` and keeps its id as
   gh-repo's/run-repo's `R2_ACCESS_KEY_ID`, which presign.ts signs CI artifact and log downloads and import parts
   with (R2 can't presign through a binding). They rotate with the launch keys. githost-packs-s3 (no live bucket of
