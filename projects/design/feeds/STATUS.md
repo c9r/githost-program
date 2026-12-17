@@ -2,7 +2,17 @@
 
 *feeds, 2026-12-17. Goal: program#392 as design-head set it. Journeys: #393 journey 1 (Home) and 5 (Notifications).*
 
-## Where it stands (08:50 UTC)
+## Where it stands (10:40 UTC)
+
+- **Landed:** plumbing out of every feed, **17f0fb9ba**, live since 09:20Z (checked signed in: Home, /activity,
+  /githost/githost, /agents, an agent page, none shows refs/land*, refs/landing* or refs/locks). Home rebuilt and the
+  names rule, **e4c911263**, waiting on sh-cfdeploy's next deploy to be judged live.
+- **Next on Home:** "What comes first" reads a board per repository; the owner's word (design-head, program#393) is
+  that githost prescribes no shape of Project, so read the order from the Projects the person's issues are actually
+  on, at the organization or the repository, still in a fixed number of reads.
+- **Notifications (journey 5)** follows product-head's table on program#396: asks at once as ready for you; "in it"
+  one thread per subject, updated in place; machinery never; activity only in feeds.
+
 
 - **Plumbing out of every feed (item 3), githost branch `feeds/feed-refs`:** replication-translate sends no
   `feed/event` for a push outside refs/heads/ and refs/tags/; migrations feed/0006 and views/0012 delete the old
