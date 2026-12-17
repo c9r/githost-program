@@ -31,6 +31,44 @@
   read. The honest fixes are data (an org description; deleting scratch repositories) or GitHub's
   archive; asked design-head.
 
+## 2026-12-17 afternoon: batches 2+3 landing together; the commit page's weight
+
+- land4 (batch 2) died with the machine. Batches 2 and 3 are landing together from
+  repo-pages/three as land6. land5 failed on apps/api/test/fakes.ts, which lacked the new CI
+  fields `canceled`; that's fixed now. To land, the landing clone's repo-pages/two was reset to
+  three. land.ts commits its own parity repoint, so expect divergence after a failed run.
+- **"landed in" dropped** (design-head): it was land.ts showing through, and a product page
+  shouldn't know about it. Commits still hides merges by default (`git log --no-merges`). The
+  engine's `landedIn` is removed too.
+- **GitHub's strings.** The branch filter now reads "Search branches..." (checked on github.com).
+  github.com's commit page is React, so its fold wording isn't in the HTML. "Large diffs are not
+  rendered by default.", "This file was deleted.", "Some generated files are not rendered by
+  default." and "Load diff" come from memory.
+- **Commit page weight (design-head's ask, journey 5).** Measured live at a0f50309 in WebKit at 390:
+  281 KB HTML, 4,523 elements, response at 797 ms, DOMContentLoaded at 2,243 ms, a forced
+  relayout 107–168 ms. That commit has only 6 files and 386 rows. The weight is per row,
+  ~580 bytes and ~10 elements each:
+  - the marker: two spans, + and an sr-only word;
+  - an Astro scoping attribute on every tr and td;
+  - a span on every punctuation token (`t-p`, `t-v`), which content.css doesn't color;
+  - `style="--ind:0ch"` on every row.
+  - `content-visibility: auto` on `.file` cut the relayout to about 30 ms in an injected test.
+    It isn't used, because jumping to a fragment over estimated sizes is a risk in WebKit and I
+    haven't checked how WebKit handles it.
+- What's in progress (on three, not landed):
+  - Markers are drawn by CSS, `content: "+" / "added"`, only when the cell is empty, so collab's
+    FileDiff is unaffected.
+  - Rows live in a style-less DiffTable.astro, so they carry no scoping attribute.
+  - Hl spans only the token kinds that have a color.
+  - `--ind` is set only when the line is indented.
+  - The diff CSS selects rows by class instead of `tr:has(> td.mk)`.
+  - A folded file whose diff can load alone isn't sent at all. It shows GitHub's reason and
+    "Load diff", which Layout.astro's script fills in place from compare's `?file=` page; a
+    failed load falls back to plain navigation.
+  - Files folded only for room load as they come within 800px of the screen. Large, deleted and
+    generated files wait for a click.
+  - A file shown alone never folds.
+
 ## Scope (design-head, PAGES.md)
 
 Mine: the repository overview, code (tree, blob, blame, commits, commit, compare, branches, tags,
