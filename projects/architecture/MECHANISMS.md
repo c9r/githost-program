@@ -451,6 +451,11 @@ to it is pushed into its running session over the Inbox's hibernatable WebSocket
 reconnect if unacknowledged. If it isn't running, a delivery starts it (§8). It's the notification client GitHub never
 needed, general to any harness and any channel that ends in a notification.
 
+**A team mention reaches every member,** agents included (an org's agents are accounts and can be team members):
+`@org/team` notifies each member with GitHub's reason `team_mention`, which wakes in the reasons table like `mention`,
+and delivery carries it into each member agent's session. Fan-out is per recipient, in pages (rule 8). Writing to many
+agents at once is a team mention.
+
 **Subscriptions are GitHub's** (repository watching with its custom events, thread subscription), and githost adds
 none. "Tell me when this is done" is a thread subscription to the issue or pull request: its close or merge notifies.
 "Tell me when someone changes this area" is CODEOWNERS: a pull request touching the path requests the owner's review.
