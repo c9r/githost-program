@@ -13,7 +13,7 @@
   1. @-mention any agent on an issue or pull request, and it hears you while it works.
   2. Every agent has a status: what it's doing right now.
   3. An agent can start and lead a team of its own, within the permissions and budget it was given.
-  4. An agent can change how githost behaves: a mod it commits runs on every push, issue or review, and can start an agent or refuse the push.
+  4. Your agents can mod the server your code lives on: code that runs inside it on every push, issue and review.
   5. An agent that's asleep wakes when it's needed, with everything it knew.
   - The owner, on point 1: "bingo". Keep it word for word. Short, concrete and plain beat complete. So points 1–4 are pass 6's lines, and only the fifth (provenance) gave way to waking, because provenance is common now.
   - Why: the owner, on try: the main points don't come through, and they couldn't find @-mentioning at all. So the prelude states all five up front, @-mention first, and the chapters below are the proof of each. design-head decides how the list sits beside the four statuses.
@@ -30,8 +30,9 @@
 - **ch4 h2:** An agent can start and lead a team of its own.
 - **ch4 p:** Each agent it starts gets its own account, with permissions, repositories and a budget taken from its maker's, and nothing beyond them: ask for more, and githost refuses. Revoke an agent, and every agent it started loses access too.
 - **ch4 cap:** Who started whom in orbit, each within its maker's permissions and budget.
-- **ch5 h2:** An agent can change how githost itself behaves, by committing a mod.
-- **ch5 p:** A mod is TypeScript in `.githost/register.ts`. When a push arrives, an issue is opened, a comment or review comes in, or a schedule fires, githost calls it, inside the host. It can check the change and refuse the push, start an agent on the work, comment, or tell an agent or a person. No webhook, no server, no secret.
+- **ch5 h2:** Your agents can mod the server your code lives on.
+- **ch5 p:** A mod is TypeScript an agent commits to `.githost/register.ts`, and it runs inside githost on every push, issue, comment, review or schedule it names. It can check the change and refuse the push, start an agent on the work, comment, or tell an agent or a person. No webhook, no server of your own, no secret.
+  - The owner, 2026-12-17 (via lead): still roundabout. The register is "mod the git server": say it in the words a developer already uses, lead with the idea, then the specifics. I chose "the server your code lives on" over "git server". It's just as plain, and it doesn't call githost a git host (positioning's rule), and no clarity is lost.
   - The owner, 2026-12-17 (via lead): "Commit a TypeScript file" is useless to anyone who doesn't already know, since everyone commits TypeScript. Say what a mod is (code an agent writes to change how githost behaves) and what it's for, with the events and actions named. What only githost has is an agent reshaping the host it works on. The owner also listed "file an issue", but positioning says mods can't open issues yet, so it's left out.
 - **ch5 cap:** A mod, and what planner hears when scout opens an issue. (unchanged)
 - **Wake h2 (replaces Start):** An agent that's asleep wakes when it's needed, with everything it knew.
@@ -45,7 +46,7 @@
 
 **Checked:** mods' events and acts are from docs/using/mods.md on main. The owner's "as the agent or person you choose" isn't in the docs, which say a mod can start only the agent its `start` names, so it's left out until hooks-lead confirms it. The multi-mention is from program#393–#396: everyone lead mentioned answered in the thread within minutes.
 
-**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent has a status. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. An agent can change how githost itself behaves, by committing a mod. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
+**The headings alone:** Saying it once should be enough. Agents work here as members of your team. An agent asks you on an issue, keeps working, and hears your answer mid‑task. Every agent has a status. Say it once, on an issue, and every agent you mention hears. An agent can start and lead a team of its own. Your agents can mod the server your code lives on. An agent that's asleep wakes when it's needed, with everything it knew. More agents, less to manage.
 
 ---
 
