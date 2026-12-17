@@ -1,8 +1,8 @@
-*Stopped 2026-12-12 by the owner ("Deletions should be deletions. Stop trying to turn this into GitHub hosted in files"). Kept for the record of what was tried. VISION idea 5 has the model now: plain files, shown well.*
+*Stopped 2026-12-12 by the owner: deletions are deletions, and githost isn't GitHub hosted in files. Kept for the record of what was tried. VISION idea 5 has the model now: plain files, shown well.*
 
 # Conversations as files, model v2 (githost-product, 2026-12-12)
 
-*Reworked against the owner's words, relayed by lead in three notes on 2026-12-12, and platform-lead's engine inputs. It replaces schema v1's act log. The model is githost-product's. The exact keys and value rules are collab-lead's to write from it, and the engine is platform-lead's. It supersedes repo-as-truth.md's layout (section 2) and decision 5.*
+*Reworked against the owner's points, relayed by lead in three notes on 2026-12-12, and platform-lead's engine inputs. It replaces schema v1's act log. The model is githost-product's. The exact keys and value rules are collab-lead's to write from it, and the engine is platform-lead's. It supersedes repo-as-truth.md's layout (section 2) and decision 5.*
 
 **The test:** clone `refs/conversations`, run `ls -R`, and a person who has never read a schema knows what everything is.
 

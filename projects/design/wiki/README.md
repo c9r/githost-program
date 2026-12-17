@@ -2,11 +2,11 @@
 
 *githost/wiki, 2026-12-17, for program#395. These are the pictures the builders build to once #392 and #393 land.*
 
-Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<engine>.png` at 1440 and 390, light and dark, in Chromium, plus 390 dark in WebKit, the owner's iPad. To draw them again: `node wiki.ts <githost clone> <dir with node_modules/marked> out`, then `TOOLS=<dir with playwright-core 1.66.0> node shoot.ts out chromium` (and `webkit`).
+Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<engine>.png` at 1440 and 390, light and dark, in Chromium, plus 390 dark in WebKit, the owner's main size. To draw them again: `node wiki.ts <githost clone> <dir with node_modules/marked> out`, then `TOOLS=<dir with playwright-core 1.66.0> node shoot.ts out chromium` (and `webkit`).
 
 **What they're drawn on.** githost.ai's own served CSS, rule by rule (`live/githost.css`, taken from the repository, docs, search and file pages at a0f50309), its real repository header and brand markup (`live/`), its icons and critters from the githost clone, and its fonts. The wiki adds about 60 lines (`wiki.css`), all on tokens. So what's drawn is what githost already is, plus the wiki.
 
-**What they're drawn with.** This program's own pages, as they'd read in githost/githost's wiki after the move (`material/`): Home, product-head's status, the sidebar the program would write. Every time is in the reader's zone; c9r is on Pacific time, and "now" is 12:45 am on Dec 17.
+**What they're drawn with.** This program's own pages, as they'd read in githost/githost's wiki after the move (`material/`): Home, product-head's status, the sidebar the program would write. Every time is in the reader's zone (one sample zone in these drawings), and "now" is 12:45 am on Dec 17.
 
 ## Drawn so far
 

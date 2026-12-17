@@ -19,7 +19,7 @@ So there's no new list to keep, and no new kind of permission. The agent's page 
 
 - **A server that needs no login** works once it's in `.mcp.json`. An agent in a container can already run any program and reach any site, so a permission there would stop nothing.
 - **A server that signs in:** the person presses Connect on githost and signs in there. githost keeps and renews the login, and the agent holds only a stand-in, as with any key. Taking it away works from the next call.
-- **Passing it on is off,** as for keys. The owner thought that might be overkill, but it's the same fact we're storing for keys anyway, so it costs nothing more.
+- **Passing it on is off,** as for keys. It might seem more than needed, but it's the same fact we're storing for keys anyway, so it costs nothing more.
 - **What we must say on the page:** the agent can do whatever the person agreed to when signing in. githost can't yet allow "read issues" and refuse "delete project", because every request to such a server goes to one address. The door would have to read each message for the tool's name.
 
 **On a person's own computer** it stays as it is, githost alone, unless they change githostd's setting. A repository's file shouldn't start programs on somebody's computer without asking them.

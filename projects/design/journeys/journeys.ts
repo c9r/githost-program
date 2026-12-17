@@ -112,7 +112,7 @@ const home = page(
   <p class="meta">Next time, this starts from now. Looking around doesn’t move it.</p>
 </div>
 `,
-  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone (c9r's is Pacific), or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What’s ready for them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
+  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone, or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What’s ready for them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
 );
 
 // ── Journey 3, step 1: /agents.

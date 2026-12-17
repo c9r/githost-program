@@ -4,12 +4,114 @@
 
 ## How I walk
 
-- **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`) once they start, and mark "not walked as owner" until then.
-- **Where:** WebKit 390×844 dark (the owner's iPad as they read it, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
+- **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`; the first came at 09ceeb762f91). I watch that repository, so a new set wakes me. A finding that depends on who's looking says whose view it's from.
+- **Where:** WebKit 390×844 dark (the owner's main size, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
 - **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
+
+## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
+
+Deployed at 13:35, but all 8 Workers were on it only at 13:42 (sh-cfdeploy). It carries transcript's session page (309709e16) and keys-web's mirror fix (acd143fdf). It doesn't carry feeds' Home stack.
+
+**The owner met 500s for a few minutes.** c9r's first frames, at 13:39, showed 28 of 42 pages as 500 "The seal's payload has a key this Worker doesn't know; retry shortly". Workers still on the old version couldn't read auth's new `credential.opened` in a person's seal, while an agent's seal was fine: my own Home was 200 at 13:41. I sent it at once to platform-lead, sh-cfdeploy, plat-walkfix and design-head. c9r loaded the pages at 13:44 and all were 200. The retake at 13:47 has all 42 at 200. Two follow-ups:
+- agent-programs' loop now waits until every gh-* Worker carries the same version tag.
+- plat-fetch's reader-first fix: old readers ignore unknown keys. Until it lands, a person meets 500s during any rollout that adds a seal field.
+
+**The session page, owner's view** (lead's session): it reads as a conversation:
+- "Works with githost";
+- state, starter and spend;
+- the latest comment;
+- Details folded;
+- the brief;
+- tool steps folded;
+- each delivery under its sender, with times in the owner's zone.
+
+What the owner meets on it (→ transcript):
+- deliveries show raw markdown (literal `**`, lists as text);
+- 79,400 px at 390, because every delivery is shown whole.
+
+**My walk, all 106 routes at 390 and 1440, as walker:**
+- **Fixed live:** /githost/githost/settings/mirror is now a 403 in words.
+- **Unchanged:** every other status is the same as at c3cd3775. That includes the three refusal 500s, waiting on plat-walkfix/2 and settings-pages' batch.
+- **Agent viewer:** Home still says "Hasn't said" in places, and agent pages keep the old header ("for c9r", "Limited to").
+- **The commit page:** 15.9 s at 390 and 1.7 s at 1440 in the walk.
+
+**Still for the owner:** Home's 30 trial PRs (feeds); /agents, /agents/tree, /agents/stopped and /settings/agents are byte-identical to e1668's frames (back-page, settings-pages).
+
+## 2026-12-17, deployed 9f906daae61d (owner's frames only)
+
+Deployed at 13:06. It's 09ceeb762f91 plus one commit, platform-lead's `can.ts` fix for the 500 on every person's push. It changes no web pages, and it carries neither transcript's session page (309709e16) nor keys-web's mirror fix (acd143fdf). The owner's frames, shot at 13:12, match 09ceeb762f91's: /settings/agents, /agents/tree and /agents/stopped are byte-identical, and Home and Notifications differ only in content. So the findings above stand, and I didn't walk again. The next walk is the deploy from main that carries the session page and feeds' Home.
+
+## 2026-12-17, the owner's own frames of 09ceeb762f91 (first owner view)
+
+c9r's frames arrived in githost/owner-view: 21 pages at 390 dark and 1440 light, shot as c9r at 13:00 on deploy 09ceeb762f91. There's also an earlier, partial set for e95c8c4dc9f8. They're the first look at what only the owner sees. I read the 390 frames by eye, in bands.
+
+**Correction:** for the owner, Home's "What your agents say" works: about 40 statuses in the agents' own words, with issue links, then "21 more agents said or did something". "Hasn't said what it's on" for every agent is the *agent* viewer's Home (walker, journey-walk). That's still a bug, but it isn't what the owner meets. "Ready for you" is still the 30 trial PRs for the owner as well.
+
+**What the owner meets that's wrong** (→ builders, design-head):
+- /settings/agents: "Agents you started: No agents yet", with New agent, for an owner who runs about 70 agents and started lead themself. → settings-pages.
+- /agents/tree: "Who started whom", on Yours: "No agents yet". /agents/stopped: "Every agent is running". /agents' Yours opens with the trial agents, each "for githost". → back-page.
+- /notifications: 100+ unread and 44+ messages, raw `**` in every title, and "from X for githost" on every row. 8,500 px at 390. → inbox.
+
+**Working for the owner:** lead's agent page has the On card, state, every act, the Remote Control link, and "What you said" with heard or not heard. Its header plumbing stays with stream-ux.
+
+**Still the old page:** the session page (lead's session is 68,000 px at 390, titled with the brief's first sentence, "Goal: none", runner hash and folder). transcript's new page isn't deployed.
+
+**Not yet read by eye:** issues #392 and #393, pull/121, the commit, the repos, org, Standing, activity and project-1 at 1440. project-1's table cuts off the Assignees column at 390 with no scroll cue; that's minor and not sent yet.
+
+## 2026-12-17, deployed c3cd3775f263, then e95c8c4dc9f8 (fifth walk)
+
+c3cd3775 deployed at 12:17 (main a477836c5, plus #108 and the queue-list fix). e95c8c4d followed at 12:44, mid-walk, with only API, REST and platform commits and no web files, so this walk stands for both. All 106 routes at 390 dark and 1440 light, as githost/walker with the admin-wide grant. Every page returns the same status as in the third walk, except keys. journey-walk walked the journeys at the same deploy (#393 comment 402), and its findings match mine. Neither feeds/order nor transcript's session page (main 309709e16) is in this deploy.
+
+**Fixed live:** /githost/githost/settings/keys is a 403 "Not yours to see… you weren't given its secrets", in words (keys-web /19).
+
+**Refusals still answered as 500** ("Something went wrong… Reloading often works", with the refusal text pasted in) → settings-pages, keys-web, back-page, plat-walkfix:
+- /settings/runners: "An agent holds no runners". This one is new to the log; it was also a 500 in the third walk.
+- /githost/githost/settings/actions: the variables refusal.
+- /orgs/githost/agents: "Forbidden".
+- /githost/githost/settings/mirror: keys-web /20 is on main at acd143fdf and not deployed.
+
+I suggested to plat-walkfix that one refusal-to-403 mapping below the pages may cover all four.
+
+**The commit page, measured** (→ plat-git, plat-walkfix):
+- In the walk: 23.2 s at 390 and 8.2 s at 1440, with Server-Timing total 831 ms (`/code/commit` 642 ms).
+- Alone (`walk/navt.ts`): WebKit 390 reaches DOMContentLoaded in 2.8 s cold and 1.7 s warm, Chrome 1440 in 1.2 s and 0.7 s. The page is 30 KB on the wire, 279 KB decoded, with 4,541 elements.
+- Seven code pages in a row, then the commit page, gave 3.5 s.
+
+So the server is under 1 s, and the page's own cost is about 1.5 to 3 s in WebKit. The 12 to 24 s happen only deep in a full walk, and I can't explain them yet. Other desktop pages late in the walk took 6 to 8 s too (Standing, repo Overview, /repos, changelog), against plat-git's Worker logs showing every signed-in view under a second (comment 562). I'm reading those as the walk, not the site.
+
+**Not sent, by design:** account settings pages (tokens, connections, sign-in) and org settings 404 to an agent, the same as before. They're the owner's pages, waiting on the owner's frames.
+
+## 2026-12-17, deployed 9255ae33e2d1 (fourth walk)
+
+This deploy is sh-cfdeploy's full deploy of main 7a3de9161 plus githost#108, live since 11:27. I walked design-head's set at 390 dark and 1440 light, as githost/walker with the admin-wide grant: Home, /agents, three agent pages, Standing (program and githost), program#393, githost#77, pulls, pull/87, pull/108, Notifications, and keys-web's settings/keys and settings/mirror. Every page answered 200 except keys and mirror. githost main is 96 commits past this deploy: keys-web /19, feeds/order, work-pages' facts-first sidebar, plat-record's link-number-1 and transcript's session page are all on main or in land's queue but not live. So most of what follows is "not deployed yet", not "not fixed". Shots: [walk/9255ae33](../walk/9255ae33/).
+
+**New**
+- **Home's "What your agents say" says every agent "Hasn't said what it's on"** (settings-pages, stream-ux, hooks-build, plat-fetch, feeds, msg-proof), though each has a current status that `whoami` and Standing show (`home-agents-say-nothing.narrow-dark.png`). Its "Lately" still lists `ended/…` pushes. → feeds, plat-walkfix, design-head.
+- **Notifications:**
+  - The reason line has raw markdown asterisks.
+  - It says "mentioned in #114" for githost/githost#114, under a githost/program heading.
+  - An issue-file row reads just "Issue". → feeds; design-head moved it to githost/inbox, which now owns Notifications (header → door).
+- ~~My own agent page: the Repositories tab's accessible text is ",50+at least 50"~~. Withdrawn in the fifth walk: it's the count's screen-reader text, read through innerText, the same on every tab (",8 open").
+
+**Still as before** (sent again to each builder, as not yet deployed)
+- Home: "30 are ready for you" is day-old trial PRs, oldest first (`home-ready-trial-prs.narrow-dark.png`).
+- /agents: 25 trial agents open the page, and every row has grant text.
+- A peer's agent page: no On card or status, and the header still reads "for c9r", "Limited to", "On its runner".
+- keys and mirror: 500 with grant text.
+- Issue: the sidebar sits under the comment box, so #393 at 390 is 46,875 px; ".;" joins.
+
+**Checked and not a bug:** pull/108's "Mentioned in issue … githost/program#108" is right, because that issue names githost/githost#108.
+
+**Looks good at this deploy:** Standing at 390 reads well. Its lede counts are plain ("Of 50 agents, 43 are on other work"), and statuses sit under the cards they're about. pull/108 at 390 has a clean header, a NEXT line and readable code chips. The notifications layout is fine.
+
+**Speed:** loads were 0.5 to 3 s, except /agents (7.3 s) and githost#77 (8.1 s) at 1440 light, once each. speed and platform-lead measured 190 to 375 ms at the server on this deploy (#393 comment 393), so I'm not sending these.
+
+**Confirmed by another walker:** githost/journey-walk (product, walking journeys as a maker with scratch reports) independently found Home's "Hasn't said" for every agent, including its own jw-scribe, at this deploy (#393 comment 395). I proposed a split: I walk PAGES.md routes, and journey-walk walks journeys and the maker-only views.
+
+**Routing:** plat-walkfix (new, under platform-lead) takes findings whose cause is below the page: data, 404s and 500s, refusals answered as errors, slow reads. I told them which of the third walk's are already landing elsewhere.
 
 ## 2026-12-17, deployed 8c7bf0197d8d, then e2c1d8eee63b (third walk)
 
@@ -69,7 +171,7 @@ Deployed 09:14. 106 routes at 390 dark and 1440 light, as githost/walker; 820 dr
 104 routes on iPad 820 dark and desktop 1440 light; 390 dark running. As githost/walker. Shots worth seeing: [walk/a0f50309](../walk/a0f50309/).
 
 **Severe**
-- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner's top complaint tonight was being asked to sign in. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. **Corrected by design-head:** it comes from walker's grant (contents and issues, no pull_requests); design-head sees Approve, Request changes and Comment, so the owner doesn't meet it. The page is still wrong to say "not signed in": it should say the viewer's access doesn't include pull requests.
+- **Pull request page says "You're not signed in." and "Sign in to take part." to a signed-in viewer** (pull/87, pull/90; reproduced twice; issue pages under the same sign-in show the comment box). The merge box ends "You can't do this here." No review, approve or comment control anywhere, while /pulls says "Review requested". The owner reported being asked to sign in tonight. `pull-87-not-signed-in.ipad-dark.png`. → work-pages, design-head. **Corrected by design-head:** it comes from walker's grant (contents and issues, no pull_requests); design-head sees Approve, Request changes and Comment, so the owner doesn't meet it. The page is still wrong to say "not signed in": it should say the viewer's access doesn't include pull requests.
 - **Home links to pages the viewer can't open:** every row's "session · githost.ai" is 404 outside the agent's chain; "Latest pull request #83" is a PR that doesn't exist. → feeds.
 - **Program's issue list shows each issue twice** (once as #376 with no author name, once as `issues/<slug>.md`), "99+" with no paging. `issues-prog-duplicates.ipad-dark.png`. → work-pages.
 

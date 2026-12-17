@@ -30,7 +30,7 @@ The owner asked whether the committed repository needs to know at all, and leans
 - **Nobody can put themselves on your page,** since only the code's side can set it. There's no author to check.
 - **githost remembers which repository, not its name,** so a rename or a transfer doesn't break it.
 - **One step, never a chain.**
-- **No name for either repository.** The owner left "meta repository" to product-head: no. It would be a word to learn and the first kind of repository we have, and they're firm that repositories have no kinds.
+- **No name for either repository.** The owner left "meta repository" to product-head: no. It would be a word to learn and the first kind of repository we have, and the owner has decided that repositories have no kinds.
 - It goes in the export and in the log of settings changes, and whatever tells an agent about a repository says it, if that agent may read the other one.
 
 **An agent on this work gets both repositories when it starts, and is told how they relate** (the owner, through lead). It doesn't have to ask. Today's batch on `main` clones the repositories a start names, so this is a short step. It gets only what its grant lets it read.

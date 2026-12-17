@@ -41,7 +41,7 @@ runner-cloud's.*
 - Seen working on githost.ai: the budget stop with a $0.30 probe. It warned, said "used up its budget",
   refused a start with 422, slept about 3 min later, and went on when funded. It overran to $0.43. Places
   weren't checked, because only a site administrator can set them. All probes are retired.
-- Then: Remote Control on the owner's own githostd, which needs the laptop.
+- Then: Remote Control on the owner's own githostd, which needs the owner's machine.
 
 ## Before (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
 
@@ -59,7 +59,7 @@ runner-cloud's.*
   (f5f25b03b), seen whole on a fresh demo:system; platform-lead lands it after the two above. The builder role is
   left out until the system's seed has a program repository. Once start-deadline lands, the seeded planner ends
   as never started 15 minutes after seeding.
-- Then: Remote Control on the owner's own githostd, opt-in per agent (product-head; needs the laptop to try).
+- Then: Remote Control on the owner's own githostd, opt-in per agent (product-head; needs the owner's machine to try).
 
 ## Then (runner-hosted, 2026-12-15, night)
 

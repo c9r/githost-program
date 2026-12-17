@@ -144,7 +144,7 @@ The stop:
 
 **The way back,** until step 17: stop the agents; stop the new loop, and only then remove the switch, or the loop copies githost.ai over what agents write to the dogfood (agent-programs' `move.sh back` does both, in that order). Then `record-swap.ts $AGENTS --back`, the plugin folders back, the remotes and the harness's addresses back to 7800, `sh $DOGFOOD/tools/dogfood.sh service start`, and restart. After step 15, anything written to githost.ai would need carrying back.
 
-**If the loop stops and says many branches vanished:** someone checks that the deletions were meant, then lead asks agent-programs to run `touch ~/.agent-programs/githost/githost.ai/allow-many`. It allows one pass. Deleted tips are kept as always.
+**If the loop stops and says many branches vanished:** someone checks that the deletions were meant, then lead asks agent-programs to create the `allow-many` file in its githost.ai folder. It allows one pass. Deleted tips are kept as always.
 
 Later:
 

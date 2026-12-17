@@ -6,7 +6,7 @@
 
 ## Final status (lr-letter, 2026-12-12): stopped, kept as the record
 
-The owner saw round 3 and found the signature (with the otter and the dog) "boring" (#109996). Lead's reading of why: well made, but legible at a glance and finished, where the colony direction was alive and rewarded a second look. Brand-lead stopped the rework here.
+After round 3 the owner set the signature (with the otter and the dog) aside (#109996). Lead's reading of why: well made, but legible at a glance and finished, where the colony direction was alive and rewarded a second look. Brand-lead stopped the rework here.
 
 The last state is the **written signature**: `boards/W4-written.webp` (identity), `W5-written-day.webp` and `W6-written-night.webp` (in use), with source in `src/sig2.ts` (one connected stroke through hand-placed points, slanted, inked with a pressure pen) and `src/sigboards.ts`. It answered brand-lead's note that the round-3 lettering (W1–W3) didn't read as a signature. The upright lettered version is kept in W1–W3 and the pen studies in R5–R9.
 
@@ -16,7 +16,7 @@ What this route taught, for whoever comes next:
 
 ## Where it stands (round 3, after the reset)
 
-**The signature: sent to brand-lead.** After the owner's reset ("creative and artistic", "a form with character, like the octocat", "variety"), the earlier rules no longer bind, and round 2 below is kept as the record.
+**The signature: sent to brand-lead.** After the owner's reset (creative and artistic, a form with character like the octocat, variety), the earlier rules no longer bind, and round 2 below is kept as the record.
 
 | Board | What it shows |
 |---|---|
@@ -34,7 +34,7 @@ What this route taught, for whoever comes next:
 
 ## Round 2 (superseded by the reset): where it stood
 
-**Round 2 is crafted and sent to brand-lead.** Brand-lead picked two of round 1's fourteen directions, A (the long o) and G (the scribe's ꝏ). Both are now drawn properly and shown at real sizes, in day and night, in the applications. The owner's note "cutting edge AI, not a bank" moved both toward a precise contemporary sans and lr-world's palette of light.
+**Round 2 is crafted and sent to brand-lead.** Brand-lead picked two of round 1's fourteen directions, A (the long o) and G (the scribe's ꝏ). Both are now drawn properly and shown at real sizes, in day and night, in the applications. The owner's direction, cutting-edge AI and not a bank, moved both toward a precise contemporary sans and lr-world's palette of light.
 
 | Board | What it shows |
 |---|---|
@@ -66,7 +66,7 @@ What this route taught, for whoever comes next:
 - **Favicon:** following lr-world's rule, light at icon size is a solid on dark. So the favicon is a night tile with the mark in Apricot glow, and the same tile works on light and dark tabs. At 16px it is drawn by hand (`PIX16` in `src/apps.ts`): A keeps its waist (a one-pixel notch outside and a cusp inside), and G keeps its two-pixel wall.
 - **Type:** Instrument Sans 600 for display and the wordmark's drawing, as in lr-world's system. Red Hat Text stays the UI face, and JetBrains Mono stays the code face, so the product's layout and UI don't change.
   - Tried for the oo: Host Grotesk, Hanken, Schibsted, Bricolage, Inter Tight, Funnel Display, Onest and Manrope, and the serifs Newsreader, Source Serif 4, Literata, Fraunces, Young Serif, Gloock and Instrument Serif.
-  - After the owner's note the serifs went: they pulled toward publishing and "bank". In a sans, the ꝏ doesn't read as manuscript.
+  - After the owner's note the serifs went: they pulled toward publishing and banking. In a sans, the ꝏ doesn't read as manuscript.
 - **The name** is written Longroom for the brand and in prose, and longroom on disk and in commands. No inner capital.
 - **Dropped:** every round-1 direction other than A and G (brand-lead's curation), the oak palette, and the serif ꝏ.
 

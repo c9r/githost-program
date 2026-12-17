@@ -44,9 +44,68 @@
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { createHash, randomUUID } from "node:crypto";
-import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync, writeSync } from "node:fs";
+import { availableParallelism, tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+
+/**
+ * `--run <ceiling s> <lander pid> <cmd> <args…>`: one check, supervised. The command runs in a process group of its
+ * own, and the whole group is ended (SIGTERM, then SIGKILL 20 s on) when its ceiling passes, or when the lander is
+ * gone. A check could hang with no word: runner-cloud's run sat 45 minutes after `rest` on an orphaned vitest and
+ * never joined the queue (platform-lead, 2026-12-17). A ceiling passed exits 124, which check() reports as hung; a
+ * lander killed mid-check leaves nothing running behind it.
+ */
+if (process.argv[2] === "--run") {
+  const [, , , ceiling = "", lander = "", cmd = "", ...rest] = process.argv;
+  const child = spawn(cmd, rest, { stdio: "inherit", detached: true });
+  let ended: number | undefined;
+  const end = (code: number): void => {
+    if (ended !== undefined || child.pid === undefined) return;
+    ended = code;
+    const group = -child.pid;
+    try {
+      process.kill(group, "SIGTERM");
+    } catch {
+      // already gone
+    }
+    setTimeout(() => {
+      try {
+        process.kill(group, "SIGKILL");
+      } catch {
+        // gone
+      }
+      process.exit(code);
+    }, 20_000).unref();
+  };
+  const deadline = Date.now() + Number(ceiling) * 1000;
+  const watch = setInterval(() => {
+    if (Date.now() > deadline) {
+      console.log(`\nland: this check passed its ceiling of ${ceiling} s; ending it and everything it started.`);
+      end(124);
+      return;
+    }
+    // The lander, and the stale copy that handed it the run (LAND_PARENT), if any: a check nobody waits on ends.
+    for (const pid of [lander, process.env.LAND_PARENT ?? ""].filter((p) => p !== ""))
+      try {
+        process.kill(Number(pid), 0);
+      } catch {
+        end(130);
+      }
+  }, 2000);
+  for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => end(130));
+  const code = await new Promise<number>((done) => {
+    child.on("exit", (c, sig) => done(c ?? (sig === null ? 1 : 128)));
+    child.on("error", () => done(127));
+  });
+  clearInterval(watch);
+  // What it started and left behind (a test runner's workers) goes with it.
+  try {
+    if (child.pid !== undefined) process.kill(-child.pid, "SIGKILL");
+  } catch {
+    // none left
+  }
+  process.exit(ended ?? code);
+}
 
 const TRIES = 5;
 /** This run, in every lock commit it makes: its heartbeat and its release touch only a lock that names it. */
@@ -60,12 +119,34 @@ const LAND_LOGS = join(tmpdir(), "land");
 const LOGS = join(LAND_LOGS, RUN);
 const LOGS_KEPT_MS = 24 * 3600 * 1000;
 const hold = process.argv[2] === "--hold";
-const unknown = hold ? [] : process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
-if (unknown.length > 0) {
+/**
+ * `--first "<why>"`: this landing takes its place ahead of every waiter, for a landing that can't wait its turn
+ * (secrets, at platform-lead's or lead's word: landing.md). Chosen at the start, by the lander itself: renaming
+ * another waiter's live place would break its renewals. It changes the place, nothing else: the same checks, and
+ * the same batch.
+ */
+const firstAt = hold ? -1 : process.argv.indexOf("--first");
+// A stale copy hands its run to the current one with argv, and with LAND_FIRST as well: plat-codespaces' --first was
+// lost in that hand-off once (2026-12-17, cause not found), and its landing waited 16th in line.
+const firstWhy =
+  firstAt >= 0
+    ? (process.argv[firstAt + 1] ?? "").trim()
+    : !hold && process.env.LAND_PROGRAM !== undefined && (process.env.LAND_FIRST ?? "") !== ""
+      ? (process.env.LAND_FIRST ?? "").trim()
+      : undefined;
+const unknown = hold
+  ? []
+  : process.argv.slice(2).filter((a, i) => a !== "--dry-run" && a !== "--all" && i + 2 !== firstAt && i + 2 !== firstAt + 1);
+if (unknown.length > 0 || firstWhy === "" || firstWhy?.startsWith("--") === true) {
   // Landing is no answer to a mistyped flag, or to --help.
-  console.error(`land: no such option: ${unknown.join(" ")}\nusage, inside your githost clone: land.ts [--all] [--dry-run]`);
+  console.error(
+    `land: ${firstWhy === "" || firstWhy?.startsWith("--") === true ? "--first needs a reason" : `no such option: ${unknown.join(" ")}`}\n` +
+      `usage, inside your githost clone: land.ts [--all] [--dry-run] [--first "<why>"]`,
+  );
   process.exit(2);
 }
+// Said at once, by every copy that runs, so a lost --first shows in the first lines and not 16 places later.
+if (firstWhy !== undefined && !hold && process.argv[2] !== "--run") console.log(`land: --first: ${firstWhy}`);
 const dryRun = process.argv.includes("--dry-run");
 const all = process.argv.includes("--all");
 
@@ -94,6 +175,18 @@ const LOCK = "refs/landing/lock";
  */
 const BEATS = "refs/landing/beat/";
 /**
+ * The earlier land.ts's lock and beats (refs/land/). Stale copies of it still run, and don't know refs/landing/:
+ * plat-fetch's day-old copy landed six times past this one's lock (platform-lead, 2026-12-17). So the holder here
+ * holds that lock too, as those copies read it: a fresh commit on refs/land/lock (the first copies' age test) and
+ * a beat under refs/land/beat/ (the later ones'), both renewed each minute and dropped on release. A stale copy
+ * then waits its turn like anyone, until it's replaced.
+ */
+const OLD_LOCK = "refs/land/lock";
+const OLD_BEATS = "refs/land/beat/";
+/** A commit made now on `base`, for refs/land/lock: the first copies read a lock's age from its commit time. */
+const oldLockCommit = (base: string, who: string): string =>
+  must("commit-tree", `${base}^{tree}`, "-p", base, "-m", `land lock: ${who}`);
+/**
  * A lock its heartbeat hasn't renewed this long is a dead holder's. It was 30 minutes with no heartbeat,
  * and a holder killed mid-check held the queue for 25 (platform-lead, 2026-12-17); renewed each minute,
  * five misses are a holder gone, not a slow push.
@@ -101,6 +194,18 @@ const BEATS = "refs/landing/beat/";
 const STALE_S = 5 * 60;
 /** Whether this run holds the lock; its heartbeat, while it does. */
 let held = false;
+/**
+ * What one holder may spend under the lock: its own change's re-check if main moved, and one batch, then one
+ * half of it. Past this it pushes its own change alone, already checked; a check that would run past it is ended,
+ * and the run stops and gives up the lock (to run again is to go to the back). A holder once spent over an hour
+ * halving a batch while 20 waited behind it, with a deadline at stake (plat-record, 2026-12-17).
+ */
+const HOLD_S = 30 * 60;
+/** No batch is tried once this much of the hold has gone. */
+const BATCH_S = 20 * 60;
+/** Whether a batch's checks are running: they're held to BATCH_S, and running out fails the batch, not the run. */
+let batching = false;
+let heldSince = 0;
 let heart: ChildProcess | undefined;
 
 /** Refs under `prefix` on githost.ai, with what they point at; undefined when it can't be asked. */
@@ -161,14 +266,35 @@ function rename(from: string, sha: string, to: string): boolean {
  * one would leave a stray beat when the lock wasn't taken. One that can't be made lets the lock go again,
  * since a beatless lock ages toward being taken as abandoned.
  */
+/** Why this run's last take() failed, for a waiter that's first and still can't take the lock to say. */
+let takeWhy = "";
 function take(who: string): boolean {
   const sha = anchor();
   const pushed = git("push", "--porcelain", `--force-with-lease=${LOCK}:`, "origin", `${sha}:${LOCK}`);
-  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) return false;
+  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) {
+    takeWhy = `couldn't create ${LOCK}: ${pushed.out.split("\n").slice(-3).join(" ").trim()}`;
+    return false;
+  }
   for (let i = 0; i < 3; i++) {
     const beat = `${BEATS}${RUN}.${who}.${String(nowS())}`;
-    if (git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) return true;
+    if (!git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) continue;
+    // The earlier land.ts's lock as well. Where it's there, the caller has already judged it a dead holder's
+    // (oldHeld), so it's replaced with a lease on what's there: a stale copy's lock, never renewed, once refused
+    // every take and held the queue 75 minutes, silently (platform-lead, 2026-12-17). An old copy that took or
+    // renewed it meanwhile moves it, the lease fails, and this lets both of its own go and waits again.
+    const there = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK)?.sha ?? "";
+    const old = oldLockCommit(sha, who);
+    const oldBeat = `${OLD_BEATS}${RUN}.${who}.${String(nowS())}`;
+    const mirrored = git(
+      "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${there}`, `--force-with-lease=${oldBeat}:`,
+      "origin", `${old}:${OLD_LOCK}`, `${sha}:${oldBeat}`,
+    );
+    if (mirrored.ok) return true;
+    takeWhy = `couldn't hold the earlier land.ts's ${OLD_LOCK} too: ${mirrored.out.split("\n").slice(-3).join(" ").trim()}`;
+    git("push", "-q", "--atomic", `--force-with-lease=${LOCK}:${sha}`, `--force-with-lease=${beat}:${sha}`, "origin", `:${LOCK}`, `:${beat}`);
+    return false;
   }
+  takeWhy = `couldn't make this run's beat under ${BEATS}`;
   git("push", "-q", `--force-with-lease=${LOCK}:${sha}`, "origin", `:${LOCK}`);
   return false;
 }
@@ -195,6 +321,19 @@ if (hold) {
     if (mine === undefined) process.exit(0);
     const login = who.exec(mine.ref.slice(BEATS.length))?.[1] ?? "lander";
     rename(mine.ref, mine.sha, `${BEATS}${run}.${login}.${String(nowS())}`);
+    // The earlier land.ts's lock and beat too, while they're this run's: a new commit on the lock (with a lease on
+    // the one there) and the beat renamed, in one atomic push.
+    const oldMine = listed(OLD_BEATS)?.find((b) => b.ref.startsWith(`${OLD_BEATS}${run}.`));
+    const oldLock = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK);
+    if (oldMine !== undefined && oldLock !== undefined) {
+      const next = oldLockCommit(mine.sha, login);
+      const beat = `${OLD_BEATS}${run}.${login}.${String(nowS())}`;
+      git(
+        "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${oldLock.sha}`,
+        `--force-with-lease=${oldMine.ref}:${oldMine.sha}`, `--force-with-lease=${beat}:`,
+        "origin", `${next}:${OLD_LOCK}`, `:${oldMine.ref}`, `${oldMine.sha}:${beat}`,
+      );
+    }
   }
 }
 /** Where this lander waits its turn, while it waits (refs/landing/queue/<ms since epoch>-<login>). Declared
@@ -208,7 +347,6 @@ let bare: number | undefined;
  * waits for it rather than lose its checks to the race (platform-lead, 2026-12-17). Its heartbeat makes a new
  * commit each minute, so one whose sha this waiter has seen unchanged for STALE_S is a dead holder's, and ignored.
  */
-const OLD_LOCK = "refs/land/lock";
 let oldSeen: { sha: string; since: number } | undefined;
 /** Whether the earlier land.ts's lock is held by a live holder. */
 function oldHeld(): boolean {
@@ -243,7 +381,13 @@ function stop(why: string): never {
 if (!hold) {
   const self = new URL(import.meta.url).pathname;
   const top = process.env.LAND_PROGRAM ?? git("-C", dirname(self), "rev-parse", "--show-toplevel").out;
-  const fetched = top !== "" && git("-C", top, "fetch", "-q", "origin", "project/platform").ok;
+  // Lands side by side fetch into one program clone at once, and git refuses the second while the first holds its
+  // lock: a few tries, a second apart, before a run says it can't compare (plat-d1's two dry runs, 2026-12-17).
+  let fetched = false;
+  for (let i = 0; i < 5 && top !== "" && !fetched; i++) {
+    if (i > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000 + Math.floor(Math.random() * 1000));
+    fetched = git("-C", top, "fetch", "-q", "origin", "project/platform").ok;
+  }
   const kept = fetched ? git("-C", top, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
   const ours = git("hash-object", self);
   if (kept === undefined || !kept.ok || !ours.ok)
@@ -255,13 +399,30 @@ if (!hold) {
     // Run once at most: the current one, written out, compares equal (unless it moved again meanwhile).
     if (process.env.LAND_PROGRAM !== undefined) stop("project/platform's land.ts moved while this started; run it again.");
     const current = join(tmpdir(), `land-${kept.out.slice(0, 12)}.ts`);
-    writeFileSync(current, must("-C", top, "show", "FETCH_HEAD:projects/platform/tools/land.ts") + "\n");
-    console.log(`land: this copy isn't project/platform's current land.ts; running that one (${current}).`);
-    const r = spawnSync(process.execPath, [current, ...process.argv.slice(2)], {
-      stdio: "inherit",
-      env: { ...process.env, LAND_PROGRAM: top },
+    // stdout alone: a lazy fetch's `remote:` banner arrives on stderr, and mustn't be written into the file.
+    const shown = spawnSync("git", ["-C", top, "show", "FETCH_HEAD:projects/platform/tools/land.ts"], {
+      encoding: "utf8",
+      maxBuffer: 1 << 28,
     });
-    process.exit(r.status ?? 1);
+    if (shown.status !== 0) stop(`git show failed:\n${shown.stderr.trim()}`);
+    writeFileSync(current, shown.stdout);
+    console.log(`land: this copy isn't project/platform's current land.ts; running that one (${current}).`);
+    // Not spawnSync: a stale copy killed while its current one ran left that one running, orphaned, holding its
+    // queue place and writing into the same log, so a new run's lines and the orphan's mixed (plat-codespaces'
+    // "lost" --first, 2026-12-17). A signal to this copy goes on to the current one; and the current one, on its
+    // side, ends itself once this copy is gone (below).
+    const child = spawn(process.execPath, [current, ...process.argv.slice(2)], {
+      stdio: "inherit",
+      env: {
+        ...process.env,
+        LAND_PROGRAM: top,
+        LAND_PARENT: String(process.pid),
+        ...(firstWhy === undefined ? {} : { LAND_FIRST: firstWhy }),
+      },
+    });
+    for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => child.kill(signal));
+    const code = await new Promise<number>((done) => child.on("exit", (c, sig) => done(c ?? (sig === null ? 1 : 130))));
+    process.exit(code);
   }
 }
 
@@ -286,6 +447,14 @@ function release(): void {
   if (home !== undefined && git("symbolic-ref", "-q", "HEAD").out === "") git("checkout", "-q", home);
   if (!held) return;
   held = false;
+  // The earlier land.ts's lock and this run's beat there, only while the beat is this run's.
+  const oldMine = listed(OLD_BEATS)?.find((b) => b.ref.startsWith(`${OLD_BEATS}${RUN}.`));
+  const oldLock = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK);
+  if (oldMine !== undefined && oldLock !== undefined)
+    git(
+      "push", "-q", "--atomic", `--force-with-lease=${OLD_LOCK}:${oldLock.sha}`,
+      `--force-with-lease=${oldMine.ref}:${oldMine.sha}`, "origin", `:${OLD_LOCK}`, `:${oldMine.ref}`,
+    );
   // The lock and this run's beat go together, in one atomic push, and only while the beat is this run's:
   // one taken as abandoned has lost its beat, so the push fails and the new holder's lock stays. A delete
   // githost refused in passing (a 500) would leave the lock for STALE_S, holding up every landing behind it
@@ -329,9 +498,14 @@ function queue(): { ref: string; sha: string }[] {
  * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
  * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
  */
+/** Since when this waiter, first in line with no holder, has failed to take the lock; when it last said so. */
+let stuckSince: number | undefined;
+let stuckSaid = 0;
 async function acquire(): Promise<void> {
   const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
-  const me = `${QUEUE}${String(Date.now()).padStart(15, "0")}-${who}`;
+  // A first place's stamp is all zeros: ahead of every waiter's arrival time, and of none that came first too.
+  const me = `${QUEUE}${firstWhy === undefined ? String(Date.now()).padStart(15, "0") : "0".repeat(15)}-${who}`;
+  if (firstWhy !== undefined) console.log(`land: going first, ahead of every waiter: ${firstWhy}`);
   let waited = "";
   let renewed = 0;
   for (;;) {
@@ -377,6 +551,7 @@ async function acquire(): Promise<void> {
     } else if (ahead.length === 0) {
       if (take(who)) {
         held = true;
+        heldSince = Date.now();
         heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", RUN, String(process.pid)], {
           stdio: "ignore",
         });
@@ -390,9 +565,19 @@ async function acquire(): Promise<void> {
       // Not taken and not there (a holder letting go just then, or githost.ai unreadable): the next pass tries
       // again, after the pause like any other, never in a tight loop.
       if (lock === undefined || beats === undefined) {
+        // First in line, nobody holding the lock, and still not taken: say why, loudly, once a few minutes have
+        // passed and each minute after. A take that failed silently held the queue 75 minutes (2026-12-17).
+        stuckSince ??= Date.now();
+        if (Date.now() - stuckSince > 3 * 60_000 && Date.now() - stuckSaid > 60_000) {
+          stuckSaid = Date.now();
+          console.log(
+            `\n!!! land: first in line for ${String(Math.round((Date.now() - stuckSince) / 60_000))} min, nobody holds the lock, and it can't be taken:\n!!!   ${takeWhy}\n!!! Tell plat-d1 and platform-lead.\n`,
+          );
+        }
         await pause(15_000);
         continue;
       }
+      stuckSince = undefined;
       // The freshest beat is the holder's. None: a holder that died between taking the lock and making its
       // beat, or a lock from before beats; taken as abandoned once STALE_S has passed since this waiter first
       // saw it bare.
@@ -422,30 +607,108 @@ async function acquire(): Promise<void> {
     await pause(15_000);
   }
 }
-for (const signal of ["SIGINT", "SIGTERM"] as const)
+/** The check running now, if any: a signal ends it with this run (its supervisor ends everything it started). */
+let running: ChildProcess | undefined;
+// Checks are awaited, never spawnSync'd, so these run within moments of the signal: under back-to-back spawnSync
+// they waited for an event loop that never turned, and SIGINT and SIGTERM were ignored for an hour, the lock held
+// all the while (plat-record, 2026-12-17).
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
+    running?.kill("SIGTERM");
     release();
     process.exit(130);
   });
+// Run in a stale copy's place (LAND_PARENT): once that copy is gone, so is whoever started this, and a run nobody
+// waits on mustn't keep a queue place or move main. Checked between steps: a check under way runs to its end.
+const parentPid = Number(process.env.LAND_PARENT ?? NaN);
+/** End this run if the stale copy that started it is gone. Synchronous, so a check's end can ask it too. */
+function orphaned(): void {
+  if (hold || !Number.isInteger(parentPid) || parentPid <= 0) return;
+  try {
+    process.kill(parentPid, 0);
+  } catch {
+    console.log("land: the copy that started this run is gone; stopping, and giving up its place.");
+    release();
+    process.exit(130);
+  }
+}
+setInterval(orphaned, 5000).unref();
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
+/**
+ * How long a check may run before it's taken as hung: well past its slowest run here, so only a hang reaches it.
+ * The suites take minutes (unit up to ~20 on 4 CPUs, web ~7, cargo's tests and clippy longer when cold); the rest
+ * take seconds.
+ */
+const CEILING_S: Readonly<Record<string, number>> & { default: number } = {
+  default: 20 * 60,
+  unit: 60 * 60,
+  web: 45 * 60,
+  "web-build": 30 * 60,
+  rust: 60 * 60,
+  "rust-check": 45 * 60,
+  "engine-build": 45 * 60,
+  install: 30 * 60,
+  "cargo-fetch": 30 * 60,
+};
+
 /** Run one check with its output in a log; say how it went. */
-function check(
+async function check(
   name: string,
   cmd: string,
   args: readonly string[],
   env: Readonly<Record<string, string>> = {},
   cwd: string = process.cwd(),
-): boolean {
+): Promise<boolean> {
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
   // pnpm's -s (silent) swallows each package's own output in a recursive run, so a failed suite's log held only
   // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
-  const r = spawnSync(cmd, said, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd });
+  const left = held
+    ? Math.floor((heldSince + (batching ? BATCH_S : HOLD_S) * 1000 - Date.now()) / 1000)
+    : Number.POSITIVE_INFINITY;
+  if (left < 60 && batching) {
+    console.log(`land: no time left for the batch's ${name}; the batch fails.`);
+    return false;
+  }
+  if (left < 60) stop(`this run held the lock for ${String(HOLD_S / 60)} minutes, the most one holder may; it's released. Run it again to queue at the back.`);
+  const ceiling = Math.min(CEILING_S[name.replace(/-main$/, "")] ?? CEILING_S.default, left);
+  const run = (): Promise<{ status: number }> =>
+    new Promise((done) => {
+      const child = spawn(
+        process.execPath,
+        [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
+        { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
+      );
+      running = child;
+      child.on("exit", (c, sig) => {
+        running = undefined;
+        done({ status: c ?? (sig === null ? 1 : 128) });
+      });
+      child.on("error", () => {
+        running = undefined;
+        done({ status: 127 });
+      });
+    });
+  orphaned();
+  let r = await run();
+  orphaned();
+  // A check that hangs once runs once more, said loudly: on a busy 1-CPU container a suite can stall for reasons
+  // that aren't the change's (design-head's seven tries, 2026-12-17). A second hang fails, so a real one never hides.
+  // Not under the lock: there, a hang ends the turn (above), and those waiting don't pay for a second try.
+  if (r.status === 124 && !held) {
+    console.log(`!!! HUNG ${name}  ${log}\n!!!   past its ceiling of ${String(ceiling / 60)} minutes; running it once more (a second hang fails)`);
+    writeSync(fd, `\n\n===== land: ${name} hung; running it once more =====\n\n`);
+    r = await run();
+  }
   closeSync(fd);
+  if (r.status === 124) {
+    console.log(`HUNG ${name}  ${log}\n     it ran past its ceiling of ${String(ceiling / 60)} minutes twice and was ended, with everything it started`);
+    return false;
+  }
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
   if (r.status !== 0) console.log(failures(readFileSync(log, "utf8")));
   return r.status === 0;
@@ -474,7 +737,9 @@ function failures(text: string): string {
 function failedTests(text: string): Set<string> {
   return new Set(
     text.split("\n")
-      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
+      // pnpm's recursive run prefixes each package's lines with it ("apps/repo test: "): without stripping that,
+      // no vitest failure was read, so a red main's failure counted against the change (keys-run, 2026-12-17).
+      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").replace(/^(?:apps|packages|tests|crates|scripts|plugins)\/[\w.-]+ [\w:-]+: /, "").trim())
       .filter((l) => /^(✖|×|FAIL\b|not ok\b)/.test(l) && !/failing tests:|ERR_PNPM|recursive run/.test(l))
       .map((l) =>
         l
@@ -491,7 +756,7 @@ function failedTests(text: string): Set<string> {
  * main's tip, checked out beside the logs and installed, once per commit: where a failing suite runs again to
  * see whether main fails it too. Only the latest is kept.
  */
-function mainTree(sha: string): string | undefined {
+async function mainTree(sha: string): Promise<string | undefined> {
   const dir = join(LAND_LOGS, `main-${sha.slice(0, 12)}`);
   const ready = join(dir, ".land-ready");
   if (existsSync(ready)) return dir;
@@ -506,7 +771,15 @@ function mainTree(sha: string): string | undefined {
     ["node", ["--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();']],
   ];
   for (const [cmd, args] of prep)
-    if (spawnSync(cmd, args, { cwd: dir, stdio: "ignore" }).status !== 0) return undefined;
+    if (
+      !(await new Promise<boolean>((done) => {
+        const child = spawn(cmd, args, { cwd: dir, stdio: "ignore" });
+        running = child;
+        child.on("exit", (c) => done(c === 0));
+        child.on("error", () => done(false));
+      }))
+    )
+      return undefined;
   writeFileSync(ready, sha + "\n");
   return dir;
 }
@@ -527,7 +800,10 @@ async function onMainToo(
   const log = join(LOGS, `${name}.log`);
   if (!existsSync(log)) return false;
   const ours = failedTests(readFileSync(log, "utf8"));
-  if (ours.size === 0) return false;
+  if (ours.size === 0) {
+    console.log(`land: ${name} failed without naming a test this can read, so it can't be compared with main's; it counts.`);
+    return false;
+  }
   const sha = must("rev-parse", "origin/main");
   const argv = args(reachedDirs());
   // Keyed by the command too: unit's packages are the ones this change reaches, so another change's run on the
@@ -536,19 +812,19 @@ async function onMainToo(
   const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}-${key}.txt`);
   // One comparison at a time on this machine: runs side by side shared main's tree, its builds and its serve's
   // state, and one's died of the other (back-page's three lands, 2026-12-17). The next one reads the first's results.
-  const unlock = await lockMain();
+  const unlock = await lockMachine("main", "comparing with main");
   let theirs: Set<string>;
   try {
     if (existsSync(cache)) {
       theirs = new Set(readFileSync(cache, "utf8").split("\n").filter((l) => l !== ""));
     } else {
       console.log(`land: ${name} failed; running it on main's tip ${sha.slice(0, 9)} to see whether main fails it too.`);
-      const tree = mainTree(sha);
+      const tree = await mainTree(sha);
       if (tree === undefined) {
         console.log(`land: couldn't run main's ${name} suite: main's tip didn't check out or install. This change's failures count.`);
         return false;
       }
-      const passed = check(`${name}-main`, cmd, argv, env, tree);
+      const passed = await oneSuiteAtATime(() => check(`${name}-main`, cmd, argv, env, tree));
       const text = readFileSync(join(LOGS, `${name}-main.log`), "utf8");
       theirs = failedTests(text);
       // A run that failed without naming a test didn't run the suite (a serve that died, a build that broke): it
@@ -580,11 +856,11 @@ async function onMainToo(
 }
 
 /**
- * Hold this machine's lock on main's tree (LAND_LOGS/main.lock, naming its holder's pid) until the returned
- * function is called. A holder that's gone (killed before it let go) loses it.
+ * Hold one of this machine's locks (LAND_LOGS/<name>.lock, naming its holder's pid) until the returned function is
+ * called, saying once what it waits for. A holder that's gone (killed before it let go) loses it.
  */
-async function lockMain(): Promise<() => void> {
-  const dir = join(LAND_LOGS, "main.lock");
+async function lockMachine(name: string, what: string): Promise<() => void> {
+  const dir = join(LAND_LOGS, `${name}.lock`);
   const owner = join(dir, "pid");
   let said = false;
   for (;;) {
@@ -610,10 +886,25 @@ async function lockMain(): Promise<() => void> {
         rmSync(dir, { recursive: true, force: true });
         continue;
       }
-      if (!said) console.log(`land: another land on this machine is comparing with main (pid ${String(pid)}); waiting for it.`);
+      if (!said) console.log(`land: another land on this machine is ${what} (pid ${String(pid)}); waiting for it.`);
       said = true;
       await pause(2000);
     }
+  }
+}
+
+/**
+ * Run a test suite (unit, web, their builds, main's run of one) while no other land on this machine runs one. Side by
+ * side they share the CPUs: on a 1-CPU container two lands' unit suites ran past the 60-minute ceiling where either
+ * alone fits (runner-box's #129 and #117, 2026-12-17). Taken inside the main lock, never around it, so the two
+ * can't deadlock. Its wait isn't counted against the suite's ceiling.
+ */
+async function oneSuiteAtATime(run: () => Promise<boolean>): Promise<boolean> {
+  const unlock = await lockMachine("suite", "running a test suite");
+  try {
+    return await run();
+  } finally {
+    unlock();
   }
 }
 
@@ -671,20 +962,20 @@ function settled(): boolean {
 }
 
 /** Point the parity record at where the code is now, and commit it when that changed anything. */
-function repoint(): boolean {
+async function repoint(): Promise<boolean> {
   unmoved();
-  if (!check("parity-repoint", "node", ["scripts/parity-repoint.ts"])) return false;
+  if (!(await check("parity-repoint", "node", ["scripts/parity-repoint.ts"]))) return false;
   const rows = must("ls-files", "tests/parity/*.ts").split("\n");
-  if (!check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows])) return false;
+  if (!(await check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows]))) return false;
   if (!git("diff", "--quiet", "--", "tests/parity").ok) {
     must("add", "tests/parity");
     must("commit", "-q", "-m", `parity: repoint\n\n${TRAILER}`);
     mine = must("rev-parse", "HEAD");
   }
-  return check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
+  return await check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
 }
 
-const rootTypes = (): boolean => check("types-root", "pnpm", ["-s", "exec", "tsc", "--noEmit", "-p", "."]);
+const rootTypes = (): Promise<boolean> => check("types-root", "pnpm", ["-s", "exec", "tsc", "--noEmit", "-p", "."]);
 
 process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
@@ -729,7 +1020,7 @@ if (process.env.CARGO_TARGET_DIR === undefined) {
 // a move) fails every build with "no matching package" (design-head, 2026-12-17). So fetch what's missing once,
 // when an offline read of the lockfile misses: nothing to do, and no network, when it's all there.
 if (spawnSync("cargo", ["metadata", "--offline", "--locked", "--format-version", "1"], { stdio: "ignore" }).status !== 0)
-  check("cargo-fetch", "cargo", ["fetch", "--locked"]);
+  await check("cargo-fetch", "cargo", ["fetch", "--locked"]);
 
 mergeMain();
 // Not the root, whose own `test` is every package's.
@@ -777,40 +1068,45 @@ let scope = scopeOf();
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
 /** What main has to pass for everyone to keep landing: lint, every type check the change reaches, and Rust's compile. */
-const fast = (): boolean[] => [
+const fast = async (): Promise<boolean[]> => [
   // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
-  check("astro-types", "node", ["scripts/astro-types.ts"]),
-  check("lint", "pnpm", ["-s", "exec", "oxlint"]),
-  rootTypes(),
-  check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
-  !scope.pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  await check("astro-types", "node", ["scripts/astro-types.ts"]),
+  await check("lint", "pnpm", ["-s", "exec", "oxlint"]),
+  await rootTypes(),
+  await check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
+  !scope.pages || await check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  // Cargo builds below run --offline, and a batch member (or this change) can add a crate the cargo home lacks:
+  // engine-build failed "no matching package named `futures-util`" for an hour of halving (plat-record,
+  // 2026-12-17), and repo-wasm the same way when a change's new crates reached it first (githost#125).
+  // Fetched for the tree being checked, online, before the first cargo build; nothing to do when it's all there.
+  (!scope.repo && !scope.engine && !rust()) || await check("cargo-fetch", "cargo", ["fetch", "--locked"]),
   // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
   // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
   // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
   // (~30 s from cold, nothing to do when built); never all of build.ts.
   !scope.repo ||
-    check("repo-wasm", "node", [
+    await check("repo-wasm", "node", [
       "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
     ]),
   !scope.repo ||
-    check("repo-budgets-export", "pnpm", [
+    await check("repo-budgets-export", "pnpm", [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
-  !scope.rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
-  !scope.engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
-  !scope.engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
+  !scope.rest || await check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
+  !scope.engine || await check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
+  !scope.engine || await check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
-  !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
+  !rust() || await check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
 ];
 const quick = [
-  check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
+  await check("install", "pnpm", ["-s", "install", "--frozen-lockfile"]),
   // gate:quick's preflight scans (node_modules, machine paths, TypeScript only), run by the gate's own
   // script so CI and landing can't drift apart: main went red on them unseen (2026-12-17). Seconds.
-  check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
-  repoint(),
-  changed.length === 0 || check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
-  ...fast(),
+  await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
+  await repoint(),
+  changed.length === 0 || await check("format", "pnpm", ["-s", "exec", "oxfmt", "--check", ...changed]),
+  ...(await fast()),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
 // CI's gate runs `pnpm -r test` with apps/web's in-browser checks only when pages changed (scripts/gate.ts's
@@ -820,7 +1116,7 @@ const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n
   .some((f) => ["apps/web/", "tests/web/", "tests/ui/"].some((p) => f.startsWith(p)));
 const unitEnv = { UI_TEST_BROWSER: pagesTouched ? "1" : "0" };
 const unit =
-  check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv) ||
+  (await oneSuiteAtATime(() => check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv))) ||
   (await onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv));
 if (!unit) stop("A package's tests failed; the log is named above.");
 // The gate's selfhost suite (scripts/gate.ts, tests/selfhost/run.ts --no-build): pnpm selfhost's refusals, its
@@ -828,7 +1124,7 @@ if (!unit) stop("A package's tests failed; the log is named above.");
 // stale image be reused). It builds nothing, 12 s on 2026-12-17. Main went red on it unseen because land.ts didn't
 // run it (platform-lead, 2026-12-17). A failure main's tip has too isn't this change's.
 if (
-  !check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
+  !await check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
   !(await onMainToo("selfhost", "node", () => ["tests/selfhost/run.ts", "--no-build"], {}))
 )
   stop("The selfhost suite failed; its log is named above.");
@@ -842,17 +1138,24 @@ const webBin = join(LOGS, "bin");
 const webEnv = { PROGRAM_BROWSER: "", GITHOST_PREBUILT: webBin };
 const webRun = 'node scripts/prebuild.ts "$GITHOST_PREBUILT" > /dev/null && node tests/web/run.ts --serve';
 // A build that fails is this change's to fix: it stops here, and has no suite to compare with main's.
-if (pagesTouched && !check("web-build", "node", ["scripts/prebuild.ts", webBin]))
+if (pagesTouched && !(await oneSuiteAtATime(() => check("web-build", "node", ["scripts/prebuild.ts", webBin]))))
   stop("The web suite's build failed; its log is named above.");
 if (
   pagesTouched &&
-  !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
+  !(await oneSuiteAtATime(() => check("web", "node", ["tests/web/run.ts", "--serve"], webEnv))) &&
   !(await onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") }))
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
+// The Workers' config checks (config/check.ts: what config reaches, the route tables' bounds, the bindings), on
+// every landing: ~96 s. Only --all ran them, and no gate suite did, so main failed "config reaches only data" from
+// aa6a25a3d for hours unseen (platform-lead, 2026-12-17). A failure main has too doesn't count, as for unit.
+if (
+  !await check("config", "node", ["--test", "config/check.ts"]) &&
+  !(await onMainToo("config", "node", () => ["--test", "config/check.ts"], {}))
+)
+  stop("The Workers' config checks failed; the log is named above.");
 const slow = !all ? [] : [
-  !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
-  check("config", "pnpm", ["-s", "check:workers"]),
+  !rust() || await check("rust", "cargo", ["test", "--workspace", "--offline"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 // The checks ran on the working tree: a checkout switched under them checked something else.
@@ -886,7 +1189,15 @@ const GATED = [".githost/", ".github/workflows/"];
 
 /** The waiters behind this holder, oldest first, at most MAX_BATCH, with their commits fetched. */
 function waiting(): Member[] {
-  const places = queue().slice(0, MAX_BATCH);
+  // A batch's checks on fewer than 4 CPUs take 30 to 40 minutes, too long under the lock (platform-lead, 2026-12-17).
+  if (availableParallelism() < 4) {
+    console.log(`land: ${String(availableParallelism())} CPUs here, fewer than 4; landing this change alone, with no batch.`);
+    return [];
+  }
+  // A --first place goes next in its own turn, never in a batch behind a holder that isn't --first.
+  const places = queue()
+    .filter((p) => firstWhy !== undefined || !p.ref.slice(QUEUE.length).startsWith("0".repeat(15)))
+    .slice(0, MAX_BATCH);
   if (places.length === 0) return [];
   git("fetch", "-q", "origin", ...places.map((p) => `+${p.ref}:refs/landing-seen/${p.ref.slice(QUEUE.length)}`));
   return places
@@ -963,7 +1274,7 @@ for (let i = 0; i < TRIES; i++) {
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
     mergeMain();
     scope = scopeOf();
-    if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
+    if (!(await repoint()) || (await fast()).includes(false)) stop("Main moved while this was checked, and the two fail together.");
     own = mine;
     continue;
   }
@@ -978,10 +1289,20 @@ for (let i = 0; i < TRIES; i++) {
   const members = alone ? [] : waiting();
   let n = members.length;
   let taken = build(own, members);
+  let tries = 0;
   while (taken.length > 0) {
+    // The whole batch, then its first half; then this change alone, already checked (HOLD_S).
+    if (tries++ === 2 || Date.now() - heldSince > BATCH_S * 1000) {
+      console.log("land: no batch passed in time; landing this change alone, and the others keep their places.");
+      taken = build(own, []);
+      break;
+    }
     scope = scopeOf();
     console.log(`land: checking a batch of ${String(taken.length + 1)}: this, ${taken.map((m) => loginOf(m.waiter)).join(", ")}.`);
-    if (repoint() && !fast().includes(false)) break;
+    batching = true;
+    const passed = (await repoint()) && !(await fast()).includes(false);
+    batching = false;
+    if (passed) break;
     n = Math.floor(n / 2);
     taken = build(own, members.slice(0, n));
   }

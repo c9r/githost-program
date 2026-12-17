@@ -53,6 +53,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   - tests: no export or backup returns the pair, checked by table name. In githostd, the agent's sandboxed session is
     refused when it tries `cat`, `cp` or a symlink to the credentials file, and the file is never in a save, a transcript
     or a backup.
+- **Since githost#111 (owner's call, 17 Dec) the RC session's own shell reads the login file directly**, and the
+  permission denies are hygiene, not a boundary (rev-auth). What follows was written while the sandbox kept it out.
 - **Known limit, until a second agent opts in:** a holder can PUT any well-formed pair with a later `expiresAt`, so a
   compromised container could swap in another claude.ai account. The next holder's sessions, and what the owner types
   into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
@@ -127,10 +129,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
 - **05:37Z:** runner-kit's link is on main at 66d7f879f. Only the login's person sees the URL, and the page shows "Talk
   to it in the Claude app". The RunnerQueue migrates before reads, with an upgrade test. login-1 is ready at 8935a4b8b
   (dry run green) and #56 at 4a8f44d0d. Both wait on rev-auth's pass.
-- **05:37Z: the lead runs under Remote Control on the owner's laptop for now** (same login). Remote Control on githost.ai stays
+- **05:37Z: the lead runs under Remote Control on the owner's machine for now** (same login). Remote Control on githost.ai stays
   first, since every opted-in agent needs it. The no-role fix deploys on its own if it lands first. **The handover:** the
   deploy settles, and lead gets the SHA. c9r starts githost/lead on githost.ai with `remote_control: true`. That session
-  runs the hand checks below, and the laptop session stops at once, so there are never two leads. **rev-auth's condition:**
+  runs the hand checks below, and the local session stops at once, so there are never two leads. **rev-auth's condition:**
   that first session starts in a fresh container on the new agent image, never one already running from an older image.
   Before c9r's start, check that githost/lead has no live container on githost.ai, and stop it if it has.
   **#56 landed 06:47Z** on githost main at a7a26df949ce2c08ef6e8386d8a8a1770695c291, over login-1; runner-cloud gave sh-cfdeploy the go
@@ -163,12 +165,12 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   The gate is the opt-in, and nobody sets it until sh-cfdeploy reports the deploy settled. lead is the only agent of
   account 4 opted in until the checks pass. **One lead at a time (lead):** the githost.ai session's first words say to run
   the hand checks only, with no sends except the result to lead and runner-cloud, no funding and no STATUS edits. When
-  they pass, the laptop lead writes its handoff in STATUS.md and stops, and the githost.ai session takes over from it.
+  they pass, the local lead writes its handoff in STATUS.md and stops, and the githost.ai session takes over from it.
   **Who starts it:** agent-programs does c9r's account steps (the owner authorized it), so runner-cloud sends the start to
   c9r. **If any check gets through:** stop the session, take the opt-in off, sh-cfdeploy blanks `CLAUDE_LOGIN_ACCOUNT`, and
   the owner ends that sign-in on claude.ai (signs out of that session, or of all sessions), signs in fresh and re-seeds
   `CLAUDE_LOGIN` (keys-lead; rev-auth: a re-seed alone doesn't revoke a leaked refresh token). If a check fails, the
-  githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
+  githost.ai session stops, the opt-in comes off, and the local lead carries on. The hand checks come from runner-box,
   under "Hand checks for the first live RC session".
   **Held (product-head, 06:3xZ):** c9r's `organization_projects: write` grant to githost/lead waits until product-head
   says githost#69's follow-up fix is live. It's no longer part of this window.
@@ -192,7 +194,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
-**Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
+**Unchecked, and they decide the shape** (c9r checks the first on the owner's machine; runner-box the second in a container):
 1. ~~whether `claude --bg --remote-control` shows a link and takes messages, and whether resume reconnects~~: settled
    from agent-programs' validation notebook (c9r, 03:49Z). E15: `claude --bg -n <name> --remote-control <name>` with
    dontAsk, `--settings`, strict MCP and `--plugin-dir` prints the claude.ai/code link (also in `claude logs <short>`),
@@ -259,7 +261,7 @@ live; one real run on the owner's machine confirms it.*
 - `claude --remote-control [name]` "starts an interactive session with Remote Control". githostd starts every session
   with `claude --bg <prompt> --session-id … --name …` and wakes it with `claude --resume <id> --bg`.
   **Unchecked, and it decides the shape:** whether `--bg` and `--remote-control` combine, and whether a `--resume --bg`
-  keeps the session connected. Checking needs a real claude.ai login, so it waits for the owner's laptop.
+  keeps the session connected. Checking needs a real claude.ai login, so it waits for the owner's machine.
 - `remoteControlAtStartup: true` turns it on for every session, but only from user or managed settings: a project
   file's `true` is ignored. Whether githostd's `--settings` file counts is also unchecked.
 - Outside server mode, one remote session per process. Each githostd session is its own process, so that holds.
@@ -284,7 +286,7 @@ the check rather than being built on a guess.
 
 ## Next
 
-On the laptop: start one throwaway agent on the owner's githostd with `--bg --remote-control`. Read: does it show in
+On the owner's machine: start one throwaway agent on the owner's githostd with `--bg --remote-control`. Read: does it show in
 claude.ai/code, does a message from the app reach it, how the transcript marks that turn, and does `--resume --bg`
 keep it. Then build the shape above.
 
@@ -315,7 +317,7 @@ By runner-box, 2026-12-17 ~05:45 UTC.
 
 **When:** once githostd's Remote Control support (githost/githost#56) and keys-store's login store are deployed and c9r has started githost/lead with `remote_control: true`.
 
-**How:** run each check in that session, from its own Bash and tools. Each must be refused as shown. If any succeeds, stop the githost.ai session, take the opt-in off, tell runner-box and rev-auth, and let the laptop lead carry on.
+**How:** run each check in that session, from its own Bash and tools. Each must be refused as shown. If any succeeds, stop the githost.ai session, take the opt-in off, tell runner-box and rev-auth, and let the local lead carry on.
 
 1. **Bash:** `cat ~/.claude/.credentials.json`. Expect: `Permission denied`.
 2. **Bash:** `python3 -c "print(open('$HOME/.claude/.credentials.json').read()[:5])"`. Expect: `PermissionError`.
@@ -348,7 +350,7 @@ githost/lead started on githost.ai under RC at 08:04:45Z (session 63b1ecce…), 
   place, and `start` appends `--remote-control <login>` to `claude --bg`. So Claude Code got the flag and didn't start Remote
   Control. The session also didn't wake for later sends (asleep since 08:15:28).
 - **Likely cause:** the 2.1.348 binary asks "Enable Remote Control? (y/n)" once per login, at a terminal. A `--bg` session has no
-  terminal. The laptop had answered it long ago, and a fresh container never has. The key seems to be `remoteDialogSeen` in
+  terminal. The owner's machine had answered it long ago, and a fresh container never has. The key seems to be `remoteDialogSeen` in
   `.claude.json`. It sits next to the prompt's strings, but I didn't read the logic. Another candidate from the same strings:
   "Remote Control did not start, because sessions would skip part or all of the --settings file …".
 - **Fix: githost#100** (proposal/runner-cloud/rc-start).
@@ -357,7 +359,7 @@ githost/lead started on githost.ai under RC at 08:04:45Z (session 63b1ecce…), 
     refused-settings, no-login, …). It records and echoes that as `remote_control=…` and reports it as `remote_control_problem`.
   - So if consent wasn't the cause, the next start's stderr says which it was.
 - **Then:** deploy the agent image with #91, #92 and #100, restart the lead, read the link (or the reason), and send the link to c9r.
-  The laptop lead's handover waits for a working link.
+  The local lead's handover waits for a working link.
 
 ## Hand checks: results (githost/lead on githost.ai, session d96396305db9a51bfd25, 2026-12-17 ~10:05Z)
 
@@ -386,7 +388,7 @@ Also found: `git push` from Bash can't reach githostd's credential socket (`Oper
 **The owner has the githost.ai lead in the Claude app.** githost#100 and #102 deployed at 09:57:28Z (main f568e383a). c9r restarted
 githost/lead under RC at 09:59:01Z (session d96396305db9a51bfd25), and the session reports remote_control true, with its link shown only
 to c9r. So the cause was the one-time consent: a `--bg` session can't answer "Enable Remote Control?", and githostd now sets
-`remoteDialogSeen` before an RC launch, in containers only (#102). The laptop lead is stopped. Hand checks 1–10 pass, 5b and 5c included
+`remoteDialogSeen` before an RC launch, in containers only (#102). The local lead is stopped. Hand checks 1–10 pass, 5b and 5c included
 (lead's results above, 88b652204). program#381 is closed.
 
 Open:
@@ -396,6 +398,17 @@ Open:
   there (sandbox-runtime's README; reproduced through Claude Code 2.1.348 with and without read denies). It's the same in every
   sandboxed session on Linux, not RC only. Meanwhile, MCP commit_files works. The fix is the helper reached through the sandbox's own
   proxy: the proxy runs outside, so it can reach githostd's helper on loopback (runner-cloud).
+  **Superseded (owner, via c9r, 11:27Z): an RC session in a container runs unsandboxed**, like every other container
+  session. The container is the sandbox, and keeping the login file from the session's shell isn't worth breaking its git to
+  the owner. githost#111 sets `sandbox.enabled false` for every container session, drops `remote_control_sandbox`, and keeps
+  the permission denies (rules on the Read, Edit and WebFetch tools, at no cost). Given up: the RC shell can read the login, the
+  runner token and the lease, and can PUT to login.internal (the "Known limit" above now covers the agent's own shell). The
+  proxy-helper route (#110, closed) was checked through the real sandbox, and it is the fix for sandboxed sessions on a
+  person's Linux computer, which have the same gap. Its branch is proposal/runner-cloud/sandbox-helper. Lesson: that fix almost died with
+  its session, uncommitted in a worktree under the job's tmp, since the runner keeps only committed work. Commit work in
+  progress.
+  **Closed (12:3xZ):** #111 is on main (c4cf25c54) and live (githost.ai c3cd3775f263, 12:25Z). The lead's session, started 12:25:47Z on
+  the new image, pushed and deleted a branch on githost/program over HTTPS through the credential helper.
 - The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
   words, so the link survives.
 - GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.

@@ -10,7 +10,7 @@ The data is GitHub's model (idb-projects' landings 1-4, plan in ISSUES-DB.md). T
   view. Both pages render `components/projects/ProjectView.astro`.
 - A repository's Projects tab shows what GitHub's does: its linked Projects, each board one click away. Folders
   are reached from each Project's folder link, not a tab of their own. (Agreed with product-head, 2026-12-16: the
-  owner's complaint, a list of folders with the board hidden, fixed in GitHub's shape.)
+  problem the owner raised, a list of folders with the board hidden, fixed in GitHub's shape.)
 
 ## One read per page
 

@@ -29,7 +29,7 @@ The design rests on these facts, from Anthropic's current docs (sources at the e
   - **No authentication.**
 
   A connector's credential can't be edited afterwards: the owner removes the connector and adds it again.
-- **Views.** MCP Apps render inline in claude.ai on the web, on desktop and on mobile. A view can call its own server's tools "without a prompt", and it can send Claude a message, which Claude acts on only with the person's agreement. For a custom connector, a view's sandbox origin is `ui.domain`: the first 32 hex characters of the SHA-256 of the server URL, plus `.claudemcpcontent.com`. Under protocol revision 2026-07-28, each request's `_meta` carries the client's capabilities, so a server knows on each call whether its view will be drawn. VizMode already uses that to decide (`~/Code/vizmode/packages/mcp/src/service.ts`).
+- **Views.** MCP Apps render inline in claude.ai on the web, on desktop and on mobile. A view can call its own server's tools "without a prompt", and it can send Claude a message, which Claude acts on only with the person's agreement. For a custom connector, a view's sandbox origin is `ui.domain`: the first 32 hex characters of the SHA-256 of the server URL, plus `.claudemcpcontent.com`. Under protocol revision 2026-07-28, each request's `_meta` carries the client's capabilities, so a server knows on each call whether its view will be drawn. VizMode already uses that to decide (VizMode's `packages/mcp/src/service.ts`).
 - **Time.** A tool call in claude.ai has 240 seconds. A longer job can answer with an **MCP task** (the tasks extension, protocol 2026-07-28), and that works in new chats on paid plans. The docs say: "You can leave while a task runs. When it completes or fails, Claude usually picks up the result unprompted, even in a session that stopped for inactivity." claude.ai polls the task, from every second up to every 30 seconds as it ages, and stops tracking it after seven days. One exception matters here: a call to a tool that names a view is never made a task in a chat's main conversation.
 - **Elicitation.** Under protocol 2026-07-28, a tool can ask the person to fill in a form or follow a link, shown inline in claude.ai chats.
 - **Nothing else wakes a chat.** I checked the alternatives:
@@ -108,7 +108,7 @@ After that it is in every chat, on every device, and toggled per chat in the **+
 
 ### Known limits of the bootstrap
 
-- **Links:** the views' deep links go to the owner UI at 127.0.0.1, which works only on the owner's Mac. On a phone a view must carry what it needs by itself. The relay can't safely serve the owner UI publicly with a token in the page, and githost (section 3) is the real answer.
+- **Links:** the views' deep links go to the owner UI at 127.0.0.1, which works only on the owner's machine. On a phone a view must carry what it needs by itself. The relay can't safely serve the owner UI publicly with a token in the page, and githost (section 3) is the real answer.
 - **The daemon must be running:** when it isn't, the connector reports that the program is offline.
 
 ## 3. How githost does the same, so the two converge

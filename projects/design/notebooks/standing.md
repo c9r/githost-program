@@ -67,3 +67,7 @@ real minutes, since the system has no dev clock, then says the fresh words and m
 
 Lesson: my session sleeps when its turn ends, and that kills background processes. A 35-minute seed
 has to run inside a turn.
+
+## 2026-12-17, ink: GitHub's names (PRINCIPLES.md, compatible with GitHub)
+
+Standing's words said "board" and "cards"; GitHub's Projects order issues (items), with Board only a layout. The page now says issues and the Project's order: "First in the order is …", "N of M open issues have a place in the order", "Change the order in the Project", and in spend, "Other issues". Kept: "Ready for review" (GitHub's term) and the one "caught-up" marker shared with Home. Elsewhere in web, the board's own vocabulary ("On the board", "Now first on the board") and repository project folders are another project's; I told design-head and left them alone.

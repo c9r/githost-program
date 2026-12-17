@@ -1,4 +1,4 @@
-// Direction G (the colony curled into a G): the owner on H3, "if the curl went the other way, it would look like a G."
+// Direction G (the colony curled into a G): the owner on H3, that the curl mirrored would read as a G.
 // Not a mirror: drawn as a capital G. The float is the G's top terminal, the body runs counterclockwise round the bowl,
 // rises up the right side and turns in as the G's bar, where the tail ends. Solid, like H3; one color is one shape.
 import { taper, GROUND, type Ground } from './marks.ts';

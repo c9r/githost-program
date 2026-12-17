@@ -3,7 +3,7 @@
 *critter-preview, 2026-12-12. Landed on githost main 9f75d6ac.*
 
 ## What it does now
-- `tests/ui/capture.ts`: one screencast frame per view, never a screenshot (a screenshot holds the owner's display awake). A whole page is one frame, the window sized to it. Past `MAX_FRAME` (8000 device px), or at 2x, the region is drawn through `Emulation.setDeviceMetricsOverride`'s viewport, in bands, and stacked; the layout stays at full height, so sticky things sit where they do on the whole page.
+- `tests/ui/capture.ts`: one screencast frame per view, never a screenshot (a screenshot holds the host machine's display awake). A whole page is one frame, the window sized to it. Past `MAX_FRAME` (8000 device px), or at 2x, the region is drawn through `Emulation.setDeviceMetricsOverride`'s viewport, in bands, and stacked; the layout stays at full height, so sticky things sit where they do on the whole page.
 - `scripts/ui-shots.ts --shoot`: every page in ui-pages.ts, light/dark × 1440/390, four at once (`--workers`), each with a caption band (page, githost commit, day or night, width). `--readme`: the README's seven images only, **no band** (the owner, via lead: README images are the product shown to the world; bands are for review shots). `--states`, `--rows` only when asked.
 
 ## What went wrong on the way, and why it's built as it is

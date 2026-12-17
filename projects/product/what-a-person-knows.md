@@ -21,8 +21,8 @@ would throw away the point of githost.)
 
 ## The fifth row, because it's the one that was boxed
 
-The owner asked agents to *say* what their work rests on, as a habit of writing, and they have every right to see it. What
-they objected to was a mechanism standing in for the habit: a labeled field, "Assuming:" lists, a block above the merge, a
+The owner asked agents to *say* what their work rests on, as a habit of writing, where the owner can see it. What the
+owner decided against was a mechanism standing in for the habit: a labeled field, "Assuming:" lists, a block above the merge, a
 section of its own. So:
 
 - **The information stays, in the agent's own words.** An agent's status says it in the same sentence ("Landing X; I

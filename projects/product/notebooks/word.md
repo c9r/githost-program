@@ -517,7 +517,7 @@ No false alarms. Holding cost about $0.20 an agent, against about $0.41 for buil
 - **Nudge:** one line, `githost: Still on this? "<status>"`. It fires only after real work, counted from the later of the status and the last ask, at most hourly, and once when the goal changes unless the agent said something since. The Courier's `goalSaid` calls `Nudge.goalSet()`. There's no act list.
 
 **Decided, with reasons:**
-- **Issue files are parsed too.** That's `owner/name:issues/x.md`, though the owner said "file paths aren't needed". I read that as meaning source files. A board's cards are issue files, and Standing finds statuses by them; without this, the served Standing check (tests/web) and every record-based board would lose their statuses. product-head may want it gone. If so, cards would need numbers first.
+- **Issue files are parsed too.** That's `owner/name:issues/x.md`, though the owner said file paths aren't needed. I read that as meaning source files. A board's cards are issue files, and Standing finds statuses by them; without this, the served Standing check (tests/web) and every record-based board would lose their statuses. product-head may want it gone. If so, cards would need numbers first.
 - **Only the first reference is indexed.** A status naming two issues shows on the first one's page only. Indexing several would mean a said copy per repository, a fan-out that needs a bound. I'll do it if it's wanted.
 - **ACTS_ABOUT and selectActed's `about` stay.** They now decide what counts as real work for the nudge. I told plat-record.
 

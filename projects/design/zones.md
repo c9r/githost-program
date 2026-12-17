@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-**Done (2026-12-17):** landed on githost main at `8b6342902241` and checked live on githost.ai after deploy, in Chrome and WebKit at America/Los_Angeles, across 18 pages, signed out on a first view and signed in. No readable time says UTC. With JavaScript off, the server alone wrote Tokyo for `tz=Asia/Tokyo`, Cloudflare's guess (MST) with no cookie, and relative times on a stranger's cached page. The check scripts are in the zones agent's folder (check/zones.ts, check/server.ts); the results are on program#392.
+**Done (2026-12-17):** landed on githost main at `8b6342902241` and checked live on githost.ai after deploy, in Chrome and WebKit at America/Los_Angeles, across 18 pages, signed out on a first view and signed in. No readable time says UTC. With JavaScript off, the server alone wrote Tokyo for `tz=Asia/Tokyo`, Cloudflare's guess from the request's location with no cookie, and relative times on a stranger's cached page. The check scripts are in the zones agent's folder (check/zones.ts, check/server.ts); the results are on program#392.
 
 ## How it works
 

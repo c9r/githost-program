@@ -202,7 +202,7 @@ Route `/githost/githost`, HTTP 200. Page height 6051 px at 1440 and 8769 px at 3
 
 ## githost/program Overview
 
-Route `/githost/program`, HTTP 200. Page height 3176 px at 1440 and 6162 px at 390. Shots: [repo-program.1440-light.png](repo-program.1440-light.png), [repo-program.390-dark.png](repo-program.390-dark.png).
+Route `/githost/program`, HTTP 200. Page height 3176 px at 1440 and 6162 px at 390. (Its shots were removed: they showed private details.)
 
 1. [Skip to content → #main]
 2. [githost → /]
@@ -231,14 +231,15 @@ Route `/githost/program`, HTTP 200. Page height 3176 px at 1440 and 6162 px at 3
 25. This repository is the record of the program that builds githost; CHARTER.md says what githost is for. A lead starting fresh reads roles/program-lead.md, the charter and lessons/lead.md, then this page and each project's STATUS.md.
 26. **h2:** The program's direction, and its order
 27. The charter's purpose, as it's written there (CHARTER.md). Read it and PRINCIPLES.md before deciding anything. githost today falls short of it: special cases grown one incident at a time, instead of a few general mechanisms, GitHub's where GitHub has them. The program's order, decided by the lead, with why:
-28. cs-2 live before about 12:22 PM Pacific. It moves the owner's login into their codespace secret before the old copy rotates. It's nearly done, and it has a hard deadline.
+28. cs-2 live before about 20:22Z. It moves the owner's login into their codespace secret before the old copy rotates. It's nearly done, and it has a hard deadline.
 29. Main lands only through githost's merge queue. It's githost's own mechanism replacing a script of ours, and every other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
-30. githost moves onto architect's map, one mechanism at a time, in the order decided at about 9:45 AM Pacific (architect's PLAN.md, projects/architecture/ on project/architecture): secrets; the read path pages use for the API (UiApi, decided 2026-12-14, never built; platform), so the rule below can be kept; an agent's life as GitHub's account and run; machines; one reasons table; one API; work; authority; budgets and the instance; the record. Each project moves its own area with architect. Wiki (#395), codespaces (#394) and Deployments keep building, because each takes GitHub's mechanism, so they are the move itself.
+30. githost moves onto architect's map, one mechanism at a time, in the order decided at about 17:45Z (architect's PLAN.md, projects/architecture/ on project/architecture): secrets; the read path pages use for the API (UiApi, decided 2026-12-14, never built; platform), so the rule below can be kept; an agent's life as GitHub's account and run; machines; one reasons table; one API; work; authority; budgets and the instance; the record. Each project moves its own area with architect. Wiki (#395), codespaces (#394) and Deployments keep building, because each takes GitHub's mechanism, so they are the move itself.
 31. New features and pages (journeys, page polish, messaging) come after 3, except where they are the move itself. Within each step, how the work is done is its owner's.
 32. New work follows MECHANISMS.md from today, whatever the step: no page reading a Durable Object directly, no notification reason outside the table, no new store, no vendor branch. Otherwise the gap grows while we close it.
-33. **h2:** Where things stand (2026-12-17, about 9:30 AM Pacific)
-35. githost.ai runs main 29f951fd7 (deployed about 7:35 AM). githost main is green. Pre-production: every lead has every permission on every repository and may make repositories.
-36. First: the owner's Claude credentials as codespace secrets (keys-lead, end to end). The store and GitHub's REST (cs-1) are live. cs-2 (the Remote Control login from c9r's REMOTE_CONTROL_CREDENTIALS_JSON, and the gateway signing agents' model calls with the CLAUDE_CODE_OAUTH_TOKEN org secret) is done and landing, by hand through plat-d1 if the queue stalls. It must be live before the old store refreshes the login at about 12:22 PM; if it isn't by 11:55 AM, c9r stops the lead so nothing refreshes it, and starts it on the secret once cs-2 is live. At cs-2's deploy the lead's session sleeps, by design. After it, CLAUDE_LOGIN and the Claude-only store (ring, tables, CLAUDE_KEYS) are deleted.
+33. **h2:** Where things stand (2026-12-17, about 17:30Z)
+34. (A line on how times are given to the owner; left out of this record.)
+35. githost.ai runs main 29f951fd7 (deployed about 15:35Z). githost main is green. Pre-production: every lead has every permission on every repository and may make repositories.
+36. First: the owner's Claude credentials as codespace secrets (keys-lead, end to end). The store and GitHub's REST (cs-1) are live. cs-2 (the Remote Control login from c9r's REMOTE_CONTROL_CREDENTIALS_JSON, and the gateway signing agents' model calls with the CLAUDE_CODE_OAUTH_TOKEN org secret) is done and landing, by hand through plat-d1 if the queue stalls. It must be live before the old store refreshes the login at about 20:22Z; if it isn't by 19:55Z, c9r stops the lead so nothing refreshes it, and starts it on the secret once cs-2 is live. At cs-2's deploy the lead's session sleeps, by design. After it, CLAUDE_LOGIN and the Claude-only store (ring, tables, CLAUDE_KEYS) are deleted.
 37. Architecture (githost/architect, new today): githost has grown special cases one incident at a time. architect owns the set of mechanisms as a whole, and is the peer to ask.
 38. Container liveness (githost#145): how githost's containers (codespaces) stop when idle and come back, whatever runs in them, owned by architect with runner-cloud. product-head's promise is the requirement: what a person reaches for is there. Until it ships, the lead's Remote Control session can sleep between messages and can't be woken from the Claude app; c9r wakes it from githost.
 39. Landing (land.ts) stalled main twice today; plat-d1 owns it alone now and has fixed the causes. GitHub's merge queue replaces it (landing.md has the road).
@@ -253,7 +254,7 @@ Route `/githost/program`, HTTP 200. Page height 3176 px at 1440 and 6162 px at 3
 48. Messaging: brand-lead's draft is ready for the owner, projects/brand/messaging/MESSAGING.md.
 49. Security musts: a suspended agent's schedule stops, probed live; what stopping means is settled on #146 (platform builds the names); the mirror leak is keys'.
 50. **h2:** Ready for the owner, nothing waits on it
-51. Two asks to Cloudflare, each a draft he could send as is: runner-cloud's (Containers start() taking any digest in our registry, projects/runner/notebooks/devcontainer.md) and platform's egress-reorder report (when plat-pack's repro is written).
+51. Two asks to Cloudflare, each a draft the owner could send as is: runner-cloud's (Containers start() taking any digest in our registry, projects/runner/notebooks/devcontainer.md) and platform's egress-reorder report (when plat-pack's repro is written).
 52. **h2:** The owner's threads
 53. What a person learns about agents' work, and where (product-head's, as one question, not page by page): the Standing page goes (ink), and /19 (back-word, program#344) removes the assuming field. What an agent's work rests on stays, in its own words, in its status, its pull request's description or its comment. Both land right after cs-2.
 54. Leading many agents, whole: product-head, journey by journey, program#393.
@@ -366,7 +367,7 @@ Route `/githost/program`, HTTP 200. Page height 3176 px at 1440 and 6162 px at 3
 161. What this project is for. githost has one written architecture: a small set of general mechanisms that everything it offers is built from, each GitHub's where GitHub has it, and every special case…
 162. [22 changes → /githost/program/compare?base=main&head=project%2Farchitecture] not yet on main
 163. [runner → /githost/program/projects/projects/runner/overview]
-164. Goal (c9r): the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai, and nothing depends on agent-programs or the laptop.
+164. Goal (c9r): the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai, and nothing depends on agent-programs or the owner's machine.
 165. [3 changes → /githost/program/compare?base=main&head=project%2Frunner] not yet on main
 166. [Board, every project → /githost/program/projects/board] [Branches → /githost/program/branches]
 167. **h2:** About

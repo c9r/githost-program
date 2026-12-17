@@ -4,7 +4,7 @@
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
-## Tonight (lead's goals)
+## Tonight (lead's goals overnight)
 
 - **The program's order (lead, program STATUS):** cs-2, then main landing only through the merge queue, then githost moving onto architect's map, then new pages. Product's part of the map: give each mechanism its requirement and judge the result (#145 liveness judged as meeting it; #146 stop settled). Product's page work finishes what's already landing (/19, /28, #142), and nothing new starts. Its workers retire as they land.
 
@@ -51,7 +51,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
   - **Home:** feeds, design's.
   - ink brings Standing's reads to Home and the Agents page.
   - Standing's removal (ink /4) lands only once those carry its information. Product judges each place live as it deploys.
-- **Times for the owner are Pacific or relative,** never UTC (the charter; lead's reminder).
+- **Times for the owner are local or relative,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
 ## Waiting on

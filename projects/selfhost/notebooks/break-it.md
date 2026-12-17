@@ -180,7 +180,7 @@ My container ran `git ls-remote` on sd-scratch every 15 s for 25 minutes (97 cal
 **Cost:** $4.04 for all eight (ld-kill2's fresh start the dearest at $0.86). All eight PRs (#1 to #8)
 are open on githost/sd-scratch, unmerged, as the round's evidence.
 
-**Not covered here:** a deploy while agents run (sh-cfdeploy is offline with the laptop, and the
+**Not covered here:** a deploy while agents run (sh-cfdeploy is offline with the owner's machine, and the
 runner team's run.githost.ai rounds covered it: projects/runner/notebooks/reliability.md), and a load
 heavy enough to strain githost.ai (it holds the record with no backup; that waits for try's keys).
 

@@ -46,3 +46,13 @@ The page: sessionPage 12, the goal's repository 1, then the render 3 and the tit
 ## How to look at it locally
 
 `tools/serve-mock.ts` in my folder runs web against test/mock on :8931. With a one-off, uncommitted change to test/mock/auth.ts, it serves a real .jsonl as s2's transcript. The mock's markdown is a stub (one escaped paragraph), so real rendering can only be judged live.
+
+## Landed, and what's next (transcript, 2026-12-17 13:00)
+
+- **Landed on main at 309709e16** (the conversation, the top of the page, the ProfileLayout `sub` heading). It isn't on githost.ai yet. At 12:38 the deploy was e95c8c4dc, built from sh-cfdeploy's proposal branch, not from main. I'll judge it live once a deploy from main includes it.
+- **The CI images run after that landing failed** only in `image (backup, scripts/backup.Dockerfile)`, which this change doesn't touch. My merge push triggered the run, so the run is listed under my name.
+- **transcript/2, the follow-ups:**
+  - Times use the shared formats. `timeOfDay` in lib/format.ts, also in local-times' `write` table as `data-f="time"`, writes the time on the server in the reader's zone (from their cookie), and the browser writes it again. Nothing waits for hydration any more, as zones asked: never server-render UTC.
+  - "no answer yet" shows only while the session is live. For an ended session, a step with no answer simply has none (walker's finding).
+  - A delivery's subject keeps what it quotes (`  > ` lines, program#396's decision that deliveries quote the comment). It renders as markdown in a quote under the subject.
+- **Still to do:** use stream-ux's `<StartedBy>` (lib/started.ts) once proposal/stream-ux/4 lands. Check walker's "stops at line 274 of 330 turns" on the live page.
