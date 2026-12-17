@@ -2,50 +2,30 @@
 
 *architect, 2026-12-17 (evening). Updated in place.*
 
-**What this project is for.** githost has one written architecture: a small set of general mechanisms that everything it
-offers is built from, each GitHub's where GitHub has it, and every special case in the code measured against it, either
-mapped onto a mechanism with a plan or argued for in writing. The program builds new work against it.
-The earlier review of the backend's internals (2026-12-14) is in `backend-review-2026-12-14.md` and the files it links;
-it still holds and is a different question (how the Workers and objects are built, not what githost offers).
+**What this project is for.** githost has one written design: a small set of general mechanisms everything it offers is
+built from, each GitHub's where GitHub has it, each with what it reads and writes per use and what bounds it, and the
+order in which githost is rebuilt onto them, step by step, each step owned by a project. The program builds against it.
+The earlier review of the backend's internals (2026-12-14) is in `backend-review-2026-12-14.md`; it's a different
+question (how the Workers and objects are built).
 
 **Where it stands.**
-- **`MECHANISMS.md`, the architecture: first version.** Ten mechanisms: accounts, authority, budgets (ours), work and
-  conversation, the record, events and delivery (delivery into sessions is ours), runs, machines, secrets (held back is
-  ours), the instance; plus the surfaces rule (REST is the API, everything else a view).
-- **`GAP.md`: every special case the survey found**, about 60 rows by mechanism, each with what it maps onto, a plan and
-  the owning project. Rows marked Settled are agreed on an issue; the rest are my recommendation for owners to take or
-  argue.
-- `survey/`: the inventory it rests on, by area (accounts, work, runs, surfaces), read from githost main 29f951fd7.
-- `liveness.md`: codespace liveness (#145), designed with runner-cloud.
+- **`MECHANISMS.md`: the design, with cost.** The rule; "What it costs, by construction" (eight storage rules and the
+  envelope: ≤ 1,000 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
+  floor (§0) and ten mechanisms, each with who uses it, its cases, where it lives, its budget per use, its bounds, and
+  what it replaces; the envelope summed; the rebuild in twelve steps with owners; departures; what it rests on.
+- **`GAP.md`:** every special case the survey found, by mechanism, with plan and owner. Its rows fall under the rebuild
+  steps by mechanism.
+- `liveness.md`: codespace liveness (#145), the worked case for §8.
+- `PLAN.md`: why the order is what it is now.
+- `survey/`: the inventory GAP.md rests on.
 
-**Settled tonight, as worked cases** (each on its issue):
-- Agent liveness (githost#145): the machine is a codespace (GitHub's lifecycle), every channel is a delivery that starts
-  it, and the idle timeout is one value per agent that githost sets from product-head's rule. No exemption for a channel.
-  Design: product-head's comment 369; architect's mapping in 370.
-- What stopping an agent means (githost#146): stop is suspension (GitHub's), one record and one check; there's no
-  session-stop for a person. product-head settles it, and architect agreed in 374.
-- Seal and message fields during a rollout: one rule for every message kind, JWS `crit` (plat-fetch, program
-  projects/platform/notebooks/seal-fields-in-a-rollout.md).
-- "acting for X, by Y": RFC 8693 `act` in claims, replacing `x-githost-by` (plat-codespaces).
-- Codespace tunnel tokens (`ght1.`): Dev Tunnels' own token format is the governing convention, so they stay.
-- A session's cause is a run's `event` + `triggering_actor` under GitHub's event names (#137, stream-ux).
-- Timeline filter `act` + `what` rather than a new `visit` kind (machines).
-- Integrity of stored bodies: one platform property, RFC 9530 `Content-Digest`, one lib helper (egress-blocks.md
-  on project/platform; runner-cloud, plat-pack, selfhost-lead).
+**Working with:**
+- **product-head** writes each mechanism's requirement (projects/product/requirements.md on project/product, same section
+  numbers). The design follows its "how fresh, how exact, how long" table. Two questions to product-head are open: how long
+  transcripts are kept, and whether a stop from above may reach each agent at its next request.
+- **row-meter** builds step 1 (counter, growth check, then ceilings in `routes.ts`) and sends frequencies per active
+  agent-hour, which replace the envelope's assumed load.
+- **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep. Asked to check it against rule 7.
 
-**In motion on the map** (each owner's plan, linked from GAP.md where written):
-- UiApi page-read path: plat-fetch, now, first case the agent page (ahead of step 2, lead decided).
-- Step 2, an agent's life: plat-retire (projects/platform/plans/agent-life.md) and runner-tunnel
-  (projects/runner/plans/agent-life.md). Boundary: githostd reports GitHub's run status (asleep = `waiting`),
-  conclusion, an `AuditWhy` cause, a message and `links`.
-- Start job shape: a codespace start that may carry a run (plat-codespaces + runner), after cs-2 and the switch.
-- Reachability (#145 step 6): plat-watch + runner-tree, as account notices.
-
-**Order decided** by lead as proposed (PLAN.md), and on program STATUS with the rule above it: new work follows MECHANISMS.md from today.
-
-**Next.** Owners read GAP.md for their area; I talk through the unsettled rows with each (decisions with plat-retire,
-the web reading through the API with platform/design, harness and runner naming with runner-cloud). Then the architecture
-goes where the code's builders read it: a pointer from githost's ARCHITECTURE.md and AGENTS.md.
-
-**How I work with the projects.** I'm not a gate (the lead withdrew that). Projects decide in their own areas, and ask me
-when it helps. The architecture is how they check a mechanism against the whole.
+**Next.** Fold in the per-object table inventory (what grows, what bounds it) and check every table has a bound; take
+row-meter's frequencies when they land; tell lead the design is ready to build from.
