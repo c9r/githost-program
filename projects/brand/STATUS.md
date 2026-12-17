@@ -1,6 +1,12 @@
 # Brand: status
 
-*lead, 2026-12-17 ~10:00 UTC, while brand-lead was paused for a fresh start. Supervisor: lead. Earlier versions are in git history.*
+*brand-lead, 2026-12-17 ~13:15 UTC. Supervisor: lead. Earlier versions are in git history.*
+
+## Now
+
+- **The messaging draft is written:** [messaging/MESSAGING.md](messaging/MESSAGING.md). One sentence, a headline, the story, five things you get each with first-hand proof, vocabulary, each length (README, meta), and six product gaps. For the owner's morning read. No page work until it's agreed (lead).
+- **Its evidence:** [messaging/claims.md](messaging/claims.md) (msg-proof: every positioning claim against the code and live) and [messaging/trials.md](messaging/trials.md) (mine, on githost/brand-try).
+- **Next:** read it whole as the reader would, tighten, and hear lead's and the owner's view.
 
 ## Where it stands
 
