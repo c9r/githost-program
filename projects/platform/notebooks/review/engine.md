@@ -1702,3 +1702,8 @@ Pass:
 ## /18 (eng-flight, 2506d2658): passes (rev-eng, 2026-12-17)
 
 `log` by range under the same caps (422 through timeout_json), with the Store capped at MOST_GETS 2,000. Both /17 nits are in.
+
+Correction to the cover + tail must, from Cloudflare's docs (workers/platform/limits, Memory):
+- The 128 MB is per isolate and shared across concurrent requests, as I said.
+- But past it, the runtime lets in-flight requests complete and starts a new isolate. It's not a reset of all requests.
+So the fix (one copy, smaller cap) stands, but the failure is milder. A single copy at 32 MiB is acceptable as a should; platform-lead decides.
