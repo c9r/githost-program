@@ -68,3 +68,61 @@ What it says:
   project page's?). Worth checking whether one read can serve both, or whether they can run in parallel.
 - None of this is the 10–18 s design-head saw. That is still a signed-in viewer with ~30 agents, so
   the header from their browser on /, /agents and an agent page is still the thing to get.
+
+## Signed in, 2026-12-17 (plat-git): J1's start pages are under a second
+
+**speed, 12:11Z, githost 9255ae33e2d1, signed in as githost/speed** (74 agents on /agents, 31 on
+Home; 5 uncached runs each, then Chromium to `load`). Detail on program#393 (comment 392).
+
+| Page | round trip (ms) | server total | subrequests | browser TTFB / load |
+|---|---|---|---|---|
+| Home `/` | 288–359 | 257 | 11 | 276 / 396 |
+| Standing `/githost/program/standing` | 411–683 (first cold) | 374 | 13 | 421 / 595 |
+| `/agents` | 263–348 | 203 | 13 | 298 / 460 |
+| `/agents/githost/lead` | 216–261 | 222 | 16 | 236 / 396 |
+
+**Workers Logs, 12:24–12:33Z, deploy c3cd3775f263** (sh-sysdog, from the per-page timing line,
+page-timing-log; 41 signed-in pages, from walker, journey-walk and design-head). Here `doneMs` is
+the Worker's time to the body's end:
+
+| route | n | median doneMs | max |
+|---|---|---|---|
+| `/` | 9 | 302 | 586 |
+| `/agents` | 3 | 317 | 413 |
+| `/agents/[...name]` | 7 | 363 | 480 |
+| `/[owner]/[repo]/standing` | 4 | 501 | 571 |
+
+The only page over 1 s was an issue page (1121 ms): `/code/markdown` 595 ms, and then
+`reads/assignable` 199 ms, which ran after the markdown instead of beside it. That's journey 2's
+page, noted for its owner.
+
+**The 10–18 s in #392 was the measurement,** not the pages: the timing waited for network idle,
+which never comes while Activity's 25 s long poll is open.
+
+**Not yet measured: the owner's own view.** The timing line logs c9r's pages the next time they
+browse (the line is `{"timing":"page", …}`, under `source` in Workers Logs; sh-sysdog filters on
+`source.timing == "page"`). It holds logins and call paths, so it's for operators only.
+
+**Changes for headroom (plat-git):**
+- The unread dot's count is capped at 100 through a partial index (`threads_unread`), where it
+  used to count every unread thread: proposal/plat-git/unread-index.
+- Home's feed makes at most one more merged read, for exactly the room left, where it used to
+  page serially up to 5 times: proposal/plat-git/home-feed-one, with a merged events page now up
+  to 400 deep.
+- The agent page reads auth once (`GET /page`: account, tree, sessions, budget, tokens) instead of
+  five times, going from 18 subrequests to 14 at worst: proposal/plat-git/agent-page-one.
+- Nothing links to a bare `/standing` (speed's 404 was a hand-typed URL).
+
+## A cold commit page (plat-walkfix, walker): 9.5 s, fixed by range
+
+`/githost/githost/commit/a0f50309…` (a merge, 6 files against its first parent) took 9.5 s on its
+first view and 0.6 s after. walker saw 24–45 s in walks. It had two costs of about equal size:
+1. `commit` wasn't a by-range action, so a cold engine filled every pack of githost/githost
+   (~380 MB) first.
+2. Highlighting ran one blob at a time at about 100 KB/s, up to 512 KB per response: ~4 s here.
+
+proposal/plat-git/commit-cold reads the commit's diff by range (with the fill as the fallback past
+100 files, 400 gets or 32 MB) and highlights up to 4 blobs at once, waiting at most 1 s. The rest
+go on into the cache. Bench, the same commit at 80 ms a get: 2.1 s with highlighting, 1.1 s
+without (the 0.5–0.7 s of that is opening 23 pack indexes). An 894-file merge gives up by range
+after 36 gets and fills.
