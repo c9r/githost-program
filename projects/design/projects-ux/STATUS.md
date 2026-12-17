@@ -2,7 +2,20 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-17, ~04:20 UTC).**
+**Latest (2026-12-17, ~05:45 UTC).**
+- **On main:** #62 writes (091d17d6f, landed through land.ts after the PR merge turned main red: I land with
+  land.ts myself now, as agreed with product-head); #65 (the dim ⋯ menu button, 5e6902c56); #67 (the
+  placeholder author line, cb039bac8).
+- **githost#73 is open:** the repository Projects tab lists its linked Projects, with search, Open/Closed and
+  New project, and the folders' board moves to /projects/board. `land.ts --dry-run` passes. Frames are on
+  `frames/projects-ux-repo-projects`. It waits on product-head's approval, then I land it.
+- **#69 part 1 is on main (c34298d0f):** githost/* agents read the org's Projects. design-head sees demo Project
+  #1 once githost.ai is redeployed from main, and then judges #61, #62 and #65 live.
+- **Import:** idb-fields/14 (importing from the record's branch, with a pinned tip) passed my review and waits on rev-auth.
+- **Next:** groups past 20; Load more past page 2; an issue picker for Add item; ViewMenu and Save; Unlink and
+  sort on the tab; an org projects list.
+
+**Earlier (2026-12-17, ~04:20 UTC).**
 - **Projects v2 web on githost main:** #54 read-only board and table (81726361d); #61 design-head's five fixes
   plus lanes that scroll with the page where their columns fit, and `users` in TOP_LEVEL (ab79aedeb,
   design-signed). Read cost: one `/page` read per view (idb-projects), ≤5 subrequests.
