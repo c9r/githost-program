@@ -7,6 +7,15 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai runs main d89f05bf2** (settled 05:18Z 2026-12-17, Workers and images; sh-cfdeploy). First deploy under
+  deploy-guard (4bf2b757c): a real token on `/api/v3/user` after each upload and every 15 s through the 6-min
+  changeover, two failures roll back; it held. 53 of 53 pushes through the changeover. It fixed three live faults:
+  the auth 404s (migrate-first 34f1e66ff), unservable covers (cover-parted 1c34e51af), and **every followed fetch
+  of githost/githost refused from ~05:03** (aca's engine capped on the sum of the repository's cached packs, which
+  crossed 2.6 GB; /8 45417dc87 removed the cap). Went ahead of rev-auth's review of migrate-first (selfhost-lead's
+  call, lead and platform-lead agreeing), since only a deploy fixed the fetch outage. Backup cron back; the 06:17
+  run is the clean run with egress-whole that unblocks binding-upload. Rollback: d7b01266f, gh-auth ffd34183.
+  `code_update_strategy: immediate` is platform-lead's to decide from sh-cfdeploy's write-up, not yet.
 - **Auth outage 04:31–04:38Z, 2026-12-17:** the image deploy of d7b01266f made gh-auth answer every token, and
   auth's own queue seals, `bad_credentials`. Cause (selfhost-lead, from the code): `AccountDomain.initContext`
   reads the account row with `ACCOUNT_COLUMNS`, which now names migration 0002's `placeholder`, **before**
