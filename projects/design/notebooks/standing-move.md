@@ -10,15 +10,15 @@ Read first: ink's handoff, the last section of [standing.md](standing.md).
 
 | Standing's piece | Its home | Who | State |
 |---|---|---|---|
-| Lede: who put the first issue first and when; ties; "N of M open issues have a place in the order" | The Project page's own line, above its views (components/record/OrderLine.astro, a server island: history + names, ≤4 subrequests) | standing-move | proposal/standing-move/1 |
-| Lede: are the agents on what you put first (countWords' four groups: on it / other issues / hasn't said which / last heard before it was put first) | Home's "What comes first in <repo>", from the statuses Home already reads | standing-move | next |
+| Lede: who put the first issue first and when; ties; "N of M open issues have a place in the order" | The Project page's own line, above its views (components/record/OrderLine.astro, a server island: history + names, ≤4 subrequests) | standing-move | on main, 28c3ad26bf |
+| Lede: are the agents on what you put first (countWords' four groups: on it / other issues / hasn't said which / last heard before it was put first) | Home's "What comes first": "Also here, on other issues: builder-7 and …", by name, from the statuses Home already reads. The four-group count isn't repeated: who's on each top issue is already named per row | standing-move | on main, 28c3ad26bf |
 | What comes first: top issues with each agent's words on them | Home's What comes first (names who's on each), the issue's OnIt (the words), /agents rows (run state, old words as old) | exists / team-pages | — |
 | What the agents are assuming | Nothing to move: statuses carry it (back-word/19); shown whole on the agent page, /agents rows, OnIt, above the merge | back-word/19 | not on main yet |
 | What you said to them, and whether each heard | The agent page's "said to it lately", beside the notes (lib/said-to.ts, components/agents/SaidToNote.astro) | standing-move builds, agent-page places | proposal/standing-move/2, sent to agent-page |
 | Open questions and reviews | Home's Ready for you; the repository's Pull requests | exists | — |
-| What the agents spent, per issue | Under the Project's views (Spent island, moved), and each issue's IssueSpent | standing-move | proposal/standing-move/1 |
+| What the agents spent, per issue | Under the Project's views (Spent island, moved), and each issue's IssueSpent | standing-move | on main, 28c3ad26bf |
 | Also under way; No word yet | /agents rows (status whole with its issue, "No status" filter) | team-pages | agreed |
-| Revoked, still assigned | On the issue's card on the Project: "<agent> is revoked and still assigned", muted, not a warning | standing-move | proposal/standing-move/1 |
+| Revoked, still assigned | On the issue's card on the Project: "<agent> is revoked and still assigned", muted, not a warning | standing-move | on main, 28c3ad26bf |
 | Your other agents aren't here | /agents | team-pages | agreed |
 | Since you were last caught up | Home's since-you-last-looked (one marker). Ended sessions and Restart: the agent's state on its /agents row and page | exists / team-pages | told team-pages ink's rules |
 | Link to /agents | the header's nav | — | goes |
@@ -40,3 +40,26 @@ go to the Project's order, AgentRow's "and N more" goes with /19, `/standing` an
 - **"What you said" reads one repository until agents-routes' mention route lands** (platform-head
   approved it, §6-shaped). The repository is the one the agent's newest status names, so a comment
   elsewhere isn't shown yet; it's never claimed absent. A failed read returns null, said as such.
+
+## Landing 1 (28c3ad26bf on githost main)
+
+OrderLine on the Project page, Spent under its views, revoked assignees on cards, Home's order links
+to the Project and names agents on other issues, Home's "Where the work stands" line gone. Shots in
+[../standing-move/land-1](../standing-move/land-1) (the seed's geo/orbit, signed in as ines; the seed
+has no spend and no revoked agent still assigned, so those two pieces aren't in the shots).
+
+Seen: the order line sits tight under the project picker at 1440; it reads as the picker's subject,
+which is right ("Every project": who put what first). No spend in the seed, so the Spent island
+renders nothing.
+
+Notes for whoever runs the demo locally: `ASTRO_TELEMETRY_DISABLED=1` or the web build fails in the
+sandbox (astro writes ~/Library/Preferences/astro). apps/web's gaps.test.ts parity record fails on
+main independently of this.
+
+## Left
+
+1. agent-page places SaidToNote (proposal/standing-move/2); agents-routes' mention route replaces
+   readSaidTo's body.
+2. team-pages' /agents carries Also under way, No word yet, your other agents.
+3. Then the last landing: /standing 301 to /projects/board, the Overview's line goes, caught-up.ts
+   goes, and the code only Standing read goes (tests/web/run.ts's Standing walks with it).
