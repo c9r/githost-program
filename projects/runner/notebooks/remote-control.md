@@ -1,4 +1,44 @@
-# Remote Control for agents on a person's own computer
+# Remote Control for agents
+
+## The owner's priority (2026-12-17 03:00Z, via c9r): the lead under Remote Control, in its container
+
+*runner-cloud.* The owner wants to talk to the lead directly from the Claude app (claude.ai/code), then to any agent
+they choose. This overrides product-head's earlier "no Remote Control in containers" (below) for agents the owner opts
+in. The owner has authorized their full Claude login as a secret of their own deployment, for their own runners.
+
+**Why it needs a full login in the container.** Remote Control refuses the setup-token (`CLAUDE_CODE_OAUTH_TOKEN`,
+tested by c9r: no link) and any `ANTHROPIC_BASE_URL` but api.anthropic.com. So an opted-in session can't go through the
+engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.claude/.credentials.json`'s
+`claudeAiOauth`) and reach api.anthropic.com and claude.ai directly.
+
+**The shape:**
+- **Seed:** gh-engine secret `CLAUDE_LOGIN`, the `.credentials.json` JSON (`{"claudeAiOauth": {...}}`), on the same
+  account as `CLAUDE_TOKEN`.
+- **Store (keys-lead):** on first use the engine copies the seed into a DO and keeps the refreshed pair there (a refresh
+  rotates the refresh token, so the seed goes stale; a newer `CLAUDE_LOGIN` re-seeds). Routes for githostd of a session
+  marked remote-control only: `GET` the pair, `PUT` a newer one (by `expiresAt`). One holder at a time (a lease), so two
+  containers never rotate each other out. Never logged, echoed, exported or backed up.
+- **githostd (runner-box):** for a `remote_control` job: write `.credentials.json` (0600) from the store; start
+  `claude ... --remote-control <agent login>` with no door env and no `CLAUDE_CODE_OAUTH_TOKEN`; a sandbox `denyRead` on
+  the file so the agent's own Bash can't read it; exclude it from saved memory; watch it and `PUT` refreshed pairs back;
+  report the claude.ai/code URL.
+- **githost (runner-kit):** `remote_control: true` on a start, settable only by the owner (a person), carried on start,
+  resume, renew and wake jobs; the link on the agent's page and in its timeline; a moment when a session was steered
+  live (from the transcript, without the words).
+- **Spend:** these sessions bypass the door, so spend counts from the plugin's usage reports, as on a person's computer.
+
+**Unchecked, and they decide the shape** (c9r checks the first on the laptop; runner-box the second in a container):
+1. whether `claude --bg --remote-control` shows a link and takes messages, and whether `--resume --bg --remote-control`
+   reconnects (else githostd holds a foreground process for these sessions);
+2. whether a container reaches api.anthropic.com and claude.ai directly.
+
+**What this gives up, said plainly:** the owner's full login sits in the opted-in agent's container. The sandbox keeps
+the agent's tools from reading it, and nothing saves it, but Claude Code's own process holds it. That's the owner's
+authorized trade, made for their own agents; it's why the opt-in is per agent and the owner's alone.
+
+---
+
+## Earlier: Remote Control for agents on a person's own computer
 
 *runner-hosted, 2026-12-16 21:00 UTC. product-head's ruling: no Remote Control in containers (githost's own live view
 there); on the owner's own githostd it's opt-in per agent, lead first; a session moment says when a session was steered
