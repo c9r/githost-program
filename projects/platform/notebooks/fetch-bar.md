@@ -167,6 +167,32 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**Post-deploy probe, 2026-12-17 05:19, d89f05bf2** (settled 05:18; `--clones 3`, then a fetch):
+
+| repository | operation | path | first line | first pack byte | total | received |
+|---|---|---|---|---|---|---|
+| githost/program | clone | stream | 0.6 s | 0.6 s | 7.8 s | 299.47 MiB |
+| githost/program | clone 2 | stream | 5.8 s | 8.2 s | 27.1 s | 299.48 MiB |
+| githost/program | clone 3 | stream | 0.6 s | 0.6 s | 8.3 s | 299.50 MiB |
+| githost/program | fetch (20 behind) | engine | 2.6 s | 2.6 s | 7.2 s | 78.02 MiB |
+| githost/githost | clone | stream | 52.8 s | 60.4 s | 98.1 s | 499.77 MiB |
+| githost/githost | clone 2 | stream | 41.2 s | 59.2 s | 90.4 s | 499.83 MiB |
+| githost/githost | clone 3 | stream | 73.8 s | 104.5 s | 137.7 s | 500.09 MiB |
+| githost/githost | fetch (20 behind) | engine | 7.7 s | 11.6 s | 28.4 s | 66.11 MiB |
+
+program meets the bar. **githost's clone fails it**, and the reason is in its `remote:` lines, the same on all three:
+`building one pack for this repository's clones, 5 s so far … 40 s so far` (65 s on clone 3), then `this
+repository moved on while its clone pack was built; building this clone's pack instead`, then 150–190k objects
+counted from nothing. main moves faster than a cover is built (30–65 s), so cover-flight throws the cover away
+and the clone pays for both the wait and its own build. platform-lead: no rollback, since d7b01266f has the fetch
+refusal and 549d5b5ae predates the migrations already applied. plat-pack fixes forward: a finished cover for a tip that
+has moved still serves, as base + rest + since.
+
+A second finding: the wait lines reach the client all at once, at the first `Counting objects …\r`, so a clone
+sees 40–70 s of silence. apps/repo/src/git/git-routes.ts writes them with no `\r` or `\n`, and git's sideband
+demux holds a partial line until one comes (plat-git's). llvm on scratch-size-bar waits for plat-pack's fix to
+be live, and then this table is re-run.
+
 **Where it stood (21:52):** every clone is an engine build (`x-githost-path: engine`). githost streams in
 8–27 s, program in 90–133 s, and a fetch in about a second, barring a one-off fill. The bar (seconds, for any
 size) waits on the engine serving a stored cover (plat-pack's cover-base) and on eng-load's band-2 line, which
