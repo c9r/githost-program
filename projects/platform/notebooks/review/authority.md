@@ -97,7 +97,8 @@ How this works: a newly found hole (someone reaching, changing or spending what 
   - cs-rest/1 (c8bb1ac11, then 6daa291a8) passed. Codespaces REST goes through requireMachineOpener, the list holds only the person's own agents on a full credential, and stop is 409 while the agent works. `repository` is null unless the caller reads it.
   - #112 `/apps/{slug}` (plat-mainfix): the slug carries an unguessable 53-bit app id, matching is exact and canonical, and everything else gets one 404. Accepted on condition the token record id never shows to anyone but its owner.
   - plat-retire fund-resumes-1 (77c66abd1, githost#126) passed: a start that meets a session asleep for want of budget wakes it, after requireRunnable, and adds no reach.
-  - plat-actors remove-role-1 (d269fe421, shut_out step 1) held. Must: `stillReaches` reads rows only, so an org agent reaching through its grant is reported as out. Compute it with `/reach/role`'s rule, grant included.
+  - plat-actors remove-role-1 (shut_out step 1) passed at 452d04b7b. My hold at d269fe421 was wrong: chainRankOn already ranks an org agent by its grant (linkRank's GRANTED_HERE, the term role() uses), and a test now checks `stillReaches` against `/reach/role`. No shut_out writes. The page names the maker, and the API docs point to `…/permission`.
+  - port-backup-auth chosen-restore (0d691d44b) passed: site admin only, and a choice never comes back as no ceiling (fallback to the owner person or the restoring admin). A missing repository is a 422. `chosen.by` is attribution only (plat-actors), so matching by login is a nicety.
 
 - **rev-auth, 2026-12-16 evening (verdicts; githost.ai on cee5a0e25 since 17:17 UTC):**
   - runner-tree/reassign at 40805d2ff (REST `POST /users/:agent/reassign`): PASSED. The same auth decision as MCP, on the caller's seal and its own Account; auth refuses fine-grained tokens.
