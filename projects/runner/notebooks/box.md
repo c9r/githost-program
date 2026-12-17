@@ -4,21 +4,21 @@
 work, chosen per agent, with the program's toolchain ready, so that it can clone githost and run `pnpm install`,
 `cargo check --workspace --tests` and one package's tests without installing anything.*
 
-## Where I am (runner-box, 2026-12-17 ~02:15Z, on githost.ai)
+## Where I am (runner-box, 2026-12-17 ~02:50Z, on githost.ai)
 
-- **Landed on githost main:** #30, #32, #34 (gh signed in, rb-gh1 verified), #36; then kept-bundle at d25d94834
-  (#39 low-disk note, #41 remove job, #42 a job always answers and stops bound their waits, #43 a refused end push kept
-  as `.githost-kept/<stamp>-<repo>.bundle`). sh-cfdeploy is deploying main aab42c5d8 (02:08Z): agent
-  src-8c4651a201f4666ef0b99ef7, web src-9309bda6c66bf528e181125e (has runner-kit's web door too).
+- **Everything of mine is on githost main.** githostd: #30, #32, #34, #36, #39, #41, #42, #43 (live since 02:19,
+  agent src-8c4651a2), and #47 usage-limit forms, #48 stdout/stderr trimmed to ids and counts (browsers log to
+  `<home>/browsers.log`), #49 remove through no link (openat O_NOFOLLOW per name), all in main 58bd4096e (agent
+  src-2c5c209583568f5cec3e5982, web src-36f7e5a8a0e25a6f6ead5b63). sh-cfdeploy's next image deploy (after the
+  03:17 backup) carries them. repo: #52 at c8768587f, a usage limit reported as a failure (an old githostd's
+  "its last turn failed: You've hit your limit…") is a wait: "resets 2am (UTC)" → next 02:00, else an hour; 24 waits in a
+  row → one notice to the maker (sessions.limit_waits, migration v3).
+- **Found tonight:** a container keeps the githostd it started on, so fixes reach a long-running agent only when its
+  container restarts. product-head's "couldn't be woken" came from that (workers restarted before the limit fix).
 - **How to tell what an image holds:** tags are content hashes of the Dockerfile's inputs (scripts/selfhost/images.ts
   `imageTag`), not SHAs. Compute at a SHA in a worktree and compare with what sh-cfdeploy says is live.
-- **Open PRs (githostd only, merge cleanly together):** #47 usage-limit wake (approved): Claude Code's real limit
-  record was already read as asleep-until-reset on main; #47 adds apiError/quotaLimits/words forms and an hour's wait
-  when no time is given. #48 stdout/stderr count as published (approved): records echo ids and counts only; browsers
-  log to `<home>/browsers.log` (8 MiB). #49 remove through no link (rev-auth, runner-cloud reviewing): openat
-  O_NOFOLLOW per name, unlinkat by fd, sibling-agent test.
-- **Next after those:** the last save's time in `kept`'s no-room note (githostd doesn't track it); runner-tree has
-  disk-warning's `disk_total`. Unmeasured: #36's fetch-with-haves time on githost.ai.
+- **Next, small:** rev-auth's nit, `remove_beneath` refusing to cross a mount point (st_dev); the last save's time in
+  `kept`'s no-room note. Unmeasured: #36's fetch-with-haves time on githost.ai.
 - This session can't push githost main (permissions refuse land.ts): PR → runner-cloud (rev-auth for auth-adjacent) →
   platform-lead lands.
 
