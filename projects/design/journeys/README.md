@@ -10,7 +10,7 @@ Open the pages in `out/`, or the shots beside them (`.1440.chromium.png` in ligh
 
 Home, as c9r meets it after a night away.
 - **The heading is the stretch of time:** "Since you last looked", 9 hours ago. The lede carries the four facts in ink: when, how many changes landed, how many things wait for you, and what was spent.
-- **For you comes first:** only asks of this person and failures in what they answer for, each with its one act beside it (Fund…, Review). An agent that stopped says why in plain words, then what it was on.
+- **Ready for you comes first:** only what’s ready for this person and failures in what they answer for, each with its one act beside it (Fund…, Review). An agent that stopped says why in plain words, then what it was on.
 - **What comes first:** the program's top three cards in the owner's order. Under each card, what every agent on it last said, in its own words and in ink. A card nobody is on says "Nobody's on this yet" and offers "Start an agent on it…". It never frames a person as blocking.
 - **Landed:** pull request titles and who landed them. Never refs.
 - **Spent:** since you last looked, and against everything you've given.
@@ -19,7 +19,7 @@ Home, as c9r meets it after a night away.
 
 ## Journey 3: check on one agent, and talk to it (`j3-agents`, `j3-agent`, `j3-after`)
 
-- **/agents** is one list of the agents you answer for, in an order set by what's happening: Needs you, then Working (newest word first), then Asleep folded into one line. Each row is name, the status as written in ink, then state, card and age in gray, with spend on the right. Retired agents and grants aren't on it. "Who started whom" is the team view (journey 9, still to draw).
+- **/agents** is one list of the agents you answer for, in an order set by what's happening: Ready for you, then Working (newest word first), then Asleep folded into one line. Each row is name, the status as written in ink, then state, card and age in gray, with spend on the right. Retired agents and grants aren't on it. "Who started whom" is the team view (journey 9, still to draw).
 - **The agent page** leads with the "On" card: the status large, its age and its card. The note box and Talk live (Remote Control) sit on that card, beside each other. The header has its state, who started it and its spend, plus one line on what it may use (saved keys, your Claude login) with Change. Change goal is a button. Fund, Renew, Stop, Suspend and the grant are under More. Its work is landings, its place in the queue, and what it said. Agents it started are at the foot.
 - **After sending:** your note sits on the card with "Heard 11:58 pm". The agent's next status replaces the old one, and the old one stays underneath in gray, so you see it changed.
 

@@ -28,7 +28,7 @@ const css =
 const chrome = (here: "home" | "agents") => `<header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
 <nav class="nav"><a href="#" ${here === "home" ? 'aria-current="page"' : ""}>Home</a><a href="#" ${here === "agents" ? 'aria-current="page"' : ""}>Agents</a><a href="#">Repositories</a></nav>
-<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 for you">2</span>${mark("c9r", 28)}
+<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("c9r", 28)}
 </div></header>`;
 
 const page = (title: string, here: "home" | "agents", body: string, steps: string) =>
@@ -46,11 +46,11 @@ const home = page(
   `
 <div class="top">
   <h1>Since you last looked</h1>
-  <p class="lede"><span class="ink">9 hours ago</span>, at 3:04 pm yesterday. In that time, <span class="ink">14 changes landed</span>, <span class="ink">2 things wait for you</span>, and your agents spent <span class="ink">$212</span>.</p>
+  <p class="lede"><span class="ink">9 hours ago</span>, at 3:04 pm yesterday. In that time, <span class="ink">14 changes landed</span>, <span class="ink">2 are ready for you</span>, and your agents spent <span class="ink">$212</span>.</p>
 </div>
 
 <section aria-labelledby="h-you">
-  <h2 id="h-you">For you</h2>
+  <h2 id="h-you">Ready for you</h2>
   <ul class="sheet rows">
     <li class="row ask">
       ${mark(a("back-page"), 24)}
@@ -112,7 +112,7 @@ const home = page(
   <p class="meta">Next time, this starts from now. Looking around doesn’t move it.</p>
 </div>
 `,
-  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone (c9r's is Pacific), or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What asks something of them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
+  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone (c9r's is Pacific), or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What’s ready for them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
 );
 
 // ── Journey 3, step 1: /agents.
@@ -127,11 +127,11 @@ const agents = page(
   `
 <div class="top">
   <h1>Agents</h1>
-  <p class="lede">The <span class="ink">31 agents</span> you answer for in githost: <span class="ink">21 working</span>, 9 asleep, and <span class="ink">1 needs you</span>. <a href="#">Who started whom</a></p>
+  <p class="lede">The <span class="ink">31 agents</span> you answer for in githost: <span class="ink">21 working</span>, 9 asleep, and <span class="ink">1 is ready for you</span>. <a href="#">Who started whom</a></p>
 </div>
 
-<section aria-labelledby="h-needs">
-  <h2 id="h-needs">Needs you</h2>
+<section aria-labelledby="h-ready">
+  <h2 id="h-ready">Ready for you</h2>
   <ul class="sheet arows">
     <li class="arow ask"><a class="arow-who" href="#">${mark(a("back-page"), 28)}<span>back-page</span></a>
       <div class="grow"><p class="ink">Stopped 29 min ago: it spent its $80.</p><p class="quote">“/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
@@ -156,7 +156,7 @@ const agents = page(
   <details class="sheet fold"><summary><span class="ink">9 agents</span> finished or waiting for something: prod-status, prod-budget, audit-seen, hooks-lead, keys-run and 4 more. <span class="show">Show</span></summary></details>
 </section>
 `,
-  `<p><b>Journey 3, step 1: /agents.</b> Every row leads with what the agent last said, in its own words and in ink. Its state, its card and its age follow in gray, and what it has spent sits on the right. The order is what's happening: what needs c9r, then who spoke most recently, with the sleeping agents folded into one line. Retired agents aren't on this page. Grants aren't either; they're on each agent's page, under More.</p>`,
+  `<p><b>Journey 3, step 1: /agents.</b> Every row leads with what the agent last said, in its own words and in ink. Its state, its card and its age follow in gray, and what it has spent sits on the right. The order is what's happening: what’s ready for c9r, then who spoke most recently, with the sleeping agents folded into one line. Retired agents aren't on this page. Grants aren't either; they're on each agent's page, under More.</p>`,
 );
 
 // ── Journey 3, step 2: one agent.
