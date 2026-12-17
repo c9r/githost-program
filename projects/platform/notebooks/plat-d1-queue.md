@@ -150,3 +150,10 @@ sagas per lead's rules, the seal's conditions (carrier.md).
 - Seal size: lists inline, bound computed from the creation caps (86 KiB), control characters
   refused; no token-id fallback (carrier.md thread, lead agreed).
 - Runner principal and siteAdmin claim conditions: sent to plat-record, platform-lead.
+
+## 2026-12-17, 03:xx (plat-d1)
+
+- **secret-scan-3 landed on main as ab4e7945e**, with rev-auth's two conditions met (rev-auth verified): `deliverNow` runs once per append, and `whereFor` names the session only to the agent's chain. The merge with main moved the transcript `tail` migration to version 3, since the whole-transcript change took 2. Still open for the repo push scan: `where` must never name a private repository, commit or path to a holder who can't read it.
+- **The 02:17 backup lost githost/githost to the 02:21 deploy's export-upgrade drop** (issues/21 pending → snapshot dropped → backup 404). `{key}` in pack paths is the placeholder, by design. The fix is `proposal/plat-d1/export-columns` (8267ef67f), in review with rev-wire and platform-lead: triggers and pages name the snapshot's columns, so ADD COLUMN migrations keep the snapshot. It's dropped only on a failed migration, a short snapshot, or legacy `*` triggers. sh-sysdog's backup.ts retry is the other half.
+- **plain-actions `people 2 read vs 3`: not understood yet.** Count and pages both read `export_people`, and the ghost (0) is excluded from both. My unverified guess is a non-positive id (pages start `> 0`). Next to look at.
+- A worktree's copied commit.wasm can be stale: 22 false failures in commits.test. Rebuild from the repo root with `node --input-type=module-typescript -e 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();'`. cover.test's "has the engine build it…" fails on clean main too.
