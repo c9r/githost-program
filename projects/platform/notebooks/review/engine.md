@@ -1407,3 +1407,9 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
 - **binding-upload (port-backup-auth, 28fc31227):** streaming, multipart and subrequests pass: a FixedLengthStream per write, 2 subrequests at most, equal 32 MiB parts, and an abort on failure. **Must check:** HEAD answers its size in `content-length` on a null-body Response, but the tests run the egress under Node, not workerd. If workerd drops or zeroes it, the `head === size` skip (backup-upload.ts:514/525) fails, packs are re-PUT over locked keys, and every run after the first fails. Suggested: an `x-object-size` header, or a workerd test. Lands only after a green full backup on the current path (platform-lead).
 - **eng-flight/4 landed on main at fcbd6d222.** It contains the reworded 7a3d0baf3, and flight.rs is unchanged since.
 - **binding-upload at 0c746470b passed.** HEAD answers `x-object-size`, and a missing value throws. A workerd and R2 test covers HEAD, GET, the 404 and a write in parts. (In Miniflare the null-body content-length did come through; production's outbound path is unproven, so the header stays.)
+- **cover-merge (plat-md, 94d2a2149) passed.** It's the fix for githost/githost's 1,926 packs.
+  - `held()` keeps only reclaim's packs. `planned()` merges within groups of packs that every bound cover treats alike, largest group first, and falls back to all packs.
+  - `repacked` gives a cover built from all of a merge's inputs the output in their place, and drops a rest that held only some of them.
+  - A base that spans the merge lists kept + output. The output then counts as in the base, so baseAlone fails closed for wants reaching into it (no duplicates). That answered platform-lead.
+  - Engine side: a running cover fills its packs before it waits, and garbage has a 15 min grace.
+  - It overlaps plat-pack's 146 (rewrite substitution). One mechanism; I recommended landing this one and folding 146 onto it.
