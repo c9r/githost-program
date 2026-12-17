@@ -380,3 +380,20 @@ type, or a parity anchor on a line you rewrote, needs a fix on the branch before
   The guidance watch (AGENTS.md/CLAUDE.md/CODEOWNERS on the default branch) still notifies: it isn't
   an overlap, and plat-git agrees. plat-git handed the landing to me, since mine already had tests,
   tests/api, docs and the changelog.
+- 9b577833b (#84): a retired agent's profile answers, looked up with agentsByLogins "retired-too"
+  (getUser makes 4 calls, down from 5), and the tree's stopped entries carry the stop's why.
+- cbd63d519 (plain-why-1, program#393): `@githost/auth/ending` is one table from a session, or a
+  session moment, to `{cause, why, until, detail, next}`. REST and MCP sessions carry `ending`. The
+  cause list is agreed with runner-cloud, and githostd will report `cause`/`until` in its job acks
+  and report entries; matching the runner's text is the fallback. Ends someone asked for (stopped,
+  retired, renewed, revoked) never fold. Other ends fold into one line when 3 or more share a cause
+  in one program within 15 minutes; doing the fold is the list owner's job (back-page, feeds).
+- plain-why-2 (landing): Standing and the stopped list read the same table. It also fixes the bug
+  test:web's runners check found: `endedWords` named the next session's starter as whoever stopped
+  the session. `Ending.endedOf` names the renewer only for a renewal.
+- Next: read githostd's `cause` (job ack plus report session entries; a new `endedCause` column,
+  or set the cause when the session moves) once runner-cloud wires it. The agent page combines a
+  session's ending with the agent's budget (`exhausted`).
+
+learned (plain-why-1): the web unit tests can't import lib/sessions.ts, whose imports have no
+extension. Put testable logic in a package (here, auth's ending.ts) and test it there.
