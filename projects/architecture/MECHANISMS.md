@@ -82,16 +82,17 @@ tight on W and loose on R.
 ### The envelope
 
 **The reference load is a program like this one at full pace:** 25 agents working at once, around the clock. Per
-*active agent-hour*, assumed until row-meter's frequencies replace them: 60 model calls, 4 pushes, 15 comments or edits
-on issues and pull requests, 30 notifications received, 2 session starts or ends, 1 CI run of 3 jobs, and about 600
-page and API reads.
+*active agent-hour*, measured from the program's own record (row-meter, projects/platform/notebooks/rows.md on
+project/platform, ±15%): 110 model calls, 9 pushes, 16.5 messages (comments and mentions), 28 deliveries, 15 fetches,
+about 20 tool reads; assumed until measured: 2 session starts or ends, 1 CI run of 3 jobs, about 600 page and API reads.
 
-**Budget: ≤ 1,000 W and ≤ 50,000 R per active agent-hour, and 0 W per idle agent-hour.** The reference program then
-writes at most 600,000 rows a day, about 18 million a month: inside what Workers Paid includes, for the whole program.
-An instance carrying a hundred such programs writes about 1.8 billion rows a month, about $1,800, against model spend
-for 2,500 agents running around the clock that's three orders of magnitude larger. That is "small at any scale": storage
-never becomes a line anyone notices next to what the agents spend. The per-mechanism budgets below sum to it (§ "The
-envelope, summed").
+**Budget: ≤ 1,500 W and ≤ 50,000 R per active agent-hour, and 0 W per idle agent-hour.** (Revised from 1,000 W when the
+measured pace came in at about twice the assumed pushes and model calls; the per-use ceilings didn't change.) The
+reference program then writes at most 900,000 rows a day, about 27 million a month: inside what Workers Paid includes,
+for the whole program. An instance carrying a hundred such programs writes about 2.7 billion rows a month, about $2,700,
+against model spend for 2,500 agents running around the clock that's three orders of magnitude larger. That is "small at
+any scale": storage never becomes a line anyone notices next to what the agents spend. The per-mechanism budgets below
+sum to it (§ "The envelope, summed"), and measured.md holds the code to it as steps land.
 
 ## The mechanisms
 
@@ -448,11 +449,24 @@ delivery is in flight; a webhook receiver down; a busy repository with many watc
 **Where it lives:** the event log in RepoDomain (and AccountDomain for account events); one stream cursor per destination
 object; InboxDomain per person or agent for threads, subscriptions and the socket; TenantDomain for the activity feed.
 
-**How delivery costs nothing while idle:** the session holds the Inbox's WebSocket, which hibernates; nothing is written
-while it's open and nothing is addressed to it. A delivery writes the thread and pushes it; the session's ack writes one
-mark. Unacknowledged items are found on reconnect through a partial index. Clients that can't hold a socket long-poll a
-route that reads and writes nothing until there's something to say. The judge that wakes a sleeping agent is one
-coalesced queue message per Inbox, not one per listen.
+**How delivery costs nothing while idle** (checked against row-meter's measurement: today's 25 s `take_delivery`
+long-poll reads 2,126 rows and writes 15 per cycle, 144 cycles an hour per live session, busy or idle, so 2,160 W an
+idle hour):
+- **The listener is a socket, held by the session's long-lived side.** That's githostd in a githost machine and the
+  plugin's own process elsewhere. The Inbox already serves one (`GET /channel`, a hibernatable WebSocket); the plugin's
+  long-poll moves onto it. While it's open and nothing is addressed to the agent, the Inbox hibernates and nothing runs:
+  0 R and 0 W.
+- **Connecting writes nothing.** "Listening" is the presence of an open socket (`ctx.getWebSockets()`), with its scope
+  in the socket's attachment, never a row. Today's `WakeOps.listen` on connect, the judge it arms, and the lease rows go.
+- **An offer writes nothing; an ack writes one mark.** The socket is ordered and reliable while it's open, so a pushed
+  item needs no lease and no two-minute re-offer timer. What was pushed and not acknowledged is simply unacknowledged:
+  a reconnect's hello sends it again from a partial index over unacknowledged threads. At most one redelivery per
+  reconnect, acknowledged once.
+- **Waking is decided where the notification settles.** If the settled reason wakes (the reasons table) and no socket is
+  open, the Inbox queues one coalesced start (§8). An open socket means the session is there to hear it.
+- **A client that can't hold a socket** long-polls a route that reads its pending set through the partial index and
+  writes nothing, held as long as the client allows (the plugin's own loop isn't such a client once it's on the socket).
+  ≤ 10 R and 0 W per poll.
 
 | Use | R | W |
 |---|---|---|
@@ -666,19 +680,26 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 
 | What | Per hour | W each | W |
 |---|---|---|---|
-| Model calls (§3) | 60 | 3 | 180 |
-| Pushes, with event, overlap row and upkeep (§5, §6) | 4 | 50 | 200 |
-| Comments and edits, with event (§4, §6) | 15 | 12 | 180 |
-| Notifications received and delivered (§6) | 30 | 8 | 240 |
-| Streams and activity per event written (§6) | 20 | 4 | 80 |
+| Model calls (§3) | 110 | 3 | 330 |
+| Pushes, with event, overlap row and upkeep (§5, §6) | 9 | 50 | 450 |
+| Messages, comments and edits, with event (§4, §6) | 16.5 | 12 | 198 |
+| Deliveries: notification and ack (§6) | 28 | 8 | 224 |
+| Streams, activity and the owner's feed per event written (§6) | 26 | 4 | 104 |
 | Session starts or ends (§7, §8) | 2 | 25 | 50 |
 | CI run of 3 jobs (§7) | 1 | 75 | 75 |
 | Queue overhead not counted above (§0) | | | ≤ 50 |
-| **Total** | | | **≤ 1,055** |
+| Listening for deliveries (§6) | | | 0 |
+| **Total** | | | **≤ 1,481** |
 
-That's at the budget, from ceilings, so the real load sits under it. Reads: about 600 page and API reads at up to 50 R,
-plus fetches: under 50,000. If row-meter's frequencies put the sum over, the first places to cut are notification
-delivery (fold a settled batch into one delivery) and comments' event fan-out. An idle agent: 0 W.
+Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
+deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
+
+**Today (githost main 3ab86dc12d, row-meter's estimate):** about 5,600 W and 620,000 R per active agent-hour, and an idle
+agent-hour 2,160 W and 306,000 R, almost all of it the 25 s `take_delivery` long-poll. The gap is per-use cost, not
+frequency: every invocation reads 610–690 rows of floor before its work (step 3), and the long-poll writes 15 rows per
+cycle (step 4). If the measured sum stays over after steps 3 and 4, the cuts are, in order: fold a settled batch of
+notifications into one delivery; meter a model call as one row (the hourly row updated at settle, not per call); upkeep's
+amortized writes per push (steps 2b, 2c).
 
 ## The rebuild, in order
 

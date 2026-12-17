@@ -10,7 +10,7 @@ question (how the Workers and objects are built).
 
 **Where it stands.**
 - **`MECHANISMS.md`: the design, with cost.** The rule; "What it costs, by construction" (eight storage rules and the
-  envelope: ≤ 1,000 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
+  envelope: ≤ 1,500 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
   floor (§0) and ten mechanisms, each with who uses it, its cases, where it lives, its budget per use, its bounds, and
   what it replaces; the envelope summed; the rebuild in twelve steps with owners; departures; what it rests on.
 - **`GAP.md`:** every special case the survey found, by mechanism, with plan and owner. Its rows fall under the rebuild
