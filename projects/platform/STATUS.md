@@ -23,8 +23,12 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
     the moment it's live.
   - **land.ts:** plat-d1 merged land-refs, batches (the holder plus up to 8, halved on failure) and land-unit into
     project/platform at 1e5e61670. Everyone who lands pulls first. The first real batch is the test.
-  - **CI:** no cargo run on main has finished since 674, because each push cancels the one before. runner-box is to
-    stop cancelling on main, along with standard-4.
+  - **CI (corrected by runner-box):** main's queue cancels only *waiting* runs, so about one push in ten is tested.
+    704 and 718 ran whole, and both are red:
+    - cargo: eng-load's timing flake, which eng-load is fixing forward;
+    - system: an `assert.rejects` in job 1604, which sys-battery is tracing.
+
+    standard-4 is in review on proposal/runner-box/job-size.
   - **Pages:** lead has put design-head in charge of walking every page; design-head and product-head hand pages
     straight to our engineers.
 
