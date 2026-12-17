@@ -2104,3 +2104,16 @@ Should 1: nothing bounds the tail in the engine.
 - Asked for a bound and a deadline sent to the engine, refused as a 413.
 
 Should 2: no idle deadline on `tail.next()` once streaming. A mid-tail stall holds the clone until the platform's limit. Asked for a per-read idle timer.
+
+## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
+
+Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
+- No loop: the end is handled once per container, boot refuses a revoked runner, and the new container's size matches.
+- After the wait it's as before.
+
+Cost: a held start also holds that agent's later jobs for up to 3 minutes.
+
+## Test-only fixes, passed (rev-eng, 2026-12-17)
+
+- **inbox-tests (plat-git, 1cd5afa3b):** the test's ports are re-armed on every request and drain, so an evicted Inbox can't fall back to real ports. The clock is fixed a day ahead, so alarms never race the test's drains.
+- **serve-flat (plat-d1, 8325617ab):** /proc stands in for lsof (missing on the gate's machines), giving the same states and parent chain.
