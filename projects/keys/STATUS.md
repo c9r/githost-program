@@ -43,7 +43,17 @@ keys-run has that. What's left:
     the agent **owner's own** `CLAUDE_CODE_OAUTH_TOKEN`, else `ANTHROPIC_API_KEY` (no extra call; a repository's writer
     can't make others' agents spend on a planted key); the login a user secret `REMOTE_CONTROL_CREDENTIALS_JSON`, through the
     lease route only, never in a start answer; a machine opens only for the person the agent answers to. Per-agent
-    giving and key asks (KeyAsk) go; the mirror's token moves into the mirror's settings. keys-store is building it.
+    giving and key asks (KeyAsk) go; the mirror's token moves into the mirror's settings.
+  - **cs-1 is on main (ecc4981b5):** the store at every level, with GitHub's REST API exactly (user, org and repo:
+    public-key, list, get, put, delete, selection), on the keys object `a<id>`/`r<id>`. It deploys on its own, then
+    keys-run tests it live. The login's name is now `REMOTE_CONTROL_CREDENTIALS_JSON` (a user secret, site admins only).
+  - **cs-1-start (rev-auth and plat-codespaces passed) is landing:** `POST /api/runner/secrets` (6 calls), the engine
+    putting the values in env (names in `GITHOST_SECRET_ENV`), and kv `secrets-of` for plat-codespaces' machine gate,
+    which lands after it and deploys with it. R's secrets, and R's org's, go only to an agent that may
+    `contents:write` R as it stands (canFor with its chain). A person's own secret is always "selected" in the store
+    (auth signs `codespaces-user`). Secrets with "where" are left out until cs-1b (stand-ins).
+  - **cs-2 (keys-login, rev-auth passed):** the runtime credential through spend and the login lease; the Claude store
+    goes. It lands after cs-1.
   - **Who builds what:** keys-store, the store, GitHub's REST, the start call and forStart (cs-1). keys-login (new,
     $60), the gateway's per-call owner token, the login as the leased user secret `REMOTE_CONTROL_CREDENTIALS_JSON`,
     the **carry-across** of the login githost holds now into c9r's secret in the same deploy (c9r's must-have: a
@@ -70,8 +80,9 @@ keys-run has that. What's left:
 
 ## Who's on what
 
-- **keys-store** (keeping keys, the login store): landing the agent-keys read, then the Claude
-  credentials as the person's setting, then keys at start.
+- **keys-store** (codespace secrets): cs-1 on main; landing cs-1-start. Next: cs-1b (stand-ins for secrets with
+  "where", per use through `/api/runner/secrets/use`), cs-3 (saved keys, gifts and asks out of the keys object), then
+  Remote Control off for one agent. Five kept bundles in `.githost-kept/` are still to sort.
 - **keys-run** (using keys on githost.ai): the mirror's and CI's key doors surviving an engine restart (on runner-cloud's
   githost#87), and the mirror's first push, once the steps above are done.
 - **keys-web** (the keys pages): its goal holds. It's finishing a fix that makes the Keys page answer 403, not 500, for a grant without secrets.
