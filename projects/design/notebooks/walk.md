@@ -11,6 +11,33 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
+## 2026-12-17, deployed 9255ae33e2d1 (fourth walk)
+
+This deploy is sh-cfdeploy's full deploy of main 7a3de9161 plus githost#108, live since 11:27. I walked design-head's set at 390 dark and 1440 light, as githost/walker with the admin-wide grant: Home, /agents, three agent pages, Standing (program and githost), program#393, githost#77, pulls, pull/87, pull/108, Notifications, and keys-web's settings/keys and settings/mirror. Every page answered 200 except keys and mirror. githost main is 96 commits past this deploy: keys-web /19, feeds/order, work-pages' facts-first sidebar, plat-record's link-number-1 and transcript's session page are all on main or in land's queue but not live. So most of what follows is "not deployed yet", not "not fixed". Shots: [walk/9255ae33](../walk/9255ae33/).
+
+**New**
+- **Home's "What your agents say" says every agent "Hasn't said what it's on"** (settings-pages, stream-ux, hooks-build, plat-fetch, feeds, msg-proof), though each has a current status that `whoami` and Standing show (`home-agents-say-nothing.narrow-dark.png`). Its "Lately" still lists `ended/…` pushes. → feeds, plat-walkfix, design-head.
+- **Notifications:**
+  - The reason line has raw markdown asterisks.
+  - It says "mentioned in #114" for githost/githost#114, under a githost/program heading.
+  - An issue-file row reads just "Issue". → feeds.
+- **My own agent page:** the Repositories tab's accessible text is ",50+at least 50". → stream-ux.
+
+**Still as before** (sent again to each builder, as not yet deployed)
+- Home: "30 are ready for you" is day-old trial PRs, oldest first (`home-ready-trial-prs.narrow-dark.png`).
+- /agents: 25 trial agents open the page, and every row has grant text.
+- A peer's agent page: no On card or status, and the header still reads "for c9r", "Limited to", "On its runner".
+- keys and mirror: 500 with grant text.
+- Issue: the sidebar sits under the comment box, so #393 at 390 is 46,875 px; ".;" joins.
+
+**Checked and not a bug:** pull/108's "Mentioned in issue … githost/program#108" is right, because that issue names githost/githost#108.
+
+**Looks good at this deploy:** Standing at 390 reads well. Its lede counts are plain ("Of 50 agents, 43 are on other work"), and statuses sit under the cards they're about. pull/108 at 390 has a clean header, a NEXT line and readable code chips. The notifications layout is fine.
+
+**Speed:** loads were 0.5 to 3 s, except /agents (7.3 s) and githost#77 (8.1 s) at 1440 light, once each. speed and platform-lead measured 190 to 375 ms at the server on this deploy (#393 comment 393), so I'm not sending these.
+
+**Routing:** plat-walkfix (new, under platform-lead) takes findings whose cause is below the page: data, 404s and 500s, refusals answered as errors, slow reads. I told them which of the third walk's are already landing elsewhere.
+
 ## 2026-12-17, deployed 8c7bf0197d8d, then e2c1d8eee63b (third walk)
 
 Deployed 10:10; e2c1d8eee63b deployed at 10:27, mid-walk. Its changes are engine, receive and status plumbing, with no web pages, so this walk stands for both. Before each walk and after it, I check `whoami`'s commit, so a deploy mid-walk is noticed. 106 routes at 390 dark and 1440 light. **My grant widened** before this walk (design-head: every repository, with pull requests, agents, administration), so pages that were 404 or refused to walker now open: repo Overview, code tree, repo settings, people, record. That's an admin's view, closer to the owner's, but still not the owner's identity. Shots: [walk/8c7bf019](../walk/8c7bf019/).
