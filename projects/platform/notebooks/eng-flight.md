@@ -2,7 +2,29 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17 07:40, eng-flight)
+## Where it stands (2026-12-17 09:00, eng-flight)
+
+- **/11 landed** on main at **d255d2955** (the end object). plat-git's follow-end reads it.
+- **Fetch waits on a whole fill** (platform-lead gave it to me, 08:10). On r112, plat-fetch's fetch 20 commits behind waited 30 s on another request's 2 GiB fill, then was answered in 0.6 s. The fill came from search's log walk, which plat-git now backs off.
+  - **/16 landed** on main at **e23a697c3** (passed by rev-eng):
+    - The pack writer and its helpers take `&impl Odb`, which both the cache's `gix::odb::Handle` and `&ranged::Store` implement.
+    - `Store::prefetch` reads in rounds of 32 gets: it follows each delta chain through the blocks already held and reads 512 KiB behind each base.
+    - `new_objects` compares a level of trees at a time and reads it ahead, in batches of 256 commits. The batching was rev-eng's should: a merge's other side isn't held for the whole fetch.
+    - plat-pack's ranged cover tail builds on it.
+  - **Measured** (`by_range_fetch_bench`, ignored; one-pack githost, 159k objects, 258 MB). githost.ai's by-range reads measure 57–120 ms per get (sh-cfdeploy), so I simulated 90 ms per get.
+    - Fetch 145 commits behind (2,258 objects, 12 MB): one get at a time took 6.4 s with 296 gets. With prefetch it takes 3.2 s with 126 gets. From the local file it takes 0.8 s.
+    - Fetches 1 and 5 commits behind take 1.8 s and 2.6 s.
+    - The pack is byte-identical to the cache's.
+    - Dead end: following one chain step per round took about 50 rounds. Following chains through held blocks and reading behind bases took it to 15.
+  - **/17** (`proposal/eng-flight/17`, at rev-eng) wires it in:
+    - A fetch with haves whose cache lacks a listed pack goes to `by_range::upload_pack`. It builds whole in memory under its own fetch permit, at most FETCH_BYTES and FETCH_GETS (1,000).
+    - Anything else goes to the fill before a byte is sent: clones, deepen, filter, shallow clients, a build past the caps, or a failed get.
+    - The cache fills in the background after each by-range answer.
+    - Next, on r112 after deploy: the cold fetch's time, gets, and the idx open, since llvm's idx is about 115 MB.
+  - **Next: `log` by range** for search's walk (plat-git's question). The walk covers all parents, with no paths, a limit of 500, and hide = the indexed tip. It should be a bounded walk over the Store, with no fill.
+- Land with `program/projects/platform/tools/land.ts` (refs/landing, batches). My copy in tools/ is stale.
+
+## Where it stood (2026-12-17 07:40)
 
 - **/14 landed** on main at **6e911e80d**. EngineDomain no longer refuses a cover flight whose part is over PART, so a large cover can re-head. It's in sh-cfdeploy's deploy, and plat-fetch re-runs llvm after it.
 - **/15 landed** on main at **c13cd6baf** (passed by rev-eng). r112 answered the open question below: **no OOM.** The 8089 MiB "build" was a compaction repack of 4.09M objects that peaked at 893 MiB anon. It was weighed at 2 KiB an object, went in alone past the budget, and held every clone out for 554 s, so they got "busy" at 120 s. Two changes:
