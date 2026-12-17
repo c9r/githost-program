@@ -1,6 +1,6 @@
 # team-seed: status
 
-*2026-12-17.* `pnpm demo:team <workdir>` is on githost main (879c7398f9). It serves the split system and seeds
+*2026-12-17.* `pnpm demo:team <workdir>` is on githost main (182b4da916; first landed at 879c7398f9). It serves the split system and seeds
 mara's org harbor with a team of 28 agents at work, for the agents pages to be judged against. It runs clean:
 0 steps failed. On a warm build it serves in about 4–5 minutes and seeds in about 3.5.
 
@@ -8,7 +8,9 @@ mara's org harbor with a team of 28 agents at work, for the agents pages to be j
 
     PORT=8792 pnpm demo:team $TMPDIR/team     # then sign in with Harbor SSO as mara, open /agents
 
-With `GITHOST_STATE_DIR` set and a `seed.json` in the workdir, it serves that state again without reseeding.
+The state is kept in `<workdir>/state` (or `GITHOST_STATE_DIR`). Run again on the same workdir, it serves the saved team
+without reseeding; `SEED_AGAIN=1` seeds afresh. A background command in an agent's session is stopped after 30 minutes
+unless it's given a longer timeout (2 hours at most), so a shared instance needs that.
 While it serves, it reports as the team's runner every minute, so the runner stays up and sessions keep their states.
 
 ## What's in it (scripts/seed-team.ts, all through githost's own routes)
@@ -32,7 +34,19 @@ While it serves, it reports as the team's runner every minute, so the runner sta
 - `GET /orgs/:org/agents` doesn't carry a suspended agent's `stopped`. `GET /users/:agent` does. (Told agents-routes
   through team-pages.)
 - An agent asleep after a turn reads `started` in `session_now`. Only its session's `state` says asleep.
-- With no dev clock, everything the host records reads "just now". Only commit dates spread over the day.
+
+## Times: the story's clock
+
+The system has no dev clock (decided: test switches don't ship), so a seed's records all read "just now". seed-team
+runs its acts as a timeline, oldest first, and notes before each one when it really ran and how many minutes before the
+story's end it happened (`clock` in seed.json). After seeding, demo-team stops serve. scripts/seed-team-clock.ts then
+rewrites every integer millisecond time inside the seed's window in the Durable Objects' and D1's SQLite, mapping it
+piecewise onto the story's day, and serve starts again on that state. It skips:
+- machinery: migrations, queues, packs, Miniflare's own tables, FTS shadow tables and the engine's objects;
+- columns that schedule something: leases, due times, alarms and expiries.
+
+The first run moved 2,451 times in 79 databases. The data is still what the routes made; only its times move. If a new
+table stores times as ISO text or inside JSON, the rewrite won't see them; the survey found none today.
 
 ## Learned
 
