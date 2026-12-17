@@ -118,6 +118,12 @@ function anchor(): string {
   return sha;
 }
 
+/**
+ * Wait without blocking the event loop, so a SIGINT or SIGTERM meanwhile reaches its handler and releases this
+ * run's queue place and lock. A synchronous wait (Atomics.wait) held signals off until the process was killed,
+ * leaving its queue place for others to clear by hand (plat-d1, 2026-12-17).
+ */
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 const nowS = (): number => Math.floor(Date.now() / 1000);
 /** The seconds at the end of a coordination ref's name (`….<unix seconds>`); NaN when there are none. */
 const stamp = (ref: string): number => Number(/\.(\d+)$/.exec(ref)?.[1] ?? NaN);
@@ -167,7 +173,7 @@ if (hold) {
   const [, , , run = "", pid = ""] = process.argv;
   const who = /^[^.]*\.(.*)\.\d+$/;
   for (;;) {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000);
+    await pause(60_000);
     try {
       process.kill(Number(pid), 0);
     } catch {
@@ -278,7 +284,7 @@ function queue(): string[] {
  * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
  * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
  */
-function acquire(): void {
+async function acquire(): Promise<void> {
   const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
   const me = `${QUEUE}${String(Date.now()).padStart(15, "0")}-${who}`;
   let waited = "";
@@ -347,7 +353,7 @@ function acquire(): void {
       if (now !== waited) console.log(now);
       waited = now;
     }
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
+    await pause(15_000);
   }
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const)
@@ -508,7 +514,7 @@ const slow = !all ? [] : [
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 
-if (!dryRun) acquire();
+if (!dryRun) await acquire();
 for (let i = 0; i < TRIES; i++) {
   must("fetch", "-q", "origin", "main");
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
@@ -539,7 +545,7 @@ for (let i = 0; i < TRIES; i++) {
   if (moved === "" && !dropped) stop(`githost.ai refused the push:\n${pushed.out}`);
   if (moved === "") {
     console.log(`githost.ai dropped the push (try ${String(i + 1)} of ${String(TRIES)}); trying again:\n${pushed.out}`);
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20_000);
+    await pause(20_000);
     continue;
   }
   console.log(`main moved meanwhile, though this held the lock (try ${String(i + 1)} of ${String(TRIES)}):\n${moved}`);
