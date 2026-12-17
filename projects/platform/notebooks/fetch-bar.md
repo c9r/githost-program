@@ -167,6 +167,21 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**githost/githost two-clone check, 2026-12-17 08:05, 2ea46d955** (98, since-stream, cover-renew, /15 live). Clone A,
+then wait for main to move on its own, then clone B:
+
+| clone | first line | first pack byte | total | received |
+|---|---|---|---|---|
+| A, 08:05:37 | 0.5 s | 36.0 s | 60.5 s | 523.97 MiB |
+| main moved 2ea46d955 → e32ce6570 at 08:08:02 | | | | |
+| B, 08:08:07 | 0.5 s | 80.8 s | 118.5 s | 520.55 MiB |
+
+The bar is still not met for the first clone after a push. B waited 62 s on "building one pack…", then
+`this repository moved on while its clone pack was built; building this clone's pack instead`, and counted
+157k objects itself. So A's cover didn't serve B even with 98, and B's own cover build was then thrown away by
+another move. The fetches (20 behind) took 1.9–2.0 s. The `not served` lines for 08:08:07 will say why (asked of
+sh-cfdeploy).
+
 ## The size bar: llvm-project on githost/scratch-size-bar (r112)
 
 *plat-fetch, 2026-12-17, on 0a7f85ac4. The local mirror is main only: 607,834 first-parent commits, 3.89 GiB
