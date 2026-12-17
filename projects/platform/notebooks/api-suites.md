@@ -157,6 +157,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - `release/*`'s rule and the bypass allowance (plat-mainfix);
   - `refs/pull/<n>/head` stops being advertised once the fork is deleted (plat-git, on #18);
   - once, the engine said "the pack was cut short" on a fetch: transient so far.
+- **The record is a local serve:system run, not GitHub** (platform-lead, 2026-12-17). Signing `gh` into a githost container would use the owner's account and possibly their usage, which isn't worth it for a test record, and the suite is headed for githost's own CI. Each record gives the tree SHA, the counts and each failure's issue. A whole local run at 5494ad46b follows below.
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
 *What follows was written before landing 2:* **`proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**
