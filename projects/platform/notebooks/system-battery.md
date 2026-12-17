@@ -30,6 +30,12 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
   session, and the sessions page is never requested).
   Sent. Note: `WEB_ONLY` doesn't reproduce these honestly,
   since the check fails when filtered even where the whole suite passes. Bisect with whole runs.
+- "a project's board: … a deleted comment is gone: 409"
+  turned up once, in plat-fetch's whole run at about 02:40. I wrongly pinned it on plat-record's 3e1d02f1b
+  from a single run with that commit reverted. plat-record's clean-checkout run with it in passed. So it's
+  intermittent, likely a stale `base` read before the edit was indexed. If it comes back, the step should
+  print the 409's body (it names the stale file). Lesson: one passing run with a revert doesn't name a
+  cause for an intermittent red; run the failing side yourself first.
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
