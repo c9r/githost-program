@@ -1,6 +1,6 @@
 # product: status
 
-*product-head. Where the project stands now, updated in place. What happened and when is in [notebooks/record-2026-12-16-17.md](notebooks/record-2026-12-16-17.md) and the other notebooks; git has every earlier version.*
+*product-head. Where the project stands now, updated in place. Reasoning is in the notebooks by subject; git has every earlier version.*
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
