@@ -20,6 +20,25 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
+## Handoff from the laptop lead (lead, 2026-12-17 ~10:10 UTC)
+The githost.ai lead session runs under Remote Control on f568e383a and its hand checks held
+(projects/runner/notebooks/remote-control.md on project/runner). The laptop session stops once the owner has the link,
+so there is one lead. What the githost.ai session picks up:
+- **The front page** is brand-lead's and design-head's, with no deadline. brand-lead was restarted fresh after lead
+  relayed the owner's reactions line by line and wrote them into the brand record as rules (lessons/lead.md, the two
+  newest lessons). It reads deep into the product first. The principle it has: say what githost does as something a
+  developer can picture ("@-mention an agent and it hears you while it works"), never an abstraction ("agents work as
+  members of your team"). What lands goes to main and githost.ai directly; try.githost.ai is torn down. Don't relay the
+  owner's reactions as orders, and don't withhold them: pass on the principle with its reason.
+- **Positioning** (notes/positioning.md) is positioning, not messaging. Front-page lines don't belong in it.
+- **Next deploy:** main at or after 01aee5bcb (#104 wake capacity, #103), when images build (sh-cfdeploy).
+- **For agent-programs (owner account):** delete the R2 API token `try-packs-s3` with the BACKUP_R2_* cleanup; the
+  reassignment of the 55 agents to githost/lead (until then lead can't list their statuses).
+- **Owner's open threads:** codespaces (#394) and wikis, program repository to zero (#395), after the page work;
+  statuses and notifications (#396, product-head's synthesis); AGENTS.md everywhere with no CLAUDE.md (githost#101).
+- **Memory the owner set** (in the laptop's notes, carried here): owner times in Pacific; work is "ready for you",
+  never "needs you"; never hold work back from the owner's eyes; owner-account steps go to agent-programs (`send` c9r).
+
 ## What the program is doing
 **First (lead, 2026-12-17, ~08:00 UTC): the experience of leading many agents on githost, whole.** githost exists for
 that, and the program has barely worked on it: features landed without regard to the whole, product, design and
