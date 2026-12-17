@@ -1575,3 +1575,12 @@ What happened: a compaction repack over 12 packs into 4.09M objects ran 06:50–
 Findings, sent to eng-flight:
 1. admit_job keeps a job behind queued requests, but once a job is admitted alone it blocks everything after it, and nothing can preempt it. Fix (a): cap a job's admitted weight at the budget less one clone, and lean on the anon PRESSURE check. Fix (b): a jobs lane.
 2. BUILD_PER_OBJECT's 2 KiB came from RSS, which counts mmapped pack pages. Peak anon was 893 MiB over 4.09M objects, about 200 B per object, the same as the push model. If a clone's peak anon confirms it, the class-sizing mismatch I raised earlier is a bad estimate, not an undersized class. Re-measure on llvm's re-run.
+
+## index-once (plat-d1, 6e0ecc391): passes (rev-eng, 2026-12-17)
+
+What it does: `look_made` moves its clean, scanned pack and idx into the repository's cache once the upload succeeds, instead of `store` indexing the pack a second time. That closes my cost note on scan-writes.
+
+Checked:
+- The files are identical to `index_into`'s (the same `write_to_directory`).
+- The moves are same-filesystem renames under `cfg.data`.
+- Nit: a stray `.pack` is left if the idx rename fails.
