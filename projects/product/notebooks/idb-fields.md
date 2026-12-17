@@ -284,3 +284,29 @@ parents first.
 
 A test I couldn't run: the route itself against the live engine's `history` on a folder path (for
 comments). The unit test fakes it. *Assumption:* the engine's history takes a directory path.
+
+## Import: body walk, imported_from, audit, mapping (2026-12-17, idb-fields)
+
+On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one review. The route still needs `partial: true`.
+
+- **Body walk.** It uses the same route, one commit per call: 201 made, 202 walked, 200 done. Migration issues 0022 adds `walked`, `done` and `peeled` to `issue_imports`.
+  - The opener's edit becomes a version.
+  - Another identity's append becomes their comment, and that block is peeled from later bodies.
+  - Another identity's rewrite becomes their version.
+  - Front-matter-only commits just advance the walk.
+  - Bug found in tests: `.reverse()` on the engine's array mutated it in place. The walk now uses `toReversed()`.
+- **Versions don't last.** `issues_versions` is swept after RESTORE_WINDOW, so the walk's versions are dated at import time and expire. What lasts is `issue_import_credits` (`body/<sha>`), and the text is the file at that commit. If permanent edit history is wanted, that's a new feature.
+- **imported_from.**
+  - Computed as a JSON subquery column on issue and comment reads (no extra subrequest).
+  - REST: `imported_from {path?, sha, identity, credit, mapped_in}`.
+  - Web: a muted line under the byline in Comment.astro, with specimens on `/-/ui`.
+- **Audit.** A new `AuditWhat` value, `import`, written in the transaction of every call that writes.
+- **Resolver step 2.**
+  - Reads `.githost/imported-identities.yml` at the default tip, at the commit that last changed it.
+  - That commit must be a person's own (pusher equals the author's noreply id, pusher's ownerId null), and the person must be the repository's owner or `tenant.owns`.
+  - Targets go through `codeOwners`, which includes retired agents, so placeholders can be mapped too.
+  - Anything else is a 409. More than 100 identities is a 413.
+  - Credits gain `mapped` and `placeholder` and a `mapped_in` column. The table is remade in 0022.
+- **Step 3 is pending.** It needs plat-retire's `placeholdersByNames` (placeholders-2) on main first. Then: a DirectoryPort method, the test fakes, and a credit for `<name>@agents.invalid` going to the org's placeholder of that name.
+- **Known gap.** The comment list orders by id, so a peeled comment sorts after the file comments.
+- **Pre-existing test failure.** `apps/repo/test/record-writes.test.ts` fails 23 tests on base 96a699005 (`changedOf` toSorted of undefined). It isn't mine.
