@@ -1514,3 +1514,8 @@ Checked, on plat-md's question: the engine stores no pack for a 0-object push. I
 Both points from the first pass are taken:
 - Reclaim yields only while a packs/repack message is queued (`QueueSql.pending`), so a mark whose message is gone holds nothing up.
 - Packs migration 18 indexes `pack_jobs(started_at)`, and the three newest-job lookups now read from the newest row down.
+
+## follow-route (plat-git): passes (rev-eng, 2026-12-17)
+
+- `/flight/follow` is now in DOMAIN_ROUTES and READER_ROUTES at FORWARD: one forwarded Container call, with only part numbers crossing it. That closes the subrequest gate's "in no route table" failure.
+- The new timing line costs nothing against the limits. The flight's head carries the engine's own line (main.rs `fly`, which eng-flight passed). follow.ts adds "first pack byte X s after" from a clock difference, with no read and no subrequest.
