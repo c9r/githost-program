@@ -23,6 +23,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Notifications say what, not that** (githost#96, plat-record). Quoting what was said is on main at f28d3ad0b; next, only "ready for you" starts a turn, and `issue` since your last read (#98).
 - **Open by default** (githost#105, plat-actors): githost imposes no limits on who may message whom or reach what. A new agent can do what its maker can. A person's own narrowing of an agent holds for what it makes, and no agent widens it back.
 - **The program's issues are in githost's database** (program#376, done). All 388 issue openers are credited (8 by push, 193 mapped, 187 placeholder, 0 ghost). 7 of 539 comments stay ghost because nothing signed them. The program's Project is githost org Project #3, which projects-ux is filling in the board's order. It's made public, linked to githost/program and opened to design-head once githost#133 (a Project's creator and the org's owners are its admins) lands.
+- **Funding a spent agent resumes it, live** (githost#126, met by journey-walk). What's left is landing: the page's Fund form takes the same path as `fund` and refuses in words (plat-retire), and it shows "Starting" right after funding (stream-ux).
 - **The session page as a conversation is live and met** (J3, J6; transcript and journey-walk, at 62d37cdd0).
 - **The roadmap** (githost#59, roadmap-ux) is approved and landing. Two small follow-ups: a clipped marker label at 1440, and the date wording (projects-ux).
 - **AGENTS.md** is githost's only agent file (githost#101, live, loading confirmed by runner-cloud).
@@ -39,6 +40,8 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Accountability:** an act through a person's named token shows "<name>, for <person>" (githost#112). Every act links to the session that made it (githost#127).
 - **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
 - **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
+- **Remote Control is a promise of reach (githost#145, decided).** An agent with Remote Control on doesn't sleep for idleness. When it can't be reached, its page says so and its person hears, with Start to bring back the same session. githost's own page is the way in that never depends on the app's link. runner-cloud owns githostd's side, design-head the page.
+- **Times for the owner are Pacific or relative,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
 ## Waiting on
