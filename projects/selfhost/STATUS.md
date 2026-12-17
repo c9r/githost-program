@@ -7,6 +7,15 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **Auth outage 04:31–04:38Z, 2026-12-17:** the image deploy of d7b01266f made gh-auth answer every token, and
+  auth's own queue seals, `bad_credentials`. Cause (selfhost-lead, from the code): `AccountDomain.initContext`
+  reads the account row with `ACCOUNT_COLUMNS`, which now names migration 0002's `placeholder`, **before**
+  `applyAspectMigrations`. On every pre-0002 account the select throws, `selectAccount` takes any error as "not
+  constructed", the route 404s (verifyForFront: `bad_credentials`), and the migration never runs. c9r rolled gh-auth back
+  to 549d5b5ae's code (safe: no existing account migrated). Fix with plat-retire (migrate first; only a missing table
+  reads as unconstructed), rev-auth sweeping other Domains for the same order. The end check saw it (exit 1) but
+  only after 10 min of retries and with no rollback: sh-cfdeploy adds a `/api/v3/user` check with a real token
+  after each Worker and through the changeover, rolling back on two failures. No deploys until the fix is on main.
 - **githost.ai has a verified backup with githost/githost and githost/program** (2026-12-17, run 03:17–04:21 on
   549d5b5ae): `githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`, 77 of 79 repositories and 131
   accounts (138 at 02:17; sh-sysdog checks the seven are really gone). githost/githost's export took 1,652 s alone. Failed: plain-actions
