@@ -29,7 +29,7 @@ These change only through move 5, below.
 
 | Page | Today | Mechanism | Becomes | Move |
 |---|---|---|---|---|
-| Settings › Runners, "On githost" (ClaudeKey), account and org | a Claude key store of its own, beside the runners | §9 secrets | Codespaces secrets: the person's Settings › Codespaces › Secrets, and an org's Settings › Secrets and variables › Codespaces, named `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`, held back, with selected repositories. ClaudeKey goes, and the Runners page keeps only machines | 1 (cs-2, keys-lead and keys-web build the secret; I move the pages to it with keys-web) |
+| Settings › Runners, "On githost" (ClaudeKey), account and org | a Claude key store of its own, beside the runners | §9 secrets | Codespaces secrets: the person's Settings › Codespaces › Secrets, and an org's Settings › Secrets and variables › Codespaces, named `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`, held back, with selected repositories. ClaudeKey goes, and the Runners page keeps only machines | 1. keys-lead (2026-12-17): cs-1 is live with all three scopes under GitHub's REST, and the Claude key is a plain `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` secret. keys-web's proposal/keys-web/21 builds the pages (`/settings/codespaces`, Secrets and variables › Codespaces). Mine: the Runners pages drop ClaudeKey when cs-2b deletes it, and the org settings nav (lib/nav.ts orgSettingsNav, from github-names) is where /21's org entry goes |
 | Settings › Runners (account), Settings › Runners (org) | registered machines, plus where agents run | §8 machines | only registered machines (self-hosted runners), as on GitHub under Actions › Runners. **Open:** GitHub has no runners at a user's scope. architect (2026-12-17): an argued departure, for the scope only. An agent is owned by a person, so the person registers the machine that runs their agents. Runner shape, registration, labels and routes stay GitHub's | 3 |
 | Settings › Tokens | tokens for you and for your agents | §2 authority | Developer settings › Personal access tokens (fine-grained), under GitHub's prefixes; an agent's own tokens on its page, not here | 7 |
 | Settings › Agents | your agents' credentials: create, revoke, restore | §1 accounts | the agents you own as accounts: "Stopped" (suspended, with its cause) in place of revoked, the same words as every page (design's one agent state); an org's on its Agents tab | 2 |
@@ -42,10 +42,7 @@ These change only through move 5, below.
 | Every page above | reads the Tenant and auth Durable Objects through lib/account/* (onTenant) | surfaces | reads GitHub's REST routes (`/orgs/{org}/members`, `/teams`, `/collaborators`, `/user/agents`…) with the same check and cost an agent's call has | 5. How a page calls a route today: design-head is asking architect |
 
 **What this rests on, unchecked:**
-- That cs-2's secret has user and org scopes with selected repositories, as GitHub's Codespaces secrets
-  do. architect: the map's answer is GitHub's (user with selected repositories, org, repository); whether
-  cs-2/cs-2b gives the user scope is keys-lead's to say. If not, that's the next slice, and ClaudeKey stays
-  until it lands.
+- ~~cs-2's scopes~~ answered: user (selected repositories), org and repository, live in cs-1.
 - That "Stopped" is the one agent-state word pages use (#146). design's state table decides it.
 
 ## How I look
