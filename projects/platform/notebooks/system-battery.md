@@ -12,7 +12,10 @@ The SHA deployed to githost.ai at 07:46. Every red from 465204a76 is fixed excep
 - **test:system: 120/121.**
   - **kept-removed.test.ts:301:** fails every time, here, alone twice, and in CI run 718
     (job 1604, 1ec9ced65). Bisected with the file alone: e675c1618^ passes 7/7, and plat-mainfix's
-    e675c1618 fails. Routed privately to plat-mainfix and platform-lead, with rev-auth to judge the fix.
+    e675c1618 fails. rev-auth ruled it test drift, not a hole: since 98, a force push's old tip is a kept tip
+    that any reader may fetch for 90 days (docs/api/archived-refs.md, docs/using/access.md), so a clone
+    may contain it. Only a removal for good must be refused, and that case passes. plat-mainfix rewrites
+    :301-308: the kept commits aren't advertised, and fsck passes.
   - **git.test.ts:305:** the cut-short failure is gone (forget-r2). It passed in the full run, but
     failed in 3 of 3 runs of git.test.ts alone with `no clone waited for its cover in v2`: none of
     30 tries waited. Whether a clone waits depends on timing. Sent to plat-git to make it deterministic.
