@@ -15,6 +15,94 @@ remembered until 30 days with no call from it (every call bearing it touches it)
 person is checked as `ends.remoteControl && Claude.isLoginPerson(CLAUDE_LOGIN_PERSON, ends.remoteControlBy)`, on
 runner-kit's setting (main at acc86872c); docs/api/runners.md has "The Claude login under Remote Control".
 
+## Set in githost, not in Worker secrets (keys-store, 2026-12-17 ~11:20 UTC; design for keys-lead and rev-auth)
+
+The owner's ask, through lead and keys-lead, is first priority for keys. Rotating the owner's Claude account today
+means a `claude setup-token` pasted as the org's Claude key (or `CLAUDE_TOKEN`), plus `wrangler secret put CLAUDE_LOGIN`,
+plus stopping and starting every Remote Control session. It should be one step on githost.ai: paste the new token
+and the new login in one place, and every session picks them up, a live Remote Control session included, with no renew.
+lead's firmer word: `CLAUDE_TOKEN` and `CLAUDE_LOGIN` go away as Worker secrets entirely.
+
+### Decisions
+
+1. **The login is seeded by a person, in auth, as the Claude key is.**
+   - `PUT /claude-login/seed {login}` at an account. `login` is the `.credentials.json` text, or its `claudeAiOauth`
+     object.
+   - Who may: a site administrator who is that account, or an owner of that organization. That's the rule a
+     subscription's setup-token already has, and for the same reason: Anthropic's terms let only the instance's own
+     administrators keep a subscriber's sign-in, their own on their own githost.
+   - auth checks the shape (accessToken and refreshToken strings, expiresAt a number). It seals the pair to the engine
+     at once (`CLAUDE_PUBLIC_KEYS`, context `claude-login a<id>`, as the Claude key is sealed) and keeps only the box.
+     It's never stored, logged or answered in the clear. No call is made to Anthropic with it.
+   - The row records `setBy` and `setAt`, and the generation goes up. `DELETE /claude-login/seed` forgets it and lets
+     the lease go.
+   - Every person-facing change goes into auth's record of who gave what, as the Claude key's does.
+2. **The engine secret and the vars go, every one of them.**
+   - `CLAUDE_LOGIN` goes from the engine, and so do the seed digest each call carries and the re-seed by digest.
+   - `CLAUDE_LOGIN_ACCOUNT` goes. The account is the one a seed was set at.
+   - `CLAUDE_LOGIN_PERSON` goes. The person is the row's `setBy`.
+   - `CLAUDE_TOKEN` and `CLAUDE_TOKEN_ACCOUNT` (engine and auth, `runsOnToken`) go too. The org's Claude key, a site
+     admin's setup-token, already covers that case and wins over the secret today.
+   - githost has no users, so there's no migration: claude/0004 rebuilds `ClaudeLogin` without `seed`, with
+     `setBy` and `setAt`.
+3. **Remote Control is turned on only by the person whose login it would run on, now `setBy`.**
+   - The store's standing check compares `ends.remoteControlBy` with the row's `setBy`, in the same place it reads
+     CLAUDE_LOGIN_PERSON today.
+   - The toggle, at the agent, asks the owner's Account once (`GET /claude-login`, which gains `setBy`) and allows
+     "on" only from that person. That's one more subrequest on that write.
+   - A new seed by another person doesn't carry an old opt-in over: sessions opted in by someone else are refused at
+     their next call, as when Remote Control is turned off.
+4. **A live session takes a new seed at its next renewal, without a renew.**
+   - Today a re-seed frees the lease, and the holder hears `lost`. Instead, a re-seed keeps the lease with its holder
+     and bumps the generation.
+   - The holder's next `POST /claude-login/lease` or `PUT /claude-login` carries the old generation. It's answered
+     `{kind: "reseeded", box, generation, until}`: the new pair, once per (boot, generation).
+   - `ClaudeLoginBoot` keeps `(boot, generation)` pairs, not boots alone. A second ask for a generation that boot was
+     given is `lost`, and so is any old-generation PUT, so the old chain still can't be put back.
+   - githostd renews each minute, so a live session has the new login within a minute of the paste. It can also
+     renew at once when its own refresh fails, so a session whose refresh was revoked by the rotation picks the new
+     pair up as soon as it's there.
+   - **Unchecked, runner-box's side:** whether Claude Code in the container takes a replaced `.credentials.json`
+     without a restart. If it doesn't, githostd restarts the claude process inside the same container, which is
+     still no renew.
+5. **The safety argument for 4, for rev-auth.**
+   - "Strictly once per boot" was there so the agent's own Bash couldn't take the login a second time. What really
+     keeps the agent out is the sandbox's block on login.internal (runner-box's hand checks). Once-per-boot was a
+     second line: githostd takes the pair before any agent process starts, so nothing in the agent could be first.
+   - Under 4, a re-seed happens while the agent runs. If the block failed, an agent process polling the lease route
+     could take generation N+1 before githostd does. That's the one new exposure, and it needs the block to have
+     failed already. With a failed block the agent could take the pair at start anyway (it reads the file githostd
+     writes), so 4 adds no access that a failed block doesn't already give.
+   - What 4 adds is detection. When githostd's renewal hears `lost` for a generation its own boot was given and it
+     never took, someone else in the container took it.
+   - So githostd ends the session and reports it, and auth lets the lease go and records the second ask for that
+     (boot, generation) in the account's audit. The person then re-seeds.
+   - The alternative, keeping "once per boot, no retake" and making a rotation stop and start each Remote Control
+     session, is safe but isn't what the owner asked for. I recommend 4.
+6. **One place to paste both: Settings › Where agents run.**
+   - The Claude key field already takes a site admin's setup-token. Under it, for a site admin only, goes a "Remote
+     Control sign-in" field: paste the login. One Save sends whichever fields are filled, one call each.
+   - The page says which agent holds the lease now and who set the login when (the `GET /claude-login` from
+     agent-keys-1, which gains `setBy`/`setAt`), never the login.
+   - A PUT API does the same (`PUT /api/v3/orgs/{org}/claude-login`, `PUT /api/v3/user/claude-login`), beside the
+     claude-key routes.
+   - The page is web work: I'll build it to the existing page's pattern and ask design-head to sign it off.
+7. **Not now: tying a refreshed pair to the seeded Claude account.**
+   - A person-set seed doesn't by itself tell the engine which Claude account a PUT's pair belongs to. That would take
+     asking Anthropic for the token's profile at seed and at each PUT, an endpoint I haven't checked.
+   - The PUT already needs the lease holder's boot and generation. Left as the known limit, written down.
+
+### Order of work
+
+1. auth: seed routes, `setBy`/`setAt`, the person check moved onto the row, re-give under 4, the vars and `runsOnToken`
+   removed.
+2. engine: `CLAUDE_LOGIN`, the seed digest and `CLAUDE_TOKEN` removed. It passes `reseeded` through to the door.
+3. api: the PUT routes.
+4. web: the field.
+5. Docs: docs/api/runners.md and the Settings page's docs. The runbook below is replaced by "paste it".
+
+runner-box (githostd) handles `reseeded`. sh-cfdeploy deletes the two secrets after the deploy.
+
 ## The design
 
 ### 1. Where it lives, and who sees it in the clear: only the engine
