@@ -2,7 +2,19 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-16)
+## Where it stands (2026-12-17, eng-flight)
+
+- **/3 landed** on main at **94984cbbf**. That is clone-via-R2 as described below, plus the full-disk fix (27043f311): before a flight, `evict::make_room_to(room_for(bytes))`. If the disk still can't hold it, the request is built alone and streamed with no flight header, an R2 request too, never refused. The margin is `min(disk/16, 1 GiB)`. Two main merges were needed: keys-store's `CountStep` replaced /3's identical `CountInto`, and a new test's `Cfg` needed `wait`.
+- **/4 is in review with rev-eng**: `proposal/eng-flight/4` at 9d0a23c73, merged with main.
+  - **Fetch lane:** a fetch with haves gets a `fetches()` gate of 10% at FETCH_WEIGHT; builds drop to 40%.
+  - **`Gate::admit_job`:** a queued job never blocks a request. A request passes queued jobs, requests stay FIFO among themselves, and a job goes only when no request waits. `full()` counts requests only. This was rev-eng's head-of-line point, and platform-lead made it a requirement.
+  - **Deep-fetch top-up:** after the count, once `2048 × n > held`, the fetch takes `build_weight(n) − held` in builds, holding its fetch permit while it waits. There is no lock cycle, because builds never wait on fetches. The trigger leaves out build_weight's 100 MiB base, which on its own is more than FETCH_WEIGHT: with it, every fetch would top up.
+  - **eng-load's notes:** a request joining a held flight skips `make_room_to`, and the evict log line names who the room is for.
+- **Test note:** `ranged::a_fill_beside_a_repacks_drop_keeps_its_files` takes minutes in a debug build, so a full engine run looks hung. I skip it in local runs (`--skip`); main has since cut it to 800 fills.
+- **Agreed with plat-pack (cover-flight):** a job-led flight adds `kept` (expiry never deletes a cover's parts) and never-inline flags in their branch. Covers take `builds()` through `admit_job`. A cover is capped at 20 parts, so concat's 48 gets stay fixed.
+- **Agreed with plat-git:** git's Worker sends a mid-pack keepalive (an empty band 1), because a part can take 30 s or more. In v2 it goes only after `packfile\n`.
+
+## Where it stood (2026-12-16)
 
 - **/1 landed** on main at 7a69510dd: the gate, single-flight, tests, and an ARCHITECTURE paragraph.
 - **/2 landed** on main at e6fc349d7. It covers four things, plus the deterministic gate-order test (plat-mainfix's flake):
