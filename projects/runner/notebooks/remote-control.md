@@ -82,6 +82,28 @@ authorized trade, made for their own agents; it's why the opt-in is per agent an
 
 ---
 
+## githost's side of the opt-in (runner-kit, 2026-12-17)
+
+On githost branch `proposal/runner-kit/remote-control` (not yet landed).
+- **The opt-in:** `remote_control` on a start, both REST `POST /api/v3/users/<agent>/sessions` and MCP `start_agent`.
+  `true` turns it on from this start on, `false` turns it off, and left out it keeps what it has (off for a new agent).
+- **Who may set it:** only the agent's owner, a person, by their own hand. That means a `user` principal that owns the
+  agent or owns its organization. An agent (its lead included), a connector, or a site administrator who isn't the owner
+  gets 403 `remote-control-owner-only`.
+- **Where it's kept:** at the agent's own object in auth, in the session aspect, `RemoteControl (accountId PK, setBy,
+  setAt)`; a row means on. It's read with `SessionSql.selectRemoteControl`. It's per agent, not per session, so a renew,
+  resume or mod's start keeps it.
+- **On the wire to githostd:** every runner job carries it as `agent.remote_control: true`, built from that row by
+  `jobAgentOf`, wakes included (cut-ops reuses the session's stored agent). The runner queue passes it on only when it's
+  exactly `true`. Agreed with runner-box: githostd reads `agent.remote_control`.
+- **For the login store:** `GET /session/ends` answers `remoteControl` as of now (keys-store asked). The store checks it,
+  with stopped, retired and spent, on every door call, so turning it off cuts the login at the next renewal. It isn't on
+  the boot: a boot is per runner, and a copy there would lag a turn-off (keys-store agreed).
+- **Spend:** the opt-in's text (REST, MCP and the docs) says such a session's spend is counted from its usage reports,
+  after the fact, so a turn can go past its budget before it's stopped (platform-lead's condition).
+- **Still to build:** the session's claude.ai/code link on the agent's page and timeline, and a "steered live" moment.
+  Both wait on githostd's report fields, which runner-box names once the laptop test shows where the URL appears.
+
 ## Earlier: Remote Control for agents on a person's own computer
 
 *runner-hosted, 2026-12-16 21:00 UTC. product-head's ruling: no Remote Control in containers (githost's own live view
