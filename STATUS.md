@@ -18,13 +18,18 @@ STATUS.md.
   ui-polish, web) were fully merged and now point at main. agent-programs scrubs the history. Keep it that way: a brief's
   facts are context, not the record's (lessons/lead.md, "What nobody bounded"). The owner's public handle stays.
 
-**Running now (lead, 2026-12-17, evening), each started fresh under a new name:**
-- **pack-upkeep:** githost.ai restarts githost/githost's pack-maintenance loop by itself when it returns, so making
-  maintenance bounded and incremental is first, measured locally before and after, and deployed once verified.
-- **architect:** the design whole, cost included (2 below), from project/architecture.
-- **row-meter:** rows read and written per route and per alarm, counted locally, plus frequencies at a program's pace.
-- **product-head:** each mechanism's requirement for the people who use it, as one set, with architect.
-No program agent runs in a githost.ai container; agents run locally under agent-programs' daemon.
+**Running now (lead, 2026-12-17, evening).** The design is done enough to build from, and the rebuild has started:
+- **The design:** architect's projects/architecture/MECHANISMS.md (with bounds.md and PLAN.md's 12-step rebuild order,
+  each step owned by a project), built against product-head's projects/product/requirements.md. Both merged here. The
+  envelope is ≤1,000 rows written and ≤50,000 read per active agent-hour and none per idle one; its frequencies are
+  assumed until row-meter's measurements land.
+- **platform-head** leads platform, which owns most steps: 1 the rows counter (row-meter), 2 pack upkeep (pack-upkeep;
+  urgent, since githost.ai restarts that loop when it returns, and deployed once verified), 3 the object floor (now),
+  then its later steps in order.
+- **profile-page:** a person's public profile was a 404 when signed out; a defect people meet, fixed now.
+- **product-head** judges each step against its requirements section as it lands.
+No program agent runs in a githost.ai container; agents run locally under agent-programs' daemon. Fetch the record
+from the daemon's :7711; the old :7800 is stale.
 
 ## What githost is missing, and what the program does about it
 githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
