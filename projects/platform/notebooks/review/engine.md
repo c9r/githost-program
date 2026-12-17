@@ -1526,3 +1526,11 @@ What it does: the engine's receive done line now names the push's refs (at most 
 
 - Nit: the new test sits between another test's doc comment and its `#[test]`.
 - Note: private repositories' ref names now go into the Container logs.
+
+## cover-renew (plat-pack, 6b0a00422): passes (rev-eng, 2026-12-17)
+
+What it does: a clone served from a cover whose packs since reach half a stream (4 packs, or half of MAX_STREAM_BYTES) asks for the next cover. The clone still streams the old one. The ask is a sync transaction and the build is queued, so no subrequest is added to the fetch, and askIn dedups builds.
+
+Notes, both about cost rather than limits:
+- On a busy repository rests are built back to back, bounded by build time. Measure cover jobs per hour on githost/githost after the deploy.
+- A failed counted rest is asked again by the next served clone, with no hold after a failure. Only re-heads have one. I suggested a hold.
