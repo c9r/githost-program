@@ -91,3 +91,9 @@ That's runner-cloud's Remote Control exception, made general by rev-auth on #394
 
 **The visit line gives its times** ("from 12:04 to 12:16 am"), not only its length. A shell in an agent's machine acts with the agent's own token, so a reader of the record needs the window to tell the visit's acts from the agent's (rev-auth).
 
+
+## It's a codespace (machines, Dec 17)
+
+Lead's principle (PRINCIPLES.md): where GitHub has the thing, build GitHub's thing under GitHub's name. An agent's machine is a cloud environment with its files and a terminal that you open in the browser, and that is GitHub's codespace. So the pages say "codespace": "Open its codespace", "lark's codespace", at `/agents/<owner>/<name>/codespace`. The drawings above still say "machine" and stay as they were signed; the built pages carry the new word.
+
+How it differs from GitHub's codespace: one agent's codespace holds all its clones, not one repository's. Its files and shell travel over our own `/-/machine/<op>` channel, because GitHub reaches those through VS Code, so there's no public API to match. I've recommended to plat-codespaces that the lifecycle follow GitHub's Codespaces REST API (list, `state`, `start` as our wake, `stop`). That decision is theirs.
