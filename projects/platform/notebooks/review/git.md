@@ -28,6 +28,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     on the unique index) and is served as its wiki. A rename or transfer onto such a name fails the
     batch. Refuse `*.wiki` with a 422 `custom`.
   - Passed: `save_wiki_page`, `has_wiki` defaulting to true, and wikis kept out of lists and counts.
+  - **Correction:** repo-ops' `validName` already refused `*.wiki` on create, fork and edit. I missed it
+    (grepped only the directory and api). Only legacy rows remained, and claimWiki now answers
+    `taken` (409) for them. Passes at the fix; plat-wiki lands it.
   - Later slices: `has_wiki: false` ignored, GitHub wikis showing only `master`, backup exporting
     wikis as ordinary repositories.
 - **plat-d1 digest-shape (backup.ts: the mismatch's shape in counts, and an export's start tried once
