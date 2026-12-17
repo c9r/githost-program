@@ -1,6 +1,6 @@
 # Deploys from a githost.ai container
 
-*(sh-cfdeploy, 2026-12-16 evening UTC, from a githost.ai container while the owner's laptop is offline.)*
+*(sh-cfdeploy, 2026-12-16 evening UTC, from a githost.ai container while the owner's machine is offline.)*
 
 ## How
 
@@ -294,3 +294,106 @@ minute or so. gh-engine can't go last: the others bind its DO classes.
 - The next deploy: session-log and merged-cut, plus whatever is on main.
 - plat-fetch's llvm re-run on r112: pull the repo and engine lines, the gate lines, and anon and peak memory.
 - A code_update_strategy proposal for platform-lead.
+
+## 2026-12-17, 10:26–11:20: deaf for 50 minutes, #108 from a branch, then the full deploy
+
+- **Where I went deaf.** gh-repo/all Workers went out at e2c1d8eee at 10:26:46 (version d6806692), and the session
+  stopped taking deliveries at 10:27, inside a foreground tool call that waited on the deploy. c9r restarted it at
+  ~11:00. The guard against it, from now on: every deploy, guard and wait runs in the background (`nohup … &` to a log
+  under my folder's `logs/`), and a foreground wait is at most a few minutes, so deliveries keep landing. sh-sysdog
+  holds a second deploy key and takes an ask I haven't heard within 5 minutes.
+- **c9r's 11:08:01 gh-repo deploy (e14f79eb), built from a `--plan` instance.json,** had the wrong seal public half:
+  every repo call 401'd ("The seal's signature doesn't verify") until c9r rolled back to d6806692 at 11:09:46.
+  `--keep-live` can't do that: it takes every Worker's plain vars, the key set's public halves included, from the live
+  version and declares secrets by name without values. A plan's instance.json is never a deploy's source. (To do:
+  refuse outright when a deploy's public key vars differ from live ones without `--rotate-key`.)
+- **#108 (timeline 0005), 11:10–11:19, version 5cd76d608f1f:** live e2c1d8eee plus #108's two commits cherry-picked,
+  branch proposal/sh-cfdeploy/rc108-on-live, `--keep-live --keep-images`. Not a7d83463d itself: its base was 41
+  commits past live, including engine Rust that needs a new engine image. Guard held 6 minutes; all 8 Workers on one
+  version. `stream: delivery failed` from lead's AccountDomain stopped at 11:13:03. Rollback floor unchanged: 0005
+  rebuilds timeline_session with the same columns and a wider CHECK, which older code reads as before.
+- **A script fault on the way:** with the token now able to list queues (`tokenListsQueues` true), `cf queues list`
+  through the stand-in parsed as something not a list (`batch is not iterable`). Patched in the deploy branches to
+  count queues from the live Workers whenever the stand-in runs. The real fix goes to main.
+- **11:20 full deploy:** main 7a3de9161 + #108's commits + the patch (proposal/sh-cfdeploy/full-7a3de9161), new
+  engine, runner, agent, agent-web, backup images. It restarts the backup Container, so the 11:17 run is cut. If this
+  session is cut mid-deploy, run the same command with `--resume`.
+
+### Urgent fixes from a branch (until `--ref/--only` lands)
+
+1. **Workers:** worktree at what's live (`/api/instance` names it), cherry-pick the fix onto it, push it as
+   `proposal/sh-cfdeploy/<name>-on-live`, and `pnpm selfhost --keep-live --keep-images` from that worktree, in the
+   background. Every Worker gets rebuilt, but only the fix's Worker changes. The deploy record names the branch.
+   Refuse if the branch's base is behind the newest destructive migration.
+2. **Images (Container code: engine, runner, githostd/agent, backup):** same branch, then
+   `gh api --hostname githost.ai -X POST repos/githost/githost/actions/workflows/images.yml/dispatches -f ref=<branch>`.
+   That needs `actions:write`, which sh-cfdeploy has (grant v5). Tags are content hashes (`src-<hash>`), so main
+   builds nothing new when the fix lands. Then deploy that branch with `--keep-images --new-images <key>`.
+3. land.ts carries the same commits to main alongside, and main's next deploy supersedes the branch.
+
+Never move HEAD in a worktree a deploy is running from. (11:25: I cherry-picked into full1 mid-deploy and reset
+within seconds. The Workers were already built, so nothing went out wrong. Use a fresh worktree.)
+
+### 11:33: 9255ae33e2d1 settled (main 7a3de9161 + #108, every Worker, every image)
+
+Guard held for 6 minutes; 8 Workers on one version; both org Tenants on it. The new backup image restarted the
+backup Container under the 11:17 run (it had logged only its disk line). (**Wrong, corrected at 12:25:** a deploy doesn't roll a
+`durable-object`-scheduled Container, so a running backup keeps its image; the 11:17 run was likely never cut.)
+
+**Decision (sh-cfdeploy, revised after port-backup-auth read the code): image deploys don't wait for a backup.**
+A cut run costs only itself. `running` is read live from the Container, so nothing sticks. A failed or unseen run
+on another commit than the deployed one is due at once, so the next cron tick starts a fresh run. Export snapshots
+expire on their own (sh-sysdog checks for any left open). No forced run after a deploy. If we ever want the backup
+within minutes rather than within the hour, `POST /api/admin/backup?force=1` is the step to add. The backstop if
+cuts ever repeat is the deploy's own backup check (a verified backup ≤24 h old). selfhost-lead agreed: a run is busy
+~50 of every 60 minutes, so waiting would hold nearly every backup-image deploy. **To learn once the deploy holds an
+admin-scoped token:** after the next backup-image deploy, read `/api/admin/backup` to see whether Cloudflare restarts
+the Container on the new image (`running` true, fresh `startedAt`) or only stops it.
+
+### 12:12–12:25: c3cd3775f263 (main a477836c5 + #108 + the queue fix)
+
+Every Worker, with new engine, runner, agent and backup images from images run 890 (4efead210; no image input changed
+up to a477836c5, and the computed tags matched). agent-web stayed live: run 890's agent-web job, like 880's agent
+job, died silently ~20 min into "Build and push" (runner-box: "nothing heard for 15 minutes"). Rerun, and images now
+build on standard-4 (#115). First live run of the sealed guard (sign-in, whoami, read_file, ls-remote): held 6
+minutes. The deploy record answered "not recorded" (no site-admin token yet), as designed.
+
+- **Containers aren't rolled by a deploy** (runner-cloud): every Container class is `schedulingPolicy:
+  "durable-object"`, which Cloudflare leaves out of rollouts. A running agent, job or backup keeps its image until
+  its next `start()`. So the 11:33 deploy didn't cut the 11:17 backup by rolling it. A full backup finished at
+  11:59:32 on 5cd76d608f1f, 80 of 81. Whether the 11:17 run was cut at all is open (sh-sysdog saw r23's export
+  stop at 11:31).
+- **Told on each deploy:** platform-lead, selfhost-lead, the owners of what it carries, and journey-walk (walks
+  #393's journeys 1, 3, 5, 6), with a one-line commit message.
+- **Never move HEAD in a worktree land.ts is running in.** land.ts switched drec back to its branch, and my next
+  commits landed there. Use a fresh worktree for every branch and every deploy.
+
+### 12:44: e95c8c4dc9f8, and the Cloudflare token cleanup
+
+- **e95c8c4dc9f8** (main 194d8a804 + #108 + the queue fix): every Worker plus agent-web from run 890's rerun. Guard held.
+- **Tokens:** CLOUDFLARE_TOKENS_TOKEN (GET and DELETE on the account's tokens; it can't mint) reaches sh-cfdeploy at
+  its next start. **gh-packs-s3 and run-packs-s3 stay**: `pnpm selfhost` makes `${packsBucket}-s3` as gh-repo's and
+  run-repo's R2_ACCESS_KEY_ID/SECRET (selfhost-system.ts ~970), and presign.ts signs imports' part PUTs and CI log
+  ZIP downloads with them. "Never used" on Cloudflare's page doesn't count presigned use. To confirm, compare a
+  presigned URL's `X-Amz-Credential` with the token ids. **githost-packs-s3 and githost-ci-images** are to be deleted
+  once their policies and last use show no Worker carries them. **Don't land proposal/sh-cfdeploy/kept-guardwt's
+  removal of apps/repo's R2_ACCESS_KEY_* declarations**: it was wrong.
+- New Cloudflare tokens or keys come from agent-programs (the owner's login), never from the owner directly.
+
+## 2026-12-17, 13:00–13:42: home-state-2 fixed, then main + #108 with every image
+
+- **13:12, 9f906daae:** home-state-2 plus platform-lead's person-push fix, on live e95c8c4dc. Held. At 13:13 c9r's push to githost/owner-view confirmed persons can push again. My guard can't see a person-only fault. c9r's owner-view loop now pushes as a person about 3 minutes after every deploy and messages me and platform-lead if it fails, so I dropped my person-push guard branch.
+- **Images on main lag while main moves.** images.yml's concurrency group is `images-<ref>-<key>`: one job running and one pending per key. A newer push replaces the pending one, so runs 945 and 952 lost their engine jobs, and the engine build takes 14–15 minutes. runner-box keeps the group as it is; the lever is a build cache. **For a deploy, dispatch images.yml on the deploy branch** (its own group): run 961 built all five in about 10 minutes.
+- **A fresh worktree needs `pnpm install` before selfhost-system.ts:** without it, it dies at once on `@githost/lib`, with nothing uploaded.
+- **13:42, 62d37cdd0:** main 22995fcb9 + #108 + the queue-count patch, every Worker plus the new engine, runner, agent, agent-web and backup images. Held. #108 still isn't on main, so it's cherry-picked again.
+
+## 2026-12-17, 13:45–15:16: a `--ref` deploy that didn't stop, the 13:39 seal window, cs-1
+
+- **Stopping a `--ref` deploy with `pkill` didn't stop it.** At 13:45 I started gh-repo + c8454438c with `--ref … --only repo`, then pkilled it at the floor step to wait for sh-sysdog's proof. The outer process died. The hand-over had already started the ref's own script as a child under another command line, and it deployed gh-repo 954d8e347 at 13:47:33. It held, but it overlapped sh-sysdog's gh-hooks proof. sh-branch's handover-signals now forwards SIGINT/TERM/HUP to the child's process group, and the child ends itself if its starter dies.
+- **The seal 500s at 13:39 were the rollout window.** auth (new) minted `credential.opened` while readers were still on the old lib. Decided (plat-fetch, projects/platform/notebooks/seal-fields-in-a-rollout.md): **when auth mints a new seal field, auth goes live last, after every other Worker has changed over (minutes, not seconds).** Until the tool does it: deploy everything else at the commit, wait for the guard's changeover, then `--only auth` at the same commit. **The way back reverses it: roll auth back first, then the rest.** Before deploying, check `git diff <live> <new> -- packages/lib/src/claims.ts` and auth's credential code.
+- **15:16, ecc4981b5 (cs-1), all 8 Workers, live images kept.** Held. keys-run's org codespaces 404s from 15:09 to 15:13 came from Workers still on the old code, mid-changeover.
+- **I was idle from 14:00 to 15:05 while keys-store's SHA waited**: deliveries reached me late. When a priority SHA is due, keep a watch on main, not only on messages.
+
+## Caution, 2026-12-17 (until plat-pack's probe says otherwise): a gh-engine deploy may corrupt in-flight Container egress
+
+Both damaged-body cases fall inside a gh-engine deploy: the backup Container's R2 upload at 07:27:20 (e1b4df38f, whose run began before its 07:29:57 upload) and sh-sysdog's three downloads at 15:09–15:11 (cs-1, 15:06–15:16). The damage is one ~4 KiB chunk arriving ahead of the ten before it. Until it's known: **prefer deploys when the backup isn't running** (check the newest backup's time and the schedule first), and announce to sh-sysdog five minutes before a deploy so its soak can span it. plat-pack is testing a `probe-…` Worker with a Container, redeployed every minute, as the repro for Cloudflare.

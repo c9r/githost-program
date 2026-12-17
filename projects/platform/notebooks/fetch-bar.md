@@ -370,6 +370,20 @@ isn't the fill. It's what runs on every clone (count, build, or a cover that isn
 
 **Proposed (for the lead):** a duplicate pack whose repack is tiny shouldn't wait behind whole-repository builds. Give repacks under a small input size their own lane at the gate (or none). A clone that finds the stored packs blocked only by such a pack could then wait the second or so for that repack instead of building the whole repository.
 
+### Rerun after small-repack (62d37cdd0, 13:51–13:55)
+
+| when | push before it | path (sh-cfdeploy's lines) | first byte | total |
+|---|---|---|---|---|
+| 13:51:59 | fresh repo, 1 duplicate | cover + tail: 3 objects, 270 B, 227 ms | **1.7 s** (was 11.2) | 22.1 s |
+| 13:52:22–13:54:08 (8 clones) | none | streamed from 7 stored packs | 0.7–1.1 s | 9–13 s |
+| 13:54:19 | fresh repo, 31 commits, 6 MiB, 1 duplicate | cover + tail: **92 objects, 6.15 MB, 402 ms** | **1.9 s** (was 29.0) | 17.1 s |
+| 13:54:41 | fresh repo, 51 commits, 15 MiB, 3 duplicates | tail refused (413, past 8 MiB): engine build, 37.8 s | **12.7 s** | 42.5 s |
+
+- **The duplicate's merge no longer waits.** It took 337 ms and 628 ms, admitted after microseconds (it was 45 s). The rest built beside it within about 7 s of each push. The cover kept through the merge served the next clone with a tail.
+- **A tail up to 8 MiB serves within 2 s** of a push. Both tails read "by range, 0 gets": the pushed pack was already on the engine's disk.
+- **Past 8 MiB, the fallback builds the whole repository.** First byte 12.7 s on 309 MiB, so it would be longer on r23's 580 MiB. Its own small merge (15 MB) then waited 29.7 s behind that build: the container has 1 GiB, the build held 400 of the builds' 409 MiB, and a request doesn't go beside a request.
+- **Gap left:** a push of more than 8 MiB of new objects that also carries a duplicate. Proposed: stream the tail instead of buffering it. EngineService would open the engine's tail itself, read its 12-byte header for the count, and stream the cover and then the tail, with no cap and no copy in gh-repo. The tail's trailer would be checked as it passes. The cost: a tail that fails mid-stream is a cut-short clone, not a fallback to the build.
+
 ## Other observations
 
 - 2026-12-16 19:34: `git clone --single-branch -b project/platform` of githost/program had received no bytes at

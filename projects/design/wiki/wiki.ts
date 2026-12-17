@@ -204,7 +204,7 @@ const reading = (o: { key: string; md: string; edited: { by: string; when: strin
   );
 };
 
-// ── Time, as the reader reads it: c9r is on Pacific time, and it's 12:45 am on Thursday, Dec 17.
+// ── Time, as the reader reads it: in one sample zone (ZONE), and it's 12:45 am on Thursday, Dec 17.
 const NOW = Date.parse("2026-12-17T08:45:00Z");
 const ZONE = "America/Los_Angeles";
 const clock = (iso: string) => new Intl.DateTimeFormat("en-US", { timeZone: ZONE, hour: "numeric", minute: "2-digit" }).format(new Date(iso)).replace(" AM", " am").replace(" PM", " pm");

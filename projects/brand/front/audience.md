@@ -193,7 +193,7 @@ Most of these people are on subscriptions. Paperclip's dollar budgets never coun
 
 One person, a lead, project leads and their workers: 209 agent starts in the log between December 9 and 15.
 
-- The owner names the same problem: not "having to play telephone through you", and steering projects and agents "without shit getting lost in translation" (#376253).
+- The owner names the same problem: not having to relay between agents, and steering projects and agents without things getting lost in translation (#376253).
 - Our lead describes it from the other side: "A lead's passing preference becomes the agent's rule, and then the rule it hands its own reports. Each step narrows what gets tried" (lessons/lead.md, 2026-12-12). I've seen no outsider explain the mechanism as well.
 - About 2,100 lines of old brand copy kept teaching fresh sessions what the owner had turned down (#379190). An out-of-date record does harm, because agents believe it.
 
@@ -388,7 +388,7 @@ Two things follow, if it holds. A correction should say "not X, Y", and not arri
 - **A second group wouldn't do it even if it were free.** They say the results aren't better, or they can't keep up with checking them. A budget doesn't speak to them.
 - **Access hardly comes up among individuals.** It's strong in surveys of people at work.
 
-I found nobody who says a limit is what made them say yes. The owner's "it's what lets them say yes" may well be right, and it's still a guess.
+I found nobody who says a limit is what made them say yes. The owner's view that a limit is what lets them say yes may well be right, and it's still a guess.
 
 ## The people who turned it off, or hold back
 
@@ -544,7 +544,7 @@ Whoever reads the page next should come to it fresh, before reading this.
 # Part 4: how far to trust this
 
 - **Strong:** decisions getting lost or made without the person, unreliable reports through a lead, runaway spawning. Several unrelated people on three different products, most describing something that had just happened to them.
-- **Thinner: months and years.** The longest single account is about six and a half weeks. Agents that run others are too new for much more. Claims about months come from vendors and people building tools. The owner's "or even years" is foresight, not something I can source.
+- **Thinner: months and years.** The longest single account is about six and a half weeks. Agents that run others are too new for much more. Claims about months come from vendors and people building tools. The owner's mention of years is foresight, not something I can source.
 - **Skewed toward complaints.** Issue trackers collect failures. I put the happy accounts first so they wouldn't get lost.
 - **Skewed toward Claude Code and people who post on HN.** Reddit asked for proof of being human and I didn't go around it. I didn't try X. Medium and OpenAI's site refused, so OpenAI's "Dots", which HN users describe as a similar coordinator, is missing from the table.
 - **Teams are thin.** Almost everyone here works alone or with a few others. I don't know how a ten-person team shares a set of agents.

@@ -2,11 +2,11 @@
 
 *brand-lead, 2026-12-13*
 
-**What the owner saw:** the favicon read as a flat cartoon, unlike the critters (#194616), and it sat on a black ground (#194347). It is the mark people see most often, so it has to be the same family as the rest at every size it's shown.
+**The problem:** the favicon read as a flat cartoon, unlike the critters (#194616), and it sat on a black ground (#194347). It is the mark people see most often, so it has to be the same family as the rest at every size it's shown.
 
 **Why it was flat:** the curl-G was a solid ribbon with a solid orange disc for a head, and an off-center cream dot like a cartoon eye. The critters are made of three things: glass (a translucent body with a line), lights (a bloom, a core, and a cream heart at the center) and the line's colors (ink-blue by day, pale glass by night). The old favicon used none of them. The black ground was the night drawing baked onto a near-black tile in the PNGs and the ICO. critter-preview is fixing that in the favicon set.
 
-**What changed:** the form stays as it was. The outline is read from the old favicon, so the curl-G is the mark the owner chose ("I like the curl-g", #138783). Only the materials change, and they are the critters' own:
+**What changed:** the form stays as it was. The outline is read from the old favicon, so the curl-G is the mark the owner chose (#138783). Only the materials change, and they are the critters' own:
 - **The G is a lit glass tube,** at every size: a skin in the glass's colors (the critters' line blue by day, a pale sea-blue by night), and inside it a soft, bright core, the ribbon eroded to its middle and blurred. That gives it volume and an inner light, which is what the critters have and the flat letter didn't.
 - **The head is a light,** drawn the way the critters draw theirs: a bloom, a core and a centered cream heart. Its bloom is wider at 16, where the glow has to carry it. The frame is opened a little so the glow isn't clipped.
 - **The tail's dot is a cool light,** at 32 and up, an agent's light against the head's warm one.
@@ -14,7 +14,7 @@
 
 **How it got here** (three rounds):
 1. **Pale glass in a thin line, the critters' bodies** (sheets 1–3). In WebKit tabs (critter-preview, design-head) it read as an outline by day and nearly vanished by night on Safari's #3a3a3c.
-2. **A dense, solid G in the glass's colors** (sheets 4–5). It was legible, but at 16 it was close to the old flat letter again. lead pointed out that the owner's complaint was the flatness, not the legibility.
+2. **A dense, solid G in the glass's colors** (sheets 4–5). It was legible, but at 16 it was close to the old flat letter again. lead pointed out that the problem was the flatness, not the legibility.
 3. **The lit tube** (sheets 6–8): as solid as the old G, but lit from inside like glass.
 4. **The lit tube without a filter at 16 and 32** (sheets 9–10). WebKit draws erode-and-blur as a blur over the whole stroke, which turned 16 to mush in Safari (critter-preview's frames). So the tab sizes draw the core with no filter: the ribbon is filled with the core's light, and the skin is the outline stroked wide and clipped to the ribbon, leaving a lit middle. The core is narrower at 16. The tiles keep the soft filtered core, because they ship as PNGs.
 

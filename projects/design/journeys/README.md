@@ -4,7 +4,7 @@
 
 Open the pages in `out/`, or the shots beside them (`.1440.chromium.png` in light, `.390.webkit.png` in dark). The data is c9r's real tree on the morning of 2026-12-17, with agents' statuses trimmed to one sentence. To draw them again: `node journeys.ts <githost clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium|webkit`.
 
-**Every time is in the reader’s own zone, or relative ("29 min ago") where that reads more easily. Never UTC** (lead, from the owner, 2026-12-17). c9r is on Pacific time, so the drawings are too.
+**Every time is in the reader’s own zone, or relative ("29 min ago") where that reads more easily. Never UTC** (lead, from the owner, 2026-12-17). The drawings use one sample zone.
 
 ## Journey 1: come back and see how it stands (`j1-home`)
 

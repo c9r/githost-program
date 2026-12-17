@@ -1,6 +1,6 @@
 # A fresh walk of docs/selfhost/deploy.md
 
-*(sh-walk, from 2026-12-15 20:51 PST. githost main at 674b623a8 when cloned; deploy.md as rewritten at cd6291457.
+*(sh-walk, from 2026-12-16 04:51Z. githost main at 674b623a8 when cloned; deploy.md as rewritten at cd6291457.
 Instance: walk.githost.ai, prefix `walk`, secrets in ~/.config/githost/walk. Done 2026-12-15, torn down.)*
 
 The point: do what the page says, in order, and nothing else, into an account where none of githost's

@@ -75,7 +75,7 @@ worth keeping. So: **one protocol, three kinds of queue, none per instance.**
    job whose `runs-on` names `self-hosted` (plus labels) goes to its owner's pool DO, and githostd
    runs it with `crates/runner`'s executor. That needs label matching, the pool DO, a job-kind field
    in `JobSpec`, and the job token minted at lease time. It's useful at once: this program's gate
-   already runs as CI on the owner's machine.
+   already runs as CI on a local machine.
 2. **Hosted CI behind the same protocol.** The per-dispatch `Runner` DO speaks take, lease and
    report, and the runner crate pulls instead of listening. Then the Repo alarm's dispatch retries
    and CI's separate watchdog go.

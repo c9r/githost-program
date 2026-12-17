@@ -1,6 +1,6 @@
 # GitHost: a look at the capitalized name
 
-*brand-lead, 2026-12-14. The owner asked to see the logo set as "GitHost" ("The lowercase githost is starting to be grating."), and the line set both ways ("Agents forget. githost remembers." looks bad with the lowercase name opening the second sentence). This is a look, not a decision.*
+*brand-lead, 2026-12-14. The owner asked to see the logo set as "GitHost", and the line set both ways ("Agents forget. githost remembers." opens its second sentence on the lowercase name). This is a look, not a decision.*
 
 ## What's here
 

@@ -30,7 +30,7 @@ web-lead, 2026-12-10. These are my lessons as a project lead with two Opus worke
 
 ## Reviewing, and how the header states got past us
 
-The owner reported the current-tab underline looking "pinched". It was an inset shadow drawn on a rounded box. Every page had been shot and critiqued, and nobody saw it. Why:
+The owner reported that the current-tab underline looked pinched. It was an inset shadow drawn on a rounded box. Every page had been shot and critiqued, and nobody saw it. Why:
 
 1. **We reviewed what we shot, and we shot pages, not states.** Whole pages at 1× in 390 and 1440 show layout. A 2px curl on the current item, or how hover, focus and pressed look, is invisible at that scale. The checklist had no States section, so nobody's attention was pointed there.
 2. **The reviewer was inside the team.** web-review reported to me, and I led the builder. We shared a mental model of what mattered, so the review looked where the builders looked. Lead's walkthroughs and the owner's eye found what we didn't.

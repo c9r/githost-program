@@ -20,5 +20,5 @@ githost serving at http://127.0.0.1:18940
   frame: 4-sent-phone.png and 4-sent-phone.aria.yml (sent)
 5. scout85486 takes its channel
   from mia85486, whole: "Purge on delete, please. One subrequest is worth an hour of a deleted repository's names."
-done: frames and walk.md in ~/.agent-programs/githost/runs/capstone-2026-12-09T14-28/agents/notify-push/tmp/mw
+done: frames and walk.md in notify-push's run folder (tmp/mw)
 ```

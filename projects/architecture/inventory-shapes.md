@@ -44,8 +44,8 @@ their own Workers: the port separates every item below.
    - **Where:** 26 tools call `/api/v3/*` and 28 call web `/api/*` in-process (`mcp/tools.ts`,
      `mcp/supervise.ts`), then parse v3 JSON and Link headers (`:322`, `:1227`, `:3590`).
    - **Clean:** there is no MCP protocol in core. The session is sealed, not stored.
-   - **To decide:** mcp is rewritten against RepoService's typed clients (the owner: "MCP doesn't
-     go through the API"). Until it is, the mcp Worker depends on api.
+   - **To decide:** mcp is rewritten against RepoService's typed clients (the owner's direction: MCP
+     doesn't go through the API). Until it is, the mcp Worker depends on api.
 5. **Notification `subject.url` is a v3 API path, and the Inbox's thread key.**
    - **Written at:** `repo.ts:1636-1642,7212`, `repo/decisions.ts:679`, `search/involve.ts:67`,
      `watches/store.ts:425`, `overlap/store.ts:851,930`.

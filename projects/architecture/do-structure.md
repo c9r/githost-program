@@ -466,7 +466,7 @@ with the per-instance bound, chaining and creation-429 handling.
 
 ## One Worker per Domain: architect's read (2026-12-14)
 
-> **WITHDRAWN (2026-12-14).** The owner rejected one Worker per Domain outright. Lead misread their
+> **WITHDRAWN (2026-12-14).** The owner decided against one Worker per Domain. Lead misread their
 > question about one Worker serving auth, MCP and the API as asking for it. Build nothing toward this.
 > The `cf` move and the Domain rebuild continue in the current Worker layout. Lead is asking the owner
 > what split they meant. Kept below only as a record, along with the shared-library settlement that

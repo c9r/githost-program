@@ -505,3 +505,22 @@ No false alarms. Holding cost about $0.20 an agent, against about $0.41 for buil
 - **ui.test:3150** expected a 409 from a Convert with no blob; projects-ux's b56878cf0 made it redirect with why. Test fixed at cc9a3d288.
 - **#7 landed at 96c8b69f3:** `subject.url` is GitHub's API url or null; `subject.html_url` is the page. An issue file's page is `/<owner>/<repo>/record/<path>`; MCP show_open's rows use it (closing oauth's "row links to its page" gap).
 - Lesson: a full suite run before a merge of main isn't enough when main moves under you; a removed field someone just started using only shows after the merge. Rerun what the merge brought in.
+
+## /19: a status is just text (2026-12-17, back-word)
+
+*The shape is product-head's, on program#396 (comment 104), from the owner. The goal is program#344.*
+
+**What /19 does** (`proposal/back-word/19`, landing through land.ts):
+- **Prose:** `assuming`, `answers` and the dropped-belief asks are gone. This is the first half, from the morning session. Migrations status v6 and said v5 fold the kept beliefs into the text.
+- **Just text:** MCP `status` takes `text` alone. Repo `Status.namedIn` reads the first reference the way a comment's are read: `owner/name#12`, `owner/name:issues/x.md`, or `#12` alone. MCP resolves a bare `#12` against the session's goal repository, with one `getSession` call made only when the text has one. That reference, if the agent can read its repository, becomes the stored `issue`, so Standing, OnIt, /agents and the said copies work unchanged. A reference the agent can't read leaves `issue` null and is never refused. REST refuses an `issue` field (422) and leaves a bare `#12` as plain words, since REST has no goal.
+- **Links:** web `lib/status-refs.ts` and `components/StatusText.astro` link the references and `@mentions` wherever a status is shown (Said, OnCard, Stream, AgentRow). The "on X" line beside a status is dropped when the words already name that number.
+- **Nudge:** one line, `githost: Still on this? "<status>"`. It fires only after real work, counted from the later of the status and the last ask, at most hourly, and once when the goal changes unless the agent said something since. The Courier's `goalSaid` calls `Nudge.goalSet()`. There's no act list.
+
+**Decided, with reasons:**
+- **Issue files are parsed too.** That's `owner/name:issues/x.md`, though the owner said file paths aren't needed. I read that as meaning source files. A board's cards are issue files, and Standing finds statuses by them; without this, the served Standing check (tests/web) and every record-based board would lose their statuses. product-head may want it gone. If so, cards would need numbers first.
+- **Only the first reference is indexed.** A status naming two issues shows on the first one's page only. Indexing several would mean a said copy per repository, a fan-out that needs a bound. I'll do it if it's wanted.
+- **ACTS_ABOUT and selectActed's `about` stay.** They now decide what counts as real work for the nudge. I told plat-record.
+
+**Unchecked:**
+- Whether a session that started before /19 copes with the `issue` refusal. It should: MCP names `text` in the refusal, the same way `assuming` was handled.
+- The served suites (tests/api, tests/web) against the landed SHA. land.ts runs tests/web.
