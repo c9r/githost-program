@@ -225,11 +225,72 @@ deleted them; a secret and a var of one name would clash. `CLAUDE_LOGIN_ACCOUNT=
 for login-1, which declares it. The cron was paused from 04:43 to 05:18:33 and is back on `17 * * * *`.
 r23 at 05:19: 3,176 `.pack` (4,550.4 MiB), 5 covers (896.6 MiB).
 
+## 06:00–07:55 (sh-cfdeploy, 2026-12-17)
+
+**main 0a7f85ac4 (06:15–06:26).** Guard held, 53/53 pushes. Carried the no-role fix, /9, /12, scan-engine,
+math-dollars, #69. The plan refused scan-engine's new queue until it existed. The fix was to create
+gh-credential-leaked by hand, then land a probe (`tokenListsQueues`) so a token that can't list queues
+says so instead of reading as "missing".
+
+**The 06:37 backup (on 0a7f85ac4).** `backups/20261217T072017Z-0a7f85ac4e58`: 78 repositories done and 1
+failed, 2879 MiB, 3022 s. It ended at 07:27:46, before the next engine upload, so it shows nothing about a
+run surviving a deploy. The one failure was githost/scratch-size-bar (llvm, r112, made only to measure
+clones): its export answered a 1.3 MB `commit_pushes?after=385000` page that isn't valid JSON (plat-d1's).
+The index entry *was* written (`verified: true, failed: 1`). I first misread it, printing the index's
+oldest entries. The exit 1 is by design (backup-scheduled.ts:116). Decisions: platform-lead and
+selfhost-lead count it clean for binding-upload except scratch-size-bar. selfhost-lead: the backup check
+becomes "N of M" with no exclude list (take the newest verified entry within 24 h whatever `failed`, say
+the count, refuse only when there's none), and `download` the same. That's mine to build. Then githost.ai
+deploys without `--no-backup-check`, which every deploy tonight used.
+
+**r112's failed cold clone (06:53).** It wasn't the clone's build. A **repack** of r112 (12 packs into
+4,087,514 objects, 554 s, count 462 s) was admitted alone at an estimated 8089 MiB against a 2457 MiB build
+budget. The clone's build waited its 120 s and answered "busy", which git-service reported as "answered
+whole after its negotiation". There was no OOM. Peak `current` was 5178 MiB of 6144, including page cache;
+anon peaked at 893 MiB. So the 2 KiB/object estimate is far too high at this scale. Covers never started:
+"A cover's flight is {… size: 1 to PART}" (fixed by /14). /15 weighs builds at 400 MiB + 256 B/object and
+lets clones in beside a job.
+
+**deploy-vars (08dff7af2).** Two changes to the vars loop under `--keep-live`. *shared-public*: a key's
+public half that this Worker doesn't have live is taken from another Worker that has it live (login-1 made
+gh-engine declare CLAUDE_PUBLIC_KEYS, which only gh-auth had). *config-wins*: a var in `--config` wins over
+the live value, so the config is how you change or blank a var. The first land.ts said "landed" falsely,
+because I switched branches in the clone a background land was using. Lesson: land only from a worktree of
+its own.
+
+**main e1b4df38f (07:25–07:31): idb-projects' privacy fix, Remote Control (#56 and login-1), scan-writes,
+suspend-1, cover-renew, /14, #77.** All 8 Workers uploaded 07:26:53–07:30:55. My machine was cut during the
+guard window, around 07:31–07:40: the engine upload orphaned running agent containers, which then went
+silent. runner-cloud traced it to login-1's new required `boot` prop, which containers started earlier
+lacked (sh-sysdog: 403 "No container calls this" from ContainerEgress, 07:30:03 until the silence alarm
+ended them at 07:40). It was a one-off for that change: nothing was cut at 07:46. I ran the checks by hand
+at 07:42–07:44: healthz, sign-in, a clone and push to selfhost-check, and the live vars (gh-engine and
+gh-auth CLAUDE_LOGIN_ACCOUNT "4", gh-auth CLAUDE_LOGIN_PERSON "2", gh-engine CLAUDE_PUBLIC_KEYS equal to
+gh-auth's, CLAUDE_LOGIN secret present). The first plan (951f865de) needed an engine image that run 719 never
+built (cancelled, superseded), and tags.ts hashed the wrong clone (fixed: tagsp.ts reads the deploying
+worktree).
+
+**The owner's alternating sign-outs (c9r).** Every gh-* Worker was on one version at 100%, and every public
+key var had the same hash everywhere, so the cause wasn't two versions or two keys. plat-retire's
+keep-cookie-1 (web drops the cookie only on auth's bad-credentials refusal) is the fix. sh-sysdog's
+session-log (one line per page check) goes in the next deploy.
+
+**main 2ea46d955 (07:44:29–07:53:25): keep-cookie-1, index-once, forget-r2, /15, clone-cap.** The guard
+held for 6 minutes. The end check passed. 36 of 37 pushes landed. The one failure, at 07:49:39, was a
+receive into r105 opening `/data/r105/keys/<pack>`, a cache marker that a rewrite and forget had just
+removed: a live-list-vs-forget race, sent to plat-pack and plat-git. The cron is back on `17 * * * *` and
+stays on through deploys from now on (selfhost-lead).
+
+**What the guard can't survive yet.** The deploy runs in an agent container, so anything that cuts the
+container (as at 07:30) kills the guard in the window it exists for. Agreed (platform-lead and
+selfhost-lead): a resumable guard, `--resume`, which reads each Worker's live and previous version back
+from Cloudflare against the target SHA. No local record, because a container's home is saved only every
+minute or so. gh-engine can't go last: the others bind its DO classes.
+
 ## Next
 
-- 06:17 backup: the clean run with egress-whole that binding-upload needs. Report its end to lead,
-  runner-cloud and selfhost-lead with the bucket's record.
-- r23's pack count to plat-md at ~06:20 (it should stop climbing, then fall).
-- Remote Control's deploy (login-1, then #56) as soon as runner-cloud sends SHAs, run or no run, with
-  `CLAUDE_LOGIN_ACCOUNT` from the config.
-- `code_update_strategy` proposal for platform-lead, with what each mode cuts (rev-eng on git).
+- Build `--resume` for deploy-guard, from Cloudflare's own deployment lists.
+- The backup check's "N of M", and `download` the same. Then drop `--no-backup-check` for githost.ai.
+- The next deploy: session-log and merged-cut, plus whatever is on main.
+- plat-fetch's llvm re-run on r112: pull the repo and engine lines, the gate lines, and anon and peak memory.
+- A code_update_strategy proposal for platform-lead.
