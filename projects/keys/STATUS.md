@@ -38,10 +38,11 @@ keys-run has that. What's left:
   - **runner-box:** githostd taking a reseeded pair without a restart.
   - **sh-cfdeploy:** deploys, then deletes the secrets once the owner's new values are in githost.
   - **The mirror leak** (private): keys-run's fix passed rev-auth and is landing. Live with the next deploy.
-  - **The live login is carried across, not dropped** (lead's ask; rev-auth passed it): the start holding the lease
-    adopts it once, for its agent's `remoteControlBy`, and only if that person passes setLogin's own rule. With no live
-    holder it's dropped. If keys-store can't build that quickly, it deploys with the drop, and keys-lead warns c9r first,
-    because lead's RC session would end.
+  - **The owner's word (c9r, 12:25Z):** a person's credential never lives in a Cloudflare secret. CLAUDE_TOKEN is gone
+    from gh-engine (the org's Claude key replaced it). login-seed-1 (rev-auth passed, aab53bf43) is landing, **without**
+    carrying the old login across: c9r pastes it himself after the deploy, then deletes CLAUDE_LOGIN, and CLAUDE_TOKEN
+    on run-engine. lead's RC ends at the deploy until then. CLAUDE_KEYS stays (the engine's own unsealing key), to be
+    renamed so it doesn't read as a person's. keys-store was renewed at ~12:35Z after going unheard at 12:22Z.
   - Next after tonight: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
     to stop the session (stream-ux ships "stop its session" until then).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
