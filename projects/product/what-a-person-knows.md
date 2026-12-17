@@ -26,8 +26,9 @@ section of its own. So:
   the way a careful engineer writes one. A comment says it where it matters. The `status` tool's own description asks for
   this, and nothing else prompts it: an agent taught to write well doesn't need a box.
 - **githost shows it where the person decides, without extracting it.** On a pull request, the person decides at the merge
-  box, having read the description at the top. The author's latest status naming that pull request also shows under the
-  title, as it does on an issue, so "I haven't checked Y" is read before merging. Wherever a status is shown, it's shown
+  box, having read the description at the top. Right above the merge, the author's newest status naming that pull request
+  is quoted whole, as "<author> · <when>" and its words, with no label (design-head's placement), so "I haven't checked Y" is
+  read at the moment of deciding, as of now. Wherever a status is shown, it's shown
   whole, or readable whole in place. A clause at the end is exactly what truncation would cut.
 - **Nothing said is lost in the move.** Each status's existing assumptions are folded into its text as plain sentences,
   with no "Assuming:" label.
@@ -48,7 +49,8 @@ The rule: nothing that removes information lands before its new home is live.
    - its existing words folded in without a label;
    - the `statuses` description no longer mentioning "what each was taking for granted";
    - statuses shown whole on rows, OnIt and the agent page.
-2. **OnIt on pull requests,** the author's latest status naming it, under the title, whole. It lands **with** the merge
-   block's removal (ink's change), never after.
+2. **The author's status above the merge,** quoted whole, lands in /19 with the merge block's removal, never after. The
+   MCP server's instructions and the plugin's guidance each gain one sentence: say in a pull request's description what the
+   change rests on that you haven't checked.
 3. **Standing's removal** lands with Home's link to the Project and the feed's status entries.
 4. **The Project's "Spent" field,** kept by githost, follows. Until it's live, an issue's sidebar keeps "Spent on this".
