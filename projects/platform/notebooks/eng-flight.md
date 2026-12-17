@@ -2,7 +2,19 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17, later, eng-flight)
+## Where it stands (2026-12-17 05:15, eng-flight)
+
+- **/10 landed** on main at **936d47521**: `filling` and `admitted` events. Fill bytes count as they arrive, through `Filling` and a thread-local that each pack's fill thread also sets. The first land failed on #62's red main.
+- **Outage, 05:05: githost.ai refuses every followed fetch of githost/githost.** The deployed engine (d7b01266f) predates /8, so it still refuses when `follow && plan.bytes > capacity(size)`. `plan.bytes` was `pack_bytes`, every pack in the cache (4.77 GB for r23), even for a fetch with haves. The fix is deploying main (/8 removed the refusal). Until then land.ts can't fetch, so nothing lands. platform-lead has it.
+- **/9** (`proposal/eng-flight/9`, passed by rev-eng) builds an R2 flight the disk can't hold (or whose file can't be made) in memory.
+  - **Spool:** a `Spool` holds at most SPOOL = 2 × PIECE, weighed into the permit. The permit is held until `store_parts` ends (rev-eng's must). The window is reserved once, and the memory goes as soon as the parts are stored.
+  - **Parts:** they read through `Body` (file or spool). A part up to PIECE waits whole. A larger one is growing: a multipart upload whose pieces go up as they're built, with no end metadata. follow.ts ends on `done` (confirmed by plat-git).
+  - **Logging and retries:** the time the build waits on uploads is logged, and `once_more` pauses 1 s. A local flight is still built alone.
+- **/12** (a commit on /9's branch, 12d7736d4, passed by rev-eng): a fetch with haves is planned at FETCH_BYTES (64 MiB), not `pack_bytes`, so it no longer makes room for the whole repository. ENOSPC on a fetch that outgrows it is a clean flight failure, and the 2× line counts how often that happens. If it's common, RepoDomain's bytes since the haves would be a better estimate.
+- **/11** (`proposal/eng-flight/11`, ec8cd319a, under review by rev-eng and rev-auth): an in-memory flight whose last part was growing puts `flights/<repo>/<hash>/end`, `{total, trailer, parts}`, before `done`, so plat-git's long follow can end from R2 alone after the linger. The egress accepts `end` beside `failed`. Covers store none.
+- **Order once fetches work:** land /9+/12, then /11.
+
+## Where it stood (2026-12-17, later)
 
 - **Landed:** /7 on main at **09b2518a6**, and /8 at **45417dc87**. /8 also carries rev-eng's nit: a completion retried after its answer was lost now sends `x-githost-length`, and the egress takes the object stored at that key with exactly that length as completed, at one extra R2 HEAD. The 1-day abort is on the packs bucket only, prefix `flights/`, not "" (reviewers first read it as bucket-wide). sh-cfdeploy checks the rule after /8's deploy, which isn't the next one (d7b01266f). The first land failed on oxfmt in cover-ops.ts. Never run `cargo fmt` here: the repo has no rustfmt config, so it reformats every file in the crate, and land doesn't check Rust formatting.
 - **/10 is in review** (`proposal/eng-flight/10`, f3365eb12, rev-eng). Followers hear `filling` while the flight's prepare fills and `admitted` once it's admitted, through `Flight.filling` and a thread-local `filling()` that `ensure_packs_counted` reports into. It conflicts with eng-load/fill-fits in one hunk of `ensure_packs_counted`'s loop: keep both and pass `&room` through `one_filled`.
