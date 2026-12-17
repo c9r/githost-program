@@ -36,6 +36,8 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
    - the session view takes `remote_control` from the agent;
    - a respawn on a wake that carries words;
    - clearing stale "running" marks when githostd restarts (runner-box's nit on #104).
+   - **A renew that ends a session and starts none is a failure, and should reach whoever asked for it** (lead, 17 Dec:
+     brand-lead was left without a session for an hour after a renew at 10:57Z). runner-cloud owns the fault, plat-watch the telling.
 
 ## Rules of thumb here
 
