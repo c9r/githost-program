@@ -313,3 +313,8 @@ cs-3, one branch per step, through the merge queue:
 - Codespaces values under the engine-only pair;
 - one secret-names.ts;
 - per-agent giving and its end date dropped, unless rev-auth names a reach only they bound.
+
+**Agreed (rev-auth, 2026-12-17):** dropping per-agent giving loses no reach. Per-agent giving narrowed only among
+a person's own agents that can already push to R. The person's lever there is the agent's grant (MECHANISMS §2).
+cs-3 writes that lever into the docs' Codespaces section: "to keep a secret from one of your agents, don't let it write
+the repositories the secret is selected for".
