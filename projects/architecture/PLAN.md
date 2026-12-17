@@ -15,6 +15,12 @@
 New work follows MECHANISMS.md from today, whatever the order: no new page reads a DO directly, no new reason outside the
 table, no new store, no vendor branch. The order is only about moving what exists.
 
+**What each move must keep for people** is product-head's: program `projects/product/requirements.md` on
+project/product, with a "done when" product-head judges live for each move.
+
+**Order change proposed (to lead):** the UiApi page-read path, decided 2026-12-14 and not yet built, comes right
+behind secrets. It's the enabler of "no new page reads a DO directly". Moving the existing pages stays at step 5.
+
 ## Proposed order
 
 1. **Secrets (§9).** Already moving (cs-2 is priority 1). After it lands:
