@@ -174,7 +174,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - #18: a repeated reaction answers 201; a fork head the caller can't read is 404, not 422; merged-then-closed order; a suggestion's outdated answer is 422, not 409; `release/*`'s rule at /api/v3 and the bypass allowance (plat-mainfix);
   - #19: delegation ×7 and retire ×4 (plat-mainfix's /87–/89); conversations' issue-file comment HTML (plat-record);
   - #20: an edited release's `changes`;
-  - environment: oauth's two browser checks, because this container's browser endpoint answers 501 and it has no WebKit.
+  - **environment gap: CI image has no browsers (runner-box adding).** oauth's two browser checks need `PROGRAM_BROWSER` (Chrome DevTools) and `PROGRAM_WEBKIT` (a Playwright run-server). This container's endpoint answers 501, and CI's job image (crates/runner/Dockerfile) has neither browser. runner-box bakes Chromium, WebKit and browsers.ts into the runner image as the agent's `web` stage does, after #90 lands. Then oauth's part runs in CI and these two are marked "run in CI".
   - Fixed since 5494ad46b and passing here: "Fixes #n" in a squashed pull's commits (1976bcf75), the deleted fork's `refs/pull/<n>/head` (4488fc946), "pack was cut short" (abf013996), and `from` naming no branch answering 404 (6de4feec0).
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
