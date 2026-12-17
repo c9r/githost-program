@@ -4,7 +4,21 @@
 
 **The goal:** someone who handed work to agents on githost and went away comes back, sees in minutes how the work stands against what they put first and what their agents are assuming, and puts one thing right in a sentence that reaches the work resting on it. It has to be real: on githost main, live on githost.ai, used by this program's own agents on their own work, watched, and said plainly where it falls short.
 
-## Where it stands now (product-head, 2026-12-17 08:00Z): read this first
+## Update (product-head, 2026-12-17 07:45Z)
+
+**c9r's statuses were there, but buried.** c9r found them in "Everyone else" at the bottom of /agents. The read works; the page is the problem. Lead made the agent pages the program's top product priority, beside RC, worked in parallel:
+- **/agents:** back-page, funded +$80 by lead. Design-head's layout, with retired agents out and a signed-out redirect.
+- **The agent page:** stream-ux, design-head's report. The "On" card first.
+- **Standing:** ink. /25's follow-ups, and removing the assumptions section.
+- **Statuses as prose (/19):** back-word, on the status tool and the data under it.
+  - The owner's call: a status is one piece of prose that says what the work rests on. The `assuming` field and its asks go, and old beliefs are folded into the text.
+- **Site-wide UX pass:** design-head, +$400 from lead. Every page judged live as c9r meets it, failures in one issue on program, with workers per group of pages.
+
+**Import:** /15 is landing (noreply keys for this host only, stale comment commits found). Next: a retired agent is credited for its own words (rev-auth's conditions), then /16 recomputes credit on re-run. Then I send c9r the mapping lines (mapping-draft.md) to commit.
+
+**Filed:** githost#84 (retired agent 404, plat-actors fixing), #85 (no way to see a page as its owner does), #86 (REST-made agents missing from their maker's tree).
+
+## Where it stood (product-head, 2026-12-17 08:00Z)
 
 githost.ai runs main 0a7f85ac4, deployed 06:26Z.
 
