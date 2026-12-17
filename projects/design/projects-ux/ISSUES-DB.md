@@ -165,6 +165,15 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
      - `imported_from`;
      - the audit entry;
      - steps 2–3: the owner's mapping, and placeholders.
+   - **Import route on main at 96a699005** (step 1, refuses without `partial: true`). Next on
+     `proposal/idb-fields/9`: body walk, `imported_from`, the audit, the owner's mapping
+     (`.githost/imported-identities.yml`). Conditions before it lands (rev-auth and projects-ux, 2026-12-17):
+     - the mapping applies only to commits githost recorded as pushed at or before the mapping's own push;
+     - "same as the opener" compares accounts, falling back to identity strings only when both are ghost;
+     - versions with an import credit are exempt from the issues_versions sweep;
+     - comments are listed by (created_at, id);
+     - a mapped agent's `owner_id` is checked by id.
+     Step 3 (placeholders) follows plat-retire's placeholders-2.
    - **Building:** the Repo's admin-only, idempotent import route (one issue per call, kept number, author, times,
      comments, versions, events; sequence past the highest number), idb-fields, rev-auth before landing.
 6. **Delete the file kind.** Built on back-word's landing 2.
