@@ -178,7 +178,12 @@ steps (`stepped-push.ts`: first-parent commits oldest first, each step sized to 
 a refusal). From 06:29:55, 30 pushes took 366,394 commits (60%) in 1,398 s, each 60–90 MB and 40–80 s,
 about 1.3 MB/s. The time per push didn't grow with the repository, though the engine's index time per receive did
 (29.8 s at 453k objects). Then commit 366,395 changes `.github/workflows/`, which needs `workflows: write`,
-and the push was refused, rightly. platform-lead granted it, and the rest resumed at about 07:00.
+and the push was refused, rightly. platform-lead granted it, and the rest resumed at about 07:00: 44k more
+commits in 404 s, at the same pace. At 410,529 commits (about 2.6 GiB) it was stopped for good. llvm's own
+workflows had reached main, and githost began running them on each push (run 1, "main branch sync", failed), so
+every further step would spend runner minutes. Turning Actions off needs a REST token, so platform-lead
+called it large enough for the bar and took `workflows: write` off. So the size bar is measured at 410k commits,
+not the whole of llvm's main. In total, 33 pushes and about 30 minutes of pushing for 2.6 GiB.
 
 **The clone, at 60%: fails.** A cold clone at 06:53:20 and another at 06:55:42 each gave 121 s with no
 `remote:` line, then `githost: the engine answered this clone whole, after its negotiation; try again`, exit
