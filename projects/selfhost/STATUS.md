@@ -29,8 +29,14 @@ instance the same way, from docs/selfhost.
   size. Export pages arriving changed is likely the same fault in the other direction; both cross the Container's
   egress (hypothesis, unproven). Fix under way (port-backup-auth): sha256 on every PUT and part, checked by R2;
   "already there" by checksum; content hash in pack keys. read-back (sh-sysdog) checks it on every run.
-- **Not yet proven: a restore from the bucket.** try.githost.ai is gone, so the restore runs locally (serve:system)
-  or on a fresh instance. Until then the dogfood stays installed, stopped.
+- **A restore from the bucket brings back 6 of 84 repositories today: the top backup fault.** sh-sysdog restored
+  the 13:07 backup locally (serve:system). 56 refuse with "the export comes from a newer githost (migrations
+  answers/1)". The `answers` aspect was removed from the code, but older repositories still record its migration,
+  and restore calls any unknown migration newer. Fix (port-backup-auth, plat-d1 reviewing): the code keeps a list
+  of removed aspects. Export leaves them out, restore skips exactly those and still refuses truly unknown ones, and
+  the backup flags an unknown recorded migration at backup time. 21 acceptance/* repositories 404, the known
+  restore-all gap (port-backup-auth next). selfhost-check fails on its damaged pack. sh-sysdog is restoring again
+  with a local patch to see what the 56 hold. Until a restore is whole, the dogfood stays installed, stopped.
 
 ## Who's on what
 - **Who deploys:** sh-cfdeploy, and sh-sysdog as the second deployer once agent-programs saves its own key (it
