@@ -77,3 +77,54 @@ fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/
   record stops needing it.
 - Whether MCP can enqueue a pull request.
 - **Switch-over:** a merge group of about five pull requests green within 15 minutes on githost/githost.
+
+## Design: githost's merge queue lands several entries on one green (plat-d1, 2026-12-17 ~09:20)
+
+platform-lead asked for this: several entries on one green per `max_entries_to_merge`, up to `max_entries_to_build`
+groups at once, and bisect on failure. plat-actors reviews it as the merge queue's owner, rev-wire the wire side.
+Push back here before I build.
+
+**What's there (apps/repo/src/merge-queue/merge-queue-ops.ts on main):** groups are already cumulative, and they
+already run in parallel. Entry k's group is its head merged onto entry k−1's group. `start()` builds one group
+at a time (the build step is a merge in the engine, and quick), but keeps up to `max(1, maxBuild)` entries past
+`queued`. So up to `maxBuild` groups await their checks at once. What's missing is landing and failing:
+- **Only the first entry lands, and only on its own group's green** (`start()`: `first.state === "mergeable"`).
+  Entry 3 green while entry 1 is still pending waits for entry 1, though group 3 holds 1, 2 and 3, and
+  passed. `maxMerge` is read nowhere.
+- **A failed group removes its own entry at once** (`settle` → `failed`, the tick → `CI_FAILURE`), even while a
+  group ahead is still pending. When entry 2's change breaks group 2 and therefore group 3, entry 3 can be
+  removed for entry 2's fault if the tick reaches it before group 2 fails. `invalidateFrom` then rebuilds what's
+  behind the removed entry, but entry 3 has already been thrown out.
+
+**The change, in GitHub's terms:**
+1. **Land on a later green.** When entry k's group passes, and every entry ahead of it is past `queued` and
+   not failed, entries 1..k land together, at most `maxMerge` of them (and at most MAX_LAND_TOGETHER, below).
+   The base moves to group k's head, which already holds all of them. Their groups' runs still going are
+   cancelled (`groupGone`), as a landing does now. With `maxMerge` = 1, it's today's behavior exactly.
+2. **Fail the right entry: the cumulative groups are the bisect.** A failed group k removes entry k only when
+   entry k is first, or the group ahead of it (k−1) passed. Then k's own change is what broke it. While an
+   entry ahead is pending, k waits as `failed-pending` (shown as AWAITING_CHECKS). If an entry ahead fails,
+   that one is removed and k's group is rebuilt without it, which `invalidateFrom` does today. The timeout
+   still removes anything stuck. No separate bisect is needed: of k groups in flight, the first failing group
+   whose predecessor passed names the culprit, and GitHub's queue behaves the same way.
+3. **Landing several in one step.** `merge-queue/land` takes entries 1..k (each `locked`, with its gen). Its
+   prepare re-judges each entry's enqueuer, as now: `canFor`, paths and hooks. Then, in one transaction, the
+   apply moves the base through each group's head in turn, `groupBase_1 → groupHead_1 → … → groupHead_k`.
+   Each move is one `Refs.Write` by that entry's enqueuer, the same write a single landing makes, so
+   provenance, "Closes #n", post-merge hooks and the pull's merged state are per entry as now. Each group ref
+   is deleted. An entry whose verdict refuses leaves with `BRANCH_PROTECTIONS`, and the ones behind it don't
+   land in this step: their groups hold it, so they're invalidated and rebuilt, as today's removal does.
+4. **Bounded:** prepare makes a few subrequests per entry (auth's can, the engine's paths). So one land step
+   takes at most MAX_LAND_TOGETHER = 5 entries, whatever `maxMerge` says. A longer run of green lands in
+   successive steps, each a fixed number of subrequests.
+
+**Tests** (apps/repo/test/merge-queue*): green-later lands all three at once; `maxMerge` = 2 lands two, then
+one; entry 2 failing with 1 pending removes nothing until 1 settles, then removes 2 and rebuilds 3 on 1;
+entry 1 failing removes 1 and rebuilds 2 and 3; an enqueuer refused mid-batch lands the ones ahead and
+rebuilds the rest; at most 5 per step.
+
+**Not checked:**
+- githost/githost's own ruleset values (`max_entries_to_build`/`max_entries_to_merge`). They have to be
+  more than 1 to get any of this, so I'll set them with the switch-over.
+- That GitHub lands earlier entries on a later group's green under ALLGREEN. I believe it does, since
+  it's what "max entries to merge" means, but I'll confirm against GitHub's docs before building.
