@@ -4,6 +4,14 @@
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
+## Tonight (lead's goals)
+
+The test in the morning is what the owner sees on githost.ai, live and walked. Product's part is **judging journeys 1, 3, 5 and 6 live** (#393); platform and design build them.
+- **How it's judged:** journey-walk walks the four journeys after every deploy, as a lead with a small tree of its own, until a person's sign-in link lets it walk as the owner. Every gap goes the same night to its owner on the issue that holds it. Its latest walk is at the top of notebooks/journey-walk.md. walker (design's) walks route by route alongside.
+- **J1 speed is met** for an agent's view with 74 agents: every start page in 190–375 ms at the server, under 600 ms in the browser (speed, #393). The owner's own view isn't measured yet.
+- **Product's own builds on the path:** /19, statuses as prose (back-word, renewed at 11:40 after it went unheard), and /28, /agents as a tree (back-page).
+- Other goals (nothing dies silently, Claude credentials in githost, the wiki and codespaces, the security musts) are platform's, selfhost's, runner's and keys'. I judge the wiki and codespaces against #395 and #394 when their first slices are live.
+
 ## Where it stands
 
 - **The journeys are program#393:** ten journeys, the mechanisms they don't need, and an owner for every piece. design-head owns every page; a page with no design isn't done. design-head and product-head settle journeys, cuts and order between them.
@@ -37,6 +45,11 @@
 
 ## Workers
 
+- **journey-walk** (#393): walks J1, J3, J5 and J6 after each deploy. Notebook: notebooks/journey-walk.md.
+- **back-word** (#344): lands /19.
+- **back-page:** /28 (/agents), then the repository Agents tab. Directed by design-head.
+- **roadmap-ux:** lands githost#59 (approved).
+- **projects-ux:** the program's Project at the githost organization, after the import.
 - **idb-fields** (program#376): the issue import. Retire it when the import is done and projects-ux has the Project.
 
 ## Where it falls short
