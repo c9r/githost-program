@@ -53,6 +53,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   - tests: no export or backup returns the pair, checked by table name. In githostd, the agent's sandboxed session is
     refused when it tries `cat`, `cp` or a symlink to the credentials file, and the file is never in a save, a transcript
     or a backup.
+- **Since githost#111 (owner's call, 17 Dec) the RC session's own shell reads the login file directly**, and the
+  permission denies are hygiene, not a boundary (rev-auth). What follows was written while the sandbox kept it out.
 - **Known limit, until a second agent opts in:** a holder can PUT any well-formed pair with a later `expiresAt`, so a
   compromised container could swap in another claude.ai account. The next holder's sessions, and what the owner types
   into them, would then run under it. With one opted-in agent re-getting its own row, the reach is that agent alone. Before
