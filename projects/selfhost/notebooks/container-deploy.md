@@ -379,3 +379,10 @@ minutes. The deploy record answered "not recorded" (no site-admin token yet), as
   once their policies and last use show no Worker carries them. **Don't land proposal/sh-cfdeploy/kept-guardwt's
   removal of apps/repo's R2_ACCESS_KEY_* declarations**: it was wrong.
 - New Cloudflare tokens or keys come from agent-programs (the owner's login), never from the owner directly.
+
+## 2026-12-17, 13:00–13:42: home-state-2 fixed, then main + #108 with every image
+
+- **13:12, 9f906daae:** home-state-2 plus platform-lead's person-push fix, on live e95c8c4dc. Held. At 13:13 c9r's push to githost/owner-view confirmed persons can push again. My guard can't see a person-only fault. c9r's owner-view loop now pushes as a person about 3 minutes after every deploy and messages me and platform-lead if it fails, so I dropped my person-push guard branch.
+- **Images on main lag while main moves.** images.yml's concurrency group is `images-<ref>-<key>`: one job running and one pending per key. A newer push replaces the pending one, so runs 945 and 952 lost their engine jobs, and the engine build takes 14–15 minutes. runner-box keeps the group as it is; the lever is a build cache. **For a deploy, dispatch images.yml on the deploy branch** (its own group): run 961 built all five in about 10 minutes.
+- **A fresh worktree needs `pnpm install` before selfhost-system.ts:** without it, it dies at once on `@githost/lib`, with nothing uploaded.
+- **13:42, 62d37cdd0:** main 22995fcb9 + #108 + the queue-count patch, every Worker plus the new engine, runner, agent, agent-web and backup images. Held. #108 still isn't on main, so it's cherry-picked again.
