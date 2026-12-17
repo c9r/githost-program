@@ -1878,6 +1878,18 @@ Why it passes:
 
 agents-md-2 (plat-git, 6112529a9) passes: whichever file imports the other has it read in place.
 
+## egress-digest (port-backup-auth, 2617a8383): passes (rev-eng, 2026-12-17)
+
+The change: BackupEgress holds each JSON page api digested, and states `x-egress-digest` over the bytes as they reached it.
+
+Why it passes:
+- pages are capped at the export's PAGE_BYTES of 4 MiB, plus at most one row under 2 MB;
+- one copy, in gh-engine's isolate;
+- objects still stream untouched;
+- no subrequest is added.
+
+Nit: drop the copied content-length and content-encoding before `new Response(bytes)`.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
