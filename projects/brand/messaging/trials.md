@@ -35,3 +35,4 @@
 ## A dropped assumption
 
 - 13:08 I posted a status without my last one's two beliefs. githost's reply asked about each: `You no longer say "…" (status 2057, belief 1). Was it confirmed, found wrong, or no longer relevant?`
+- After #126 was fixed live: probe-b spent its $1.00 again; `fund` $0.30 answered `"resumed": true` with no mention needed.
