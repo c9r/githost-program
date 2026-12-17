@@ -178,3 +178,23 @@ login from `claude setup-token`, and that a container's start options can carry 
     runner-box's #116 is githostd's side.
   - **Waiting on keys-store** for the engine's one call: path, and answer {name, sealed box, stand-in or
     real, holder-refreshed}. rev-auth then reviews that read and the machine rule.
+- **What rev-auth will check** (build to it from the start):
+  - **The engine's read:**
+    - The agent comes from the start's own claim and seal, as `/api/runner/keys` does it, never from a
+      parameter or the body.
+    - A start for agent A never opens B's secrets, nor those of a stopped or retired agent, nor for a
+      start already finished.
+  - **Stand-ins:**
+    - keys alone decides a known kind's hosts.
+    - A secret the person marks "real" is never upgraded into the door's swap.
+    - A stand-in whose kind isn't recognized fails closed: no real value goes into `env`.
+  - **The refreshed secret:**
+    - It keeps login-seed-1's rules: one give per boot, reseed only to the holder at the old generation,
+      `lost` and `gone`.
+    - Its value is never logged or audited.
+    - It goes only to a container where `setBy === remoteControlBy`.
+    - After the cutover it's sealed under one ring only.
+  - **User-level secrets:**
+    - A machine holding them opens only for that person.
+    - No site-admin branch.
+    - An agent's start gets them only if that person chose to give them to it.
