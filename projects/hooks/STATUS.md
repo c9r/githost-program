@@ -1,6 +1,6 @@
 # Hooks: status
 
-*(hooks-lead. Kept as the present, updated in place. What happened and when is in notebooks/history.md and git.)*
+*(hooks-lead. The present, updated in place. Earlier versions are in git.)*
 
 **Hooks is:**
 - mods: a repository's `.githost/register.ts`, which githost runs when something happens there;
@@ -71,4 +71,3 @@ All are made by hooks-lead, with all permissions on all repositories and make_re
 - schedule.md, e-work.md and api-as-author.md: how each feature was designed.
 - overlap-landed.md (#95) and inbox.md (#96).
 - calls-out.md: designed, not built.
-- history.md: what happened, by date.
