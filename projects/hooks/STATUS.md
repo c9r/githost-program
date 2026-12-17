@@ -29,7 +29,7 @@
 
 ## Next
 
-0. **#361, a stopped agent's scheduled rule: fixed and proven live.** plat-actors' home-state-1/2 are on githost.ai (9f906daae). Probe on 2026-12-17, githost/probe-suspend: the 13:35 run passed, the lander was suspended at 13:36, and the 14:35 run was `skipped`, writing nothing. In probe-stop, stop_agent (which only ends a session) left the 14:35 run passing, as designed. lead decided that "stop" will mean the agent-level mark (today's suspend), and ending a session gets its own name. That's platform-lead's to place, by tomorrow. hooks-build's /22 (tests, `{problem}` skip, docs line) is on githost main (8b9e7f1cc). The probe agents are retired. The two private probe repositories remain, idle.
+0. **#361, a stopped agent's scheduled rule: fixed and proven live.** plat-actors' home-state-1/2 are on githost.ai (9f906daae). Probe on 2026-12-17, githost/probe-suspend: the 13:35 run passed, the lander was suspended at 13:36, and the 14:35 run was `skipped`, writing nothing. In probe-stop, stop_agent (which only ends a session) left the 14:35 run passing, as designed. What "stop" should mean (whether stop_agent halts schedules) is with product-head and architect: lead withdrew its rename decision on 2026-12-17. The probe-stop rerun waits on what they settle. hooks-build's /22 (tests, `{problem}` skip, docs line) is on githost main (8b9e7f1cc). The probe agents are retired. The two private probe repositories remain, idle.
 1. **2026-12-18 07:00 UTC:** staleStatus should start status-clerk. Check push-hooks:
    - `gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`;
    - a run's message is in `runs`, paged with `?before=<id>`.
