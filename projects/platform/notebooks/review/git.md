@@ -8,6 +8,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 - **Landed: export-upgrade, export-hold and export-grace, on main at 738dd64ca** (2026-12-17).
 - **Landed: plat-actors pushed-merged-1, on main at d0987bd75** (2026-12-17).
+- **plat-git fallback-cut (04cbfaf72), real git reading the Worker's packfile section: passes**
+  (2026-12-17). Ran here with git 2.47.3: a `-q` v2 clone through keepalives before and between
+  the pack's parts succeeds and fscks; a band-3 cut mid-pack fails with the Worker's words. This
+  confirms that git takes `0005\x01` as a keepalive. Suggested isolating the child git's config and
+  proxy env.
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
