@@ -6,6 +6,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-wiki wikis slice 1 (program#395), API surface: one must** (2026-12-17).
+  - Must: nothing reserves a `.wiki` name. An ordinary `o/x.wiki` blocks `o/x`'s wiki (claimWiki throws
+    on the unique index) and is served as its wiki. A rename or transfer onto such a name fails the
+    batch. Refuse `*.wiki` with a 422 `custom`.
+  - Passed: `save_wiki_page`, `has_wiki` defaulting to true, and wikis kept out of lists and counts.
+  - Later slices: `has_wiki: false` ignored, GitHub wikis showing only `master`, backup exporting
+    wikis as ordinary repositories.
 - **plat-d1 digest-shape (backup.ts: the mismatch's shape in counts, and an export's start tried once
   more): passes** (2026-12-17).
   - export-pages' logging must is closed: the parse error is logged as its name and position only.
