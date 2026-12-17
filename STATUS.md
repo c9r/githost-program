@@ -90,6 +90,11 @@ What only the owner's account can do goes here, one line each; agent-programs pi
 - Nothing outstanding. (Usage by class is answered: githost/githost's pack maintenance, in research/storage-reads-and-writes.md.)
 
 ## Decided, and where the reasons are
+- **Where agents run:** for now, everything runs locally under agent-programs' daemon; what moves back to githost.ai is
+  the owner's call later. The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
+  needed, rather than several agents packed into one container. Most agents use under 0.6 GiB and little CPU, and only
+  builds are heavy. So where an agent runs is a first-class choice in the design (machines, step 6), with architect
+  and runner.
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
   2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
   Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user
