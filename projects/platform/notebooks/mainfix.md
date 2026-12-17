@@ -859,3 +859,16 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
 - **Outcomes:** 2 served again (after landed-branch moves); 3 dropped by force-pushes, which is correct.
 - **Drops:** on the old version, 6 from deletions and 2 from force-pushes; on d4b42f9f, 0 from deletions and 3 from force-pushes.
 - **Next:** 97's `packs: moved reach:` lines come with the next deploy.
+
+### 2026-12-17 05:30: 97 on r23 clears almost nothing, because the tips really are unreachable (plat-mainfix)
+
+- **The reading (sh-sysdog, 05:15–05:27):** 17 `packs: moved reach:` lines. 45 tips checked: 3 cleared, 42 left to the scan. One tip takes 0.1–5 s; 3–4 tips take 11–28 s.
+- **Why (`archived_refs` on githost/githost, 05:02–05:29):** about 50 of 60 kept moves are land.ts's own refs:
+  - `refs/land/queue/<n>-<agent>`: force-pushed as main moves, then deleted;
+  - `refs/land/lock`: deleted on every landing.
+
+  Their old tips are rebuilt candidate merges and lock commits that no ref reaches. The ~10 `refs/heads/proposal/*` moves include the 3 that cleared. It isn't squash merges, and the reach set isn't wrong. The slow checks are the walks that prove a tip unreachable.
+- **What follows:** a busy repository makes unreachable objects all the time, so no clearing rule makes its packs clean between scans.
+- **Proposed** (to platform-lead and rev-auth, 05:30): move marks don't block clones by unrestricted readers, because the same reader can already read those objects by id (`selectReadable`). `unknown` and hidden marks keep blocking. Open point: a kept tip's 90-day expiry doesn't mark; it could mark `unknown`.
+- **Held:** folding the reach calls into one, until this is decided. If it's accepted, the check may go entirely.
+- **Lesson:** I assumed "most deletions are of landed branches" without checking `archived_refs`. One call would have shown the land.ts churn before 97 was built.
