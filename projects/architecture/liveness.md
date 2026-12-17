@@ -182,6 +182,19 @@ Sequenced, from the mechanism's side:
 7. **The API reports the agent's machine as a codespace** (states, `idle_timeout_minutes`) under GitHub's shapes, where
    cs-rest is already building Codespaces' REST.
 
+### Across sessions (runner-cloud, from c9r's #145 comment 395)
+
+A Remote Control link belongs to a Claude conversation. A resumed conversation reconnects to it (Claude Code's docs;
+githostd's wake uses `claude respawn`).
+- **A stop and start, a wake, a cold start or a deploy that restarts the agent** resume the same conversation, so the
+  same link comes back. That's decision 4, to test, reported as `kept` in the `links` report.
+- **A renew** starts a new conversation from the record, so it gets a new link, and that's inherent. Before githostd ends
+  the old session, it gives that conversation one last line saying where the agent went: "This session is being renewed;
+  lead goes on in a new conversation, named lead, in your Claude app." Every Remote Control session is named for its agent,
+  so the new one sits under the same name. That line is githostd's (runner-tree, with the `links` report). The agent's page
+  always names its live session, and its link to the owner, and the check tells the owner once if the new link doesn't
+  come up.
+
 ## The reachability check (step 6)
 
 *plat-watch (detection, state, notice), with runner-cloud and runner-tree (the machine's report), 2026-12-17.*
