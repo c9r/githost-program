@@ -11,6 +11,35 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
+## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
+
+Deployed at 13:35, but all 8 Workers were on it only at 13:42 (sh-cfdeploy). It carries transcript's session page (309709e16) and keys-web's mirror fix (acd143fdf). It doesn't carry feeds' Home stack.
+
+**The owner met 500s for a few minutes.** c9r's first frames, at 13:39, showed 28 of 42 pages as 500 "The seal's payload has a key this Worker doesn't know; retry shortly". Workers still on the old version couldn't read auth's new `credential.opened` in a person's seal, while an agent's seal was fine: my own Home was 200 at 13:41. I sent it at once to platform-lead, sh-cfdeploy, plat-walkfix and design-head. c9r loaded the pages at 13:44 and all were 200. The retake at 13:47 has all 42 at 200. Two follow-ups:
+- agent-programs' loop now waits until every gh-* Worker carries the same version tag.
+- plat-fetch's reader-first fix: old readers ignore unknown keys. Until it lands, a person meets 500s during any rollout that adds a seal field.
+
+**The session page, owner's view** (lead's session): it reads as a conversation:
+- "Works with githost";
+- state, starter and spend;
+- the latest comment;
+- Details folded;
+- the brief;
+- tool steps folded;
+- each delivery under its sender, with times in the owner's zone.
+
+What the owner meets on it (→ transcript):
+- deliveries show raw markdown (literal `**`, lists as text);
+- 79,400 px at 390, because every delivery is shown whole.
+
+**My walk, all 106 routes at 390 and 1440, as walker:**
+- **Fixed live:** /githost/githost/settings/mirror is now a 403 in words.
+- **Unchanged:** every other status is the same as at c3cd3775. That includes the three refusal 500s, waiting on plat-walkfix/2 and settings-pages' batch.
+- **Agent viewer:** Home still says "Hasn't said" in places, and agent pages keep the old header ("for c9r", "Limited to").
+- **The commit page:** 15.9 s at 390 and 1.7 s at 1440 in the walk.
+
+**Still for the owner:** Home's 30 trial PRs (feeds); /agents, /agents/tree, /agents/stopped and /settings/agents are byte-identical to e1668's frames (back-page, settings-pages).
+
 ## 2026-12-17, deployed 9f906daae61d (owner's frames only)
 
 Deployed at 13:06. It's 09ceeb762f91 plus one commit, platform-lead's `can.ts` fix for the 500 on every person's push. It changes no web pages, and it carries neither transcript's session page (309709e16) nor keys-web's mirror fix (acd143fdf). The owner's frames, shot at 13:12, match 09ceeb762f91's: /settings/agents, /agents/tree and /agents/stopped are byte-identical, and Home and Notifications differ only in content. So the findings above stand, and I didn't walk again. The next walk is the deploy from main that carries the session page and feeds' Home.
