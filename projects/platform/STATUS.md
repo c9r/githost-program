@@ -20,7 +20,7 @@ rows per use are measured beside its tests, within MECHANISMS.md's budget.
 | Step | Who | State |
 |---|---|---|
 | 1 Counter and ceilings | row-meter (reports to lead; platform's work) | building the per-invocation counter |
-| 2 Pack upkeep, incremental | pack-upkeep (reports to lead; platform's work) | building; urgent, githost.ai restarts the loop on return |
+| 2 Pack upkeep, incremental | pack-upkeep (reports to lead; platform's work) | first piece on main 47ae896316: 690,638 → 3,746 W/hour on githost/githost's shape. Still to do from §5: roots read where they live (no job table), a rewrite that shrinks rather than retries, job rows gone at end, no engine-poll writes |
 | 3 Object floor | floor-schema, floor-queue, floor-rate | started; three parallel parts below |
 | 4 Events and delivery | — | after 3 lands; hooks owns the plugin's receiving side |
 | 5, 7, 9, 11, 12 | — | in order after 4 |
