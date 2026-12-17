@@ -29,7 +29,7 @@ come from an existing call. (The `x-githost-web-subrequests` header reads 2 unde
 
 ## Polish round (2026-12-11), and why
 
-Round 2 was accepted ("this is the page"). This round answers the director's, lead's and owner's notes.
+Round 2 was accepted. This round answers the director's, lead's and owner's notes.
 
 - **The decision reads as yours without a heavy rule.** The 3px ink top rule (heavy in light, a white bar in
   dark) is gone. The sheet has a firmer edge than the conversation's (border mixed 30% toward ink) and its head
@@ -84,7 +84,7 @@ cut ships. Glyphs outside latin (latin-ext) fall back to the system face; add th
 
 **Planes.** Light has four: the app header (`--bg-chrome` #e7e3dc), the repo band (`--bg-header` #eeebe5), the
 page (`--bg-page` #f5f3ef) and sheets (`--bg-canvas` #fefdfb, hairline #dfd9d0, a warm two-step shadow). In
-round 2 the light sand moved toward neutral. The owner found the redder sand and the clay too strong. The hue is
+round 2 the light sand moved toward neutral. The redder sand and the clay were too strong. The hue is
 now just enough to feel warm and particular, and clay is kept for what it means: links in what people wrote,
 the current tab, focus. Sidebar facts, Reply and Edit links are ink or muted. Dark is unchanged apart from the
 same four planes (#0b0a09 / #110f0d / #161412 / #201d1a).

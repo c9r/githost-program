@@ -65,7 +65,7 @@ const CASES: Case[] = [
         const was = document.querySelector<HTMLInputElement>(".vt-save input[name=was]")!;
         was.value = JSON.stringify({ layout: "table", query: "label:bug" });
       });
-      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".vt-save button[type=submit]"))]);
+      await Promise.all([page.waitForLoadState("load"), press(page.locator(".vt-save button[type=submit]"))]);
       await page.waitForTimeout(300);
     },
   },
@@ -103,8 +103,8 @@ const CASES: Case[] = [
     q: (phone) => (phone ? "?view=launch&q=label:launch+is:open+has:due" : "?view=launch&q=label:launch+is:open"),
     act: async (page) => {
       // A rerun finds this query saved already: change it once more, so there's something to save.
-      if ((await page.locator(".vt-save button[type=submit]").count()) === 0) await page.goto(`${page.url()}+-label:wontfix`, { waitUntil: "networkidle" });
-      await Promise.all([page.waitForLoadState("networkidle"), press(page.locator(".vt-save button[type=submit]"))]);
+      if ((await page.locator(".vt-save button[type=submit]").count()) === 0) await page.goto(`${page.url()}+-label:wontfix`, { waitUntil: "load" });
+      await Promise.all([page.waitForLoadState("load"), press(page.locator(".vt-save button[type=submit]"))]);
       await page.waitForTimeout(300);
     },
   },
@@ -152,7 +152,7 @@ for (const c of CASES) {
     const page = await ctx.newPage();
     const q = typeof c.q === "string" ? c.q : c.q(v.width < 720);
     const url = `${base}${PROJECTS}${q}`;
-    await page.goto(url, { waitUntil: "networkidle", timeout: 120_000 });
+    await page.goto(url, { waitUntil: "load", timeout: 120_000 });
     await page.evaluate(() => document.fonts.ready);
     if (c.act !== undefined) await c.act(page, v.width < 720);
     await page.waitForTimeout(300);

@@ -179,7 +179,10 @@ export function stepPush(mirror: string, pushUrl: string, env: NodeJS.ProcessEnv
     return have.length > 0 ? ["--not", ...have] : [];
   };
   const newBytes = (c: string): number => Number(git("rev-list", "--objects", "--disk-usage", c, ...not()));
-  const branches = git("for-each-ref", "--format=%(refname:short)", "refs/heads").split("\n").filter((l) => l !== "");
+  // A branch whose tip githost.ai already has (refs/synced) brings nothing: skipping it keeps a pass over
+  // thousands of branches (githost's code, 2,275) from asking git about each one.
+  const synced = new Set(git("for-each-ref", "--format=%(refname) %(objectname)", "refs/synced/heads").split("\n").filter((l) => l !== "").map((l) => l.replace("refs/synced/heads/", "")));
+  const branches = git("for-each-ref", "--format=%(refname:short) %(objectname)", "refs/heads").split("\n").filter((l) => l !== "" && !synced.has(l)).map((l) => l.split(" ")[0] ?? "");
   branches.sort((a, b) => (a === "main" ? -1 : b === "main" ? 1 : a.localeCompare(b)));
   let n = git("for-each-ref", "--format=x", "refs/imported").split("\n").filter((l) => l !== "").length;
   for (const b of branches) {

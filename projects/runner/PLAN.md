@@ -4,8 +4,8 @@
 
 ## What was asked
 
-The owner: "one kind of runner", "hosted and run on Cloudflare containers", and (notes/convergence.md)
-a run goes "in a Cloudflare Container by default", or in Claude Code cloud, Managed Agents or on a
+The owner asked for one kind of runner, hosted and run on Cloudflare containers, and (notes/convergence.md)
+for a run to go in a Cloudflare Container by default, or in Claude Code cloud, Managed Agents or on a
 person's machine, over one protocol. So an issue that arrives at 3 AM, with nobody's laptop open,
 starts an agent.
 
@@ -30,6 +30,11 @@ starts an agent.
 
 ## Order
 
+*Changed 2026-12-15, evening: the owner allowed their own Claude token on their own deployment, so step 4 runs on
+that and not on an API key. It stays out of the container (hosted.md). One container per agent still: a shared
+one only made sense if a person had to sign in inside it.*
+
+
 1. The real Claude Code in the image, with a stand-in for Claude's API: start, work, sleep, destroy the
    container, wake in a new one, remember. On this machine.
 2. The server's half: the kind, booting, the way out, the key's keeping. Beside 1.
@@ -47,7 +52,7 @@ can run. plat-md (a container per job) and runner-hosted are working out how far
 
 ## Why not
 
-- **A person's Claude subscription, kept by githost.** Anthropic's legal page (read 2026-12-15) says
+- **Other people's Claude subscriptions, kept by githost.** (The owner's own token is their decision, above.) Anthropic's legal page (read 2026-12-15) says
   developers "may not collect, store, or intermediate Claude.ai credentials or session tokens". It does allow
   "an end user" to sign in to the unmodified Claude Code "where a platform hosts Claude Code". Keeping that
   sign-in across sleeps is probably storing it; only Anthropic can say. With the lead, for the owner.

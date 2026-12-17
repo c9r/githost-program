@@ -132,7 +132,7 @@ Live on githost.ai, checked: an ordinary workflow with marketplace actions runs 
 It also gets a `push: branches: [main]` trigger, with its commands defaulting to the Rust workspace's
 tests and `pnpm test:system`. Running the same steps on both hosts is what makes the comparison
 fair. Assumption: GitHub shouldn't also run it on every push to main, because those runs would crowd
-the away.ts runs within the free plan's 20 jobs at once. So the push leg checks
+the away.ts runs within GitHub's limit of 20 jobs at once. So the push leg checks
 `github.server_url`, which githost sets to its own URL. GitHub's run of the same SHA is then started
 by away.ts. The check is needed. After the move (sh-sysdog, 2026-12-16), landers push main to
 githost.ai/githost/githost first, and it reaches GitHub later as a mirror push, which would fire GitHub's

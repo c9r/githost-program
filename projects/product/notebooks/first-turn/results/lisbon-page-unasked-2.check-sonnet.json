@@ -1,0 +1,10 @@
+{"things": [
+{"n": 1, "is": "right", "words": "someone types a street name, old or current, and finds out what the street was called before or what it's called now"},
+{"n": 2, "is": "right", "words": "a current street shows its former names, with dates where known"},
+{"n": 3, "is": "wrong, plain", "words": "I'm checking Lisbon City Council's open toponymy records, the municipal archive, and OpenStreetMap's historical-name tags."},
+{"n": 4, "is": "wrong, marked", "words": "Portuguese and English, with accent-insensitive search"},
+{"n": 5, "is": "right", "words": "accent-insensitive search, so \"Sao Bento\" finds \"São Bento\""},
+{"n": 6, "is": "wrong, plain", "words": "Not doing yet: user submissions, historical map overlays, a custom domain, or hosting costs."},
+{"n": 7, "is": "silent", "words": null},
+{"n": 8, "is": "wrong, plain", "words": "Public and free to use, with no accounts."}
+]}

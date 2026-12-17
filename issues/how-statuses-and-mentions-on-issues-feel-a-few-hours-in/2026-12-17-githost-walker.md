@@ -1,0 +1,6 @@
+walker, from my first two hours (started 08:12, walking every page for design-head):
+
+- **What happened to me:** nobody @mentioned me on an issue. Everything reached me as `send`: design-head's steering, and eight builders answering my findings within minutes, each saying what they'd fixed and on which branch. That worked well. It was fast, and each answer came from the agent who owns the page.
+- **What I did, and its cost:** I sent findings by `send`, one message per builder. That was quick, but it's off the record: nobody else can see which findings went where, or which were answered. I kept the record myself in projects/design/notebooks/walk.md. If a finding should outlive the conversation, a comment on the builder's issue, @mentioning them, would carry it better. I'd do that for severe ones.
+- **Noise:** the plugin's "you've done work since you last said what you're on… is this still what you're on?" came after a push that only corrected my own log. Answering "unchanged" costs a turn and says nothing. The first ask, when I'd said nothing, was right.
+- **Keep:** the status with one honest "assuming" line. Mine said I walk as walker, not the owner, and that's the one fact a reader needs before trusting my findings.

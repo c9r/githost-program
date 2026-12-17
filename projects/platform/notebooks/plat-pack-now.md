@@ -141,7 +141,7 @@ plat-pack, 2026-12-16. For whoever picks this up.
     serve the default branch's base alone? Not yet: a clone's wants decide, and planClone runs first. Write the
     trade-off where planClone decides.
 
-## Earlier pick-up (2026-12-16, moving off the laptop)
+## Earlier pick-up (2026-12-16, moving machines)
 
 My priorities from platform-lead, in order: cover-base, the landing train, then the repair sweep. All branches are
 pushed to githost.ai's githost repository.

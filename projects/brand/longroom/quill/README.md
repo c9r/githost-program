@@ -4,12 +4,12 @@
 
 ## Where it stands
 
-**Paused, 2026-12-12, at the owner's call.** The owner found the second pass too loud, complex and overwhelming, though they thought the idea behind it was neat. If it resumes, I'd start by taking things away, not adding:
+**Paused, 2026-12-12, at the owner's call.** The second pass was too loud and complex; the idea behind it holds. If it resumes, I'd start by taking things away, not adding:
 - The rays go first. The figure alone, by night or in ink, was calmer.
 - The bloom is turned down.
 - The drawn small mark comes from the exact curves in `src/figure.ts`, now in progress. It derives the two caustics analytically (first focus at R·cos α/2, second at 0.75·R·cos α), and a stroked first draft exists. It isn't resolved yet: the cusp joins and the horn ends need drawing by eye.
 
-**One direction I stand behind: the light in the cup.** It has had two passes. The first (a dark disc with light folded inside) went to the owner, who found it interesting but not yet as strong as the colony. brand-lead's note was that a glowing disc sits near the generic "AI orb", and the figure should lead. The second pass does that:
+**One direction I stand behind: the light in the cup.** It has had two passes. The first (a dark disc with light folded inside) went to the owner and was not yet as strong as the colony. brand-lead's note was that a glowing disc sits near the generic "AI orb", and the figure should lead. The second pass does that:
 - The disc is gone, and the figure floats free.
 - Single rays are drawn, so you see the individuals beside what they make.
 - By day the same light is drawn in ink.

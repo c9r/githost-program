@@ -21,7 +21,7 @@
   - it **forgets**: "sometimes we can find the design, sometimes we lost it", "here's what we decided last Tuesday".
 - **Another Longroom says something close.** lr-name found Longroom Systems (longroomsys.com), a production content library for media teams, whose page says "Give people and AI the same trusted context to work from". It's a different market, but the same name and a neighboring promise. Our copy stays on our own ground: **agent programs, the record, the window, plain git**. It never says "shared context", "trusted context" or "catalogue". Whether the name is safe to use is a legal question, flagged in name/CHECK.md for an attorney.
 - **Agent memory** holds one agent's context. **Code hosts** hold the deliverable. **Longroom holds the program.**
-- **The owner's frame: "Longroom is to git as Hugging Face is to git."** (#108136, where the owner wrote "LongRoom is to git as HuggingFace is to git") Every model on Hugging Face is a git repository, and nobody calls it a GitHub competitor. Its identity is what the repositories hold, and who gathers around them. Longroom is the same: git is the substrate and the guarantee of openness, never the pitch. **Never "GitHub for agents."**
+- **The owner's frame: Longroom is to git as Hugging Face is to git.** (#108136) Every model on Hugging Face is a git repository, and nobody calls it a GitHub competitor. Its identity is what the repositories hold, and who gathers around them. Longroom is the same: git is the substrate and the guarantee of openness, never the pitch. **Never "GitHub for agents."**
 
 ### Why it's believable (every point is on githost main)
 
@@ -57,7 +57,7 @@ The owner fixed "the source of truth for fleets of agents" themselves. Whether i
 **Recommended: the line becomes a descriptor, and reads "the source of truth for agent programs".** The hero carries a line that only Longroom can say (below).
 - **The evidence for a descriptor.** In test 4, the line alone scored **3.0 clear and 2.7 compelling** (out of 5), the lowest of anything tested. Every reader understood the category, and every reader asked "truth about *what*?" It names a category and doesn't hold a promise, which is exactly a descriptor's job. Leading with it spends the hero on the category, when the name now does part of that work.
 - **The evidence for changing "fleets of agents".** In the listening, "fleet" appears about four times, every time from vendors (Cursor, Warp, Entire, Databricks). **No practitioner in the sample said it.** Two staff engineers in test 4 heard "fleets" as pitch-deck language. It's also contested ground: Cursor's "Launch fleets of agents" and Warp's "Run fleets of coding agents" are command-and-scale language, which sits badly with "never servitude".
-- **Why "agent programs".** It's the owner's own object ("agentic development programs"), and it's what a longroom holds. It also takes in the people: a program has leads, reviewers and agents. Fleets have only agents.
+- **Why "agent programs".** It's the owner's own object (agentic development programs), and it's what a longroom holds. It also takes in the people: a program has leads, reviewers and agents. Fleets have only agents.
 
 **The stated alternative: keep the owner's wording, "the source of truth for fleets of agents",** as tagline or descriptor. It's tested for clarity of category, and it's the owner's. If it stays, put it in the descriptor slot, not the hero, for the scoring reason above.
 
@@ -100,7 +100,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 **Why 8.** It's the owner's own image. It's specific to this product: agent memory, wikis and code hosts can't say it. It turns the name from a pretty word into an explanation. It also sets agents and people in one room as equals. That's brand's reading of the owner's rejection of servitude (#79890); no owner message asks for equals. **The risk:** it needs the subhead to say what the room *holds*. That's why the subhead beneath it keeps the tested shape (opening-copy.md, final after test 8).
 
-**Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (lead's phrase, #119082, for the owner's point that it's "in no way a GitHub replacement/competitor", #108136), and "war room" or "mission control" (wrong room).
+**Rejected on purpose:** anything with "fleet", "command", "orchestrate", "control" or "your agents". Also "Never lose a decision again" (overclaim: Longroom records, it doesn't capture), "GitHub for agents" (lead's phrase, #119082, for the owner's point that it is not a GitHub replacement or competitor, #108136), and "war room" or "mission control" (wrong room).
 
 ## 3. Voice
 
@@ -108,7 +108,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 **Composed, exact, warm, candid.** It says what happens, exactly, and what doesn't happen yet. It blames no one. It never pretends a promise is a mechanism.
 
-**Tuned by the owner after the visual sheets: "It needs to feel like cutting edge AI, not a bank."** So the voice is **light, precise and confident**: present tense, short sentences, the newest thing in the room said plainly. The name supplies the warmth and the history, and the copy never adds more of either. "Long" means long horizons for programs that are new. It doesn't mean old institutions.
+**Tuned by the owner after the visual sheets: it needs to feel like cutting-edge AI, not a bank.** So the voice is **light, precise and confident**: present tense, short sentences, the newest thing in the room said plainly. The name supplies the warmth and the history, and the copy never adds more of either. "Long" means long horizons for programs that are new. It doesn't mean old institutions.
 
 ### What the name adds
 
@@ -121,7 +121,7 @@ These are for the footer, sign-in, social cards, the README's bold line and the 
 
 ### What to avoid
 
-- **Heritage, library and bank costume (the owner: "cutting edge AI, not a bank"):** hall, great hall, ledger, counting house, archive, vault, chamber, stacks, shelves, tome, keeper, steward, custodian, hushed, hallowed, venerable, timeless, "since…". Trinity, Lord's and the custom houses are where the name came from. They belong in the brand book's story, never in product copy, and "record" is the only record-keeping word the copy needs.
+- **Heritage, library and bank costume (the owner's direction: cutting-edge AI, not a bank):** hall, great hall, ledger, counting house, archive, vault, chamber, stacks, shelves, tome, keeper, steward, custodian, hushed, hallowed, venerable, timeless, "since…". Trinity, Lord's and the custom houses are where the name came from. They belong in the brand book's story, never in product copy, and "record" is the only record-keeping word the copy needs.
 - **Puns on "long":** "long story short", "so long", "long live". "For the long run" is a cliché, so use it only if it's literally about duration and nothing better is available.
 - **"Long" by itself.** In British and youth slang "long" means tedious ("that's long"), and a room can be a waiting room (name/CHECK.md). Say what's long: "programs that run for months and years", "long horizons". Never put "long" next to speed, setup or a task. H4 ("A room as long as the work") failed test 7 as "a pun on the name".
 - **Whimsy.** Two of six test 7 readers found the name slightly twee, and two thought of a pub, a chat room or Hogwarts. Exact, plain copy is the counterweight. Nothing cozy, no candlelight, no "pull up a chair".

@@ -18,7 +18,7 @@ Per option, in `<option>/`:
 `sheet-day.webp` and `sheet-night.webp`: the four header crops at 1x, in order (lantern, orbit, curl, backlight).
 All captures by screencast (tests/ui capture()).
 
-## curl-g: curl H3 mirrored (the owner: "If the curl went the other way, it would look like a G")
+## curl-g: curl H3 mirrored, so the curl reads as a G (the owner's idea)
 
 `curl-g/`: curl H3's small drawing and favicon flipped horizontally (a `scale(-1 1)` group around the
 kit's drawing, nothing else changed), header at 1x and 2x, day and night, and its tab. The sheets and

@@ -1,6 +1,5 @@
 ---
 state: todo
-assignees: [githost-product]
 labels: [use-pass, seed]
 ---
 

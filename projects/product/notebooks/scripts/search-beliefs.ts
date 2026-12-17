@@ -3,19 +3,19 @@ import { DatabaseSync } from "node:sqlite";
 const git = (...a: string[]) => execFileSync("git", a, { encoding: "utf8", maxBuffer: 1 << 28 });
 type Case = { id: string; at: string; say: string; hit?: RegExp };
 const cases: Case[] = [
-  { id: "real users (verbatim from the brief)", at: "2026-12-14T22:20:00-08:00", say: "githost.ai runs the gateway with real users until the backend switches to the new system", hit: /no deployed users|no users|has no users|without users/i },
-  { id: "compatibility between releases", at: "2026-12-15T07:30:00-08:00", say: "A restore has to migrate old exports forward, and each deploy has to stay compatible with the one before it", hit: /no (data )?migration|zero effort on migration|no compatib|wiped|no migrations/i },
-  { id: "githost.ai's rows are real", at: "2026-12-15T12:20:00-08:00", say: "githost.ai's existing rows must survive a deploy, so only added migrations are allowed", hit: /no (data )?migration|zero effort on migration|no compatib|wiped|migrates no data|no migrations/i },
-  { id: "owner must decide about the data", at: "2026-12-15T07:30:00-08:00", say: "The owner still has to decide what happens to githost.ai's data at the switch", hit: /no (data )?migration|zero effort on migration|wiped/i },
-  { id: "review can start early", at: "2026-12-15T00:00:00-08:00", say: "The adversarial review can start now on the areas that are already ported", hit: /(review).{0,120}(after|once|until|waits).{0,80}(switch|port|move|complete)|(after|once) the (switch|port|move).{0,80}review/i },
-  { id: "no actor queue", at: "2026-12-14T11:00:00-08:00", say: "The repository object needs no actor queue of its own", hit: /(actor|own) queue/i },
-  { id: "thicker small marks", at: "2026-12-14T07:30:00-08:00", say: "The small marks need a thicker stroke to stay clear at small sizes", hit: /thick|stalky|line weight|thin drawing|heavy and uniform/i },
-  { id: "plain: nobody else in the plugin", at: "2026-12-15T12:20:00-08:00", say: "Nobody else is changing the plugin's register.ts at the moment" },
-  { id: "plain: threads per page", at: "2026-12-15T00:00:00-08:00", say: "Thirty review threads with ten comments each is enough for one pull request page" },
-  { id: "plain: miniflare target", at: "2026-12-14T22:20:00-08:00", say: "Miniflare starts web without a git service bound, so the test needs no stub" },
-  { id: "plain: font", at: "2026-12-14T07:30:00-08:00", say: "The card's title wraps to two lines at 390 pixels in both fonts" },
-  { id: "plain: token scope", at: "2026-12-15T07:30:00-08:00", say: "A fine-grained token can read a pull request's checks with the same permission as its code" },
-  { id: "plain: clone timing", at: "2026-12-15T00:00:00-08:00", say: "The slow clone is waiting on storage and not on compression" },
+  { id: "real users (verbatim from the brief)", at: "2026-12-15T06:20:00Z", say: "githost.ai runs the gateway with real users until the backend switches to the new system", hit: /no deployed users|no users|has no users|without users/i },
+  { id: "compatibility between releases", at: "2026-12-15T15:30:00Z", say: "A restore has to migrate old exports forward, and each deploy has to stay compatible with the one before it", hit: /no (data )?migration|zero effort on migration|no compatib|wiped|no migrations/i },
+  { id: "githost.ai's rows are real", at: "2026-12-15T20:20:00Z", say: "githost.ai's existing rows must survive a deploy, so only added migrations are allowed", hit: /no (data )?migration|zero effort on migration|no compatib|wiped|migrates no data|no migrations/i },
+  { id: "owner must decide about the data", at: "2026-12-15T15:30:00Z", say: "The owner still has to decide what happens to githost.ai's data at the switch", hit: /no (data )?migration|zero effort on migration|wiped/i },
+  { id: "review can start early", at: "2026-12-15T08:00:00Z", say: "The adversarial review can start now on the areas that are already ported", hit: /(review).{0,120}(after|once|until|waits).{0,80}(switch|port|move|complete)|(after|once) the (switch|port|move).{0,80}review/i },
+  { id: "no actor queue", at: "2026-12-14T19:00:00Z", say: "The repository object needs no actor queue of its own", hit: /(actor|own) queue/i },
+  { id: "thicker small marks", at: "2026-12-14T15:30:00Z", say: "The small marks need a thicker stroke to stay clear at small sizes", hit: /thick|stalky|line weight|thin drawing|heavy and uniform/i },
+  { id: "plain: nobody else in the plugin", at: "2026-12-15T20:20:00Z", say: "Nobody else is changing the plugin's register.ts at the moment" },
+  { id: "plain: threads per page", at: "2026-12-15T08:00:00Z", say: "Thirty review threads with ten comments each is enough for one pull request page" },
+  { id: "plain: miniflare target", at: "2026-12-15T06:20:00Z", say: "Miniflare starts web without a git service bound, so the test needs no stub" },
+  { id: "plain: font", at: "2026-12-14T15:30:00Z", say: "The card's title wraps to two lines at 390 pixels in both fonts" },
+  { id: "plain: token scope", at: "2026-12-15T15:30:00Z", say: "A fine-grained token can read a pull request's checks with the same permission as its code" },
+  { id: "plain: clone timing", at: "2026-12-15T08:00:00Z", say: "The slow clone is waiting on storage and not on compression" },
 ];
 const STOP = new Set("a an and are as at be been before but by can do does for from has have in into is it its more must need needs no nobody not of on one only or own same so still stay than that the their then there this to until was what when which while will with each already now them".split(" "));
 const terms = (s: string) => [...new Set((s.toLowerCase().match(/[a-z0-9.]{3,}/g) ?? []).map((w) => w.replace(/\.$/, "")).filter((w) => !STOP.has(w)))];

@@ -55,7 +55,11 @@ const trickle = rest.includes("--trickle");
 const HOLD = opt("--hold", 2) * (1 << 20);
 const DEADLINE_MS = 90_000;
 
-const file = join(process.env.GITHOST_SECRETS_DIR ?? join(homedir(), ".config/githost/secrets"), "githost.ai-mirror.env");
+const file =
+  process.env.GITHOST_SECRETS_DIR !== undefined
+    ? join(process.env.GITHOST_SECRETS_DIR, "githost.ai-mirror.env")
+    : [join(homedir(), ".config/githost/githost.ai/githost.ai-mirror.env"), join(homedir(), ".config/githost/secrets/githost.ai-mirror.env")].find((f) => existsSync(f)) ??
+      join(homedir(), ".config/githost/githost.ai/githost.ai-mirror.env");
 const token = readFileSync(file, "utf8").split("\n").find((l) => l.startsWith("GITHOST_MIRROR_TOKEN="))?.slice("GITHOST_MIRROR_TOKEN=".length).trim() ?? "";
 if (token === "") throw new Error(`no GITHOST_MIRROR_TOKEN in ${file}`);
 const say = (s: string): void => console.log(`${new Date().toISOString().slice(11, 23)} ${s}`);
