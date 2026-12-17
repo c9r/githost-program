@@ -1425,3 +1425,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - **Must 1:** `flown` admits the whole cover through `lane.admit` (the request path) with cap JOB_WAIT_CAP 30 min. At the front of the builds FIFO it holds every repository's clones, which go busy at 120 s. Fix: request semantics with WAIT_CAP, as the clone it replaces.
   - **Must 2:** a cover that fails before its flight is known (busy, lost, a fill failure) leaves followers waiting COVER_FOLLOW_WAIT 60 s × FOLLOW_OPENS 5, then failing. Before, waiters were woken and went to the engine. Fix: a `wait` follow that ends unknown asks RepoDomain again rather than reopening.
   - Note: sweep now treats cover and clone flights of a repository as one slot.
+  - eng-flight agrees on Must 1: request semantics with WAIT_CAP, not admit_job, and no flight.rs change for either fix.
