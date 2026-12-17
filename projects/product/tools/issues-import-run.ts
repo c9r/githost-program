@@ -160,12 +160,32 @@ if (!run) process.exit(0);
 // ---- the run
 const host = new URL(api).host;
 let calls = 0;
+/** Wait `ms` without a timer: the run is synchronous, call after call. */
+const pause = (ms: number): void => {
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+};
+
+/**
+ * One call, paced (a secondary rate limit answers 429 past a burst): a 429 waits its Retry-After, or a
+ * minute, and tries again, up to 10 times, each counted against --max-calls.
+ */
 function postSync(path: string, body: unknown): { status: number; json: unknown } {
+  for (let tries = 0; ; tries++) {
+    const r = postOnce(path, body);
+    if (r.status !== 429 || tries >= 10) return r;
+    const wait = Number(/^retry-after:\s*(\d+)/im.exec(r.headers)?.[1] ?? "60");
+    console.log(`  (rate limited: waiting ${wait} s)`);
+    pause(wait * 1000);
+  }
+}
+
+function postOnce(path: string, body: unknown): { status: number; json: unknown; headers: string } {
   if (calls >= maxCalls) {
     console.log(`\nStopped at --max-calls ${maxCalls}: run again to go on (imported files answer as is).`);
     process.exit(2);
   }
   calls += 1;
+  pause(250);
   // gh api -i: the status line and headers, then the body; a non-2xx exits 1 with the same output.
   let out = "";
   try {
@@ -178,14 +198,15 @@ function postSync(path: string, body: unknown): { status: number; json: unknown 
     out = typeof e === "object" && e !== null && "stdout" in e ? String(e.stdout) : "";
   }
   const status = Number(/^HTTP\/[\d.]+ (\d{3})/.exec(out)?.[1] ?? "0");
-  const text = out.split(/\r?\n\r?\n/).slice(1).join("\n\n");
+  const [headers = "", ...rest] = out.split(/\r?\n\r?\n/);
+  const text = rest.join("\n\n");
   let json: unknown = text;
   try {
     json = JSON.parse(text);
   } catch {
     // Not JSON: kept as text for the message.
   }
-  return { status, json };
+  return { status, json, headers };
 }
 const stop = (what: string, r: { status: number; json: unknown }): never => {
   console.log(`\nStopped: ${what} answered ${r.status}: ${JSON.stringify(r.json).slice(0, 500)}`);
