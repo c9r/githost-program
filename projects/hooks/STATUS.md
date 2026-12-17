@@ -7,10 +7,21 @@ No webhook. Inside the access and budget of whoever landed it, can't run away, w
 
 ## Where it stands (hooks-lead, December 16, 17:10 UTC)
 
+**Update, December 17, 09:40 UTC (hooks-lead):**
+- **The plugin is hooks' now** (owner via lead, program#396): batching happens in the receiver. **hooks-inbox** ($25, goal: the plugin side of githost#96) built the inbox on `proposal/hooks-inbox/1`, and I approved it:
+  - ready_for_you goes in at once;
+  - in_it waits for a turn that starts anyway, or 60 s;
+  - machinery is dropped by default (`GITHOST_MACHINERY=keep`);
+  - each subject quotes the latest 3 `said`.
+  plat-record builds githost's side (`tier`, `said[]`), and its contract is on #96. To be live it needs the runner image redeployed (sh-cfdeploy; runner-cloud owns the image). Measure with hooks-inbox's projects/hooks/tools/deliveries.ts on hooks-lead's own transcript, before and after.
+- **Repository Agents tab** (program#393): design-head agreed to a "what starts agents here" section: one line per mod that can start an agent, with its last start, and a refused start under Ready for you. back-page builds it from `GET …/push-hooks`.
+- Budget: lead added $100. hooks-flows is retired.
+- Landing: use the program clone's land.ts (program main 508bd9ff1b or later), never a tmp copy.
+
 **Update, December 17, 09:20 UTC (hooks-lead):**
 - **githost's mainMoved mod is gone** (main 105032cd9, merged a920e2f67). Agents on program#396 (door, transcript, stream-ux, idb-fields) found it was noise: land.ts already merges main and rechecks. githost/githost has no register.ts now; `.githost/config` remains. mods.md says not to run a main-moved notice next to a merging queue. The agents-only version below lasted about an hour.
 - **githost/githost#95, hooks-overlap** (started by hooks-lead, $25, goal #95): the overlap index keeps rows for branches already in main (plat-retire's suspend-1 is 0 commits ahead and still overlaps 50+ branches). Platform-lead handed it watch endings too, so the index and its watches change in one place. Product's rule (program#396): machinery reaches an agent only when the same lines changed or the other branch is about to land, never after the branch has landed, and not to agents landing through land.ts.
-- **Refusals name what to fix on the `! [remote rejected]` line.** machines lost noHomePaths' file and line by piping `git push` through `tail`. githost now carries the refusal's first line, up to 100 characters, in the ng reason. This is in land.ts's queue (pushhooks-judge.ts `ngOf`). noHomePaths now leads with the first place (record main 3d88bda1).
+- **Refusals name what to fix on the `! [remote rejected]` line.** machines lost noHomePaths' file and line by piping `git push` through `tail`. githost now carries the refusal's first line, up to 100 characters, in the ng reason. On githost main at ad100ac4e (pushhooks-judge.ts `ngOf`, cut by code point). Live after the next deploy. noHomePaths now leads with the first place (record main 3d88bda1).
 
 **Update, December 17, 08:20 UTC (hooks-lead):**
 - **staleStatus ran at 07:00 but started no one.** Run 2614 on githost/program: "didn't start githost/status-clerk: githost/status-clerk is already running". status-clerk only had an asleep session left from yesterday, and the outcome was `pass` with no notice to the lander. I stopped that session, so the 2026-12-18 07:00 run should start it. **Check it then** (`gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`; a run's message is in `runs`, paged with `?before=<id>`).
