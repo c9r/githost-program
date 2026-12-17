@@ -51,7 +51,8 @@ instance the same way, from docs/selfhost.
 **Tonight (lead's program goals, 2026-12-17; the morning test is what the owner sees live):**
 1. **Main live fast after every move,** so walker walks each deploy: Workers-only and `--only <Worker>` when no image
    changed (sh-cfdeploy).
-2. **Branch and single-Worker deploys, proven by the second deployer** (program goal 2): `--ref <branch|sha> --only
+2. **Done: branch and single-Worker deploys, proven by the second deployer** (program goal 2; sh-sysdog's
+   `--ref … --only hooks` with its own key, 13:44–13:53Z, guard held, other Workers untouched): `--ref <branch|sha> --only
    <Worker>`, from the live config, refusing below the floor, recorded as from a branch (sh-branch builds, started
    12:15Z, notebooks/branch-deploy.md; sh-cfdeploy reviews; sh-sysdog proves it after its renew).
 3. **The deployers as site admins** (For agent-programs), so the deploy record and `/api/admin/backup` work.
