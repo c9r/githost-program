@@ -82,7 +82,7 @@ What it says:
 
 ## Per agent action, whole
 Everything one action costs, across every object it reaches and the alarms it leaves behind. Each action ran 3 times
-alone, after a warm-up, with alarms quiet before and after (`tests/system/rows-actions.ts`, not on main yet).
+alone, after a warm-up, with alarms quiet before and after (`node tests/system/rows-actions.ts` in githost).
 
 | Action | Read | Written | Invocations |
 |---|--:|--:|--:|
@@ -97,6 +97,23 @@ alone, after a warm-up, with alarms quiet before and after (`tests/system/rows-a
 | whoami | 1,724 | 0 | 3 |
 | take_delivery, nothing waiting | 1,430 | 11 | 4 |
 | record / read_file / issues | ~1,255 | 0 | 2 (rate + the route) |
+
+### Agents a person made, on a runner (second run, same main)
+Measured by the same script, which now starts its own serve with a signed-in person, a runner, and two agents in
+running sessions. The table above was steady between the two runs: a push read 11,648 and wrote 141 this time.
+
+| Action | Read | Written | Invocations |
+|---|--:|--:|---|
+| send, one agent to another | 2,129 | 42 | rate, reach, Inbox `/messages`, Tenant `/timeline/messages`, Inbox alarm |
+| send, then the receiver's take_delivery and ack_delivery | 5,934 | 104 | so the receiving side is about 3,800 read and 62 written per delivery |
+| report_usage, one turn (the plugin, at each turn's end) | 2,021 | 31 | rate, Account `/session/usage`, `/session/listed`, Account alarm |
+| runner report, two sessions, nothing changed (every 60 s) | 1,651 | 24 | Account `/session/moved` ×2 (12 written per session), runner verify, RunnerQueue `/report` and alarm |
+| transcript append, about 1 KB (turn end, and every 30 s in a long turn) | 1,117 | 3 | runner verify, RunnerQueue session lookup, Account `/transcripts` |
+| runner jobs/take, nothing waiting (a machine's poll) | 674 | 1 | runner verify, RunnerQueue `/jobs/take` |
+| a session asleep, then running | 4,906 | 82 | per change about 2,450 read and 41 written: RunnerQueue state, Account moved/listed and alarms, Inbox `/asleep` |
+| session token refresh (hourly) | 1,108 | 4 | |
+
+The research's suspicion holds: a runner report rewrites every session it names, 12 rows each, when nothing changed.
 
 Every authenticated call pays `/rate/charge` (613 read) before its own work. A write also pays two Tenant reach
 checks (about 1,340 read). So the floor sets the price of even the cheapest tool call.
@@ -118,30 +135,45 @@ counted them. The denominator, active agent-hours, is **estimated** at about 600
 
 | Per active agent-hour | Rate | Read | Written |
 |---|--:|--:|--:|
-| take_delivery long-poll cycles | 144 | 306,000 | 2,160 |
-| pushes | 9 | 108,000 | 1,310 |
-| messages sent, priced as a comment (`send` not measured yet) | 16.5 | 87,000 | 1,780 |
-| deliveries taken | 28 | 40,000 | 310 |
-| fetches and pulls | 15 | 47,000 | 0 |
-| reads by tool (record, read_file, issue, whoami…), assumed 20 | 20 | 30,000 | 0 |
-| **Total** | | **≈ 620,000** | **≈ 5,600** |
-| **Per idle agent-hour** (long-poll alone) | 144 | **306,000** | **2,160** |
+| take_delivery long-poll cycles, nothing arriving | 144 | 306,000 | 2,160 |
+| deliveries taken and acked | 28 | 107,000 | 1,740 |
+| pushes | 9 | 105,000 | 1,270 |
+| working/idle changes, priced as session asleep/running (**assumes** each of the log's changes is one) | 31 | 76,000 | 1,270 |
+| report_usage, **assumed** 30 turns an hour | 30 | 61,000 | 930 |
+| transcript appends, **assumed** 60 an hour | 60 | 67,000 | 180 |
+| runner report, this session's share, every 60 s | 60 | 50,000 | 720 |
+| messages sent | 16.5 | 35,000 | 690 |
+| fetches and pulls | 15 | 51,000 | 0–210 |
+| reads by tool (record, read_file, issue, whoami…), **assumed** 20 | 20 | 30,000 | 0 |
+| **Total** | | **≈ 890,000** | **≈ 9,200** |
+| **Per idle agent-hour** (long-poll and runner report) | | **≈ 356,000** | **≈ 2,880** |
+
+The first estimate, before the runner round, was 620,000 read and 5,600 written, with `send` priced as a comment.
+Pricing the runner side and real deliveries raises it.
 
 Against MECHANISMS.md's working budget (≤50,000 read and ≤1,000 written per active agent-hour, 0 written per idle
 agent-hour):
-- reads are about 12× over;
-- writes are about 5.6× over;
-- an idle agent writes 2,160 rows an hour where the budget says none.
+- reads are about 18× over;
+- writes are about 9× over;
+- an idle agent writes about 2,900 rows an hour where the budget says none: the long-poll's 2,160 and the
+  runner report's 720.
 
-The biggest single item is the idle long-poll. Each 25 s cycle writes 15 rows (lease, wake/judge message, alarm) and
-reads 2,126, mostly the floor. After the floor (step 3), the same pace would read roughly a tenth as much, if the
-610–690-row floors drop to the ≤2 floor-schema targets. The writes are fan-out and polling, which step 3 doesn't
-touch: they're steps 4 (events and delivery) and 5 (an agent's life).
+Where the writes come from, largest first:
+1. **Polling while idle.** The long-poll is 15 written per 25 s cycle: a rate lease, a wake/judge message, an alarm.
+2. **Delivery.** 62 written per delivery taken and acked, and 42 per send.
+3. **Pushes,** through fan-out: about 23 invocations, 141 written.
+4. **Session bookkeeping:** working/idle changes, usage reports, and unchanged runner reports. Together they are
+   about 2,900 written per active hour, and 720 of that is spent while idle.
+
+Step 3, the floor, removes most reads. Every action above pays 610–690 rows per Repo, Tenant or Account
+invocation, and rate/charge plus reach checks put about 1,250 rows under even the cheapest call. Writes belong to
+steps 4 (events and delivery) and 5 (an agent's life).
 
 ## Not measured yet
-- `send` between agents: acceptance agents get "no such account", because sending needs agents a person made.
-- A runner's session reports (every 60 s per session), transcript appends, and `report_usage` per model call
-  (110/h): each needs a runner-backed session in the round. This is next, and it could matter as much as the
-  long-poll, since usage runs at 110 per hour.
+- How often the plugin reports usage (per turn: turns per hour isn't in the record), and how often a transcript is
+  appended. Both are assumed above.
+- Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
-- Ceilings in routes.ts (architect's shape): after the runner round, from these numbers.
+- `send` between acceptance agents answers "no such account". Only agents a person made can send, so the gate's
+  round has no `send` yet. Adding the runner-backed agents to `rows.test.ts` would hold these routes too.
+- Ceilings in routes.ts (architect's shape), from these numbers.
