@@ -523,3 +523,9 @@ runner-kit's snapshots exist.
   person isn't surprised. If they are, read only at `start` and add a "rebuild" act.
 - That features install on our image (trixie) as on Debian/Ubuntu bases, and reach ghcr.io (runner-cloud's).
 - That nobody relies on Codespaces' prompt among several named configs. An agent takes the first by name.
+
+**An open shell or tunnel doesn't outlive the right to open it (rev-auth, 2026-12-17).** auth's Account relays every shell
+(and, later, every tunnel). Traffic in either direction re-runs `requireMachineOpener` once 5 minutes have passed since
+the last check. A refusal (removed from the chain, Remote Control switched on, the agent retired) closes both ends with
+4403 and records `closed`. A gate that can't be asked (a failed read) leaves the shell open until the next check. So the
+worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tested with a real socket.
