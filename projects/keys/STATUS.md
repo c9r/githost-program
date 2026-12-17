@@ -11,12 +11,9 @@ GitHub, and the store for the owner's Claude login under Remote Control.
 
 githost's main and v* tags reach the public GitHub mirror (c9r/githost) from githost.ai, through a saved key the door holds. Seen with a real push, and agent-programs' own publishing loop switched off.
 
-**On githost main and deployed:** the mirror. What's left:
+**On githost main and deployed:** the mirror, and the mirror as a key's user (/26, e69f1077e). The mirror's key door doesn't yet survive an engine restart (runner-cloud's githost#87 pattern);
+keys-run has that. What's left:
 
-0. **The mirror as a key's user** (giving a saved key to the mirror; the engine's `mirror-key` claim, bound to the
-   repository) is keys-store's `proposal/keys-store/26`, built on /23. It passed keys-lead's review on 2026-12-17 and
-   is waiting for a security pass on the new claim, then landing. Until it's in, main's mirror refuses every key. The
-   mirror's key door also has to survive an engine restart (runner-cloud's githost#87 pattern); keys-run has that.
 1. **The owner sets the mirror up** on githost/githost (Settings › Mirror). `MIRROR_TOKEN` is already saved there
    (github.com only, the two git calls on /c9r/githost.git). Giving it to the mirror and setting the mirror up need a
    signed-in person: an agent can't. Not done as of keys-run's read of
