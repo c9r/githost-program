@@ -11,6 +11,20 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
+## 2026-12-17, deployed 29f951fd7ad1 (seventh walk, and the owner's frames)
+
+The owner's frames were shot at 15:35 UTC. All 42 are 200 as c9r. The frames of the deploy before, ecc4981b593a, are in owner-view too: all 200, and not read separately. My walk covered all 106 routes at 390 and 1440, as walker. It had to be restarted, because a session renew wiped `walk/node_modules` mid-walk.
+
+**Fixed live:** no route answers a refusal with a 500 any more. /settings/runners, /githost/githost/settings/actions and /orgs/githost/agents each give a 403 "Not yours to see… Whoever made you can give you more." That's plat-walkfix/2's one mapping in the web middleware. Every other status is the same as at 62d37cdd. The commit page loaded in 2.9 s at 390 and 1.5 s at 1440 in this walk.
+
+**The owner's view:**
+- lead's agent page now has "Talk live" and the note box under the On card. The header plumbing is still there ("for c9r, with githost", "On its runner", tokens).
+- lead's session page is now 104,900 px at 390 (79,400 at 62d37cdd). It grows with every delivery, as sent to transcript.
+- Home still opens with the 30 trial PRs.
+- /agents, /agents/tree, /agents/stopped, /settings/agents and project-1 are byte-identical to 62d37cdd's.
+
+**From design-head:** what the owner or c9r reads gives times in Pacific or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
+
 ## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
 
 Deployed at 13:35, but all 8 Workers were on it only at 13:42 (sh-cfdeploy). It carries transcript's session page (309709e16) and keys-web's mirror fix (acd143fdf). It doesn't carry feeds' Home stack.
