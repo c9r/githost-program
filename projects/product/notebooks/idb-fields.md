@@ -338,3 +338,5 @@ On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one rev
   - 1 is a localhost noreply (#192).
   - 7 comments have no signer in the record (#204, #372, #344 ×3, #346 ×2). Not investigated.
 - The audit log can't be read through the API, so the `recredited` entries weren't checked from outside.
+- **Final (13:50Z):** c9r's 14 more lines (969db2566, the localhost plat-actors one included). The driver ran once more, 474 calls with no stops. Openers (388): 8 push, 193 mapped, 187 placeholder, 0 ghost. Comments (539): 127 push, 265 mapped, 140 placeholder, 7 ghost. The 7 are comments with no signer, left as ghost by product-head's call. The import is done; lead takes administration on program back.
+- Gotcha: run the driver with `--mapping` (the committed file). Without it, its pre-check refuses the real agents' legacy names before making any call.
