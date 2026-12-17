@@ -349,3 +349,19 @@ Landed later, 2026-12-16/17 (plat-actors), on githost main:
 learned: landing from a second worktree of the same clone works (the lock and queue are refs). But a
 session restart mid-land leaves `refs/land/lock` held, so after a restart check `git ls-remote origin
 refs/land/lock` and delete your own.
+
+## 2026-12-17, plat-actors: web #68 and the subrequest count's alarm overlap (#74)
+
+landed:
+- 21d8dea24: a comment byline keeps an agent's login whole at 390, and the agent pill wraps after it (#68, item 3).
+- c954912c6, then f79f88c66: a long inline formula scrolls inside itself. WebKit gives inline `math`
+  display: inline, where max-width and overflow don't apply, so the renderer wraps it in
+  `span.math-inline` and the wrapper scrolls. design-head measured both engines.
+- 7a0dc9021: tests/system's count shares a request's calls made during an alarm of its Worker. The
+  request is held to its bound on its own calls alone, and the pair to the sum of their bounds.
+  WAIVERS is gone.
+
+learned: workerd's spans give nothing to attribute by. A kept-removed dump had empty attributes on
+every invocation and call, and no parent in another trace, so timing is the only signal. Don't wrap
+land.ts in `timeout`: a landing queued behind others runs past 10 minutes, and a kill mid-engine-tests
+reads as an engine failure.
