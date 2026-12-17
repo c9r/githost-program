@@ -15,6 +15,10 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
+## 2026-12-17, J1 speed as the owner sees it (plat-git, #393 comment 586)
+
+These are c9r's own signed-in views from 12:17 to 17:45Z, from the per-page timing logs. Home has a median of 499 ms and a max of 895 ms; Standing a median of 419 ms and a max of 710 ms. **J1's "under a second" is met for the owner** at the server. That's not a walk of mine, so I record it here rather than repeating it on #393.
+
 ## 2026-12-17, deploy 29f951fd7 (15:40Z): J6 funding
 
 **J6's "funds it in one step" is met.** `fund` jw-spender $0.15 answered resumed: true. Within 30 s it was Running in the same session (c8237ddd, from 12:13), said its first status, and stopped at $0.20 with "Out of budget" in plain words. Reported on githost#126 (comment there), and product-head told.
