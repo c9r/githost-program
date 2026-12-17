@@ -28,12 +28,14 @@ So it isn't 4 KiB pages swapped. Something on the way queued about ten chunks of
 | case | when | shape | inside a deploy? |
 |---|---|---|---|
 | sh-sysdog's 3 downloads | 15:09:59–15:10:11Z | one chunk ahead of ~10 | **yes**: cs-1, uploads ~15:08–15:10, changeover to 15:16 |
-| the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **during a deploy, but before gh-engine moved**: e1b4df38f uploaded gh-hooks at 07:26:53, then nothing for 3 minutes (likely the image push to the registry), then gh-engine at 07:29:57 and the other six by 07:30:55 (sh-cfdeploy, from Cloudflare's version list) |
+| the bucket pack 61a7891e | 07:27:20Z | header at 8192 (map not known: there's no good copy here) | **yes, inside gh-engine's upload**: its version's time is when the upload *finished*; it spends ~245 s preparing its 5 images for the Containers runtime first (sh-cfdeploy). Detail: e1b4df38f uploaded gh-hooks at 07:26:53, then nothing for 3 minutes (likely the image push to the registry), then gh-engine at 07:29:57 and the other six by 07:30:55 (sh-cfdeploy, from Cloudflare's version list) |
 | the lost start (acceptance/…-other) | the 03:17 run, early | the body lost its first ~20 KB: short, not reordered | no deploy recorded between 03:02 and 04:23 |
-| program-history's export POST answer, 25,690 B via BackupEgress | 10:09:01.318Z | full length, different from its digest | **likely yes**: a githost.ai version at 10:09, 8c7bf0197 settled 10:17 (selfhost-lead, from sh-cfdeploy's diff); first/last upload and whether gh-engine was in it asked of sh-cfdeploy |
-| r112's `commit_pushes?after=385000` page, 1.3 MB via BackupEgress | 07:20:17.979Z | full length; a row's bytes appear mid-JSON (fits a chunk out of place) | **no**: the last change ended ~06:26, and e1b4df38f's first upload was 07:26:53 |
+| program-history's export POST answer, 25,690 B via BackupEgress | 10:09:01.318Z | full length, different from its digest | **yes, inside gh-engine's upload**: 8c7bf0197 uploaded gh-hooks at 10:07:15 and gh-engine's version appeared at 10:09:41, after its image-prepare step |
+| r112's `commit_pushes?after=385000` page, 1.3 MB via BackupEgress | 07:20:17.979Z | full length; a row's bytes appear mid-JSON (fits a chunk out of place) | **no Worker moved**, but CI run 722's engine build ran 07:16:05–07:23:36; when it pushed to the registry is asked of runner-box |
 
 So "only during deploys" isn't shown: four of five cases fall in or near a deploy, but r112's page came 6.5 minutes before any Worker moved (unless e1b4df38f's deploy was already doing something before its first upload). Both of those came through BackupEgress (an HTTP intercept), the 07:27 upload went out to the internet, and the 15:10 downloads came through the key door (an HTTPS intercept). What all of them share is the Container's outbound path, in both directions. sh-sysdog's quiet baseline soak tests the no-deploy case directly.
+
+**So far:** each of the reorder cases placed (07:27, 10:09, 15:10) falls in gh-engine's image-prepare step, while wrangler prepares the engine's images for the Containers runtime. The fourth (07:20) may fall in a CI image push. The lost start (03:17) is a different shape and isn't placed.
 
 ## The probe
 
