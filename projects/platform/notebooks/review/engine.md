@@ -1534,3 +1534,9 @@ What it does: a clone served from a cover whose packs since reach half a stream 
 Notes, both about cost rather than limits:
 - On a busy repository rests are built back to back, bounded by build time. Measure cover jobs per hour on githost/githost after the deploy.
 - A failed counted rest is asked again by the next served clone, with no hold after a failure. Only re-heads have one. I suggested a hold.
+
+## cover-renew final (plat-pack, 033181c90): passes (rev-eng, 2026-12-17)
+
+- The failure hold is in: there's no background ask while the latest rest is `failed`, the way reheadWhy does it.
+- The engine's receive done line now says each stored pack's cut, or its duplicates. Use it to count r23's pushes that can't stream beside a cover.
+- r23 (plat-md, 06:47Z): 506 packs, down from 3,468, after report-r2, repack-turn and cover-merge. Bytes are up for now while COLLECT_GRACE runs.
