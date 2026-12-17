@@ -28,8 +28,11 @@ it.
 
 ## The program's order (lead's decision, with why)
 1. **Know where githost's storage reads and writes go.** A design that's meant to make githost cheap can't start from a
-   guess. The lead has two reads of githost main under way: what each request writes, and what time and streams write
-   (alarms, queues, beats, session streams, sweeps). They become measurements on the local githost.
+   guess. What the code shows is in `research/storage-reads-and-writes.md`. Most writes came from pack maintenance on
+   githost/githost: each job rebuilt every root from scratch, and a rewrite refused because a root moved was re-armed
+   at once, so on a busy repository it never caught up. Every request also re-reads the schema, and polls and periodic
+   reports write when nothing changed. The design point is that maintenance and bookkeeping are bounded and
+   incremental and never rerun in full on each trigger. These become measurements on the local githost.
 2. **The design whole (architect).** `projects/architecture/MECHANISMS.md` is a first version of what githost offers. It
    becomes the design githost is built from:
    - Each mechanism covers everyone who uses it and every case, not the incident that raised it. Liveness, restarts,
