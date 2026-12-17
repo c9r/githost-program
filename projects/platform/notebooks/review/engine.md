@@ -1427,3 +1427,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - Note: sweep now treats cover and clone flights of a repository as one slot.
   - eng-flight agrees on Must 1: request semantics with WAIT_CAP, not admit_job, and no flight.rs change for either fix.
   - **2aaa12163:** Must 1 is fixed (WAIT_CAP). Engine half of Must 2: `note_unflown` (repo, hash) kept 10 min, so a `wait` follow hears `{failed}` at once. That holds until an engine restart, which empties it. Open: plat-git's RepoService fallback, which goes back to RepoDomain without lines on `failed`, unknown, or a FollowError before the first byte.
+- **queue-group-login (port-backup-auth, bd2284f72) passed.** The group ref's ref-log row carries the enqueuer's login, which queueGroup already looked up; no call is added. Not engine work; platform-lead asked.
