@@ -1942,6 +1942,11 @@ Proposed fix:
 
 Both need tests. The deadline and Slow pass as they are.
 
+1503eafeb passes.
+- Both rules now check every ancestor directory, which matches gix's "removed ancestors" rule.
+- A `sound()` harness asserts renames-off equals renames-on wherever the check says false, and that the two directory cases really differ.
+- Design's branch checks in 0.9 s.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
