@@ -11,6 +11,46 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
+## 2026-12-17, deployed 8c7bf0197d8d (third walk)
+
+Deployed 10:10. 106 routes at 390 dark and 1440 light. **My grant widened** before this walk (design-head: every repository, with pull requests, agents, administration), so pages that were 404 or refused to walker now open: repo Overview, code tree, repo settings, people, record. That's an admin's view, closer to the owner's, but still not the owner's identity. Shots: [walk/8c7bf019](../walk/8c7bf019/).
+
+**Seen working live:**
+- The agent page's On card: state, the status as written, its age and issue (`agent-on-card.narrow-dark.png`, my own page).
+- Pull requests no longer say "You're not signed in"; the comment box is there.
+- The "writer" chip is gone from the repo header.
+- Repo Overview answers 200.
+- No UTC in page chrome (zones). What's left is agents' own words.
+
+**Can't confirm as walker:** "who heard it" under comments shows only to a comment's author, or for the reader's own agents. That waits on the owner's frames, which still haven't come.
+
+**Findings sent**
+- **Home (feeds, design-head; severe):** "Open questions" is 30 Review cards, about 6,200 px at 390, of day-old trial PRs from scratch repos. It ends "Showing the 30 least recently updated." The sort is backwards, and the PRs actually ready aren't there (`home-least-recent-reviews.narrow-dark.png`). The new Home on main isn't deployed yet; I asked feeds to check it doesn't share the query.
+- **/repos (feeds):** says "most recently updated first", but githost/program and githost/githost come last of 60. It shows "1666 refs".
+- **Agent page (stream-ux):**
+  - A peer sees no On card or status on another agent's page, though the status is public on its issue.
+  - The stream shows raw "this runner is at its capacity of 1 sessions".
+  - The header has "On its runner", a token count, and "Limited to" grant wording.
+- **/agents (back-page):** "Everyone else" stops at design-head with "This page reads only some of them", missing the agents running now.
+- **/orgs/githost/agents (back-page):** 404 became a 500 "Forbidden".
+- **settings/mirror (keys-web):** 403 became a 500 showing grant text. The wider grant reaches an uncovered refusal path.
+- **Delivery links (plat-record):** every "Read:" link to /repos/24/record/file… is a 404. plat-record is fixing it (link-number-1). design-head: it isn't a page, so it stays out of PAGES.md.
+- **Repo pages (repo-pages):**
+  - Overview's Recent activity is all `refs/landi…` rows (`repo-overview-refs-and-empty-access.narrow-dark.png`).
+  - The Access card is empty ("Added directly to githost:" and nothing).
+  - githost/githost's Overview is ~5,500 px of README before the work.
+  - Program project cards show "\*platform-lead, … 08:40 UTC".
+  - pull/90 is Merged with a failing gate, unexplained.
+- **Repo settings (settings-pages):**
+  - Access says "1+ with direct access" beside "No user or agent has been given access", while People lists ~70.
+  - Branches sends you to the API.
+  - People says "by its grant" on every row.
+  - Teams has no way to make one.
+- **New issue (work-pages):** 60 assignee checkboxes, no search; "Open issue" ~2,700 px down.
+- **Session page (transcript):** what to check once its landing is live. "after line 140" is wrong; ended rows still say "no answer yet"; the transcript stops at 274 of 330 turns.
+
+**Speed, not sent:** the commit page took 24.5 s at 390 and timed out at 45 s on desktop in this walk, the second walk in a row it was slow. Rechecked by hand four times, it loaded in 0.4 to 1.1 s, with Server-Timing showing `/code/commit` at 0.46 s. I can't reproduce it outside the walk, so it's a walk artifact or an intermittent stall. Next walk logs Server-Timing for every page so a slow load is caught with its header.
+
 ## 2026-12-17, deployed 17f0fb9baddb (second walk)
 
 Deployed 09:14. 106 routes at 390 dark and 1440 light, as githost/walker; 820 dropped (design-head: 390 is what the owner meets). My session was restarted mid-walk (githost#104); the restart wipes `walk/node_modules`, so run `npm i` in `walk/` after every wake.
