@@ -2072,3 +2072,11 @@ The issue page asks for the assignable list beside the conversation, for anyone 
 - The rejection is caught as a value, so an early return leaves nothing unhandled.
 - The worst-case subrequest count is unchanged.
 - The list is readable by any reader of the repository, so nothing leaks.
+
+## stuck stopping (plat-watch/2, 668350b41): passes (rev-eng, 2026-12-17)
+
+Outside the engine, at the author's request. Each move to stopping queues `session/stuck` 30 minutes on. If the session is still stopping with the same `since`, its creator gets one line.
+- The match is exact: moveSession sets `since` only on a state change.
+- It's bounded: one message per move plus at most 4 retries, each 1 subrequest from the Account DO.
+
+Nit: the existing stall line's facet key moves from `stall` to `stalled`, so a stall thread open at deploy won't net.
