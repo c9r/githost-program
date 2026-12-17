@@ -1758,3 +1758,30 @@ Two nits to plat-git:
 - `@./AGENTS.md` isn't normalized: withdrawn. plat-git showed that `importLines` already strips `./`, and a test pins it.
 
 plat-git folds nit 1 into the next change.
+
+## 103 (plat-mainfix, 601ca235b): passes, one should (rev-eng, 2026-12-17)
+
+The change: ref writes mark hidden packs only when they may reach into one.
+- A receive is visibleOnly when every pack in the engine's `used` is closed (unmarked or a move's, or merged into one).
+- A write whose new tips are all visible roots marks nothing.
+- commitFiles on a visible parent, and a merge of two visible roots, are visibleOnly.
+
+`used` (main.rs:2839) is sound for this:
+- it records the first listed pack that holds each reference the push names and each tip;
+- that's exactly the push's edges into stored objects;
+- a 0-object push uses every listed pack, which is conservative;
+- a missing `used` falls back to every listed pack.
+
+The transitive case (closed A, then made B, then hidden H) is covered:
+- the push that wrote A marked H;
+- the scan clears a mark only with `marksClear`, and only when no visible root reaches the pack.
+
+Repacks union their inputs' marks. Rewrite outputs get UNKNOWN_TIP, and the rewritten pick is refused as stale, so the race is a plain push's.
+
+Nit: `closed` could filter `!p.hidden`.
+
+Should: `selectRootsAmong` reads every ref per write.
+- It is `IN (SELECT ... FROM refs ...)`, and refs has no index on oid or peeled.
+- 103 now runs it on every write that isn't visibleOnly, and on every commitFiles and merge.
+- Fix: index refs(oid) and refs(peeled), and use per-oid EXISTS.
+- It's a scale cost, not a limit.
