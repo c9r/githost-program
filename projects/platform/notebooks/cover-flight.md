@@ -121,6 +121,81 @@ cold repository's first wave.
 **Assumed:** that the count dominates on a warm engine (33.4 s for the whole of program's 240 MB build), and the fill
 on a cold one. Both are unmeasured on githost.ai.
 
+## Design: a whole cover re-headed from the stored packs, with no count (plat-pack, 2026-12-17 04:00, for rev-eng and rev-wire)
+
+**Why.** A whole cover's first byte waits for gix's count of every object, because git's pack header states the
+count. That's the part of a cold no-base clone that grows with the repository. flight-first fixes who waits, not how
+long. The bar is a first byte within seconds whatever the size, so the count has to go.
+
+**The observation.** Where the stored packs hold nothing that a reader may not be sent, the count is already known:
+it's the number of distinct object ids across their indexes. Every stored pack has its `.idx` beside it in R2. So the
+whole answer is the stored packs back to back, with these changes:
+- one header for the distinct count;
+- each duplicate entry after its first left out;
+- a delta whose base was left out pointed at its base by id;
+- one trailer over everything.
+
+No object is inflated, walked or delta-searched. That's what concat does for planClone today, plus the duplicates,
+and it runs in the container, because merging the indexes and reading the packs by range grows with the repository.
+
+**What a re-headed pack is, exactly:**
+1. **Indexes:** the `.idx` of every visible pack the cover is built from, read from R2 (small: about 28 bytes an
+   object). They're merged in pack order (oldest first). The first pack holding an id keeps it; later entries for
+   the same id are dropped. The count is the ids kept.
+2. **Header first:** `PACK`, version 2, that count. It goes out as soon as the indexes are merged, which takes
+   seconds on githost's figures (two million ids or so; not measured).
+3. **Entries:** each pack's entries are taken in offset order, their bounds coming from its sorted idx offsets, the
+   last ending 20 bytes before its end. They're read by range from R2 (by_range.rs), not filled first.
+   - A kept whole entry is copied as it is.
+   - A kept OFS_DELTA whose base was kept in the same pack has its offset rewritten to the base's new distance
+     (bases precede their deltas, so one forward pass knows it). The offset's varint may change length, and that is
+     the only re-encoding.
+   - A kept OFS_DELTA whose base was dropped as a duplicate becomes a REF_DELTA naming the base's id, which is in the
+     stream earlier.
+   - REF_DELTA entries are copied as they are. Stored packs aren't thin, so every base is in the stream.
+4. **Trailer:** SHA-1 over all bytes sent, computed as they go.
+
+git's index-pack takes this as any pack: an exact count, no duplicate ids, every delta's base present (OFS before,
+REF anywhere). **rev-wire: these four points are the wire claims to check.**
+
+**Where it serves:** as the whole cover's build, inside cover-flight, so nothing on the follow, concat or RepoService
+path changes. RepoDomain marks the cover job `reheaded: true` when its packs are clean (below). The engine's `flown`
+then writes this pack into the flight in place of `write_pack_with`. Its parts, its stored form, its followers and
+its garbage are all unchanged. First byte = the job's way in + reading and merging the indexes + part 0 (1 MiB of
+the first pack's entries). Seconds, with no fill and no count. Without the mark, it's built as now.
+
+**When the packs are clean.** This is what it rests on, and what rev-eng should look at hardest. A re-headed pack
+holds every object of every visible pack, so it's sound only when every visible pack holds only what some ref
+reaches, the same condition planClone's whole-clone stream rests on today. RepoDomain already tracks it with marks:
+- **No hidden pack is marked** (cloneDeclined's first reason). Hidden packs are left out, and no visible pack's
+  delta reaches into one, since stored packs are self-contained.
+- **No visible pack is stray.** A stray tip is one no ref reached when the pack was listed, or a deletion's or
+  forced update's `moved` mark. Until a scan or rewrite clears it, the pack may hold what nothing reaches, perhaps
+  a removed secret, so it's never re-headed.
+  - **The limit, on githost:** every proposal-branch deletion marks packs `moved`, so on r23 most clones would find
+    a stray pack and fall back to today's counted cover.
+  - **The fix, built next (rev-auth's soundness, 95's mechanism):** a `moved` mark is cleared once the engine's
+    reach check finds the refs as they are now reach the old tip.
+- **Every ref, not only clone refs.** A re-headed cover holds what pull refs and queue refs reach too. So, unlike a
+  rest, its served-check (restCovered's move away, 95's suspend, the swap's check) watches every ref prefix. A
+  deleted pull head drops it, or suspends it for the reach check, as a clone ref's deletion drops a rest. That's
+  extra bytes to a clone (objects of open pulls), never objects no ref reaches. An unrestricted reader may read
+  every ref anyway, and only such a reader gets a cover (rev-auth's condition, unchanged).
+- **The caps still hold:** MAX_PACK_OBJECTS and the flight's 2.5 GiB (the size bar's separate problem).
+
+**Rejected:**
+- **Re-heading in concat (the Worker):** merging two million index entries passes a Worker's memory and CPU, and
+  reading 1,926 indexes passes its subrequests.
+- **Streaming duplicates as they are, with the count of entries:** git's index-pack refuses a pack holding one id
+  twice. (I recall this and haven't checked it against current git. It's for rev-wire to confirm, and if git takes
+  duplicates, step 1's dropping is unneeded.)
+- **The engine counting reachable objects but writing stored entries:** that's the walk again.
+
+**Assumed, unmeasured:**
+- reading and merging githost's indexes takes seconds;
+- R2 range reads keep a flight's part writer fed at bandwidth;
+- the extra objects (open pulls, queue refs) are a small share of a clone.
+
 ## Who does what
 
 - **plat-pack:**
