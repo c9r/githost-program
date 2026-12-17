@@ -71,17 +71,40 @@ commit, journey 10's "last deploy" reads it, and `POST /api/admin/instance/deplo
 - Not yet: rollbacks by hand (sh-cfdeploy's `--record-rollback` idea), a branch deploy recorded by
   branch name with `--only` in the payload (no `--only` exists yet).
 
-## Where it stands
+## Where it stands (paused 2026-12-17 by platform-lead: new features wait behind cs-2, the merge queue and architect's map)
 
-All three slices are built and tested on githost branches, not landed:
-- `proposal/plat-deployments/1`: the API (repo aspect, REST, permission) and the pages.
-- `proposal/plat-deployments/2` (on /1): selfhost records deploys; Home's `deploy` reads them; the
-  temporary route removed.
+Built, tested and pushed on githost branches. Nothing is landed.
+- `proposal/plat-deployments/1`, merged with main: the API (repo aspect, REST, the `deployments`
+  permission) and the pages.
+- `proposal/plat-deployments/2`, on /1, merged with main: `pnpm selfhost` records each deploy as a
+  deployment, Home's `deploy` reads it, and the temporary route is gone.
+  - A `--ref` branch deploy has ref = the branch when githost/githost's branch tip is the deployed
+    commit; otherwise ref = the commit.
+  - The payload carries `ref` and `only` (selfhost-lead's ask).
 
-Suites: repo deployments 7/7, api 1273/1273, web node tests 212, astro check 0 errors, engine
-instance and backup workerd tests, deploy-record 5/5. The full engine suite outran a 15-minute
-timeout here and wasn't seen whole.
+Suites on the merged branches:
+- api: 1280/1280.
+- deploy-record and scripts/selfhost: 114/114.
+- repo deployments: 7/7.
+- web: 212 and astro check, before the merge.
+- engine: the instance and backup workerd tests pass. The full engine suite didn't finish here: its
+  wasm build failed with `no matching package named const-oid`, a cargo package not available here,
+  probably a dependency main added. agent-egress failed with it. I haven't checked whether main
+  fails the same way.
 
-Next, once tonight's goals have landed and review/deploy queues are clear: reviews (rev-auth the
-permission, design-head the pages, sh-cfdeploy /2), land with land.ts, sh-cfdeploy deploys, set
-DEPLOYMENTS_REPO=githost/githost in githost.ai's config and grant `deployments: write`.
+Agreed with others:
+- feeds will build Home's line on the new `deploy` shape once /2 is on main.
+- selfhost-lead grants sh-cfdeploy and sh-sysdog `deployments: write` on githost/githost after the
+  deploy.
+- sh-cfdeploy adds `DEPLOYMENTS_REPO=githost/githost` to githost.ai's config vars.
+
+Open:
+- architect was asked whether DEPLOYMENTS_REPO is the right home for the instance's own
+  deploys' repository, and whether Deployments belongs on its map. No answer yet.
+
+To resume:
+1. Merge main into /1 and /2.
+2. Run the engine suite.
+3. Get reviews: rev-auth (the permission), design-head (the pages), sh-cfdeploy (/2).
+4. Land through the merge queue (the program's way now, not land.ts).
+5. Ask sh-cfdeploy to deploy, then do the config and grants above.
