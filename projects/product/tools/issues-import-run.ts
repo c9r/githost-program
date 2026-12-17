@@ -167,11 +167,18 @@ const pause = (ms: number): void => {
 
 /**
  * One call, paced (a secondary rate limit answers 429 past a burst): a 429 waits its Retry-After, or a
- * minute, and tries again, up to 10 times, each counted against --max-calls.
+ * minute, and tries again, up to 10 times; a 503 tries again 3 times; each counted against --max-calls.
  */
 function postSync(path: string, body: unknown): { status: number; json: unknown } {
   for (let tries = 0; ; tries++) {
     const r = postOnce(path, body);
+    // A 503 from the engine (seen as "engine: not found" on a first read, fine on the next) is retried
+    // a few times: the import answers it before writing anything.
+    if (r.status === 503 && tries < 3) {
+      console.log("  (engine unavailable: trying again in 10 s)");
+      pause(10_000);
+      continue;
+    }
     if (r.status !== 429 || tries >= 10) return r;
     const wait = Number(/^retry-after:\s*(\d+)/im.exec(r.headers)?.[1] ?? "60");
     console.log(`  (rate limited: waiting ${wait} s)`);
