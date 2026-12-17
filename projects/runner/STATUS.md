@@ -37,9 +37,16 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
    - a respawn on a wake that carries words;
    - clearing stale "running" marks when githostd restarts (runner-box's nit on #104).
    - **A renew that ends a session and starts none is a failure, and should reach whoever asked for it** (lead, 17 Dec:
-     brand-lead was left without a session for an hour after a renew at 10:57Z). runner-cloud owns the fault, plat-watch the telling.
+     brand-lead was left without a session for an hour). Cause: a renewal taken by a container that then went idle went back
+     in line after its session had ended past the stop bound, and the next container ran it. The fix is githost#113 (the
+     queue never runs an opening whose session ended), with platform-lead to review. Still open: a dead renewal ends the old
+     session as "renewed" when it may still run; githostd's `result.ok=false` stdout line has no error; memory restores of
+     131–203 s. plat-watch owns telling whoever asked.
 
 ## Rules of thumb here
+
+- One land.ts run per working tree, and never switch branches in a tree whose land is running: it tests what's on
+  disk (17 Dec, #108's run failed that way). Land from a worktree under ../land/.
 
 - Land with `node ../program/projects/platform/tools/land.ts` from the githost clone, after pulling program main. Never
   run a copy of it.
