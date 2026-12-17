@@ -229,3 +229,8 @@ login from `claude setup-token`, and that a container's start options can carry 
 - **runner-cloud agrees:** only the sealed box is in DO storage, and the opened value only ever in
   memory. A new or rotated runtime token takes effect at the agent's next container start. After a leak,
   "restart now" (a stop and start) applies it at once, and the secret's page says so.
+- **Changed by keys-lead: the runtime credential comes with each call's spend answer,** not with the start.
+  The gateway already asks auth's spend before every Claude call, and that answer carries the current box
+  (spendOf's `box`). keys-store's lookup goes behind it, so a rotated or revoked token is picked up at the
+  next call, with no extra subrequest. It's opened in memory only. The start answer drops `runtime`, and
+  the other secrets keep GitHub's next-start rule.
