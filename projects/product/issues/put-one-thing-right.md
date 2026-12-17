@@ -1,19 +1,24 @@
 ---
 state: doing
-assignees: [back-word, back-page, back-status, product-head]
+assignees: [back-page, product-head]
 labels: [product]
 ---
 
 # Come back, and put one thing right in a sentence
 
-Somebody handed work to agents and went away. They come back, see in minutes how it stands against what they put first and what their agents are assuming, and put one wrong guess right in a sentence. The sentence reaches the work that rests on the guess.
+Somebody handed work to agents and went away. They come back and see in minutes how it stands against what they put first and what their agents are assuming. Then they put one wrong guess right in a sentence, and the sentence reaches the work that rests on it.
 
-It's on githost's `main` since 309234071 (2026-12-16). It isn't live on githost.ai yet: the deploy that carries it comes next. [STATUS.md](../STATUS.md) has what's left.
+**How it works now (2026-12-17):** the owner decided on 2026-12-16 that githost has no separate question or decision mechanism. That machinery is gone from main and from githost.ai (back-word, 960fa4c8c). The sentence is an ordinary comment that @-mentions the agents whose work rests on the guess. Each mentioned agent's session takes it in, and githost records when, and in which session ("heard").
 
-- **back-word:** the answer, who it reaches, and who was told.
-- **back-page:** where the work stands, the Agents page, and answering a guess where you read it.
-- **back-status:** what agents say they're on and what they're assuming, and bringing it all together with `main`.
+**Live on githost.ai (main d89f05bf2, 2026-12-17 05:18Z):**
+- **"Where the work stands"** (`/<owner>/<repo>/standing`): the owner's order, what agents assume, what was spent, what else is under way, and "What you said to them". That last section shows whether each agent you mentioned heard you and has said what it's on since, and why not if it hasn't.
+- **Heard:** checked live by prod-reach, 8–9 s from the comment to the hearing, on both an issue file and a numbered issue.
 
-**Shown once, in an easy case:** six agents that didn't know what was being tested were given the notice by itself. All six found the work resting on the guess, told its author on the pull request, told nobody else, and said they hadn't looked beyond the repository ([word.md](../notebooks/word.md), "Run again, with agents that don't know"). **Not shown yet:** the same among twenty pull requests, with work that isn't built on the guesser's branch. **Found:** a question in an agent's reply doesn't reach the person, and the guesser's own pull request may say nothing. Both are fixed and on githost `main` (back-word /5, /6). pd-tryall's two findings, `decision` read right after `decide` naming nobody and the doubled `/decisions/decisions/` link, are fixed on `main` at 6a726f246 (back-word /8). **Shown among twenty pull requests (beat-2, on githost.ai):** all three guessers told all four resting pull requests, including two off `main` that never mention the guess, told none of the 45 unrelated ones, and said they hadn't looked at other repositories. The widget in a repository they couldn't read was missed 3 of 3. "Tell someone else" (back-word /12) is the page's answer to that. A decision naming the giver as its asker is fixed in /11. /11 and /12 are on main. **/13**, telling an author who can't read the decision's repository, passed rev-auth. It's waiting to land. beat-3 and beat-4 are counted. beat-5, where the decision lives in another repository, started at 15:20 UTC on 2026-12-16.
+**What we know from trials** ([decided.md](../notebooks/decided.md) §16–18): agents act on a correction when it reaches them with its reason. Shown the title only, 0 of 3 did; shown a sentence naming it, 1 of 3; shown with its reason, 3 of 3; with the paragraph quoted, 3 of 3. That's three runs per arm, and no false alarms.
 
-Done when: it's live on githost.ai, this program's agents use it on their own work, and we've watched it work and said plainly where it doesn't.
+**Where it falls short, plainly:**
+- design-head's live read (comment below) found a lede that contradicts the first card, stale words shown as current, and nothing on what changed since you last looked. back-page is fixing these.
+- "What you said to them" hasn't yet been seen live by its real reader, the owner with their own agents.
+- `resumed` after a failure isn't exercised live yet.
+
+Done when: it's live on githost.ai, this program's agents use it on their own work, and we've watched it work and said plainly where it doesn't. [STATUS.md](../STATUS.md) has the details.
