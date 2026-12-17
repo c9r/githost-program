@@ -1845,6 +1845,26 @@ The fix (38f089d73, in main 795e77a5d) passes:
 - records written before it read back correctly, since the null was on disk;
 - there are no other serde `Option<Option>` fields in the engine.
 
+## A tailed clone hung 900 s with no byte (plat-fetch's clone B, 10:00:25): rev-eng's read
+
+The tail was ready at 10:00:27 from the cache. The clone got headers and then nothing. platform-lead turned the tail off.
+
+Checked on main and ruled out:
+- length: `plan.bytes + (n − 32)` equals what `concatenated` writes;
+- count: header = objects + tail.objects, and the tail excludes by the covers' idx;
+- close: `pull` ends with the trailer and closes, and `spanOf` gives no empty view;
+- the cover dropped at 10:00:58: garbage waits COLLECT_GRACE_MS (15 min), and it can't explain 31 s with no first byte anyway.
+
+Where it stalls: the pack line is written only after `await engine.service.concat(…, tail)` returns (git-service.ts:360). With a tail, that call sends `framed(req, chunked(tail))`: two IdentityTransformStreams and a pipeTo, from unawaited IIFEs. `concatTailRoute` reads the whole body before it answers. If the body never ends, the call never answers.
+
+No test covers framed + binding + readFramed + readAll together. concat-workerd tests `tailOf` and `concatenated` directly.
+
+Proposed to plat-pack:
+- a repro through a real binding;
+- a fixed-length body (Blob, or FixedLengthStream with awaited writes);
+- a deadline on the concat call;
+- a log line when concat ends.
+
 At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
 - a group's deletion and a landing don't mark after 103;
 - a group's creation does (queueWriteRefs passes no visibleOnly).
