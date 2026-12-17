@@ -30,6 +30,18 @@ may read that budget. push-hooks is public API, so it would show strangers' mone
 any kind, with `hook` set to "" for assignment, so it gets its own line ("Assignment") once that
 cause lands, with no change here.
 
+## Moved to Actions (2026-12-17, product-head with hooks-lead)
+
+running totals carry over unchanged, keyed `(workflow, <path>#<job>)`. The Agents tab is parked, so
+nothing mounts RulesHere and it's deleted.
+
+- `GET /spend/rules?kind=workflow&prefix=<path>%23` reads one workflow's jobs only. That also
+  removes the 200-row limit described above for this read: other rules can't crowd them out.
+- `components/WorkflowSpent.astro` is a server island on the workflow's page in Actions. It shows
+  "Agents its jobs started spent $X" and one line per job, and makes at most 3 subrequests.
+- Showing spend per run (each run's summary) isn't built. The totals are per rule and agent, not
+  per run. It would need the run id in the key, which is worth adding only if a person asks for it.
+
 ## Where it stands
 
 - **On githost main** as 735711988, landed 2026-12-17 in a batch with main at 103795f52. hooks-lead
