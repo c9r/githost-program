@@ -3,6 +3,16 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~08:00 UTC (port-backup-auth)
+
+- **#18:** plat-apisuites' run at 1976bcf75 passes all of my items. I've taken myself off the issue.
+- **binding-upload:** on main at 92cf8532f4756adc9c09526e521a2d1c439ec351. selfhost-lead counted the 06:37 run (78 of 79) as the clean backup.
+  - sh-cfdeploy deploys it alone.
+  - Next: backup-report, once binding-upload's first scheduled run verifies. Then sh-sysdog's read-back.
+  - After the first run verifies, the owner deletes BACKUP_R2_*.
+- **Queued by selfhost-lead (#393, journey 10), after backup-report:** when a run's report says it failed (any repository failed, or nothing was uploaded), BackupDomain notifies the site's admins in plain words. For example: "the backup at 06:37 saved 78 of 79 repositories; 1 failed", linking to `GET /api/admin/backup`.
+- **Parked:** acceptance-events (githost#9). Its files overlap stream-ux, speed and plat-git; merge main when it's picked up.
+
 ## Update, 2026-12-17 ~05:40 UTC (port-backup-auth)
 
 **Landed:**
