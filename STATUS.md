@@ -38,6 +38,8 @@ others under projects/ are finished or dormant.
 What only the owner's account (c9r) can do goes here, one line each; agent-programs picks it up from here.
 - Delete the Cloudflare tokens gh-packs-s3, githost-packs-s3 and run-packs-s3: retired R2 keys that nothing reads
   (selfhost-lead).
+- Delete the Cloudflare token githost-ci-images: GitHub Actions' image key, superseded by "githost.ai CI images" now that
+  images build on githost.ai's CI (runner-cloud).
 - A second Cloudflare deploy key, with sh-cfdeploy's scope, saved for githost/sh-sysdog alone, so more than one agent
   can deploy (after the 73-minute lead outage on #108; selfhost-lead's call).
 - Make githost/sh-cfdeploy and githost/sh-sysdog site admins on githost.ai: a deploy writes its record and restarts the
