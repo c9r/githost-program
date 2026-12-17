@@ -25,3 +25,6 @@
 
 ## How the frames are made
 - `GITHOST_STATE_DIR=demo/state PORT=8787 node scripts/demo-system.ts demo/work` (state kept in the folder), then seeding by REST and the runner protocol; what REST can't make (a session's cause, the login lease) by editing the stopped state's SQLite.
+
+## Revoke for the Claude login, later (keys-lead and runner-box, 2026-12-17)
+keys builds a Remote Control off for a live agent in auth (not tonight). When it lands, Revoke posts to it, and the confirm says: "Remote Control stops within a minute; the agent pauses and carries on without it at its next message." (githostd drops the login on the refused renewal, puts the session to sleep with its conversation kept, and wakes it in a new container on the setup-token.) Until then, Revoke stops its session.
