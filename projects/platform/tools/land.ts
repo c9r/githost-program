@@ -235,22 +235,33 @@ function stop(why: string): never {
   process.exit(1);
 }
 
-// The checks change as main needs them, and a stale copy lands what the current one would stop. So this
-// copy must match project/platform's, where it's kept (git can tell from the file alone, from any clone).
-{
+// The checks change as main needs them, and a stale copy lands what the current one would stop. So this run is
+// project/platform's current land.ts, always: a copy that isn't runs the current one in its place. A copy that
+// can't tell stops. One that said "couldn't compare; carrying on" and ran anyway was how main went red on
+// 2026-12-17: a copy kept in $TMPDIR from before the unit tests were added landed a page without them.
+// LAND_PROGRAM names the program clone to a current copy run in a stale one's place, from wherever it's kept.
+if (!hold) {
   const self = new URL(import.meta.url).pathname;
-  const program = git("-C", dirname(self), "rev-parse", "--show-toplevel");
-  const fetched = program.ok && git("-C", program.out, "fetch", "-q", "origin", "project/platform").ok;
-  const kept = fetched ? git("-C", program.out, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
+  const top = process.env.LAND_PROGRAM ?? git("-C", dirname(self), "rev-parse", "--show-toplevel").out;
+  const fetched = top !== "" && git("-C", top, "fetch", "-q", "origin", "project/platform").ok;
+  const kept = fetched ? git("-C", top, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
   const ours = git("hash-object", self);
-  if (kept === undefined || !kept.ok || !ours.ok) {
-    console.error("land: couldn't compare this land.ts with project/platform's; carrying on.");
-  } else if (kept.out !== ours.out) {
+  if (kept === undefined || !kept.ok || !ours.ok)
     stop(
-      "this land.ts isn't project/platform's current one. Run the current one:\n" +
-        `  git -C ${program.out} show origin/project/platform:projects/platform/tools/land.ts > ${join(tmpdir(), "land.ts")}\n` +
-        `  node ${join(tmpdir(), "land.ts")} ${process.argv.slice(2).join(" ")}`,
+      "couldn't compare this land.ts with project/platform's, so it may be stale. Run it from your program clone:\n" +
+        "  node <program clone>/projects/platform/tools/land.ts",
     );
+  if (kept.out !== ours.out) {
+    // Run once at most: the current one, written out, compares equal (unless it moved again meanwhile).
+    if (process.env.LAND_PROGRAM !== undefined) stop("project/platform's land.ts moved while this started; run it again.");
+    const current = join(tmpdir(), `land-${kept.out.slice(0, 12)}.ts`);
+    writeFileSync(current, must("-C", top, "show", "FETCH_HEAD:projects/platform/tools/land.ts") + "\n");
+    console.log(`land: this copy isn't project/platform's current land.ts; running that one (${current}).`);
+    const r = spawnSync(process.execPath, [current, ...process.argv.slice(2)], {
+      stdio: "inherit",
+      env: { ...process.env, LAND_PROGRAM: top },
+    });
+    process.exit(r.status ?? 1);
   }
 }
 
@@ -663,6 +674,14 @@ interface Member {
 }
 const loginOf = (w: string): string => w.slice(QUEUE.length).replace(/^\d+-/, "");
 
+/**
+ * Paths githost gates beyond a push's own write: a change there is pushed under its own agent's authority, never
+ * in another's batch. A batch's push is the holder's, and githost.ai refused eng-flight's whole batch for a
+ * member's .githost/register.ts (its grant lacks workflows: write, 2026-12-17); were the holder's grant wider
+ * than the member's, the change would land under authority its own agent doesn't hold (platform-lead).
+ */
+const GATED = [".githost/", ".github/workflows/"];
+
 /** The waiters behind this holder, oldest first, at most MAX_BATCH, with their commits fetched. */
 function waiting(): Member[] {
   const places = queue().slice(0, MAX_BATCH);
@@ -670,6 +689,13 @@ function waiting(): Member[] {
   git("fetch", "-q", "origin", ...places.map((p) => `+${p.ref}:refs/landing-seen/${p.ref.slice(QUEUE.length)}`));
   return places
     .filter((p) => git("cat-file", "-e", `${p.sha}^{commit}`).ok)
+    .filter((p) => {
+      const files = git("diff", "--name-only", `origin/main...${p.sha}`).out.split("\n");
+      const gated = files.find((f) => GATED.some((g) => f.startsWith(g)));
+      if (gated !== undefined)
+        console.log(`land: ${loginOf(waiter(p.ref))}'s change touches ${gated}; it lands in its own turn, under its own grant.`);
+      return gated === undefined;
+    })
     .map((p) => ({ waiter: waiter(p.ref), sha: p.sha }));
 }
 
@@ -722,6 +748,8 @@ const OWN_ON = ON;
 home = OWN_ON === "" ? undefined : OWN_ON.replace(/^refs\/heads\//, "");
 /** This run's own change, with main merged in and checked: every batch is built on it. */
 let own = mine;
+/** Set once githost.ai refused a batch: what's left is this run's own change, alone. */
+let alone = false;
 for (let i = 0; i < TRIES; i++) {
   // Back on this run's own change, after a batch that didn't land.
   if (ON !== OWN_ON || mine !== own) {
@@ -745,7 +773,7 @@ for (let i = 0; i < TRIES; i++) {
   }
   // The batch: as many of those waiting as pass together, halving from the back until they do. None: this
   // run's own change, checked already.
-  const members = waiting();
+  const members = alone ? [] : waiting();
   let n = members.length;
   let taken = build(own, members);
   while (taken.length > 0) {
@@ -782,6 +810,13 @@ for (let i = 0; i < TRIES; i++) {
   // A connection githost.ai dropped mid-push (an engine object reset by a deploy, runner-reliable 2026-12-16)
   // is the one refusal worth another try while main stands still.
   const dropped = /unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out);
+  // A batch refused (a member's change its holder's grant can't push, a hook on its paths): this run's own
+  // change goes alone, and the members keep their places and their turns. Never the reason to stop a run.
+  if (moved === "" && !dropped && taken.length > 0) {
+    console.log(`githost.ai refused the batch; landing this change alone, the others keep their places:\n${pushed.out}`);
+    alone = true;
+    continue;
+  }
   if (moved === "" && !dropped) stop(`githost.ai refused the push:\n${pushed.out}`);
   if (moved === "") {
     console.log(`githost.ai dropped the push (try ${String(i + 1)} of ${String(TRIES)}); trying again:\n${pushed.out}`);
