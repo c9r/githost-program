@@ -183,9 +183,12 @@ another move. The fetches (20 behind) took 1.9–2.0 s. The `not served` lines f
 sh-cfdeploy).
 
 **Why githost/githost (r23) always needs a cover** (plat-pack, 2026-12-17): every clone declines its stored packs with
-`a hidden pack is marked (…5f4fe490…): a ref may reach into it`. `ReclaimOps.noteHidden` marks every hidden
-(reclaim-kept) pack on any ref move that isn't a push, and the queue makes one every few seconds. A scan clears the mark
-only if nothing marked it meanwhile, which on r23 never happens. Unmarked, r23 would still have about 500 visible packs,
+`a hidden pack is marked (…5f4fe490…): a ref may reach into it`. *Corrected by plat-pack, later the same
+morning:* the main cause is an engine bug, which plat-md found and fixed. A rewrite asked to keep things apart
+that finds nothing to keep writes `"kept": null`, and its report, read back, drops the field. So the Repo took
+it for an engine from before the split, and marked every pack unknown and dropped every cover, on most of r23's
+about 40 rewrites an hour. The queue marks hidden packs too, but only when it creates a group (rev-eng's reading;
+plat-mainfix's to narrow). Marks set before the fix stand until r23's next scan clears them. Unmarked, r23 would still have about 500 visible packs,
 more than clone-cap's 48. So the cover (with cover-tail and cover-kept) is the answer for r23, and narrowing what marks
 is plat-mainfix's, for reads by id.
 
