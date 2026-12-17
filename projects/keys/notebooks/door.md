@@ -490,3 +490,12 @@ id 4, was 13):
 **Not done:** skipping `starring` for binary content types (keys-lead agreed). A key can sit in any body, and a content type is the service's word.
 
 **Whatever the cause,** end-to-end digests (R2's sha256, `Content-Digest`) make damage a retry rather than a stored fault (platform-lead).
+
+**Correction (plat-pack, later the same evening).**
+- The clean probe intercept did use FixedLengthStream, on a body the Worker made itself: 0 wrong of about 13,300. So FixedLengthStream alone isn't the common stage.
+- What the door and BackupEgress do, and the probe didn't, is pass back through the intercept a body fetched from the internet.
+- Probe v3 (project/platform tools/egress-probe) splits that three ways, with no githost code:
+  - relay-bare;
+  - relay-sized, the relay through FixedLengthStream;
+  - relay-star, a copying transform and then FixedLengthStream.
+- It's deployed after cs-2. The door switch I offered is needed only if v3 comes back clean.
