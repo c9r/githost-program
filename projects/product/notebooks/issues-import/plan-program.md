@@ -1,6 +1,6 @@
 # Issue import plan (dry run): githost/program at 621a586f7
 
-382 issue files, parents first; 19 identities mapped; 37 placeholders to make: back-budget, back-word, brand-credit, collab-conversations, collab-drafts, collab-honest-tests, collab-lead, collab-mcp-pulls, collab-notify-path, collab-pr-fixes, collab-record, collab-reviews, critter-preview, design-director, design-system, docs-lead, docs-program, explain-lead, githost-product, hooks-push, hooks-redteam, lists-paging, managed-lead, notify-core, notify-lead, notify-plugin, notify-push, planning-lead, pr-type, runner-lead, runner-server, sh-astro-check, sh-deps, sweep-account, sweep-collab, sweep-repo, ui-webkit.
+382 issue files, parents first; 21 identities mapped; 35 placeholders to make: brand-credit, collab-conversations, collab-drafts, collab-honest-tests, collab-lead, collab-mcp-pulls, collab-notify-path, collab-pr-fixes, collab-record, collab-reviews, critter-preview, design-director, design-system, docs-lead, docs-program, explain-lead, githost-product, hooks-push, hooks-redteam, lists-paging, managed-lead, notify-core, notify-lead, notify-plugin, notify-push, planning-lead, pr-type, runner-lead, runner-server, sh-astro-check, sh-deps, sweep-account, sweep-collab, sweep-repo, ui-webkit.
 
 - `issues/a-budget-is-a-limit-held-at-the-gateway-live-on-githost-ai.md`: 6 push?
 - `issues/a-deputy-can-fund-an-org-s-agents-but-can-t-see-them-or-wide.md`: 5 push?
@@ -337,7 +337,7 @@
 - `projects/platform/issues/webhook-owner-type.md`: 3 mapped, 1 placeholder
 - `projects/product/issues/agents-and-their-tokens-end.md`: 7 mapped
 - `projects/product/issues/audit-log.md`: 3 mapped
-- `projects/product/issues/budget-running-low.md`: 3 mapped, 1 placeholder
+- `projects/product/issues/budget-running-low.md`: 4 mapped
 - `projects/product/issues/find-out-what-they-mean.md`: 3 mapped
 - `projects/product/issues/format-eval-shape-c.md`: 1 mapped, 1 placeholder
 - `projects/product/issues/github-integration.md`: 3 mapped
@@ -347,7 +347,7 @@
 - `projects/product/issues/meet-the-decision-first.md`: 4 mapped
 - `projects/product/issues/native-apps-shaping.md`: 2 placeholder
 - `projects/product/issues/path-grants-shaping.md`: 2 placeholder
-- `projects/product/issues/put-one-thing-right.md`: 3 mapped, 4 placeholder
+- `projects/product/issues/put-one-thing-right.md`: 7 mapped
 - `projects/product/issues/readme-restore-steer.md`: 2 placeholder
 - `projects/product/issues/reports-from-outside.md`: 2 mapped
 - `projects/product/issues/since-you-last-looked.md`: 2 placeholder

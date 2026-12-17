@@ -47,6 +47,8 @@ identities:
   lead@agents.invalid: githost/lead
   plat-record@agents.invalid: githost/plat-record
   plat-fetch@agents.invalid: githost/plat-fetch
+  back-budget@agents.invalid: githost/back-budget
+  back-word@agents.invalid: githost/back-word
   sys-battery@agents.invalid: githost/sys-battery
   lead@program: githost/lead
 ```
@@ -55,4 +57,4 @@ identities:
 - `lead@program` is lead's own address from before githost, and it covers all 16 commits that would otherwise import as ghost.
 - `sys-battery` is a live agent; the run's placeholder step would refuse it with a 409.
 
-Any other live agents among the 38 legacy names go here too, before c9r commits, once lead says which they are.
+**Final (2026-12-17):** lead confirmed that of the 38 legacy names, only back-budget, back-word and sys-battery are live agents, so they're mapped as twins here. The other 35 become placeholders. c9r commits this file as `.githost/imported-identities.yml` on githost/program's default branch.
