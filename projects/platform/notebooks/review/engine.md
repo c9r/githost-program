@@ -1629,3 +1629,15 @@ What it does: `ranged::open` now leaves out a tombstoned key it can't open (the 
 Suggested: keep `open` strict, and add an explicit leave-out variant for receive (and by_range, which already filters tombstones).
 
 forgotten-listed at fc2b3138e: passes. `open` is strict again (forks, repack, by_range), and `open_listed` is used only by receive.
+
+## feed-refs (feeds, f0868e518): passes (rev-eng, 2026-12-17)
+
+What it does: only branch and tag pushes go to the feed. Old rows are deleted with the same predicate, a bounded DO SQLite DELETE.
+
+## walk-backoff (plat-git, 1175aa895): one should (rev-eng, 2026-12-17)
+
+What it does: a failed commit walk isn't retried until HEAD moves.
+
+The should: on r112, HEAD moves every minute, and the 422 is deterministic (llvm's log can't page inside LOG_TIME). So each push still triggers a 2 GiB whole-pack fill. Fix: a time backoff (exponential, about 6 h cap) alongside the tip rule, or treat the cap's 422 as settled.
+
+Root cause: `log` reads fill the whole pack (`lazyFor`). That's eng-flight's to weigh.
