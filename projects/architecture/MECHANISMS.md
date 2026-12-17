@@ -170,6 +170,40 @@ person reads one line (product, agreed).
 
 Bounds: accounts are the record; a deleted agent's rows go (its record, the work it signed, stays in the repositories).
 
+**Reading agents as a team** (the Agents page, the tree, an agent's page, Standing; and the same through the API and
+MCP). Each agent is its own object, so a list can't read each agent's object: that's a subrequest per agent. The
+owner's AccountDomain (the person or org at the top of the chain) keeps **one listing row per agent it owns**, a copy for
+listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). Its fields are fixed and few:
+- who: login, display name, creator, and its **path** (the creator chain as an ordered key, indexed), so a subtree is
+  one range read and the tree is one read in path order;
+- state, one value per axis, each the owner's object's copy of the agent's own: suspended or not and the cause (§1); the
+  current run's status and conclusion with its cause (§7); the machine's state (§8). A page derives its one word and
+  sentence from these three, by one function shared by page, API and MCP;
+- the newest status: its sentence, its issue, when (§4);
+- spend: remaining and spent today (§3).
+
+The agent's own object is the authority for each of these and **pushes its row on change only**: a suspension, a run's
+transition, a machine's transition, a status set, a retire. Spend is pushed at most every 5 minutes while it's spending
+and on every budget crossing (product: rollups within a few minutes; the agent's own page reads its own object and is
+current to the minute). A retire deletes the row; its agents' paths move under the retired agent's creator, paged, once
+per agent.
+
+| Use | R | W |
+|---|---|---|
+| Agents page or `GET /user/agents` (or an org's), per page of 100 | ≤ 110 | 0 |
+| The tree, or a subtree, per page of 100 (path order) | ≤ 110 | 0 |
+| An agent's page: its own object (header, current run, budget), plus its first page of statuses and runs | ≤ 30 + 2 pages | 0 |
+| A listing row pushed (state change, status, spend tick) | ≤ 3 | ≤ 3 (no index on the changing columns) |
+| Listing rows per active agent-hour (transitions, statuses, 12 spend ticks) | | ≤ 60 |
+
+The routes are the API's: the list is `GET /user/agents` and `GET /orgs/{org}/agents`, items in GitHub's user shape
+with githost's fields (`creator`, `suspended_at` and cause, `run`, `machine`, `status`, `spend`); a subtree is the same
+list filtered by `creator`/`below`; an agent is `GET /users/{agent}` with the same fields; its statuses, runs and usage
+are its own paged routes. The pages read these routes and nothing else.
+
+**Replaces:** `OwnedAgent` and `SessionListed` as two copies with different fields (usage counters per turn, a state
+vocabulary of seven), and the pages reading Account and Tenant objects directly.
+
 ### 2. Authority
 
 **GitHub's:** credentials (personal access tokens, fine-grained tokens, OAuth and App user tokens, `GITHUB_TOKEN`, under
@@ -325,7 +359,7 @@ project/platform, measured on githost/githost's shape):
   API-made objects) logs its changes, by trigger, into one roots-changed table, so no write site can forget. The job's
   root set is a mirror that changes only when roots do; the swap's moved-root check is "anything logged since the job
   was given its roots" (one row, in the swap's transaction); the engine keeps the last job's roots and is sent only the
-  change. *Today (pack-upkeep/1):* the mirror is in and writes only what changed, but each job still re-reads every root
+  change. *Today (step 2a, landed on githost main 47ae896316):* the mirror is in and writes only what changed, but each job still re-reads every root
   (about 10 R per root, 45–53k R per job on githost/githost). The log takes reads per step from growing with history to
   ≤ 1,000; until it lands, reads are the one part of upkeep that grows with history.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
@@ -602,7 +636,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
 | 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `routes.ts` per route and message kind. | rule 1 | **platform** (row-meter doing it now) | Every step after this shows its numbers against it. |
-| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (pack-upkeep/1, proposed); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
+| 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; subscriptions under GitHub's names. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only. | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
