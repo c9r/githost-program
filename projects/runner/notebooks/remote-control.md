@@ -132,7 +132,17 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   deploy settles, and lead gets the SHA. c9r starts githost/lead on githost.ai with `remote_control: true`. That session
   runs the hand checks below, and the laptop session stops at once, so there are never two leads. **rev-auth's condition:**
   that first session starts in a fresh container on the new agent image, never one already running from an older image.
-  Before c9r's start, check that githost/lead has no live container on githost.ai, and stop it if it has. If a check fails, the
+  Before c9r's start, check that githost/lead has no live container on githost.ai, and stop it if it has.
+  **Settled 06:45Z, after crossed messages:** one deploy with `CLAUDE_LOGIN_ACCOUNT=4` on engine and auth, and auth's
+  `CLAUDE_LOGIN_PERSON=2`; there's no store-off round, because no check can run before an RC session exists (runner-box).
+  The gate is the opt-in, and nobody sets it until sh-cfdeploy reports the deploy settled. lead is the only agent of
+  account 4 opted in until the checks pass. **One lead at a time (lead):** the githost.ai session's first words say to run
+  the hand checks only, with no sends except the result to lead and runner-cloud, no funding and no STATUS edits. When
+  they pass, the laptop lead writes its handoff in STATUS.md and stops, and the githost.ai session takes over from it.
+  **Who starts it:** agent-programs does c9r's account steps (the owner authorized it), so runner-cloud sends the start to
+  c9r. **If any check gets through:** stop the session, take the opt-in off, sh-cfdeploy blanks `CLAUDE_LOGIN_ACCOUNT`, and
+  the owner ends that sign-in on claude.ai (signs out of that session, or of all sessions), signs in fresh and re-seeds
+  `CLAUDE_LOGIN` (keys-lead; rev-auth: a re-seed alone doesn't revoke a leaked refresh token). If a check fails, the
   githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
   under "Hand checks for the first live RC session".
   **Held (product-head, 06:3xZ):** c9r's `organization_projects: write` grant to githost/lead waits until product-head
