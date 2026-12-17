@@ -396,6 +396,12 @@ Open:
   there (sandbox-runtime's README; reproduced through Claude Code 2.1.348 with and without read denies). It's the same in every
   sandboxed session on Linux, not RC only. Meanwhile, MCP commit_files works. The fix is the helper reached through the sandbox's own
   proxy: the proxy runs outside, so it can reach githostd's helper on loopback (runner-cloud).
+  **githost#110 (11:3xZ):** githostd also serves the helper on loopback TCP (`helper-tcp`) for sandboxed sessions on
+  Linux. Their git's helper points there, the sandbox allows exactly `127.0.0.1:<port>` (Claude Code's docs: keep the port,
+  since a bare host opens every local port), and the helper client falls back to CONNECT through `http(s)_proxy`. The
+  previous session checked it through Claude Code's real sandbox. The fix almost died with that session: it was
+  uncommitted in a worktree under the job's tmp, and the runner kept only committed work. Commit work in progress.
+  Waiting: sh-cfdeploy rolls the agent image, then a plain `git push` from a fresh RC session.
 - The session view should take `remote_control` from the agent's flag rather than from whether a link exists. Respawn on a wake with
   words, so the link survives.
 - GET /users/<agent>/sessions/<id> answers 405 (c9r). Passed to platform-lead.

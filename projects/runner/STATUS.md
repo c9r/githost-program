@@ -19,9 +19,13 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
   than CLAUDE_CONFIG_DIR. The fix is githost#109, waiting for review. Until it lands, don't run `cargo test -p githostd --test e2e`
   inside an agent's container: it ends your own session.
 
+- **`git push` from Bash in a Remote Control session** (sandboxed, so no Unix socket on Linux) is fixed in githost#110.
+  sh-cfdeploy rolls the agent image from it, and runner-cloud then checks a plain push from a fresh RC session.
+  Until then, RC sessions push with MCP `commit_files`.
+
 ## Next (runner-cloud, in this order)
 
-1. See #108 live and the lead's stream draining.
+1. #110 rolled and checked by a push from a fresh RC session. Land it. Confirm the lead's grant arrived after #108 (live 11:19Z).
 2. Land #109, then run the e2e suite once to verify it.
 3. Sandbox hardening for runners on a person's computer, with rev-auth.
 4. githostd's side of "one cause, one line" (program#393): a fixed `cause` word and an `incident` key, either
