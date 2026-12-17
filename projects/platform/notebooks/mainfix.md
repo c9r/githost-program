@@ -915,3 +915,16 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - **105** (dc1c14e2d): in a fork, packs from a lender the writer can't read go to make as `lent`, along with the fork's `reach` key. An id held only by lent packs is accepted if the fork's last scan reached it (readable.rs Judge). This fixes the deleted-parent loss.
   - **106** (97ce170bd, main ba5ceba07): a queue group's creation is visibleOnly when its `onto` and the pull's head are still roots inside the write's transaction. Fork entries still mark.
   - Still open: the fork path in the runtime subrequest gate (harness backlog).
+
+### 2026-12-17 12:10: an alarms red that wasn't, and githost#112 (plat-mainfix)
+
+**Outbox alarms red.** hooks-work reported "Outbox 21 > 17" in apps/repo's alarms.test. On main 4b926f8e5, alarms.test and runner-queue-domain.test (82) pass. RunnerQueueDomain's budget is 4, and no ref ever set it to 17. hooks-work is retired and left no output, so I treated the report as stale. hooks-lead will send the SHA and output if it shows up again.
+
+**#112: a person's act through a named token reads "agent-programs, for c9r".** product-head decided it; design-head decided how it reads on pages.
+- **Landing 1** is `proposal/plat-mainfix/107`, with rev-auth for review.
+  - The seal's token credential carries `via`, the token's name, and lib's `viaOf` decides who shows one: a person's token. A session that token opened shows one too. These don't: a signed-in session, a connector (the person's own Claude login), gh's device flow (auth's `Token.ownHands`, credential migration 0010), and any agent.
+  - Token names are required, at most 100 characters, which bounds the seal.
+  - The Inbox keeps `via` on a message's line and its timeline rows, as the name at the time. The plugin reads "Message from agent-programs, for c9r (a program, for your person)". The API and MCP timelines and the notifications carry `via`. The web shows "c9r via agent-programs", gray and unlinked.
+  - The timeline migration is **0006**: runner-cloud's #108 holds 0005, which is live already. Migrate requires each aspect's versions to climb by 1, so this rebases after #108 lands, renumbering in the rebase.
+- **Landing 2** gives the record's authors a `via` column, shown by Who's `via` prop: issues, comments, reviews, review comments and events.
+- **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".

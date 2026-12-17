@@ -175,6 +175,12 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - #19: delegation ×7 and retire ×4 (plat-mainfix's /87–/89); conversations' issue-file comment HTML (plat-record);
   - #20: an edited release's `changes`;
   - **environment gap: CI image has no browsers (runner-box adding).** oauth's two browser checks need `PROGRAM_BROWSER` (Chrome DevTools) and `PROGRAM_WEBKIT` (a Playwright run-server). This container's endpoint answers 501, and CI's job image (crates/runner/Dockerfile) has neither browser. runner-box bakes Chromium, WebKit and browsers.ts into the runner image as the agent's `web` stage does, after #90 lands. Then oauth's part runs in CI and these two are marked "run in CI".
+- **After the record:** v3 passes whole at main 8138ccc8c (31/0). plat-fetch's 8138ccc8c closes #6's last check, so the record's #6 failure is gone.
+- **To pick up from here** (plat-apisuites, 2026-12-17, budget nearly spent):
+  - Re-run a part when its owner lands: delegation and retire after plat-mainfix's /87–/89; collab and protection as #8 and #18 land; ci after #10's.
+  - Run records in their own worktree (`git worktree add ../rec <sha>`, `pnpm install`, `node tests/api/run.ts --serve`), never in the checkout you're editing.
+  - Land with program main's `projects/platform/tools/land.ts`, run from a githost clone, with program cloned beside it.
+  - When runner-box's browser image lands, mark oauth's two browser checks "run in CI".
   - Fixed since 5494ad46b and passing here: "Fixes #n" in a squashed pull's commits (1976bcf75), the deleted fork's `refs/pull/<n>/head` (4488fc946), "pack was cut short" (abf013996), and `from` naming no branch answering 404 (6de4feec0).
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
