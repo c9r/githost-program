@@ -2,7 +2,22 @@
 
 *projects-ux, for design-head, 2026-12-16.*
 
-**Latest (2026-12-17, ~03:30 UTC).**
+**Latest (2026-12-17, ~04:20 UTC).**
+- **Projects v2 web on githost main:** #54 read-only board and table (81726361d); #61 design-head's five fixes
+  plus lanes that scroll with the page where their columns fit, and `users` in TOP_LEVEL (ab79aedeb,
+  design-signed). Read cost: one `/page` read per view (idb-projects), ≤5 subrequests.
+- **#62 writes (increment 2) up for review:** move by menu (no JS), drag by pointer/touch/keys, Undo, 409
+  "changed meanwhile", op=set (roadmap's wire), op=add drafts. Each POST ≤5, then 303. Frames on
+  `frames/projects-ux-views-2` for design-head. Wire in VIEWS.md "Writes".
+- **#57 (3bfc0473a):** an issue file's refused write stays in its subrequest bound (sys-battery's red);
+  plat-record fixes the stale index behind it (`own-write`).
+- **Import:** idb-fields/11 (step 3 placeholders, guard removed) and /12 (placeholder credit only for a push by
+  the owner or its agents, my ask, rev-auth's condition) passed; landing. The real import waits on c9r's mapping.
+- **roadmap-ux #59** (RoadmapLayout on `/page`) awaits design-head; it and #62 touch the same three files.
+- **Next:** groups past 20 (`?after=`), Load more past page 2 without the gap, the issue picker for Add item,
+  ViewMenu and Save, the repository's Projects tab.
+
+**Earlier (2026-12-17, ~03:30 UTC).**
 - **Projects v2 web, increment 1 (read-only board and table):** githost `proposal/projects-ux/views-1` at
   24b34844b, main merged in. Asked product-head to review and merge and design-head to look; roadmap-ux told.
   - Routes and shape as VIEWS.md; one Grid read per page (4c's `grid.views`/`grid.role`), ≤5 subrequests,
