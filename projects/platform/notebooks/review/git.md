@@ -6,6 +6,12 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-fetch media-types-1 (raw, text, html and full bodies, and X-GitHub-Media-Type's param): passes**
+  (2026-12-17).
+  - `body_text` from the rendered HTML's text is close to GitHub's.
+  - Notes: guard `String.fromCodePoint` against out-of-range entities. A preview media type reads as
+    a version on GitHub.
+  - Pushed, waiting to land.
 - **plat-record comment-html-1 (a comment's `body_html`; the route's bound raised from 3 to 6): passes
   after the fact** (2026-12-17).
   - The bound is fixed: one body rendered (`RENDER_CALLS`), spent only on html or full Accept.
