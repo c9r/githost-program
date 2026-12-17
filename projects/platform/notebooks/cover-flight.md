@@ -110,6 +110,14 @@ on a cold clone of githost/githost with no base (plat-fetch's run):
   The options are a multipart upload per part, or more parts with the follow's subrequests re-counted. This blocks
   the size bar whatever the first-byte time.
 
+**The first wave on a cold repository** (rev-eng, platform-lead, 04:00). A follow waits COVER_FOLLOW_WAIT (60 s)
+for the cover's flight to be known, then falls back to the engine (cover-follow's `once`). Step 1 plus the fill
+together often pass 60 s on a cold engine. So today the first wave mostly builds its own packs beside the cover, and
+gets little from the flight. Only later clones follow it, or stream it once it's stored. That makes "begin before the
+fill" (with the warm-up call for step 1) the first lever to build, not a later one: it brings the flight's start
+inside the 60 s. After the deploy, count "built by the engine" against "waits for a cover" in the clone lines of a
+cold repository's first wave.
+
 **Assumed:** that the count dominates on a warm engine (33.4 s for the whole of program's 240 MB build), and the fill
 on a cold one. Both are unmeasured on githost.ai.
 
