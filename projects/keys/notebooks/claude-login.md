@@ -17,6 +17,20 @@ runner-kit's setting (main at acc86872c); docs/api/runners.md has "The Claude lo
 
 ## Set in githost, not in Worker secrets (keys-store, 2026-12-17 ~11:20 UTC; design for keys-lead and rev-auth)
 
+**Built (keys-store, 2026-12-17 ~13:00 UTC):** `proposal/keys-store/login-seed-1` on githost/githost, in rev-auth's
+review. Everything below is as designed, with rev-auth's four musts and the optional point (GET carries `generation`
+and `setAt`). What the build added or changed:
+- **REST and web.** `GET/PUT {login}/DELETE /api/v3/{user,orgs/:org}/claude-login`. On the web, a plain "Remote
+  Control sign-in" section under Settings › Where agents run, which keys-web will reshape into one form with the key.
+  `login` can be the whole `.credentials.json`, `{claudeAiOauth}`, or the bare pair, as a string or as an object.
+- **Turning Remote Control on** is any person's who may start the agent, and never an agent's
+  (`remote-control-person-only`). The login is given only when `remoteControlBy === setBy`, and the link shows only
+  to `remoteControlBy`. With no CLAUDE_LOGIN_PERSON, the toggle has no one person to check against. This is told to
+  rev-auth.
+- **Deploy.** Migration claude 0004 drops any login already kept, so a live RC session gets `gone`. The owner pastes
+  the sign-in once after the deploy and restarts RC sessions. Only then does sh-cfdeploy delete CLAUDE_TOKEN and
+  CLAUDE_LOGIN on gh-engine and CLAUDE_TOKEN on run-engine.
+
 The owner's ask, through lead and keys-lead, is first priority for keys. Rotating the owner's Claude account today
 means a `claude setup-token` pasted as the org's Claude key (or `CLAUDE_TOKEN`), plus `wrangler secret put CLAUDE_LOGIN`,
 plus stopping and starting every Remote Control session. It should be one step on githost.ai: paste the new token
@@ -289,6 +303,10 @@ PUT. Not built now.
   its boot; in a new container, it waits out the old start's lease (up to 5 minutes) unless that start let go.
 - Assumed: `expiresAt` in `.credentials.json` is in ms since the epoch (Claude Code's format). The store only compares
   it, so seconds would work too, as long as the format stays the same.
+
+- **Native runners (keys-lead):** if Remote Control is ever offered on a native runner, a reseeded give requires a
+  per-boot nonce held in githostd's memory with PR_SET_DUMPABLE 0. In containers it guards nothing, because RC
+  sessions run unsandboxed (githost#111) with CAP_SYS_PTRACE.
 
 ## Not done here
 
