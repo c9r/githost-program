@@ -28,14 +28,15 @@ Indexes: path, (changedAt, accountId) and (changedAt, accountId) WHERE ready = 1
 - Account `GET /agents?sort=tree|changed&below=<id or name>&ready=1&after=&limit≤100`. One index range. `below` works
   in tree order only and `ready` in changed order only; anything else is a 422, because no index serves it.
 - `GET /api/v3/user/agents?sort=tree|changed&below=<agent>&ready_for_you=true` and the same on `/orgs/{org}/agents`.
-  Each item has main's shape plus `creator`, `depth`, `agents_count`, `suspended_at`, `suspension {cause: stopped |
-  budget, by, as, reason, at}`, `run {state, cause, since, session}`, `goal`, `spend {spent_usd, budget_usd,
+  Each item has main's shape plus `creator`, `depth`, `agents_count`, `suspended {at, cause, by, reason}` (cause
+  `suspended` for a stop and `budget-spent`; agent-life's causes table adds the rest), `run {id, status, conclusion,
+  cause, until, message, since}` (agent-life's shape, GitHub's statuses; mapped from today's compact state until
+  step 5's source lands, so an ended run's conclusion is null for now), `unreachable {cause, since}` (liveness.md;
+  today's `unheard` is `not-taking`), `machine` (null until step 6), `goal`, `spend {spent_usd, budget_usd,
   allotted_usd, remaining_usd}`, `status {body, issue, at}`, `status_withheld`, `ready_for_you` and `changed_at`.
   It makes 3 subrequests: the Account's page, one directory query for the owner's and creators' names, and the
   Tenant's feedAgents, which now carries each agent's newest status for readers of its statuses. An agent caller
   makes 4, because its own Account comes first. An org adds 1 for the org's lookup.
-- `run.state` reads today's `unheard` as liveness.md's `unreachable` with cause `not-taking`, so the API already
-  speaks the reachability vocabulary before plat-watch's state lands.
 - The old `?tree=1` (the web's tree page today) now reads the path index. The recursive query that read the whole
   tree for each page is gone, and so is the per-row SessionListed lookup.
 
