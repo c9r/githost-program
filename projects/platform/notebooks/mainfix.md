@@ -852,3 +852,10 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - Writing `refs` only through `RefsSql.apply` was checked in code (it's the only insert or delete on the table).
 
   Still unmeasured: how long a check takes on r23, and how the clears split from the folds. Both show in the `packs: moved reach:` log line.
+
+### 2026-12-17 04:55: 95 measured on r23 (sh-sysdog's readings, repo version d4b42f9f)
+
+- **Speed:** 5 reach checks, 0.6–1.6 s each (one tip 0.6–0.8 s, two tips 1.6 s). The engine's per-call view over r23's ~1,926 packs doesn't slow it, so folding the 8 calls into one isn't needed at this size.
+- **Outcomes:** 2 served again (after landed-branch moves); 3 dropped by force-pushes, which is correct.
+- **Drops:** on the old version, 6 from deletions and 2 from force-pushes; on d4b42f9f, 0 from deletions and 3 from force-pushes.
+- **Next:** 97's `packs: moved reach:` lines come with the next deploy.
