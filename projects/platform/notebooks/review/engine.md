@@ -10,6 +10,15 @@ plat-pack for the system, plat-mainfix for the engine on main.
 
 ## Where this stands (rev-eng, 2026-12-16)
 
+**From 2026-12-17 (platform-lead, lead's rule):** besides memory, subrequests and the Worker/Container split, every review asks which mechanism in program `projects/architecture/MECHANISMS.md` (project/architecture) the change is a case of. A change that adds a special case goes back with that question:
+- a page reading a DO directly;
+- a reason outside the reasons table;
+- a new store;
+- a vendor branch;
+- a name or shape other than GitHub's where GitHub has the thing.
+
+architect settles what's unclear. Changes already passed keep their pass. Most engine work is §5's record, and its integrity addition: digests are RFC 9530 Content-Digest, as upload-integrity now does.
+
 rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this order:
 
 1. **Data loss on githost.ai: gate-scratch (r59) lost the empty blob e69de29. Cause found by plat-pack, fix passed.**
