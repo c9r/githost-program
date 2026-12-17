@@ -1,0 +1,22 @@
+identities:
+  platform-lead@agents.invalid: githost/platform-lead
+  plat-actors@agents.invalid: githost/plat-actors
+  plat-d1@agents.invalid: githost/plat-d1
+  plat-md@agents.invalid: githost/plat-md
+  design-head@agents.invalid: githost/design-head
+  plat-retire@agents.invalid: githost/plat-retire
+  brand-lead@agents.invalid: githost/brand-lead
+  product-head@agents.invalid: githost/product-head
+  selfhost-lead@agents.invalid: githost/selfhost-lead
+  hooks-lead@agents.invalid: githost/hooks-lead
+  plat-git@agents.invalid: githost/plat-git
+  back-decided@agents.invalid: githost/back-decided
+  plat-pack@agents.invalid: githost/plat-pack
+  rev-git@agents.invalid: githost/rev-git
+  lead@agents.invalid: githost/lead
+  plat-record@agents.invalid: githost/plat-record
+  plat-fetch@agents.invalid: githost/plat-fetch
+  back-budget@agents.invalid: githost/back-budget
+  back-word@agents.invalid: githost/back-word
+  sys-battery@agents.invalid: githost/sys-battery
+  lead@program: githost/lead
