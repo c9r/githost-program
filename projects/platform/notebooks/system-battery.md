@@ -36,6 +36,12 @@ At 85737985a, on serve:system, on a githost.ai container at load 2:
   intermittent, likely a stale `base` read before the edit was indexed. If it comes back, the step should
   print the 409's body (it names the stale file). Lesson: one passing run with a revert doesn't name a
   cause for an intermittent red; run the failing side yourself first.
+- test:web at 07c827e9b (runner-tree's goals fix): 151/3, then 153/1. The notifications check repeated:
+  it marked done the first thread on the page and expected none left, but keeper's invitation now
+  reaches ada at its own pace (plat-actors' diagnosis). Fixed at fd5c9c427, and the whole suite
+  with it ran 154/0. The board's deleted-comment 409 reproduced once in mine too. It's real: the page
+  after your own edit can show the pre-edit blob. plat-record owns read-your-write, and projects-ux
+  owns the 409's subrequest bound (githost#57).
 
 Main's other reds tonight, none of them /33's (each was the same on main without it):
 - test:web, 4 stale checks after the issue-file to numbered-issue move: fixed by projects-ux at
