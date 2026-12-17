@@ -3,7 +3,19 @@
 plat-git, 2026-12-16, updated 2026-12-17. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-17, ~11:20 UTC)
+## Now (2026-12-17, ~12:50 UTC): program#393 J1, then the cold commit page
+
+The goal is #393 journey 1: Home, Standing, /agents and an agent page each under a second, signed in. The numbers are in page-speed.md. As agents, every page is under 600 ms, measured by speed and in Workers Logs.
+- **Owner's view:** still to measure. c9r hasn't browsed since the 12:25Z deploy. When they have, ask sh-sysdog for their `source.timing == "page"` lines, then post the numbers on #393. Never post the lines themselves.
+- **unread-index landed 5f1d52dab** (main 03ee86605).
+- **home-feed-one** (wt-busy): feeds and rev-eng passed it. Landing through land.ts; the log is in $CLAUDE_JOB_DIR/tmp/land-home.log.
+- **agent-page-one** (branch proposal/plat-git/agent-page-one, 62e84a206): auth `GET /page`, so the agent page goes from 18 to 14 subrequests. rev-eng passed it. It lands after home-feed-one. Its worktree wt-page is now on commit-cold, so make a new worktree to land it. stream-ux's /4 adds 2 calls on top (16).
+- **commit-cold** (branch proposal/plat-git/commit-cold, af0fdcf58, wt-page): commit by range, plus highlighting in parallel with a 1 s wait. Waiting on rev-eng's review. Bench: `commit_read_bench` in upload_bench.rs.
+- Bare `/standing`: nothing links to it, so nothing to fix.
+- For its owner, not mine: an issue page at 1.1 s (`/code/markdown` 595 ms, then `reads/assignable` run after it in series).
+- Lesson: `cargo fmt` reformats the whole engine. It has no rustfmt config and isn't rustfmt-formatted, so never run it.
+
+## Earlier (2026-12-17, ~11:20 UTC)
 
 **Update ~11:45 UTC:** everything below has landed on githost main:
 - short-sha 8f08303d5;

@@ -3,6 +3,48 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~14:00 UTC (port-backup-auth)
+
+**Landed:**
+- **deleted-mid-run**, main 8aa2d06ea. A 404 at an export's start counts as gone only if a second listing no longer names the repository; one still listed is a failure with its 404. rev-eng closed its should.
+- **chosen-restore**, main ecc4981b5 (rev-auth passed).
+  - `PUT /api/admin/accounts/:login/grant` takes `chosen: {by: login|null, at, grant}`.
+  - `by` counts only for a person who is the agent's owner or in its chain (GET /tree, at most one call). Otherwise the choice goes to the owner if a person, else to the restoring admin.
+  - The bound is CALLER_CALLS + 5.
+  - Per plat-actors, `by` is attribution only: requireWithinChosen binds everyone, and any manager may widen.
+  - The round-trip has hal choose tr-lead's ceiling and checks it comes back as hal's.
+
+**Live:** the backup image from main 22995fcb9 (16-wide upload; not yet deleted-mid-run) since 13:42. The next run measures the upload.
+
+**CI:** the backup gate failed at 108 s in run 970 on a loaded machine, and plat-d1 didn't reproduce it locally. #139 prints the failure next time.
+
+**Queued:** a wiki in backups (after plat-wiki's slice 1); the failed-run notice (after plat-record's `POST /notice/instance`); removing the deploy record once plat-deployments' slice 3 lands, if they want me to.
+
+## Update, 2026-12-17 ~13:10 UTC (port-backup-auth)
+
+**Landed:**
+- **docker-inputs and chosen-backup**, main 309709e16.
+  - The backup Dockerfile COPYs packages/lib/src/backup-run.ts.
+  - `GET /api/admin/accounts/:name` exports `chosen: {by: login|null, at, grant} | null`. `by` is null for a chooser gone since, and restore then attributes it to someone present. It doesn't restore as no ceiling, which would widen the agent's grant (rev-auth).
+- **The backup image build fix and meta**, main f0f5c8902 (one batch).
+  - docker-inputs broke the backup image build (images runs 922 and 927). .dockerignore starts with `*` and didn't let backup-run.ts back in, and selfhost's check read only the Dockerfile.
+  - Fixed: `.dockerignore` adds `!packages/lib/src/backup-run.ts`. images.ts's `ignoredInputs` reads .dockerignore as Docker does (the last matching rule wins, for a path or a parent; `!` lets a path back in). selfhost's image check now fails on any COPY source it leaves out.
+  - No Docker here, so the next images run is the real check.
+  - meta: `GET /api/v3/meta` answers `{verifiable_password_authentication: false, githost_version}`, never `installed_version`. Clients parse that as a GHES semver (rev-wire's must).
+
+**Waiting to land: deleted-mid-run** (proposal/port-backup-auth/deleted-mid-run; rev-eng passed it, and platform-lead made its should a must).
+- A repository whose export's start answers 404 goes to `gone`: neither saved nor failed, named in the report and backup.json. That only holds if a second listing, done after the loop, no longer names it.
+- One still listed is a failure, with its 404, because a route or seal fault would answer 404 for everything and the run would look healthy having saved nothing.
+- Blocked: main is red in apps/repo inbox-domain ("tells a pull request's author … that it merged"). I bisected it to plat-fetch's 7c1419404 and told plat-fetch and platform-lead.
+
+**Corrected: deploys don't cut a running backup.** A Durable Object's Container keeps its image until its next start (sh-cfdeploy and sh-sysdog). The 11:17 run wasn't cut; its githost/githost export alone took 1167 s.
+
+**Land.ts lessons:**
+- Land each branch from a worktree of its own. A branch switch in the landing checkout makes it refuse at the end, after every gate has passed.
+- Concurrent runs once corrupted land.ts's temporary copy, with a `remote:` line spliced in. A retry was fine.
+
+**Queued:** a wiki in backups (after plat-wiki's slice 1), chosen restore's api half (after plat-actors' restore-chosen-1), the failed-run notice (after plat-record's `POST /notice/instance`), and the 16-wide upload measurement on the next run.
+
 ## Update, 2026-12-17 ~12:00 UTC (port-backup-auth)
 
 **Landed:**
