@@ -40,7 +40,7 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
   on not-done), so FEED_MARK goes. Open with plat-record: reading the account-wide last_read_at back,
   which GitHub keeps per thread only. Home switches after feeds/unread lands.
 
-## For product-head's whole-page review of Home (held until it's done)
+## Next on Home (design-head lifted the holds: product-head's review is input, not a gate)
 
 - **A new status as a feed entry** (product-head's "its feed carries their agents' new statuses"):
   today Home's feed is repository events only (events/read.ts SHOWN_KINDS) and a status is no event,
@@ -59,4 +59,6 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
 - **Standing link in home/order.ts:** ink's removal points it at `boardPath(repo)`; mine is dropped.
 - **The Projects list** the see-all needs doesn't exist yet (githost serves single Projects at
   `/users/<u>/projects/<n>` and `/orgs/<o>/projects/<n>`; GitHub's lists are `/<user>?tab=projects`
-  and `/orgs/<org>/projects`). Building it is part of that change, with platform for its route.
+  and `/orgs/<org>/projects`). The routes exist (`GET /api/v3/orgs/:org/projectsV2`, `/users/:username/projectsV2`), but a new
+  list page waits for UiApi (lead's interim rule: no new page reads a domain), so until then What
+  comes first links each order to its own Project, and "Your Projects" follows UiApi.
