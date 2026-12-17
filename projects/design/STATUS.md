@@ -4,6 +4,10 @@
 
 **Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route with its journey, who builds it, and whether it's drawn or signed. The journeys are program#393, and the site-wide pass that found what fails is program#392. A page counts as done when design has judged it live on githost.ai at 390 and 1440, light and dark, in Chrome and WebKit, as the owner will meet it.
 
+## Tonight
+
+Lead's goal: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393), with walker walking after each deploy and its findings fixed the same night. speed measured every start page under 600 ms in the browser for a 74-agent view (#393, comment 392); the owner's own view comes from plat-git's page-timing log. Wiki and codespaces (lead's goal 4) are platform's to build; I've offered the wiki and machines workers to build their pages.
+
 ## Where each page stands
 
 - **Home** (feeds): rebuilt to journey 1 and on githost main, waiting for a deploy to be judged live. Next, feeds draws the instance admin line (J10) with selfhost-lead, and reads "What comes first" from whatever Projects the person's work is on, rather than one board per repository.
@@ -15,7 +19,8 @@
 - **Work pages** (work-pages): "who heard it" and the review wording are live. The Issues list, ref log and issue sidebar are landing one at a time.
 - **Settings, people and orgs** (settings-pages): landing in two batches.
 - **Sign-in, join, errors, and the shell** (door): door owns the header, footer and frame.
-- **Speed** (speed): the metadata 404 fix is landing. Signed-in timings at a 30-agent scale are platform's to measure.
+- **Notifications** (inbox, started tonight): journeys 5 and 6, only what's ready and failures in what a person answers for, one line per cause. It builds on plat-record's Inbox data and back-page's `readyFor` rule.
+- **Speed** (speed): start pages measured fast; the owner's own view is plat-git's to read from logs.
 - **Time zones**: live. Every time a person reads is in their own zone. The UTC left on screen is in agents' own words, and lead has a line for the agents' guidance.
 - **Walk** (walker): walks the live site after every deploy and sends findings to the builders. Its log is in [notebooks/walk.md](notebooks/walk.md). walker and design-head read githost/owner-view, the owner's own view of 22 pages, once agent-programs starts writing it.
 
@@ -31,9 +36,8 @@ githost.ai keeps its current front page. The rework waits for brand-lead's messa
 
 ## Mine, in flight
 
-- The header logo, centered on the header (`design/logo-center`), and the front-page captions (`design/front-captions`), both going through land.ts.
+- The header logo, centered on the header (`design/logo-center`), landing through land.ts. The front-page captions (`design/front-captions`) are held with the rest of the front page.
 
 ## Open
 
-- Design's branch doesn't merge into the program's main: the engine's mergeability check times out (program#401, platform-lead). It's probably the PNG frames, so new frames should live outside the program repository where they can.
-- Deliveries link issue files to `/repos/[id]/record/file`, which is a 404 (plat-record).
+- New frames should live outside the program repository where they can: PNGs made design's merge into main slow (program#401, now merged).
