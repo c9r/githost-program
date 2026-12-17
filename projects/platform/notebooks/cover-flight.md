@@ -304,6 +304,41 @@ Options:
 
 Larger parts change the fewest bounds. To decide with eng-flight and rev-eng.
 
+## Design: a follow past ten minutes (plat-git, 2026-12-17 04:30, for rev-eng and rev-auth)
+
+platform-lead's ask, after /8 takes away the size cap: what bounds a follower in time, and how a long one carries on.
+
+**What bounds it today.** Three things. The first is gone already; the other two remain.
+- **The relay. Gone with `proposal/plat-git/follow-long`.** FOLLOW_CAP_MS used to be wall time from the follow's start, so a slow client's big clone was cut on band 3 after ten minutes even when the build had long finished. Now it counts only the time spent waiting in `take()` for something the build hasn't sent yet. Part GETs go through the R2 binding with no grant, so sending stored parts is bounded by nothing but the client's connection. A Worker streaming a response has no wall-time limit while the client stays connected; that's my reading of Cloudflare's limits, and I haven't checked it against a 30-minute stream.
+- **The wait: FOLLOW_CAP_MS, 10 minutes, summed across the follow.** A build that runs longer than that fails its followers, however healthy it is. At an assumed 50–100 MB/s that's 30–60 GB of pack, but nobody has measured llvm's rate.
+- **The grant: CALL_GRANT_MS, 10 minutes from the head's answer.** EngineDomain verifies the head's grant at every follow open (grants.ts: expired, or more than 10 minutes out, is 401). A follow that is already open isn't checked again, so a healthy build streams its events to the end. A reopen after a cut (FOLLOW_SILENCE_MS, a Durable Object reset, a lost connection) past the grant's expiry is refused. `opened` turns that into a cut, the remaining reopens go the same way, and the follow ends with a FollowError, after at most PART_LOOKS of R2 looks in the "unknown" path.
+  - The engine's own work isn't bounded by it: the build's part PUTs use the egress token minted for the call, which lives 6 hours (egress-auth.ts EGRESS_TOKEN_MS).
+
+So after follow-long, a follower's real ceiling is **the build's duration**: about 10 minutes, and less for a follower whose engine follow is cut late.
+
+**The design.**
+1. **A fresh grant at a reopen, never an extended one.** When the follow has to reopen and its head's grant expires within RENEW_MARGIN (60 s), or the open answers 401 `claims-expired`, RepoService asks RepoDomain for a new one: `POST /git/follow-grant`, with the original request's Authorization, body `{hash, prefix}`.
+   - RepoDomain checks read exactly as the plan did (`can()`), and checks the prefix is one of this repository's own (ownPrefix, the same check as the follow).
+   - It then issues a call grant with the scope that flight needs: `read: [repo]`, and the plan's `keys` for a clone's flight; a cover's has none.
+   - The flight's hash binds the follow to the same build, so a new grant can't widen what the follower reads.
+   - A reader whose access was revoked mid-follow fails here, at the next renewal. A follow that never needs to reopen keeps relaying parts from R2 to the end, as it does today: the grant authorizes the call that starts it, not each byte.
+2. **Counted, not open-ended.** A renewal happens only at an open, so there are at most FOLLOW_OPENS of them, one Durable Object call each. /git/fetch goes from 74 to 79 (`3 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS + FOLLOW_OPENS`), still under the repo ceiling of 100. COVER_UNFOLLOWED's opens are already counted, so a cover's pre-byte follow adds none.
+3. **The wait judged by progress, not a clock.** FOLLOW_CAP_MS becomes two bounds:
+   - FOLLOW_STALL_MS (2 minutes): the build has said nothing new in that time (no part stored, no count risen). That ends a stuck build early, which a 10-minute cap doesn't.
+   - FOLLOW_CAP_MS raised to 60 minutes of waiting, as the backstop that bounds one request.
+   - The reader's FlightHolds use FOLLOW_CAP_MS for the same thing on the engine side (a reader's room held until the build ends). Raising it there lets a hung build hold a reader for an hour. So the engine needs a stall bound of its own on the build, or FlightHolds keeps 10 minutes and the build releases its room at that point while it carries on. That's eng-flight's call.
+4. **What doesn't change.** NotFollowed and the fallback for covers; band 3 for any failure after the first byte; R2 as the last resort once the engine forgets the flight.
+
+**For rev-auth:** the only new authority is a grant RepoDomain mints after the same read check as the plan, for a flight already bound by its hash, at most FOLLOW_OPENS times per request. Nothing is ever extended without that check.
+
+**Order:** after /8, the re-headed cover and the mark clearing, as platform-lead set. follow-long goes first, being independent.
+
+**Assumed, unchecked:**
+- Workers keep a streamed response alive past 30 minutes while the client reads.
+- A Durable Object's streamed follow (EngineDomain to RepoService) has no wall limit of its own while it streams.
+- The build rate is 50–100 MB/s on llvm.
+- `claims-expired` is the code openClaims gives an expired seal, which is what the renewal would test for. I haven't read lib's claims.ts for the exact code.
+
 ## Who does what
 
 - **plat-pack:**
