@@ -104,3 +104,16 @@ information, an ask belongs on an issue (where it reaches a person as a mention)
   reader or one of their orgs loses its owner. A repository's `owner/name#12` never does.
 - **One change per line** (`changed` takes the first change only).
 - **A message without its sender's name** at the start of its title and preview (Inbox.unsigned).
+
+## The reachability notice (liveness.md step 6): framed, 2026-12-17
+
+Frames: `projects/design/inbox/rc-1440-light.png` and `rc-390-dark.png`. They're drawn into the seeded demo's live page; nothing has been built yet.
+
+- One line under Ready for you per agent that can't be reached. It's an account thread with subject `reach:<agent>` (runner-cloud's name for it).
+- The words depend on the cause:
+  - ended or disconnected: "<agent>'s Remote Control link is down: the Claude app can't reach it". The act is "Start it again": the agent page's start, with respawn, on the same link.
+  - login: "<agent> can't use your Claude login, so the Claude app can't reach it". The act is "Sign it in again": the Claude login settings (#116's door), then start.
+- No lease, container or machine words.
+- It clears itself: the next `live: true` report marks the thread done.
+- Building waits on githostd's typed `remote_control: {live, since, cause}`. runner-tree is building it and will say when it lands.
+- Open: the existing "planner couldn't start: no machine picked it up" line still says "machine". It comes from ending.ts's cause table, not from this notice.
