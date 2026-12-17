@@ -14,9 +14,9 @@ Each 1 KiB block starts with its index and the body's seed. It downloads the way
 
 1. Deploy it: `cd projects/platform/tools/egress-probe && npx wrangler deploy --var VERSION:1`.
 2. Start it: `curl -X POST https://probe-egress.ACCOUNT.workers.dev/start`.
-3. Take a quiet baseline: leave it about 10 minutes, then `curl https://probe-egress.ACCOUNT.workers.dev/results`.
-4. Redeploy every minute for about 20 minutes:
-   `for i in $(seq 2 21); do npx wrangler deploy --var VERSION:$i; sleep 60; done`
+3. Take a quiet baseline. This is the main measurement, not a warm-up: the damage seen is a few per 10,000 bodies. Read `/results` every few minutes and start redeploying only once the totals (`n`, summed over paths and directions) reach **10,000 bodies**. At 4 MiB that's about 40 GiB. The first reading's rate tells you how long it takes.
+4. Redeploy every minute until the redeploy phase has also moved about 10,000 bodies (compare `byMinute`):
+   `for i in $(seq 2 200); do npx wrangler deploy --var VERSION:$i; sleep 60; done`
 5. Read the results: `/results` gives totals by path and direction, counts by minute and Worker version, and every bad body with its block map: each wrong block and the index of the block it holds. A `?` after an index means the block isn't from this body.
 6. Delete it after: `npx wrangler delete probe-egress`.
 
