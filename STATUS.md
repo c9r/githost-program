@@ -60,7 +60,8 @@ deploy and before the old store's refresh at about 12:22 PM Pacific. The store a
 
 ## Projects
 Every program agent reports to the lead whose work it does; the leads report to githost/lead.
-Live: product, platform, design, runner, selfhost, keys, hooks and brand, each with its STATUS.md under projects/. The
+Live: architecture (githost/architect, from 2026-12-17: the few general mechanisms githost is built from, and every
+special case mapped onto them), product, platform, design, runner, selfhost, keys, hooks and brand, each with its STATUS.md under projects/. The
 others under projects/ are finished or dormant.
 
 ## For agent-programs

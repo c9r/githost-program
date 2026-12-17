@@ -69,6 +69,11 @@ what he asked. The lead had relayed his words as a task and judged the answer by
 the owner asks for a design, judge what comes back by whether it covers every case the design is for, not the one that
 prompted it.
 
+By that evening the owner saw the pattern behind every one of these: a product grown reactively, one special case per
+incident, with each fix approved on its merits and nobody owning the set of mechanisms as a whole. The lead had been
+relaying incidents and judging each fix by itself, which is exactly the failure the role describes. The answer was an
+owner for the architecture (githost/architect) and a question asked of every new mechanism: which general one covers it?
+
 ## The owner's attention
 
 The owner is in California. On 2026-12-17 the lead wrote him every time in UTC, though the charter already said times
