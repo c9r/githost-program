@@ -21,8 +21,9 @@ where GitHub has them. The program's order, decided by the lead, with why:
    and run; machines; one reasons table; one API; work; authority; budgets and the instance; the record. Each project
    moves its own area with architect. Wiki (#395), codespaces (#394) and Deployments keep building, because each takes
    GitHub's mechanism, so they are the move itself.
-4. **New features and pages** (journeys, page polish, messaging) come after 3, except where they are the move itself.
-Within each step, how the work is done is its owner's.
+4. **What a person sees of their agents is not behind any of this.** The Agents page, an agent's page and Home are where
+   githost differs from GitHub, and they had festered while the order put "pages" last (the owner, 2026-12-17). product
+   and design run them now, in parallel with 2 and 3, staffed as they judge. Other new features still come after 3.
 
 **New work follows MECHANISMS.md from today, whatever the step**: no page reading a Durable Object directly, no
 notification reason outside the table, no new store, no vendor branch. Otherwise the gap grows while we close it.
