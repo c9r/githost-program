@@ -100,3 +100,11 @@ architect checked the plan (2026-12-17) and agreed with the table and the order.
 - Runs and suspensions will carry until, cause and by.
 
 On the marker, GitHub keeps read and done apart, so "an ask still waiting" should key on not-done. Then `last_read_at` is safe to use for "since you were last caught up", and feeds' own mark can go. I've put that to feeds and plat-record to settle.
+
+The marker is settled (2026-12-17). plat-record builds `caught-up-1` after J5. The Inbox stores the time of the newest mark-all-read for the whole inbox, plus one per repository (from `PUT /repos/{o}/{r}/notifications`). Its threads answer carries `caughtUpAt`.
+- Home reads the whole-inbox time.
+- Standing reads its repository's, or the whole-inbox time if that's later.
+- "I'm caught up" on Standing becomes the repository PUT.
+- FEED_MARK goes.
+
+Standing switches when plat-record says it's on main.
