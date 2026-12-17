@@ -161,3 +161,8 @@ login from `claude setup-token`, and that a container's start options can carry 
   them and githostd's files don't.
 - **A change** applies at the next container start: a sleeping agent's next wake, or a "restart now"
   (a stop and start) later.
+- **Agreed by runner-cloud, with one change:** the engine names the secrets in `GITHOST_SECRET_ENV`, never
+  `GITHOST_PASS_ENV`, whose values githostd writes to a session's settings file. githostd gives
+  `GITHOST_SECRET_ENV` values only through process environments: Claude Code's launch, the Claude daemon,
+  and the door's shell. A login refresh, if keys-store wants one, stays the login door's PUT: one name, one
+  container's lease, not a general secret write.
