@@ -146,9 +146,18 @@ async function probe(): Promise<Sample> {
 }
 const dirSize = (p: string): number => {
   let s = 0;
-  for (const e of readdirSync(p, { withFileTypes: true })) {
+  // Maintenance retires and removes files while this walks, so a file or folder that's gone counts 0.
+  let entries;
+  try {
+    entries = readdirSync(p, { withFileTypes: true });
+  } catch {
+    return 0;
+  }
+  for (const e of entries) {
     const f = join(p, e.name);
-    s += e.isDirectory() ? dirSize(f) : statSync(f).size;
+    try {
+      s += e.isDirectory() ? dirSize(f) : statSync(f).size;
+    } catch {}
   }
   return s;
 };
