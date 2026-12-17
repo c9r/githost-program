@@ -44,6 +44,11 @@ keys-run has that. What's left:
     can't make others' agents spend on a planted key); the login a user secret `REMOTE_CONTROL_CREDENTIALS_JSON`, through the
     lease route only, never in a start answer; a machine opens only for the person the agent answers to. Per-agent
     giving and key asks (KeyAsk) go; the mirror's token moves into the mirror's settings. keys-store is building it.
+  - **Who builds what:** keys-store, the store, GitHub's REST, the start call and forStart (cs-1). keys-login (new,
+    $60), the gateway's per-call owner token, the login as the leased user secret `REMOTE_CONTROL_CREDENTIALS_JSON`,
+    the **carry-across** of the login githost holds now into c9r's secret in the same deploy (c9r's must-have: a
+    refresh at 20:22Z revokes their copy), and removing the Claude store. keys-run tests live with scratch values. Then
+    keys-lead tells c9r "deployed and tested" with the commit, copying lead, and c9r's script moves both in.
   - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.
   - Also on main and to go live: keys-run's private mirror fix (rev-auth passed).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
