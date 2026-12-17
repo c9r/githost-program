@@ -139,4 +139,4 @@ repository and organization migration archives export one owner's data for a mov
 recovery. So the hourly backup (BackupDomain, the backup Container, `GET/POST /api/admin/backup`, the bucket layout)
 is our own mechanism, kept general: one per instance, the same for every self-hoster. Where a piece of it does have a
 GitHub convention, it moves to that: the deploy record goes to GitHub's Deployments (environment = the host) once
-platform builds them, and the version goes in `GET /api/v3/meta` as `installed_version`, as GHES has it.
+platform builds them, and the version goes in `GET /api/v3/meta` as `githost_version` (not GHES's `installed_version`, which clients parse as a GHES release; rev-wire).
