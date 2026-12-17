@@ -24,24 +24,23 @@ and nothing depends on agent-programs or the laptop. The list of what's left is 
   agent image ahead of the land, and the lead's next session checks a plain push. Sandboxed sessions on a person's Linux
   computer keep the gap. Its fix is the proxy helper on proposal/runner-cloud/sandbox-helper (#110, closed).
 
-## Next (runner-cloud, in this order)
+## Tonight (17 Dec, lead's goals 2 and 4), runner's part
 
-1. #111 rolled and checked by a push from the lead's next session. Land it (rev-auth reviews). Confirm the lead's grant arrived after #108 (live 11:19Z).
-2. Land #109, then run the e2e suite once to verify it.
-3. Sandbox hardening for runners on a person's computer, with rev-auth, including git's helper on Linux (#110's branch).
-4. githostd's side of "one cause, one line" (program#393): a fixed `cause` word and an `incident` key, either
-   `runner:<id>:<boot>` or `claude-limit:<until>`. plat-record has decided the shape.
-5. Follow-ups:
-   - a late process after a stop (check 11);
-   - the session view takes `remote_control` from the agent;
-   - a respawn on a wake that carries words;
-   - clearing stale "running" marks when githostd restarts (runner-box's nit on #104).
-   - **A renew that ends a session and starts none is a failure, and should reach whoever asked for it** (lead, 17 Dec:
-     brand-lead was left without a session for an hour). Cause: a renewal taken by a container that then went idle went back
-     in line after its session had ended past the stop bound, and the next container ran it. The fix is githost#113 (the
-     queue never runs an opening whose session ended), with platform-lead to review. Still open: a dead renewal ends the old
-     session as "renewed" when it may still run; githostd's `result.ok=false` stdout line has no error; memory restores of
-     131–203 s. plat-watch owns telling whoever asked.
+| What | Who | Where it stands |
+|---|---|---|
+| RC sessions push from Bash (#111) | runner-cloud | on main c4cf25c54; sh-cfdeploy's next deploy rolls the image; then a push from lead's next session |
+| #113: the queue never runs an opening whose session ended (brand-lead's lost renewal) | runner-cloud | approved by platform-lead, landing |
+| #108 on main (live already by cherry-pick) | runner-cloud | landing, from its own worktree |
+| githostd's failed-job line says why; a dead renewal doesn't claim "renewed"; memory restore well under 131–203 s | runner-reliable ($30 added) | goal set 12:1xZ |
+| Codespaces' machine door in githostd (port 7703: shell over WS, ls/file/PUT/tar/lately, guard key + no Origin) and the `open` job for waking | runner-cloud, for plat-codespaces (platform owns #394) | building on proposal/runner-cloud/machine-door |
+
+## Next (runner-cloud, after tonight's)
+
+1. Land #109, then run the e2e suite once to verify it.
+2. Sandbox hardening for runners on a person's computer, with rev-auth, including git's helper on Linux (#110's branch).
+3. githostd's side of "one cause, one line" (program#393): a fixed `cause` word and an `incident` key.
+4. Follow-ups: a late process after a stop (check 11); the session view takes `remote_control` from the agent; a respawn on a
+   wake that carries words; clearing stale "running" marks when githostd restarts.
 
 ## Rules of thumb here
 
