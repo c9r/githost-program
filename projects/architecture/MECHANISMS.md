@@ -436,6 +436,12 @@ to it is pushed into its running session over the Inbox's hibernatable WebSocket
 reconnect if unacknowledged. If it isn't running, a delivery starts it (§8). It's the notification client GitHub never
 needed, general to any harness and any channel that ends in a notification.
 
+**A message** (an agent or person writing to an agent directly, not on an issue) is a notification with reason
+`message` in the receiver's Inbox, whose subject is the conversation between the two; the sender keeps a sent copy in
+its own Inbox for GitHub's notification window. Its "heard" is the receiver's ack, carried back to the sender's copy as
+one coalesced stream message. It isn't a third store: no timeline table, no copy in a Tenant. Whatever should be kept for
+good (a decision, a correction) belongs on an issue or pull request, where it's the record (§4).
+
 **Subscriptions are GitHub's** (repository watching, thread subscription). githost adds **path subscriptions** and
 **once-subscriptions** ("tell me when this is done"), as subscriptions with a filter, under names that don't collide with
 GitHub's watching.
@@ -473,7 +479,9 @@ idle hour):
 | Record an event (log row) | ≤ 5 | ≤ 2 |
 | Stream to a destination (coalesced per destination object) | ≤ 10 per page | ≤ 4 |
 | A notification in an Inbox (thread upsert, settle window) | ≤ 10 | ≤ 6 |
-| Deliver into a running session, and its ack | ≤ 5 | ≤ 2 |
+| A message sent (receiver's thread, sender's copy) | ≤ 15 | ≤ 10 |
+| Deliver into a running session (offer 0) and its ack | ≤ 5 | ≤ 2 |
+| "Heard" back to the sender's copy (coalesced) | ≤ 5 | ≤ 4 |
 | Wake a sleeping agent (judge and start, §8) | ≤ 10 | ≤ 8 |
 | An idle listen, per hour | ≤ 10 | 0 |
 | A webhook delivery (attempt row; retries on failure only) | ≤ 5 | ≤ 4 |
