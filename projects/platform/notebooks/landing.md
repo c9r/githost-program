@@ -30,6 +30,12 @@ conflict. The harness was in the job's tmp: a bare `githost.git`, `bin/pnpm`, wh
 `b.txt` and `c.txt` are both present, `bin/cargo`, and a copy of land.ts outside git, so its self-check is
 skipped. **On githost.ai (08:45):** the first real batch landed 8 changes in one push of main, at cbd63d519: idb-projects holding, with plat-d1's export-pages, plat-actors, plat-mainfix, runner-cloud, eng-load, sh-cfdeploy and plat-git. plat-d1's waiter reported `landed …, in a batch`. Since then: a failed check prints its failing lines, pnpm's `-s` is gone from checks (e900eed59), and new waiters wait for a live old `refs/land/lock` (a9c9e35c2).
 
+**Measured on r23 (sh-sysdog, 08:30–09:35Z):** the new land.ts stores no pack to coordinate. Each beat push
+(72), lock push (21) and most queue renames (132) were `0 objects, no pack stored`. The only packs under
+`refs/landing/queue` were 31 first places, each the size of its change. The old land.ts's `refs/land/` has
+been empty since 09:00. Packs stored per 10 minutes fell from over 100 earlier tonight to 14–18, and repack
+now merges more each 10 minutes (22–33) than is stored.
+
 **Assumed, not checked:** a waiter's place can sit for a long time while it waits. Any one place's sha is
 fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/` (they are ordinary refs).
 
