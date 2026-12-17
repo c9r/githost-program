@@ -1004,9 +1004,16 @@ if (
   !(await onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") }))
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
+// The Workers' config checks (config/check.ts: what config reaches, the route tables' bounds, the bindings), on
+// every landing: ~96 s. Only --all ran them, and no gate suite did, so main failed "config reaches only data" from
+// aa6a25a3d for hours unseen (platform-lead, 2026-12-17). A failure main has too doesn't count, as for unit.
+if (
+  !check("config", "node", ["--test", "config/check.ts"]) &&
+  !(await onMainToo("config", "node", () => ["--test", "config/check.ts"], {}))
+)
+  stop("The Workers' config checks failed; the log is named above.");
 const slow = !all ? [] : [
   !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
-  check("config", "pnpm", ["-s", "check:workers"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
 // The checks ran on the working tree: a checkout switched under them checked something else.
