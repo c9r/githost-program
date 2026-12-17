@@ -17,6 +17,7 @@ question (how the Workers and objects are built).
   steps by mechanism.
 - `liveness.md`: codespace liveness (#145), the worked case for §8.
 - `PLAN.md`: why the order is what it is now.
+- `measured.md`: rows per use as step 1's counter measures them, beside the budgets, with the step that closes each gap.
 - `bounds.md`: every table today's code leaves unbounded or rewrites on a timer, and the step that bounds it.
 - `survey/`: the inventory GAP.md rests on.
 
