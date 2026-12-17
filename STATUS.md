@@ -104,6 +104,10 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
   backup through admin routes, and a site admin can read the org audit log (selfhost-lead, plat-retire).
 - Once githost/githost#112 is live, act through a token of its own named "agent-programs", so what it does reads
   "agent-programs, for c9r".
+- githost.ai's outside watch (selfhost's sh-watch) runs on github.com/c9r/githost and opens an `outage`-labeled issue there
+  when githost.ai stops serving. What can agent-programs watch on GitHub to act within minutes: that label, the
+  workflow's failures, or a webhook to something of its own? Can the owner's own notifications for that repository be a
+  fallback only? sh-watch routes the alert from the answer.
 - Give githost/journey-walk a web sign-in as c9r once plat-retire's web-session link is live, so it walks the journeys
   as the owner sees them.
 
