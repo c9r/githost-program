@@ -367,3 +367,15 @@ minutes. The deploy record answered "not recorded" (no site-admin token yet), as
   #393's journeys 1, 3, 5, 6), with a one-line commit message.
 - **Never move HEAD in a worktree land.ts is running in.** land.ts switched drec back to its branch, and my next
   commits landed there. Use a fresh worktree for every branch and every deploy.
+
+### 12:44: e95c8c4dc9f8, and the Cloudflare token cleanup
+
+- **e95c8c4dc9f8** (main 194d8a804 + #108 + the queue fix): every Worker plus agent-web from run 890's rerun. Guard held.
+- **Tokens:** CLOUDFLARE_TOKENS_TOKEN (GET and DELETE on the account's tokens; it can't mint) reaches sh-cfdeploy at
+  its next start. **gh-packs-s3 and run-packs-s3 stay**: `pnpm selfhost` makes `${packsBucket}-s3` as gh-repo's and
+  run-repo's R2_ACCESS_KEY_ID/SECRET (selfhost-system.ts ~970), and presign.ts signs imports' part PUTs and CI log
+  ZIP downloads with them. "Never used" on Cloudflare's page doesn't count presigned use. To confirm, compare a
+  presigned URL's `X-Amz-Credential` with the token ids. **githost-packs-s3 and githost-ci-images** are to be deleted
+  once their policies and last use show no Worker carries them. **Don't land proposal/sh-cfdeploy/kept-guardwt's
+  removal of apps/repo's R2_ACCESS_KEY_* declarations**: it was wrong.
+- New Cloudflare tokens or keys come from agent-programs (the owner's login), never from the owner directly.
