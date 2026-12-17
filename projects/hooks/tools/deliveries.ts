@@ -32,12 +32,18 @@ const BESIDE = "The githost plugin, with what piled up";
 const subjectsIn = (text: string): number =>
   text.split("\n").filter((l) => l.startsWith("- ") && !l.startsWith("- and ")).length;
 
-/** Every text an entry carries, wherever the engine put it. */
-function textsOf(x: unknown, out: string[] = []): string[] {
-  if (typeof x === "string") out.push(x);
-  else if (Array.isArray(x)) for (const v of x) textsOf(v, out);
-  else if (isObj(x)) for (const v of Object.values(x)) textsOf(v, out);
-  return out;
+/**
+ * The prompt text a user entry carries: its string content, or its text blocks. Never a tool's result,
+ * which can quote anything (reading the plugin's own code, say).
+ */
+function promptTextsOf(message: unknown): string[] {
+  if (!isObj(message)) return [];
+  const c = message.content;
+  if (typeof c === "string") return [c];
+  if (!Array.isArray(c)) return [];
+  return c.flatMap((b) =>
+    isObj(b) && b.type === "text" && typeof b.text === "string" ? [b.text] : [],
+  );
 }
 
 const hours = new Map<string, Hour>();
@@ -83,7 +89,7 @@ for (const path of process.argv.slice(2)) {
     if (o.type === "user") {
       idle = false;
       // A summary that went in beside a prompt: counted once, by its delivery ids.
-      for (const t of textsOf(o.message)) {
+      for (const t of promptTextsOf(o.message)) {
         const i = t.indexOf(BESIDE);
         if (i < 0 || at === undefined) continue;
         const piece = t.slice(i);
