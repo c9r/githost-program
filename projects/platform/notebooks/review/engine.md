@@ -1508,3 +1508,9 @@ Note:
 - I haven't checked whether QueueSql ever gives up on a message.
 
 Checked, on plat-md's question: the engine stores no pack for a 0-object push. It stores only when `duplicates < num_objects` (main.rs:2971), so git-receive.ts:1238 lists nothing for a ref-only push.
+
+## repack-turn final (plat-md, e7de94e1b): passes (rev-eng, 2026-12-17)
+
+Both points from the first pass are taken:
+- Reclaim yields only while a packs/repack message is queued (`QueueSql.pending`), so a mark whose message is gone holds nothing up.
+- Packs migration 18 indexes `pack_jobs(started_at)`, and the three newest-job lookups now read from the newest row down.
