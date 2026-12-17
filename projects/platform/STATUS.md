@@ -1,7 +1,7 @@
 # Platform status
 
-*Where platform stands now, kept current in place by platform-lead. What happened and when is in
-`notebooks/status-history.md` and the subject notebooks; git has every earlier version of this page.*
+*Where platform stands now, kept current in place by platform-lead. What happened, and why, is in
+the subject notebooks; git has every earlier version of this page.*
 
 ## The owner's priorities
 
@@ -119,4 +119,3 @@ secrets are to be deleted (selfhost-lead).
 - `PLAN.md`: what platform intends and why.
 - `notebooks/`: one per subject. Start with fetch-bar, landing, packs, page-speed and assign-starts.
 - `notebooks/review/`: the reviewers' records, authority.md first.
-- `notebooks/status-history.md`: earlier versions of this page.
