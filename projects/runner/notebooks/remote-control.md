@@ -14,7 +14,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
 **The shape:**
 - **Seed:** gh-engine secret `CLAUDE_LOGIN`, the `.credentials.json` JSON (`{"claudeAiOauth": {...}}`), on the same
   account as `CLAUDE_TOKEN`.
-- **Store (keys-lead):** on first use the engine copies the seed into a DO and keeps the refreshed pair there (a refresh
+- **Store (keys-lead), in auth's claude-key aspect** (per owner, already boxed; platform-lead's point): on first use the seed is copied in, and the aspect keeps the refreshed pair there (a refresh
   rotates the refresh token, so the seed goes stale; a newer `CLAUDE_LOGIN` re-seeds). Routes for githostd of a session
   marked remote-control only: `GET` the pair, `PUT` a newer one (by `expiresAt`). One holder at a time (a lease), so two
   containers never rotate each other out. Never logged, echoed, exported or backed up.
