@@ -1672,3 +1672,7 @@ Pass:
 - Note: prefetch gets count against `most`. Watch the "filled instead" fallbacks.
 
 Should: `new_objects` holds every commit-parent pair's additions at once, and drops the per-commit early exit. A merge's second-parent set never goes out, and nothing weighs it. Batch commits (about 256), or top up by set size.
+
+- **cover-wait** (plat-git, tests): passes. Real git refuses band-2 lines before the v0 NAK and takes them after it, and githost's follow lines always come after the negotiation (git-service.ts:223, :337).
+- **follow-end at 6f25b3d63**, rebased on /11: passes again. The end object is one counted read.
+- **forgotten-listed** landed as 84082601f; it waits for the engine deploy.
