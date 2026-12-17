@@ -7,6 +7,20 @@ where this program's record lives, and the local dogfood retires. A developer wi
 cf and Docker deploys their own instance the same way, from docs/selfhost.
 
 ## Where it stands
+- **githost.ai has a verified backup with githost/githost and githost/program** (2026-12-17, run 03:17–04:21 on
+  549d5b5ae): `githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`, 77 of 79 repositories and 131
+  accounts (138 at 02:17; sh-sysdog checks the seven are really gone). githost/githost's export took 1,652 s alone. Failed: plain-actions
+  (people count; export-people fa06bcd75 fixes the counting and warns naming the table) and a scratch acceptance
+  repository whose export manifest reached the Container **missing its first ~20 KB** (cause not found; client and
+  egress ruled out by test, edge transcoding suspected). egress-whole (c2fad5e51: identity encoding, so a short
+  body fails on content-length; Node 24 checked) and parse-error detail (922077874) answer it. The run counts for
+  lead's "githost.ai has a full backup", **not** for landing binding-upload: that waits for a clean run with
+  egress-whole deployed (platform-lead and selfhost-lead). Then binding-upload → backup-report (admin
+  `GET/POST /api/admin/backup`) → read-back (ranged reads) + progress lines, each deployed alone. Remote Control's
+  deploys don't wait on backup runs (lead); export-retry (af64aa144) and export-columns (856ff367b, a snapshot
+  survives an ADD COLUMN migration) are meant to make a mid-run deploy cost at most a repository's restart.
+  Still owed for the goal: a run with all 79, a restore proven from the bucket, the BACKUP_R2_* secrets deleted
+  after binding-upload's first run verifies, manifest sizes for prefix objects (sh-sysdog with plat-d1).
 - **githost.ai's first backup** (2026-12-17 night): the owner put the four BACKUP_R2_* secrets on gh-engine at 23:42Z,
   but `wrangler secret bulk` made an untagged version, so the engine refused (fixed for good: the deploy sets
   `GITHOST_COMMIT` and every version reader falls back to it). Then #364 (a)'s key reads weren't on the backup's
@@ -95,7 +109,7 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   than 24 hours old, on any version (12 to 40 hex), from `--backup <dir>` (a self-hoster's own `pnpm backup backup`,
   checked file by file; backup.json now records `version`) or `githost-backups/<host>/index.json`. The instance config's
   `backupCheck.warn` makes it warn with a reason: githost.ai's config has it, to be deleted once its own backup has run.
-- **githost.ai has no backup.** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
+- **githost.ai had no backup until 2026-12-17 (above).** The owner's side stopped agent-programs' daily backup (a host backing itself up from one
   machine with the broadest credential isn't a design); the first was stopped partway and nothing reached R2. Deploys
   warn rather than refuse until githost.ai's own backup has run once. **Selfhost's first priority** is that backup:
   a DO alarm starts one Container that exports every account and repository through bounded export requests,
