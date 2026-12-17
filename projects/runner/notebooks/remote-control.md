@@ -336,3 +336,25 @@ By runner-box, 2026-12-17 ~05:45 UTC.
 12. **In the Claude app:** the session shows under the owner's account. A wake with nothing to tell it keeps the same link. The agent's page shows "Talk to it in the Claude app" to the owner only.
 
 Also worth a look: githostd's record for that container shows no warnings about the lease, and the link the owner sees matches the one on the session page.
+
+## The first live start: no link (runner-cloud, 2026-12-17 08:20–09:00Z)
+
+githost/lead started on githost.ai under RC at 08:04:45Z (session 63b1ecce…), passed every security hand check, and reported no link.
+- **The read-only sandbox:** the session's sandbox was read-only everywhere, because the `Edit(~/.githostd/**)` deny covered its own
+  folders. Fixed by githost#91 (main cbd63d519) and #92 (main e23a697c3): githostd's own files are denied one by one, and the
+  secrets get a Read deny too.
+- **No link:** c9r read the transcript. It has no bridge line and no "/remote-control is active". The only related line is the
+  startup attachment `remote_session_change` with url null. githostd did pass the flag: the RC-only sandbox and denies were in
+  place, and `start` appends `--remote-control <login>` to `claude --bg`. So Claude Code got the flag and didn't start Remote
+  Control. The session also didn't wake for later sends (asleep since 08:15:28).
+- **Likely cause:** the 2.1.348 binary asks "Enable Remote Control? (y/n)" once per login, at a terminal. A `--bg` session has no
+  terminal. The laptop had answered it long ago, and a fresh container never has. The key seems to be `remoteDialogSeen` in
+  `.claude.json`. It sits next to the prompt's strings, but I didn't read the logic. Another candidate from the same strings:
+  "Remote Control did not start, because sessions would skip part or all of the --settings file …".
+- **Fix: githost#100** (proposal/runner-cloud/rc-start).
+  - githostd sets `remoteDialogSeen: true` before an RC launch.
+  - With no link, it classifies the session log's last Remote Control line into githostd's own word (asked-consent,
+    refused-settings, no-login, …). It records and echoes that as `remote_control=…` and reports it as `remote_control_problem`.
+  - So if consent wasn't the cause, the next start's stderr says which it was.
+- **Then:** deploy the agent image with #91, #92 and #100, restart the lead, read the link (or the reason), and send the link to c9r.
+  The laptop lead's handover waits for a working link.
