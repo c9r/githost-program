@@ -202,6 +202,23 @@ if (hold) {
 let queued: string | undefined;
 /** When this waiter first saw a lock with no beat (one from before beats): its age is counted from then. */
 let bare: number | undefined;
+/**
+ * The earlier land.ts's lock (refs/land/lock), while its runs drain: a holder there moves main too, so this one
+ * waits for it rather than lose its checks to the race (platform-lead, 2026-12-17). Its heartbeat makes a new
+ * commit each minute, so one whose sha this waiter has seen unchanged for STALE_S is a dead holder's, and ignored.
+ */
+const OLD_LOCK = "refs/land/lock";
+let oldSeen: { sha: string; since: number } | undefined;
+/** Whether the earlier land.ts's lock is held by a live holder. */
+function oldHeld(): boolean {
+  const sha = listed(OLD_LOCK)?.find((l) => l.ref === OLD_LOCK)?.sha;
+  if (sha === undefined) {
+    oldSeen = undefined;
+    return false;
+  }
+  if (oldSeen?.sha !== sha) oldSeen = { sha, since: nowS() };
+  return nowS() - oldSeen.since <= STALE_S;
+}
 /** Where this run's checkout goes back to when it leaves a batch's detached HEAD, while it's on one. */
 let home: string | undefined;
 
@@ -341,7 +358,11 @@ async function acquire(): Promise<void> {
       } else console.log("land: renewing the queue place failed; trying again shortly.");
     }
     const ahead = queue().filter((p) => waiter(p.ref) < me);
-    if (ahead.length === 0) {
+    if (ahead.length === 0 && oldHeld()) {
+      const now = "land: next in line; waiting for the earlier land.ts's lander (refs/land/lock) to finish.";
+      if (now !== waited) console.log(now);
+      waited = now;
+    } else if (ahead.length === 0) {
       if (take(who)) {
         held = true;
         heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", RUN, String(process.pid)], {
