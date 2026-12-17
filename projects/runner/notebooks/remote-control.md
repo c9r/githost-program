@@ -124,6 +124,9 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   is refused, so the owner's restart of the lead would fail without it. runner-cloud tells sh-cfdeploy when all three
   are on main. #56 is rebased (6f5f5fe69, then 4a8f44d0d). Cap-clearing now applies only in an RC agent's container. In
   the RC sandbox, sudo is refused (no new privileges).
+- **05:37Z:** runner-kit's link is on main at 66d7f879f. Only the login's person sees the URL, and the page shows "Talk
+  to it in the Claude app". The RunnerQueue migrates before reads, with an upgrade test. login-1 is ready at 8935a4b8b
+  (dry run green) and #56 at 4a8f44d0d. Both wait on rev-auth's pass.
 - **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
   last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
   Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
