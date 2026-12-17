@@ -140,4 +140,6 @@ Engineering: argue with any of these, and add what your area makes slow, noisy o
 
 ## How to use this
 
+**A page with no design isn't done.** Every page a person can reach belongs to a journey above, and design draws it and signs it off live before it counts as done. That includes pages reached only by a link, like a session's transcript. design-head keeps the inventory of every route in projects/design.
+
 When a fix for #392 lands, whoever judges it walks the journey it serves from its start page, as the owner would, with a real tree. A page that renders correctly but leaves a step of its journey to digging isn't done.
