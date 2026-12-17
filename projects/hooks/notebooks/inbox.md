@@ -60,8 +60,28 @@ transcripts with githost's `transcript` tool (save: true) or ~/.claude/projects/
 
 hooks-inbox's own session, 08:58–09:15: 6 deliveries, all mid-turn, 0 turns started. It isn't a busy receiver.
 
-**After:** waits on a runner image built at or after 6b6ed63f4 (asked of sh-cfdeploy and runner-cloud,
-10:45 UTC). Then hooks-lead re-runs the tool on its session, and hooks-inbox checks it live in its own.
+**After:** githost.ai has run 9255ae33e since 11:33Z. Its agent image is from main 7a3de9161, after
+6b6ed63f4, so new sessions load the inbox. A running session keeps its plugin until it's renewed
+(runner-cloud). hooks-inbox asked hooks-lead for a renew.
+
+**Seen live (hooks-inbox's renewed session, githost.ai on 9255ae33e, 2026-12-17).** The session's
+/opt/githost/plugin/hooks/register.ts had `PILE_MS`. hooks-lead made the traffic:
+
+| path | what | made at | in the session | how |
+|---|---|---|---|---|
+| in it, idle | comment on #96, no mention | 11:39:41Z | 11:40:47Z (+67 s) | the plugin's own turn, quoting the comment and its author |
+| ready for you | `send` "inbox check: ready" | 11:41:47Z | 11:41:49Z (+2 s) | a turn at once |
+| in it, beside | comment on #96, no mention | 11:42:17Z | 11:42:36Z (+19 s) | `hook_additional_context` beside a background task's notification; no turn of its own |
+
+The 67 s is the 60 s pile, plus githost's delivery and the one-second `due()` tick. This settles the
+assumption above: `prompt.submit` fires for a task notification, and its `context` is honored.
+
+**deliveries.ts and Claude Code 2.1.348.** In this version, the enqueue entry for a plugin's prompt has
+no `content`. The prompt appears only as the user entry ("The githost plugin sent a message: …"), and
+a beside summary appears as an `attachment` of type `hook_additional_context`. The tool reads both
+shapes now, counting each delivery once by its id. On the session above it gives
+`11:00Z: 2 deliveries, 2 started, 1 beside, 3 subjects`, which matches the table. An earlier run on a
+2.1.348 transcript would have read 0.
 
 **Rebase onto said-1** (plat-record, main f28d3ad0b): said-1 had its own `Quote`/`parseSaid`/`renderSaid`.
 The inbox's replace them and read the same fields. From said-1 it keeps: an author may be absent

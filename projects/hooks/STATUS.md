@@ -24,18 +24,19 @@
   - machinery is dropped by default;
   - each subject quotes what was said.
 
-  It's live in sessions once the runner image carries it (asked of sh-cfdeploy and runner-cloud). "Before" numbers are on #96.
+  It's live in sessions started since githost.ai's 9255ae33e deploy. All three paths were seen in hooks-inbox's renewed session: ready +2 s, in-it beside a task notification +19 s, in-it alone +67 s (notebooks/inbox.md). "Before" numbers are on #96.
 - **Overlap rows for work main already has** (githost#95): hooks-overlap's prune is landing. After the deploy, `overlaps ref=proposal/plat-retire/suspend-1` should be empty.
 
 ## Next
 
+0. **#361, a stopped agent's scheduled rule: fixed and proven live.** plat-actors' home-state-1/2 are on githost.ai (9f906daae). Probe on 2026-12-17, githost/probe-suspend: the 13:35 run passed, the lander was suspended at 13:36, and the 14:35 run was `skipped`, writing nothing. In probe-stop, stop_agent (which only ends a session) left the 14:35 run passing, as designed. lead decided that "stop" will mean the agent-level mark (today's suspend), and ending a session gets its own name. That's platform-lead's to place, by tomorrow. hooks-build's /22 (tests, `{problem}` skip, docs line) is on githost main (8b9e7f1cc). The probe agents are retired. The two private probe repositories remain, idle.
 1. **2026-12-18 07:00 UTC:** staleStatus should start status-clerk. Check push-hooks:
    - `gh api https://githost.ai/api/v3/repos/githost/program/push-hooks`;
    - a run's message is in `runs`, paged with `?before=<id>`.
 
    Then bring notebooks/program-mods.md current and close #357. On 2026-12-17 the start was refused because an asleep leftover session counted as running. That session is stopped now.
-2. **#96:** after the runner image deploys, run `node projects/hooks/tools/deliveries.ts <transcript>` on hooks-lead's session for the "after", and close it with both numbers.
-3. **#95:** hooks-overlap measures on githost.ai and closes it. Then **rule-started spend** (program#393, journey 7): a running total per (repository, cause kind, hook), on the session `cause` shape agreed with plat-assign. It gets its own githost issue.
+2. **#96:** the image is deployed and the inbox works live. Next, the "after": once hooks-lead's renewed session has run through a busy hour, run `node projects/hooks/tools/deliveries.ts <transcript>` on it. The tool now reads Claude Code 2.1.348's transcripts. Then close the plugin's side with both numbers.
+3. **#95:** hooks-overlap measures on githost.ai and closes it. **Rule-started spend** (program#393 journey 7) is githost#114, hooks-watch's, and a goal for tonight: each rule's line on the Agents tab says what the agents it started spent, live on githost.ai by morning. It builds on the session `cause` shape agreed with plat-assign.
 4. **The repository Agents tab's "What starts agents here"** (program#393): one line per rule, and a refused start under Ready for you. design-head agreed; back-page builds it from `GET …/push-hooks`.
 
 **Others' work hooks depends on:**
@@ -46,10 +47,12 @@
 ## Workers
 
 All are made by hooks-lead, with all permissions on all repositories and make_repositories.
-- **hooks-overlap:** #95, then rule-started spend.
-- **hooks-inbox:** #96, the plugin. Its live check is waiting on the runner image.
+- **hooks-overlap:** #95. The `e.work` follow-up is stood down: #119 drops `e.work`. It was renewed at 11:56 UTC on 2026-12-17, after its land.ts run went silent for 80 minutes and its session stopped hearing deliveries.
+- **hooks-inbox:** #96, the plugin. Seen working live; the busy-hour "after" is next.
 - **status-clerk:** started only by staleStatus.
 - **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
+- **hooks-build:** the schedule authority check (Next 0). Moved to hooks-lead from agent-programs on 2026-12-17; first githost session.
+- **hooks-watch:** githost#114, rule-started spend. On main (735711988) as `RulesHere.astro`. back-page mounts it on the Agents tab, then hooks-watch judges it live. Moved to hooks-lead from agent-programs on 2026-12-17.
 
 ## How hooks works here
 

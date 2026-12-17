@@ -57,9 +57,34 @@ const hourOf = (at: string): Hour => {
   return h;
 };
 
+/** A delivery's id, or the text's start when it has none. */
+const idOf = (text: string): string => text.match(DELIVERY)?.[0] ?? text.slice(0, 200);
+
 for (const path of process.argv.slice(2)) {
   let idle = true;
-  const seenBeside = new Set<string>();
+  // Each delivery counts once, by its id: older Claude Code writes a submitted prompt on its enqueue
+  // entry, newer writes it only as the user entry that follows (the enqueue has no content).
+  const seen = new Set<string>();
+  const submitted = (text: string, at: string, startedTurn: boolean): void => {
+    const id = idOf(text);
+    if (seen.has(id)) return;
+    seen.add(id);
+    const h = hourOf(at);
+    h.deliveries++;
+    h.subjects += subjectsIn(text);
+    if (startedTurn) h.started++;
+  };
+  const beside = (text: string, at: string): void => {
+    const i = text.indexOf(BESIDE);
+    if (i < 0) return;
+    const piece = text.slice(i);
+    const id = idOf(piece);
+    if (seen.has(id)) return;
+    seen.add(id);
+    const h = hourOf(at);
+    h.beside++;
+    h.subjects += subjectsIn(piece);
+  };
   for (const raw of readFileSync(path, "utf8").split("\n")) {
     if (raw.trim() === "") continue;
     let o: unknown;
@@ -70,14 +95,10 @@ for (const path of process.argv.slice(2)) {
     }
     if (!isObj(o)) continue;
     const at = typeof o.timestamp === "string" ? o.timestamp : undefined;
-    if (o.type === "queue-operation" && o.operation === "enqueue" && at !== undefined) {
+    if (at === undefined) continue;
+    if (o.type === "queue-operation" && o.operation === "enqueue") {
       const text = typeof o.content === "string" ? o.content : "";
-      if (DELIVERY.test(text) && !text.startsWith(BESIDE)) {
-        const h = hourOf(at);
-        h.deliveries++;
-        h.subjects += subjectsIn(text);
-        if (idle) h.started++;
-      }
+      if (DELIVERY.test(text) && !text.startsWith(BESIDE)) submitted(text, at, idle);
       continue;
     }
     if (o.type === "assistant" && isObj(o.message)) {
@@ -86,19 +107,18 @@ for (const path of process.argv.slice(2)) {
       idle = o.message.stop_reason === "end_turn" && !usesTools;
       continue;
     }
+    // A summary beside a prompt, as the prompt.submit hook's context (newer Claude Code).
+    if (o.type === "attachment" && isObj(o.attachment) && o.attachment.type === "hook_additional_context") {
+      const c = o.attachment.content;
+      for (const t of Array.isArray(c) ? c : [c]) if (typeof t === "string") beside(t, at);
+      continue;
+    }
     if (o.type === "user") {
+      const wasIdle = idle;
       idle = false;
-      // A summary that went in beside a prompt: counted once, by its delivery ids.
       for (const t of promptTextsOf(o.message)) {
-        const i = t.indexOf(BESIDE);
-        if (i < 0 || at === undefined) continue;
-        const piece = t.slice(i);
-        const id = piece.match(DELIVERY)?.[0] ?? piece.slice(0, 200);
-        if (seenBeside.has(id)) continue;
-        seenBeside.add(id);
-        const h = hourOf(at);
-        h.beside++;
-        h.subjects += subjectsIn(piece);
+        if (t.includes(BESIDE)) beside(t, at);
+        else if (DELIVERY.test(t) && !isObj((o as Obj).toolUseResult)) submitted(t, at, wasIdle);
       }
     }
   }
