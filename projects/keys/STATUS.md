@@ -1,8 +1,7 @@
 # Keys: where it stands
 
-*keys-lead. Updated in place; what happened and when is in [notebooks/](notebooks/), the reasons for past decisions in
-[notebooks/status-history.md](notebooks/status-history.md). The plan is product-head's `projects/product/secrets.md`
-(project/product); ours is [PLAN.md](PLAN.md).*
+*keys-lead. Updated in place; the reasoning, by subject, is in [notebooks/](notebooks/), and git keeps every earlier
+version. The plan is product-head's `projects/product/secrets.md` (project/product); ours is [PLAN.md](PLAN.md).*
 
 Keys is how an agent or a CI job uses a saved key without ever holding it (the engine's door adds it on the way out),
 how a person sees and takes back that use, githost's mirror to
@@ -59,7 +58,8 @@ Each with its reasons in the notebook named.
 - A person's own token, full or naming secrets:write, can save and give keys. An agent saves only keys whose value it
   holds, and gives them only below itself ([notebooks/deploy-keys.md](notebooks/deploy-keys.md)).
 - Setting up a mirror is the key giver's own act, and a restore doesn't carry the mirror's giving.
-- GitHub keys come as two, never one: publishing (Contents and Workflows write, githost alone) and testing.
+- GitHub keys come as two, never one: publishing and testing ([notebooks/keeping-a-key.md](notebooks/keeping-a-key.md)).
+- How a use ends when an agent stops, its giver leaves, its budget runs out or its end date passes ([notebooks/keeping-a-key.md](notebooks/keeping-a-key.md)).
 - Keys survive export and restore still sealed, bound to their source repository ([notebooks/keys-restore.md](notebooks/keys-restore.md)).
 
 ## Open, not started
