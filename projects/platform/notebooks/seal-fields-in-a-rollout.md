@@ -32,6 +32,24 @@ The author of a change needs no two-release dance: the deploy's order carries it
 
 **Gate each new field behind a flag the minter flips** once every reader is current. It gets the same result as ordering, but every change that adds a field has to carry its own flag and remember to flip it. Ordering in the deploy tool does it once for all fields.
 
+## Next: `crit`, by default (platform-lead's proposal, agreed with rev-auth, 14:10Z)
+
+A seal lists in `crit` every field path it carries except those in lib's NEUTRAL set, which starts empty and grows only by a lib change rev-auth sees. signClaims writes `crit`; nobody writes it by hand.
+
+A reader:
+- refuses (the changeover 503) a seal whose crit names a path it doesn't know;
+- ignores an unknown path that crit doesn't name;
+- refuses a known path in a wrong shape with a 401.
+
+So a neutral field rolls out in any order, and a narrowing one still goes auth-last. Writing crit for the first time needs every reader able to read it first: lib reads it in one release, auth writes it in the next.
+
+What crit doesn't catch (rev-auth). Each needs its own rule:
+1. **A new value at a known path** (a new `credential.kind`, a new grant level). Every parser refuses an unknown value with a 401 and never maps it to a default. A lib test covers every enum-typed field.
+2. **Maps whose keys are data** (permissions, repos, `chosen`). Their parsers stay strict about keys they don't know, or crit names the map with a wildcard (`grant.permissions.*`) and the reader checks each key. A missing permission reads as "none" today, but a future restricting key (deny, only) would widen if ignored.
+3. **Nested seals.** crit is checked when the inner seal of a service claim's `on` is opened, not only on the outer one.
+4. **Authority outside seals** crosses the same rollout: grant and stop deliveries to the home Tenant (`stopped`, cut-off facts), Inbound queue messages (mod-start, assign-start, #137's full flag), and headers like `x-githost-by`. The same rule applies to them: an unknown field fails closed, or the deploy puts the readers first.
+5. **A path whose meaning changes** (`repos: []` coming to mean something else) slips past any key check. Never change what a path means; add a new path.
+
 ## Owners
 
 - Deploy order: whoever owns the deploy (sh-cfdeploy, selfhost).
