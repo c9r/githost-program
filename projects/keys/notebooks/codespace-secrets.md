@@ -92,3 +92,116 @@ githost's own agent runtime, not a vendor registry. The agent's commands get the
 The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), the saved-keys object as
 a store of its own (its API, ring and pages folded into codespace and Actions secrets), login-seed-1 (kept
 unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is the owner's codespace secret.
+
+## The design (keys-store, 2026-12-17)
+
+*Agreed with plat-codespaces, runner-cloud and keys-lead on the wire; rev-auth's checks (below) are built in. The path
+into a machine is in projects/platform/notebooks/codespaces.md on project/platform.*
+
+### One store: the keys object, at every level
+
+A codespace secret lives in the keys object of its level: `r<repoId>` for a repository's (as saved keys do today), and
+`a<accountId>` for a user's or an organization's. It's one Domain and one code path at every level. Saved keys become
+these secrets, and the keys object is what's left of the saved-keys store.
+- **At rest:** a secret is one box sealed to the engine's keys ring (lib's sealed-box, the `b1.` format), with context
+  `codespace-secret <scope> <NAME>`, so a box can't be moved to another name or scope. Only the engine opens one, with
+  KEYS_PRIVATE_KEYS. CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS go.
+- **GitHub's `public-key`:** the ring isn't libsodium's crypto_box_seal (keys-lead checked), so each level has its own
+  libsodium pair, as ci's Actions secrets have. Its private half is sealed under DATA_KEYS, which the repo app has and
+  auth doesn't. A PUT's `encrypted_value` is opened with it in the keys object, and its value is sealed to the ring at
+  once, in the same call. The clear value exists only within that call, as it does for any key saved over HTTPS
+  today. `value` in clear is accepted too (the web form).
+- **Why not auth for account levels:** auth has neither DATA_KEYS nor KEYS_PUBLIC_KEYS. Putting them there would make
+  two stores of one thing.
+
+### GitHub's API, exactly
+
+`/user/codespaces/secrets`, `/orgs/{org}/codespaces/secrets`, `/repos/{o}/{r}/codespaces/secrets`: list, `public-key`,
+get, PUT (201 created, 204 updated), DELETE. At user and org level, `…/{name}/repositories` (list, set, add, remove), and
+`visibility` (`all`, `private`, `selected`; on a user secret it's `selected` when repositories are chosen, else `all`).
+Names, caps and sizes are GitHub's: 100 per level, 48 KB, no `GITHUB_` prefix, not case-sensitive (kept upper case).
+- **Who may:** a repository's admins; an organization's owners; at `/user`, the person themself, never an agent.
+  Setting `CLAUDE_CODE_OAUTH_TOKEN` or `CLAUDE_CODE_CREDENTIALS` at any level also needs a site administrator who may
+  set that level (the subscription rule).
+- **githost's one addition, "where it may go"** (`where: {hosts, headers}`, KeyPlace's), set and cleared by whoever may
+  set the secret. Changing it counts as changing the secret: audited, and the same right.
+
+### Which apply to an agent's start
+
+R is the repository of the agent's goal, and P is the person it answers to (auth's `personOf`: the top of its chain,
+else its owner). The secrets that apply are P's user secrets selected for R, R's org's secrets visible to R, and R's
+own. On a name clash, the repository's wins, then the organization's, then the user's.
+
+**`POST /api/runner/secrets`**, on the engine's `key` claim for the agent, with no body. The agent, R and P come only
+from the claim and auth's records. A stopped or retired agent, or a finished start, gets 404. The call is fixed at 5
+subrequests: auth (the agent's R, P and RC), the directory (R), and the keys objects `a<P>`, `a<org>` and `r<R>`.
+```ts
+interface StartSecrets {
+  readonly secrets: ReadonlyArray<{
+    readonly name: string;
+    readonly level: "user" | "organization" | "repository";
+    readonly box: string | null;   // null when standIn is set: the value never goes to env
+    readonly standIn: { readonly secret: string; readonly where: KeyPlace.Where } | null;
+  }>;
+  readonly more: boolean;
+}
+```
+- **The engine's `CodespaceSecrets.forStart` (keys-store's),** merged in ContainerDomain's `options()` beside
+  `agentKeys`, puts each value in env and lists its name in `GITHOST_SECRET_ENV`. githostd gives those to processes
+  only and never writes them.
+- **Each stand-in** goes in env as a stand-in unique to the secret and the start, listed in `GITHOST_PASS_ENV`. Its
+  hosts go to the key door, and each use is asked per request (`POST /api/runner/secrets/use`, keys/use's shape).
+  A stand-in that can't be made fails closed: no value goes in env.
+- **Under Remote Control,** forStart drops ANTHROPIC_API_KEY and ANTHROPIC_AUTH_TOKEN.
+- **Logs** carry names only.
+
+### The runtime credential (the agent's own model calls)
+
+The agent owner's own account's `CLAUDE_CODE_OAUTH_TOKEN`, else its `ANTHROPIC_API_KEY`: an org secret for an org's
+agent, a user secret for a person's, whatever its selected repositories.
+- **Why the owner's:** the owner pays, so the owner's key signs. A repository's writer can't make other people's agents
+  spend on a key they planted.
+- **How it's read:** api's `/api/runner/claude` (spend, before every call) reads it from `a<owner>`'s keys object, in
+  parallel with auth. That's 2 fixed calls in place of 1, so a rotated token reaches every running agent at its next
+  call.
+
+### The login: `CLAUDE_CODE_CREDENTIALS`, held and refreshed
+
+A user secret holding `.credentials.json`'s text. It's never in a start's answer and never in env. githostd takes it
+through the container door's lease routes, unchanged from login-seed-1 and runner-box's #116: `GET /claude-login` takes
+the lease, then renew, `reseeded`, a PUT write-back, `lost` and `gone`.
+- **Storage:** the lease, the generation and the (boot, generation) gifts move from auth's ClaudeLogin onto that
+  secret's row in `a<P>`.
+- **The write-back:** the holder's PUT is re-sealed by the engine and replaces the secret's value. It's a write by the
+  lease holder only, to that one secret, and it keeps the generation.
+- **Who gets it:** given only when RC is on and `remoteControlBy` is P, the secret's person. Setting it follows
+  setLogin's rule.
+
+### What doesn't fit plainly, decided
+
+1. **Per-agent giving goes** (keys-lead's lean, mine too), and with it gifts, end dates, key asks (KeyAsk, its routes and
+   the told path) and the agent page's per-agent list. An agent's repositories bound its reach, as on GitHub. An agent
+   that lacks a secret says so on its issue and mentions its person. The agent page shows the secrets that apply to its
+   start (the start call's lookup), each with its level and whether it's a stand-in.
+2. **The mirror's token** lives in the mirror's settings, sealed as now.
+3. **Workflows' keys** are Actions secrets (ci's).
+4. **A record of each use, and taking a secret away from the next request,** exist only with "where it may go" set. The
+   page says so.
+
+### rev-auth's checks, and where each is met
+
+- The agent comes from the claim only. Another agent's, or a retired agent's, start gets nothing (404).
+- "where" needs the same right as the value, and is audited. A secret with no "where" is never swapped. One with a
+  "where" never puts its value in env, and fails closed.
+- The door matches scheme and host exactly. A stand-in is unique per secret and per start.
+- The login: one give per (boot, generation), a reseed only to the holder, never echoed or logged. Only the keys ring
+  holds it: nothing opens it under CLAUDE_KEYS after the cutover, since that ring is deleted.
+- A machine holding P's user secrets opens only for P. plat-codespaces makes that "only for P, always".
+
+### Order of work
+
+1. **cs-1:** the store at three levels (keys object `a<id>` and `r<id>`), GitHub's REST, the start call, and the
+   engine's forStart in `options()`.
+2. **cs-2:** the login on the store (the lease moves), and the runtime credential in spend. The claude aspect, its
+   ring and its routes are deleted.
+3. **cs-3:** saved keys' gifts, asks, workflows and mirror folded out. The pages follow keys-web.
