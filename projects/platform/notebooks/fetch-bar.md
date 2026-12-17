@@ -167,6 +167,20 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82â€
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**githost/githost two-clone check, 2026-12-17 11:34, 9255ae33e: the bar is met.** This deploy has tail-fixed, tail-once,
+kept-null and 106. Every clone ran with a 300 s timeout:
+
+| clone | first line | first pack byte | total | received |
+|---|---|---|---|---|
+| A, 11:34:09 (engine cache cold) | 1.1 s | 1.1 s | 20.4 s | 553.48 MiB |
+| main moved c8cade32a â†’ c4cf25c54 at 11:37:39 | | | | |
+| B, 11:37:44, right after the push | 0.6 s | 0.6 s | 20.0 s | 553.62 MiB |
+| C, 11:38:27 (warm) | 0.6 s | 0.6 s | 19.8 s | 553.62 MiB |
+
+No clone waited ("building one pack" never appeared), and none hung. About 28 MB/s. Together with llvm
+(1.0 s clone, 3.7 s fetch, cold) and program (0.5 s), the bar "a fetch or clone on a cold engine streams within
+seconds, whatever the size" holds on every repository measured.
+
 **githost/githost two-clone check, 2026-12-17 09:57, f568e383a** (cover-tail and cover-kept live, before plat-md's
 serde fix):
 
