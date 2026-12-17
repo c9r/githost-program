@@ -98,3 +98,10 @@ mismatch retryably, and every read answers one.
   - the egress object GET answers the digest from R2's checksums;
   - `logzip.rs` hashes each log as it streams and fails the build on a mismatch (the entry is
     already written forward).
+
+## 2026-12-17: agent-life step 2 (githost#152)
+
+- `crates/githostd/src/cause.rs`: githost's causes as an enum, `Report` (status, conclusion, cause, until, message), and `tag`/`untag`/`failure`, which carry a cause through `Res<String>` to the job's answer. The tag is a pair of control characters; `handle` strips it, so it never leaves githostd.
+- harness.rs `turn_end` replaces runner.rs's `failed_turn` and `held_at_budget`. A bare 429 is `limit` with no `until` (as before: what it's sent next wakes it). A usage limit with no stated reset waits an hour. 401/403 is `credential`, which isn't passing (as before). Budget is detected from the plugin's sentence, the gateway's sentence anywhere in the text, or `budget_exceeded_error`.
+- Not sent from githostd: `fetch-failed` (clones run behind the start), `memory-failed` (restore happens at boot), `role-unread` (auth reads the guide).
+- land.ts finding, sent to plat-d1: `config` builds every Worker but `repo-wasm` runs only for `scope.repo`. #149's land failed on missing wasm. Workaround: stage the wasm with `buildWasm()` in the land worktree first.
