@@ -23,14 +23,21 @@
 //   CI's gate runs them (`pnpm -r test`, apps/web's in-browser checks only when pages changed), so what CI
 //   would fail can't land. With --all, the Workers' config too and, when crates/ changed, the Rust
 //   workspace's tests. The serve suites (api, web) aren't run here: platform-lead runs them on main's tip.
-// - Landings take turns. Once the checks pass, this waits for githost.ai's landing lock (the ref
-//   refs/land/lock, created only where it doesn't exist), so main holds still while it lands. Waiters take turns
-//   in the order they came (refs/land/queue/), each renewing its place while it waits. Then main
-//   is merged in again, the parity record, the lint and every type check run again when that brought
-//   anything (two changes that pass alone can fail together, and a broken main stops everyone's
-//   landing), it's pushed without force, and the lock is let go. While it holds the lock a heartbeat
-//   (this file again, as `--hold`) renews it each minute, so a lock unrenewed for 5 minutes is a dead
-//   holder's and is taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
+// - Landings take turns, and land in batches. Once the checks pass, this waits in line (refs/landing/queue/,
+//   in the order waiters came, each place renewed while it waits and pointing at the commit its run
+//   checked) for githost.ai's landing lock (refs/landing/lock, created only where it doesn't exist). The holder
+//   merges main in again and runs the parity record, the lint and every type check again when that brought
+//   anything; then it takes the waiters behind it too, at most 8, merging each onto its own change in turn
+//   (one that conflicts is left to its own turn), checks the result once, and pushes it as one move of main
+//   that deletes their places in the same atomic push. A batch that fails is halved, the first half kept,
+//   until it passes. A waiter whose place goes with a batch sees its commit on main and says it landed; one
+//   left behind keeps its place and its turn. While it holds the lock a heartbeat (this file again, as
+//   `--hold`) renames its beat (refs/landing/beat/) each minute, so a lock whose beat is 5 minutes old is a
+//   dead holder's and is taken as abandoned. The lock and beats point at main's tip and their names carry the
+//   rest, so they make no object; a place's first push brings its change's objects, which main will hold.
+//   Tests aren't rerun under the lock: each change's own ran before it queued, and the suites on main's tip
+//   catch what only they can. (refs/land/ was an earlier land.ts's, which made a commit per renewal; its
+//   runs finish there, racing this one's only for main's fast-forward.)
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
@@ -66,8 +73,25 @@ function git(...args: string[]): { ok: boolean; out: string } {
   return { ok: r.status === 0, out: (r.stdout + r.stderr).trim() };
 }
 
-/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
-const LOCK = "refs/land/lock";
+/**
+ * Coordination makes no objects in githost/githost (platform-lead, 2026-12-17: a commit per renewal and
+ * heartbeat was most of r23's pack growth). Every ref below points at an object githost.ai already has,
+ * main's tip, and what a ref has to say (who, since when, renewed when) is in its name. A renewal is one
+ * atomic push that creates the new name and deletes the old one with a lease, so it moves nothing else.
+ */
+
+/**
+ * The landing lock: it exists while someone lands, and is created only where it doesn't exist (a lease on
+ * "absent"), so two landers can never both take it. Its holder and liveness are its beat, made in the same
+ * atomic push.
+ */
+const LOCK = "refs/landing/lock";
+/**
+ * The lock holder's beat: `refs/landing/beat/<run>.<login>.<unix seconds>`, renamed each minute by the holder's
+ * heartbeat. Exactness rests on it: the heartbeat's rename and a taker's removal of an abandoned lock both
+ * delete the old beat with a lease, each in an atomic push, so exactly one of them can win.
+ */
+const BEATS = "refs/landing/beat/";
 /**
  * A lock its heartbeat hasn't renewed this long is a dead holder's. It was 30 minutes with no heartbeat,
  * and a holder killed mid-check held the queue for 25 (platform-lead, 2026-12-17); renewed each minute,
@@ -78,47 +102,108 @@ const STALE_S = 5 * 60;
 let held = false;
 let heart: ChildProcess | undefined;
 
-/**
- * The commit at `ref` on githost.ai, fetched into a ref of this process's own (`seen`), with its subject
- * and commit time; undefined when there's none. Never FETCH_HEAD: the lander and its heartbeat run git in
- * the same clone, and the lander fetches main between a heartbeat's fetch and its read, so a renewal
- * could be built on main's commit (platform-lead's read, 2026-12-17).
- */
-function remote(ref: string): { sha: string; subject: string; at: number; seen: string } | undefined {
-  const seen = `refs/land-seen/${RUN}/${ref.replace(/^refs\//, "")}`;
-  const line = git("ls-remote", "origin", ref);
-  const sha = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
-  if (sha === "" || !git("fetch", "-q", "origin", `+${ref}:${seen}`).ok) return undefined;
-  const [at = "", ...subject] = git("log", "-1", "--format=%ct %s", seen).out.split(" ");
-  return { sha: git("rev-parse", seen).out, subject: subject.join(" "), at: Number(at), seen };
+/** Refs under `prefix` on githost.ai, with what they point at; undefined when it can't be asked. */
+function listed(prefix: string): { ref: string; sha: string }[] | undefined {
+  const r = git("ls-remote", "origin", `${prefix}*`);
+  if (!r.ok) return undefined;
+  return r.out
+    .split("\n")
+    .filter((l) => l !== "")
+    .map((l) => {
+      const [sha = "", ref = ""] = l.split(/\s+/);
+      return { ref, sha };
+    });
 }
 
 /**
- * `--hold <ref> <run> <pid>`: renew `ref` each minute while it names run `<run>` and process `<pid>`
- * lives; the lander starts this beside itself once it holds the lock, since its own checks block it
- * for minutes. Renewing is a new commit on the same tree, pushed with a lease, so a lock someone else
- * took is never pushed over. Gone, taken or unreachable: it stops, and the lock ages to STALE_S.
+ * What the lock and its beat point at: main's tip on githost.ai, an object it has, so a push brings none. Fetched
+ * first, since git pushes only what this clone has: main moves while a lander waits, and a tip read with
+ * ls-remote alone made every take fail (plat-d1's simulation, 2026-12-17).
+ */
+function anchor(): string {
+  const r = git("fetch", "-q", "origin", "main");
+  const sha = r.ok ? git("rev-parse", "FETCH_HEAD").out : "";
+  if (!/^[0-9a-f]{40}$/.test(sha)) stop(`couldn't fetch main's tip from githost.ai:\n${r.out}`);
+  return sha;
+}
+
+/**
+ * Wait without blocking the event loop, so a SIGINT or SIGTERM meanwhile reaches its handler and releases this
+ * run's queue place and lock. A synchronous wait (Atomics.wait) held signals off until the process was killed,
+ * leaving its queue place for others to clear by hand (plat-d1, 2026-12-17).
+ */
+const pause = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
+const nowS = (): number => Math.floor(Date.now() / 1000);
+/** The seconds at the end of a coordination ref's name (`….<unix seconds>`); NaN when there are none. */
+const stamp = (ref: string): number => Number(/\.(\d+)$/.exec(ref)?.[1] ?? NaN);
+
+/** This run's beat on githost.ai, if the lock is still this run's. */
+function beatOf(run: string): { ref: string; sha: string } | undefined {
+  return listed(BEATS)?.find((b) => b.ref.startsWith(`${BEATS}${run}.`));
+}
+
+/**
+ * Rename `from` (at `sha`) to `to`, pointing at `sha`, in one atomic push: `to` must not exist and `from`
+ * must still be at `sha`, else nothing changes. Whether it did.
+ */
+function rename(from: string, sha: string, to: string): boolean {
+  return git(
+    "push", "-q", "--atomic", `--force-with-lease=${from}:${sha}`, `--force-with-lease=${to}:`,
+    "origin", `${sha}:${to}`, `:${from}`,
+  ).ok;
+}
+
+/**
+ * Take the lock if nobody holds it, then make this run's beat. Taking is a create where the lock doesn't
+ * exist, and git reports a push of a value already there as up to date and succeeds, so it counts as taken
+ * only where githost.ai made the ref new (porcelain's `*`). The beat follows in a push of its own: an atomic
+ * one would leave a stray beat when the lock wasn't taken. One that can't be made lets the lock go again,
+ * since a beatless lock ages toward being taken as abandoned.
+ */
+function take(who: string): boolean {
+  const sha = anchor();
+  const pushed = git("push", "--porcelain", `--force-with-lease=${LOCK}:`, "origin", `${sha}:${LOCK}`);
+  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) return false;
+  for (let i = 0; i < 3; i++) {
+    const beat = `${BEATS}${RUN}.${who}.${String(nowS())}`;
+    if (git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) return true;
+  }
+  git("push", "-q", `--force-with-lease=${LOCK}:${sha}`, "origin", `:${LOCK}`);
+  return false;
+}
+
+/**
+ * `--hold <run> <pid>`: rename this run's beat each minute while process `<pid>` lives; the lander starts
+ * this beside itself once it holds the lock, since its own checks block it for minutes. A rename that
+ * finds the beat gone means the lock was taken as abandoned: it stops. Unreachable: it tries again next
+ * minute, and the beat ages toward STALE_S.
  */
 if (hold) {
-  const [, , , ref = "", run = "", pid = ""] = process.argv;
+  const [, , , run = "", pid = ""] = process.argv;
+  const who = /^[^.]*\.(.*)\.\d+$/;
   for (;;) {
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000);
+    await pause(60_000);
     try {
       process.kill(Number(pid), 0);
     } catch {
       process.exit(0);
     }
-    const now = remote(ref);
-    if (now === undefined) continue;
-    if (!now.subject.endsWith(` ${run}`)) process.exit(0);
-    const next = git("commit-tree", `${now.seen}^{tree}`, "-p", now.seen, "-m", now.subject);
-    if (next.ok) git("push", "-q", `--force-with-lease=${ref}:${now.sha}`, "origin", `${next.out}:${ref}`);
+    const all = listed(BEATS);
+    if (all === undefined) continue;
+    const mine = all.find((b) => b.ref.startsWith(`${BEATS}${run}.`));
+    if (mine === undefined) process.exit(0);
+    const login = who.exec(mine.ref.slice(BEATS.length))?.[1] ?? "lander";
+    rename(mine.ref, mine.sha, `${BEATS}${run}.${login}.${String(nowS())}`);
   }
 }
-/** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). Declared
+/** Where this lander waits its turn, while it waits (refs/landing/queue/<ms since epoch>-<login>). Declared
  * here, above the stale-copy check, because stop() releases it: a stale copy must stop with its advice,
  * not with a ReferenceError from reading it before its declaration (design-head, 2026-12-16). */
 let queued: string | undefined;
+/** When this waiter first saw a lock with no beat (one from before beats): its age is counted from then. */
+let bare: number | undefined;
+/** Where this run's checkout goes back to when it leaves a batch's detached HEAD, while it's on one. */
+let home: string | undefined;
 
 function must(...args: string[]): string {
   const r = git(...args);
@@ -139,10 +224,10 @@ function stop(why: string): never {
   const program = git("-C", dirname(self), "rev-parse", "--show-toplevel");
   const fetched = program.ok && git("-C", program.out, "fetch", "-q", "origin", "project/platform").ok;
   const kept = fetched ? git("-C", program.out, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
-  const mine = git("hash-object", self);
-  if (kept === undefined || !kept.ok || !mine.ok) {
+  const ours = git("hash-object", self);
+  if (kept === undefined || !kept.ok || !ours.ok) {
     console.error("land: couldn't compare this land.ts with project/platform's; carrying on.");
-  } else if (kept.out !== mine.out) {
+  } else if (kept.out !== ours.out) {
     stop(
       "this land.ts isn't project/platform's current one. Run the current one:\n" +
         `  git -C ${program.out} show origin/project/platform:projects/platform/tools/land.ts > ${join(tmpdir(), "land.ts")}\n` +
@@ -160,37 +245,53 @@ const QUEUE_STALE_S = 10 * 60;
 
 /** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
 function release(): void {
-  if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
+  if (queued !== undefined) {
+    const place = queued;
+    const at = listed(QUEUE)?.find((q) => q.ref === place);
+    if (at !== undefined) git("push", "-q", `--force-with-lease=${place}:${at.sha}`, "origin", `:${place}`);
+  }
   queued = undefined;
   heart?.kill();
   heart = undefined;
+  // Off a batch's detached HEAD, back on the branch this run landed from.
+  if (home !== undefined && git("symbolic-ref", "-q", "HEAD").out === "") git("checkout", "-q", home);
   if (!held) return;
   held = false;
-  // The heartbeat moved it on since it was taken: delete what's there while it's still this run's. A delete
-  // githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every landing behind
-  // it (plat-record's, 2026-12-17 04:29): so look again, up to three times, until it isn't this run's.
+  // The lock and this run's beat go together, in one atomic push, and only while the beat is this run's:
+  // one taken as abandoned has lost its beat, so the push fails and the new holder's lock stays. A delete
+  // githost refused in passing (a 500) would leave the lock for STALE_S, holding up every landing behind it
+  // (plat-record's, 2026-12-17 04:29): so look again, up to three times, until the beat isn't there.
   for (let i = 0; i < 3; i++) {
-    const now = remote(LOCK);
-    if (now === undefined || !now.subject.endsWith(` ${RUN}`)) break;
-    git("push", "-q", `--force-with-lease=${LOCK}:${now.sha}`, "origin", "--delete", LOCK);
+    const beat = beatOf(RUN);
+    const lock = listed(LOCK)?.find((l) => l.ref === LOCK);
+    if (beat === undefined || lock === undefined) break;
+    git(
+      "push", "-q", "--atomic", `--force-with-lease=${LOCK}:${lock.sha}`, `--force-with-lease=${beat.ref}:${beat.sha}`,
+      "origin", `:${LOCK}`, `:${beat.ref}`,
+    );
   }
-  // The refs remote() fetched into, this run's and its heartbeat's: local, and done with.
-  const seen = git("for-each-ref", "--format=delete %(refname)", "refs/land-seen/");
-  if (seen.ok && seen.out !== "") spawnSync("git", ["update-ref", "--stdin"], { input: seen.out + "\n" });
 }
 
-/** The queue's live places, oldest first, clearing those whose waiter has gone. */
-function queue(): string[] {
-  const listed = git("ls-remote", "origin", "refs/land/queue/*");
-  if (!listed.ok || listed.out === "") return [];
-  const places = listed.out.split("\n").map((l) => l.split(/\s+/)[1] ?? "").filter((r) => r !== "").sort();
-  git("fetch", "-q", "origin", ...places.map((r) => `+${r}:${r}`));
-  return places.filter((r) => {
-    const at = Number(git("log", "-1", "--format=%ct", r).out);
-    if (r === queued || !Number.isFinite(at) || Date.now() / 1000 - at <= QUEUE_STALE_S) return true;
-    git("push", "-q", "origin", "--delete", r);
-    return false;
-  });
+/**
+ * Where waiters hold their places: `refs/landing/queue/<ms since epoch, 15 digits>-<login>.<unix seconds renewed>`,
+ * each pointing at the waiter's checked commit, so the lock's holder can land it in its batch. A place's first
+ * push brings the change's objects, which main will hold anyway; its renewals are renames, and bring none.
+ */
+const QUEUE = "refs/landing/queue/";
+/** A place without its renewal: the waiter, by when it came and who it is, which orders the queue. */
+const waiter = (ref: string): string => ref.replace(/\.\d+$/, "");
+
+/** The queue's live places, oldest first, clearing those whose waiter has gone (read from their names). */
+function queue(): { ref: string; sha: string }[] {
+  const places = (listed(QUEUE) ?? []).toSorted((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  return places
+    .filter((p) => {
+      const at = stamp(p.ref);
+      // A place with no renewal in its name is an earlier land.ts's, whose waiter that copy now stops.
+      if (p.ref === queued || (Number.isFinite(at) && nowS() - at <= QUEUE_STALE_S)) return true;
+      git("push", "-q", `--force-with-lease=${p.ref}:${p.sha}`, "origin", `:${p.ref}`);
+      return false;
+    });
 }
 
 /**
@@ -199,54 +300,93 @@ function queue(): string[] {
  * (2026-12-16), whoever polled at the right moment won, and a waiter could starve for an hour while
  * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
  */
-function acquire(): void {
-  const who = must("config", "user.name");
-  queued = `refs/land/queue/${String(Date.now()).padStart(15, "0")}-${who.replace(/[^A-Za-z0-9._-]/g, "-")}`;
+async function acquire(): Promise<void> {
+  const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
+  const me = `${QUEUE}${String(Date.now()).padStart(15, "0")}-${who}`;
   let waited = "";
   let renewed = 0;
   for (;;) {
-    // Renew this place each minute: its commit's time is how the others know this waiter is still here.
-    // A renewal that fails (githost.ai resetting a connection mid-receive, plat-git 2026-12-16; a slow
-    // push, plat-d1 2026-12-17) is tried again on the next pass, never the end of the run: a forced push
-    // makes the place again under its own name, so a waiter that lost it to a slow renewal keeps its turn.
-    if (Date.now() - renewed > 60_000) {
-      const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
-      const pushed = git("push", "-q", "--force", "origin", `${place}:${queued}`);
-      if (pushed.ok) renewed = Date.now();
-      else console.log(`land: renewing the queue place failed; trying again shortly:\n${pushed.out}`);
+    // A place gone from the queue was landed in the holder's batch (its push moves main and deletes the place
+    // together), or cleared as stale: made again below, keeping its turn.
+    const seen = listed(QUEUE);
+    if (queued !== undefined && seen !== undefined && !seen.some((q) => q.ref === queued)) {
+      if (git("fetch", "-q", "origin", "main").ok && git("merge-base", "--is-ancestor", mine, "origin/main").ok) {
+        queued = undefined;
+        console.log(`landed ${mine}, in a batch (main at ${must("rev-parse", "origin/main").slice(0, 9)})`);
+        rmSync(LOGS, { recursive: true, force: true });
+        process.exit(0);
+      }
+      queued = undefined;
+      renewed = 0;
     }
-    const ahead = queue().filter((r) => r < (queued ?? ""));
+    // Renew this place each minute: the time in its name is how the others know this waiter is still here.
+    // A renewal is a rename (one atomic push, no object). One that fails (githost.ai resetting a connection
+    // mid-receive, plat-git 2026-12-16; a slow push, plat-d1 2026-12-17) is tried again on the next pass,
+    // never the end of the run; a place cleared as stale is made again under its waiter's name, so a
+    // waiter that lost it to a slow renewal keeps its turn.
+    if (Date.now() - renewed > 60_000) {
+      const next = `${me}.${String(nowS())}`;
+      const places = listed(QUEUE);
+      const at = places?.find((q) => q.ref === queued);
+      // Unreadable: try next pass, rather than make a second place beside one that may still be there.
+      const ok =
+        places === undefined
+          ? false
+          : at === undefined
+            ? git("push", "-q", `--force-with-lease=${next}:`, "origin", `${mine}:${next}`).ok
+            : rename(at.ref, at.sha, next);
+      if (ok) {
+        queued = next;
+        renewed = Date.now();
+      } else console.log("land: renewing the queue place failed; trying again shortly.");
+    }
+    const ahead = queue().filter((p) => waiter(p.ref) < me);
     if (ahead.length === 0) {
-      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who} ${RUN}`);
-      if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
+      if (take(who)) {
         held = true;
-        heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", LOCK, RUN, String(process.pid)], {
+        heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", RUN, String(process.pid)], {
           stdio: "ignore",
         });
-        git("push", "-q", "origin", "--delete", queued);
+        const place = queued === undefined ? undefined : listed(QUEUE)?.find((q) => q.ref === queued);
+        if (place !== undefined) git("push", "-q", `--force-with-lease=${place.ref}:${place.sha}`, "origin", `:${place.ref}`);
         queued = undefined;
         return;
       }
-      const theirs = remote(LOCK);
-      if (theirs === undefined) continue;
-      {
-        const at = theirs.at;
-        const by = theirs.subject.replace(/^land lock: /, "").replace(/ [0-9a-f]{8}$/, "");
-        if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
-          console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
-          git("push", "-q", `--force-with-lease=${LOCK}:${theirs.sha}`, "origin", "--delete", LOCK);
-          continue;
-        }
-        const now = `land: next in line; waiting for ${by} to finish.`;
-        if (now !== waited) console.log(now);
-        waited = now;
+      const lock = listed(LOCK)?.find((l) => l.ref === LOCK);
+      const beats = listed(BEATS);
+      // Not taken and not there (a holder letting go just then, or githost.ai unreadable): the next pass tries
+      // again, after the pause like any other, never in a tight loop.
+      if (lock === undefined || beats === undefined) {
+        await pause(15_000);
+        continue;
       }
+      // The freshest beat is the holder's. None: a holder that died between taking the lock and making its
+      // beat, or a lock from before beats; taken as abandoned once STALE_S has passed since this waiter first
+      // saw it bare.
+      const theirs = beats.toSorted((a, b) => stamp(b.ref) - stamp(a.ref))[0];
+      const by = theirs === undefined ? "a lander" : (/^[^.]*\.(.*)\.\d+$/.exec(theirs.ref.slice(BEATS.length))?.[1] ?? "a lander");
+      if (theirs !== undefined) bare = undefined;
+      const since = theirs === undefined ? (bare ??= nowS()) : stamp(theirs.ref);
+      if (Number.isFinite(since) && nowS() - since > STALE_S) {
+        console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
+        // The lock and every beat together, each with a lease: the holder's heartbeat renaming its beat at
+        // the same moment makes this push fail, and the holder keeps its lock.
+        git(
+          "push", "-q", "--atomic", `--force-with-lease=${LOCK}:${lock.sha}`, ...beats.map((b) => `--force-with-lease=${b.ref}:${b.sha}`),
+          "origin", `:${LOCK}`, ...beats.map((b) => `:${b.ref}`),
+        );
+        bare = undefined;
+        continue;
+      }
+      const now = `land: next in line; waiting for ${by} to finish.`;
+      if (now !== waited) console.log(now);
+      waited = now;
     } else {
       const now = `land: ${String(ahead.length)} ahead in line.`;
       if (now !== waited) console.log(now);
       waited = now;
     }
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
+    await pause(15_000);
   }
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const)
@@ -281,9 +421,26 @@ const pointersOnly = (ours: string, theirs: string): boolean => {
 
 /** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
 function mergeMain(): void {
+  unmoved();
   must("fetch", "-q", "origin", "main");
   if (git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) return;
-  if (git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, "origin/main").ok) return;
+  if (git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, "origin/main").ok) {
+    mine = must("rev-parse", "HEAD");
+    return;
+  }
+  if (!settled()) {
+    const list = must("diff", "--name-only", "--diff-filter=U");
+    must("merge", "--abort");
+    stop(`Main conflicts with your change; merge origin/main yourself, then run this again:\n  ${list.split("\n").join("\n  ")}`);
+  }
+  mine = must("rev-parse", "HEAD");
+}
+
+/**
+ * A merge stopped on conflicts, settled where they're only the parity record's moved lines or pointers (main's
+ * side taken; the repoint writes them again) and committed. False, the merge left as it is, on any other.
+ */
+function settled(): boolean {
   const files = must("diff", "--name-only", "--diff-filter=U").split("\n").filter((f) => f !== "");
   const moved = files.length > 0 && files.every((f) => {
     if (!f.startsWith("tests/parity/")) return false;
@@ -295,25 +452,24 @@ function mergeMain(): void {
         return false;
     return true;
   });
-  if (!moved) {
-    const list = files.join("\n  ");
-    must("merge", "--abort");
-    stop(`Main conflicts with your change; merge origin/main yourself, then run this again:\n  ${list}`);
-  }
+  if (!moved) return false;
   for (const f of files)
     writeFileSync(f, readFileSync(f, "utf8").replace(CONFLICT, (_all: string, _ours: string, theirs: string) => theirs));
   must("add", "tests/parity");
   must("commit", "-q", "--no-edit");
+  return true;
 }
 
 /** Point the parity record at where the code is now, and commit it when that changed anything. */
 function repoint(): boolean {
+  unmoved();
   if (!check("parity-repoint", "node", ["scripts/parity-repoint.ts"])) return false;
   const rows = must("ls-files", "tests/parity/*.ts").split("\n");
   if (!check("parity-format", "pnpm", ["-s", "exec", "oxfmt", ...rows])) return false;
   if (!git("diff", "--quiet", "--", "tests/parity").ok) {
     must("add", "tests/parity");
     must("commit", "-q", "-m", `parity: repoint\n\n${TRAILER}`);
+    mine = must("rev-parse", "HEAD");
   }
   return check("parity-record", "node", ["--test", "apps/web/test/gaps.test.ts"]);
 }
@@ -323,6 +479,25 @@ const rootTypes = (): boolean => check("types-root", "pnpm", ["-s", "exec", "tsc
 process.chdir(must("rev-parse", "--show-toplevel"));
 if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
+// What this run lands: the commit checked out now, and nothing else. Another checkout in this clone while
+// it ran once had it push main as the branch and report "landed" for a branch that never did (sh-cfdeploy,
+// 2026-12-17). So HEAD is pinned: `mine` follows only this run's own merges and repoints, every step that
+// reads or moves HEAD checks it first, the push names the commit, and a landing is reported only once main
+// holds the pinned commit.
+const PIN = must("rev-parse", "HEAD");
+/** HEAD's branch, or "" detached; "" too while this run builds a batch on a detached HEAD of its own. */
+let ON = git("symbolic-ref", "-q", "HEAD").out;
+let mine = PIN;
+/** Stop, pushing nothing, if anything but this run moved HEAD or switched the checkout. */
+function unmoved(): void {
+  const now = git("rev-parse", "HEAD").out;
+  const on = git("symbolic-ref", "-q", "HEAD").out;
+  if (now === mine && on === ON) return;
+  stop(
+    `HEAD moved during the run (${ON || "detached"} at ${mine.slice(0, 9)}, now ${on || "detached"} at ${now.slice(0, 9)}): ` +
+      "another checkout in this clone. Nothing was pushed. Land from a worktree of its own (git worktree add), and switch nothing there while this runs.",
+  );
+}
 mkdirSync(LOGS, { recursive: true });
 for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   const at = join(LAND_LOGS, e.name);
@@ -338,26 +513,32 @@ const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HE
   .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
 // web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
 // `reach` never includes it: run it whenever web is reached.
-const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
-const pages = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/web"));
-// A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
-// never run, and nothing else catches that before production (main carried 21 against 17, 2026-12-16).
-// export.test.ts beside it: a table that's neither exported nor left out makes every export answer 500,
-// and a fixture's missing table fails a hundred tests (main carried the mirror's, 2026-12-16).
-const repo = reached.status !== 0 || reached.stdout.split("\n").some((d) => d.endsWith("/apps/repo"));
-// packages/rest's own suite seeds a real SQLite with the directory's real migrations, so it catches the
-// schema mismatch the api's fakes hide: forks-mine-1 selected a column the directory's repos never had,
-// and every forks list would have answered 500 (2026-12-17). A few seconds; run whenever rest is
-// reached (the directory's migrations reach it, being its dependency) or apps/api is.
-const rest = reached.status !== 0 ||
-  reached.stdout.split("\n").some((d) => d.endsWith("/packages/rest") || d.endsWith("/apps/api"));
-// apps/engine's node tests drive the native engine binary in target/debug, whatever is there: a stale one
-// proves nothing (sys-battery found "runs a scan and a repack" red against one, 2026-12-17). So when the
-// engine's Worker or its crate is reached, build the binary first (nothing to do when current, ~1 min
-// cold), then run them (~30 s).
-const engine = reached.status !== 0 ||
-  reached.stdout.split("\n").some((d) => d.endsWith("/apps/engine")) ||
-  must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/engine/"));
+/** What the change on HEAD reaches, against origin/main: read again for a batch, whose reach is all its members'. */
+function scopeOf(): { pages: boolean; repo: boolean; rest: boolean; engine: boolean } {
+  const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
+  const dirs = reached.stdout.split("\n");
+  const unread = reached.status !== 0;
+  return {
+    pages: unread || dirs.some((d) => d.endsWith("/apps/web")),
+    // A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
+    // never run, and nothing else catches that before production (main carried 21 against 17, 2026-12-16).
+    // export.test.ts beside it: a table that's neither exported nor left out makes every export answer 500,
+    // and a fixture's missing table fails a hundred tests (main carried the mirror's, 2026-12-16).
+    repo: unread || dirs.some((d) => d.endsWith("/apps/repo")),
+    // packages/rest's own suite seeds a real SQLite with the directory's real migrations, so it catches the
+    // schema mismatch the api's fakes hide: forks-mine-1 selected a column the directory's repos never had,
+    // and every forks list would have answered 500 (2026-12-17). A few seconds; run whenever rest is
+    // reached (the directory's migrations reach it, being its dependency) or apps/api is.
+    rest: unread || dirs.some((d) => d.endsWith("/packages/rest") || d.endsWith("/apps/api")),
+    // apps/engine's node tests drive the native engine binary in target/debug, whatever is there: a stale one
+    // proves nothing (sys-battery found "runs a scan and a repack" red against one, 2026-12-17). So when the
+    // engine's Worker or its crate is reached, build the binary first (nothing to do when current, ~1 min
+    // cold), then run them (~30 s).
+    engine: unread || dirs.some((d) => d.endsWith("/apps/engine")) ||
+      must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/engine/")),
+  };
+}
+let scope = scopeOf();
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
@@ -368,22 +549,22 @@ const fast = (): boolean[] => [
   check("lint", "pnpm", ["-s", "exec", "oxlint"]),
   rootTypes(),
   check("types", "pnpm", ["-s", ...reach, "--if-present", "typecheck"]),
-  !pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
+  !scope.pages || check("types-pages", "pnpm", ["-s", "--filter", "./apps/astro-check", "typecheck"]),
   // vitest reads apps/repo/build/commit.wasm, which a fresh worktree lacks, and which is stale after a
   // crates/commit change (44 repo tests failed on a stale one, prod-budget 2026-12-17): stage the wasm
   // these sources build, every time. A copy from the bin cache when it holds them (~0 s), else cargo
   // (~30 s from cold, nothing to do when built); never all of build.ts.
-  !repo ||
+  !scope.repo ||
     check("repo-wasm", "node", [
       "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
     ]),
-  !repo ||
+  !scope.repo ||
     check("repo-budgets-export", "pnpm", [
       "-s", "--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts",
     ]),
-  !rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
-  !engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
-  !engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
+  !scope.rest || check("rest", "pnpm", ["-s", "--filter", "./packages/rest", "test"]),
+  !scope.engine || check("engine-build", "cargo", ["build", "-p", "githost-engine", "--offline"]),
+  !scope.engine || check("engine", "pnpm", ["-s", "--filter", "./apps/engine", "test"]),
   // Clippy compiles as `cargo check` does, tests included (a merge that never compiled its tests broke
   // main's engine once), and holds the workspace to the warnings-free state it reached on 2026-12-15.
   !rust() || check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
@@ -412,27 +593,136 @@ const slow = !all ? [] : [
   check("config", "pnpm", ["-s", "check:workers"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
+// The checks ran on the working tree: a checkout switched under them checked something else.
+unmoved();
 
-if (!dryRun) acquire();
+if (!dryRun) await acquire();
+
+/**
+ * Landing in batches (platform-lead, 2026-12-17: 21 waiting at 5 to 15 minutes each). The lock's holder takes
+ * the waiters behind it too, at most MAX_BATCH, each a commit its own run already checked: merges them onto its
+ * own change one after another (one that conflicts with those before it is left to its own turn), checks the
+ * result once, and pushes it as one move of main that deletes their places in the same atomic push. A batch
+ * that fails its checks is halved, the first half kept, until it passes; this run's own change alone already
+ * has. Whoever is left keeps their place, and their turn.
+ */
+const MAX_BATCH = 8;
+/** A waiter's change in a batch: its place (by waiter, renewals aside), and the commit its run checked. */
+interface Member {
+  readonly waiter: string;
+  readonly sha: string;
+}
+const loginOf = (w: string): string => w.slice(QUEUE.length).replace(/^\d+-/, "");
+
+/** The waiters behind this holder, oldest first, at most MAX_BATCH, with their commits fetched. */
+function waiting(): Member[] {
+  const places = queue().slice(0, MAX_BATCH);
+  if (places.length === 0) return [];
+  git("fetch", "-q", "origin", ...places.map((p) => `+${p.ref}:refs/landing-seen/${p.ref.slice(QUEUE.length)}`));
+  return places
+    .filter((p) => git("cat-file", "-e", `${p.sha}^{commit}`).ok)
+    .map((p) => ({ waiter: waiter(p.ref), sha: p.sha }));
+}
+
+/** HEAD detached at this run's own change, then `members` merged in, in turn: those that merged. */
+function build(own: string, members: readonly Member[]): Member[] {
+  unmoved();
+  must("checkout", "-q", "--detach", own);
+  ON = "";
+  mine = own;
+  const taken: Member[] = [];
+  for (const m of members) {
+    if (!git("merge", "-q", "--no-edit", "-m", `Merge ${loginOf(m.waiter)}'s landing\n\n${TRAILER}`, m.sha).ok && !settled()) {
+      must("merge", "--abort");
+      console.log(`land: ${loginOf(m.waiter)}'s change conflicts with the batch before it; it lands in its own turn.`);
+      continue;
+    }
+    mine = must("rev-parse", "HEAD");
+    taken.push(m);
+  }
+  return taken;
+}
+
+/**
+ * Push `sha` to main and delete the batch's places, in one atomic push with a lease on each place, so main moves
+ * only with every member still waiting. A renewal renaming a place meanwhile fails it: read again and tried.
+ */
+function pushBatch(sha: string, taken: readonly Member[]): { ok: true } | { ok: false; gone: boolean; out: string } {
+  let out = "";
+  for (let i = 0; i < 3; i++) {
+    const places = listed(QUEUE) ?? [];
+    const refs = taken.map((m) => places.find((p) => waiter(p.ref) === m.waiter && p.sha === m.sha));
+    if (refs.some((r) => r === undefined)) return { ok: false, gone: true, out: "" };
+    const at = refs.filter((r) => r !== undefined);
+    const pushed = git(
+      "push", "-q", "--atomic", ...at.map((r) => `--force-with-lease=${r.ref}:${r.sha}`),
+      "origin", `${sha}:refs/heads/main`, ...at.map((r) => `:${r.ref}`),
+    );
+    if (pushed.ok) return { ok: true };
+    out = pushed.out;
+    // Only a place renamed under it is worth trying again here; a moved main is the loop's to take in.
+    const now = listed(QUEUE) ?? [];
+    if (at.every((r) => now.some((p) => p.ref === r.ref))) break;
+  }
+  return { ok: false, gone: false, out };
+}
+
+const OWN_ON = ON;
+home = OWN_ON === "" ? undefined : OWN_ON.replace(/^refs\/heads\//, "");
+/** This run's own change, with main merged in and checked: every batch is built on it. */
+let own = mine;
 for (let i = 0; i < TRIES; i++) {
+  // Back on this run's own change, after a batch that didn't land.
+  if (ON !== OWN_ON || mine !== own) {
+    must("checkout", "-q", home ?? own);
+    ON = OWN_ON;
+    mine = own;
+  }
   must("fetch", "-q", "origin", "main");
   if (!git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) {
     mergeMain();
+    scope = scopeOf();
     if (!repoint() || fast().includes(false)) stop("Main moved while this was checked, and the two fail together.");
+    own = mine;
     continue;
   }
-  const sha = must("rev-parse", "HEAD");
+  unmoved();
+  if (!git("merge-base", "--is-ancestor", PIN, own).ok) stop(`${own.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
-    console.log(`could land ${sha}`);
+    console.log(`could land ${own}`);
     process.exit(0);
   }
+  // The batch: as many of those waiting as pass together, halving from the back until they do. None: this
+  // run's own change, checked already.
+  const members = waiting();
+  let n = members.length;
+  let taken = build(own, members);
+  while (taken.length > 0) {
+    scope = scopeOf();
+    console.log(`land: checking a batch of ${String(taken.length + 1)}: this, ${taken.map((m) => loginOf(m.waiter)).join(", ")}.`);
+    if (repoint() && !fast().includes(false)) break;
+    n = Math.floor(n / 2);
+    taken = build(own, members.slice(0, n));
+  }
+  const sha = mine;
   const before = must("rev-parse", "origin/main");
-  const pushed = git("push", "-q", "origin", "HEAD:main");
+  const pushed = pushBatch(sha, taken);
   if (pushed.ok) {
     release();
-    console.log(`landed ${sha}`);
+    must("checkout", "-q", home ?? own);
+    // Said only of what main is seen to hold: a push git called fine is not yet a landing.
+    const holds = git("fetch", "-q", "origin", "main").ok &&
+      [PIN, ...taken.map((m) => m.sha)].every((c) => git("merge-base", "--is-ancestor", c, "origin/main").ok);
+    if (!holds) stop(`githost.ai took the push of ${sha}, but main doesn't hold all it carried: look at main before running this again.`);
+    const others = taken.length === 0 ? "" : `, with ${taken.map((m) => loginOf(m.waiter)).join(", ")}'s`;
+    console.log(`landed ${sha}${others}`);
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
+  }
+  // A member that stopped waiting meanwhile: build again without it.
+  if (pushed.gone) {
+    console.log("land: a change in the batch stopped waiting; building it again without it.");
+    continue;
   }
   // Only a race is worth another try. A refusal while main stood still (a hook such as .githost/register.ts,
   // a grant, a rule) says why in git's words, and trying again can't change it (hooks-flows, 2026-12-16).
@@ -444,7 +734,7 @@ for (let i = 0; i < TRIES; i++) {
   if (moved === "" && !dropped) stop(`githost.ai refused the push:\n${pushed.out}`);
   if (moved === "") {
     console.log(`githost.ai dropped the push (try ${String(i + 1)} of ${String(TRIES)}); trying again:\n${pushed.out}`);
-    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 20_000);
+    await pause(20_000);
     continue;
   }
   console.log(`main moved meanwhile, though this held the lock (try ${String(i + 1)} of ${String(TRIES)}):\n${moved}`);
