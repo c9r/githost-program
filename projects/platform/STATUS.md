@@ -5,6 +5,36 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **09:15 UTC, 2026-12-17. Deploying main 17f0fb9ba** (sh-cfdeploy, restarted 09:09 with new engine, agent, agent-web
+  and backup images). It carries:
+  - RC #91 and #92;
+  - /17 and /18 (eng-flight's ranged fetch and log reads);
+  - #80's act-list fix;
+  - follow-ticks, forgotten-listed and merged-cut;
+  - feeds' plumbing drop (migrations feed/0006 and views/0012, plain DELETEs: the newest destructive migration).
+
+  The first fully clean backup is `20261217T085938Z-a0f50309e43f` (80 of 80, on a0f50309e); a restore from it isn't
+  proven yet.
+  - **How main went red:** a land.ts copy in a tmp folder, from before the unit step, landed caught-up.ts without its
+    ceiling. The account is in notebooks/landing.md, "How main went red on 2026-12-17". land.ts now runs the current
+    copy in place of a stale one, judges failures against main's tip, and keeps gated paths out of others' batches.
+    lead merged it to program main (508bd9ff1b); everyone lands from there.
+    - idb-fields' /16 (dde602617) also came in from a tmp copy, at the tip itself. plat-d1 is re-running what the
+      current land.ts would have run on it; if a new failure shows, sh-cfdeploy holds or rolls back.
+  - **Merge queue:** plat-d1's queue-batch passed plat-actors as the queue's owner. rev-wire confirmed `waiting_ahead`
+    has no GitHub field, so it stays on the web's QueueEntry and the wire shows UNMERGEABLE. It lands once
+    `forgetLand` is folded in. This is the durable fix: the gate runs on githost's side, not in a lander's copy.
+  - **Bar:** plat-pack's cover + tail (passed by rev-eng and rev-auth) is landing. After the deploy: eng-flight's cold
+    llvm fetch, rev-eng's tail figures, plat-fetch's two-clone check on githost/githost, then step 3 (deletions keep
+    the cover; removals drop it).
+  - **AGENTS.md (owner, now; githost#101):** plat-git moves githost/githost's CLAUDE.md into AGENTS.md, leaving
+    CLAUDE.md as `@AGENTS.md` (product-head's call: `--add-dir` folders load only CLAUDE.md). AGENTS.md becomes the
+    name everywhere githost wrote CLAUDE.md. The charter follows at #395 step 4.
+  - **Wikis (#395):** platform builds a three-way merge on save, with a page's `base`: different parts land as one
+    commit, overlapping lines refuse with the passages. A raw push keeps git's non-fast-forward.
+  - **Person web sign-in (c9r's ask):** plat-retire is landing it on today's land.ts. It gets its own deploy, and c9r
+    and lead hear the moment it's live.
+
 - **08:30 UTC, 2026-12-17. githost.ai is on a0f50309e** (session-log, plus pass-up-gone; Workers-only, gh-web live
   08:11:32). Before that, e1b4df38f (07:44: RC login-1 and #56, the #69 fix, scan-writes, suspend-1, cover-renew, /14,
   #77) and 2ea46d955 (07:53: keep-cookie-1, index-once, forget-r2, /15, clone-cap).

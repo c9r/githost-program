@@ -519,7 +519,9 @@ function mainTree(sha: string): string | undefined {
  * on main, for the packages this change reaches (`dirs`, relative), which main's own diff can't name.
  */
 function onMainToo(name: string, cmd: string, args: (dirs: readonly string[]) => string[], env: Readonly<Record<string, string>>): boolean {
-  const ours = failedTests(readFileSync(join(LOGS, `${name}.log`), "utf8"));
+  const log = join(LOGS, `${name}.log`);
+  if (!existsSync(log)) return false;
+  const ours = failedTests(readFileSync(log, "utf8"));
   if (ours.size === 0) return false;
   const sha = must("rev-parse", "origin/main");
   const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}.txt`);
@@ -650,6 +652,21 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
     rmSync(at, { recursive: true, force: true });
 }
 
+// One cargo target for every worktree of this clone: the clone's own, unless CARGO_TARGET_DIR says otherwise.
+// A worktree's own target/ starts cold, and the web suite's serve then built engine and runner in release for
+// 598 s against its 600 s ready timeout (projects-ux, 2026-12-17). Worktrees share the clone's build this way,
+// and cargo's lock takes two runs' builds in turn.
+if (process.env.CARGO_TARGET_DIR === undefined) {
+  const common = git("rev-parse", "--path-format=absolute", "--git-common-dir");
+  if (common.ok) process.env.CARGO_TARGET_DIR = join(dirname(common.out), "target");
+}
+
+// Cargo builds offline here, and a machine whose cargo home lacks a crate the lockfile names (a fresh one, after
+// a move) fails every build with "no matching package" (design-head, 2026-12-17). So fetch what's missing once,
+// when an offline read of the lockfile misses: nothing to do, and no network, when it's all there.
+if (spawnSync("cargo", ["metadata", "--offline", "--locked", "--format-version", "1"], { stdio: "ignore" }).status !== 0)
+  check("cargo-fetch", "cargo", ["fetch", "--locked"]);
+
 mergeMain();
 // Not the root, whose own `test` is every package's.
 const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
@@ -746,11 +763,18 @@ if (!unit) stop("A package's tests failed; the log is named above.");
 // the system served here (tests/web/run.ts --serve, Playwright's own Chromium), ~7 minutes for all 155 on
 // 2026-12-17. All of it, not a subset: what a page reads is shared (the shell, lib/), so a subset picked by
 // path would miss what a change breaks elsewhere. It runs before the queue, so the lock never waits on it.
-const webEnv = { PROGRAM_BROWSER: "" };
+// Built first, as the gate does (scripts/prebuild.ts), so the serve builds nothing and its ready timeout counts
+// only its start: a cold build inside the serve ran into that timeout.
+const webBin = join(LOGS, "bin");
+const webEnv = { PROGRAM_BROWSER: "", GITHOST_PREBUILT: webBin };
+const webRun = 'node scripts/prebuild.ts "$GITHOST_PREBUILT" > /dev/null && node tests/web/run.ts --serve';
+// A build that fails is this change's to fix: it stops here, and has no suite to compare with main's.
+if (pagesTouched && !check("web-build", "node", ["scripts/prebuild.ts", webBin]))
+  stop("The web suite's build failed; its log is named above.");
 if (
   pagesTouched &&
   !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
-  !onMainToo("web", "node", () => ["tests/web/run.ts", "--serve"], webEnv)
+  !onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") })
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
 const slow = !all ? [] : [

@@ -6,6 +6,15 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-d1 digest-shape (backup.ts: the mismatch's shape in counts, and an export's start tried once
+  more): passes** (2026-12-17).
+  - export-pages' logging must is closed: the parse error is logged as its name and position only.
+  - Nits: the UTF-8 check is lax on overlongs and surrogates. The id DELETE reads a changed body.
+  - Pushed, waiting to land.
+- **plat-d1 queue-batch, `waiting_ahead`** (2026-12-17): GitHub's MergeQueueEntry has no such field.
+  Its state is AWAITING_CHECKS, LOCKED, MERGEABLE, QUEUED or UNMERGEABLE, and REST has no entry
+  resource. So it stays ours, web only, with UNMERGEABLE on the wire. This is from memory of GitHub's
+  schema; no live introspection.
 - **plat-actors plain-why-1 (`ending` on sessions: cause, why, until, detail, next): passes with one
   must** (2026-12-17).
   - Must: `momentEnding` reads any stopped moment with text as `stop-unconfirmed`, while `endingOf`

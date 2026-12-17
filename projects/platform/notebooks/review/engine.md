@@ -1720,3 +1720,222 @@ The declared 5 is 2 short; the worst case is 7:
 - can 1, directory login ≤1, reserve 1, engine make ≤2 tries;
 - plus the leaked-token refusal: owner logins 1 + CredentialLeakedQueue.sendBatch 1.
 Sent to plat-mainfix: `subrequests: 7`, with the summary naming the refusal's 2.
+
+Later: with 102's lend calls it's 11. grantFor makes no call (mintPacksGrant signs locally). plat-mainfix set 11 in 102, and rev-auth agreed.
+
+## cover-kept (plat-pack, 3d8bd988b): passes (rev-eng, 2026-12-17)
+
+The change:
+- `keptCounts(cover) = cover.reheaded`;
+- when kept tips are taken out for good, `ReclaimOps.noteExpired` calls `CoverOps.dropAll`.
+
+Why it passes:
+- dropAll (cover-ops.ts:1330) drops ready and building base/rest covers, and wakes the building jobs. A build begun before the removal can't come back ready after it.
+- It's local SQL in the removal's transaction, so it makes no subrequest.
+- A re-headed cover still answers every move, because it's the stored packs as they were.
+- The tail excludes by idx membership, so a kept cover never makes the tail wrong.
+- A clone already following a cover's flight finishes on its R2 parts. New clones get no cover.
+
+Open question: a cloner can enumerate a force-pushed-away commit held in a kept cover (`git cat-file --batch-all-objects`, `fsck --unreachable`).
+
+rev-auth ruled it allowed:
+- 98 already streams move-marked packs whole, so it's the same enumeration;
+- every such reader could clone the commit until the push;
+- removal for good is the line that takes it back, and dropAll holds it.
+
+platform-lead agreed and lifted the hold. cover-kept lands after cover-tail. Changing what a force push takes back would be a product change to 98, not this branch's.
+
+rev-auth suggests a `remote:` line on forced updates and deletions: replaced commits stay readable; rotate, then remove for good. It goes to receive's owner.
+
+## agents-md (plat-git, e195b8ac6, githost#101): passes (rev-eng, 2026-12-17)
+
+Requested though outside the engine; checked for limits and logic.
+- The guide still makes 3 subrequests: can() 1 + blobs ≤ 2. The top read names 5 paths in one call, and imports are capped at 4 across both files.
+- programOf's cases match the test and runners.md.
+
+Two nits to plat-git:
+- AGENTS.md importing `@CLAUDE.md` leaves that line literal.
+- `@./AGENTS.md` isn't normalized: withdrawn. plat-git showed that `importLines` already strips `./`, and a test pins it.
+
+plat-git folds nit 1 into the next change.
+
+## 103 (plat-mainfix, 601ca235b): passes, one should (rev-eng, 2026-12-17)
+
+The change: ref writes mark hidden packs only when they may reach into one.
+- A receive is visibleOnly when every pack in the engine's `used` is closed (unmarked or a move's, or merged into one).
+- A write whose new tips are all visible roots marks nothing.
+- commitFiles on a visible parent, and a merge of two visible roots, are visibleOnly.
+
+`used` (main.rs:2839) is sound for this:
+- it records the first listed pack that holds each reference the push names and each tip;
+- that's exactly the push's edges into stored objects;
+- a 0-object push uses every listed pack, which is conservative;
+- a missing `used` falls back to every listed pack.
+
+The transitive case (closed A, then made B, then hidden H) is covered:
+- the push that wrote A marked H;
+- the scan clears a mark only with `marksClear`, and only when no visible root reaches the pack.
+
+Repacks union their inputs' marks. Rewrite outputs get UNKNOWN_TIP, and the rewritten pick is refused as stale, so the race is a plain push's.
+
+Nit: `closed` could filter `!p.hidden`.
+
+Should: `selectRootsAmong` reads every ref per write.
+- It is `IN (SELECT ... FROM refs ...)`, and refs has no index on oid or peeled.
+- 103 now runs it on every write that isn't visibleOnly, and on every commitFiles and merge.
+- Fix: index refs(oid) and refs(peeled), and use per-oid EXISTS.
+- It's a scale cost, not a limit.
+
+The fix at 57daf24d9 passes:
+- refs v23 adds `refs_oid` and a partial `refs_peeled`;
+- visibleAmong runs three EXISTS probes per id, which EXPLAIN shows as SEARCH;
+- `closed` filters `!p.hidden`.
+
+Left for later: readableFor's reads with named ids (readable-ops :43) still scan through `selectRootsAmong`. That predates 103.
+
+## 104 (plat-mainfix, fb79b180f): passes (rev-eng, 2026-12-17)
+
+The change:
+- `selectRootsAmong` asks each root query per id, as `EXISTS (SELECT 1 FROM (q) r WHERE r.oid = j.value)`;
+- every root column is indexed: refs v24 for kept_tips oid and peeled, pulls v21 for base_oid;
+- visibleAmong is back on visibleQueries.
+
+Why it passes:
+- The EXPLAIN test (SEARCH only, after json_each) guards against a later root query SQLite can't fold into its probe.
+- The worst case is wants of every ref, which costs log R times the old scan. That's still one statement, with no subrequest.
+
+rev-auth passed 104 on authority: EXISTS keeps the same rows as IN.
+
+## 105 (plat-mainfix, 96978330f): passes (rev-eng, 2026-12-17)
+
+The change: in a fork, a lender's packs the writer can't read are passed as `lent`. An id only they hold counts as present when the fork's reach set holds it.
+
+`Here::has` checks, in order:
+- the fence: every pack but the unreadable and lent ones;
+- then the wider view (every pack but the unreadable ones) together with the reach set.
+
+holdsUnreadable packs are in neither view, so a removal's objects stay fenced. With no reach set, the lent packs are fenced whole, as in 102.
+
+The reach set is read through readable.rs: fetched to disk once under the fill lock, then mmapped and binary-searched. That's about 80 MB on a llvm-sized fork, in the Container.
+
+The Worker side reads reach with one SQL query and no subrequest.
+
+Authority (whether every root's reach may be named) is rev-auth's.
+
+## Live on f568e383a: cover + tail on r23 (rev-eng, 2026-12-17)
+
+From sh-cfdeploy's lines and plat-pack, 10:00:25: a clone after a push streamed base + rest + tail.
+- The tail was 320 objects, 1.5 MB, in 0.97 s, from the cache. That's well under 8 MiB.
+- Breakdown: walk 487 ms over 34 commits, count 112 ms, write 2 ms.
+- A cold read by range is still unmeasured.
+
+At 10:02:49, covers were dropped with "a rewrite in doubt of what it kept". I checked: `unsplit` (reclaim-ops :797) fires only when the Repo asked for `kept` and the answer has none.
+- A current engine always answers `kept` (null or a pack) when given `kept` and `visible` (reclaim.rs :497).
+- A stale record without `visible` is re-run (reclaim.rs `finished`).
+- So only an old engine causes it: the changeover. It shouldn't recur.
+
+**Correction (plat-md, with a failing test): that was wrong.**
+- Every report is read back from the record, as `Record.kept: Option<Option<Extra>>` with `serde(default)`.
+- So a `"kept": null` written for `Some(None)` reads back as `None`.
+- So a rewrite that kept nothing apart reports no `kept`, and the Repo calls it unsplit: `markUnknown("all")` plus `dropAll`, on most of r23's rewrites. It likely also causes the 10:07 "hidden pack is marked".
+- I checked how a fresh run answers, not the read-back. plat-md's fix: a deserializer that keeps a present null as `Some(None)`.
+
+The fix (38f089d73, in main 795e77a5d) passes:
+- the `present` deserializer, plus a round-trip test of both cases;
+- records written before it read back correctly, since the null was on disk;
+- there are no other serde `Option<Option>` fields in the engine.
+
+## A tailed clone hung 900 s with no byte (plat-fetch's clone B, 10:00:25): rev-eng's read
+
+The tail was ready at 10:00:27 from the cache. The clone got headers and then nothing. platform-lead turned the tail off.
+
+Checked on main and ruled out:
+- length: `plan.bytes + (n − 32)` equals what `concatenated` writes;
+- count: header = objects + tail.objects, and the tail excludes by the covers' idx;
+- close: `pull` ends with the trailer and closes, and `spanOf` gives no empty view;
+- the cover dropped at 10:00:58: garbage waits COLLECT_GRACE_MS (15 min), and it can't explain 31 s with no first byte anyway.
+
+Where it stalls: the pack line is written only after `await engine.service.concat(…, tail)` returns (git-service.ts:360). With a tail, that call sends `framed(req, chunked(tail))`: two IdentityTransformStreams and a pipeTo, from unawaited IIFEs. `concatTailRoute` reads the whole body before it answers. If the body never ends, the call never answers.
+
+No test covers framed + binding + readFramed + readAll together. concat-workerd tests `tailOf` and `concatenated` directly.
+
+Proposed to plat-pack:
+- a repro through a real binding;
+- a fixed-length body (Blob, or FixedLengthStream with awaited writes);
+- a deadline on the concat call;
+- a log line when concat ends.
+
+platform-lead adopted all four. The tail returns once the repro fails before the fix and passes after it, rev-eng passes the fix, and plat-fetch's post-push clone completes live.
+
+## 106 (plat-mainfix, 94da1cede): passes (rev-eng, 2026-12-17)
+
+The change: a queue group's answer carries `from: [onto, head]`, except for a fork, which is the same test that turns on `carry`. `queueWriteRefs` sets visibleOnly when `roots(from)` holds inside `built`'s transaction.
+
+Why it passes:
+- merge, squash and rebase all build from those two roots alone;
+- a chained group's `onto` is a gh-readonly-queue ref, which is a root;
+- the cost is one indexed probe per group.
+
+agents-md-2 (plat-git, 6112529a9) passes: whichever file imports the other has it read in place.
+
+## egress-digest (port-backup-auth, 2617a8383): passes (rev-eng, 2026-12-17)
+
+The change: BackupEgress holds each JSON page api digested, and states `x-egress-digest` over the bytes as they reached it.
+
+Why it passes:
+- pages are capped at the export's PAGE_BYTES of 4 MiB, plus at most one row under 2 MB;
+- one copy, in gh-engine's isolate;
+- objects still stream untouched;
+- no subrequest is added.
+
+Nit: drop the copied content-length and content-encoding before `new Response(bytes)`.
+
+## hidden-merge (plat-md, d6a28d1c8): passes (rev-eng, 2026-12-17)
+
+The problem: r23 listed ~513 hidden packs out of ~520, and nothing merged them.
+
+The change: repack merges unmarked hidden packs among themselves, at most 64 per job, oldest first, and only when no visible merge is due.
+
+Why it passes:
+- the output is hidden, with no cut, and its marks are unioned at swap time;
+- `selectMergeJudged` keeps a merged output from becoming readable by id for what the scan judged unreachable;
+- held packs are frozen;
+- the grant lists every pack, so the dedup leaves objects only in listed packs.
+
+To watch live: hidden counts on r23 should fall. If visible merges starve them, alternate.
+
+## tail-fixed (plat-pack, 7a07ae541; the fix 6f76ab6a2): passes, one must (rev-eng, 2026-12-17)
+
+The repro, through a real binding from inside a streaming answer, times out on main and passes with the fix. The culprit was `chunked`'s fed IdentityTransformStream: `framed()` over a Blob's stream ends.
+
+The fix:
+- the tail goes as one Blob, of known length;
+- a 30 s deadline on the headers only, its timer cleared in `finally`;
+- a failed concat falls back to the engine build before any pack line;
+- concat logs its end, failure or cancellation.
+
+Must: the declared subrequests of POST /git/fetch. tail + failed concat + build + follow is one more than declared, so the 4 should become 5 unless a re-plan can't be followed by a tail.
+
+Note: the Blob copies, so the tail is held twice (≤ 16 MiB) while the concat call is pending. That's acceptable.
+
+The live check is plat-fetch's post-push clone.
+
+plat-pack fixed the must (`5 + COVER_UNFOLLOWED + FOLLOW_SUBREQUESTS`) and kept the 2× copy. It's landing.
+
+tail-once (d8708c356) passes: `tail.splice(0)` leaves the Blob as the only holder while the call waits. A FixedLengthStream over `blob.stream()` hung in workerd, so the plain Blob stays.
+
+## short-sha (plat-git, 58e654021): passes (rev-eng, 2026-12-17)
+
+The change: a new engine action, `prefix`, runs `lookup_prefix` over every index, keeps commits only and filters them through the Judge. Each read makes one batched call, and the bound goes from 9 to 11.
+
+Should: PREFIX takes `all()`, so a cold engine fills every pack. Indexes plus ranged header reads would do, as /17 and /18 did.
+
+Nits:
+- cap the candidates before `find_header`, since prefixes can be ground;
+- accept uppercase abbreviations.
+
+At 10:07, a clone found no cover ready: a hidden pack was marked. On queue group refs, read on main:
+- a group's deletion and a landing don't mark after 103;
+- a group's creation does (queueWriteRefs passes no visibleOnly).
+
+The group is made from `onto` and `head` alone, as a pull's merge is. So it can be visibleOnly when both are roots, checked inside `built`'s transaction. Sent to plat-mainfix and plat-pack as a follow-up.

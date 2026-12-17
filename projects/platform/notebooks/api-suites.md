@@ -157,7 +157,25 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - `release/*`'s rule and the bypass allowance (plat-mainfix);
   - `refs/pull/<n>/head` stops being advertised once the fork is deleted (plat-git, on #18);
   - once, the engine said "the pack was cut short" on a fetch: transient so far.
-- **The record is a local serve:system run, not GitHub** (platform-lead, 2026-12-17). Signing `gh` into a githost container would use the owner's account and possibly their usage, which isn't worth it for a test record, and the suite is headed for githost's own CI. Each record gives the tree SHA, the counts and each failure's issue. A whole local run at 5494ad46b follows below.
+- **The record is a local serve:system run, not GitHub** (platform-lead, 2026-12-17). Signing `gh` into a githost container would use the owner's account and possibly their usage, which isn't worth it for a test record, and the suite is headed for githost's own CI. Each record gives the tree SHA, the counts and each failure's issue.
+- **Landing 7 at 656acb96e1c52aaf764461c8b8879dbed86220cf and landing 8 at 4b4b1ba90c9694d52691fd37fc3b7b587be3e2a7** (2026-12-17):
+  - notifications read `subject.url` as GitHub's API url or null, and `subject.html_url` as the page (back-word's #7, 96c8b69f3);
+  - roles and plugin wait for a start's guide, which is read after the 202 (plat-record's 6802eed30). A missing role ends the start failed;
+  - limits reads git's rate refusal in the docs' terms;
+  - mcp lists suspend_agent and lift_suspension, reads a fork's name from its answer, and lets its page viewer read the agents' repositories;
+  - **each test principal has an address of its own.** auth sheds anonymous and sign-in steps by `CF-Connecting-IP`, and locally all of them came from 127.0.0.1, so a whole run's sign-ins went to `/signin?error=busy`. platform-lead ruled that a run where parts pass only alone is no record, and that the limiter stays as it is. So tests/signin/claim.ts gives each sign-in browser its own address, and tests/api/addresses.ts gives each credential's calls one, in RFC 2544's 198.18/15. A request that names its own address (limits.ts) keeps it. Cloudflare sets the header itself in production.
+  - The run at 5494ad46b isn't a record: I checked out another branch in its tree mid-run. Records now run in their own worktree.
+- **Record: the whole `node tests/api/run.ts --serve` at main 4b4b1ba90c9694d52691fd37fc3b7b587be3e2a7** (local serve:system, a githost.ai container, 4 CPUs, its own worktree, about an hour): **411 pass, 33 fail.** No sign-in was shed. Every failure is a filed gap or this container's browser:
+  - #6: v3 collaborators, the invitee still lists the repository;
+  - #8/#9: read API `pushed_by` undefined; `/user/repos` `default_branch` and the reader's listing; a squash merge's two closed events;
+  - #8: CODEOWNERS isn't asked for review, its team owners, and the code-owner hint (protection);
+  - #10: ci artifacts' `url`, concurrency's reason when it cancels, a required check's refusal naming the check; witnessed's reported gate (#18);
+  - #11: a noreply author's account `id`;
+  - #18: a repeated reaction answers 201; a fork head the caller can't read is 404, not 422; merged-then-closed order; a suggestion's outdated answer is 422, not 409; `release/*`'s rule at /api/v3 and the bypass allowance (plat-mainfix);
+  - #19: delegation ×7 and retire ×4 (plat-mainfix's /87–/89); conversations' issue-file comment HTML (plat-record);
+  - #20: an edited release's `changes`;
+  - **environment gap: CI image has no browsers (runner-box adding).** oauth's two browser checks need `PROGRAM_BROWSER` (Chrome DevTools) and `PROGRAM_WEBKIT` (a Playwright run-server). This container's endpoint answers 501, and CI's job image (crates/runner/Dockerfile) has neither browser. runner-box bakes Chromium, WebKit and browsers.ts into the runner image as the agent's `web` stage does, after #90 lands. Then oauth's part runs in CI and these two are marked "run in CI".
+  - Fixed since 5494ad46b and passing here: "Fixes #n" in a squashed pull's commits (1976bcf75), the deleted fork's `refs/pull/<n>/head` (4488fc946), "pack was cut short" (abf013996), and `from` naming no branch answering 404 (6de4feec0).
 - Lesson: from a container, cloning githost/program can hang on a cold engine; the tools read fine through `GET /api/v3/repos/githost/program/contents/<path>?ref=project/platform` with `Accept: application/vnd.github.raw` (land.ts's hash matched project/platform's).
 
 *What follows was written before landing 2:* **`proposal/plat-apisuites/3`, built off main after landing 1, in land.ts.**

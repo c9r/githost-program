@@ -3,7 +3,32 @@
 plat-git, 2026-12-16, updated 2026-12-17. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-17, ~08:15 UTC)
+## Now (2026-12-17, ~10:20 UTC)
+
+Landed on githost main today, newest first:
+- **kept-secret, 77ffa2766:** a force push or a deletion prints two lines. The first says until when the replaced commits are kept and that readers can still get them. The second says, if they held a secret, to change it first, then have an administrator remove them for good, with a link to the docs. Report links can carry `root: true`, so their path resolves under the site's root. rev-auth passed it.
+- **follow-end, 8c7bf0197:** a follower whose engine follow is gone ends on the flight's R2 `end` object (eng-flight's /11).
+- **AGENTS.md, 3b84d91c3 (#101, closed):**
+  - The root CLAUDE.md is renamed AGENTS.md, with no CLAUDE.md left.
+  - The role guide reads AGENTS.md. Someone else's CLAUDE.md is still read: alone, in place where it imports `@AGENTS.md`, or after AGENTS.md.
+  - Overlap still watches both names.
+  - Follow-up **agents-md-2** (6112529a9): an AGENTS.md importing `@CLAUDE.md` reads it in place. It's waiting on rev-eng.
+- **walk-backoff, baff8954f:** a failed commit walk backs off 1 h, then 6 h, then 24 h, whatever pushes come.
+  - **r112's 422:** the engine `log`'s 10 s / 100k caps, hit after a whole-pack fill.
+  - **The fill:** eng-flight's /18 (live since 09:20) reads `log` by range instead.
+- **cover-wait, b8c64b349:** git.test no longer depends on a clone waiting. A test repository never waits now, since repacks keep it under 48 packs and whole covers re-head in about 100 ms. git-sideband pins the waiting lines with real git, v2 and v0: after the NAK they clone, before it they fail.
+- **follow-ticks, 6de4feec0:** before a pack is counted, a clone hears "waiting for the pack to be built, N s so far". v0 is checked live: a shallow v0 clone shows the flight's band-2 lines after the negotiation.
+
+Dropped: ng-reason, which hooks-lead landed as ad100ac4e. Hook refusals already reach commit_files, REST and the web word for word.
+
+Landing practice: use program's land.ts in place (`node ../program/projects/platform/tools/land.ts`), one at a time. Three at once made apps/auth time out at 5 s.
+
+Open:
+- Whether a Worker keeps a streamed response past 30 min is unchecked; follow-grant's 60-minute follow rests on it.
+- The flakes (inbox-domain, org-agents) aren't explained.
+- r112's next walk, by range, is to be seen in the logs.
+
+## Earlier (2026-12-17, ~08:15 UTC)
 
 Landed since ~06:30:
 - **gone-heads, main 4488fc946**
