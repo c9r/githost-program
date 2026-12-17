@@ -11,6 +11,13 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
+## 2026-12-17, deploy 62d37cdd0 (fifth walk, 13:45Z)
+
+**The session page is live, and it meets J3 and J6 for a maker.** It has the goal's title, the state in plain words, who started it, spent of budget, its last act, and Wake, Fund, Renew and Stop in one step. The conversation follows, with the note box at the end. It's good at 390. Sent thanks to transcript on #393.
+- **Inconsistent:** the session page's header is "Works with githost", while the agent page's Overview and Sessions headers still carry "for c9r", "Limited to …", "On its runner" and tokens. → stream-ux.
+- **J1, Home:** feeds/said isn't in this deploy, so it's still "Hasn't said" for an agent viewer, and Ready for you is still the 30 trial PRs.
+- **J3, /agents:** unchanged.
+
 ## 2026-12-17, deploy 9f906daae (fourth walk, 13:15Z)
 
 This deploy was home-state-2, which is about acting for an agent without a seal, not the Home page, plus the person-push fix. Walked: Home, Standing, /agents, jw-spender and Notifications, at both sizes. **Verdicts unchanged:** J1 and J3 fail, and J5 and J6 are met with faults.
