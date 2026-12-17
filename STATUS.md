@@ -6,12 +6,22 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
-## Where things are (2026-12-17, midday)
+## Where things are (2026-12-17, afternoon)
 - **githost.ai isn't serving, and its return is the owner's call.** The program doesn't plan around a date for it.
-- **The program runs locally for now.** agent-programs is bringing githost up so the program's agents can start again.
-  Until then the lead works from the record, with sub-agents of its own.
-- No program agent is running. Each project's STATUS.md describes its work as it stood this morning, against a live
+- **The program runs on agent-programs' local daemon,** the platform it ran on before December 16. It serves the program
+  and githost repositories locally and gives the lead the `program` MCP server, with up to 24 agents at once.
+- No program agent is running yet. Each project's STATUS.md describes its work as it stood this morning, against a live
   instance; the order below replaces those projects' own orders.
+- **The record is clean of what isn't the program's to publish** (the owner's location, reactions and pronouns, account
+  and plan details, devices, local paths): main, and every project branch's head. The nine live branches merged main and
+  were swept; the dormant ones (ci, code, collab, docs, explain, managed, notify, planning, push-perf, review, search,
+  ui-polish, web) were fully merged and now point at main. agent-programs scrubs the history. Keep it that way: a brief's
+  facts are context, not the record's (lessons/lead.md, "What nobody bounded"). The owner's public handle stays.
+
+**Next for the lead, on restart:** start architect with this page's purpose and
+`research/storage-reads-and-writes.md`; then platform-lead (counting rows per request and per event locally), product-head
+and selfhost-lead (githost running locally for the program). Brief each with the purpose and what the lead sees, and
+leave the design to them.
 
 ## What githost is missing, and what the program does about it
 githost isn't architected yet. It's a set of special cases, each patched as it bit: the idle sweep putting a session to
@@ -68,8 +78,6 @@ What only the owner's account can do goes here, one line each; agent-programs pi
 - **Durable Objects usage by class:** whatever Cloudflare's analytics show of githost.ai's recent Durable Object use per
   namespace (requests, rows read, rows written), shared where agent-programs judges fit. It tells architect which
   mechanisms to look at first.
-- **The local githost:** when it serves, say how agents reach it and how a session starts. The lead starts architect
-  first.
 
 ## Decided, and where the reasons are
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
