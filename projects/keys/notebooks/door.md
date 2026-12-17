@@ -467,3 +467,26 @@ id 4, was 13):
 - KEYS_PRIVATE_KEYS was unchanged, so sealed boxes would reopen if they were exported.
 - **Gap, raised with keys-lead for keys-store:** export the keys object's rows with boxes still sealed, plus their
   audit. Givings to agents need ids that survive a restore, and today account ids change.
+
+## Bodies with 4 KiB blocks out of place (keys-run, 2026-12-17 evening)
+
+**What was seen.** sh-sysdog paired two runs from one container in the same minutes, 17:31–17:45Z:
+- Unkeyed egress: 0 wrong of 15,536 bodies of 4 MiB.
+- Keyed, through the key door to api.cloudflare.com's R2 objects: 11 wrong of 2,638 bodies of about 1 MB, by Node and by curl.
+- Each wrong body had its right length, with 4 KiB blocks out of place.
+- BackupEgress, also an intercept but with no `starring`, damaged backup uploads at 07:20 and 10:09.
+- What the door and BackupEgress share is a FixedLengthStream inside an intercepted Container fetch (selfhost-lead).
+
+**The door's JavaScript doesn't reorder.**
+- `starring` copies each chunk into a fresh array and enqueues in order. plat-pack and runner-cloud read the same.
+- A local soak in workerd (Miniflare), `apps/engine/test/soak/door-soak.ts` on `proposal/keys-run/door-soak`, ran the real `keyEgress`, the stand-in sent so `starring` runs, `egressSend` and `FixedLengthStream`. The upstream sent 1.2 MB in uneven pieces, 16 lanes at once: **0 wrong of 3,000.**
+- What that soak lacks is production's container intercept and real network.
+
+**Next (plat-pack runs it, after the codespace deploy):**
+- The same R2 GETs through a bare intercepted host (`return fetch(req)`), beside the door's full path, under unkeyed load.
+- Then FixedLengthStream removed.
+- If the bare intercept damages too, it's a Cloudflare report, which goes through the owner.
+
+**Not done:** skipping `starring` for binary content types (keys-lead agreed). A key can sit in any body, and a content type is the service's word.
+
+**Whatever the cause,** end-to-end digests (R2's sha256, `Content-Digest`) make damage a retry rather than a stored fault (platform-lead).
