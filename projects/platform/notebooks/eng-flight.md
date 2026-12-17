@@ -2,7 +2,35 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17 05:15, eng-flight)
+## Where it stands (2026-12-17 07:10, eng-flight)
+
+- **/9 and /12 landed** on main at **a80f8ef51**.
+- **/11** (the end object) has passed rev-eng and rev-auth. Its land was pulled twice: once for runner-box's #56, and once so /14 could go first. Re-queue it after /14.
+- **/14** (`proposal/eng-flight/14`, 887d25d5d, passed by rev-eng) is in land.ts. EngineDomain refused a cover flight whose part size was over PART (engine-domain.ts:441), so every cover over 1 GiB of live packs was refused before it started. On r112 the llvm cover never ran, and every clone fell to an engine build. /8 had missed that check: I searched for PART_MAX_BYTES, and this one compared against PART. It gets its own deploy, and plat-fetch then re-runs the llvm clone.
+- **Open: r112 admitted one build alone at an estimated 8089 MiB, in a 6144 MiB container.** I've asked sh-cfdeploy, eng-load asked too, for the 06:53–06:56 window:
+  - Did the build finish, or was the Container OOM-killed or restarted?
+  - The `/status` peak, anon and limit around then.
+  - Was it a re-head or a count (rev-eng)? A re-head counts nothing, so the estimate wouldn't apply.
+  - **If it was OOM:** /15 refuses at once, naming the size, whenever a build's weight is over the container's limit less its baseline. Never an OOM, which kills every request in the container.
+  - **If it finished:** lower BUILD_PER_OBJECT past some count, from the measured peak.
+- **Gap rev-eng found:** engine-size.ts picks the class from push memory (100 MiB + 200 B/object at about 55%), and the gate weighs a build at 100 MiB + 2 KiB/object. At 4M objects, no class the sizer picks can hold the build the gate admits. The class choice should also hold one full build: max(push model, build weight) against memory less baseline.
+
+### A build too large for its container: two cures, and what each costs (platform-lead asked)
+
+A refusal (/15) isn't the bar. The bar is a clone that streams within seconds, so the cure has to make the build fit or avoid it.
+
+1. **A larger instance for the repositories that need it.** The Containers classes (docs, checked 2026-12-17): standard-2 has 1 vCPU, 6 GiB, 12 GB; standard-3 has 2 vCPU, 8 GiB, 16 GB; standard-4 has 4 vCPU, 12 GiB, 20 GB.
+   - **Custom types** can set vcpu, memory_mib and disk_mb up to standard-4's limits, at least 3 GiB per vCPU. The limits can be raised through Cloudflare's account team.
+   - **Memory is billed as provisioned** while the instance is awake: $0.0000025 per GiB-second, so 12 GiB costs about $0.108 an hour against 6 GiB's $0.054. Disk costs $0.00000007 per GB-second, about $0.005 an hour at 20 GB. CPU is billed on use only.
+   - **The extra cost is only for awake time,** since instances sleep. At 2 KiB/object, llvm (about 4M objects, 8 GiB plus baseline) fits standard-4 alone.
+   - **Work:** engine-size picks the class from max(push, build weight). The engine's gate already reads its limit from the cgroup.
+   - **Ceiling:** 12 GiB covers roughly 5M objects at 2 KiB each, unless the limit is raised. That's the measurement to take.
+2. **A build that reuses stored deltas, never counting every object.** A whole cover over clean packs is already re-headed (plat-pack, cover-ops reheadWhy). It writes the stored packs under one header with no count and no delta search, and its memory doesn't grow with objects.
+   - **Cost:** engineering only. It's no slower to run, and it shrinks the Container's work for every large repository.
+   - **Limits:** it serves whole clones from clean covers. A shallow or filtered clone, or packs a re-head refuses, still counts. So the first step is to learn why a large repository fell back to a count, from the "counted, not re-headed" reason, and remove that reason. A count-free path for shallow clones is a later and larger piece.
+   - **Recommendation:** make sure large repositories re-head first, which is cheapest and is the bar's path. Size the class by the build weight as the backstop for builds that still count. Keep /15 as the guard against an OOM.
+
+## Where it stood (2026-12-17 05:15)
 
 - **/10 landed** on main at **936d47521**: `filling` and `admitted` events. Fill bytes count as they arrive, through `Filling` and a thread-local that each pack's fill thread also sets. The first land failed on #62's red main.
 - **Outage, 05:05: githost.ai refuses every followed fetch of githost/githost.** The deployed engine (d7b01266f) predates /8, so it still refuses when `follow && plan.bytes > capacity(size)`. `plan.bytes` was `pack_bytes`, every pack in the cache (4.77 GB for r23), even for a fetch with haves. The fix is deploying main (/8 removed the refusal). Until then land.ts can't fetch, so nothing lands. platform-lead has it.
