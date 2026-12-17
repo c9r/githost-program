@@ -8,6 +8,7 @@
 - **A tree to show:** three scratch reports of mine in githost/journey-scratch, each with a goal issue: jw-scribe ($1), jw-checker ($0.60), and jw-spender ($0.05, deliberately out of budget for J6). Retire them when the walks end.
 - **Where:** Chrome through `$GITHOST_PLAYWRIGHT`, at 1440×900 light and 390×844 dark (mobile). Wait for `load` plus 1.2 s. Full-page and first-screen shots, plus the page's visible text. 2.5 s between pages.
 - **Script:** `walk/walk.ts` in my folder (`node walk.ts <outdir> <route>…`, `ONLY=desk|narrow`).
+- **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
 ## 2026-12-17, deploy 9255ae33e2d1 (first walk, 12:15Z)
