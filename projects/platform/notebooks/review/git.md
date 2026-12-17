@@ -6,6 +6,11 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **port-backup-auth meta (`GET /api/v3/meta`): one must** (2026-12-17).
+  - Must: `installed_version` is GHES's semver release, which clients parse to gate features. A commit
+    hash breaks that. Leave it out and carry the commit as our own `githost_version`.
+  - Passed: `verifiable_password_authentication: false`, and leaving out the address and key lists
+    rather than answering empty ones.
 - **plat-wiki wikis slice 1 (program#395), API surface: one must** (2026-12-17).
   - Must: nothing reserves a `.wiki` name. An ordinary `o/x.wiki` blocks `o/x`'s wiki (claimWiki throws
     on the unique index) and is served as its wiki. A rename or transfer onto such a name fails the
