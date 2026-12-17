@@ -27,7 +27,7 @@ is asking design-head which it was.
 speed also found that /githost/githost and /githost/program answer **404 signed in as speed**, after
 11–14 subrequests, and 200 signed out. speed is chasing it.
 
-## Instrument: Server-Timing on every page (`page-timing`)
+## Instrument: Server-Timing on every page (on main at 598aadfe51a427f7a9c55828ad2ac26c9e0c2745)
 
 I can't sign in as a person, so the slow case has to be read in the browser of whoever sees it.
 Every page now sends `Server-Timing`:
@@ -40,6 +40,9 @@ facts) isn't timed yet.
 
 ## Next
 
-1. Land `page-timing`, then get the slow viewer's `Server-Timing` for /, /agents and an agent page.
+1. Get the slow viewer's `Server-Timing` for /, /agents and an agent page once it's deployed (asked of platform-lead, 08:30).
 2. Fix whichever call dominates. Suspects to check: reads that loop over the viewer's agents, and
    Tenant reads that scan rather than seek.
+
+Also found: the web side of these pages has no per-agent fan-out. Every page is held to BUDGET (20)
+calls, so a 10–18 s page is one slow read inside a service, which the header will name.
