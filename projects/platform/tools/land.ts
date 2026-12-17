@@ -29,8 +29,10 @@
 //   is merged in again, the parity record, the lint and every type check run again when that brought
 //   anything (two changes that pass alone can fail together, and a broken main stops everyone's
 //   landing), it's pushed without force, and the lock is let go. While it holds the lock a heartbeat
-//   (this file again, as `--hold`) renews it each minute, so a lock unrenewed for 5 minutes is a dead
-//   holder's and is taken as abandoned. Tests aren't rerun: the suites on main's tip catch what only they can.
+//   (this file again, as `--hold`) renames its beat (refs/land/beat/) each minute, so a lock whose beat
+//   is 5 minutes old is a dead holder's and is taken as abandoned. None of this makes an object: every
+//   coordination ref points at main's tip, and its name carries the rest. Tests aren't rerun: the suites
+//   on main's tip catch what only they can.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
@@ -66,8 +68,25 @@ function git(...args: string[]): { ok: boolean; out: string } {
   return { ok: r.status === 0, out: (r.stdout + r.stderr).trim() };
 }
 
-/** The landing lock: whoever's commit is at this ref is landing, and nobody else pushes main through land.ts. */
+/**
+ * Coordination makes no objects in githost/githost (platform-lead, 2026-12-17: a commit per renewal and
+ * heartbeat was most of r23's pack growth). Every ref below points at an object githost.ai already has,
+ * main's tip, and what a ref has to say (who, since when, renewed when) is in its name. A renewal is one
+ * atomic push that creates the new name and deletes the old one with a lease, so it moves nothing else.
+ */
+
+/**
+ * The landing lock: it exists while someone lands, and is created only where it doesn't exist (a lease on
+ * "absent"), so two landers can never both take it. Its holder and liveness are its beat, made in the same
+ * atomic push.
+ */
 const LOCK = "refs/land/lock";
+/**
+ * The lock holder's beat: `refs/land/beat/<run>.<login>.<unix seconds>`, renamed each minute by the holder's
+ * heartbeat. Exactness rests on it: the heartbeat's rename and a taker's removal of an abandoned lock both
+ * delete the old beat with a lease, each in an atomic push, so exactly one of them can win.
+ */
+const BEATS = "refs/land/beat/";
 /**
  * A lock its heartbeat hasn't renewed this long is a dead holder's. It was 30 minutes with no heartbeat,
  * and a holder killed mid-check held the queue for 25 (platform-lead, 2026-12-17); renewed each minute,
@@ -78,29 +97,75 @@ const STALE_S = 5 * 60;
 let held = false;
 let heart: ChildProcess | undefined;
 
-/**
- * The commit at `ref` on githost.ai, fetched into a ref of this process's own (`seen`), with its subject
- * and commit time; undefined when there's none. Never FETCH_HEAD: the lander and its heartbeat run git in
- * the same clone, and the lander fetches main between a heartbeat's fetch and its read, so a renewal
- * could be built on main's commit (platform-lead's read, 2026-12-17).
- */
-function remote(ref: string): { sha: string; subject: string; at: number; seen: string } | undefined {
-  const seen = `refs/land-seen/${RUN}/${ref.replace(/^refs\//, "")}`;
-  const line = git("ls-remote", "origin", ref);
-  const sha = line.ok ? (line.out.split(/\s/)[0] ?? "") : "";
-  if (sha === "" || !git("fetch", "-q", "origin", `+${ref}:${seen}`).ok) return undefined;
-  const [at = "", ...subject] = git("log", "-1", "--format=%ct %s", seen).out.split(" ");
-  return { sha: git("rev-parse", seen).out, subject: subject.join(" "), at: Number(at), seen };
+/** Refs under `prefix` on githost.ai, with what they point at; undefined when it can't be asked. */
+function listed(prefix: string): { ref: string; sha: string }[] | undefined {
+  const r = git("ls-remote", "origin", `${prefix}*`);
+  if (!r.ok) return undefined;
+  return r.out
+    .split("\n")
+    .filter((l) => l !== "")
+    .map((l) => {
+      const [sha = "", ref = ""] = l.split(/\s+/);
+      return { ref, sha };
+    });
+}
+
+/** What a coordination ref points at: main's tip on githost.ai, an object it has, so a push brings none. */
+function anchor(): string {
+  const r = git("ls-remote", "origin", "refs/heads/main");
+  const sha = r.ok ? (r.out.split(/\s/)[0] ?? "") : "";
+  if (!/^[0-9a-f]{40}$/.test(sha)) stop(`couldn't read main's tip on githost.ai:\n${r.out}`);
+  return sha;
+}
+
+const nowS = (): number => Math.floor(Date.now() / 1000);
+/** The seconds at the end of a coordination ref's name (`….<unix seconds>`); NaN when there are none. */
+const stamp = (ref: string): number => Number(/\.(\d+)$/.exec(ref)?.[1] ?? NaN);
+
+/** This run's beat on githost.ai, if the lock is still this run's. */
+function beatOf(run: string): { ref: string; sha: string } | undefined {
+  return listed(BEATS)?.find((b) => b.ref.startsWith(`${BEATS}${run}.`));
 }
 
 /**
- * `--hold <ref> <run> <pid>`: renew `ref` each minute while it names run `<run>` and process `<pid>`
- * lives; the lander starts this beside itself once it holds the lock, since its own checks block it
- * for minutes. Renewing is a new commit on the same tree, pushed with a lease, so a lock someone else
- * took is never pushed over. Gone, taken or unreachable: it stops, and the lock ages to STALE_S.
+ * Rename `from` (at `sha`) to `to`, pointing at `sha`, in one atomic push: `to` must not exist and `from`
+ * must still be at `sha`, else nothing changes. Whether it did.
+ */
+function rename(from: string, sha: string, to: string): boolean {
+  return git(
+    "push", "-q", "--atomic", `--force-with-lease=${from}:${sha}`, `--force-with-lease=${to}:`,
+    "origin", `${sha}:${to}`, `:${from}`,
+  ).ok;
+}
+
+/**
+ * Take the lock if nobody holds it, then make this run's beat. Taking is a create where the lock doesn't
+ * exist, and git reports a push of a value already there as up to date and succeeds, so it counts as taken
+ * only where githost.ai made the ref new (porcelain's `*`). The beat follows in a push of its own: an atomic
+ * one would leave a stray beat when the lock wasn't taken. One that can't be made lets the lock go again,
+ * since a beatless lock ages toward being taken as abandoned.
+ */
+function take(who: string): boolean {
+  const sha = anchor();
+  const pushed = git("push", "--porcelain", `--force-with-lease=${LOCK}:`, "origin", `${sha}:${LOCK}`);
+  if (!pushed.ok || !pushed.out.split("\n").some((l) => l.startsWith("*\t") && l.includes(`:${LOCK}\t`))) return false;
+  for (let i = 0; i < 3; i++) {
+    const beat = `${BEATS}${RUN}.${who}.${String(nowS())}`;
+    if (git("push", "-q", `--force-with-lease=${beat}:`, "origin", `${sha}:${beat}`).ok) return true;
+  }
+  git("push", "-q", `--force-with-lease=${LOCK}:${sha}`, "origin", `:${LOCK}`);
+  return false;
+}
+
+/**
+ * `--hold <run> <pid>`: rename this run's beat each minute while process `<pid>` lives; the lander starts
+ * this beside itself once it holds the lock, since its own checks block it for minutes. A rename that
+ * finds the beat gone means the lock was taken as abandoned: it stops. Unreachable: it tries again next
+ * minute, and the beat ages toward STALE_S.
  */
 if (hold) {
-  const [, , , ref = "", run = "", pid = ""] = process.argv;
+  const [, , , run = "", pid = ""] = process.argv;
+  const who = /^[^.]*\.(.*)\.\d+$/;
   for (;;) {
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 60_000);
     try {
@@ -108,17 +173,20 @@ if (hold) {
     } catch {
       process.exit(0);
     }
-    const now = remote(ref);
-    if (now === undefined) continue;
-    if (!now.subject.endsWith(` ${run}`)) process.exit(0);
-    const next = git("commit-tree", `${now.seen}^{tree}`, "-p", now.seen, "-m", now.subject);
-    if (next.ok) git("push", "-q", `--force-with-lease=${ref}:${now.sha}`, "origin", `${next.out}:${ref}`);
+    const all = listed(BEATS);
+    if (all === undefined) continue;
+    const mine = all.find((b) => b.ref.startsWith(`${BEATS}${run}.`));
+    if (mine === undefined) process.exit(0);
+    const login = who.exec(mine.ref.slice(BEATS.length))?.[1] ?? "lander";
+    rename(mine.ref, mine.sha, `${BEATS}${run}.${login}.${String(nowS())}`);
   }
 }
 /** Where this lander waits its turn, while it waits (refs/land/queue/<ms since epoch>-<login>). Declared
  * here, above the stale-copy check, because stop() releases it: a stale copy must stop with its advice,
  * not with a ReferenceError from reading it before its declaration (design-head, 2026-12-16). */
 let queued: string | undefined;
+/** When this waiter first saw a lock with no beat (one from before beats): its age is counted from then. */
+let bare: number | undefined;
 
 function must(...args: string[]): string {
   const r = git(...args);
@@ -160,37 +228,48 @@ const QUEUE_STALE_S = 10 * 60;
 
 /** Let the lock go, if this run holds it; never fails, since a lock taken as abandoned is someone else's now. */
 function release(): void {
-  if (queued !== undefined) git("push", "-q", "origin", "--delete", queued);
+  if (queued !== undefined) {
+    const place = queued;
+    const at = listed(QUEUE)?.find((q) => q.ref === place);
+    if (at !== undefined) git("push", "-q", `--force-with-lease=${place}:${at.sha}`, "origin", `:${place}`);
+  }
   queued = undefined;
   heart?.kill();
   heart = undefined;
   if (!held) return;
   held = false;
-  // The heartbeat moved it on since it was taken: delete what's there while it's still this run's. A delete
-  // githost refused in passing (a 500) would leave the lock for 30 minutes, holding up every landing behind
-  // it (plat-record's, 2026-12-17 04:29): so look again, up to three times, until it isn't this run's.
+  // The lock and this run's beat go together, in one atomic push, and only while the beat is this run's:
+  // one taken as abandoned has lost its beat, so the push fails and the new holder's lock stays. A delete
+  // githost refused in passing (a 500) would leave the lock for STALE_S, holding up every landing behind it
+  // (plat-record's, 2026-12-17 04:29): so look again, up to three times, until the beat isn't there.
   for (let i = 0; i < 3; i++) {
-    const now = remote(LOCK);
-    if (now === undefined || !now.subject.endsWith(` ${RUN}`)) break;
-    git("push", "-q", `--force-with-lease=${LOCK}:${now.sha}`, "origin", "--delete", LOCK);
+    const beat = beatOf(RUN);
+    const lock = listed(LOCK)?.find((l) => l.ref === LOCK);
+    if (beat === undefined || lock === undefined) break;
+    git(
+      "push", "-q", "--atomic", `--force-with-lease=${LOCK}:${lock.sha}`, `--force-with-lease=${beat.ref}:${beat.sha}`,
+      "origin", `:${LOCK}`, `:${beat.ref}`,
+    );
   }
-  // The refs remote() fetched into, this run's and its heartbeat's: local, and done with.
-  const seen = git("for-each-ref", "--format=delete %(refname)", "refs/land-seen/");
-  if (seen.ok && seen.out !== "") spawnSync("git", ["update-ref", "--stdin"], { input: seen.out + "\n" });
 }
 
-/** The queue's live places, oldest first, clearing those whose waiter has gone. */
+/** Where waiters hold their places: `refs/land/queue/<ms since epoch, 15 digits>-<login>.<unix seconds renewed>`. */
+const QUEUE = "refs/land/queue/";
+/** A place without its renewal: the waiter, by when it came and who it is, which orders the queue. */
+const waiter = (ref: string): string => ref.replace(/\.\d+$/, "");
+
+/** The queue's live places, oldest first, clearing those whose waiter has gone (read from their names). */
 function queue(): string[] {
-  const listed = git("ls-remote", "origin", "refs/land/queue/*");
-  if (!listed.ok || listed.out === "") return [];
-  const places = listed.out.split("\n").map((l) => l.split(/\s+/)[1] ?? "").filter((r) => r !== "").sort();
-  git("fetch", "-q", "origin", ...places.map((r) => `+${r}:${r}`));
-  return places.filter((r) => {
-    const at = Number(git("log", "-1", "--format=%ct", r).out);
-    if (r === queued || !Number.isFinite(at) || Date.now() / 1000 - at <= QUEUE_STALE_S) return true;
-    git("push", "-q", "origin", "--delete", r);
-    return false;
-  });
+  const places = (listed(QUEUE) ?? []).toSorted((a, b) => (a.ref < b.ref ? -1 : a.ref > b.ref ? 1 : 0));
+  return places
+    .filter((p) => {
+      const at = stamp(p.ref);
+      // A place with no renewal in its name is an earlier land.ts's, whose waiter that copy now stops.
+      if (p.ref === queued || (Number.isFinite(at) && nowS() - at <= QUEUE_STALE_S)) return true;
+      git("push", "-q", `--force-with-lease=${p.ref}:${p.sha}`, "origin", `:${p.ref}`);
+      return false;
+    })
+    .map((p) => p.ref);
 }
 
 /**
@@ -200,47 +279,69 @@ function queue(): string[] {
  * main was busy (design-head). Each try makes a commit of its own, so two landers never push the same value.
  */
 function acquire(): void {
-  const who = must("config", "user.name");
-  queued = `refs/land/queue/${String(Date.now()).padStart(15, "0")}-${who.replace(/[^A-Za-z0-9._-]/g, "-")}`;
+  const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
+  const me = `${QUEUE}${String(Date.now()).padStart(15, "0")}-${who}`;
   let waited = "";
   let renewed = 0;
   for (;;) {
-    // Renew this place each minute: its commit's time is how the others know this waiter is still here.
-    // A renewal that fails (githost.ai resetting a connection mid-receive, plat-git 2026-12-16; a slow
-    // push, plat-d1 2026-12-17) is tried again on the next pass, never the end of the run: a forced push
-    // makes the place again under its own name, so a waiter that lost it to a slow renewal keeps its turn.
+    // Renew this place each minute: the time in its name is how the others know this waiter is still here.
+    // A renewal is a rename (one atomic push, no object). One that fails (githost.ai resetting a connection
+    // mid-receive, plat-git 2026-12-16; a slow push, plat-d1 2026-12-17) is tried again on the next pass,
+    // never the end of the run; a place cleared as stale is made again under its waiter's name, so a
+    // waiter that lost it to a slow renewal keeps its turn.
     if (Date.now() - renewed > 60_000) {
-      const place = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land queue: ${who}`);
-      const pushed = git("push", "-q", "--force", "origin", `${place}:${queued}`);
-      if (pushed.ok) renewed = Date.now();
-      else console.log(`land: renewing the queue place failed; trying again shortly:\n${pushed.out}`);
+      const next = `${me}.${String(nowS())}`;
+      const places = listed(QUEUE);
+      const at = places?.find((q) => q.ref === queued);
+      // Unreadable: try next pass, rather than make a second place beside one that may still be there.
+      const ok =
+        places === undefined
+          ? false
+          : at === undefined
+            ? git("push", "-q", `--force-with-lease=${next}:`, "origin", `${anchor()}:${next}`).ok
+            : rename(at.ref, at.sha, next);
+      if (ok) {
+        queued = next;
+        renewed = Date.now();
+      } else console.log("land: renewing the queue place failed; trying again shortly.");
     }
-    const ahead = queue().filter((r) => r < (queued ?? ""));
+    const ahead = queue().filter((r) => waiter(r) < me);
     if (ahead.length === 0) {
-      const mine = must("commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", `land lock: ${who} ${RUN}`);
-      if (git("push", "-q", `--force-with-lease=${LOCK}:`, "origin", `${mine}:${LOCK}`).ok) {
+      if (take(who)) {
         held = true;
-        heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", LOCK, RUN, String(process.pid)], {
+        heart = spawn(process.execPath, [new URL(import.meta.url).pathname, "--hold", RUN, String(process.pid)], {
           stdio: "ignore",
         });
-        git("push", "-q", "origin", "--delete", queued);
+        const place = queued === undefined ? undefined : listed(QUEUE)?.find((q) => q.ref === queued);
+        if (place !== undefined) git("push", "-q", `--force-with-lease=${place.ref}:${place.sha}`, "origin", `:${place.ref}`);
         queued = undefined;
         return;
       }
-      const theirs = remote(LOCK);
-      if (theirs === undefined) continue;
-      {
-        const at = theirs.at;
-        const by = theirs.subject.replace(/^land lock: /, "").replace(/ [0-9a-f]{8}$/, "");
-        if (Number.isFinite(at) && Date.now() / 1000 - at > STALE_S) {
-          console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
-          git("push", "-q", `--force-with-lease=${LOCK}:${theirs.sha}`, "origin", "--delete", LOCK);
-          continue;
-        }
-        const now = `land: next in line; waiting for ${by} to finish.`;
-        if (now !== waited) console.log(now);
-        waited = now;
+      const lock = listed(LOCK)?.find((l) => l.ref === LOCK);
+      if (lock === undefined) continue;
+      const beats = listed(BEATS);
+      if (beats === undefined) continue;
+      // The freshest beat is the holder's. None: a holder that died between taking the lock and making its
+      // beat, or a lock from before beats; taken as abandoned once STALE_S has passed since this waiter first
+      // saw it bare.
+      const theirs = beats.toSorted((a, b) => stamp(b.ref) - stamp(a.ref))[0];
+      const by = theirs === undefined ? "a lander" : (/^[^.]*\.(.*)\.\d+$/.exec(theirs.ref.slice(BEATS.length))?.[1] ?? "a lander");
+      if (theirs !== undefined) bare = undefined;
+      const since = theirs === undefined ? (bare ??= nowS()) : stamp(theirs.ref);
+      if (Number.isFinite(since) && nowS() - since > STALE_S) {
+        console.log(`land: ${by}'s lock went ${String(STALE_S / 60)} minutes unrenewed; taking it as abandoned.`);
+        // The lock and every beat together, each with a lease: the holder's heartbeat renaming its beat at
+        // the same moment makes this push fail, and the holder keeps its lock.
+        git(
+          "push", "-q", "--atomic", `--force-with-lease=${LOCK}:${lock.sha}`, ...beats.map((b) => `--force-with-lease=${b.ref}:${b.sha}`),
+          "origin", `:${LOCK}`, ...beats.map((b) => `:${b.ref}`),
+        );
+        bare = undefined;
+        continue;
       }
+      const now = `land: next in line; waiting for ${by} to finish.`;
+      if (now !== waited) console.log(now);
+      waited = now;
     } else {
       const now = `land: ${String(ahead.length)} ahead in line.`;
       if (now !== waited) console.log(now);
