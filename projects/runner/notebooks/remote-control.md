@@ -78,7 +78,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   (runner-cloud, on rev-auth's preference): strict, with no retake. A stop and resume after the login was given and
   released gets a fresh container start, and githostd never keeps the pair in memory between sessions. The deploy gate's
   `curl` test includes a background process left behind by the agent, refused.
-- **The store's review (login-1, 03:55Z; runner-cloud and rev-auth):** the design is sound, with two fixes before it lands. The
+- **The store's review (login-1, 03:44Z; runner-cloud and rev-auth):** the design is sound, with two fixes before it lands. The
   holder is the container's boot, not the agent: two containers of one agent (a renew, a changeover) would otherwise
   both renew and refresh, and rotate each other's refresh token out. Boots that were given the login are kept for a day,
   not just the last one, so an old boot can't take it again after another. Open question to keys-store: does a
@@ -86,7 +86,7 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   rev-auth made it a third condition: the boot persists with the container's run and is reused when the egress is
   rebuilt. githostd keeps the lease's generation in its state, never the pair, so a githostd restart inside a container
   carries on (runner-cloud to runner-box, from platform-lead's point).
-- **runner-kit's flag (03:58Z): good from runner-cloud.** One open question for rev-auth: for an organization's agent, any
+- **runner-kit's flag (03:45Z): good from runner-cloud.** One open question for rev-auth: for an organization's agent, any
   owner of the org who's a person may set it, but the login is one person's. Narrow it to the person whose login it is,
   unless the owner is the githost org's only person owner.
 - **Runbook note:** a seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
