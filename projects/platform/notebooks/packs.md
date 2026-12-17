@@ -152,3 +152,30 @@ option (a), and folds in plat-pack's 146.
 
 **To confirm:** asked sh-cfdeploy for r23's `.pack` count and bytes after the next deploy at or past 7569d9f5b,
 once soon and once about an hour later. Expect the count to fall far below 1,926 and stay bounded.
+
+## r23's scans lost to a queue message's size (plat-md, 2026-12-17, 04:00–05:00)
+
+**Seen** (sh-sysdog): r23's scans were refused every half hour, "no report by its deadline", always at :04:05.093
+and :34:05.093. Meanwhile the pack count climbed 2,195 → 2,606 → 2,874 in an hour.
+
+**First guess, wrong:** the 30-minute deadline was too short. scan-deadline (deadline = 30 min + 1 min per 128 MiB,
+at most 110) is on main anyway. It's harmless, but it isn't the fix.
+
+**Cause:** the engine's own `scan r23 … in 8.2 s / 122.4 s / 17.6 s` lines show a scan takes seconds. Each refused scan's
+swap started the next scan at once. That scan finished within two minutes. Then EngineDomain's
+`PackJobQueue.send(report)` threw: "message length of 303983 bytes exceeds limit of 128000 bytes". A scan's report has a
+row per pack (about 140 B), so it outgrows a Queues message past about 800 packs. The alarm retried every few seconds
+until repo's deadline. Nothing past the scan ever ran, so no repack or reclaim did either.
+
+**Fix, on main as a1e06d492 (report-r2):** a report over 100 KiB is put at `tmp/reports/<repo>/<job_id>.json` and a
+pointer is sent; repo's consumer reads it back and deletes it. The consumer declares 3 subrequests.
+
+**Audit of every queue send** (point 5 of rev-eng's review):
+- the engine has only this one queue send;
+- repo has six other queues. Five are bounded.
+- The runner outbox's session-moved `sendBatch` was not bounded in bytes. outbox-bytes fixes it: batches up to 200 KB,
+  and a move over 100 KB is cut.
+
+**Lesson:** a message, a request body or a report that carries a row per pack, ref or anything else that grows breaks
+the charter's bounded-by-construction rule in the same way as a growing subrequest count. Local tests never send
+enough rows to hit the limit.
