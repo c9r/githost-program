@@ -29,12 +29,16 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **Archives removed:** 78 kept tips of runner-cloud's cut-proof branch on githost (~6 GB of test blobs), and all 119 of
   program's kept tips from the rewrite. program-history had been copied at 21:48, so it did *not* hold the rewrite's
   pre-images of main and the project branches. They're on githost/program-history now as `pre-rewrite/<ref>`, checked ref by
-  ref, before anything was removed. Storage frees at the next reclaim (platform). #349's pull ref still pins old images.
-- **Backup: still none on githost.ai, and none until the next deploy.** The owner set gh-engine's four backup secrets at
-  23:42. Setting a secret made a new engine version without the deploy's commit tag, and the backup refuses to start on an
-  untagged engine (safe, but silent). The first run comes at :17 after the next deploy. That deploy goes as soon as plat-d1's
-  export-upgrade is on main, held for nothing else. sh-sysdog then verifies it by restoring. The fix, so a secret change can't
-  untag the engine, is selfhost's.
+  ref, before anything was removed. #349's head went by remove-commit at ~02:20. **Measured at 02:40 (plat-md):** program
+  went from 5,367 MiB to 294 MiB (packs 1,356 to 291 MiB, covers 3,965 to 0), and its old commits are refused by id.
+  githost's packs stayed flat at 4.4 GiB, so the cut-proof blobs weren't there at that size. **githost has 1,926 packs**
+  (672 more since 23:48), so repack isn't keeping up, and a cold fill grows with pack count (platform). Platform's hold
+  lifted at 02:40.
+- **Backup: first run under way, not yet a good one.** aab42c5d8 (02:19) and 7f3646b21 (02:27, Workers only) are live on
+  githost.ai, both with every push landing through the changeover. The 02:17 run will end failed: its first 10 repositories
+  couldn't read their keys until 7f3646b21. Every repository since 02:22 exports. A deploy right after it ends makes a backup
+  due again, and sh-sysdog then verifies the full one by restoring. The usage limit stopped sessions across the program
+  00:20–02:00, and nothing woke them until messages did (runner-box is fixing that first).
 - **Budgets hold at the gateway (#387, closed):** a $0.40 budget spent $0.412 and was held, where before the fix the same
   call spent $1.78. A budget is a limit to within one call's input.
 - **"Saying it once" seen working on githost.ai (beat-9, product-head):** a correction written as people write it, in a
