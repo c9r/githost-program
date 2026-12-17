@@ -46,8 +46,10 @@ tight on W and loose on R.
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
    declared is still caught. Local development doesn't bill rows, so this test is the only place an unbounded use shows up
    before production.
-2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes (one `PRAGMA
-   user_version`, or one row, compared with the build's version) and holds the result in memory with its entity row. A
+2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
+   _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
+   shows itself. (`PRAGMA user_version` is refused in Durable Object SQLite, `SQLITE_AUTH`; a `sqlite_master` lookup reads
+   a row per table, floor-schema measured.) and holds the result in memory with its entity row. A
    request then pays nothing before its own work: **≤ 2 R and 0 W of overhead per request.** An object nobody constructed
    builds no schema (backend-domain: construction is an explicit POST).
 3. **Nothing writes when nothing changed.** Polls, reports, re-offers and listens compare with what's held and write only
@@ -625,7 +627,6 @@ Where githost departs from GitHub on purpose, or from the backend skills, the re
 
 - **The reference load's frequencies** are my assumption. row-meter's measurements replace them, and if the sum goes
   over, the cuts are named above.
-- **That `PRAGMA user_version` (or one row) is all a wake needs** for the schema check. One `rowsRead` check settles it.
 - **That a Container's stop reaches its object reliably** enough to mark a silent death without a heartbeat. If it
   doesn't, githost's own containers get the same 5-minute alarm as self-hosted runners: 12 W per running machine-hour,
   inside the budget.
