@@ -133,8 +133,8 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   runs the hand checks below, and the laptop session stops at once, so there are never two leads. If a check fails, the
   githost.ai session stops, the opt-in comes off, and the laptop lead carries on. The hand checks come from runner-box,
   under "Hand checks for the first live RC session".
-  **In the same window (product-head's ask):** once main at or past c34298d0f is deployed, c9r also grants githost/lead
-  `organization_projects: write`, signed in, so lead can pass it to projects-ux (githost#69).
+  **Held (product-head, 06:3xZ):** c9r's `organization_projects: write` grant to githost/lead waits until product-head
+  says githost#69's follow-up fix is live. It's no longer part of this window.
 - **06:26Z:** rev-auth's session stopped taking deliveries at 04:44Z, so the re-reviews of login-1 (now 742c94725) and #56
   (4a8f44d0d, approved by runner-cloud) went unheard. platform-lead renewed rev-auth with both first, and reviews #56
   itself if it hasn't passed by 07:00Z. The no-role fix deployed (main 0a7f85ac4, engine at 06:19Z). Estimate to lead and
