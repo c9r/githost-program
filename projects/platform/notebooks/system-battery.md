@@ -4,6 +4,21 @@ Owner: sys-battery. githost's battery (`tests/battery`, the large repository inc
 `tests/system/*.test.ts`, run against `pnpm serve:system` at a project/platform tip. The switch from
 the gateway waits on this page going green at a tip SHA.
 
+## main 465204a76: battery green, test:system 119/120, test:web 153/1 (sys-battery, 2026-12-17, 06:51 UTC)
+
+Every red from 9ef21db3f is fixed on main: session-start (sys-battery, 1f3d644d9), the alarm
+attribution (plat-actors, #74 at 7a0dc9021), and the engine route, shallow timing line and ci by-id
+check (plat-git, 465204a76).
+
+- **Battery: 58/0**, large included. 220 pushes at 119 ms (load 2); the 273 MB import in 17.2 s (load 3).
+- **test:system: 119/120.** New and repeatable (3/3, including git.test.ts alone twice):
+  git.test.ts:305 "streams a clone that waited for its cover". The first v2 `--progress` clone
+  after a push gets `remote: githost: the pack was cut short (the engine no longer has this pack's
+  build); fetch again` after about 23 s. That's follow.ts:362: the flight was forgotten and R2 never
+  got the next part. Owners: plat-git and eng-flight (sent 06:55).
+- **test:web: 153/1.** Only `Spent.astro` never requested; IssueSpent is covered now. back-page's,
+  via product-head.
+
 ## main 9ef21db3f: battery green, test:system 9 red, test:web 1 red (sys-battery, 2026-12-17, 05:50 UTC)
 
 The one-SHA run after plat-record's board fix (0bb45dcaa). It waited about 40 minutes on githost.ai
@@ -512,6 +527,7 @@ in 510 ms (protocol v2) and 434 ms (protocol v0).
 
 ## Run log (newest first)
 
+- **main 465204a76** (2026-12-17, 06:51): battery 58/0 (large included); test:system 119/120 (git.test.ts:305 cover-wait clone cut short); test:web 153/1 (Spent.astro never requested).
 - **main 9ef21db3f** (2026-12-17, 05:50): battery 58/0 (large included); test:system 104/113 (9 fail, owners above); test:web 153/1 (Spent components never requested).
 - **main 85737985a** (2026-12-16, the gateway deleted): battery 58/0, large and import included (import 14.7 s at load 2); test:system 104/105, the one a stale connected-chat check (sys-battery/40).
 - **main 18bb7de4d** (2026-12-16): battery 58/0, large and import included (import 9.3 s at load 1); test:system 105/105 over 24 files. The goal's run.
