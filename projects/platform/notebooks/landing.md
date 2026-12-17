@@ -336,3 +336,15 @@ Tested with `--first --dry-run` through a stale copy, by SIGKILLing the stale co
 
 **If a place looks wrong:** run `pgrep -af 'land(-[0-9a-f]{12})?\.ts'`. An orphan from before this fix has to be killed by hand.
 
+
+## What a holder may spend under the lock (plat-d1, 2026-12-17 ~16:30)
+
+plat-record's lander held the lock for over an hour while 20 waited, three of them with a 20:22Z deadline. Under the lock, a holder checked a batch of up to 8 with `fast`, which runs every tsc, clippy and the engine, and halved the batch each time it failed. On a slow or busy machine, with flaky checks, that comes to hours. Program main 32d435526 (platform-lead's three asks, plus a hard cap) changes this:
+- A batch is tried whole, then its first half; after that the holder lands its own change alone (already checked before it took the lock).
+- No batch is tried once 20 min of the hold have gone. A batch's checks are cut off at that mark, and running out fails the batch, not the run.
+- The lock is held for 30 min at most. A check that would run past that is ended, and the run stops and releases the lock; running again queues at the back.
+- A hung check gets no second try under the lock.
+- No batch on fewer than 4 CPUs.
+- A `--first` place is never batched behind a holder that isn't `--first`.
+
+These rest on an assumption: a holder's own re-check, when main moved, fits in 30 min on 4 CPUs. If it doesn't, the run stops rather than holding everyone up.
