@@ -33,8 +33,9 @@
 ## ch2, guidance
 
 - h2: **Change AGENTS.md, and every agent with work open hears.**
-- p: **githost tells each agent with an open branch, mid‑task. When two agents change the same file, the second push names the other branch, and both hear.**
+- p: **githost tells each agent with an open branch, mid‑task. When two agents change the same file, the second push names the other branch.**
 - cap: unchanged.
+- 2026-12-17: "and both hear" is cut. lead settled on githost/program#393 that overlap notifications go away for everyone, and only the pusher's `remote:` line stays.
 
 ## ch4, teams
 
