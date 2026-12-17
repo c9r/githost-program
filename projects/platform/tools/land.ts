@@ -305,7 +305,13 @@ if (!hold) {
     // Run once at most: the current one, written out, compares equal (unless it moved again meanwhile).
     if (process.env.LAND_PROGRAM !== undefined) stop("project/platform's land.ts moved while this started; run it again.");
     const current = join(tmpdir(), `land-${kept.out.slice(0, 12)}.ts`);
-    writeFileSync(current, must("-C", top, "show", "FETCH_HEAD:projects/platform/tools/land.ts") + "\n");
+    // stdout alone: a lazy fetch's `remote:` banner arrives on stderr, and mustn't be written into the file.
+    const shown = spawnSync("git", ["-C", top, "show", "FETCH_HEAD:projects/platform/tools/land.ts"], {
+      encoding: "utf8",
+      maxBuffer: 1 << 28,
+    });
+    if (shown.status !== 0) stop(`git show failed:\n${shown.stderr.trim()}`);
+    writeFileSync(current, shown.stdout);
     console.log(`land: this copy isn't project/platform's current land.ts; running that one (${current}).`);
     const r = spawnSync(process.execPath, [current, ...process.argv.slice(2)], {
       stdio: "inherit",
