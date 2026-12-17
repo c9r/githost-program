@@ -137,6 +137,35 @@ starts.
 and gh-job still log with `logs.enabled: false`, including containers started after it was set, so githostd's
 stdout counts as published (runner-cloud's rule).
 
+## 03:02: 549d5b5ae and the full backup
+
+- **549d5b5ae**, Workers-only (due-on-deploy, 165, plat-retire's c5bfa5278), settled 03:02, end check ok, 28/28 pushes. The
+  02:17 run had ended at 02:54 (exit 1), uploading the partial backup `githost.ai/backups/20261217T024837Z-aab42c5d8c8c`:
+  67 repositories, 138 accounts, 12 failed (10 keys 403, githost/githost by the upgrade drop at 02:26:50,
+  githost/plain-actions on `people 2 vs 3`), 2,837 MiB, `verified: true` in index.json, no `version` in backup.json.
+- The full run started at 03:17 (`disk: 18.4 GiB free`). **No deploy while a run exports**, until plat-d1's
+  export-columns is live: an upgrade with a pending migration drops every open snapshot (`*` triggers). export-columns'
+  own deploy still drops older snapshots. After it, the rule relaxes to migrations that rebuild a table.
+- try.githost.ai's engine refuses its backup ("no commit as its version tag"): it was deployed before GITHOST_COMMIT and
+  then had a secret changed. The next try deploy fixes it.
+
+## The folded image deploy after the full backup
+
+- From main's tip, with Workers and every image built **from that same commit** (`--new-images
+  engine,agent,agent-web,backup` plus runner if changed). **cover-flight's Workers and engine must come from the same
+  main**: an old engine with the new Workers means a repository without a base never gets one (plat-pack). If the images
+  can't be built from that commit, deploy from the commit before cover-flight's landing.
+- Must contain plat-fetch's forks fix (dbfbfe062 made `/forks` 500 whenever there's a fork, live since 549d5b5ae) and
+  prod-reach's auth fix da879de7a.
+- **Rollback: Workers and images together to 549d5b5ae**, with run 523's images (engine src-4b703c26 @d35efba11ce7,
+  runner src-3547b176 @213349ef7564, agent src-7e63f999 @4627dc0db07e, agent-web src-db75586a @ade3dcfaae15, backup
+  src-435ec081 @761a258c570a): `--new-images engine,runner,agent,agent-web,backup` at 549d5b5ae. Never roll the Workers
+  back alone past cover-flight.
+- After it: plat-fetch's probe (warm, cold, waiting clone, fetch; roll back if worse than 0.7 s, 1.0 s or ~10 s first
+  byte), and r23's `.pack` count and bytes for plat-md soon and ~1 h later (before: 1,926 / 4,424.9 MiB).
+- Then Remote Control in two deploys as runner-cloud sends SHAs: store and flag (Workers-only, inert), then githostd's
+  image. binding-upload goes alone after a successful full backup.
+
 ## R2 readings, gh-packs `packs/r<id>/` (r23 githost, r24 program)
 
 | time  | repo | objects | MiB     | covers (MiB)  | idx-less |
