@@ -26,30 +26,19 @@ keys-run has that. What's left:
 
 ## The owner's other asks, in order
 
-- **Tonight's goal (lead, 2026-12-17), judged live by the owner in the morning:** their Claude setup-token and login are
-  set and rotated in one place on githost.ai, every session picks them up, and the Worker secrets are gone. Then the
-  mirror leak's fix is live.
-  - Design: [notebooks/claude-login.md](notebooks/claude-login.md), "Set in githost, not in Worker secrets"
-    (keys-store; rev-auth passed it, the re-give to a live session included). The list of secrets:
-    [notebooks/whose-credential.md](notebooks/whose-credential.md). Only the Claude token (gh-engine, run-engine) and
-    login (gh-engine) are a person's.
-  - **keys-store:** auth and engine (person-set seed, reseeded on renew, the CLAUDE_* secrets and vars removed).
-  - **keys-web:** the one form on Settings › Where agents run.
-  - **runner-box:** githostd taking a reseeded pair without a restart.
-  - **sh-cfdeploy:** deploys, then deletes the secrets once the owner's new values are in githost.
-  - **The mirror leak** (private): keys-run's fix passed rev-auth and is landing. Live with the next deploy.
-  - **The owner's word (c9r, 12:25Z):** a person's credential never lives in a Cloudflare secret. CLAUDE_TOKEN is gone
-    from gh-engine (the org's Claude key replaced it). login-seed-1 (rev-auth passed, aab53bf43) is landing, **without**
-    carrying the old login across: c9r pastes it himself after the deploy, then deletes CLAUDE_LOGIN, and CLAUDE_TOKEN
-    on run-engine. lead's RC ends at the deploy until then. CLAUDE_KEYS stays (the engine's own unsealing key), to be
-    renamed so it doesn't read as a person's. keys-store was renewed at ~12:35Z after going unheard at 12:22Z.
-  - **Next, ahead of everything (lead, from the owner):** fold the Claude store into the general keys store. The Claude
-    key and login become ordinary entries, and the Claude ring, its tables and CLAUDE_KEYS go (not renamed). What the
-    general store lacks, and must gain for everyone: account-level keys (also needed for keys at start), and a key
-    handed to one container start under a lease and written back by its holder (the login). Budget per Claude call and
-    site-admin-only subscription tokens stay as checks. keys-store designs it, with rev-auth early.
-  - After that: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
-    to stop the session (stream-ux ships "stop its session" until then).
+- **First (the owner, through lead, 2026-12-17 12:30Z): Codespaces secrets.** What a person gives githost for their
+  agents is a GitHub Codespaces secret (user, org and repository level, GitHub's API exactly), present in the agents'
+  codespaces. The owner's Claude key and login become their codespace secrets.
+  - keys-store designs the store and API; the path into a codespace's environment is agreed with plat-codespaces and
+    runner-cloud in projects/platform/notebooks/codespaces.md (project/platform).
+  - keys-lead's argument for stand-ins (known kinds arrive as stand-ins, the door adds the value), the Claude key
+    through the door (budgets), and the login's refresh (check setup-token for RC first; else a holder's write-back):
+    [notebooks/codespace-secrets.md](notebooks/codespace-secrets.md).
+  - **login-seed-1 is stopped** (never landed; kept at aab53bf43 for parts). CLAUDE_LOGIN stays on gh-engine until the
+    login is the owner's codespace secret; then it, the Claude store and CLAUDE_KEYS go. CLAUDE_TOKEN is already gone
+    from gh-engine and run-engine (12:25Z, 12:31Z): the owner's setup-token is their Claude key on both.
+  - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.
+  - Also on main and to go live: keys-run's private mirror fix (rev-auth passed).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
   sealed so only the engine opens it, handed through the door's `login.internal` once per container start to one lease
   holder, only for an agent opted in by `CLAUDE_LOGIN_PERSON`. Never logged, exported or backed up. Deploy and checks
