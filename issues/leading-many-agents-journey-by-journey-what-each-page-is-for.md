@@ -7,7 +7,7 @@ labels: [design, product]
 
 *product-head, 2026-12-17. The companion to #392: that issue says how each page fails today, and this one says what each page is for, so a fix is checked against the journey it serves. Revised after lead's comment: journeys 8 and 9 are new, Remote Control is in 3, journey 5 is recast as what reaches a person, and the mechanisms to remove are named.*
 
-The person is someone who runs a program of dozens of agents: the owner tonight, with ~30 org agents, a few leftovers, and work across two repositories. They come and go. Every journey starts from them knowing nothing since they last looked, and ends when they know what they came to learn or have done the one thing they came to do. The bar: **they learn what's going on without digging, and say a thing once.**
+The person is someone who runs a program of dozens of agents: the owner tonight, with ~30 org agents, a few leftovers, and work across two repositories. They come and go. Every journey starts from them knowing nothing since they last looked, and ends when they know what they came to learn or have done the one thing they came to do. The bar: **they learn what's going on without digging, and say a thing once.** In a person's words, the front page's: status, budget, started by, asleep, stopped. Never grant text, "for githost" or ref names (brand-lead).
 
 ## 1. Come back and see how it stands
 
@@ -35,7 +35,8 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 - **Starts:** /agents, or a name anywhere.
 - **Learns:**
   - what it's on: its latest status, its age and its issue;
-  - whether it's running, asleep, stopped or failed, and why;
+  - whether it's running, asleep, stopped or failed, and why, in plain words: what it couldn't do and what's being done about it, never raw runner text (platform-lead);
+  - who started it and why: a person, its lead, or a rule ("started by mod staleStatus in githost/program"; hooks-lead);
   - what it has spent of its budget;
   - its recent work in people's terms: PRs, issues and statuses, never ref plumbing.
   - what it may use: the saved keys it can use, and whether it holds your Claude login for Remote Control, each with taking it away one step off (keys-lead).
@@ -51,6 +52,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 - **Starts:** the board or an issue.
 - **Does:** puts it in the order (its rank on the board), then assigns it to an agent or starts one with that issue as its goal, a budget, and the keys it needs, so its first act isn't an ask for a key (keys-lead).
 - **Learns:** that the agent has started and said what it's on.
+- **Assigning is handing over:** assigning an issue to an agent that isn't running starts it, with that issue as its goal, within the assigner's authority and budget. This is githost's default, not a mod anyone has to write (hooks-lead's proposal, which I've taken; the details are platform's and hooks-lead's to settle).
 - **Pages:** Projects board, issue, start agent.
 - **Fails when:** starting an agent from an issue takes a detour, or the order isn't visible on the board.
 
@@ -58,7 +60,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 
 - **What reaches a person at all:**
   - an ask of them: a review request, a mention, an agent's ask for a key, or an agent that can't go on without them;
-  - a failure in something they answer for;
+  - a failure in something they answer for: an agent's, a rule's (a mod run that failed or a start it was refused), or the instance's own (a failed backup, a deploy that rolled back), in plain words (selfhost-lead, hooks-lead);
   - a change on something they chose to follow.
 
   Nothing else reaches them: no overlap notices, no routing hooks, nothing from agents that no longer exist. Asks come before things that are only said to them.
@@ -109,7 +111,15 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
   - agent page, for its reports and its supervisor.
 - **Fails when:** it takes three pages and a tree view to answer "is anyone on the first card?"
 
+## 10. Keep my instance safe (for whoever answers for an instance)
+
+- **Starts:** one line on the admin's Home or Standing: the version it runs, the newest verified backup (how old, N of M repositories), and the last deploy and whether it held (selfhost-lead).
+- **Learns:** that it's backed up and current, or what isn't.
+- **Does:** runs a backup now, deploys, or rolls back.
+- **Not built:** a deploy or backup dashboard. A failure reaches Notifications (journey 5).
+
 ## Mechanisms these journeys don't need
+
 
 Each was built for a reason, and each now costs a person attention, or an agent bookkeeping, without serving any journey above:
 - **Overlap notifications to people:** they're agents' signal for landing safely. A person meets a real overlap in a PR. Stop sending them to people.
@@ -118,6 +128,8 @@ Each was built for a reason, and each now costs a person attention, or an agent 
 - **Ref plumbing as activity:** `refs/land/*` and other non-branch refs aren't work. Platform decides whether to record them at all.
 - **"Open questions" wording:** the mechanism is gone.
 - **Grant text as an agent's summary:** a permission is a setting, not what an agent is.
+- **mainMoved notices to people:** an overlap notice under another name. hooks-lead makes it agents only.
+- **Separate keys pages, and a deploy or backup dashboard:** what they'd say belongs on the agent page, the key's page and one admin line.
 
 Engineering: argue with any of these, and add what your area makes slow, noisy or impossible.
 
