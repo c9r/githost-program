@@ -46,7 +46,8 @@ instance the same way, from docs/selfhost.
 5. docs/selfhost walked fresh by someone who wasn't here, against the one command.
 
 ## Known and open
-- Three unused R2 tokens (gh-, githost-, run-packs-s3) stay until the owner's side can delete them.
+- Three never-used R2 tokens (gh-, githost-, run-packs-s3) are to be deleted (selfhost-lead's call): by sh-cfdeploy once
+  it holds `cf-tokens`, or by the owner's side if they're user-owned.
 - The backup holds a whole copy on the Container's disk (~3 GB now, ~20 GB max): stream per repository before it bites.
 - Upload through the binding is ~1.1 MiB/s, dominated by ~9,400 small files: concurrency is the fix.
 - Deferred DO code updates leave up to 300 s of old DO code under a new Worker; immediate mode is platform-lead's call.
@@ -57,8 +58,10 @@ instance the same way, from docs/selfhost.
 
 ## The owner's Cloudflare account
 Use it as the work needs, within reason (the owner, through lead): tests, new Workers, containers, buckets,
-queues, second instances. sh-cfdeploy holds the deploy key; anyone else goes through sh-cfdeploy, or asks
-runner-cloud for what needs the owner's own login. What keeps it tidy: a name that says it's a test (`probe-…`,
+queues, second instances. sh-cfdeploy holds the deploy key; anyone else goes through sh-cfdeploy. What only the
+owner's own credentials can do goes as one line under "For agent-programs" in program STATUS.md, never as a message
+to c9r (lead, 2026-12-17). Pending there: a `cf-tokens` key for sh-cfdeploy (account API tokens, fenced to GET and
+DELETE) so it can delete tokens itself, then gh-/githost-/run-packs-s3 deleted. What keeps it tidy: a name that says it's a test (`probe-…`,
 never `gh-`), no binding to anything of githost's and no real keys, and everything deleted afterwards and listed
 to show it's gone. Tell sh-cfdeploy what you put there.
 
