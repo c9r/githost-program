@@ -82,8 +82,22 @@ auth's wake consumer passes it to the agent's Account DO, `POST /session/stall` 
 - A `took` (a listen after a wake) clears `unheard` even while a stall is said and lines still wait
   (a plugin that listens but never acks). The stall line stays; only the page would read "running".
 
+## Decided with others
+
+- **stream-ux** (agent page, J3): the compact `{state: "unheard", since}` is all the page needs; the header
+  reads "Running, hasn't taken anything in for N min", and the On card already marks notes "Not heard yet".
+- **plat-record** (Inbox): no objection; `stalled` in TIERS as ready_for_you; keep it per agent, J6's
+  incident folds session ends, not this line.
+- **rev-auth**: pass. Telling only trusted senders (chain, owner, same owner, from the service-sealed
+  slot's actor) shows them nothing beyond what `receipts` and the agent page already do.
+- **platform-lead**: keep the limit. An unheard agent nobody is waiting on costs nothing until someone
+  sends it something, and then the 5 minutes start. Live case that motivated it: plat-assign was
+  unheard ~50 min tonight and nothing reached its lead.
+
 ## Log
 
 - 2026-12-17: design above; built on proposal/plat-watch/1 (Inbox: slots-sql, wake-ops/sql, two
   migrations; lib inbound `stall`; auth session-ops `sessionStall`, route, client, consumer; reason
   `stalled` in Inbox, tiers, push and line words). Tests: inbox-domain "a stall", auth session "a stall".
+- 2026-12-17: rev-auth passed. First land.ts run timed out (my own 50-minute timeout) at 10 ahead in
+  line behind a long queue; rejoined.
