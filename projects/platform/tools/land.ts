@@ -84,11 +84,13 @@ if (process.argv[2] === "--run") {
       end(124);
       return;
     }
-    try {
-      process.kill(Number(lander), 0);
-    } catch {
-      end(130);
-    }
+    // The lander, and the stale copy that handed it the run (LAND_PARENT), if any: a check nobody waits on ends.
+    for (const pid of [lander, process.env.LAND_PARENT ?? ""].filter((p) => p !== ""))
+      try {
+        process.kill(Number(pid), 0);
+      } catch {
+        end(130);
+      }
   }, 2000);
   for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => end(130));
   const code = await new Promise<number>((done) => {
@@ -600,16 +602,18 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 // Run in a stale copy's place (LAND_PARENT): once that copy is gone, so is whoever started this, and a run nobody
 // waits on mustn't keep a queue place or move main. Checked between steps: a check under way runs to its end.
 const parentPid = Number(process.env.LAND_PARENT ?? NaN);
-if (!hold && Number.isInteger(parentPid) && parentPid > 0)
-  setInterval(() => {
-    try {
-      process.kill(parentPid, 0);
-    } catch {
-      console.log("land: the copy that started this run is gone; stopping, and giving up its place.");
-      release();
-      process.exit(130);
-    }
-  }, 5000).unref();
+/** End this run if the stale copy that started it is gone. Synchronous, so a check's end can ask it too. */
+function orphaned(): void {
+  if (hold || !Number.isInteger(parentPid) || parentPid <= 0) return;
+  try {
+    process.kill(parentPid, 0);
+  } catch {
+    console.log("land: the copy that started this run is gone; stopping, and giving up its place.");
+    release();
+    process.exit(130);
+  }
+}
+setInterval(orphaned, 5000).unref();
 
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
@@ -651,7 +655,9 @@ function check(
       [new URL(import.meta.url).pathname, "--run", String(ceiling), String(process.pid), cmd, ...said],
       { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd },
     );
+  orphaned();
   let r = run();
+  orphaned();
   // A check that hangs once runs once more, said loudly: on a busy 1-CPU container a suite can stall for reasons
   // that aren't the change's (design-head's seven tries, 2026-12-17). A second hang fails, so a real one never hides.
   if (r.status === 124) {
