@@ -248,3 +248,8 @@ login from `claude setup-token`, and that a container's start options can carry 
     `GITHOST_PASS_ENV`.
   - Open: `runtime` in the start answer (keys-store's amendment) against keys-lead's per-call spend box.
     And who "P" is for an org's agent, for the machine rule.
+- **Settled:** the start answer is `{secrets: [{name, level, box | null, standIn: {secret, where} | null}],
+  more}`, with no `runtime` (it rides the spend answer) and no `refreshed` (the login only ever comes
+  through the login door). keys-store writes `forStart` and the merge into `options()`, and
+  plat-codespaces reviews. keys-lead found the keys ring isn't libsodium's sealed box, so each level gets
+  its own libsodium pair, sealed to the ring as CI's secrets are.
