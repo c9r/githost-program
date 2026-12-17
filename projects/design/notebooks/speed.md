@@ -54,3 +54,13 @@ weren't affected, since only someone inside reads the list.
 
 Fix: metadata read comes with reaching the repository (the repository lists and expiry are still
 checked). Branch `speed/metadata`; test in apps/repo/test/tenant-domain.test.ts.
+
+The fix is on branch `speed/metadata`. It implies metadata read only for one repository (`repoId !== null`). Implying it org-wide too changes `isInside`: an agent whose grant covers all repositories without naming metadata would count as inside an org, which breaks tenant-domain's /reach/users assertion. That call belongs to rev-auth. tenant-domain and can pass (323 tests). It's waiting on rev-auth's pass (design-head's ask). repo-pages found the same cause and dropped their copy.
+
+## Round 1b: first view against warm (08:15 UTC)
+
+The first GET of a repository page in a while costs about 1.1–1.4 s. The next ones take 300–500 ms, signed in or out:
+selfhost-check 1370 → 414/437/424; branches 1115 → 486–506; plain-actions 665 → ~340. Signed out,
+githost/githost's first view was 1.14 s; after that the edge cache serves it in 30–40 ms. So the cold path is about a second,
+probably the repository's Durable Object waking and the code reads (README). I haven't checked that. Server-Timing (plat-record's `page-timing`)
+will show which call it is. Network-idle waits are gone from design's shot tools; review's and docs' tools still use them.
