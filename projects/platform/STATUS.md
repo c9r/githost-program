@@ -5,6 +5,29 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **08:30 UTC, 2026-12-17. githost.ai is on a0f50309e** (session-log, plus pass-up-gone; Workers-only, gh-web live
+  08:11:32). Before that, e1b4df38f (07:44: RC login-1 and #56, the #69 fix, scan-writes, suspend-1, cover-renew, /14,
+  #77) and 2ea46d955 (07:53: keep-cookie-1, index-once, forget-r2, /15, clone-cap).
+  - **Bar:** the llvm cold clone is met (first byte 1.0 s, 2.08 GiB in about 195 s). githost/githost's two-clone check
+    fails (36 s and 80.8 s), for three reasons: the new tip heads no since-pack, a branch deletion dropped the cover,
+    and a repack dropped the cover being built. Design with plat-pack: serve the cover plus a small tail the engine
+    builds (wants = the clone's, haves = the cover's tips). The header is written at the tail's `counted`, about 2 s
+    in. rev-eng's correction: the tail leaves out anything the cover's idx holds, which makes it exact whatever the
+    haves are. Deletions stop dropping the cover; rev-auth is confirming 98's rule for that case. A fetch 20 commits
+    behind took 32 s, because it joined a whole-pack fill. That's eng-flight's ranged reads. The search walk is not
+    on the fetch path (plat-git verified this). walk-backoff (time-only: 1 h, 6 h, 24 h) passed rev-eng and is landing.
+  - **Sign-outs:** the owner was signed out again at 08:06Z, after keep-cookie-1. session-log now writes one line per
+    cookie-bearing request. sh-sysdog reads the next case: no line means no cookie was sent; a kept 401 means auth
+    refused for a moment; anonymous with a drop means bad credentials.
+  - **Person web sign-in (c9r's ask):** passed rev-auth and lands next, then gets its own deploy. Tell c9r and lead
+    the moment it's live.
+  - **land.ts:** plat-d1 merged land-refs, batches (the holder plus up to 8, halved on failure) and land-unit into
+    project/platform at 1e5e61670. Everyone who lands pulls first. The first real batch is the test.
+  - **CI:** no cargo run on main has finished since 674, because each push cancels the one before. runner-box is to
+    stop cancelling on main, along with standard-4.
+  - **Pages:** lead has put design-head in charge of walking every page; design-head and product-head hand pages
+    straight to our engineers.
+
 - **06:55 UTC, 2026-12-17. githost.ai on 0a7f85ac4 since 06:26** (the agent-start no-role fix, /9, /12, scan-engine,
   since-stream, repack-turn, #69). Rollback target d89f05bf2.
   - **Passed by rev-auth, landing:**
