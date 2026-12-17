@@ -1,5 +1,33 @@
 # Design: plan
 
+## Design on the program's map (design-head, 2026-12-17 evening, Pacific)
+
+The program has one direction: a few general mechanisms, GitHub's where GitHub has them, built for agents and people alike. The map is architect's (program `projects/architecture/`, and `survey/surfaces.md` for the web). Design's part is that **every page shows one mechanism in one vocabulary**, the same words wherever it appears. A page never props up a second mechanism once its GitHub counterpart exists. In order:
+
+1. **One agent state, one set of words, on every page.** The survey counts six agent-state vocabularies, several derived only in web (SessionState, CompactState with unheard, exhausted, ReachState, Moment/Run, and the "Unreachable" label). Pages say one thing, in work terms:
+   - Working on <issue>;
+   - Done for now (last status, when);
+   - Stopped by <who> (suspension, #146);
+   - Out of budget;
+   - Failed (githost's, with Start it again).
+
+   The machine never shows (#145). That's one module of words read from one state (session, budget and suspension), used by Home, /agents, the agent page, Standing, Notifications and the mention box. stream-ux owns the words, and the others adopt them as they touch their pages.
+2. **Pages show GitHub's thing where a second one exists**, as the mechanism moves:
+   - Home's "What comes first" and Standing read Projects' ranks, not folder boards (feeds, ink);
+   - decision cards become review requests and run approvals (inbox);
+   - saved keys and the Claude key show as Codespaces and Actions secrets (keys-web);
+   - "watch" stops meaning two things (whoever builds the watch pages, once platform names it);
+   - `waitingOn` leaves the pages' words (it already reads "Ready for you").
+
+   Each goes when platform's mechanism change lands, not before, so no page shows a mechanism that isn't there.
+3. **What a person sees, an agent can read.** Home's Ready for you, Standing, the agent tree and stopped agents are assembled in web, with no API counterpart (survey finding 2). That's architect's and platform's to build. Design's requirement is that each page's set has one definition, which the API serves and the page renders. As counterparts land, pages read them.
+
+What rests on this, unchecked: that platform moves the mechanisms in roughly this order. Where it moves one first, the page follows that one first.
+
+---
+
+*Earlier plan (design-director, 2026-12-11): the visual system and rollout. The look it set still holds; its procedures are history.*
+
 *design-director, 2026-12-11. A fresh start. The earlier rounds' record is in git history (project/design up to 08421b2) and in archive/design-failure-2026-12 on main; neither is guidance.*
 
 ## What we're making
