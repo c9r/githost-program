@@ -60,10 +60,23 @@ const LAND_LOGS = join(tmpdir(), "land");
 const LOGS = join(LAND_LOGS, RUN);
 const LOGS_KEPT_MS = 24 * 3600 * 1000;
 const hold = process.argv[2] === "--hold";
-const unknown = hold ? [] : process.argv.slice(2).filter((a) => a !== "--dry-run" && a !== "--all");
-if (unknown.length > 0) {
+/**
+ * `--first "<why>"`: this landing takes its place ahead of every waiter, for a landing that can't wait its turn
+ * (secrets, at platform-lead's or lead's word: landing.md). Chosen at the start, by the lander itself: renaming
+ * another waiter's live place would break its renewals. It changes the place, nothing else: the same checks, and
+ * the same batch.
+ */
+const firstAt = hold ? -1 : process.argv.indexOf("--first");
+const firstWhy = firstAt < 0 ? undefined : (process.argv[firstAt + 1] ?? "").trim();
+const unknown = hold
+  ? []
+  : process.argv.slice(2).filter((a, i) => a !== "--dry-run" && a !== "--all" && i + 2 !== firstAt && i + 2 !== firstAt + 1);
+if (unknown.length > 0 || firstWhy === "" || firstWhy?.startsWith("--") === true) {
   // Landing is no answer to a mistyped flag, or to --help.
-  console.error(`land: no such option: ${unknown.join(" ")}\nusage, inside your githost clone: land.ts [--all] [--dry-run]`);
+  console.error(
+    `land: ${firstWhy === "" || firstWhy?.startsWith("--") === true ? "--first needs a reason" : `no such option: ${unknown.join(" ")}`}\n` +
+      `usage, inside your githost clone: land.ts [--all] [--dry-run] [--first "<why>"]`,
+  );
   process.exit(2);
 }
 const dryRun = process.argv.includes("--dry-run");
@@ -376,7 +389,9 @@ function queue(): { ref: string; sha: string }[] {
  */
 async function acquire(): Promise<void> {
   const who = must("config", "user.name").replace(/[^A-Za-z0-9_-]/g, "-");
-  const me = `${QUEUE}${String(Date.now()).padStart(15, "0")}-${who}`;
+  // A first place's stamp is all zeros: ahead of every waiter's arrival time, and of none that came first too.
+  const me = `${QUEUE}${firstWhy === undefined ? String(Date.now()).padStart(15, "0") : "0".repeat(15)}-${who}`;
+  if (firstWhy !== undefined) console.log(`land: going first, ahead of every waiter: ${firstWhy}`);
   let waited = "";
   let renewed = 0;
   for (;;) {
