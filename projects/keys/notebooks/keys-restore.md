@@ -79,3 +79,7 @@ Tests:
   id, and the round trip shows the rows and givings come back. Showing it end to end would take a CI
   run on the restored copy that uses the key, through the door.
 - #364 (b), ids across a restore, is platform's. With givings by login, (a) no longer needs ids to survive.
+
+## A miss: the scheduled backup's reads (keys-run, 2026-12-17)
+
+backup.ts started reading each repository's `export/<id>/keys/{keys,users,used}` with #364 (a), but api's instance-export.ts EXPORT_READS didn't list those paths. So every repository in a scheduled backup, or in an instance_export token's run, failed with a 403. port-backup-auth found it with tests/backup/scheduled.ts and fixed it in proposal/port-backup-auth/export-keys-read: the three GET paths, and nothing else under keys/. tests/backup/run.ts didn't catch it because it runs with an admin's token. Lesson: a new read in backup.ts also needs a line in EXPORT_READS, and should be run through scheduled.ts.
