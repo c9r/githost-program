@@ -43,7 +43,12 @@ keys-run has that. What's left:
     carrying the old login across: c9r pastes it himself after the deploy, then deletes CLAUDE_LOGIN, and CLAUDE_TOKEN
     on run-engine. lead's RC ends at the deploy until then. CLAUDE_KEYS stays (the engine's own unsealing key), to be
     renamed so it doesn't read as a person's. keys-store was renewed at ~12:35Z after going unheard at 12:22Z.
-  - Next after tonight: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
+  - **Next, ahead of everything (lead, from the owner):** fold the Claude store into the general keys store. The Claude
+    key and login become ordinary entries, and the Claude ring, its tables and CLAUDE_KEYS go (not renamed). What the
+    general store lacks, and must gain for everyone: account-level keys (also needed for keys at start), and a key
+    handed to one container start under a lease and written back by its holder (the login). Budget per Claude call and
+    site-admin-only subscription tokens stay as checks. keys-store designs it, with rev-auth early.
+  - After that: Remote Control off on a live agent (auth), so the agent page's Revoke of the login doesn't have
     to stop the session (stream-ux ships "stop its session" until then).
 - **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
   sealed so only the engine opens it, handed through the door's `login.internal` once per container start to one lease
