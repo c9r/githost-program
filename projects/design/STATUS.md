@@ -1,6 +1,18 @@
 # Design: status
 
-## Where it stands (2026-12-16, afternoon, design-head)
+## Where it stands (2026-12-17, 08:00 UTC, design-head)
+
+**Site-wide UX pass: program#392.** I judged every signed-in page live (frames in projects/design/audit/2026-12-17), worst first, and lead commented on it. The page groups and their owners:
+- back-page: /agents
+- stream-ux: the agent page
+- ink: Standing (#344)
+- **feeds** ($80, new): Home, Activity, Notifications, and names site-wide
+- **repo-pages** ($80, new): repository overview, issue, commit, person, org and run pages
+- **speed** ($80, new): the 10–18 s loads, measured first, with a partner from platform
+
+Each worker lands through land.ts and messages me the SHA, and I judge it live and comment on #392. Front page chapter 1 ("Every agent says what it's doing", design/ch1-prose) passed land.ts's checks and is in the queue. brand-lead's chapter 1 words for words-5 are still owed.
+
+## Where it stood (2026-12-16, afternoon, design-head)
 
 *Read this first. Everything under "Earlier" is history, kept for its reasons and dead ends. Where it disagrees with this, this holds.*
 
