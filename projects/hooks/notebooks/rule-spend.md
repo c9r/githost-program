@@ -32,17 +32,15 @@ cause lands, with no change here.
 
 ## Where it stands
 
-- proposal/hooks-watch/1 on githost (8c206138e): auth + repo + web, with tests (auth
-  spend.test.ts, repo repo-domain.test.ts, web rules-spent.test.ts). In review with hooks-lead and
-  rev-auth. One repo test fails that this branch doesn't touch: inbox-domain's "that it merged".
-  It fails the same way without the rule-identity changes, so it's probably already failing on main
-  (not run on main to confirm).
-- Not built yet: a page to mount it on. back-page's Agents tab comes after /28 and #94.
+- **On githost main** as 735711988, landed 2026-12-17 in a batch with main at 103795f52. hooks-lead
+  and rev-auth passed it. rev-auth's nit is fixed: no message is sent for an agent without an owner.
+- The merge-notice failure that blocked landings on main (from 7c1419404) was fixed by plat-record's
+  merged-facet-1 (376d4e705). I had made the same fix, and dropped my copy at platform-lead's request.
+- **Next:** after the deploy, check that rule totals reach the Repo. Look at the real page once
+  back-page's Agents tab mounts RulesHere.astro, then close #114.
 - **Known limit (hooks-lead):** the Repo answers the 200 largest rows before the viewer filter.
   In a busy repository, strangers' larger rows could push out rows a viewer may see. When that
   happens `more` is true, and the page then marks every line "of what you can see". The numbers
   can read low, but they're never presented as complete. The fix, if it's ever needed, is to read
   by owner or by rule.
-- The inbox-domain "that it merged" failure is on plain main too (checked 12:44 UTC). I've told
-  githost/inbox.
 - Spend from before this lands isn't counted: totals begin at the first report after the deploy.
