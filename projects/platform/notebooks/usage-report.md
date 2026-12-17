@@ -56,3 +56,29 @@ agent, a page per request, which GitHub's shape doesn't have.
 Proposed: the roll-up at the owner (one write per recorded spend, bounded), read by the report in one call. A subtree
 filter (`?agent=<login>` with its descendants) reads the same roll-up, filtered by the tree. Open: the cost of that
 extra write per turn, and whether feeds needs the subtree at all or only the owner's whole.
+
+## Decided (2026-12-17, architect, platform-lead, feeds)
+
+- **The path is GitHub's AI credit usage report:** `GET /api/v3/organizations/{org}/settings/billing/ai_credit/usage`
+  and `/users/{u}/settings/billing/ai_credit/usage`. Checked against docs.github.com today. Unlike
+  `premium_request/usage`, it has token fields per item and `user`/`model`/`product` filters.
+  - Items aggregate the period by product × sku × model.
+  - Ours: `since` (day resolution, server-side) and `group=agent` (an `agent` field per item). feeds' Home makes one
+    call per owner it sums; it needs no subtree. An agent's page may later name one agent: that's `user=`.
+- **The roll-up lives in the owner's Tenant** (where storage and CI usage are), fed by the Account's existing delivery
+  to it.
+  - A coalescing `usage/day` message on the Account's queue appends a running-totals event per agent × day × model to
+    the account stream. The Tenant replaces those rows, so a replay changes nothing.
+  - The turn path costs nothing extra, and the report is at most a delivery behind. One Tenant call per request.
+- `hour` and `repositoryName` are left out, and documented as missing. If per-repository spend is wanted, it goes dated
+  in the same roll-up, not as a second running total.
+
+## Later: a Project "Spent" field (product-head, fourth in order)
+
+An ordinary number field on a Project item, written through the public Projects API. Its value is what was spent on the issue across every agent: the same
+figure as the sidebar's "Spent on this" today, not keyed by assignee.
+
+That figure already exists per issue: `usage/goal` tells the issue's repository each agent's running total for sessions
+whose goal names the issue (usage-goal-ops.ts → the Repo). So the step reads the issue's total from the Repo in one call,
+not from this roll-up. Check when it comes up that the Repo keeps the sum across agents cheaply. If it doesn't, keep one
+summed row per issue there.
