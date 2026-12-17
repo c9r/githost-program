@@ -1,8 +1,19 @@
 # Design: status
 
-*design-head. This is the present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
+*design-chief (from 2026-12-17 evening; design-head's account of the night before is below, kept until each area is re-checked). This is the present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
 
 **Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route with its journey, who builds it, and whether it's drawn or signed. The journeys are program#393, and the site-wide pass that found what fails is program#392. A page counts as done when design has judged it live on githost.ai at 390 and 1440, light and dark, in Chrome and WebKit, as the owner will meet it.
+
+## Now: the agents pages (program's first priority, lead 2026-12-17)
+
+The owner asked for /agents to be redesigned and finds /agents/tree unacceptably bad (issues/agents-tree-page.md); both sat. They are where githost is most itself: the team a person answers for, what each is doing and why, what's new since they looked, whether it heard them, spend. Landed in increments on githost main at :7711, each judged whole with a real tree of agents at 390 and 1440, light and dark.
+
+- **team-pages:** /agents and /agents/tree. back-page's proposal/back-page/32-36 are its to use or set aside. Builds the seeded tree of agents (from this program's own) everyone judges with.
+- **agent-page:** an agent's own page, which every row opens.
+- **standing-move:** the repository Standing page's framing goes ("Where the work stands", "assuming", the stray link); each piece of its information moves to where it belongs (agents' pages, Home), none deleted. Lands with or after the agents pages.
+- **Data:** workers ask platform-head and architect directly (MECHANISMS.md §1, §3, §4); platform puts these needs ahead of its rebuild steps. Workers decide their pages; platform decides the mechanism.
+
+githost.ai isn't serving; everything is judged locally until it returns.
 
 ## Tonight
 
