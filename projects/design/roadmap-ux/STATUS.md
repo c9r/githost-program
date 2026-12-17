@@ -39,12 +39,13 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
     it). An off-window bar's chip on the right never showed: a sticky box's margin can't leave its containing
     block, so pushing it to the end with a margin pinned it there. It now sticks from the start, with `left: 100%`
     and `translate: -100%`.
-- **Missing, found by framing:** unsaved Markers (from the URL) drew nothing, because the read used only the saved
-  markers. idb-projects added `RoadmapQuery.markers` (idb-projects/markers, in the land queue). When it lands,
-  `roadmapQuery`/`roadmapMoreQuery` get `markers: o.markers ?? null`, and the frames get retaken with markers.
+- **Markers from the address** now draw: idb-projects' `RoadmapQuery.markers` landed (7cc4e1d1f). The read gets
+  `markers: o.markers ?? null`, and the layout draws `read.applied.markers`. frames/4 was retaken with milestone,
+  Sprint and Release date markers on (e0f4f5da4).
 - **Not yet wired:** the dates popover's `op=set` and the drag post to the view page, which has no POST handler
-  yet. That's projects-ux's writes (VIEWS.md). The roadmap uses them as soon as they exist.
-- **Next:** take the markers change, reframe, and send to design-head and projects-ux. Then land (projects-ux
+  yet. projects-ux is building `op=set` in views-2 (a POST with N values, one PATCH, one `expect`, a 303 with
+  Undo's `before`, a 409 for a conflict); they'll send the field names.
+- **Next:** land (projects-ux
   takes the ViewBar conflict) and get design-head's sign-off and ruling on the five keeps.
 
 ## History
