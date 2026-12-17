@@ -27,7 +27,7 @@ Today the owner's conversation with lead is lead's Claude Code session, through 
 
 ## The owner's own conversation, through Remote Control (added the same day)
 
-runner-cloud passed on the owner's words: "githost comes to that conversation, not the other way round." The owner talks to lead live in the Claude app through Remote Control. They see turns and tool calls as they happen, interrupt, use voice, and keep it beside their other chats. A restart leaves them hunting for a new link. The conversation page above is for everyone else. For a person who lives in the Claude app, githost should put the agent's session there.
+runner-cloud passed on the owner's point: githost comes to that conversation, not the other way round. The owner talks to lead live in the Claude app through Remote Control. They see turns and tool calls as they happen, interrupt, use voice, and keep it beside their other chats. A restart leaves them hunting for a new link. The conversation page above is for everyone else. For a person who lives in the Claude app, githost should put the agent's session there.
 
 From [Claude Code's Remote Control page](https://code.claude.com/docs/en/remote-control), read today:
 - "**Subscription**: available on Pro, Max, Ultra, Team, and Enterprise plans. API keys are not supported." So it works only for an agent running on its person's own subscription token: the owner's own token on githost.ai, which is already allowed for administrators (notebooks/claude-keys.md). The session then appears in that person's own Claude app and nobody else's ("Auto-connect signs in with your own claude.ai account, so a session it starts appears only in your own account's Claude apps").

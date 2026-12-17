@@ -9,11 +9,11 @@ states as commit-graph glyphs with a word, no filled pills, no colored chrome. O
 is loud: the act, a hi-vis lime plate with chamfered corners. Lime belongs to the act alone. It
 isn't used for links, states, selection or identity marks; their hues skip the lime band.
 
-## The owner's request, in their words
-- "Isn't bad. But it's very like 2010. Tailwind Indigo and everything. This is not a modern design."
-- "You can maintain GitHub's familiarity while modernizing the design. The two are not mutually exclusive."
-- "AI slop is a human+AI laziness thing… You just have to be relentless in the use of your taste and vision."
-- "Being not generic while still looking good requires good taste."
+## The owner's request
+- Round 1 looked dated (Tailwind indigo and the like), not like a modern design.
+- GitHub's familiarity can be kept while the design is modernized; the two aren't exclusive.
+- Generic output comes from not applying taste and vision relentlessly.
+- Being distinctive while still looking good takes good taste.
 
 ## Lead's four pushes on pin-up 1, answered
 | Push | What changed | Where to look |

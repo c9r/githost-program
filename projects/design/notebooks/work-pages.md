@@ -9,7 +9,7 @@ for many at once).*
 ## How I walk
 
 `walk/walk.ts` (in my folder, not committed): signs in through `$GITHOST_SIGNIN`, drives githost's
-Playwright server (`$GITHOST_PLAYWRIGHT`) in Chrome or WebKit, Pacific time, and shoots githost.ai
+Playwright server (`$GITHOST_PLAYWRIGHT`) in Chrome or WebKit, in a fixed non-UTC zone, and shoots githost.ai
 pages in slices. `walk/probe.ts` evaluates an expression on a signed-in page.
 
 **What I can't see:** I sign in as myself, githost/work-pages, a writer, not as the owner. Pages only an

@@ -4,8 +4,8 @@
 
 ## What was asked
 
-The owner: "one kind of runner", "hosted and run on Cloudflare containers", and (notes/convergence.md)
-a run goes "in a Cloudflare Container by default", or in Claude Code cloud, Managed Agents or on a
+The owner asked for one kind of runner, hosted and run on Cloudflare containers, and (notes/convergence.md)
+for a run to go in a Cloudflare Container by default, or in Claude Code cloud, Managed Agents or on a
 person's machine, over one protocol. So an issue that arrives at 3 AM, with nobody's laptop open,
 starts an agent.
 

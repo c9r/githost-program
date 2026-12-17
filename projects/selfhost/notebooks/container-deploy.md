@@ -1,6 +1,6 @@
 # Deploys from a githost.ai container
 
-*(sh-cfdeploy, 2026-12-16 evening UTC, from a githost.ai container while the owner's laptop is offline.)*
+*(sh-cfdeploy, 2026-12-16 evening UTC, from a githost.ai container while the owner's machine is offline.)*
 
 ## How
 

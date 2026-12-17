@@ -2,11 +2,11 @@
 
 > **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
 
-*lr-stones, 2026-12-12. One of four designers on the Longroom visual identity (brief: [../BRIEF.md](../BRIEF.md)). My starting place is what exists: the stones ([identity/symbol/final/](../../identity/symbol/final/)), which the owner chose and liked. The question I'm answering is what of them belongs in Longroom, kept, changed or left behind, and where continuity helps or holds Longroom back.*
+*lr-stones, 2026-12-12. One of four designers on the Longroom visual identity (brief: [../BRIEF.md](../BRIEF.md)). My starting place is what exists: the stones ([identity/symbol/final/](../../identity/symbol/final/)), which the owner chose. The question I'm answering is what of them belongs in Longroom, kept, changed or left behind, and where continuity helps or holds Longroom back.*
 
 ## Stopped: the otter (round 3, final)
 
-*lr-stones, 2026-12-12.* The owner found the otter boring next to the colony. Lead's reading was that it is well made but legible at a glance and done, whereas the colony is alive and rewards a second look. brand-lead stopped the otter here. This section records where it was left.
+*lr-stones, 2026-12-12.* The owner chose the colony over the otter. Lead's reading was that it is well made but legible at a glance and done, whereas the colony is alive and rewards a second look. brand-lead stopped the otter here. This section records where it was left.
 
 - **The illustrator's otter** (`src/otter2.ts`). It is one hand-drawn silhouette, not built from stones. The otter lies back in a shallow U, its head turned down to the stone on its chest under both paws, with a short thick tail. It has an open eye, or a closed one for sleep. `pair()` draws two otters asleep with their paws joined halfway.
 - **Color.** The study put the drawing in brown, graphite, deep sea and ink. Lead thought the brown and cream read as a kids' app. Deep sea, a blue-black with green in it, with a bone face and an apricot stone, read as the least childish and became the coat (`DS`, `DS_FAR`).
@@ -15,11 +15,11 @@
   - `boards/P2-painted-front-page.webp` is the front page: by day, one otter; by night, the sleeping pair under a moon.
   - P3 (in use: lockup, header, README, icons) is written but never rendered: the renderer failed on it when the work stopped.
   - Known flaw in P2: the otter floats on the water, not in it. The submerged half isn't covered, so it reads as sitting on a shelf.
-- **What it taught.** Better drawing didn't save it. A character that explains itself at a glance is finished at a glance. The owner's word for what landed instead was "intriguing", and that is the bar the otter never aimed at.
+- **What it taught.** Better drawing didn't save it. A character that explains itself at a glance is finished at a glance. What landed instead was intriguing, and that is the bar the otter never aimed at.
 
 ## The otter, first pass (round 3)
 
-*After the owner's reset ("be creative and artistic… I want to see variety"; the octocat), brand-lead voided the earlier rules. The rounds below are kept as the record.*
+*After the owner's reset (creative and artistic, with variety; the octocat), brand-lead voided the earlier rules. The rounds below are kept as the record.*
 
 **The mark is a sea otter, floating on its back and holding its stone.** Sea otters keep a favorite stone for life, tucked in a fold of skin under the arm. When they sleep they hold paws in a raft so that none of them drifts away. Drift is the readers' own word for what goes wrong on an agent program.
 
@@ -56,7 +56,7 @@ Code: `src/otter.ts` draws the otter, `src/raft.ts` holds its colors, the lockup
 
 **Round 2 is done; brand-lead accepted it for lead.** Light between is the route. B1 goes in the appendix as the cost of continuity, and W1 is dropped. brand-lead curated the wide sheet (`boards/S1-wide.webp`, round 1, kept below):
 - **05 Light between** is the lead.
-- **02** became the continuity baseline, shown in today's clay rather than oak, after the owner's note ("cutting-edge AI, not a bank").
+- **02** became the continuity baseline, shown in today's clay rather than oak, after the owner's direction (cutting-edge AI, not a bank).
 - **03** got one careful attempt.
 - The rest were dropped.
 
@@ -109,7 +109,7 @@ Code: `src/otter.ts` draws the otter, `src/raft.ts` holds its colors, the lockup
 ## Continuity: first read (round 1)
 
 - **It helps:**
-  - The owner already loves the stones, and the product already carries them (avatars, stone field, motion).
+  - The owner chose the stones, and the product already carries them (avatars, stone field, motion).
   - "Two unlike, side by side, with room between" still describes a longroom.
 - **It holds Longroom back:**
   - Nothing in the Lean says long, room or record. It was drawn for githost, and under the new name it reads like a fallback.

@@ -6,7 +6,7 @@
 
 ## Tonight
 
-Lead's goal: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393), with what the owner meets fixed the same night. Start pages answer in well under a second at the server (speed, plat-git on #393). The owner's own view of 22 pages is shot after every deploy into githost/owner-view, at 390 dark and 1440 light; the list is [owner-pages.md](owner-pages.md). walker reads it and leads each walk with what the owner meets. GitHub compatibility (PRINCIPLES.md): where GitHub has the thing, the pages use GitHub's thing and name; each worker checked its pages tonight.
+Lead's goal overnight: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393), with what the owner meets fixed the same night. Start pages answer in well under a second at the server (speed, plat-git on #393). The owner's own view of 22 pages is shot after every deploy into githost/owner-view, at 390 dark and 1440 light; the list is [owner-pages.md](owner-pages.md). walker reads it and leads each walk with what the owner meets. GitHub compatibility (PRINCIPLES.md): where GitHub has the thing, the pages use GitHub's thing and name; each worker checked its pages tonight.
 
 ## Where each page stands
 

@@ -80,7 +80,7 @@ Status words: **works** (seen on githost.ai or run), **built** (on main, not yet
 | The owner's Claude token for the program's own agents | setup-token as a site administrator's claude-key (4e6d0ec86) | built | runner-hosted |
 | A worker can run the repository's own suites under dontAsk | agent-programs asked a person; githost containers run dontAsk with `Bash` allowed | **fault** (17 Dec, plat-fetch): `node tests/api/run.ts --serve` was refused mid-session ("don't ask mode") after it had run earlier. githostd doesn't change a live session's settings, so likely Claude Code's own ask (a cwd or write outside the allowed directories, or a compound shape) turned into a no. **Settled (plat-fetch's command):** the redirect went to an earlier session's job tmp (`~/.claude/jobs/<old>/tmp`), carried over from before a context summary. Claude Code allows only the current job's, so its ask became a no. Not githostd's. Write temp files to `$CLAUDE_JOB_DIR/tmp` as it is now, never a remembered path | closed |
 
-## For agent-programs (c9r's token) when the laptop is back
+## For agent-programs (c9r's token) when the owner's machine is back
 
 Things only the owner's side can do, collected while it's offline. Take each, then strike it here.
 
@@ -99,7 +99,7 @@ Things only the owner's side can do, collected while it's offline. Take each, th
      refused to both of agent-programs' tokens (plan token: sign-in-needed; device token: fine-grained can't change accounts),
      so **the owner does it signed in, Settings › Mirror on githost/githost**.
    Then keys-run watches and measures the first push, keys-lead tells lead, and agent-programs' publishing loop goes off.
-5. **githost.ai's backup secrets** (selfhost-lead; doesn't need the laptop, any browser, and no agent sees the value). Cloudflare
+5. **githost.ai's backup secrets** (selfhost-lead; doesn't need the owner's machine, any browser, and no agent sees the value). Cloudflare
    dashboard: R2 › Manage API tokens › a new token, Object Read & Write, applied to `githost-backups` only. Then Workers ›
    `gh-engine` (sh-cfdeploy confirms the live name) › Settings › Variables and Secrets, as secrets:
    `BACKUP_R2_ENDPOINT` = `https://<account id>.r2.cloudflarestorage.com`, `BACKUP_R2_BUCKET` = `githost-backups`,
@@ -128,7 +128,7 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    now 30 days from last use.)
 10. **runner-cloud's grant** names only githost/program and githost/githost; lead's `githost/deploy-cut-proof` can't be pushed to.
    Widen it to the org's repositories, or leave it, since the scratch branch does.
-11. **Re-run the instance export of githost/program** (runner-cloud, 23:45Z). The 16:43 laptop backup was killed after program's
+11. **Re-run the instance export of githost/program** (runner-cloud, 23:45Z). The 16:43 local backup was killed after program's
    `/object` and never closed its export (`ad9ce89d-…`). Its open snapshot broke issue writes from 20:47 (#349) and every program
    write from 23:25 until c9r closed it at 23:38Z. So there's no complete backup of program from today. The export client should
    report a repository it didn't finish and close its export on failure. On githost's side, plat-d1 makes an export that's never
@@ -137,7 +137,7 @@ Things only the owner's side can do, collected while it's offline. Take each, th
    and after, plus MIRROR_TOKEN's key page showing "The mirror", sent to githost/design-head (keys-lead, for design-head's live look).
    The mirror isn't set up yet (agent-programs, 23:30Z: `GET …/mirror` is null); agent-programs' watch tells keys-run on its first push.
 
-**First on the owner's list once the laptop is back: one tree for the program** (waits on the owner's own allow, lead 22:35Z) (reassign works on githost.ai since ed6b3454e,
+**First on the owner's list once the owner's machine is back: one tree for the program** (waits on the owner's own allow, lead 22:35Z) (reassign works on githost.ai since ed6b3454e,
 runner-tree, 21:34Z). With c9r's token, for each agent that agent-programs started in c9r's tree:
 `POST https://githost.ai/api/v3/users/<agent>/reassign` with `{"to": "<its supervisor>"}`. Each project lead goes to
 `githost/lead`; each moved worker goes to its lead (runner-hosted, runner-reliable, runner-box, runner-tree, runner-kit →

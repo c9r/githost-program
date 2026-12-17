@@ -2,11 +2,11 @@
 
 > **brand-lead, 2026-12-12: rules in this README are void.** Any size gate (14px/16px tests), light or color rules, ban lists, lanes, sheet formats or naming edicts written below were our own inventions, not the owner's. See ../BRIEF.md for what binds. The work below stays as history.
 
-*lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's line for it: "each agent has a window into the room".*
+*lr-room, 2026-12-12. One of four designers on the Longroom visual identity. My starting place is the space itself: what it feels like to stand in a long room. That means its proportion, its light, its rhythm, and the way people gather in it. The owner's idea for it: each agent has a window into the room.*
 
 ## Round 11: small faces
 
-*lr-room, 2026-12-12.* critter-preview put the critters on githost's real pages as avatars only. People and agents worked, best by night. By day they were pale beside the stones' letters, and four of nine agents were thin blue tubes you couldn't tell apart at 16–20px. The bordered tile was the preview's CSS, and the owner didn't like it. Repositories and organizations are out as avatars.
+*lr-room, 2026-12-12.* critter-preview put the critters on githost's real pages as avatars only. People and agents worked, best by night. By day they were pale beside the stones' letters, and four of nine agents were thin blue tubes you couldn't tell apart at 16–20px. The bordered tile was the preview's CSS, and the owner ruled it out. Repositories and organizations are out as avatars.
 
 What changed in `kit/colony.ts`, in `individual()` only:
 - Agents vary along more lines, from a second seeded stream that leaves the first untouched:
@@ -52,7 +52,7 @@ The night mark keeps its all-warm lights, as approved. The day mark shows people
 
 ## Round 9: by day, clear, on white
 
-*lr-room, 2026-12-12.* The owner liked "by day, clear" (D9) but not the pale-blue tile, and wanted the clear creature straight on the white page. They clarified that day may have a background, but only one as quiet as the night tile is against the night page, not a saturated shape.
+*lr-room, 2026-12-12.* The owner chose "by day, clear" (D9) without the pale-blue tile, and asked for the clear creature straight on the white page. They clarified that day may have a background, but only one as quiet as the night tile is against the night page, not a saturated shape.
 
 | Board or file | What it shows |
 |---|---|
@@ -62,9 +62,9 @@ The night mark keeps its all-warm lights, as approved. The day mark shows people
 **What changed:**
 - **No pale-blue tile.** The mark, avatars, repositories and organizations sit free on white (`ground` options in `avatar()`, `repoMark()` and `orgMark()`).
 - **Pearl** (`#f1f5f7`, graded to `#e9f0f3`, with a 7% hairline) is the day's version of the night tile. It's a near-white barely cooler than the page, and only for where an icon needs a shape among other icons. It nearly vanishes on white, which is the point.
-- **Small sizes: no redraw** (revised after the owner's note: "best yet", except that the redrawn small marks, with their thicker, stalky strokes, didn't work and weren't needed).
+- **Small sizes: no redraw** (revised after the owner's note: the redrawn small marks, with their thicker, stalky strokes, didn't work and weren't needed).
   - Below 40px the mark simplifies the way every critter does: three larger bells on a shorter curl, fewer lights, the same hairline glass and the same light. There's no outline and no heavier stroke at any size.
-  - The owner found the people, repositories and organizations already right when small. The mark now follows the same rule as they do.
+  - The people, repositories and organizations were already right when small. The mark now follows the same rule as they do.
   - `study26.ts` compares the plain scale-down with this. It's a little clearer at 16–32px and still the same drawing.
 - **The tried and dropped redraw** (`study25.ts`): tinted bells, a pixel rim, a wider body and bigger lights below 48px. It's kept in the generator (`bold` with `clear`) as a record.
 
@@ -95,7 +95,7 @@ Study: `study24.ts`. `src/boards9.ts` renders D9. `src/motion.ts clear-hero|clea
 
 ## Round 7: by day, lit
 
-*lr-room, 2026-12-12.* The owner found D7 too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. (The owner's words: "Light mode is too cartoonish now. The glow is important.", #119281. That D6's daylight drawing kept more of the glow was brand's and lead's note, #119279 and #119283, not the owner's.)
+*lr-room, 2026-12-12.* D7 went too far toward a cartoon: the glow matters. Day should still have its own, more approachable mood, but not at the cost of the luminescence. (The owner's point, #119281. That D6's daylight drawing kept more of the glow was brand's and lead's note, #119279 and #119283, not the owner's.)
 
 | Board or file | What it shows |
 |---|---|
@@ -119,7 +119,7 @@ Study: `study23.ts`. `src/boards8.ts` renders D8. `src/motion.ts lit-hero|lit-ma
 
 ## Round 6: by day (superseded by round 7)
 
-*lr-room, 2026-12-12.* The owner saw D6's daylight colony and found it more approachable, a bit more cartoonish, and not worse for it. They asked for both modes to be pursued, with different moods rather than daylight being a weaker copy of the night.
+*lr-room, 2026-12-12.* D6's daylight colony is more approachable, a bit more cartoonish, and not worse for it. The owner asked for both modes to be pursued, with different moods rather than daylight being a weaker copy of the night.
 
 | Board or file | What it shows |
 |---|---|
@@ -226,14 +226,14 @@ Source:
 
 ## Round 3 (history)
 
-`boards/C1-colony.webp`, `C2-mark-name.webp` and `C3-how-it-lives.webp`: the colony as first proposed, still and with shell-like bells, and the wordmark in Instrument Sans 500. The owner called it "beautiful, artistic and intriguing". Source: `src/boards3.ts`.
+`boards/C1-colony.webp`, `C2-mark-name.webp` and `C3-how-it-lives.webp`: the colony as first proposed, still and with shell-like bells, and the wordmark in Instrument Sans 500. The owner chose it. Source: `src/boards3.ts`.
 
 ## Round 2 (history)
 
 **Round 2 was crafted and sent to brand-lead.** From round 1, brand-lead picked two routes: **Raking light** (the lead) and **the lit o, with windows onto one room as its world**. Both are drawn at real sizes, in light and dark, in the applications: favicon, app header, front-page hero and README header.
 
 Two steers shaped the round:
-- **The owner: "cutting edge AI, not a bank".** Both routes moved from lamplight and wood to luminous, flat light on near-neutral grounds, with contemporary sans type.
+- **The owner's direction: cutting-edge AI, not a bank.** Both routes moved from lamplight and wood to luminous, flat light on near-neutral grounds, with contemporary sans type.
 - **lr-world's palette.** Both routes use its neutrals and its lights, so the presentation reads as one system with different marks.
 
 The working spelling is **Longroom** for the brand and in prose, and **longroom** on disk and in commands.

@@ -1,6 +1,6 @@
 # Brand: status
 
-*brand-lead, December 17, about 5:15 am PST. Supervisor: lead. Earlier versions are in git history.*
+*brand-lead, December 17, about 13:15Z. Supervisor: lead. Earlier versions are in git history.*
 
 ## Now
 
@@ -10,7 +10,7 @@
 
 ## Where it stands
 
-- **The front page:** try.githost.ai serves design/words-5 (pass 7), the words in front/words-5.md. It isn't on githost.ai yet. The owner found the copy roundabout and vague, and leading with things other products already do. brand-lead is starting fresh to make it plain, concrete and about what only githost does. What lands is brand-lead's and design-head's call.
+- **The front page:** try.githost.ai serves design/words-5 (pass 7), the words in front/words-5.md. It isn't on githost.ai yet. The copy is roundabout and vague, and leads with things other products already do. brand-lead is starting fresh to make it plain, concrete and about what only githost does. What lands is brand-lead's and design-head's call.
 - **Live on githost.ai:** the restored page (design-head).
 - **/features:** its grid lines are on githost main in apps/web/src/lib/features.ts.
 - **Docs sweep for framing githost against GitHub:** done 2026-12-17. The remaining GitHub mentions are about compatibility.

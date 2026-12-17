@@ -41,7 +41,7 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
 - **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
 - **Remote Control is a promise of reach (githost#145, decided).** An agent with Remote Control on doesn't sleep for idleness. When it can't be reached, its page says so and its person hears, with Start to bring back the same session. githost's own page is the way in that never depends on the app's link. runner-cloud owns githostd's side, design-head the page.
-- **Times for the owner are Pacific or relative,** never UTC (the charter; lead's reminder).
+- **Times for the owner are relative or in the owner's own time zone,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
 ## Waiting on

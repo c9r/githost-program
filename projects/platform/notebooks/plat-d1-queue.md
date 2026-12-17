@@ -76,7 +76,7 @@ and agent-names-1 (auth refuses agents named statuses, timeline, stop, usage, si
 reassign). Each was reviewed by rev-wire, and the names also by rev-auth. #19 and #20 have the SHA.
 issue-from-1 was dropped, since main already had the same fix (64c737941). restore-regrant-1 landed
 inside port-backup-auth's agents-export (e9639ed60). Those branches are deleted. Not yet deployed:
-deploys are paused while the laptop is off.
+deploys are paused for now.
 
 **Next:** secret-scan, below.
 

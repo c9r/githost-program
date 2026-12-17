@@ -19,7 +19,7 @@ My own session (standard image, started by c9r on githost.ai) has the same env a
 drove Chrome to githost.ai both ways.
 
 **Fixed on the way, landed as githost cda6553b8** (live after the next deploy; deploys pause while the
-laptop is away). On the standard image, webkit.connect($PROGRAM_WEBKIT) failed with Playwright's "run
+owner's machine is away). On the standard image, webkit.connect($PROGRAM_WEBKIT) failed with Playwright's "run
 npx playwright install", which sends an agent into a ~4-minute install that's lost at the next start.
 browsers.ts now puts a door on 7701 in front of Playwright's server (moved to 7711). The door refuses a
 browser the image lacks with 501 and says to start with image "web", and Playwright shows that body to
