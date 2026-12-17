@@ -209,3 +209,11 @@ login from `claude setup-token`, and that a container's start options can carry 
   - **The login** is the one exception: the full login in `~/.claude/.credentials.json`, refreshed by its
     holder with a write-back (keys-store names it).
   - **A Remote Control codespace gets no ANTHROPIC_API_KEY or ANTHROPIC_AUTH_TOKEN** (runner-cloud).
+- **runner-cloud, on Anthropic's three names:**
+  - Claude Code's own process never gets `ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN` or
+    `ANTHROPIC_AUTH_TOKEN` from a codespace secret. Under Remote Control they stop it from starting.
+    Otherwise they'd change what the agent's own model calls sign in with, which githost's door decides.
+  - The agent's commands do get them: the session's Bash, through Claude Code's `CLAUDE_ENV_FILE` (in the
+    session's tmpfs folder, mode 0600, outside the saved memory, removed at the session's end), and the
+    door's shells.
+  - plat-codespaces: fine. It's memory, not disk.
