@@ -14,11 +14,16 @@ where GitHub has them. The program's order, decided by the lead, with why:
    rotates. It's nearly done, and it has a hard deadline.
 2. **Main lands only through githost's merge queue.** It's githost's own mechanism replacing a script of ours, and every
    other change in the program waits behind the landing jam (43 waiters this morning). This bounds everything else.
-3. **githost moves onto architect's map,** one mechanism at a time. architect proposes the order of mechanisms with its
-   reasons, and the lead decides it. Each project moves its own area. Secrets, workflows, codespaces and end-to-end
-   digests are already part of this.
+3. **githost moves onto architect's map,** one mechanism at a time, in the order decided at about 9:45 AM Pacific
+   (architect's PLAN.md, projects/architecture/ on project/architecture): secrets; an agent's life as GitHub's account
+   and run; machines; one reasons table; one API; work; authority; budgets and the instance; the record. Each project
+   moves its own area with architect. Wiki (#395), codespaces (#394) and Deployments keep building, because each takes
+   GitHub's mechanism, so they are the move itself.
 4. **New features and pages** (journeys, page polish, messaging) come after 3, except where they are the move itself.
 Within each step, how the work is done is its owner's.
+
+**New work follows MECHANISMS.md from today, whatever the step**: no page reading a Durable Object directly, no
+notification reason outside the table, no new store, no vendor branch. Otherwise the gap grows while we close it.
 
 ## Where things stand (2026-12-17, about 9:30 AM Pacific)
 - **githost.ai** runs main 29f951fd7 (deployed about 7:35 AM). githost main is green. Pre-production: every lead has every
