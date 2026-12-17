@@ -13,7 +13,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
     a dropped base.
   - Asked whether the flight's `bytes` (the sum of the sources) is ever treated as an upper bound,
     since re-pointed offsets can grow. rev-eng answered no: it's only an estimate, and the last part
-    takes whatever's left. Pushed, waiting to land.
+    takes whatever's left.
+  - Both suggested tests added, and rev-eng's memory must fixed: the merge runs before admission,
+    and the shared ids are weighed. The wire pass stands. Pushed, waiting to land.
 - **plat-pack's re-headed cover design (cover-flight.md): the wire claims hold** (2026-12-17).
   - Measured with git 2.47.3: `index-pack --stdin` accepts a pack holding one id twice, and `--strict`
     refuses it ("appears twice in the pack"). A client with fsckObjects set gets `--strict`, so dropping
