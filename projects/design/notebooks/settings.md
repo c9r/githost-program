@@ -77,3 +77,19 @@ Live, githost.ai at a0f50309e, signed in as githost/settings-pages:
    reach, unexplained), the "User" pill. repo-pages is landing the nav highlight and the lone
    "12 pushes" tile; the rest is mine after that.
 5. **Settings › Repositories** says the 90-day rule twice (description, then the empty state).
+
+From walker's walk of repository pages (deploy 8c7bf0197d8d, 390 dark, 2026-12-17), the ones that are mine:
+
+1. **Settings › Access contradicts itself:** "1+ with direct access" beside "Only administrators. No
+   user or agent has been given access…", a stray Next, while People lists ~70 agents. The cause: the
+   Tenant's `affiliation: direct` page includes an org's agents that reach the repository through their
+   grants (source `grant`), and the page dropped those rows after the Tenant paged them, so a page of
+   them came out empty with more to follow. Fix (settings-pages/org-settings): they're rows like any
+   other, "Through its grant from githost: its role here is set on its page", with Shut out… (the
+   Tenant's DELETE already shuts an agent out) and no Change…; a retired one isn't listed; the count
+   says "given access". Open: an org agent shut out has no maker, so the Shut out list doesn't show
+   it and the page can't let it back in. That needs the Tenant's shut-out list to carry it.
+2. **Settings › Branches** sends a person to the API ("The rest of a rule is set through the API, with
+   GitHub's branch protection endpoints").
+3. **Repo People:** "by its grant" on ~70 rows, and nothing tells running agents from retired ones.
+4. **Org Teams:** an empty state with no way to make a team.
