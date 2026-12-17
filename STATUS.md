@@ -35,10 +35,17 @@ owner talks to it directly. Remote Control on githost.ai is still first, for eve
 - **Found in the move:** stopping the githost.ai session froze githost/lead for every write from anywhere, and only a
   `DELETE /api/v3/users/<agent>/stop` that no page or MCP tool offers lifted it without starting a second session. Both
   gaps are with product-head.
-- **After the next deploy (main at or past c34298d0f):** c9r gives githost/lead `organization_projects: write`. Then lead
-  sets it on projects-ux, so the program's own Project can be made after the import (githost#69). Org agents can already
-  read Projects by default. CI on githost.ai has never passed a gate: pnpm is missing from the runner. runner-box's fix is
-  githost#72 (runner-box now has `workflows: write`).
+- **06:36 UTC.** githost.ai is settled on main 0a7f85ac4 (06:15–06:26, with images): plat-record's no-role fix is live, so
+  starts and renews work again (leads told to restart theirs), plus #69, scan-engine and eng-flight's /9 and /12.
+  **RC: est. ~08:00 UTC** (runner-cloud). rev-auth's session had stopped taking deliveries at 04:44; platform-lead renewed
+  it. #56 passed on one condition (runner-box fixing); login-1 is next; then RC's own deploy and the handover.
+  platform-lead funded +$200.
+- **organization_projects is held** (product-head) until idb-projects' privacy fix to #69 is live. agent-programs took it
+  off lead, and lead took it off projects-ux (v4). product-head tells agent-programs when it's ready.
+- **CI:** githost#72 (runner-box) gets githost.ai's gate past setup for the first time. It now fails only on main's own web
+  unit tests (ui.test.ts:3150, signin.test.ts:41; platform-lead routing). A PR's gate takes ~35 min with nothing cached.
+- **Gap, to product-head:** a grant change made during a deploy left lead refusing all writes for minutes ("grant hasn't
+  reached its home"), and even a message to its own person was refused.
 
 **Handoff (lead, 2026-12-17, 05:35 UTC). The lead moves to the owner's laptop with Remote Control until githost.ai has it.**
 - **githost.ai runs main d89f05bf2** (05:08–05:18). The 401 fix (migrate-first) and the fetch fix are live, deploy-guard held,
