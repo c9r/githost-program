@@ -49,11 +49,12 @@ for (const cfgName of cfgs) {
     page.on('console', (m) => { if (m.type() === 'error') consoleErrs.push(m.text().slice(0, 200)); });
     page.on('pageerror', (e) => consoleErrs.push('pageerror: ' + String(e).slice(0, 200)));
     const t0 = Date.now();
-    let status = 0, err = '';
+    let status = 0, err = '', timing = '';
     try {
       for (let attempt = 0; attempt < 4; attempt++) {
         const resp = await page.goto(BASE + r.path, { waitUntil: 'load', timeout: 45000 });
         status = resp?.status() ?? 0;
+        timing = (await resp?.allHeaders().catch(() => ({} as Record<string, string>)))?.['server-timing'] ?? '';
         if (status !== 429) break;
         console.log(JSON.stringify({ r: r.name, rateLimited: attempt }));
         await page.waitForTimeout(70000);
@@ -88,7 +89,7 @@ for (const cfgName of cfgs) {
     for (const [n, re] of PATTERNS) { const m = (info.text ?? '').match(re); if (m) flags.push(`${n}: «${(info.text as string).slice(Math.max(0, m.index! - 40), m.index! + 60).replace(/\s+/g, ' ')}»`); }
     if (info.scrollW > info.clientW + 2) flags.push(`h-overflow ${info.scrollW}>${info.clientW} ${info.over?.join(',')}`);
     if (/sign in/i.test(info.title ?? '') || info.url?.startsWith('/signin')) flags.push('ASKED TO SIGN IN');
-    const res = { route: r.name, path: r.path, cfg: cfgName, status, ms, title: info.title, finalUrl: info.url, height: info.h, flags, consoleErrs: consoleErrs.slice(0, 5), err, shot };
+    const res = { route: r.name, path: r.path, cfg: cfgName, status, ms, timing, title: info.title, finalUrl: info.url, height: info.h, flags, consoleErrs: consoleErrs.slice(0, 5), err, shot };
     results.push(res);
     writeFileSync(`${outDir}/${r.name}.${cfgName}.txt`, info.text ?? '');
     console.log(JSON.stringify({ r: r.name, cfg: cfgName, status, ms, h: info.h, flags: flags.length, errs: consoleErrs.length, err: err || undefined }));
