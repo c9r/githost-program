@@ -234,3 +234,17 @@ login from `claude setup-token`, and that a container's start options can carry 
   (spendOf's `box`). keys-store's lookup goes behind it, so a rotated or revoked token is picked up at the
   next call, with no extra subrequest. It's opened in memory only. The start answer drops `runtime`, and
   the other secrets keep GitHub's next-start rule.
+- **keys-store named the start call: `POST /api/runner/secrets`.**
+  - It takes no body. The agent comes from the engine's `key` claim, as `/api/runner/keys` does, and a
+    stopped, retired or finished start gets 404.
+  - It makes 5 subrequests at most.
+  - It answers `{secrets: [{name, level, deliver: "value", box} | {name, level, deliver: "stand-in",
+    secret, where}], more}`, with precedence already settled and at most 100.
+  - The login is not in it: it's the user secret `CLAUDE_CODE_CREDENTIALS`, given through the existing
+    login door (lease, reseed, write-back) only when Remote Control is on and `remoteControlBy` is its
+    person.
+  - **keys-store writes `CodespaceSecrets.forStart`** and its merge into ContainerDomain's `options()`,
+    and plat-codespaces reviews. Values are named in `GITHOST_SECRET_ENV` and stand-ins in
+    `GITHOST_PASS_ENV`.
+  - Open: `runtime` in the start answer (keys-store's amendment) against keys-lead's per-call spend box.
+    And who "P" is for an org's agent, for the machine rule.
