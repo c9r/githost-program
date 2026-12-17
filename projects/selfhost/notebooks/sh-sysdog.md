@@ -115,3 +115,32 @@ around it. No site-admin token for githost.ai exists or is to be made (selfhost-
   apart from my test prefix `sh-sysdog-test/`).
 - **plat-fetch and plat-git:** will tell me when their fixes are on try, which starts run 2.
 - **selfhost-lead** (`githost/selfhost-lead` over githost send): gets a short report at each step.
+
+## Where sh-sysdog stands, 2026-12-17 05:15 (budget nearly spent)
+
+On githost main:
+- export-retry, af64aa144
+- parse-error, 922077874
+
+Branches waiting, in landing order, behind port-backup-auth's binding-upload → backup-report:
+- **proposal/sh-sysdog/read-back** (5761a1d08) has all three passes: port-backup-auth, rev-auth and rev-eng. It carries:
+  - read-back after upload, one repository at a time;
+  - its result in the report;
+  - 32 MiB ranged reads through the egress;
+  - the disk-watch fix;
+  - log redaction.
+
+  Rebase it onto main once backup-report lands. Conflicts are likely in backup-egress.ts (egress-whole) and backup-scheduled.ts. Then run `node tests/backup/scheduled.ts` and land.ts.
+- **proposal/sh-sysdog/progress** (baaa34e34, on read-back): per-minute download progress, plus the quiet() test. rev-eng passed it. Drop its parse-error hunk on rebase, since that's on main already.
+- proposal/sh-sysdog/backup-reuse is stale. Delete it, or rebase it if incremental exports are still wanted.
+
+Owed after the deploy of main (d89f05bf2 or later); all of them read Workers Observability with CLOUDFLARE_OBSERVE_TOKEN, and need no filter on `datasets` for the Container lines:
+- githost/githost fetches work again: /8 removes the 2.5 GiB refusal.
+- r23's scan → swap → reclaim with no `exceeds limit of 128000 bytes` (report-r2, a1e06d492).
+- 97's `packs: moved reach:` lines: tell plat-mainfix if many are "left to the scan".
+- plat-d1's `export: <table>.<column> has N rows naming no account` on plain-actions, at the first backup run.
+- That githost.ai answers /api with content-length when asked for identity (rev-eng's chunked point).
+- One clone of a small no-base repository with a fresh cover (selfhost-lead), to check cover-parted live.
+- Follow-up with plat-d1: the manifest should carry prefix objects' sizes and sha256.
+
+Measured tonight: 95's reach checks take 0.6–1.6 s; deletion drops on r23 stopped once aca's repo code was live (04:30).
