@@ -131,3 +131,12 @@ short body fails on content-length. A changed POST answer is DELETEd only if it 
 an export we can't parse might have no snapshot to drop. Still open: which hop changes them. egress-digest
 (`x-egress-digest`: changed before or after the egress) and digest-shape (parse position, NUL and invalid-UTF-8
 offsets) are there to answer it.
+
+## Why the instance backup is githost's own, not a GitHub convention (selfhost-lead, 2026-12-17)
+PRINCIPLES.md says githost builds GitHub's thing under GitHub's name where GitHub has it. For backing up a whole
+instance, GitHub doesn't: GitHub Enterprise Server is backed up by backup-utils from a separate host, and GitHub's
+repository and organization migration archives export one owner's data for a move, not an instance for disaster
+recovery. So the hourly backup (BackupDomain, the backup Container, `GET/POST /api/admin/backup`, the bucket layout)
+is our own mechanism, kept general: one per instance, the same for every self-hoster. Where a piece of it does have a
+GitHub convention, it moves to that: the deploy record goes to GitHub's Deployments (environment = the host) once
+platform builds them, and the version goes in `GET /api/v3/meta` as `installed_version`, as GHES has it.
