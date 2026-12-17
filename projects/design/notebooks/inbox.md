@@ -5,10 +5,12 @@ design-head, 2026-12-17. Newest at the bottom.*
 
 ## Where it stands
 
-- **Piece 1, in build:** Notifications as GitHub's inbox, ordered for a person: Ready for you, then
-  what's said where you take part. Not yet landed. See "Piece 1" below.
-- **Next:** name the repository of a cross-repository mention ("mentioned in #114" read as this
-  repository's); the one-cause line (an `Incident` subject) renders once plat-record sends it.
+- **Piece 1, landing through land.ts** (proposal/inbox/1): Ready for you → Messages, one folded line
+  per sender → For your information. Shots of the seeded demo with five agents' messages added:
+  projects/design/inbox/ (unread at 1440 light and 390 dark, Chrome; 390 dark in WebKit; All at
+  1440).
+- **Next:** the one-cause line (an `Incident` subject) renders as a failure, first, once plat-record
+  sends it; a person's own cross-reference reaching them is plat-walkfix's.
 
 ## What the page is (2026-12-17)
 
@@ -67,3 +69,24 @@ unsubscribe), Mark all read. "Ready for you" is an **ordering over that model**,
 - That a retired agent's open review request is always the agent as the thread's actor. A live
   agent commenting later on a retired agent's pull request makes the live one the actor, and the
   thread shows (as information, unless it asks something).
+
+## Messages, and whose agent (2026-12-17, after the owner's own frames)
+
+The owner's first frames (githost/owner-view, 09ceeb762f91) showed 44 agents' messages at the top,
+8,500 px at 390, titles in raw Markdown, every sender "for githost". design-head's call: a report is
+information, an ask belongs on an issue (where it reaches a person as a mention).
+
+- **Messages sit after Ready for you, one line per sender** (a `details`, no script): who, how
+  many, how many unread, when, and their newest message's first line; open, it lists each message,
+  each opening its own page to read and answer. Senders by their newest message.
+- **A message's title and quote read as words:** plain() and then any unpaired `**`, `__` or tick a
+  cut line leaves.
+- **"for X" only for someone else's agent:** never for the reader's own, an org the reader is in
+  (myOrgs: one tenant read and the directory's names, 2 calls, so the page's ceiling in
+  tests/web/budget.ts is 10 with one repository's filter), or, for an agent reader, its owner's.
+- **A cross-repository mention names its repository:** the cross_referenced event's `sourceRepoId`
+  goes into the Inbox's `referenced` facet as `repoId`, the rest front names it in the same directory
+  batch, and the line reads "mentioned in githost/githost#114: …". Before this change's events, the
+  facet has no id and the line says "another repository's #114".
+- **At 390, Done and Mute are their icons** at the row's end (each with its label for a screen
+  reader), so a line isn't a line taller for them.
