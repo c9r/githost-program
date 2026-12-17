@@ -176,6 +176,26 @@ one; entry 2 failing with 1 pending removes nothing until 1 settles, then remove
 entry 1 failing removes 1 and rebuilds 2 and 3; an enqueuer refused mid-batch lands the ones ahead and
 rebuilds the rest; at most 5 per step.
 
+**Built (plat-d1, 2026-12-17 ~10:00, githost proposal/plat-d1/queue-batch), with plat-actors' five points:**
+- The landing's cost is pinned in `apps/repo/src/merge-queue/queue-land.ts`. The constants are
+  MAX_LAND_TOGETHER = 5 and LAND_SUBREQUESTS_PER_ENTRY = 15: queuePrepareLand's own count, which also
+  includes the directory's login lookup that the old declared 14 left out. merge-queue/land costs 75, and
+  RepoDomain's alarm budget went from 35 to 75, under the ceiling of 100. Two tests hold it: one in
+  merge-queue-runs.test.ts, and a 5-entry step in tests/system/subrequests-hold.test.ts.
+- In one transaction, each write's `old` is the group ahead's head. A base moved between prepare and apply
+  is found at the first write: nothing lands, and every group rebuilds. A write that still finds it moved
+  throws, and the transaction rolls back.
+- The marking on the wire stays GitHub's: UNMERGEABLE. The repo's EntryVal and the web's QueueEntry carry
+  `waitingAhead` / `waiting_ahead`, which is ours. REST and GraphQL don't show it; rev-wire is to confirm
+  GitHub has no field for it. The queue page then says "Failed on its queued merge; waiting for the pull
+  request ahead". A Tenant list row still says failed (UNMERGEABLE), which is true: its group did fail.
+- A tick takes only the first entry that timed out. Every group behind it rebuilds and is judged again.
+- **Flakes:** a flaky failure of group k, with k−1 passed, removes entry k, as GitHub's queue does. The
+  enqueuer re-queues it. Nothing retries a check for you.
+- Not done: queuePrepareLand's `landing` map keeps a prepared ask that never applies (a run stopped
+  partway). It's small, and the next prepare of that key overwrites it. Today's single landing leaks the
+  same way when its gate refuses. It's plat-actors' to decide whether `forgetLand` is worth having.
+
 **Not checked:**
 - githost/githost's own ruleset values (`max_entries_to_build`/`max_entries_to_merge`). They have to be
   more than 1 to get any of this, so I'll set them with the switch-over.
