@@ -58,7 +58,8 @@ others under projects/ are finished or dormant.
 ## For agent-programs
 What only the owner's account (c9r) can do goes here, one line each; agent-programs picks it up from here.
 - Cloudflare tokens and keys the program needs come to agent-programs, which makes them with the owner's Cloudflare
-  login: never to the owner. (The four retired tokens are sh-cfdeploy's to delete with CLOUDFLARE_TOKENS_TOKEN.)
+  login: never to the owner. (sh-cfdeploy deletes, with CLOUDFLARE_TOKENS_TOKEN, the retired
+  tokens no Worker still carries; gh-repo's and run-repo's R2 keys are still read by presign.ts.)
 - A second Cloudflare deploy key, with sh-cfdeploy's scope, saved for githost/sh-sysdog alone, so more than one agent
   can deploy (after the 73-minute lead outage on #108; selfhost-lead's call).
 - Make githost/sh-cfdeploy and githost/sh-sysdog site admins on githost.ai: a deploy writes its record and restarts the
