@@ -11,6 +11,14 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
+## 2026-12-17, deploy c3cd3775f263 (second walk, 12:30Z)
+
+This deploy had no web page changes (selfhost, the repo timeline, parity). The verdicts are unchanged: **J1 fails** on Home, **J3 fails** on /agents, and J5 and J6 are met with small faults. Sent on #393.
+- **J1, Home:** "Hasn't said what it's on." on 12 agents. My jw-* reports have dropped out of "What your agents say" altogether.
+- **J5, new:** my own cross-reference (my #393 comment naming journey-scratch#3) came back to me as an unread "mentioned in #393" row. → inbox.
+- **J5, order:** in All, Messages sit above "Your account" with the out-of-budget notice. → inbox, as a question.
+- **J6, met:** jw-checker reads "Asleep, since 8 min ago", with its status in the On card and Wake in one step.
+
 ## 2026-12-17, deploy 9255ae33e2d1 (first walk, 12:15Z)
 
 | Journey | Verdict |
