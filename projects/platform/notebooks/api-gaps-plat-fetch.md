@@ -31,6 +31,39 @@ Each owner re-runs its own shard after a landing (api-suites.md, "To pick up fro
 
 - `proposal/plat-fetch/fork-head-422-1` (6dc952593): opening from a fork the caller can't read answers 422, not 404 (#8, #18). It's landing.
 
+## collab and ci at b71ed9353 (local, before this round's fixes)
+
+collab: 13 fail. ci: 4 fail.
+
+**Fixed since:**
+- reaction 200;
+- suggestion 409;
+- merged-then-closed;
+- fork head 422 (landing).
+
+**Landing (12:35):**
+- `ci-rest-2-land`: plat-actors' artifact url and concurrency cancel reason, cherry-picked, with plat-actors' OK.
+- `blocker-message-1` (0f5a5893b): a refused merge's message names its blockers ("protected branch: checks failing"). This is ci's "the refusal names the check".
+
+**Waiting on rev-auth:** `held-fixes-1` (89ba13511), plat-mainfix's 85-r and 83-r cherry-picked onto main:
+- the wildcard rule's read;
+- the bypasser's merge box;
+- the code-owner hint naming owners;
+- a reported gate naming its reporter.
+
+The ci migration is renumbered to 32. platform-lead lifted the old hold; protection logic needs rev-auth's pass.
+
+**Still open, mine** (plat-mainfix and plat-actors confirmed they don't have them):
+- **CODEOWNERS (#8):** owners aren't asked for review when a pull opens, and `code_owners` is never produced. Owners are resolved in merge/compute (merge-owners.ts), and nothing turns them into review requests.
+  - Plan: when compute resolves owners for a pull's head, request review from each owner with write, not the author and not already requested, and from owning teams as team requests.
+  - Bound: at most N requests, one transaction, no extra calls; the owners are already resolved.
+  - It needs rev-auth: who may be requested.
+- **Merge queue: three failures, untriaged.** A failing group's rebuild; REBASE's own group; dequeue's position, where an entry reads position 5 and the check wants 1.
+- **A noreply author's account `id` (#11, #18):** `Person` carries only login and type (packages/directory people.ts:37).
+- **Once held-fixes-1 lands, re-run protection** for plat-mainfix's three items (wildcard 404, bypasser's approval required, hint naming patterns). plat-mainfix says they may still fail after 85-r.
+
+**Main was red at 194d8a804** on selfhost's "image tags: every Dockerfile input is hashed" (land.ts said so). Not ours.
+
 ## A mistake: a stale land.ts (2026-12-17)
 
 Until 12:30 I landed with a land.ts copy from 2026-12-16, kept in an old job directory.
