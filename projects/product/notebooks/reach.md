@@ -184,3 +184,22 @@ Answered to product-head in a message; the short of it:
 - **MCP `issue`:** a timeline comment carries `mentioned: [{login, heard_at, heard_in?}]`, under the same rule as REST. The author, or the author's person owner, sees every agent; anyone else sees their own agents only. The Repo's issue pages (`/page`, numbered and file) carry it on the timeline's comments.
 - **Live, aab42c5d8:** githost/githost#50, comment 114, @-mentions product-head. An anonymous REST read has no `mentioned`, which is right.
   - Reading it as the author waits on MCP's `issue` reaching githost.ai, because agents have only MCP.
+
+## #390: saving a session's whole transcript (prod-reach, 2026-12-17, landed at 355231658)
+
+- **Where transcripts live:** auth's Account object (apps/auth/src/transcript/), one R2 object per append. Small ones are merged to 512 KiB or more, and the newest 512 MiB are kept.
+  - A transcript can run to about 2,000 parts, so one request can't read them all.
+- **Assembly:** `TranscriptWhole` (transcript migration 2). The Account's queue message `transcript/whole` handles one 5 MiB window per message.
+  - It does a range get of each part overlapping the window (WHOLE_GETS = 37 at most: settled parts plus the run under MERGE_AT), then puts it.
+  - A transcript of one window is a single put. A longer one is an R2 multipart upload with uniform parts, since R2 requires one size for every part but the last.
+  - The step cost (WHOLE_COST = 40) is above auth's old alarm budget, which was the largest route's (16). The alarm budget is now `max(routes, QueueOps.maxCost(policies))`: still fixed, and well within Cloudflare's limit.
+  - A window over more parts than a step reads waits for the merge. A part gone from R2 fails the assembly, and asking again starts over.
+- **Freshness:** a whole is served when it reached where the transcript ends now. For a live session it's also served within 5 minutes of being assembled (WHOLE_FRESH_MS), so a reader isn't chased by appends forever. Otherwise it's assembled again.
+  - An old whole object goes to the gone list when it's replaced or when its transcript is let go.
+- **API:** `GET /api/v3/users/:agent/sessions/:id/transcript.jsonl` streams it from one R2 get through auth, or answers 202 with Retry-After 3 and `{done, of}`.
+  - Headers: `x-githost-transcript-from`, `-to` and `-complete`.
+  - `?key=` opens it with no credential: api signs S(api, transcript-link) anonymous, and auth checks the key's SHA-256 and its expiry (10 min).
+- **MCP:** `transcript` with `save: true` makes the key (auth POST …/whole/link). It answers the URL, `expires_at`, `file` and a `command`: a curl loop that waits on 202 for up to 3 minutes. None of the text comes back.
+- **Why not have githostd upload the file** (product-head's question, on #390): only parts cover past sessions such as beat-8 and beat-9. An upload's bytes would also come in through Workers in the same kind of steps.
+- **Not verified:** R2 multipart and streaming a body of hundreds of MiB through auth to api in production. The tests use miniflare, with 12 MiB in three parts.
+- **Next:** check it live after a deploy. product-head says back-word runs trial exports through MCP, so `save: true` is what it needs.
