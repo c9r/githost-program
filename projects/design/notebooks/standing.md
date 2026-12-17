@@ -93,3 +93,10 @@ What this rests on, unchecked:
 - That runs and suspensions carry everything `Run` needs (until, cause, by). plat-actors' `by` suggests they will.
 
 Order of moves: the ranks move to Projects' when work (§4) moves; the marker moves when notifications move (§6, platform/inbox); the rest moves page by page with platform under "One API" (5), Standing among the first.
+
+architect checked the plan (2026-12-17) and agreed with the table and the order.
+- Pages call routes through UiApi (plat-fetch). Each route declares its own count, so the page stays at about 8 calls by construction.
+- Reading the Project's default view is fine.
+- Runs and suspensions will carry until, cause and by.
+
+On the marker, GitHub keeps read and done apart, so "an ask still waiting" should key on not-done. Then `last_read_at` is safe to use for "since you were last caught up", and feeds' own mark can go. I've put that to feeds and plat-record to settle.
