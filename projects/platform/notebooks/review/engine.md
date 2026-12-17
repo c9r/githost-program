@@ -1653,3 +1653,12 @@ Root cause: `log` reads fill the whole pack (`lazyFor`). That's eng-flight's to 
 4. Whether unreachable objects may go to a reader on a deleted ref is 98's rule; rev-auth confirms.
 
 walk-backoff at 1835452ced: passes. The backoff is in time (1 h, 6 h, 24 h), and pushes and queries don't hurry it. eng-flight will make `log` read by range later.
+
+## cover-tail engine route (plat-pack, 1e23ca597): passes, with one should (rev-eng, 2026-12-17)
+
+What passes:
+- Exclusion by every served cover idx, through `skip`; proven by strict index-pack on base + rest + tail.
+- The cover idx are mmapped, through ranged::index.
+- The output is capped at 32 MiB (413 past it), in the fetches' lane.
+
+Should: `View::of` fills every listed pack whole, so a cold engine or reader waits on the whole repository (about 2 GiB and 40 s on llvm) before the tail. Fix: a ranged open (Store), or a narrower `packs`. Measure the tail's `fill` on the first cold reader.
