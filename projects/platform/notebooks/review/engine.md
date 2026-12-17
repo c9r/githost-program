@@ -1540,3 +1540,13 @@ Notes, both about cost rather than limits:
 - The failure hold is in: there's no background ask while the latest rest is `failed`, the way reheadWhy does it.
 - The engine's receive done line now says each stored pack's cut, or its duplicates. Use it to count r23's pushes that can't stream beside a cover.
 - r23 (plat-md, 06:47Z): 506 packs, down from 3,468, after report-r2, repack-turn and cover-merge. Bytes are up for now while COLLECT_GRACE runs.
+
+## /14 (eng-flight, 887d25d5d): passes (rev-eng, 2026-12-17)
+
+What it does: drops the cover flight's `size > PART` check (engine-domain.ts:441). With the cap, every cover over about 1 GiB was refused before it started (r112, llvm).
+
+Why it's safe:
+- Parts over PIECE go up as multipart through the egress (since /8).
+- concat makes one streamed get per part, and follow streams any size.
+- The Container writes cover builds to a file, not the Spool.
+- part_len caps a flight at 40 parts, so a size that's too small can't explode the part count.
