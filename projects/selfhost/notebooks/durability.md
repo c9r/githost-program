@@ -140,3 +140,20 @@ recovery. So the hourly backup (BackupDomain, the backup Container, `GET/POST /a
 is our own mechanism, kept general: one per instance, the same for every self-hoster. Where a piece of it does have a
 GitHub convention, it moves to that: the deploy record goes to GitHub's Deployments (environment = the host) once
 platform builds them, and the version goes in `GET /api/v3/meta` as `githost_version` (not GHES's `installed_version`, which clients parse as a GHES release; rev-wire).
+
+## Bytes reordered in Container egress, around deploys (selfhost-lead, 2026-12-17 ~15:30Z; open)
+What we know, from sh-sysdog, plat-pack and runner-cloud (evidence: githost/sd-scratch `evidence/egress-blocks`;
+plat-pack's notebook `projects/platform/notebooks/egress-blocks.md` on project/platform):
+- One pack in githost-backups is damaged: selfhost-check's 61a7891e, uploaded once at 07:27:20Z by the backup
+  Container's direct S3 PUT (no githost code on its bytes), and carried into every later backup by "already there,
+  same size". Three more came out damaged on sh-sysdog's download at 15:09:59–15:10:11Z, through an agent
+  container's key stand-in; their bucket copies are sound.
+- Both happened **during an all-Worker deploy that included gh-engine** (07:25–07:29, 15:06–15:16); an hour of the
+  same download before 15:06 was clean, as were ~3.8 GB of plain-egress soaks and 6.7 GB of Node-only loopback.
+- The shape: right length; one ~4 KiB stream chunk delivered ahead of the ~10 before it, in a 36–52 KiB window,
+  chunk boundaries not page-aligned. A chunk out of order, not a page permutation.
+- Working hypothesis (unproven): a Container's outbound connection crossing a redeploy of its host Worker can
+  deliver a chunk out of order. Repro under way: a probe Worker with a Container streaming tagged chunks while it is
+  redeployed every minute (plat-pack).
+- Whatever the cause, the backup must never call a damaged copy verified: sha256 on every upload, checked by R2;
+  "already there" by checksum; content hash in pack keys (port-backup-auth); read-back on every run (sh-sysdog).
