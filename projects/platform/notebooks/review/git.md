@@ -6,6 +6,7 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **Landed: export-upgrade, export-hold and export-grace, on main at 738dd64ca** (2026-12-17).
 - **plat-d1 export-upgrade (9af3925e7), urgent for r24: fixes r24; asked for a drop before the
   migrations too** (2026-12-16 23:40). It drops a snapshot whose manifest's migrations differ, after
   `applyAspectMigrations`. A migration that backfills (`ADD COLUMN` then `UPDATE`) would fire the
