@@ -66,3 +66,22 @@ main independently of this.
    board, so a repository with only numbered issues still shows what was spent there (the web test
    "what the agents spent" reads it there now). Was: /standing 301 to /projects/board, the Overview's line goes, caught-up.ts
    goes, and the code only Standing read goes (tests/web/run.ts's Standing walks with it).
+
+## Landing 3: Standing goes (8ea82b159b, test fix bff085f06e, githost main)
+
+The other pieces landed first:
+- agent-page's "what you said to it" (74b6de4a16);
+- team-pages' /agents (a0dd6ac8f4).
+
+What the landing does:
+- `/<o>/<r>/standing` answers 301 to `/projects/board`.
+- The Overview's line goes, and so does the agent row's link to Standing.
+- The code only Standing read goes: SinceCaughtUp and the per-repository caught-up mark (Home keeps the one marker), Asked (SaidToNote replaces it), AssumingOf, readStanding, agentsNow, and the lede's word builders.
+- Spent shows on the Project page even with no folder board, so a repository with only numbered issues still shows its spend.
+
+Web checks run on the landing, all passing:
+- the order line, with the redirect;
+- spend on the Project;
+- the /agents part of the old Standing check, which now waits for the pull request to be read.
+
+Unchecked: back-word/19 hasn't landed. Its conflicts with this landing are deletions in lib/standing/*.
