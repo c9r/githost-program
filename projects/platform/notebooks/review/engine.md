@@ -1609,3 +1609,11 @@ The route bound:
 ## merged-cut (plat-pack, d9042bbea): passes on my side; plat-md owns it (rev-eng, 2026-12-17)
 
 What it does: a repack output keeps its cut when the only kept packs with duplicates are settled and older than every merged pack. The duplicate-placement reasoning checks out. It rests on replaceLive putting a settled pair's count on the newer pack, which plat-md is to confirm.
+
+## forget-r2 (plat-git, 6c402693c, landing unreviewed): read after; right (rev-eng, 2026-12-17)
+
+What it does: `forget` no longer drops R2 flights, which a clone may still follow after a repack. `sweep` drops them once LINGER has passed: leaders and followers both set `idle`, so a flight no one followed doesn't leak. A lingering flight's key names the old packs, so nothing planned later joins it.
+
+## bench-anon (eng-load, 7ac729a9e): passes (rev-eng, 2026-12-17)
+
+What it does: the ignored bench now samples RssAnon every 5 ms, which gives the anon figures /15's weights rest on.
