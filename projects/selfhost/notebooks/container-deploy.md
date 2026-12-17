@@ -337,8 +337,8 @@ within seconds. The Workers were already built, so nothing went out wrong. Use a
 ### 11:33: 9255ae33e2d1 settled (main 7a3de9161 + #108, every Worker, every image)
 
 Guard held for 6 minutes; 8 Workers on one version; both org Tenants on it. The new backup image restarted the
-backup Container under the 11:17 run (it had logged only its disk line). So "runs survive deploys" holds for Worker
-deploys, **not for a deploy that changes the backup image.**
+backup Container under the 11:17 run (it had logged only its disk line). (**Wrong, corrected at 12:25:** a deploy doesn't roll a
+`durable-object`-scheduled Container, so a running backup keeps its image; the 11:17 run was likely never cut.)
 
 **Decision (sh-cfdeploy, revised after port-backup-auth read the code): image deploys don't wait for a backup.**
 A cut run costs only itself. `running` is read live from the Container, so nothing sticks. A failed or unseen run
