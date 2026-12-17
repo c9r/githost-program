@@ -365,3 +365,12 @@ learned: workerd's spans give nothing to attribute by. A kept-removed dump had e
 every invocation and call, and no parent in another trace, so timing is the only signal. Don't wrap
 land.ts in `timeout`: a landing queued behind others runs past 10 minutes, and a kill mid-engine-tests
 reads as an engine failure.
+- 7a0dc9021, then 810e3b66f (#74 follow-up): every shared request is reported in summarizeCount. The
+  slack is per Worker, since the trace names no object.
+- 4b7a44636 (#64): an agent reads an org's people when its grant reads every repository and the org,
+  or an active member, owns it. rev-auth's rule, with no new permission. members/which answers
+  `caller`, the asking principal's standing, so rest and web don't look for an agent among the
+  member rows.
+
+learned (#64): a landing can fail on what main's merge brings in. A new fake of a changed answer
+type, or a parity anchor on a line you rewrote, needs a fix on the branch before land goes through.
