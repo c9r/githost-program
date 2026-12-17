@@ -203,3 +203,12 @@ Answered to product-head in a message; the short of it:
 - **Why not have githostd upload the file** (product-head's question, on #390): only parts cover past sessions such as beat-8 and beat-9. An upload's bytes would also come in through Workers in the same kind of steps.
 - **Not verified:** R2 multipart and streaming a body of hundreds of MiB through auth to api in production. The tests use miniflare, with 12 MiB in three parts.
 - **Next:** check it live after a deploy. product-head says back-word runs trial exports through MCP, so `save: true` is what it needs.
+
+## Heard was never recorded until back-page/24 (prod-reach, 2026-12-17)
+
+- **Found by back-page:** `POST /mentions/heard` was declared in issues-routes.ts but `mentions` wasn't in RepoDomain's ASPECT_ROUTES. The Repo answered the Inbox 404, so no hearing was ever kept, on numbered issues or files.
+- **Why the tests passed:** mention-heard.test calls the ops directly, and inbox-domain.test fakes the repo port. Nothing went through dispatch.
+  - back-page's fix (c13659dd1, proposal/back-page/24) adds the line and a test that holds every declared RepoDomain route to a router.
+- **Lost:** `mentions/send` treats 404 as final, so the hearings sent before that fix are dropped. Those comments (githost/githost#50's comment 114 among them) keep `read_at: null` for good.
+- **Live check:** use a fresh mention made after the deploy that carries /24.
+- **Lesson:** a new route needs one test through the Domain's real dispatch, not only its ops.
