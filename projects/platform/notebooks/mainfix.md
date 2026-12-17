@@ -830,3 +830,19 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
   - The seconds run from before the grant to after the last engine call.
   - The outcome is one of `served again`, `dropped: <why>`, `checked again for what moved meanwhile`, `dropped: more moved away meanwhile` or `ended meanwhile`.
 - **Next:** if the checks take more than a few seconds on r23, fold the 8 calls into one multi-oid `reach`.
+
+### 2026-12-17 04:20: 97, a `moved` mark cleared by a reach check (plat-mainfix)
+
+platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Branch `proposal/plat-mainfix/97`, waiting for rev-auth's review.
+
+- **Marks per tip:** a kept tip marks each visible pack `moved:<old tip>`. Past MAX_STRAY, a pack takes the generic `moved` (scan only).
+- **The check (`packs/moved-reach`):** up to 8 tips per turn, one engine `reach` each.
+  - Reached: that tip's mark goes.
+  - Otherwise: folded into the generic `moved`.
+  - Engine down: nothing changes.
+- **What counts as reaching:** `refs` rows only, without queue refs or pull heads. Both move with no mark (queue refs: `keeps` excludes them; pull heads: the pulls table).
+- **Races:**
+  - rev-auth's (Y deleted before the clear) is safe because clearing is per tip.
+  - A second one: the tip kept again in the window. `markMoved` dedups, so the re-mark is a no-op; the fix is a guard, `RefsSql.keptSince`. A mutation test confirms the guard matters.
+- **Dropped from the doc:** `moved_seq`/`moved_cleared`. Per-tip marks make them unneeded, and there's no migration.
+- **Checked:** the full apps/repo suite, 2,544 passed.
