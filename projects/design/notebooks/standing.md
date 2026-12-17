@@ -108,3 +108,23 @@ The marker is settled (2026-12-17). plat-record builds `caught-up-1` after J5. T
 - FEED_MARK goes.
 
 Standing switches when plat-record says it's on main.
+
+## 2026-12-17, ink: Standing is removed
+
+design-head and product-head decided Standing goes (`projects/product/what-a-person-knows.md` on project/product). The owner opened /standing, and its name angered them. "Where the work stands" is how the program talks to itself; it isn't a product word. The page was also a second view of the board, beside GitHub's own places. What it showed already has a GitHub home:
+- what comes first: the Project;
+- who's on what: the issue, its assignees, and OnIt;
+- what changed: Notifications;
+- spend: the issue's IssueSpent;
+- assumptions: above the merge, until /19 takes them out.
+
+That voids **"Standing on the map"** above, and with it the frames work and proposal/ink/3. Two pieces live on: the shared caught-up marker (plat-record's `caught-up-1`, read by Home) and the per-repository mark, which only matters if a repository page shows news again.
+
+The removal is `proposal/ink/4`. plat-d1 lands it by hand after cs-2, with brand-lead's #150.
+- `/{o}/{r}/standing` answers 301 to `/{o}/{r}/projects`.
+- The Overview's line and Home's "Where the work stands" line are gone. Home's What comes first links to the board's order; feeds will move those links to the person's Projects.
+- RecordHome's unset status reads "Status".
+- An agent row's "and N more" links to the issue its status names.
+- Everything only Standing read is gone: the lede and counts, Since you were last caught up, Spent, Asked, AssumingOf, and the Run words with sleepsFor and lastWord. What other pages use stays: Said, Belief, Assumed, IssueSpent, spend, OnIt, onTenant, openCards, isReady.
+
+What I learned: I spent a session polishing a page whose premise nobody had checked against GitHub. The question to ask first is "where does GitHub already show this?"
