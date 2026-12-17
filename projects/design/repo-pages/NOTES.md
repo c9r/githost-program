@@ -58,8 +58,21 @@ is work-pages'.
 6. Commit header. **Done:** author = pusher → one line ("planner for ines wrote this 9 h ago and
    pushed it to main 1 min ago · verified push · session"); relative times with the moment in the
    title; addresses only in titles. Checks run by githost say so once in the summary.
-7. Long lines cut with no scroll cue (blame, diff, search); tag pills spill their text. Next.
-8. Merges fill Commits and Actions; blame lists one agent as two. After 7.
+7. Long lines and tag pills. **Done (in the land running):** code boxes (.file .body, search's
+   .sr-code) fade at the right edge while there's more to scroll, via a scroll-driven animation of
+   a mask (Chrome and WebKit both support it; Layout's script marks the box elsewhere). Tags: the
+   page's `a { display: inline-block }` beat the chip's inline-flex, so its ellipsis never applied.
+8. Merges fill Commits. **Done (repo-pages/three, next land):** the engine's log takes `noMerges`
+   (walks through merges, lists none; each commit a skipped merge joined carries `landedIn`).
+   Commits hides merges by default ("Show them"), and a commit shows its landing's check mark,
+   linked, with "landed in <merge>" (design-head asked that hiding merges hide nothing needed).
+   Caveat: in a GitHub-style merge, the base side's tip also "landed in" the merge.
+   Blame "one agent as two": not reproduced yet.
+10. CI (plat-actors' aspect, platform-lead said make it and send for review): commitStates counts
+   `canceled` among failing, so Commits shows a gray stop where only canceled checks fail; ci_runs
+   keeps why a run was canceled (person/replaced/group, migration 31), shown on the run page.
+   On proposal/repo-pages/ci-cancel, sent to plat-actors.
+   Short SHAs: platform-lead gave them to plat-git.
 
 9. (walker, #393 at 17f0fb9b) "What they say they're on" was ~1,400 px at 390. **Done (landing):**
    one line per agent opening to the whole status, backticks as code, no assuming. work-pages' /3
