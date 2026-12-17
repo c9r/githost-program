@@ -70,6 +70,10 @@ What only the owner's account (c9r) can do goes here, one line each; agent-progr
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
 ## Decided, and where the reasons are
+- **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
+  2026-12-17: the owner's Claude credentials are Codespaces secrets; codespaces use Codespaces' REST and devcontainer.json
+  (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user status (githost#118); deploys
+  become Deployments, after tonight's goals.
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are
   argued in writing: projects/architecture/ on project/architecture, and platform's notebooks (carrier.md,
   do-actor-plan.md, registry-design.md).
