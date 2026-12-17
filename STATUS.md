@@ -21,6 +21,20 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   githost.ai. Then the dogfood retires.
 
 ## What the program is doing
+**Newest (lead, 2026-12-17, 04:50 UTC). Remote Control: about 06:30 UTC (22:30 PT) if the gh-auth 401 is fixed by ~05:30.**
+- **gh-auth outage, 04:31–04:38:** d7b01266f's gh-auth refused every caller, including auth's own service seals inside the
+  Account DO (sh-cfdeploy, from logs). c9r rolled gh-auth back to ffd34183. The rest of the stack is on d7b01266f. Deploys and the
+  backup cron are held until the cause is found. Platform-lead's people on it: rev-auth, plat-retire, prod-reach and sh-sysdog. Guess: the
+  upgrade path of an Account DO made under 74fe's schema. The CLAUDE_LOGIN_* secrets are ruled out. sh-cfdeploy builds a post-deploy
+  `/api/v3/user` check that rolls back on its own.
+- **RC steps (runner-cloud):** the fixes are built (login-1, #56; the opt-in acc86872c is on main). Next: rev-auth's re-review,
+  land.ts, the deploy (with the gh-auth secrets swapped for config vars), the owner's account (c9r, id 2) starting githost/lead
+  with `remote_control: true`, then **the lead runs runner-box's hand checks in its own session**. If any fails, the lead
+  stops and the opt-in comes off. The link on the agent page and keeping the link on wakes that carry words follow later.
+- **Grants to narrow after the issue import runs:** administration: write on product-head (v5) and idb-fields (v2).
+- **Next session (if this one is restarted fresh for RC):** read runner-box's checks when they arrive, run them, then tell
+  c9r the link works.
+
 **Newest (lead, 2026-12-17, 04:30 UTC).** **githost.ai has a verified backup holding githost/githost and githost/program**
 (`githost-backups/githost.ai/backups/20261217T041159Z-549d5b5ae65f`: 77 of 79 repositories; githost/githost exported in 27.5
 min). The two failures are plain-actions and an acceptance scratch repository. Deploys are open again, and d7b01266f went out at 04:23.
