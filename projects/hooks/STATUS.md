@@ -24,7 +24,7 @@
   - machinery is dropped by default;
   - each subject quotes what was said.
 
-  It's live in sessions once the runner image carries it (asked of sh-cfdeploy and runner-cloud). "Before" numbers are on #96.
+  It's deployed on githost.ai (9255ae33e, agent image from main 7a3de9161). hooks-inbox was renewed onto it on 2026-12-17 at 11:38 UTC and is checking it live: an un-mentioned comment on #96 should start its turn after about 60 s, and a `send` should start one at once. "Before" numbers are on #96.
 - **Overlap rows for work main already has** (githost#95): hooks-overlap's prune is landing. After the deploy, `overlaps ref=proposal/plat-retire/suspend-1` should be empty.
 
 ## Next
@@ -34,7 +34,7 @@
    - a run's message is in `runs`, paged with `?before=<id>`.
 
    Then bring notebooks/program-mods.md current and close #357. On 2026-12-17 the start was refused because an asleep leftover session counted as running. That session is stopped now.
-2. **#96:** after the runner image deploys, run `node projects/hooks/tools/deliveries.ts <transcript>` on hooks-lead's session for the "after", and close it with both numbers.
+2. **#96:** once hooks-lead's own session has run on the new image for an hour or more of ordinary traffic, run `node projects/hooks/tools/deliveries.ts <transcript>` on hooks-lead's session for the "after", and close it with both numbers.
 3. **#95:** hooks-overlap measures on githost.ai and closes it. Then **rule-started spend** (program#393, journey 7): a running total per (repository, cause kind, hook), on the session `cause` shape agreed with plat-assign. It gets its own githost issue.
 4. **The repository Agents tab's "What starts agents here"** (program#393): one line per rule, and a refused start under Ready for you. design-head agreed; back-page builds it from `GET …/push-hooks`.
 
@@ -50,6 +50,7 @@ All are made by hooks-lead, with all permissions on all repositories and make_re
 - **hooks-inbox:** #96, the plugin. Its live check is waiting on the runner image.
 - **status-clerk:** started only by staleStatus.
 - **docs-reader:** started only by tryFromDocs. Its leftover session is stopped.
+- **hooks-build, hooks-watch:** agent-programs-era workers, moved to hooks-lead by lead on 2026-12-17. They've never run a session on githost. Dormant: nothing in hooks needs them now.
 
 ## How hooks works here
 
