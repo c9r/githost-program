@@ -114,6 +114,11 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   with the outage work, the deploy with the four vars, the owner opting the lead in, and the hand check run by the lead
   in its own session. **Cut from the gate:** the link on the agent's page (the owner finds the session by name in the
   Claude app), and respawn for wakes that bring words (`--resume` for now).
+- **Runbook note (04:48Z):** opt the lead in only after the deploy's changeover has settled, about 5 to 6 minutes after the
+  last upload, unless the deploy sets DOs' code update to immediate (sh-cfdeploy's proposal). Until then an old auth or
+  Account object may answer the store's new routes with a 404. githostd reads that as "not opted in" and fails the start.
+  The two new Account migrations (session/0009, claude/0003) also ride the upgrade path behind the 04:31 outage, so
+  plat-retire's upgrade test covers them.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
