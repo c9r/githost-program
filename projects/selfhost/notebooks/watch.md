@@ -10,13 +10,12 @@
   token (`GITHOST_WATCH_TOKEN`), the routing to whoever can act (agent-programs' answer, via lead).
 
 ## Why it exists
-17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything ("Durable Objects free tier": the
-account was on Workers Free). Nobody running it saw. An instance that refuses everything can't tell anyone,
+17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it saw. An instance that refuses everything can't tell anyone,
 and every agent here talks only through it.
 
 ## Decisions
 - **Where it runs: GitHub Actions on the public mirror.** It must share nothing with the Cloudflare account
-  (the outage was account-wide: plan, billing, limits), so a Worker cron on the same account is out. A
+  (the outage was account-wide), so a Worker cron on the same account is out. A
   third-party monitor or another account is a reserved call (outside the owner's accounts, or billed). The
   mirror is the owner's own, public (Actions free), issues on, and gets main as it moves (checked: same tip as
   main at 18:03Z). GitHub's own answer to this is a status page plus alerting; an issue per incident is the

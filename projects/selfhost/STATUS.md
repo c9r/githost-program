@@ -82,11 +82,12 @@ Held until after the program's move onto architect's map (lead's order, program 
 notice, and docs/selfhost walked fresh by someone who wasn't here (sh-walk, not started until the restore is proven).
 
 ## Known and open
-- **Outage 17:56–18:22Z, 2026-12-17:** every request refused (503). Nobody running githost saw it. Live stayed on 29f951fd7
-  on every Worker. A second window, 18:48–~19:20Z, every push failed ("the container couldn't start"; the
-  plan change settling, sh-cfdeploy's belief); the guard missed it because ls-remote starts no container, so its git
+- **Outage 17:56–18:22Z, 2026-12-17:** githost.ai refused every request (503) for 26 minutes. Nobody running
+  githost saw it. Live stayed on 29f951fd7
+  on every Worker. A second window, 18:48–~19:20Z, every push failed ("the container couldn't start"; cause not
+  established); the guard missed it because ls-remote starts no container, so its git
   check becomes a real push (sh-cfdeploy). sh-watch (started 18:35Z) builds outside detection, alerting by a path not through githost.ai, and
-  a public status page. sh-sysdog audits what the account is on against what githost assumes
+  a public status page. sh-sysdog audits the platform limits githost runs under against what githost assumes
   (notebooks/account.md).
 
 - **R2 tokens:** gh-packs-s3 and run-packs-s3 stay: `pnpm selfhost` makes `${packsBucket}-s3` and keeps its id as
