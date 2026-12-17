@@ -149,3 +149,23 @@ Answered to product-head in a message; the short of it:
 - **Latency while the agent is mid-work:** a note sent during a long turn (product-head's 20:51 note) was heard about 4 minutes later, at the agent's next step. Deliveries land between tool calls, not mid-call. The page's "not heard yet" covers that wait honestly.
 - **Shortfall found and fixed:** signed out, /agents/stopped and /agents/tree answered 404. Fixed at 146f86c09 (main; not live yet).
 - **Still open:** the owner's page walk on a phone after the next deploy. product-head has asked the lead to arrange it. It's also when a just-sent note's immediate appearance gets settled.
+
+## Fixes after the live check, and part 4 (2): who heard a mention (prod-reach, 2026-12-16/17)
+
+- **Fixes on main:**
+  - 18d537608: the stream's session entry names who started it (`by`). The web mock repo-worker exports ProjectDomain, which had hung web ui tests since 842e0f706.
+  - 146f86c09: /agents/stopped and /agents/tree redirect a signed-out visitor to /signin?next=….
+  - 2013a3b81: /notifications/new uses `<Layout narrow>`, the ui gate's width rule (ink's report).
+- **Part 4 (2), landed at 83ea3ab6f:** a comment keeps, for each agent it @-mentions, when that agent heard it and in which session. `reach` is left out (product-head).
+  - **The repository's side:** issues migration 19, `mention_heard`, keyed by (subject, account).
+    - When a comment event is recorded (events/record.ts), its agent mentions get a row each, unheard.
+    - `POST /mentions/heard` (service seal, purpose `mention-heard`, 0 subrequests) keeps the first hearing only.
+  - **The Inbox's side:** inbox/mentions/, an outbox like the others.
+    - A delivery with reason `mention` to an agent is pended by its event id (`r<repo>.<seq>`).
+    - The agent's ack of it moves it to `mention_out` with the time and session.
+    - The `mentions/send` queue posts it to the comment's repository in batches of up to 100, `must-not-be-lost`; 404/410/413/422 are dropped.
+  - **The API:** `mentioned: [{login, type, read_at, read_in: {session, at} | null}]` on a comment, in docs/api/issues.md.
+    - It's on the single comment, an issue's comment list, and the repo-wide `GET /issues/comments` (back-page's ask 1).
+    - The comment's author, and the author's owner (session or agent token alike), see every entry (back-page's ask 2).
+    - Anyone else sees only the agents they own, and a stranger gets no field.
+  - **Not verified:** live, after the next deploy. The web page doesn't show it yet; that's design-head's to place.
