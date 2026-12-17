@@ -6,6 +6,13 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **From 2026-12-17, every review asks which mechanism the change is a case of**
+  (projects/architecture/MECHANISMS.md on project/architecture, via platform-lead).
+  - Four things send a change back with that question: a page reading a DO directly, a reason
+    outside the reasons table, a new store, or a vendor branch. So does any departure from GitHub's
+    name and shape where GitHub has the thing.
+  - When it's unclear, ask architect.
+  - Passes already given keep their pass.
 - **plat-fetch media-types-1 (raw, text, html and full bodies, and X-GitHub-Media-Type's param): passes**
   (2026-12-17).
   - `body_text` from the rendered HTML's text is close to GitHub's.
