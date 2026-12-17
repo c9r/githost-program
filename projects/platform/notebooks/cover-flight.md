@@ -512,7 +512,8 @@ The wait loop's "moved on" is the same refusal as cause 1, seen again after each
 **Open.**
 - The cold tail's log line (`tail rN: … by range, G gets of B bytes`) on r23, and plat-fetch's two-clone check after the deploy.
 - tests/system/kept-removed.test.ts expects no clone to get a force-pushed-away commit. That expectation predates 98 and needs its owner. (It passed 7/7 with cover-kept, so the test as it stands doesn't catch the case.)
-- **Why r23 always needs a cover (for plat-fetch, 09:40).** Every clone on r23 declines to stream stored packs with "a hidden pack is marked". ReclaimOps.noteHidden marks every hidden pack on any ref move that isn't a push, and the merge queue makes one every few seconds. A scan clears a mark only if nothing re-marked it after the scan copied its roots, so on r23 the mark effectively never clears. Unmarked, r23 would still have about 500 visible packs, over MAX_CLONE_PACKS (48). The cover avoids both. Narrowing which moves mark is plat-mainfix's work, and is worth doing for reads by id.
+- **Why r23's hidden mark stood (corrected 10:20).** I first blamed the merge queue's ref moves. The main cause was an engine bug, which plat-md found. A rewrite asked to keep apart, with nothing apart, wrote `"kept": null`, and its report, read back from the record, dropped the field. The Repo DO took that for an engine from before the split (reclaim-ops `unsplit`) and called markUnknown("all") plus CoverOps.dropAll on most of r23's ~40 rewrites an hour. plat-md is fixing it. rev-eng says the queue also marks, but only on a group's creation, which is plat-mainfix's next fix. Marks set before the fix last until the next scan clears them.
+- **First live tail (10:00:25, r23):** 320 objects, 1.5 MB, from the cache in 0.97 s (walk 487 ms over 34 commits, count 112 ms, write 2 ms). No fallbacks.
 
 ## Who does what
 
