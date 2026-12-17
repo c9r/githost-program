@@ -183,6 +183,19 @@ reaches, the same condition planClone's whole-clone stream rests on today. RepoD
   every ref anyway, and only such a reader gets a cover (rev-auth's condition, unchanged).
 - **The caps still hold:** MAX_PACK_OBJECTS and the flight's 2.5 GiB (the size bar's separate problem).
 
+**rev-auth's conditions (04:25), taken:**
+1. **"Every ref" means exactly what an unrestricted reader is advertised.** The served-check and the clean test read
+   the advertisement itself (GitSql.selectAdvertised with no prefix filter), not a hand list. So no ref githost keeps
+   unadvertised (kept tips, a removal's undo, drafts, decisions, archived or backup refs) counts as reaching anything.
+   A visible pack that only such a ref reaches is unclean (stray), unless it's in a hidden pack.
+   Test: an object only an unadvertised ref reaches means no re-head.
+2. **Marks made during the build drop it.** At the swap, and at every serve, the cover's source packs are re-checked:
+   - a source pack hidden since the ask: **dropped**, never suspended, because that's the secret-removal case;
+   - a source pack marked `moved` since the ask: suspended for the reach check, as 95 does.
+   Tests: a source pack marked hidden mid-build, and the cover is never offered; one marked `moved`, and it's
+   suspended until reached.
+3. **The `moved` clearing below checks against every advertised ref**, as in 1.
+
 **Rejected:**
 - **Re-heading in concat (the Worker):** merging two million index entries passes a Worker's memory and CPU, and
   reading 1,926 indexes passes its subrequests.
@@ -195,6 +208,56 @@ reaches, the same condition planClone's whole-clone stream rests on today. RepoD
 - reading and merging githost's indexes takes seconds;
 - R2 range reads keep a flight's part writer fed at bandwidth;
 - the extra objects (open pulls, queue refs) are a small share of a clone.
+
+## Design: a `moved` mark cleared by a reach check (plat-pack, 2026-12-17 04:30)
+
+**Why.** On githost/githost a branch is deleted every few minutes. Each deletion marks the visible packs `moved`
+(ReclaimOps.noteHidden: the old tip may now be reached only by its kept tip), and a marked pack is stray to streaming
+until the next scan or rewrite. So the re-headed cover, and planClone's own whole stream, fall back on githost most
+of the time. That's the case the bar is judged on.
+
+**The check, the same as 95's for a rest:** a `moved` mark says "the old tip of a ref that moved away may now be
+reached only by its kept tip." If the refs an unrestricted reader is advertised, as they are now, reach that old
+tip, then everything the old tip reached is still reached. So the packs hold nothing they didn't hold reachably
+before the move, and the mark can go. By transitivity, a later move of the reaching ref is its own row, checked in
+its turn.
+
+**How:**
+- **Recording:** packs gain `moved_seq` (the ref_log seq a `moved` mark was set at). The repository keeps
+  `moved_cleared` (the last ref_log row its checks have cleared through).
+- **Trigger:** refsMoved, after noteHidden marks packs, enqueues `packs/moved-reach` if none is pending (one at a time).
+- **The check:**
+  - the moved-away rows after `moved_cleared`, over every advertised ref (not only clone refs: rev-auth's condition
+    3), at most MAX_REACH (8);
+  - one engine `reach` each for its `old` tip, against every advertised oid, under a code grant, as in 95's
+    cover-reach.
+- **Every row reached:** the `moved` tip is cleared from the stray list of every pack whose `moved_seq` ≤ the last
+  checked row. A pack whose stray list empties is clean, `moved_cleared` advances, and another check is queued if
+  more rows came meanwhile.
+- **Any row not reached, an engine error, or more than MAX_REACH rows:** nothing is cleared, and the marks wait for
+  the scan or rewrite as today. That fails closed.
+- **Never cleared by this:** UNKNOWN_TIP (a tip no ref reached when listed), or any hidden mark.
+- **Cost:** ≤ 8 engine calls in one queue turn, as 95 declares.
+
+**What it rests on:**
+- the engine's `reach.known` is a correct ancestry test against many tips (95 rests on the same, and it's not
+  measured on r23's ~2,000 tips);
+- `moved` is the only stray reason a busy repository's deletions set (to be checked in reclaim-ops when built);
+- landed branches are what githost deletes, so most checks pass.
+
+**Order:** re-head first, because llvm-project (no deletions) is clean without this. Then this, close behind it, for
+githost.
+
+## The size bar: a flight's 2.5 GiB cap (plat-pack, 04:30)
+
+llvm-project at 3.9 GiB is larger than any flight holds (PARTS_MAX 40 × PART_MAX 64 MiB = 2.5 GiB). So its whole
+cover, re-headed or counted, fails at the 40th part, and the size bar can't pass on any lever above until this goes.
+Options:
+- larger parts: an R2 multipart upload per part through the egress, so a part isn't capped by one Worker request body;
+- more parts: PARTS_MAX up, with the follow's and concat's subrequests re-counted. At 74 of 100 now there's little room;
+- a cover split into two flights followed in turn: v2's "followed pack, then packs", which needs concat to re-head.
+
+Larger parts change the fewest bounds. To decide with eng-flight and rev-eng.
 
 ## Who does what
 
