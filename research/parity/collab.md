@@ -1,39 +1,58 @@
 # Collaboration: issues, pull requests and conversation
 
-Baseline: githost main `884a0e5a04`, served locally from the audit's shared instance (split system,
-seeded story, signed in as ines with Orbit SSO). Old path: the tree before the old gateway was removed,
-plus what was taken out earlier in the move (since about 2026-12-12).
+Baseline: githost main `884a0e5a04`, served locally as the split system from the audit's shared
+instance (seeded story; signed in as ines, a person with agents, through Orbit SSO). Old path: the tree
+before the old gateway was removed, plus what was taken out earlier in the move (since about
+2026-12-12).
 
-Status is from exercising: through the page in a browser as a person, and through REST, GraphQL, gh
-and MCP as an agent. Status words: **works**, **partial** (what's missing is said), **missing** (the
-old path had it, main doesn't), **removed on purpose** (taken out by a recorded product decision; the
-row says which, so the owner can judge whether that was right), **never landed**, **not exercised**
-(and why).
+**Status of this file: issues are exercised; pull requests, attention and search are in progress. A row
+without evidence is not yet checked.**
 
-_In progress: the inventory below is complete; rows are being exercised._
+How it was exercised: a sandbox repository of ines's with two agents of hers as writers, so nothing in
+the seeded story was changed; seeded repositories (geo/atlas) only read. As a person: the pages in a
+headless browser, by clicking and filling what a person would. As an agent: REST with the agent's
+token, GitHub's own `gh` CLI (unmodified, pointed at the instance), GraphQL, and MCP.
 
-## Inventory (old path), to be exercised
+Status words: **works**; **partial** (what's missing is said); **missing** (the old path had it, main
+doesn't, and people or agents need it); **never landed** (GitHub has it, githost's pages imply it, the old path never had it).
 
-Issues: list (state tabs, label/assignee/milestone/author filters, paging), new issue (labels,
-assignees, milestone for triagers), issue page (edit title/body, comments edit/delete, reactions,
-close completed / not planned, reopen, sidebar assignees/labels/milestone, type read-only, linked PRs,
-participants, timeline with cross-references, lock shown), the @mention reach line, issue types (org
-settings), labels and milestones (REST), sub-issues (REST/GraphQL), similar issues while typing.
+Two issue systems: githost has database issues (`/issues/<n>`, REST, gh) and the file-backed record's
+issue files (`/issues/<path>.md`, opened through `/api/repos/<o>/<r>/conversations`). This file covers
+the database issues; issue files are in `record-projects.md`.
 
-Pull requests: list (repo and /pulls), new from compare and recent pushes, page header and whose-move,
-edit, conversation with reviews and line threads, files view with line comments (single / start a
-review), suggestions and apply, pending comments, review form (approve, request changes, ask someone,
-comment, discard), draft / ready, merge box (methods, commit message, conflicts, overlaps, checks,
-approve and run), merge queue (enqueue, dequeue, queue page), auto-merge, ask to rebase, close /
-reopen, commits tab; REST threads/resolution, dismissals, requested reviewers, suggestions.
+## Issues
 
-Conversation, notifications and attention: home ("for you": decisions asked of you, awaiting review,
-ready to merge, in progress), /activity, /notifications (views, repo filter, read, done, mute, read
-all, messages), message page and reply, new message, settings/notifications (devices, quiet hours,
-mutes), watches (file/folder/repo/project buttons, settings/watching), conversations API, mentions.
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Open an issue with labels, assignees, milestone (page) | issues/new | works | Filled the form as ines with a label, an agent assignee and a milestone; the issue page showed all three, and the timeline recorded each. | | collab |
+| Open, edit, close (completed / not planned), reopen (REST, gh) | issues routes | works | Agent token: POST, PATCH title/state/state_reason, reopen all answered as GitHub does; `gh issue create`, `comment`, `edit --add-label/--remove-label`, `close --reason "not planned"`, `reopen` all succeeded. | | collab |
+| View an issue with gh (`gh issue view`) | GraphQL | partial | `gh issue view` fails on any issue with an agent assignee: "Int cannot represent non 32-bit signed integer value: 1099511628801 (repository.issue.assignees.nodes.0.databaseId)". Same on the seeded geo/atlas #6. An issue with only people assigned views fine; `gh pr view` of an agent-authored PR works. | Agents' account ids don't fit GraphQL `Int` `databaseId`, so gh can't show an issue an agent is assigned to: the main way an agent reads its assignment through gh. | platform |
+| Edit title and body (page) | issue page, ?edit=1 | works | Changed both; "renamed" appeared in the timeline; persisted on reload. | | collab |
+| Comment, edit and delete a comment (page) | Composer, comment menu | works | Posted, edited (shows "edited"), deleted with the confirm step; each persisted. | | collab |
+| Comment, edit, delete a comment (REST) | issues/comments routes | works | POST, PATCH, DELETE on an agent token; repo-wide comment list answers. | | collab |
+| Reactions (page) | Reactions | partial | Added a reaction from the picker; it showed with a count. Clicking it again doesn't remove it. | No way to remove your reaction on the page (the old page didn't have one either; GitHub toggles). | collab |
+| Reactions (REST) | issues reactions routes | works | Added and removed on an issue and on a comment; the list reflected each. | | collab |
+| Labels and milestones: create, edit, list, set on an issue | labels, milestones routes; sidebar | works | Created labels and a milestone with an agent token; edited a label's color; in the page's sidebar added a label, made a new one inline, set assignees, removed the milestone; each recorded and persisted. REST add/remove label and assignee work. | | collab |
+| Close or reopen from the page | Composer | works | Closed as not planned with a comment; reopened. One reopen click during heavy shared use returned to the page with no confirmation and the issue still closed; repeated, it reopened with "Reopened". | When an action fails (likely the shared token's secondary rate limit), the page says nothing. | design |
+| Lock and unlock | REST only (page showed lock, had no control) | partial | REST lock/unlock as the owner work and the timeline shows them. `active_lock_reason` reads null after locking with "resolved". The page has no lock control (nor had the old one; GitHub does). | `active_lock_reason` isn't returned; no lock control on the page. | collab |
+| Timeline and events (REST, page) | timeline, EventRow | works | `/timeline` and `/events` list milestoned, labeled, assigned, renamed, closed, reopened, commented, locked, cross-referenced; the page draws each. | | collab |
+| Cross-references | refs | works | "#1" in a comment on #2 put "mentioned this in issue … #2" on #1's timeline. | | collab |
+| Sub-issues and parent | REST sub_issues; sidebar | works | REST: added #3 under #1, listed it, read #3's parent; the page shows "0 of 1 sub-issues done" and an Edit parent control. | | collab |
+| Issue types | read-only in sidebar; org types | partial | Org issue types list (Task, Bug, Feature) and org settings page exist; the new-issue form and the sidebar have no type picker. | Choosing a type on the page (the old page didn't either; GitHub does). | collab |
+| Issue templates | never existed | never landed | No templates on the new-issue page, no `.github/ISSUE_TEMPLATE` reading. | Templates and forms, as GitHub has. | collab |
+| Issues list: state tabs, label/assignee/milestone/author filters | issues index | works | Each filter narrowed correctly; "Clear filters" shows. | | collab |
+| Issues list: search box and sort | never existed | never landed | `?q=` is ignored; no sort. GitHub's list is driven by a query box. | A filter box with GitHub's qualifiers, and sort. | collab |
+| Issues list empty state | issues index | partial | Says "through the API: POST /api/repos/ines/parity-collab/issues"; that path answers 404 (the API is `/api/v3/repos/…/issues`). | The hint names a route that doesn't exist. | design |
+| Participants, linked pull requests, per-issue subscribe | sidebar | works | Sidebar shows participants, Development (linked PRs), and an Unsubscribe button with the reason. | | collab |
+| Mention reach line (as you type @agent, when it will read it) | Reach component | partial | Typing "@ines/builder-7 hi" in a comment box draws nothing and makes no request: the line's mention pattern doesn't accept `owner/name`, which every agent's login now is. After posting, the timeline does say "asked collab-auditor-2 to look now … hasn't heard it yet". | The live line never shows for an agent. | collab |
+| Similar issues while typing a title | SimilarIssues island (issue files) | not exercised here | Belonged to the issue-file form; see record-projects.md. | | collab |
+| Search issues from gh (`gh issue list --search`, `gh search issues`) | never existed (no GraphQL `search`) | never landed | Both fail: "Cannot query field "search" on type "Query"". The old GraphQL schema had no `search` either. REST `/search/issues` exists (exercised under Search). | GraphQL `search`, which gh uses for every `--search`. | platform |
+| Conversations API (list, read, add/edit/delete entries, promote, close) | conversations routes, over issue files and database issues | partial | Main keeps only POST `/api/repos/<o>/<r>/conversations`, which opens issue files; GET answers 404. Database issues are fully served by REST, so for them nothing is lost. | The rest belonged to issue files: see record-projects.md. | collab |
 
-Decisions and overlaps: ask_decision / decide / decision / record_reported_decision and the decision
-page; decisions REST; overlaps (merge box and REST/MCP).
+## Pull requests (in progress)
 
-Search: /search involving-you tab with qualifiers, repo search issues and pulls tabs, REST
-search/issues, MCP search.
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Open from compare, or from "recently pushed" (page) | compare, RecentPushes | works | Pulls page listed my two recently pushed branches with "Compare & pull request"; the compare page's form opened #7 with title and body; "Create draft" is offered. | | collab |
+| Open (REST, gh) | pulls routes | works | REST POST on an agent token opened #4; `gh pr create` opened #5. | | collab |
+| Overlaps on the merge box | MergeBox | works | #7's merge box showed "Other branches changing these files: collab-auditor · feat-c · #5 · README.md". | | collab |
