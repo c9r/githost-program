@@ -7,11 +7,10 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 STATUS.md.
 
 ## The program's direction
-githost has grown as special cases, one incident at a time, instead of a platform of a few general mechanisms,
-compatible with GitHub and built for agents as well as people. Turning it into that platform is the program's work.
-architect holds the map, and each project moves its own area onto it, in the order it judges best. That includes
-the program's own tools: the program lands through githost's merge queue, not a script of its own. Nothing is "first
-priority" by declaration. The only thing with a deadline is cs-2, which protects the owner's login and is already landing.
+The charter's purpose, as it's written there (CHARTER.md), not a summary of it. Read it, and the principles, before
+deciding anything. What githost has today falls short of it: special cases grown one incident at a time instead of a
+few general mechanisms people can hold in mind. architect holds the map of those mechanisms. cs-2, which protects the
+owner's login, is the one deadline.
 
 ## Where things stand (2026-12-17, about 9:30 AM Pacific)
 - **githost.ai** runs main 29f951fd7 (deployed about 7:35 AM). githost main is green. Pre-production: every lead has every
