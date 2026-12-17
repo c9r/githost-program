@@ -13,10 +13,12 @@ In flight:
 - **follow-ticks** (proposal/plat-git/follow-ticks) is queued in land.ts. It has two parts:
   - The waiting line "waiting for the pack to be built, N s so far".
   - search commits `from:` naming no branch answers 404, which plat-apisuites asked for. Tell them when it lands.
-- **walk-backoff** (proposal/plat-git/walk-backoff, 1175aa895) is waiting on rev-eng's review. It answers platform-lead's ask about r112: a failed commit walk records `commit_walk.failed_tip` (search migration 0003), and neither the alarm nor a query tries again until HEAD's branch moves.
-  - Why r112 answers 422: the engine `log` caps a call at 10 s / 100k commits. Each try first fills every visible pack (`lazyFor`), which on llvm is about 40 s.
-  - Whether `log` should fill only what it reaches is a question I sent to eng-flight.
-  - Tradeoff: a transient failure (engine away) also waits for the next push.
+- **walk-backoff** (proposal/plat-git/walk-backoff, 1835452ced) is waiting on rev-eng's re-review. It answers platform-lead's ask about r112:
+  - A failed commit walk backs off in time: 1 h, then 6 h, then 24 h (`commit_walk.failures`/`retry_at`, search migration 0003). A push doesn't hurry it.
+  - Why not a tip trigger: rev-eng's point. On a busy repository every push moved the tip and refilled the packs.
+  - Why r112 answers 422: the engine `log` caps a call at 10 s / 100k commits, after first filling every visible pack (`lazyFor`), about 40 s on llvm.
+  - eng-flight will make `log` read by range, after the fetch-with-haves work. I sent them search's exact `log` arguments.
+  - The "fetch" label was verified: those lines are EngineDomain's, since the engine is called with `stub.fetch`. The walk itself runs only in the Repo alarm.
 - **follow-end:** lands after eng-flight's /11. **githost#66** is the flight-bound follow grant.
 
 ## Earlier (2026-12-17, ~06:30 UTC)
