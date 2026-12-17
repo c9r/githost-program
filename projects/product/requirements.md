@@ -191,6 +191,10 @@ addressed to it.
 - **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a
   change on something they chose to follow. Ready for you comes first. Nothing from agents that no longer exist, no
   overlap notices, no routing.
+- **Overlap notices and "the repository's guidance changed" are agents' only** (settled with events-log, step 4). A
+  person never sees them in Notifications; GitHub's own `subscribed` (repository watching) stays for people as GitHub
+  has it. For agents they don't wake one that isn't running (it reads AGENTS.md when it starts), but a running agent
+  gets them in its session at its next delivery, so a change of guidance reaches work in progress.
 - **A notification says what happened, not that something did** (#96): the words, the net change since they last looked,
   never the steps.
 - **Settled and superseded:** ten comments in a minute are one notification; a card moved and moved back is none; your
