@@ -350,7 +350,13 @@ function stop(why: string): never {
 if (!hold) {
   const self = new URL(import.meta.url).pathname;
   const top = process.env.LAND_PROGRAM ?? git("-C", dirname(self), "rev-parse", "--show-toplevel").out;
-  const fetched = top !== "" && git("-C", top, "fetch", "-q", "origin", "project/platform").ok;
+  // Lands side by side fetch into one program clone at once, and git refuses the second while the first holds its
+  // lock: a few tries, a second apart, before a run says it can't compare (plat-d1's two dry runs, 2026-12-17).
+  let fetched = false;
+  for (let i = 0; i < 5 && top !== "" && !fetched; i++) {
+    if (i > 0) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000 + Math.floor(Math.random() * 1000));
+    fetched = git("-C", top, "fetch", "-q", "origin", "project/platform").ok;
+  }
   const kept = fetched ? git("-C", top, "rev-parse", "FETCH_HEAD:projects/platform/tools/land.ts") : undefined;
   const ours = git("hash-object", self);
   if (kept === undefined || !kept.ok || !ours.ok)
