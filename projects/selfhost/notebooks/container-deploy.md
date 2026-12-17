@@ -94,6 +94,34 @@ Container stdout: a Container application keeps its own observability setting, n
 lines never reached Workers Logs (`cf o11y telemetry query` finds Workers' lines only). proposal/sh-cfdeploy/
 container-logs sets logs on for the engine and readers (agent and CI stay off: they print what their session runs).
 
+## The first backup (2026-12-16, 23:40–00:00 UTC)
+
+- **Starting one without waiting an hour:** main has no on-demand route, and the engine's cron is `17 * * * *`. So set
+  gh-engine's schedule to `* * * * *` (`PUT /accounts/<A>/workers/scripts/gh-engine/schedules`, body
+  `[{"cron":"* * * * *"}]`), watch Workers Logs for `backup:`, and set it back to `17 * * * *` once it starts.
+  The schedules API makes no new version.
+- **It refused:** `backup: not started: this upload of the engine has no commit as its version tag`. Setting the
+  four BACKUP_R2_* secrets with wrangler at 23:39:50 made a new gh-engine version (`triggered_by: secret`) with
+  no `workers/tag`. It kept every plain var (checked: CLAUDE_API, RUNNER_GATEWAY). The cron went back to
+  `17 * * * *` at 23:49, so the first backup runs at the first :17 after the next deploy, which carries
+  export-upgrade.
+- **The fix:** the deploy sets `GITHOST_COMMIT` as a plain var on every Worker (proposal/sh-cfdeploy/commit-var,
+  for review), and every reader takes the tag, then the var (port-backup-auth,
+  `codeVersionOf(VERSION, GITHOST_COMMIT)`). Until both land, set secrets, then redeploy.
+
+## R2 readings, gh-packs `packs/r<id>/` (r23 githost, r24 program)
+
+| time  | repo | objects | MiB     | covers (MiB)  | idx-less |
+|-------|------|---------|---------|---------------|----------|
+| 23:48 | r23  | 2,739   | 8,220.6 | 16 (3,733.9)  | 0        |
+| 23:48 | r24  | 373     | 5,366.8 | 30 (3,965.4)  | 22       |
+| 00:00 | r24  | 191     | 2,694.5 | 12 (1,325.8)  | 1        |
+
+Idx-less packs on r24 come from two sources. Failed receives (23:00–23:38) are collected through
+receive-expire. API commits (commit_files) never get an `.idx`, since only the Container writes one; they stay
+listed until a repack merges them, and a fill indexes them itself (plat-mainfix). r2sum's list paginates
+through `result_info`; without that, it stops at 1,000.
+
 ## Next
 
 - Next githost.ai deploy, Workers + engine: shallow-fetch 3335ba1e3, error-text 9b25b5879, 166, plat-pack's cover
