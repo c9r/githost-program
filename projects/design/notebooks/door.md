@@ -89,3 +89,5 @@ design-head's word for door: land what's built, hold new work. New work follows 
   - one refusal page: /-/refused and 500.astro's 403 branch, with a way back;
   - the octicon sprite and a single logo drawing;
   - anything that would need a page to read data no route serves.
+
+**door/2 review (plat-fetch, 2026-12-17).** door/2 matches seal-fields-in-a-rollout.md: every claims-* 503 is caught, a 401 seal refusal stays a refusal, and it retries once, then answers 503. Nit, held: withGrant counts a changeover against the same `pending` counter as grant-pending, so a call that already waited on grant-pending shows "updating" without waiting for the changeover. That's harmless, because the page reloads itself in 15 s.
