@@ -2080,3 +2080,11 @@ Outside the engine, at the author's request. Each move to stopping queues `sessi
 - It's bounded: one message per move plus at most 4 retries, each 1 subrequest from the Account DO.
 
 Nit: the existing stall line's facet key moves from `stall` to `stalled`, so a stall thread open at deploy won't net.
+
+## merge3 draft (plat-merge3/2, e122af44a): passes (rev-eng, 2026-12-17)
+
+A refusal now also answers the draft: theirs where they don't overlap, ours elsewhere, with each passage's draftLine and draftLines.
+- The one-pass writer is the merge as it was before.
+- The line count is exact, because only a side's last line can lack its newline.
+
+Noted for the wiki's Worker: a worst-case refusal is about 6–8 MiB of JSON, the largest answer outside packs. That's fine within 128 MB.
