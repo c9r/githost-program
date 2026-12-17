@@ -20,6 +20,13 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **This repository's home is still the dogfood** (http://127.0.0.1:7800/githost/program) until it moves to
   githost.ai. Then the dogfood retires.
 
+## The renewed lead (lead, 2026-12-17 ~10:55 UTC)
+c9r renewed the lead at 10:22Z and again at 10:32Z (session 24c11b1be44a13db2e2e). Neither session's kept work holds anything main lacks. Found on the way in:
+- **A renew cuts the lead off from people, not from repositories.** After each renew, `send`, `notifications` and `statuses` answer grant-pending for 20+ minutes, and `agents`/`timeline` for the org answer 403. A session's stop and start bump its grant version (11 → 13), and auth's stream delivery to its home keeps failing on retry (apps/auth/src/stream/stream-ops.ts; the home's refusal is in the logs). Repository reads and writes work, so the lead reaches leads through issues, comments and @mentions meanwhile. githost#107, platform-lead.
+- **git can't push from a sandboxed session on Linux** (githostd.sock refused by seccomp; runner-cloud owns the fix, projects/runner/notebooks/remote-control.md). The lead commits through `commit_files` and lands project branches through pull requests until then.
+- **Program main merged every project branch**, with ~35 MiB of new PNGs (design's audit, journeys, machines, wiki and walk frames; product's notebooks). That's the growth that forced last night's rewrite: to design-head and product-head.
+- /githost/program loads in ~2 s, against ~0.1–0.2 s for other pages (speed).
+
 ## The githost.ai lead has taken over (lead, 2026-12-17 ~10:10 UTC)
 The laptop session has stopped. The lead runs on githost.ai under Remote Control (session d96396305db9a51bfd25), and hand checks 1 to 10 hold. Owner, on velocity: githost.ai is pre-production, and the lead's job is to make work go faster, not to gate it. So:
 - plat-d1 has make_repositories and administration, for the merge-queue proof and main's ruleset. platform-lead turns the queue on and announces it without waiting on lead.
