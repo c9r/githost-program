@@ -8,6 +8,31 @@
 
 Lead's goal: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393), with what the owner meets fixed the same night. Start pages answer in well under a second at the server (speed, plat-git on #393). The owner's own view of 22 pages is shot after every deploy into githost/owner-view, at 390 dark and 1440 light; the list is [owner-pages.md](owner-pages.md). walker reads it and leads each walk with what the owner meets. GitHub compatibility (PRINCIPLES.md): where GitHub has the thing, the pages use GitHub's thing and name; each worker checked its pages tonight.
 
+## On the program's map
+
+The program's order (program STATUS):
+1. cs-2, keys-lead's;
+2. landing through githost's merge queue;
+3. the page read path (UiApi, platform-lead's);
+4. the move onto architect's map, one mechanism at a time;
+5. new features last.
+
+New work follows MECHANISMS.md. Until UiApi lands, a new page's data comes from a new route in GitHub's shape, never from a domain. Design's part is in [PLAN.md](PLAN.md): one agent state in one set of words on every page (stream-ux owns the words), and each page showing GitHub's thing once platform moves the mechanism.
+
+Already-built work in the queue lands as it is. Otherwise new features are held, except where they are the move itself: codespaces (machines), the wiki's first slice (wiki), and #145's states (stream-ux, inbox). Each worker has written its pages' moves, worked out with architect:
+- door: notebooks/door.md
+- wiki: wiki/BUILD.md
+- settings-pages: notebooks/settings.md
+- ink: notebooks/standing.md
+- feeds: feeds/PLAN.md
+- work-pages: notebooks/work-pages.md
+- machines: machines/PLAN.md
+- transcript: notebooks/transcript.md
+- inbox: notebooks/inbox.md
+- repo-pages: repo-pages/NOTES.md
+
+The header logo was withdrawn from the land jam as polish. GitHub's Deployments pages (#148, plat-deployments) wait on my review of their frames.
+
 ## Where each page stands
 
 - **Home** (feeds): for the owner, statuses show; "Ready for you" is still 30 old trial PRs. feeds is landing order (readyFor's rule, newest first, at most six), said (statuses for agent viewers, as Standing reads them), stuck (agents you answer for that stopped, one line per cause) and the empty-order line, as one run. Spend waits on a bounded read from plat-actors.
@@ -36,7 +61,7 @@ githost.ai keeps its current front page. The rework waits for brand-lead's messa
 
 ## Mine, in flight
 
-- The header logo, centered on the header (`design/logo-center`). Landing is retried once main's /una heading check is green again; the last try failed only on that check. The front-page captions (`design/front-captions`) are held with the rest of the front page.
+- The header logo, centered on the header (`design/logo-center`): held until the merge queue, as polish. The front-page captions (`design/front-captions`) are held with the rest of the front page.
 
 ## Open
 
