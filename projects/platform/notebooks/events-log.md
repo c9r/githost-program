@@ -30,7 +30,7 @@ something they answer for" (requirements §6) is product's to say.
 
 ## Piece 2: the stream (design)
 
-**The log is the one outbox.** A write appends its log row and ensures one `events/fanout` message (floor-queue's
+**The log is the one outbox.** A write appends its log row and ensures one `replication/fanout` message (floor-queue's
 coalescing: one per Repo while it waits, 0 W on a repeat). Everything that used to be put on a destination's outbox
 outside an event (watch copies, decisions, overlap and retention notices, a pushhook's check, notify's later pages, the
 Tenant's facts and review entries) is appended as an internal `stream.put` log row, so one ordered path carries all of
@@ -39,7 +39,7 @@ it, and the writer's cost is the same constant either way.
 **The fan-out** (alarm) reads a page of the log after a one-row cursor, computes each event's items (the Tenant's
 translation, notify's recipients) then, groups them by destination object, and calls each destination once. A
 destination that answers pays nothing on the Repo: no row per recipient. Only a failed destination gets rows: a
-`stream_behind` cursor and its items held in `stream_held`, retried by one coalesced `stream/retry` keyed by it; while
+`stream_behind` cursor and its items held in `stream_held`, retried by one coalesced `replication/retry` keyed by it; while
 behind, its new items join the held ones so order holds. So the Repo's per-destination cursors exist only while a
 destination is behind, and the receiving side keeps the one cursor per sender it always had.
 
@@ -64,9 +64,13 @@ own put rows are dropped, not kept. The newest row always stays. The step is the
 the oldest remaining row leaves the window, never more than daily otherwise. Not done: reading segments back (the
 events API serves 90 days, as GitHub's does) and carrying segments in an export.
 
-**What computing at fan-out changes** (seen in tests): recipients and the Tenant's entries are read when the
-fan-out runs, normally the alarm just after the write, so a write that records several events is read whole. An
-issue opened with an assignee tells the assignee of both `opened` and `assigned` (one thread, settled into one
-line, where before only `assigned`); a label renamed then deleted before the alarm sends its final state twice.
-The Tenant's copies converge either way. Assumed, not checked: that nobody needs a feed row's title as of the
-event rather than as of the fan-out (GitHub's own notifications are asynchronous the same way).
+**Sends are computed when the event is recorded, not at fan-out.** Computing them at fan-out (tried first) broke
+requirements §6 in four tests: incremental state, quoting a deleted comment, an undone change not cancelling, and an
+assignee told twice. So the write computes its items (translation, recipients) in its own transaction and stores them
+on its log row (`sends`, no extra row); the fan-out only groups and sends. The exceptions are the Tenant's facts and
+review entries, which are snapshots and are read at send time. The messages are `replication/fanout` and
+`replication/retry`, because the Repo's queue dispatches by prefix and has no `events/` prefix.
+
+**Overlap and guidance notices** (settled with product-head): they're agents-only. overlap-ops.ts already tells only
+agents with open work, never a person. `subscribed` is in_it, so it doesn't wake. A running agent has to get the
+notice in its session at its next delivery; that's delivery's side.
