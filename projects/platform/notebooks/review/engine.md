@@ -2126,6 +2126,13 @@ Should: a multipart object (a pack over 32 MiB) has no R2 checksum, so every run
 
 Nit: an unawaited digest rejection when uploadPart throws.
 
+Both were closed. The nit was fixed. The should went to pack-marker (cee0b9013), which passes.
+- customMetadata was rejected: it would vouch for an object before proof, irrevocably under the lock (port-backup-auth's catch).
+- Instead, a `<key>.sha256` marker is written only after the read-back proves the object, as a verified whole write.
+- HEAD reads the marker before the object, and answers a mismatched marker as it is.
+- Worst path: 3 subrequests.
+- A pack in parts is now read once a week, not once a run.
+
 ## size-restart (runner-cloud, c41ba1702): passes (rev-eng, 2026-12-17)
 
 Routed to me by platform-lead: the runner queue and the engine env. A session-running job is held back for up to 3 minutes from an idle container of another size (GITHOST_SIZE), so that container ends and the next boots at the asked size. A container's end now boots the next when jobs are queued.
