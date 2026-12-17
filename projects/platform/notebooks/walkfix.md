@@ -56,6 +56,17 @@ cookie jar. Then curl any page with the jar: status, time, and the page's text.
 | Archived repositories are read-only (can.ts: every write action refused with GitHub's message; `pushes` false) | plat-walkfix, proposal/plat-walkfix/4, rev-auth passed; the wiki half is plat-wiki's | landing, in /2's batch |
 | githost#133: whoever creates a Project is its admin; the org's admins are admins of every Project in it | plat-walkfix, proposal/plat-walkfix/5, rev-auth passed | landing, in /2's batch |
 | githost#134: retiring or revoking an agent drops its Project roles (stops saga) | plat-walkfix | next, once #133 is live |
+| githost#135: a read that fails says so on the page, never as an empty list | split: feeds (Home; Standing's own-Tenant statuses), back-page (/agents), plat-walkfix (agent page On card, Notifications' `withheld`, a mock to fail a named read) | proposed to them; my half not started (branch proposal/plat-walkfix/6 is empty) |
+
+#135's map, so whoever picks it up doesn't redo it. Each of these turns a refused read into an empty state the viewer is entitled not to see:
+- **Home:** `home/agents.ts:43,59` (onTenant). The results are "No agents at work yet" and "Hasn't said what it's on.". Also `home/read.ts:212` firstRunOf, which swallows every error.
+- **/agents:** `people-index.ts:153` (unlessRefused). It can show "Only X sees X's agents." to X. Also `index.astro:51-52`, which swallows every error on the events reads.
+- **Standing:** `standing/agents.ts:105-121`, the viewer's own latestStatuses. It can end at "Nothing here yet".
+- **Agent page:** `profile.ts:867`, a refused stream for someone the agent answers to. The On card is dropped silently. Also `profile.ts:820` listRunners, which swallows everything below 500.
+- **Notifications:** nothing is swallowed, but the page never reads `withheld`.
+- **Test trap:** the web mock has no `/statuses/latest`, so Home's ui.test passes on a swallowed 404.
+
+The rule: a null means "not yours" only where the viewer may legitimately not read it. Where they're entitled to it (their own Tenant, their orgs, their own agents), the page says "Couldn't read … just now", in a Blankslate in that section's place.
 
 What #133 decided, and why:
 - **The creator's admin is a collaborator row**, not a bypass. It's changed and capped like any other row.
