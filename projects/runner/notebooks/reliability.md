@@ -392,6 +392,26 @@ Three pieces, each in its own worktree and landed through land.ts:
 
 Measurements: to follow below as each piece goes live.
 
+**CI jobs that go quiet (runner-cloud's items, 2026-12-17).**
+- **#131, the log stall** (`runner-reliable/gwsink`). GwSink posted each live log part from the step's output loop itself, at
+  up to 4 tries × 120 s, with failures only on the runner's stderr. Each time, the log stopped 10 s to 2 min in (runs 880, 890,
+  929, 939). Now:
+  - `log::Poster` posts the parts from a thread of its own through a bounded queue of 16.
+  - A part refused or dropped is said in the job's own log: `##[warning]Live log part N wasn't posted (… githost answered
+    413)` or `… was dropped: 16 parts were already waiting on githost`.
+  - A finishing job waits at most 30 s for queued parts.
+  - Test: a gateway that hangs on its first part. 20 parts written and the job finished in well under 5 s.
+- **Why the pump's 15-minute "nothing heard" never fired for job 2054** (silent 12:47–13:38). The runner's `Reports` thread
+  re-sends the last status whenever the main thread hasn't reported, by design, so a long checkout doesn't look dead. It does
+  so until the job's own time runs out. ci-http's `heard()` counts every report, so a stuck main thread looked alive.
+  - Fix (`runner-reliable/stuck`): `Last.own` keeps the main thread's own last report. After 20 minutes of only re-sent
+    reports, the job ends failed from the runner, with its running step failed and a failure annotation, "The runner got
+    stuck: … no progress for N minutes during step K (name)".
+  - **Gap, named:** "stuck" here means no report of the runner's own, not no progress. A checkout, cache restore or save,
+    service image pull or artifact upload that runs past 20 minutes is taken as stuck. The right fix has each of those update
+    `own` as bytes move. Several run as subprocesses (git, docker), so that means reading their progress. It isn't done. A
+    quiet step is unaffected, because the step loop reports every heartbeat.
+
 ## To remove when done
 
 Worker `githost-probe-standin` (reliable-standin.githost.ai, try's stand-in Claude) after the try run. Worker `githost-probe-reliable` (reliable-probe.githost.ai, with its container application and images; about $1.50 a
