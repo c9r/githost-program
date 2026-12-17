@@ -12,8 +12,17 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
   `GITHOST_COMMIT` and every version reader falls back to it). Then #364 (a)'s key reads weren't on the backup's
   allowlist, so every repository would 403 (export-keys-read, dfd92d9cc). The cron was paused so a doomed run couldn't
   push the real one back 3 h. aab42c5d8 settled 02:19 (44 of 44 pushes through the changeover), then a Workers-only
-  deploy of 7f3646b21 at 02:21; the cron returns to `17 * * * *` and the first real run is due 03:17, then a local
-  restore (sh-sysdog).
+  deploy of 7f3646b21 at 02:21. The deploy reset the cron, so a run started at 02:17 anyway. **It made githost.ai's
+  first backup, a partial one:** `githost-backups/githost.ai/backups/20261217T024837Z-aab42c5d8c8c`, 67 repositories
+  and 138 accounts, 2,837 MiB, 2,226 s; 12 failed. Ten failed on the key-read 403 before 02:22. githost/githost failed
+  because the 02:21 deploy's export-upgrade dropped its snapshot mid-download (`no such export`, 2 s after the drop):
+  **any deploy that changes the repo Worker during a run drops every snapshot still downloading.** One more,
+  plain-actions, failed on a row count (2 read, 3 in the snapshot), which plat-d1 is checking. The `packs/{key}/` in
+  export paths is by design. Then a Workers-only deploy of main 549d5b5ae (due-on-deploy, 165) at 02:55; the full run
+  starts 03:17, and **nothing deploys to githost.ai while a run is going** (sh-cfdeploy holds it; platform-lead
+  agrees) until a run survives a deploy: sh-sysdog's export-retry (backup.ts retries once on a fresh export,
+  accepted) and plat-d1's call on whether export-upgrade spares a snapshot being read. binding-upload and
+  port-backup-auth's admin backup routes (read the last run, run now) land after the full run is green, on their own.
 - **githost.ai runs main 623da49b1** (settled 23:35:41 UTC 2026-12-16; #37, /5, unrefuse; end check passed;
   44 of 45 pushes through the changeover, the one failure an engine restart under a receive, with plat-git).
 - **Program's writes 500'd ~23:25–23:45:** `setPushedAt` on r24 threw with no message. The cause was a backup export of
