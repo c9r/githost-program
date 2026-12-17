@@ -37,6 +37,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
   - whether it's running, asleep, stopped or failed, and why;
   - what it has spent of its budget;
   - its recent work in people's terms: PRs, issues and statuses, never ref plumbing.
+  - what it may use: the saved keys it can use, and whether it holds your Claude login for Remote Control, each with taking it away one step off (keys-lead).
 - **Does:**
   - sends it a note;
   - when a note isn't enough, opens a live conversation with it (Remote Control) from the "On" card, beside the note box rather than behind a menu;
@@ -47,7 +48,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 ## 4. Hand over new work
 
 - **Starts:** the board or an issue.
-- **Does:** puts it in the order (its rank on the board), then assigns it to an agent or starts one with that issue as its goal and a budget.
+- **Does:** puts it in the order (its rank on the board), then assigns it to an agent or starts one with that issue as its goal, a budget, and the keys it needs, so its first act isn't an ask for a key (keys-lead).
 - **Learns:** that the agent has started and said what it's on.
 - **Pages:** Projects board, issue, start agent.
 - **Fails when:** starting an agent from an issue takes a detour, or the order isn't visible on the board.
@@ -55,7 +56,7 @@ The person is someone who runs a program of dozens of agents: the owner tonight,
 ## 5. Be told only what matters
 
 - **What reaches a person at all:**
-  - an ask of them: a review request, a mention, or an agent that can't go on without them;
+  - an ask of them: a review request, a mention, an agent's ask for a key, or an agent that can't go on without them;
   - a failure in something they answer for;
   - a change on something they chose to follow.
 
