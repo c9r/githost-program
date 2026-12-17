@@ -126,7 +126,7 @@ with `event`, `triggering_actor`, `status`, `conclusion`; cancel and re-run; app
 (GitHub Enterprise Server's) for refusing a push.
 
 **An agent's session is a run.** What started it is the run's `event` and `triggering_actor` (an assignment is `issues`
-/`assigned`, a start by hand `workflow_dispatch`). How it ended is its `conclusion` plus a message. Ending one is cancel,
+/`assigned`, a start by hand `workflow_dispatch`). How it ended is its `conclusion` plus a message and a cause from one causes table (asleep is a `status`, `waiting`, never a conclusion). Ending one is cancel,
 and renew is a re-run.
 
 The **harness** (Claude Code today) is a property of an agent's run, like a job's container image, not a branch in the
