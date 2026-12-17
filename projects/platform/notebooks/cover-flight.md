@@ -183,6 +183,40 @@ reaches, the same condition planClone's whole-clone stream rests on today. RepoD
   every ref anyway, and only such a reader gets a cover (rev-auth's condition, unchanged).
 - **The caps still hold:** MAX_PACK_OBJECTS and the flight's 2.5 GiB (the size bar's separate problem).
 
+**rev-wire's review (04:40): the wire claims hold, with these taken:**
+- **Duplicates, measured with git 2.47.3:** `index-pack --stdin` accepts one id twice, and `--strict` refuses it
+  ("The same object … appears twice"). fetch and clone pass `--strict` under fetch/transfer.fsckObjects, so dropping
+  duplicates is needed.
+- **OFS offsets use git's own encoding,** not LEB128: per continuation byte, `ofs = ((ofs + 1) << 7) | (c & 0x7f)`.
+  Test distances 127, 128, 16511 and 16512. The type/size header is copied unchanged.
+- **A dropped base's delta:** either REF_DELTA (type 6 → 7, the 20-byte id in place of the offset) or, simpler, an
+  OFS_DELTA to the kept copy's new position (always earlier, and the merge already has id → new offset). I'll take
+  the OFS form.
+- **No delta cycle:** an object's kept copy is in the first pack holding it. Its base is in that same pack (stored
+  packs are self-contained), so the base's kept copy is in that pack or an earlier one. A chain never moves to a
+  later pack, and within a pack it follows that pack's acyclic chain. That holds only if "first" is the stream's
+  order. Test: an object deltified in opposite directions in two packs.
+- **REF_DELTA order** doesn't matter: index-pack defers unresolved ref-deltas to the end.
+- **64-bit idx offsets:** packs over 2 GiB (llvm-project) keep offsets in the large-offset table, and entry bounds
+  must read it.
+- **CRC32 per entry** (in the idx v2), checked on copy before any rewrite. A mismatch fails the job before the entry
+  goes out (rev-eng too).
+- **ofs-delta:** the stream carries OFS_DELTAs, as concat does today. Keep the cover's existing gate for clients that
+  didn't ask for it.
+- **Rests on:** every visible pack being self-contained (receive's no-thin, gix bundle writes, imports). Not checked
+  against every writer.
+
+**rev-eng's engine review (04:35), taken:**
+- a k-way merge over the sorted idx files (a heap of one cursor per pack), with a per-pack bitset of dropped entries,
+  never a hash set of every id;
+- per pack in stream order, its offset → position table and new offsets;
+- the permit weighed by the largest pack's table plus 64 MiB, not `build_weight(all)`;
+- ordered read-ahead of packs and idx files under FILL_STREAMS with a bounded buffer. Fetching 1,926 idx files on
+  r23 is about 30 s, which isn't seconds until cover-merge brings the count down (assumed; measure after it);
+- `reheaded` only when every visible pack has a stored `.idx`;
+- a move away under any prefix during the build fails it.
+Nothing is filled, so flight-first's disk and permit questions don't arise for a re-headed cover.
+
 **rev-auth's conditions (04:25), taken:**
 1. **"Every ref" means exactly what an unrestricted reader is advertised.** The served-check and the clean test read
    the advertisement itself (GitSql.selectAdvertised with no prefix filter), not a hand list. So no ref githost keeps
