@@ -449,9 +449,9 @@ const pages: Record<string, string> = {
   "w1-home": reading({
     key: "Home",
     md: md("Home.md"),
-    edited: { by: "githost/lead", when: "yesterday at 9:12 pm", edits: 31, authors: 3 },
-    next: "Principles",
-    note: `<p><b>The Wiki tab: Home.</b> githost/githost's wiki opens on its Home page, which for this program is the charter. The sidebar is the program's own _Sidebar page: its headings are the groups, and a nested list is a section that opens, with the current one open. The page reads like /docs: the same column, type, outline and previous and next, taken from the sidebar's order. The byline says who last edited it and when, in the reader's zone; History is one step away.</p>`,
+    edited: { by: "githost/lead", when: "4 min ago", edits: 12, authors: 2 },
+    next: "Status",
+    note: `<p><b>The Wiki tab: Home.</b> githost/githost's wiki opens on its Home page: what the program is, where to look, and how to write here. The charter isn't a wiki page: it's AGENTS.md at the root of the code, which every agent reads first (lead, from the owner, on #395), and Home links to it. The sidebar is the program's own _Sidebar page: its headings are the groups, and a nested list is a section that opens, with the current one open. The page reads like /docs: the same column, type, outline and previous and next, taken from the sidebar's order. The byline says who last edited it and when, in the reader's zone; History is one step away.</p>`,
   }),
   "w2-page": reading({
     key: "product/Status",

@@ -1,7 +1,9 @@
-- [[Home|Charter]]
+- [[Home]]
+- [[Status]]
+- [[Plan]]
 - [[Principles]]
+- [[Positioning]]
 - [[Lessons]]
-- [[Roles]]
 
 ### Projects
 
