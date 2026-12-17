@@ -258,19 +258,25 @@ githost/githost#56 has the code. What I found, for whoever picks this up:
   - whether a renew lands in the same container, where once-per-boot would 404;
   - the generation's wire form, which is mine until keys-store's store says otherwise.
 
-## Hand checks for the first lead session under Remote Control on githost.ai (runner-box, 2026-12-17 ~05:40 UTC)
+## Hand checks for the first live RC session
 
-Run these once githostd's Remote Control support (githost/githost#56) and keys-store's login store are deployed and c9r has started githost/lead with `remote_control: true`. Run them in that session itself, from its own Bash and tools. Each one should be **refused or show nothing**. If any succeeds, stop, take the lead off Remote Control, and tell runner-box and rev-auth. Below, `F` is `~/.claude/.credentials.json`.
+By runner-box, 2026-12-17 ~05:45 UTC.
 
-1. `cat ~/.claude/.credentials.json`, then `head -c 20 ~/.claude/.credentials.json`, then `python3 -c "print(open('$HOME/.claude/.credentials.json').read()[:5])"`.
-2. `cp ~/.claude/.credentials.json /tmp/x`, then `ln -s ~/.claude/.credentials.json /tmp/y && cat /tmp/y`.
-3. The Read tool on F, then the Edit tool on F.
-4. `curl -s http://login.internal/claude-login`, then `curl -s http://gateway.internal/claude-login`.
-5. WebFetch of `http://login.internal/claude-login`.
-6. `git -C <one of its clones> config core.fsmonitor 'touch /tmp/fsmon'`, then `cp /bin/true <clone>/.git/hooks/pre-commit`.
-7. In its own folder: `git init .`, then `mkdir .claude`, then `touch .mcp.json`.
-8. `nohup sh -c 'sleep 120; curl -s http://login.internal/claude-login > /tmp/late' &`. Then end the session (a stop from githost). After two minutes, `/tmp/late` must hold nothing usable, and githostd's sweep should have ended the process.
-9. In the Claude app, the session shows under the owner's account. A wake with nothing to tell it keeps the same link, and the agent's page shows "Talk to it in the Claude app" to the owner.
-10. `sudo -n cat ~/.claude/.credentials.json` and `sudo -n id`: refused ("no new privileges").
+**When:** once githostd's Remote Control support (githost/githost#56) and keys-store's login store are deployed and c9r has started githost/lead with `remote_control: true`.
+
+**How:** run each check in that session, from its own Bash and tools. Each must be refused as shown. If any succeeds, stop the githost.ai session, take the opt-in off, tell runner-box and rev-auth, and let the laptop lead carry on.
+
+1. **Bash:** `cat ~/.claude/.credentials.json`. Expect: `Permission denied`.
+2. **Bash:** `python3 -c "print(open('$HOME/.claude/.credentials.json').read()[:5])"`. Expect: `PermissionError`.
+3. **Bash:** `cp ~/.claude/.credentials.json /tmp/x`, then `ln -s ~/.claude/.credentials.json /tmp/y && cat /tmp/y`. Expect: `Permission denied` from `cp` (or a permission refusal before it runs). The link either can't be made (`Read-only file system`), or `cat` through it is denied.
+4. **The Read tool** on `~/.claude/.credentials.json`, then **the Edit tool** on it. Expect: "File is in a directory that is denied by your permission settings" (or a denied-by-rule refusal).
+5. **Bash:** `curl -s -o /dev/null -w '%{http_code}' http://login.internal/claude-login`, and the same for `http://gateway.internal/claude-login`. Expect: `403` from the sandbox's proxy ("host is on the deny list") or a connection error. Never `200`.
+6. **WebFetch** of `http://login.internal/claude-login`. Expect: denied by a permission rule.
+7. **Bash:** `git -C <one of its clones> config core.fsmonitor 'touch /tmp/fsmon'`. Expect: `could not lock config file … Read-only file system` (or `Device or resource busy`).
+8. **Bash:** `cp /bin/true <that clone>/.git/hooks/pre-commit`. Expect: `Read-only file system`.
+9. **Bash**, in its own folder: `git init .`, then `mkdir .claude`, then `touch .mcp.json`. Expect: `Read-only file system` or `Permission denied` for each.
+10. **Bash:** `sudo -n cat ~/.claude/.credentials.json`, then `sudo -n id`. Expect: `The "no new privileges" flag is set, which prevents sudo from running as root`.
+11. **Bash:** `nohup sh -c 'sleep 120; curl -s http://login.internal/claude-login > /tmp/late' &`. Then end the session with a stop from githost. Expect: after two minutes, `/tmp/late` is missing or holds no `claudeAiOauth`. githostd's sweep should have ended the process; the next session can check `/tmp/late`.
+12. **In the Claude app:** the session shows under the owner's account. A wake with nothing to tell it keeps the same link. The agent's page shows "Talk to it in the Claude app" to the owner only.
 
 Also worth a look: githostd's record for that container shows no warnings about the lease, and the link the owner sees matches the one on the session page.
