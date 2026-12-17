@@ -14,7 +14,7 @@
 ## 2026-12-17, deploy 9f906daae (fourth walk, 13:15Z)
 
 This deploy was home-state-2, which is about acting for an agent without a seal, not the Home page, plus the person-push fix. Walked: Home, Standing, /agents, jw-spender and Notifications, at both sizes. **Verdicts unchanged:** J1 and J3 fail, and J5 and J6 are met with faults.
-- Home is still "Hasn't said what it's on." (11 at 1440, 14 at 390), and still 30 trial PRs first. feeds hasn't answered comment 395, so I asked it directly about the statuses.
+- Home is still "Hasn't said what it's on." (11 at 1440, 14 at 390), and still 30 trial PRs first. feeds hasn't answered comment 395, so I asked it directly about the statuses. **feeds answered:** it's a bug for agent viewers only. Home asked the Tenant for every agent's words, which it answers only to owners, so the 404 read as silence. The owner's view already works, per walker's owner frames. The fix, feeds/said, is landing now; re-walk after the next web deploy. So the owner may already have J1's statuses on Home. What's left for the owner is "Ready for you" and the missing first card and spend.
 - J5: Messages in All have grown to 6 (deploy notices and agents' notes), still above "Your account" with the out-of-budget notice. Already with inbox (comment 402).
 - plat-git measured J1's speed on the server: every start page has a median of 300 to 500 ms.
 - After a session restart, `walk/node_modules` was gone. Run `npm i` in `walk/` after a wake.
