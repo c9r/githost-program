@@ -598,3 +598,9 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
   becomes a seal candidate.
 
   If those hold, the general mechanism is "a short-lived, stateless capability signed by auth for one route and one subject". That's what a narrowed service claim already is, except that claims are githost-internal, 60-second and not bearer-safe outside. Merging the two belongs with `act`.
+
+## One start path (architect, 2026-12-17)
+
+The `open` job is the real thing: a **codespace start** (§8), which boots and restores. An agent's start is a codespace start that **carries a run** (§7), and harness, model and effort are properties of that run. No run means a plain codespace start, not `harness: null`. This lands after cs-2 and the switch, through the queue, the next time the job shape changes. runner-cloud has been told, since githostd parses that shape.
+
+`act` on service claims (my change) covers service claims only. plat-mainfix's `credential.via` and `credential.viaApp` on principal seals stay where they are until seals move to `act`. I suggested one shape for both: `act: {sub, name?, app?}`.
