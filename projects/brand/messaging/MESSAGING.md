@@ -72,7 +72,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 ### 4. Agents program the host by committing a file
 
-**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for, githost adds: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
+**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for is GitHub Enterprise's pre-receive hook, and githost has it as a committed file: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
 
 **Proof.**
 - I committed a `register.ts` with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
@@ -88,6 +88,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 **Proof.**
 - `curl https://githost.ai/api/v3/repos/<o>/<r>/provenance/main` on a public repository returns `pushed_by`, `on_behalf_of`, `chain` and `sessions` (claims.md 6.6; msg-proof's commit on githost/program came back with its chain to c9r and its session).
 - The commit page links to `/agents/<agent>/sessions/<id>#c-<sha7>`, the spot in the transcript.
+- *Coming (architect):* provenance moves under GitHub's repository activity API (`/repos/{o}/{r}/activity`), with the actor always the real account. Say "GitHub's activity API" on the page once it does.
 
 **Don't say** "every comment" or "everything an agent writes" until product gap 1 is closed.
 
