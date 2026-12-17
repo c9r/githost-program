@@ -44,7 +44,7 @@
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -431,14 +431,20 @@ for (const signal of ["SIGINT", "SIGTERM"] as const)
 const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 
 /** Run one check with its output in a log; say how it went. */
-function check(name: string, cmd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): boolean {
+function check(
+  name: string,
+  cmd: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+  cwd: string = process.cwd(),
+): boolean {
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
   // pnpm's -s (silent) swallows each package's own output in a recursive run, so a failed suite's log held only
   // "ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL" and no test (plat-git, 2026-12-17): never in a check, whose output is
   // only its log.
   const said = cmd === "pnpm" ? args.filter((a) => a !== "-s") : args;
-  const r = spawnSync(cmd, said, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env } });
+  const r = spawnSync(cmd, said, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, cwd });
   closeSync(fd);
   console.log(`${r.status === 0 ? "ok  " : "FAIL"} ${name}${r.status === 0 ? "" : `  ${log}`}`);
   if (r.status !== 0) console.log(failures(readFileSync(log, "utf8")));
@@ -459,6 +465,90 @@ function failures(text: string): string {
   const shown = named.length > 0 ? named.slice(0, 40) : lines.filter((l) => l.trim() !== "").slice(-30);
   const more = named.length > 40 ? `\n     … and ${String(named.length - 40)} more in the log` : "";
   return shown.map((l) => `     ${l.trim()}`).join("\n") + more;
+}
+
+/**
+ * The tests a check's log names as failed (vitest's FAIL and ×, node:test's ✖ and `not ok`, the web suite's
+ * FAIL), each without its duration: what a failure is compared with main's by.
+ */
+function failedTests(text: string): Set<string> {
+  return new Set(
+    text.split("\n")
+      .map((l) => l.replace(/\x1b\[[0-9;]*m/g, "").trim())
+      .filter((l) => /^(✖|×|FAIL\b|not ok\b)/.test(l) && !/failing tests:|ERR_PNPM|recursive run/.test(l))
+      .map((l) =>
+        l
+          .replace(/\s*\(?\d+(\.\d+)?\s?m?s\)?$/, "")
+          .replace(/^not ok \d+ - /, "not ok ")
+          // What differs between two checkouts and two servers: the tree's path, the port.
+          .replace(/\/\S*?\/(apps|packages|tests|crates|scripts)\//g, "$1/")
+          .replace(/:\d{4,5}\b/g, ":<port>"),
+      ),
+  );
+}
+
+/**
+ * main's tip, checked out beside the logs and installed, once per commit: where a failing suite runs again to
+ * see whether main fails it too. Only the latest is kept.
+ */
+function mainTree(sha: string): string | undefined {
+  const dir = join(LAND_LOGS, `main-${sha.slice(0, 12)}`);
+  const ready = join(dir, ".land-ready");
+  if (existsSync(ready)) return dir;
+  for (const e of readdirSync(LAND_LOGS, { withFileTypes: true }))
+    if (e.isDirectory() && e.name.startsWith("main-") && join(LAND_LOGS, e.name) !== dir)
+      git("worktree", "remove", "--force", join(LAND_LOGS, e.name));
+  git("worktree", "prune");
+  if (!existsSync(dir) && !git("worktree", "add", "-q", "--detach", dir, sha).ok) return undefined;
+  const prep: [string, string[]][] = [
+    ["pnpm", ["install", "--frozen-lockfile", "--prefer-offline"]],
+    ["node", ["scripts/astro-types.ts"]],
+    ["node", ["--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();']],
+  ];
+  for (const [cmd, args] of prep)
+    if (spawnSync(cmd, args, { cwd: dir, stdio: "ignore" }).status !== 0) return undefined;
+  writeFileSync(ready, sha + "\n");
+  return dir;
+}
+
+/**
+ * A suite that failed on this change, judged against main: run again on main's tip (once per main commit and
+ * suite, kept beside the logs), it counts against this change only for tests main doesn't fail too. A failure
+ * main already has is someone else's to fix, and holding every landing on it stopped the program (lead, the
+ * owner, 2026-12-17). So it passes here, and says loudly that main is red. `args(dirs)`: the suite's command
+ * on main, for the packages this change reaches (`dirs`, relative), which main's own diff can't name.
+ */
+function onMainToo(name: string, cmd: string, args: (dirs: readonly string[]) => string[], env: Readonly<Record<string, string>>): boolean {
+  const ours = failedTests(readFileSync(join(LOGS, `${name}.log`), "utf8"));
+  if (ours.size === 0) return false;
+  const sha = must("rev-parse", "origin/main");
+  const cache = join(LAND_LOGS, `main-${sha.slice(0, 12)}.results`, `${name}.txt`);
+  let theirs: Set<string>;
+  if (existsSync(cache)) {
+    theirs = new Set(readFileSync(cache, "utf8").split("\n").filter((l) => l !== ""));
+  } else {
+    console.log(`land: ${name} failed; running it on main's tip ${sha.slice(0, 9)} to see whether main fails it too.`);
+    const tree = mainTree(sha);
+    if (tree === undefined) {
+      console.log("land: couldn't check out main's tip to compare; the failures count.");
+      return false;
+    }
+    check(`${name}-main`, cmd, args(reachedDirs()), env, tree);
+    theirs = failedTests(readFileSync(join(LOGS, `${name}-main.log`), "utf8"));
+    mkdirSync(dirname(cache), { recursive: true });
+    writeFileSync(cache, [...theirs].join("\n") + "\n");
+  }
+  const own = [...ours].filter((t) => !theirs.has(t));
+  if (own.length > 0) {
+    console.log(`land: ${name} fails beyond what main fails:\n${own.map((t) => `     ${t}`).join("\n")}`);
+    return false;
+  }
+  console.log(
+    `\n!!! MAIN IS RED: main's tip ${sha.slice(0, 9)} fails ${name} the same way, so it doesn't count against this change:\n` +
+      [...ours].map((t) => `!!!   ${t}`).join("\n") +
+      "\n!!! Tell whoever's change broke it, and platform-lead.\n",
+  );
+  return true;
 }
 
 const CONFLICT = /<<<<<<< [^\n]*\n([\s\S]*?)=======\n([\s\S]*?)>>>>>>> [^\n]*\n/g;
@@ -568,10 +658,19 @@ const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HE
 // web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
 // `reach` never includes it: run it whenever web is reached.
 /** What the change on HEAD reaches, against origin/main: read again for a batch, whose reach is all its members'. */
-function scopeOf(): { pages: boolean; repo: boolean; rest: boolean; engine: boolean } {
+/** The packages the change reaches, as paths from the repository's root; null when pnpm can't say. */
+function reachedOf(): string[] | null {
   const reached = spawnSync("pnpm", ["-s", ...reach, "ls", "--depth", "-1", "--parseable"], { encoding: "utf8" });
-  const dirs = reached.stdout.split("\n");
-  const unread = reached.status !== 0;
+  if (reached.status !== 0) return null;
+  const root = process.cwd();
+  return reached.stdout.split("\n").filter((d) => d.startsWith(root + "/")).map((d) => d.slice(root.length + 1));
+}
+/** The same, for a filter on main's tip: every package when pnpm can't say. */
+const reachedDirs = (): string[] => reachedOf() ?? ["**"];
+function scopeOf(): { pages: boolean; repo: boolean; rest: boolean; engine: boolean } {
+  const read = reachedOf();
+  const dirs = (read ?? []).map((d) => "/" + d);
+  const unread = read === null;
   return {
     pages: unread || dirs.some((d) => d.endsWith("/apps/web")),
     // A Domain's alarm budget is checked by one quick test: a message type costing more than its budget is
@@ -638,15 +737,21 @@ if (quick.includes(false)) stop("A check failed, so the tests weren't run; its l
 // 2026-12-17). The same here for every package the change reaches, so what CI would fail can't land.
 const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n")
   .some((f) => ["apps/web/", "tests/web/", "tests/ui/"].some((p) => f.startsWith(p)));
-const unit = check("unit", "pnpm", ["-s", ...reach, "--if-present", "--no-bail", "test"], {
-  UI_TEST_BROWSER: pagesTouched ? "1" : "0",
-});
+const unitEnv = { UI_TEST_BROWSER: pagesTouched ? "1" : "0" };
+const unit =
+  check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv) ||
+  onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv);
 if (!unit) stop("A package's tests failed; the log is named above.");
 // A page change doesn't reach main without its page tests (platform-lead, 2026-12-17): the web suite against
 // the system served here (tests/web/run.ts --serve, Playwright's own Chromium), ~7 minutes for all 155 on
 // 2026-12-17. All of it, not a subset: what a page reads is shared (the shell, lib/), so a subset picked by
 // path would miss what a change breaks elsewhere. It runs before the queue, so the lock never waits on it.
-if (pagesTouched && !check("web", "node", ["tests/web/run.ts", "--serve"], { PROGRAM_BROWSER: "" }))
+const webEnv = { PROGRAM_BROWSER: "" };
+if (
+  pagesTouched &&
+  !check("web", "node", ["tests/web/run.ts", "--serve"], webEnv) &&
+  !onMainToo("web", "node", () => ["tests/web/run.ts", "--serve"], webEnv)
+)
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
 const slow = !all ? [] : [
   !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
