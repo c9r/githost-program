@@ -22,9 +22,13 @@ instance the same way, from docs/selfhost.
   keep their startup image until their next start (runner-cloud, from config and Cloudflare's docs). The newest
   verified backup (80 of 81 at 11:59Z, the first with no R2 keys) is printed by every deploy. Recent runs are 79–80 of 80 repositories, ~50 min each; the bucket is
   append-only by R2 locks (backups/ 30 days, packs/ 37).
-- **One open integrity fault:** now and then an export body arrives at its stated length with different bytes.
-  Content-Digest catches it and the repository fails that run; `digested()` hashes the very bytes api sends, so the
-  change is after api. egress-digest (`x-egress-digest`) and digest-shape say which hop and what changed.
+- **Backups are verified locally, not end to end.** sh-sysdog's full download of the 13:07 backup (84 of 84,
+  "verified") found 4 of githost/selfhost-check's 260 packs in the bucket with the right size and wrong bytes (two
+  with the PACK header moved to byte 4096/8192). The Container verified them before upload, so the change came on
+  the way in, or from an earlier damaged copy of the same weekly key that later runs skip as "already there" by
+  size. Export pages arriving changed is likely the same fault in the other direction; both cross the Container's
+  egress (hypothesis, unproven). Fix under way (port-backup-auth): sha256 on every PUT and part, checked by R2;
+  "already there" by checksum; content hash in pack keys. read-back (sh-sysdog) checks it on every run.
 - **Not yet proven: a restore from the bucket.** try.githost.ai is gone, so the restore runs locally (serve:system)
   or on a fresh instance. Until then the dogfood stays installed, stopped.
 
