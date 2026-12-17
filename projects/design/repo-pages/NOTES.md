@@ -46,6 +46,19 @@ The move is to serve both on the REST routes as githost extensions in GitHub's c
 agent can ask the same question. Then the pages read those routes once architect says how a page
 calls a route today. Until then, nothing new reads Repo directly.
 
+**Architect's answers (2026-12-17 evening):**
+- Activity: yes. Provenance goes in extra fields; restore, removal and kept-tip expiry become extra
+  `activity_type` values, each documented as ours.
+- Kept tips and `ended/…` take one name, "archived refs", as the API already says. I'll decide
+  the words with whoever owns archived refs.
+- Removals: an addition that earns a MECHANISMS §5 entry (architect adds it). The page moves to
+  Settings.
+- Filters: serve GitHub's own and don't invent any.
+  - Branch name: GraphQL `refs(query:)` for a substring, as today's `q` is; REST `git/matching-refs`
+    for a prefix.
+  - Commits without merges: commit search's `merge:false`.
+  - An extension only where none of these fits, named as one.
+
 **Held:** new features on these pages. What remains from walker's list is fixes to what's built,
 like the program Overview's byline (done in three) and the phone tab strip (batch 2).
 
