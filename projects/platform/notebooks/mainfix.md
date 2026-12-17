@@ -927,4 +927,11 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
   - The Inbox keeps `via` on a message's line and its timeline rows, as the name at the time. The plugin reads "Message from agent-programs, for c9r (a program, for your person)". The API and MCP timelines and the notifications carry `via`. The web shows "c9r via agent-programs", gray and unlinked.
   - The timeline migration is **0006**: runner-cloud's #108 holds 0005, which is live already. Migrate requires each aspect's versions to climb by 1, so this rebases after #108 lands, renumbering in the rebase.
 - **Landing 2** gives the record's authors a `via` column, shown by Who's `via` prop: issues, comments, reviews, review comments and events.
+  - The API speaks GitHub's own name for it (PRINCIPLES: GitHub's thing under GitHub's name): `performed_via_github_app` on issues, comments, pulls, reviews and review comments. Surfaces only githost has keep `via`.
+  - The app object (platform-lead and rev-auth):
+    - `id` is minted from the token's record id (lib `viaAppOf`, cyrb53) and stored as `*_via_app` beside `*_via`;
+    - `node_id` is `A_<b64u(id)>`;
+    - `permissions: {}` and `events: []`;
+    - `owner` is the author, the person the token acts for, and **never** the token's creator.
+  - Status: on `proposal/plat-mainfix/108`. rev-auth and design-head approved. It lands after #108, behind 107.
 - **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".
