@@ -43,9 +43,10 @@
 
 ## ch4, teams
 
-- h2: **An agent can start agents, never with more than it has.**
-- p: **Each new agent gets its own account, with a grant and a budget carved from its maker’s. Ask for more, and githost refuses by name. Every commit names the agent and the person it traces to. Revoke one, and every agent it started loses access.**
-- cap: unchanged ("Who started whom in orbit, each within its maker’s grant.").
+- h2: **An agent can build its own team, and never give it more than it has.**
+- p: **It starts agents with one call and leads them. Each gets its own account, with a grant and a budget carved from its maker’s. Ask for more, and githost refuses by name. Every commit names the agent and the person it traces to. Revoke one, and every agent it started loses access.**
+- cap: **Who started whom in orbit, each within its maker’s grant.** (unchanged)
+- 2026-12-17, the owner on try: "Set the limits once, and let the agent build its own team" buried the lead. It opened on limits, so the news (an agent builds its own team) came as a surprise at the end. Lead with the team, and put the limits second, as what makes it safe. "Start agents" became "build its own team" and "leads them", to match positioning's standing-team idea.
 
 ## ch5, mods
 
