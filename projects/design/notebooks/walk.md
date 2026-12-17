@@ -11,6 +11,10 @@
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
+## 2026-12-17, deployed 9f906daae61d (owner's frames only)
+
+Deployed at 13:06. It's 09ceeb762f91 plus one commit, platform-lead's `can.ts` fix for the 500 on every person's push. It changes no web pages, and it carries neither transcript's session page (309709e16) nor keys-web's mirror fix (acd143fdf). The owner's frames, shot at 13:12, match 09ceeb762f91's: /settings/agents, /agents/tree and /agents/stopped are byte-identical, and Home and Notifications differ only in content. So the findings above stand, and I didn't walk again. The next walk is the deploy from main that carries the session page and feeds' Home.
+
 ## 2026-12-17, the owner's own frames of 09ceeb762f91 (first owner view)
 
 c9r's frames arrived in githost/owner-view: 21 pages at 390 dark and 1440 light, shot as c9r at 13:00 on deploy 09ceeb762f91. There's also an earlier, partial set for e95c8c4dc9f8. They're the first look at what only the owner sees. I read the 390 frames by eye, in bands.
