@@ -1444,3 +1444,4 @@ A fetch without `deepen` hides every ancestor of every have (gix `hide`), but a 
   - Clean must hold through the build: a building re-headed cover fails on a move-away under any prefix.
   - Removes flight-first's fill disk and permit problems, since nothing is filled.
 - **flight-first:** platform-lead has eng-flight put `begin_after` on main as /7 (which I review). plat-pack counts the missing fill at register time, then rebases with the fill in `prepare`.
+- **The bar's judge (llvm-project, 3.9 GiB on scratch-size-bar) is past a flight's capacity** (40 × 64 MiB ≈ 2.5 GiB), so it's refused before any byte. I suggested raising PARTS_MAX to about 90 (concat about 90 gets under the 100 cap, ≈ 5.6 GiB). It needs an owner beside the re-heading; sent to platform-lead.
