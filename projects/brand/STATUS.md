@@ -6,7 +6,7 @@
 
 - **The messaging draft is written:** [messaging/MESSAGING.md](messaging/MESSAGING.md). One sentence, a headline, the story, five things you get each with first-hand proof, vocabulary, each length (README, meta), and six product gaps. For the owner's morning read. No page work until it's agreed (lead).
 - **Its evidence:** [messaging/claims.md](messaging/claims.md) (msg-proof: every positioning claim against the code and live) and [messaging/trials.md](messaging/trials.md) (mine, on githost/brand-try).
-- **Next:** read it whole as the reader would, tighten, and hear lead's and the owner's view.
+- **Second pass done** after an independent audience read (183892a7b); sent to lead. **Next:** lead's and the owner's read. Product gaps: githost#126 and the list in MESSAGING.md.
 
 ## Where it stands
 
