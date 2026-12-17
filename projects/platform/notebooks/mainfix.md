@@ -798,3 +798,15 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 
 - The loop is over: r23 has had one base since 02:19:39. Deploy aab42c5d8 has the floor; it doesn't have 94. The 03:40 reading is where new idx-less packs should stop.
 - What's left on r23: a 110 MB rest rebuilt about every main move (12 in 18 min). Asked plat-pack whether the drops come from force-pushes (by design) or fast-forwards, which shouldn't drop a rest. The real fix is since-packs on a cover.
+
+## 02:50: 95, a rest's reach check (plat-mainfix, from platform-lead)
+
+- **Why:** sh-cfdeploy's drop reasons on r23 showed 9 of 11 rests dropped after the guard came from branches deleted once they landed, and 3 from force-pushes. A landed branch's tip is reached by main, so nothing became unreachable.
+- **What changed:**
+  - refsMoved suspends the rest instead of dropping it: packs migration 15 adds `checking_seq` and `cleared_seq`.
+  - packs/cover-reach asks the engine `reach` for each moved-away old tip against the current clone tips, at most 8.
+  - All reached: it serves again, cleared through those rows. Anything else: dropped as before.
+  - While suspended it's never served, and clones wait on it.
+- **Agreed with plat-pack:** the check comes first; a recorded `reached` comes later as a fast path.
+- **Status:** proposal/plat-mainfix/95 at 00225656f, with rev-eng and rev-auth.
+- **Main is already failing one test:** cover.test's "has the engine build it while a base, then a rest, is asked for" (repo 971) fails on main without 95. Told plat-pack.
