@@ -8,11 +8,14 @@ the gateway waits on this page going green at a tip SHA.
 
 plat-record's read-your-write fix for the board (the last test:web red, the board's edit-then-delete
 409) is on main at 0bb45dcaa. The one-SHA run (battery, test:system, whole test:web) goes there next.
-It can't start yet: since githost.ai's 04:23 deploy (d7b01266f), an incremental `git fetch origin main`
-is refused as a whole clone. The client sends 1 want (0bb45dcaa) and 16 haves, starting with the
+It can't start yet: since between 05:00 and 05:05 UTC (sh-cfdeploy's fetches narrowed it; not at the
+04:23 deploy of d7b01266f itself), every incremental `git fetch` of githost/githost is refused as a
+whole clone. The cause, per plat-pack and plat-git: the deployed engine's upload_pack refuses a followed
+fetch when `plan.bytes > flight::capacity`, and `plan.bytes` is every pack on the engine's disk (r23's
+are 4.77 GB, growing because its scans are refused), not this fetch's pack. eng-flight's /8 (45417dc87,
+on main) removes that refusal, so deploying main fixes it. That deploy is selfhost-lead's call. The client sends 1 want (0bb45dcaa) and 16 haves, starting with the
 previous tip e15a601dd, and the server answers `ERR … pack (about 4767993024 bytes) is larger than
-githost can serve in one fetch (2618294272 bytes)`. The same clone fetched normally just before the
-deploy. Sent to platform-lead, plat-git and plat-pack (cover-follow and cover-flight's planning), and
+githost can serve in one fetch (2618294272 bytes)`. Sent to platform-lead, plat-git and plat-pack (cover-follow and cover-flight's planning), and
 to sh-cfdeploy in case a rollback is quicker.
 
 ## The gateway is gone: main 85737985a (sys-battery, 2026-12-16, night)
