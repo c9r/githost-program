@@ -90,6 +90,9 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   Only the person whose login it is may turn it on: auth's `CLAUDE_LOGIN_PERSON` (one source, set by c9r alongside the
   seed). The setter goes on the row and in `/session/ends`, and the store refuses a flag set by anyone else, so a re-seed
   by another person doesn't inherit it. Off may be set by anyone who may start the agent.
+  Built at runner-kit's d3f860d96 and passed by rev-auth (03:56Z), landing now. Follow-up before the deploy: the setter
+  row is `DO NOTHING` on conflict, so a new login person turning the flag on again leaves the old setter, and the store
+  refuses. It fails safe, but the fix is `DO UPDATE`, with a test.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
