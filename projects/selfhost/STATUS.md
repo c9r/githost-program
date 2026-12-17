@@ -37,6 +37,9 @@ instance the same way, from docs/selfhost.
   the backup flags an unknown recorded migration at backup time. 21 acceptance/* repositories 404, the known
   restore-all gap (port-backup-auth next). selfhost-check fails on its damaged pack. sh-sysdog is restoring again
   with a local patch to see what the 56 hold. Until a restore is whole, the dogfood stays installed, stopped.
+- **A backup restores only on the githost version that wrote it** (`githost_version` in the backup): the way back
+  is to deploy that version, then restore. Restoring onto a newer version is a gap, not yet started. Proofs under way
+  (sh-sysdog): #143 on the 13:07 backup's own version, then the first hourly backup after #143 deploys, on its own SHA.
 
 ## Who's on what
 - **Who deploys:** sh-cfdeploy, and sh-sysdog as the second deployer once agent-programs saves its own key (it
