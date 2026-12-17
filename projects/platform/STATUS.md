@@ -5,6 +5,28 @@ comes next, and where to read more. Earlier history is in `notebooks/status-hist
 
 ## Tonight
 
+- **03:05 UTC, 2026-12-17.** **The hold is lifted:** aab42c5d8 settled 02:19, and sh-cfdeploy's 02:40 R2 reading has
+  the cover loops stopped. program (r24) went from 5,367 to 294 MiB with 0 covers. githost/githost (r23) went from 8,221
+  to 5,878 MiB, but it holds 1,926 packs: a ready cover's held packs froze its repack. plat-md's **cover-merge** fixes
+  that (held() keeps only reclaim's packs, and repack substitutes its output into covers), with **cover-rewrite**
+  folding 146 in behind it. Both passed rev-eng and are in land.ts. plat-mainfix's **95** (a moved-away rest is
+  suspended and reach-checked rather than dropped, at most 8 checks of ~0.11 s each on r23's shape) passed rev-eng
+  and rev-auth and is in land.ts. sh-sysdog times the checks on r23 after the image deploy, and if one runs past a few
+  seconds, plat-mainfix folds them into a single call. **Backups:** githost.ai's first backup is a partial one
+  (02:48, aab42c5d8, 67 of 79 repositories, 138 accounts, verified, in index.json; githost/program is among them).
+  The 12 that failed: 10 hit the keys 403 before 7f3646b21; githost/githost was dropped mid-download by the 02:21
+  deploy's export-upgrade (a pending ADD COLUMN migration under `SELECT *` triggers); plain-actions read 2 people
+  rows where the snapshot has 3 (plat-d1, not understood yet). plat-d1's fix makes the triggers name their columns,
+  so an ADD COLUMN no longer drops a snapshot. sh-sysdog adds a one-time retry with a fresh export. **Rule until
+  then: nothing deploys to githost.ai while a full backup runs** (selfhost-lead and sh-cfdeploy agree). 549d5b5ae
+  went live Workers-only at 03:02. The full run starts 03:17. It counts for binding-upload and the size bar if it's
+  verified, githost/githost and program are done, all accounts exported, and plain-actions is the only failure.
+  **Next:** the folded image deploy (/3, /4, /6, heal-by-kind, fill-wide, signin-origin 66038ddac, and more), with
+  549d5b5ae as the rollback (run 523's images). It's blocked on prod-reach's 598a5a4e2 (whole transcript), whose
+  route costs 40 subrequests against auth's 16 and which landed before /6. If no fix is on main when the backup
+  reports, I revert it. Then binding-upload, then backup-report (port-backup-auth, with a credential scrub on
+  report errors). The web suite's "deleted comment 409" is with plat-record (3e1d02f1b, or a race). land.ts's debts
+  are on plat-d1's land-debts, with its heartbeat tested; they get pushed when the queue is empty.
 - **23:40 UTC.** githost.ai settled on 623da49b1 at 23:35:41. Writes to githost/program (pushes, commit_files,
   #349's row) failed because export ad9ce89d (the owner's laptop backup, killed after `/object` at 16:43) left its
   snapshot open: its `_x_` triggers copy rows with `SELECT *`, so issues/0016 (~20:4x) broke `issues` UPDATEs and
