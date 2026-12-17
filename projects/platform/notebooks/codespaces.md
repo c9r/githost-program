@@ -120,3 +120,27 @@ GitHub, where a repository's codespace secrets reach any codespace on it). rev-a
 
 **Assumed, not checked:** that Claude Code takes `CLAUDE_CODE_OAUTH_TOKEN` from the environment for a
 login from `claude setup-token`, and that a container's start options can carry a few dozen variables.
+
+### Where the three sides stand (17:00-ish UTC, 2026-12-17)
+
+- **Agreed by plat-codespaces and runner-cloud, keys-lead carrying the same four questions:**
+  - Kept sealed in keys' store.
+  - Opened once at the container's start, by the engine, in one capped subrequest.
+  - Into `container.start({env})`, never through a queue, a job, a report or a log; the engine logs names
+    only.
+  - githostd hands the values to each session's Claude Code and each door shell as environment variables,
+    never on disk or in its settings, and outside the saved memory.
+  - A change applies at the next container start, a sleeping agent's next wake included, with "restart
+    now" possible later.
+- **Open, keys' to decide:**
+  - Whether the engine gets values from keys-store or opens sealed boxes itself.
+  - Whether a secret with a "where" appears as a stand-in that the door swaps (keys-lead is arguing it
+    separately).
+  - **The owner's Claude login.** The full login (Remote Control) rotates its refresh token about every
+    8 h, so a static secret goes stale, and two containers rotate each other out. runner-cloud recommends
+    two things. First, a setup-token (`CLAUDE_CODE_OAUTH_TOKEN`, a year, no rotation) as a plain secret
+    for agents not under Remote Control. Second, the full login as a secret that seeds the login store,
+    whose lease refreshes it. keys-lead's "refreshes in place: one holder, and a write-back" is the same
+    shape. keys-store decides how the write-back is made.
+- **Machines:** a machine holding a person's user-level secrets opens only for that person (plat-codespaces,
+  for rev-auth).
