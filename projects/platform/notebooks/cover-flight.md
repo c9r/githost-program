@@ -329,8 +329,15 @@ So after follow-long, a follower's real ceiling is **the build's duration**: abo
      - So the engine says what it's doing: `{"progress":{"filling":{"packs":k,"of":n,"bytes":b}}}` from the fill's own counters, and `{"progress":{"admitted":true}}` on admission (eng-flight, engine side).
      - The follow counts any of these as progress, says the fill to git as a progress line, and only then can a stall mean nothing moved.
      - Raising FOLLOW_STALL_MS above WAIT_CAP plus a fill bound instead won't do, since a fill has no bound.
+     - **The shapes, as eng-flight writes them in /10, on /7's `begin_after`:**
+       - `{"progress":{"filling":{"packs":k,"of":n,"bytes":b}}}`, each time a leader's fill moves;
+       - `{"progress":{"admitted":true}}`, once, on admission to the gate;
+       - `{"progress":{"counted":n,"written":b}}` while counting and building, unchanged;
+       - `{}` as the keepalive.
+       - Any `progress` event is progress; only `{}` means nothing moved. Today's `eventOf` reads an unknown `progress` as quiet, so /10 can ship before the follow reads it.
+     - FlightHolds keep their own 10 minutes (eng-flight), so the follow's FOLLOW_CAP_MS never reaches the reader.
    - FOLLOW_CAP_MS raised to 60 minutes of waiting, as the backstop that bounds one request.
-   - The reader's FlightHolds stop sharing FOLLOW_CAP_MS (rev-eng): a hung build mustn't hold a reader's permit for an hour. They keep their own bound, either 10 minutes or a stall measured by the same events. Which one is eng-flight's call.
+   - The reader's FlightHolds stop sharing FOLLOW_CAP_MS (rev-eng): a hung build mustn't hold a reader's permit for an hour. eng-flight keeps them at 10 minutes of their own.
 4. **What doesn't change.** NotFollowed and the fallback for covers; band 3 for any failure after the first byte; R2 as the last resort once the engine forgets the flight.
 
 **rev-auth's conditions on the re-mint (accepted; the built form goes to rev-auth):**
