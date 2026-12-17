@@ -6,6 +6,7 @@ Walk each group as the owner would: iPad and desktop, light and dark, with a rea
 
 | Pages | Routes | Journeys | Builds it | Drawn / signed |
 |---|---|---|---|---|
+| The shell around every page: header, search, drawer, footer, frame | `AppHeader`, `shell.css`, layouts | all | door | logo centered (design-head) |
 | The door: sign-in, join, errors, new repo | `/-/docs-missing`, `/404`, `/429`, `/500`, `/connect`, `/join`, `/join/claim`, `/join/link`, `/join/refused`, `/login/device`, `/new`, `/signin` | all | door (new) | partly (#246 era) |
 | Public pages | `/-/front`, `/-/ui`, `/changelog`, `/docs/[...slug]`, `/docs/search`, `/features`, `/pricing` | — | brand-lead, githost-docs; design-head signs | front signed; rest older |
 | People and orgs | `/-/profile/[...name]`, `/[org]`, `/organizations/new`, `/orgs/[org]/invitation`, `/orgs/[org]/people`, `/orgs/[org]/teams`, `/orgs` | 9 | settings-pages (new) | no |
