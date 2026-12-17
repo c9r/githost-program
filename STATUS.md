@@ -31,7 +31,9 @@ The test in the morning is what he sees on githost.ai, live and walked.
    its tables in auth): it goes. CLAUDE_TOKEN is already out of gh-engine; CLAUDE_LOGIN (gh-engine) and run-engine's
    CLAUDE_TOKEN go once the login is a codespace secret. Names are Anthropic's own: `ANTHROPIC_API_KEY`,
    `CLAUDE_CODE_OAUTH_TOKEN`, `ANTHROPIC_AUTH_TOKEN`; the Remote Control login is Claude Code's credentials file, which
-   has no env var. login-seed-1 (the Claude-store login) was stopped before it
+   has no env var. Agents' own model calls are signed at the gateway with the owner's `CLAUDE_CODE_OAUTH_TOKEN` (else
+   `ANTHROPIC_API_KEY`) codespace secret, by GitHub's precedence; agents' commands get the secrets through
+   `CLAUDE_ENV_FILE`. Details: projects/keys/notebooks/codespace-secrets.md on project/keys. login-seed-1 (the Claude-store login) was stopped before it
    landed, so the lead's session doesn't drop tonight.
 4. The wiki (#395) and codespaces (#394) are usable, live. platform, with runner on the machine side.
 5. Messaging grounded in the product, every positioning claim checked, a draft to read. brand. No page work.
