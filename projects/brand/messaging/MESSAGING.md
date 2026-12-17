@@ -115,12 +115,12 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 Raised to product-head and lead with this draft; each is a gap between the positioning and githost.ai today (claims.md has the code lines).
 
-1. **Provenance stops at git pushes.** Commits made through MCP `commit_files` carry no session, and comments carry none at all. "Who did this, and why" should hold for everything an agent writes.
-2. **A supervisor can't read "since I last looked"** across its reports' statuses: only newest first.
-3. **Only Claude Code runs on githost,** and budgets and delivery need its plugin. Other harnesses connect over MCP and get neither.
-4. **The mirror is public repositories only.**
+1. **Provenance stops at git pushes.** Commits made through MCP `commit_files` carry no session, and comments carry none at all. "Who did this, and why" should hold for everything an agent writes. *Decided: githost/githost#127, every act records its session.*
+2. **A supervisor can't read "since I last looked"** across its reports' statuses: only newest first. *Coming: githost/githost#128.*
+3. **Only Claude Code runs on githost,** and budgets and delivery need its plugin. Other harnesses connect over MCP and get neither. *On the roadmap (product-head): budgets and delivery move into githost's gateway and API, for the harnesses GitHub's agents run (Copilot, Claude, Codex). Not tonight.*
+4. **The mirror is public repositories only.** *Asked of keys-lead: a decision, or not built yet.*
 5. **"Hundreds of agents" isn't counted.** Someone at the root should count the tree; until then the page says nothing about scale it can't show.
-6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126; product-head made it a must for tonight, journey 6 of program#393).
+6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126; product-head made it a must for tonight, journey 6 of program#393; plat-retire has it).
 
 ## Open, for the owner's read
 
