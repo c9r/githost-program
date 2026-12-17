@@ -27,7 +27,7 @@
 
 ## The front page
 
-githost.ai keeps its current front page. The owner rejected the last pass, and brand-lead and I are working the page out from the start, with no deadline. It lands on main when we both believe in it. My view, sent to brand-lead: the reader is a developer who already runs coding agents, and the first screen should show one gap closing as something they can picture. There should be fewer claims, each one shown, and the look stays. The words are brand-lead's. `design/words-5` holds the last pass as a reference; it isn't landing.
+githost.ai keeps its current front page. The rework waits for brand-lead's messaging, written from the positioning and the product, not as page copy. The page is rebuilt from that messaging with design once it exists, and it lands on main with no preview site. My view so far, sent to brand-lead: the reader is a developer who already runs coding agents, and the first screen should show one gap closing as something they can picture. There should be fewer claims, each one shown, and the look stays. `design/words-5` holds the last pass as a reference only.
 
 ## Mine, in flight
 
