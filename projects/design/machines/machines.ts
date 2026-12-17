@@ -146,8 +146,8 @@ const tree = (o: Parameters<typeof folder>[0]) => `<nav class="tree" aria-label=
 const shellDock = `<div class="dock" id="p-shell"><button class="dock-bar" aria-expanded="false"><span class="dk-t">Shell</span><span class="dk-k">a shell of your own in its machine</span><kbd>Ctrl</kbd><kbd>\`</kbd></button></div>`;
 
 // ── Terminal: a real one, monospaced, its own colors from githost's syntax tokens, a block cursor.
-const term = (lines: string, opts: { full?: boolean; keys?: boolean } = {}) => `<section class="term${opts.full ? " full" : ""}" aria-label="Shell in eng-flight’s machine">
-  <div class="term-h"><span class="tt">eng-flight · bash</span><span class="tsz"><span class="w">120 × 36</span><span class="n">46 × 40</span></span><span class="th-sp"></span><button class="ico" aria-label="New shell">+</button><button class="ico" aria-label="${opts.full ? "Back beside the files" : "Fill the page"}">${opts.full ? "⤡" : "⤢"}</button></div>
+const term = (lines: string, opts: { full?: boolean; keys?: boolean; claude?: boolean } = {}) => `<section class="term${opts.full ? " full" : ""}" aria-label="Shell in eng-flight’s machine">
+  <div class="term-h"><span class="tt">eng-flight · ${opts.claude ? "claude" : "bash"}</span><span class="tsz"><span class="w">120 × 36</span><span class="n">46 × 40</span></span><span class="th-sp"></span><button class="ico" aria-label="New shell">+</button><button class="ico" aria-label="${opts.full ? "Back beside the files" : "Fill the page"}">${opts.full ? "⤡" : "⤢"}</button></div>
   <pre class="tscreen" role="log" aria-live="polite" aria-label="Shell output">${lines}<span class="cursor" aria-hidden="true"> </span></pre>
   ${opts.keys ? `<div class="keys" aria-label="Keys a touch keyboard lacks"><button>Esc</button><button>Tab</button><button>Ctrl</button><button>Alt</button><button aria-label="Up">↑</button><button aria-label="Down">↓</button><button aria-label="Left">←</button><button aria-label="Right">→</button><button>|</button><button>~</button><button>/</button></div>` : ""}
   <p class="term-f">Keys go to the shell. <kbd>F6</kbd> moves you out to the page; a screen reader hears new output as it comes.</p>
@@ -453,23 +453,20 @@ const signin = machine(
   <div class="sheet signin" role="note" aria-labelledby="si-h">
     <h2 id="si-h">Sign in to Claude, yourself</h2>
     <ol class="sisteps">
-      <li class="ok">Type <code>claude</code> in the shell below.</li>
-      <li class="now">Type <code>/login</code>, and finish signing in where it sends you.</li>
+      <li class="now">Type <code>/login</code> in the Claude below. It’s already running, as kestrel, with githost’s plugin.</li>
+      <li>Finish signing in to your own Claude account where it sends you.</li>
       <li>That’s all. kestrel then stands by for work, as an agent of yours on your login. Or give it a first prompt, and it starts on that.</li>
     </ol>
     <p class="meta">Your login stays in this machine. githost never sees it or keeps it, and when the machine sleeps it’s gone.</p>
   </div>
   ${term(
-    `${P("~").replace(/eng-flight/g, "kestrel")}ls
-githost  program
-${P("~").replace(/eng-flight/g, "kestrel")}claude
-<span class="t-c">  Claude Code starts here, in the machine, with githost’s plugin already installed.
-  /login opens a sign-in link; you sign in to your own Claude account there.</span>
+    `<span class="t-c">  Claude Code, started in this machine by githost as kestrel, with githost’s plugin.
+  Its own screens appear here; /login gives you a link to sign in with your Claude account.</span>
 <span class="t-d">&gt;</span> /login`,
-    { full: true, keys: true },
+    { full: true, keys: true, claude: true },
   ).replace(/eng-flight/g, "kestrel")}
 </div>`,
-  `<p><b>Journey 2, step 2: signing in to Claude.</b> A new machine opens on its shell, with what to do written once above it, in three steps. The shell is the place it happens, because signing in is the person’s own act, in their own Claude Code; githost gives no form for it and holds no field it could be typed into. (Claude Code’s own screens aren’t drawn: the gray lines stand for them.) Once signed in, the note folds away, and the strip says “signed in to Claude, on your login”.</p>`,
+  `<p><b>Journey 2, step 2: signing in to Claude.</b> A new machine opens on its first shell, where githost has already started Claude Code as kestrel, so it’s a session githost can give work to, wake and stop (runner-cloud). Above it, what to do, once, in three steps: type /login and finish signing in. Signing in is the person’s own act, in Claude Code; githost gives no form for it and holds no field it could be typed into. “+” opens a plain shell beside it. (Claude Code’s own screens aren’t drawn: the gray lines stand for them.) Once signed in, the note folds away, and the strip says “signed in to Claude, on your login”.</p>`,
   "v-shell",
 );
 

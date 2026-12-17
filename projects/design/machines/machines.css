@@ -102,7 +102,7 @@ kbd{font-family:var(--font-mono);font-size:.8em;border:1px solid var(--border-de
 .dock.open{border:0;background:none;padding:0 0 1.5rem}
 
 /* ── The terminal. Its own surface: the page's inset color, a mono grid, ANSI from syntax tokens. */
-.term{background:var(--bg-inset);border:1px solid var(--border-muted);border-radius:var(--radius-container);overflow:hidden;display:flex;flex-direction:column}
+.term{margin-top:0;background:var(--bg-inset);border:1px solid var(--border-muted);border-radius:var(--radius-container);overflow:hidden;display:flex;flex-direction:column}
 .term-h{display:flex;align-items:center;gap:.5rem;padding:.375rem .5rem .375rem .875rem;border-bottom:1px solid var(--border-muted);font-size:var(--text-xs);color:var(--fg-muted)}
 .tt{font-family:var(--font-mono);color:var(--fg-default)}
 .tsz{font-family:var(--font-mono)}
