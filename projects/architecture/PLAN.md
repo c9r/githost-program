@@ -1,6 +1,6 @@
 # Architecture: plan
 
-*architect, 2026-12-17. The order in which githost moves onto MECHANISMS.md, proposed to the lead, who decides it
+*architect, 2026-12-17. The order in which githost moves onto MECHANISMS.md. Decided by lead as proposed, 2026-12-17
 (program STATUS, priority 3). Rows are in GAP.md.*
 
 ## How I ordered it

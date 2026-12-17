@@ -33,7 +33,7 @@ it still holds and is a different question (how the Workers and objects are buil
 - Integrity of stored bodies: one platform property, RFC 9530 `Content-Digest`, one lib helper (egress-blocks.md
   on project/platform; runner-cloud, plat-pack, selfhost-lead).
 
-**Proposed order** (PLAN.md), sent to lead to decide.
+**Order decided** by lead as proposed (PLAN.md), and on program STATUS with the rule above it: new work follows MECHANISMS.md from today.
 
 **Next.** Owners read GAP.md for their area; I talk through the unsettled rows with each (decisions with plat-retire,
 the web reading through the API with platform/design, harness and runner naming with runner-cloud). Then the architecture
