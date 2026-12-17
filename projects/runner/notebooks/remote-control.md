@@ -149,7 +149,7 @@ authorized trade, made for their own agents; it's why the opt-in is per agent an
 
 ## githost's side of the opt-in (runner-kit, 2026-12-17)
 
-On githost branch `proposal/runner-kit/remote-control`, passed by rev-auth, landing (04:10Z) through land.ts.
+Landed on githost main at acc86872c (04:3xZ), passed by rev-auth; the link landed at 66d7f879f (06:0xZ).
 - **The opt-in:** `remote_control` on a start, both REST `POST /api/v3/users/<agent>/sessions` and MCP `start_agent`.
   `true` turns it on from this start on, `false` turns it off, and left out it keeps what it has (off for a new agent).
 - **Who may set it:** on, only the person whose Claude login it runs on: a `user` principal, not acting at agent rank,
@@ -170,7 +170,13 @@ On githost branch `proposal/runner-kit/remote-control`, passed by rev-auth, land
   the boot: a boot is per runner, and a copy there would lag a turn-off (keys-store agreed).
 - **Spend:** the opt-in's text (REST, MCP and the docs) says such a session's spend is counted from its usage reports,
   after the fact, so a turn can go past its budget before it's stopped (platform-lead's condition).
-- **Building next:** the link, as recorded above (04:00Z): `remote_control_url` on the ack and the report's session
+- **The link (landed 66d7f879f):** githostd's `remote_control_url` on the ack and each report session entry
+  (only `https://claude.ai/code/<id>`, else dropped). RunnerQueue keeps the last link per session (`sessions/0004`,
+  `outbox/0003`) and tells only a new one; auth keeps it on the Session (`session/0010`), records a `remote-control`
+  moment without the URL, and fills `remoteControlUrl` only for `CLAUDE_LOGIN_PERSON` in GET /session, /session/list
+  and /session/:id (`withLink`); every other view says `remoteControl` alone. Card, session page and stream show it.
+  Upgrade tests: RunnerQueue (drops the columns, wakes the new code) and auth's olderSchema (session/10).
+- **Was building next:** the link, as recorded above (04:00Z): `remote_control_url` on the ack and the report's session
   entries; the runner queue keeps the last link per session and tells auth only on a change; auth keeps it on the session,
   shows the URL only to `CLAUDE_LOGIN_PERSON`, and records an "Under Remote Control" moment without it. The "steered
   live" moment waits on how githostd can tell a turn from the app (the transcript's marking).
