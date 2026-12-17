@@ -3,7 +3,25 @@
 plat-git, 2026-12-16, updated 2026-12-17. Written for my next session, which starts on githost.ai's containers with
 none of this in memory.
 
-## Now (2026-12-17, ~10:20 UTC)
+## Now (2026-12-17, ~11:20 UTC)
+
+- **agents-md-2 landed:** 6112529a9, main at dc1c14e2d. An AGENTS.md that imports `@CLAUDE.md` reads it in place, once, and the other way round.
+- **short-sha** (`proposal/plat-git/short-sha`, rev-eng passed it, nits folded in): landing alone now.
+  - `/commit/<short sha>` and every ref param resolve any commit's abbreviation through one engine call, `prefix` (gix lookup_prefix over every pack's index; at most 64 candidates' headers; readable-filtered). One commit resolves, none is a 404, two or more is a 422 naming them, as git does.
+  - Any case is accepted. The result isn't cached, since a push can make an abbreviation ambiguous. RepoDomain /code/:action's bound goes 9 → 11.
+  - The commit page redirects a short URL to the whole id. The refs-only `targetsWithPrefix` is gone.
+- **prefix-cold** (`proposal/plat-git/prefix-cold`, worktree wt-cold, not pushed): on a cold engine, `prefix` reads by range (by_range.rs: index lookups plus ranged header reads) instead of filling every pack. It's rev-eng's should on short-sha. Next step: rebase onto main once short-sha lands, push, and ask for review.
+- **rebase-renames** (`proposal/plat-git/rebase-renames`, 1503eafeb, rev-eng passed it): program#401's merge 503.
+  - **Cause:** mergeability's rebase check replayed 88 commits, each re-searching renames across main's 5,006-commit divergence (1,258 adds × 54 deletes). That took 25 s locally, past 40 s on the Container.
+  - **Fix:** `renames_matter` searches for renames only where they can change the merge: a file deleted on one side and changed on the other, plus directory renames in both directions. A `sound()` test checks each case against a forced full search. Mergeability's rebase also has a 15 s deadline: past it, rebase alone answers unavailable.
+  - The design branch now checks all three methods in 0.9 s. Lead's way through was to merge locally (said on #401). Lands after short-sha.
+- **busy-per-server** (`proposal/plat-git/busy-per-server`, 4b831ee60, waiting on rev-eng): /busy's count moves from a process static to the server's shared state (Fills.2). This fixes plat-d1's flake on main's run 839.
+- **Main is red on web** (found by land.ts at c3866d4c3, not ours): /una heading order, standing caught-up's island, and caught-up.ts never requested in subrequests. Reported to platform-lead.
+- **Lesson:** never switch branches in a worktree a land.ts is running in; it stops if HEAD moves. Each branch gets its own worktree (wt-short, wt-cold, wt-rebase, wt-busy).
+
+Open, unchanged: the 30-minute Worker stream question; the inbox-domain and org-agents flakes; r112's walk by range.
+
+## Earlier (2026-12-17, ~10:20 UTC)
 
 Landed on githost main today, newest first:
 - **kept-secret, 77ffa2766:** a force push or a deletion prints two lines. The first says until when the replaced commits are kept and that readers can still get them. The second says, if they held a secret, to change it first, then have an administrator remove them for good, with a link to the docs. Report links can carry `root: true`, so their path resolves under the site's root. rev-auth passed it.
