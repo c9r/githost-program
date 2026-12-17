@@ -243,6 +243,49 @@ Nothing is filled, so flight-first's disk and permit questions don't arise for a
 - R2 range reads keep a flight's part writer fed at bandwidth;
 - the extra objects (open pulls, queue refs) are a small share of a clone.
 
+### Built: the re-head, in review (plat-pack, 2026-12-17 06:00, branch proposal/plat-pack/rehead)
+
+What the branch does:
+- **Engine:** crates/engine/src/rehead.rs, called from cover.rs when the flight body names `sources`.
+  - It reads the indexes 16 at a time, k-way merges them (a heap, with a dropped and a shared bitset per pack), writes
+    the header, then copies entries through an ordered read-ahead of 4 MiB range reads, 16 at once (128 MiB at most).
+  - OFS distances are re-encoded in git's form. A dropped base's delta points at the kept copy's position, found in a
+    map of only the shared ids.
+  - CRC is checked per entry: entries up to 1 MiB are checked before they go out, larger ones at their end, before the
+    trailer. Each pack's trailer is checked against its idx.
+  - The permit is the largest pack's table (24 B an object) plus the 128 MiB of read-ahead.
+  - 64-bit offsets come from gix's `pack_offset_at_index`; they're untested here, since a pack over 2 GiB is needed.
+- **EngineDomain:** `sourcesOf` takes only keys the job's grant lends, each once, with a length of at least 32. The engine
+  checks the same again, and refuses a tombstoned key.
+- **RepoDomain:**
+  - `plan.ts reheadDeclined` is cloneDeclined less the pack-count, duplicate and stream-byte limits.
+  - It doesn't re-head right after a failed re-head.
+  - A reheaded cover answers to every ref's move away (`[""]`, which includes refs/reviews, so it only ever checks more),
+    and its reach check is against every advertised tip.
+  - A source pack hidden or gone fails it at swap and drops it at serve, never suspends it.
+  - A merge or rewrite that replaces a source drops it, because a rewrite leaves out what nothing reaches.
+  - The grant is exactly the sources.
+- **A departure from the review:** rev-eng asked that a move away fail the building cover. It gets cover-flight's
+  treatment instead, the form rev-auth passed: no follow after the move, then suspend plus a reach check at swap. That
+  holds the same condition without churn on githost.
+- **Tests:**
+  - rehead.rs, with git `index-pack --strict` as the judge:
+    - two packs sharing objects, in both orders;
+    - a delta whose base is dropped (seen exercised);
+    - an entry over 1 MiB compressed (seen streamed);
+    - 61-byte reads matching 4 MiB reads byte for byte;
+    - OFS distances 127, 128, 16511 and 16512;
+    - a corrupt entry failing with only the header written.
+  - cover.test.ts, 5 more: stray or marked means counted; only visible packs; hidden mid-build is never ready, and the
+    next is counted; refs/for moves suspend it; replaced means dropped.
+  - An engine-domain e2e (a re-head through concat and strict index-pack) is written, but **can't run locally: on main,
+    every job with streamed roots fails in that test ("EOF while parsing a list"), the scan first.** Reported to
+    platform-lead.
+- **Not done:**
+  - eng-flight's doubling parts (/8): a re-head of llvm needs them.
+  - The `moved` clearing (plat-mainfix): without it, githost's frequent `moved` marks mean most whole covers are counted.
+  - An unadvertised ref that only reaches into a visible pack: that rests on the hidden marks, as planClone does.
+
 ## Design: a `moved` mark cleared by a reach check (plat-pack, 2026-12-17 04:30)
 
 **Why.** On githost/githost a branch is deleted every few minutes. Each deletion marks the visible packs `moved`
