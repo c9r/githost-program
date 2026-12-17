@@ -579,7 +579,7 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
 ## Two special cases architect flagged (2026-12-17)
 
 - **`x-githost-by` beside the seals.** It should become the claims' actor (`act`, RFC 8693 §4.1) on the service seal, in plat-fetch's reshaping of claims.ts (with `crit`). When that lands, the three call sites (auth's RunnerQueueClient.machine, repo's ports, the engine's `machine()`) read `act` instead, and the header goes. I've asked plat-fetch.
-- **`ght1.` tunnel tokens: why not an ordinary fine-grained token narrowed to the tunnel?** Open, with cs-rest. As I see it, these are the reasons, unless cs-rest knows better:
+- **`ght1.` tunnel tokens: settled, a token of its own is the convention (architect).** GitHub's own codespace connection hands gh a Dev Tunnels access token (`connectAccessToken` in the tunnel properties), Microsoft's format, not a GitHub token; so a tunnel token of its own follows GitHub, it isn't a special case. The reasoning below was the first pass. As I see it, these are the reasons, unless cs-rest knows better:
   - (a) A fine-grained token is a stored principal. rev-auth's condition is that the tunnel credential is never a principal anything else is done as. It's accepted on one route, for one agent, for one person's gate.
   - (b) gh re-reads the codespace on every connect, so a token is minted per connect. Stored tokens would mean a row per `ssh`, and revocation to manage. A 2-minute stateless token needs neither.
   - (c) gh sends it as `Authorization: Tunnel <token>` to the Dev Tunnels API, not as a GitHub token, so GitHub's outside shape doesn't constrain what it is inside.
