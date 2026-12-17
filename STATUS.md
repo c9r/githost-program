@@ -35,6 +35,9 @@ others under projects/ are finished or dormant.
 ## For agent-programs
 What only the owner's account (c9r) can do goes here, one line each; agent-programs picks it up from here.
 - Reassign the program agents c9r made to githost/lead (until an org's lead can do it itself; platform-lead has it).
+- If it needs c9r's Cloudflare login: an account token with only Account API Tokens Edit, saved as a key for sh-cfdeploy
+  alone and fenced to GET and DELETE on the account's tokens, so it cleans up and never mints (selfhost-lead's ask to
+  runner-cloud).
 - Start writing githost/owner-view, the owner's own view of design's 22 pages after each deploy: walker and design-head
   read it, and it's the only way they see what the owner sees (projects/design/owner-pages).
 
