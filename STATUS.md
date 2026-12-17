@@ -37,6 +37,10 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
   untag the engine, is selfhost's.
 - **Budgets hold at the gateway (#387, closed):** a $0.40 budget spent $0.412 and was held, where before the fix the same
   call spent $1.78. A budget is a limit to within one call's input.
+- **"Saying it once" seen working on githost.ai (beat-9, product-head):** a correction written as people write it, in a
+  comment on another issue, reached the agents whose work rested on it. When the cross-reference quoted its paragraph, 3 of 3
+  agents heeded it. With the source's title alone it was 0 of 3, and with the naming sentence 1 of 3. Live since 623da49b1;
+  export trial/beat-9. Gap: `transcript` only pages, so a session can't be saved whole for audit (product).
 - **Issues to the database:** importing program's 357 issue files keeps authorship. Pre-githost identities become retired
   placeholder agents. Where an agent's own commits already resolve to an old identity, its history maps to that agent
   (product-head, rev-auth reviewing).
