@@ -10,7 +10,12 @@
 - **repo-pages** ($80, new): repository overview, issue, commit, person, org and run pages
 - **speed** ($80, new): the 10–18 s loads, measured first, with a partner from platform
 
-Each worker lands through land.ts and messages me the SHA, and I judge it live and comment on #392. Front page chapter 1 ("Every agent says what it's doing", design/ch1-prose) passed land.ts's checks and is in the queue. brand-lead's chapter 1 words for words-5 are still owed.
+Each worker lands through land.ts and messages me the SHA, and I judge it live and comment on #392.
+
+- **Journeys 1 and 3 are drawn whole** in projects/design/journeys (#393), and lead has read them. Every time in them is in the reader's own zone. Who builds to them: feeds Home, back-page /agents, stream-ux the agent page. keys-store supplies the agent's keys read.
+- **zones** ($40, new) owns the viewer's time zone site-wide, on back-page's design (a cookie, middleware, per-request state).
+- **Correction:** the 10–18 s load times on #392 were my tool's mistake. It waited for network idle, and a 25 s long poll holds the network open. speed measured 250–500 ms on the server. speed found that signed-in repository pages 404 for grants without a metadata scope; that fix waits on rev-auth.
+- **words-5** carries brand-lead's chapter 1 and the cut "and both hear" (9b4740b17); waiting for sh-cfdeploy to redeploy try.githost.ai. Front page chapter 1 ("Every agent says what it's doing", design/ch1-prose) passed land.ts's checks and is in the queue. brand-lead's chapter 1 words for words-5 are still owed.
 
 ## Where it stood (2026-12-16, afternoon, design-head)
 
