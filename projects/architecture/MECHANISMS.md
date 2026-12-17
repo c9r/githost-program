@@ -176,4 +176,8 @@ Where githost departs from GitHub on purpose, the reason is written next to the 
 - **githost sets a codespace's idle timeout, not its person** (`liveness.md`): the person never manages machines.
 - **Pages say "Stopped", the API `suspended`** (#146): a person pausing their own agent, not an admin's discipline.
 - **Codespace tunnel tokens are Dev Tunnels' format** (`ght1.`): the governing convention, as on GitHub.
+- **A person can register a self-hosted runner** (GitHub registers them only to a repository, org or enterprise). On
+  githost an agent is a person's, so a person must be able to run their own agents on their own machine. Only the
+  scope is added; the runner's shape, registration and routes are GitHub's.
+- **An agent's run log has a rows media type** beside GitHub's raw log, so an agent can read what a session page shows.
 - **The instance backup is our own format.** GitHub's isn't one a client reads (selfhost's `durability.md`).

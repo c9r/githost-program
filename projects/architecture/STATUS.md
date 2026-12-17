@@ -33,6 +33,14 @@ it still holds and is a different question (how the Workers and objects are buil
 - Integrity of stored bodies: one platform property, RFC 9530 `Content-Digest`, one lib helper (egress-blocks.md
   on project/platform; runner-cloud, plat-pack, selfhost-lead).
 
+**In motion on the map** (each owner's plan, linked from GAP.md where written):
+- UiApi page-read path: plat-fetch, now, first case the agent page (ahead of step 2, lead decided).
+- Step 2, an agent's life: plat-retire (projects/platform/plans/agent-life.md) and runner-tunnel
+  (projects/runner/plans/agent-life.md). Boundary: githostd reports GitHub's run status (asleep = `waiting`),
+  conclusion, an `AuditWhy` cause, a message and `links`.
+- Start job shape: a codespace start that may carry a run (plat-codespaces + runner), after cs-2 and the switch.
+- Reachability (#145 step 6): plat-watch + runner-tree, as account notices.
+
 **Order decided** by lead as proposed (PLAN.md), and on program STATUS with the rule above it: new work follows MECHANISMS.md from today.
 
 **Next.** Owners read GAP.md for their area; I talk through the unsettled rows with each (decisions with plat-retire,
