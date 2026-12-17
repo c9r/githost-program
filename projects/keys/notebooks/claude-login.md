@@ -119,12 +119,41 @@ With two agents, either the lease passes between them, or githost refreshes the 
 only an access token, never the refresh token. The second fits this store as it is: the refresh token never has to
 leave it, and an access-token route would be a fifth door route. Only the single lease is built now.
 
+## Settled in review (rev-auth and keys-lead, 2026-12-17 ~03:40 UTC): these change the design above
+
+- **The pair is answered once per boot.** Anything in a container can call the door, the agent's own `curl`
+  included, so a GET answered every time would make `denyRead` moot (keys-lead). Each container start gets a random
+  `boot` id, made in its ContainerDomain and carried in the door's props beside `of`, never from the container. The row
+  keeps `givenBoot`, and a GET from a boot that was already given the pair is 404. githostd takes it before any agent
+  process starts. PUT, the lease routes and every refusal never carry the pair.
+- **The agent's tools are kept off the route** too (runner-box). The sandbox's network rules keep `/claude-login*`
+  away from them, or, if the proxy filters by host only, githostd reaches the store on a host the sandbox doesn't.
+  Each guard covers the other: a boot whose githostd hasn't asked yet reopens once-per-boot, and a failed sandbox
+  defeats the filter.
+- **The opt-in is read by auth on every call, and it decides.** runner-kit keeps it as `RemoteControl` at the
+  agent's own object. The store reads the agent's standing there on every door call through `GET /session/ends`
+  (stopped, retired, spent, and `remoteControl`, which runner-kit adds). A refused agent's lease is freed then and
+  there, so a stop or a turn-off cuts the login at the next renewal, within a minute. Nothing goes on the boot.
+- **The holder is the agent**, in practice its one container. The lease answer carries a `generation`.
+- **A re-seed frees the lease.** Every call carries the seed's digest (and the sealed seed), and seeding is checked
+  before the lease. A changed digest replaces the row, bumps `generation` and frees the lease. PUT and renew carry
+  the generation they hold, and an old one is 409, which githostd treats as lost. So the old holder can't put the old
+  chain back.
+- **409 says only `{until}`.** It never names the holder.
+
+### Known limit, said plainly: a PUT isn't tied to the owner's account
+
+The holder can PUT any well-formed pair with a later `expiresAt`. Something in the container that reaches the route
+could replace the owner's live chain with another claude.ai account, or with a dead pair. The owner's working login
+is lost then (they re-seed), and with another account, the next session runs under it. Today the network filter
+is the only guard, and with one opted-in agent the reach is that agent's own sessions. Before a second holder exists
+(section 7), a PUT must be tied to the seeded account: the engine reads which account the new access token answers
+to and compares it with the seed's, kept beside `seed`. Or githost refreshes the pair itself and containers never
+PUT. Not built now.
+
 ## Open, and what I'm assuming
 
-- **Where the opt-in is kept** (runner-kit's flag). auth's check needs to read it on the agent. If it's on the agent's
-  record in auth (as `size` and `image` are carried on jobs, it may be on the Session in repo), auth reads it there.
-  Otherwise the only check is the sealed boot's `remoteControl`, which repo seals and the engine checks. That's still
-  owner-only, if runner-kit sets it only from the owner's start. **Asking runner-kit.**
+- ~~Where the opt-in is kept~~: at the agent's object (runner-kit), read on every call (above).
 - Assumed and unchecked: `runnerId` stays the same across a session's renew and resume, so a renewed lead in the same
   runner isn't locked out at all. If it doesn't, a renewed lead waits up to 5 minutes.
 - Assumed: `expiresAt` in `.credentials.json` is in ms since the epoch (Claude Code's format). The store only compares
