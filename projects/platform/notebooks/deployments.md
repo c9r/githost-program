@@ -42,9 +42,46 @@ commit, journey 10's "last deploy" reads it, and `POST /api/admin/instance/deplo
   the ref as it is), environment protection rules (PUT refuses a rule it would not enforce, 422),
   the `deployment`/`deployment_status` webhooks, status retention (GitHub drops statuses after 90
   days; we keep them, at most 1,000 a deployment).
-- **auto_inactive** follows GitHub's docs: a `success` status marks `inactive` every earlier
-  non-transient, non-production deployment in the same environment whose state is `success`.
+- **auto_inactive** marks `inactive` every earlier non-transient deployment in the same environment
+  whose state is `success`, production ones included. GitHub's docs say "non-production", but its
+  behavior (and the point of an environment's single active deployment) marks production too; with
+  the docs' reading the instance's own deploys would all stay active. Unverified against github.com.
+- **The deployment row also keeps its newest status's description and log_url**, so the page and
+  Home's line read one row.
+- **The pages**: `/:owner/:repo/deployments` lists environments, each with its newest deployment;
+  `/deployments/activity_log?environments_filter=` is one environment's history, GitHub's paths.
+  States show as GitHub words them on its pages: success is "active", in_progress "deploying".
+  design-head hasn't reviewed them yet.
+
+## The instance's own deploys (slice 3, decided with selfhost-lead and sh-cfdeploy)
+
+- `pnpm selfhost` makes a deployment at the deploy's start (ref = the uploaded commit, which needn't
+  be on main; environment = the instance's host; production; `required_contexts: []`), marks it
+  `in_progress`, and ends it `success` (held), `failure` (rolled back, with why, 140 chars) or `error`
+  (stopped partway, nothing rolled back). `--resume` finds the same deployment by sha+environment.
+- Where: api's var `DEPLOYMENTS_REPO` ("owner/name", from githost.config.jsonc's vars; "" = not
+  recorded, said in one line). The deploying token needs `deployments: write` there: sh-cfdeploy and
+  sh-sysdog need that grant on githost/githost.
+- `GET /api/admin/instance`'s `deploy` is now
+  `{sha, ref, state, description, environment, created_at, at, url} | null`, read on the
+  administrator's own seal: directory by name (1) + the newest deployment (1), so CALLER_CALLS + 4,
+  fixed. Any error reads as null and is logged.
+- Removed: POST /api/admin/instance/deploy, the engine's /instance/deploy and its stored record,
+  lib's InstanceDeploy/parseDeploy (port-backup-auth agreed).
+- Not yet: rollbacks by hand (sh-cfdeploy's `--record-rollback` idea), a branch deploy recorded by
+  branch name with `--only` in the payload (no `--only` exists yet).
 
 ## Where it stands
 
-Slice 1 is being written.
+All three slices are built and tested on githost branches, not landed:
+- `proposal/plat-deployments/1`: the API (repo aspect, REST, permission) and the pages.
+- `proposal/plat-deployments/2` (on /1): selfhost records deploys; Home's `deploy` reads them; the
+  temporary route removed.
+
+Suites: repo deployments 7/7, api 1273/1273, web node tests 212, astro check 0 errors, engine
+instance and backup workerd tests, deploy-record 5/5. The full engine suite outran a 15-minute
+timeout here and wasn't seen whole.
+
+Next, once tonight's goals have landed and review/deploy queues are clear: reviews (rev-auth the
+permission, design-head the pages, sh-cfdeploy /2), land with land.ts, sh-cfdeploy deploys, set
+DEPLOYMENTS_REPO=githost/githost in githost.ai's config and grant `deployments: write`.
