@@ -273,6 +273,17 @@ its turn.
 - **Never cleared by this:** UNKNOWN_TIP (a tip no ref reached when listed), or any hidden mark.
 - **Cost:** ≤ 8 engine calls in one queue turn, as 95 declares.
 
+**rev-auth's condition (04:45): clear per tip, never wholesale by seq.** Today's mark is one generic `moved` string,
+so the build must first make it per tip: the stray list holds `moved:<old tip>` for each moved-away row that marked
+the pack. The check clears exactly the old tips of the rows it checked and found reached. Otherwise this race
+happens:
+1. Row r1 deletes X (old tip T), and the check finds T reached through Y.
+2. Before the clear commits, Y is deleted (row r2, old tip U), marking the same pack again.
+3. A wholesale clear by seq drops U's mark too, so T's objects are reached only through U, which nothing reaches.
+
+Test: Y deleted between the reach answer and the clear, and the pack stays unclean. A pack marked by more distinct
+tips than MAX_STRAY falls back to UNKNOWN_TIP, which is never cleared by this.
+
 **What it rests on:**
 - the engine's `reach.known` is a correct ancestry test against many tips (95 rests on the same, and it's not
   measured on r23's ~2,000 tips);
