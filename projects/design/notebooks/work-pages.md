@@ -70,11 +70,24 @@ say so.
 
 ## Landings
 
-- proposal/work-pages/1 (Issues list, one list by #n): land.ts failed once on apps/web's mock
-  (the mock's /issues ignored `files`); mock taught, 572 web tests pass, landing again.
-- proposal/work-pages/2: heard-by on comments, "Ready for review" where nobody asked (design-head's
-  word: "your" only for a real request), /queue redirect, signed-in refusal words, header role
-  chip, pulls footer, empty sessions heading, board Next. Waiting on a local look, then land.
+- **d0942a738c on main** (proposal/work-pages/2): heard-by on comments; "Ready for review" where
+  nobody asked ("your" only for a real request); bare names in waiting lines; signed-in refusal
+  words; header role chip out; pulls footer and empty sessions heading out; board Next on ranked
+  cards only; ref log fits at iPad widths; label dot edges; /queue redirect; flush-left sidebar line.
+  The first try failed types-pages: main had renamed `default_branch` to `defaultBranch`.
+- proposal/work-pages/1 (Issues list, one list by #n): an earlier land failed lint, which I couldn't
+  reproduce (oxlint is clean on the branch). Landing again with program main's land.ts.
+- proposal/work-pages/4 (ref log): repo's GET /log takes `work=true` (refs/heads/ and refs/tags/ as
+  ranges on ref_log_ref's leading column, same seq order). The page asks for it by default; "Show all
+  refs" (`?refs=all`) keeps the whole audit trail; no Restore… on refs outside heads and tags.
+  platform-lead's go-ahead. Its first land was cut off when my session ended; landing again.
+- proposal/work-pages/3: issue sidebar facts first, outline alone sticky, a facts line under the
+  title below 64rem; imported provenance hidden when the author pushed the file, never a noreply
+  address. Its first land was cut off too. The "What they say they're on" fold is repo-pages' (their
+  land), so I took mine out.
+
+2026-12-17: my land.ts copy is retired (design-head: a stale copy turned main red). Lands run
+program main's `projects/platform/tools/land.ts` from a detached program-main worktree.
 
 ## Who has what on the issue page
 
