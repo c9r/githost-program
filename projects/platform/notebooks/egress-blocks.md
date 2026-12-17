@@ -175,3 +175,33 @@ sh-sysdog got a damaged body at 17:25:03.429 with nothing deploying: no gh-* Wor
 At the same rate per byte, the probe should have seen dozens. **So the fault is on the agent-sandbox path:** its egress proxy, its runner Container's network, or the key door's body stream. I read the door's stream code (`starring`, `peek`, `without`): each copies each chunk into a fresh buffer and enqueues in order, and I can't see a way for them to reorder. That's a reading, not a test.
 
 **Discriminator, running 17:30–17:45:** `tools/egress-probe/sandbox-soak.ts`, run from my own agent sandbox. It fetches probe-egress-2's self-checking bodies through my egress, by Node and curl, 4 lanes. A trial did 206 bodies in 18 s, all clean.
+
+## githost's flows a reordered body would corrupt unseen (plat-pack, 17:40Z, read from main at 29f951fd7)
+
+A reorder keeps a body's length, so a length check passes it. Only a content hash catches it. These flows carry bytes in or out of our Containers.
+
+**Unchecked: a length check at most**
+
+| flow | sender → receiver | what a reorder does |
+|---|---|---|
+| CI whole job log | runner `job.rs:780` → `ci-logs-ops.ts:186`, `logs.ts:123` | The stored log is scrambled for good. |
+| CI live log parts | runner `job.rs:160` → `ci-logs-ops.ts:197` | The live view is scrambled; it's replaced by the whole log later. |
+| CI step summary | runner `job.rs:1309` → `ci-artifacts-service.ts:274` | The stored summary is scrambled. |
+| **Artifact upload** | runner `job.rs:1384` → `ci-artifacts-service.ts:358`, then complete `:391–420` | The runner already sends a sha256 at create, but complete compares sizes only. A corrupt artifact is stored as ready. CI's download-artifact catches it later; a person's REST or web download doesn't. **Verifying the digest at complete closes it.** |
+| **Cache save**, both actions/cache and the cache proxy | runner `job.rs:1568`, `job/caches.rs:188` → `ci-cache-service.ts:172`, `:209` | A corrupt entry is stored and shared with later jobs. The built-in restore's unzip CRC turns it into "failed to restore". Through the proxy, a job may restore corrupt dependencies. |
+| Agent transcript append | githostd `runner.rs:4314` → `transcript-ops.ts:189` | Scrambled NDJSON lines in the stored transcript. |
+| Machine door file PUT and GET | `machine_door.rs:548`, `:265` | A file in an agent's folder, or one a person downloads, is corrupted silently. |
+| Engine logs-zip reading job logs | `logzip.rs` | The ZIP's CRC is computed over whatever arrived, so damage is sealed in as valid. |
+| Small JSON (usage, reports, sign-in) | githostd ↔ api | Under 4 KiB, so out of reach of 4 KiB reordering. A bad one fails to parse. |
+
+**Covered by a hash:**
+- git packs (trailer);
+- backups (upload-integrity);
+- artifact download in CI (sha256);
+- the agent home folder (sha256 both ways, on restore only if R2 stored one);
+- devcontainer layers (manifest digest);
+- Docker pulls (blob digests).
+
+Codespaces in this tree are only the secrets API, so there's no file sync to cover. All CI traffic also passes through JobEgress (`runner-egress.ts`), which streams bodies both ways: one more path in the same family as the key door.
+
+For runner-cloud and runner-box, in order of harm: artifact digest at complete; a cache digest at save, checked at restore; a whole-log digest; a transcript-append digest.
