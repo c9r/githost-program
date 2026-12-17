@@ -24,7 +24,7 @@ architect (and platform for the routes):
 | Ready for you: approved, you can merge (`merge`) | page rule | `is:pr is:open review:approved` with the viewer's permission | none |
 | Ready for you: asks (decisions) | Inbox decision cards | review requests and run approvals once inbox's move lands (design-head) | none for feeds |
 | Ready for you: stuck agents | Tenant `agentNow` moments, grouped in `home/stuck.ts` | an agent's suspension with cause (MECHANISMS §1), read from the one suspension record; words from stream-ux's agent-state set (Out of budget · Failed · Stopped by) | The route: `GET /user/agents?suspended=true` or notifications with the cause as reason? |
-| Since you last looked | `PUT /api/v3/user/marks/caught-up` + merged events | GitHub's `received_events` for the feed; the marker stays **ours** (GitHub's `last_read_at` would clear asks still waiting, page.ts FEED_MARK) | Does architect count the marker as part of notifications or its own? |
+| Since you last looked | `PUT /api/v3/user/marks/caught-up` + merged events | GitHub's `received_events` for the feed; the marker becomes notifications' `last_read_at` (read ≠ done) | How Home reads the account-wide last_read_at back (plat-record) |
 | What your agents say | Tenant `latestStatuses` + repositories' said | statuses (MECHANISMS §4, ours), one read the viewer is entitled to: the agents they answer for, filtered by what they read; product-head's #105 opens it to org members | The route's name and shape |
 | What comes first | Projects' items in order (`home/order.ts`) | Projects v2 items, REST `GET /orgs/{org}/projectsV2/{n}/items` (GitHub's REST for Projects), in the Project's own order | none: already GitHub's mechanism; only the route is missing |
 | Spend since you last looked | not built | usage in GitHub's billing usage shape, filtered to the chain and `since` (plat-actors' bounded read) | budgets are ours (§3); the read's shape |
@@ -35,4 +35,7 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
 
 - Asks follow readyFor's test (draft, conflict, failing required check), not the queue: the ask and
   the pull request never disagree (web check "a review whose required check fails…").
-- The "since you last looked" marker stays separate from notifications' `last_read_at`.
+- The "since you last looked" marker moves to notifications' `last_read_at` (architect, ink, agreed):
+  GitHub separates read from done, githost's Inbox does too (mark-read never sets done, and asks key
+  on not-done), so FEED_MARK goes. Open with plat-record: reading the account-wide last_read_at back,
+  which GitHub keeps per thread only. Home switches after feeds/unread lands.
