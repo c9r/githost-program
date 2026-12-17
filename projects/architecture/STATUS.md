@@ -21,8 +21,8 @@ question (how the Workers and objects are built).
 
 **Working with:**
 - **product-head** writes each mechanism's requirement (projects/product/requirements.md on project/product, same section
-  numbers). The design follows its "how fresh, how exact, how long" table. Two questions to product-head are open: how long
-  transcripts are kept, and whether a stop from above may reach each agent at its next request.
+  numbers). The design follows its "how fresh, how exact, how long" table. Settled with product-head: agents' transcripts are
+  kept for good in R2; a stop from above reaches each agent at its next request.
 - **row-meter** builds step 1 (counter, growth check, then ceilings in `routes.ts`) and sends frequencies per active
   agent-hour, which replace the envelope's assumed load.
 - **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep. Asked to check it against rule 7.

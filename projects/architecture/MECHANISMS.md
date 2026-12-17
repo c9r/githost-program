@@ -148,7 +148,9 @@ read by one check.
 is one row per agent (its creator); a subtree is walked in pages by the alarm, so stopping a tree of any size is one act
 whose cost is per agent, paid once. A stop from above writes one cause row on the subtree's root and each agent below
 reads its effective state by checking its chain at request time from the auth statement (which already carries the
-chain), so a stop doesn't have to touch every agent before it takes effect.
+chain), so a stop doesn't have to touch every agent before it takes effect. No agent below takes another act once the stop
+is made; the stopped agent shows Stopped at once, the agents below within seconds as the alarm walks the subtree, and the
+person reads one line (product, agreed).
 
 | Use | R | W | Bound |
 |---|---|---|---|
@@ -427,8 +429,9 @@ it serves as the run's subject; transcripts and logs in R2.
 | Watching a run live | ≤ 5 to open | 0 |
 | A run's page (first page of transcript from R2) | ≤ 20 | 0 |
 
-Bounds: runs are the record; transcripts and logs in R2 kept as GitHub keeps logs (90 days, a repository setting), the
-run's row for good.
+Bounds: runs are the record. An agent's session transcript is kept for good in R2: every act links to its session
+(#127), and "why is this here?" is asked a year later (product). A workflow job's raw log keeps GitHub's 90 days, a
+repository setting. Neither costs rows.
 
 **Replaces:** the runner's report rewriting unchanged sessions every 60 s (20–30 W); transcript appends to Account every
 5–30 s (10–15 W); three ending vocabularies and Claude-named causes; `register.ts` event and schedule hooks.
