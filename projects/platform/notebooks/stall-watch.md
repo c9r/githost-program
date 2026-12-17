@@ -101,3 +101,13 @@ auth's wake consumer passes it to the agent's Account DO, `POST /session/stall` 
   `stalled` in Inbox, tiers, push and line words). Tests: inbox-domain "a stall", auth session "a stall".
 - 2026-12-17: rev-auth passed. First land.ts run timed out (my own 50-minute timeout) at 10 ahead in
   line behind a long queue; rejoined.
+- 2026-12-17: second land.ts run failed its unit step on main's own red test (inbox-domain "tells a pull
+  request's author … that it merged"), from plat-fetch's merge-order change; plat-record's
+  merged-facet-1 fixes it. Re-land after.
+- 2026-12-17: **follow-on, a session stuck stopping** (platform-lead, from runner-reliable's reliability.md
+  left-over): auth `stopping` while RunnerQueue has it running, after a dead-lettered move. Each move to
+  stopping schedules `session/stuck` on the agent's own queue at +30 min (RunnerQueue's STOP_BOUND_MS is
+  25 min, plus margin); still stopping since the same move → the maker gets one `stalled` line on its own
+  thread (`#stopping`). One message per move, 1 subrequest. proposal/plat-watch/2, asked rev-eng.
+  Auth's existing one-hour end (endOverdue) only runs on the session/stop path, not after a renew's old
+  session goes stopping; this line covers both, and ending it stays a person's call.
