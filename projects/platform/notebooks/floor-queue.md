@@ -64,6 +64,37 @@ table with one secondary index as 1 row written, and an INSERT as 2.
   spent (null), so its tail always re-arms. Domains call `QueueOps.forget(context)` after
   `deleteAll()`.
 
+## The system rows suite (row-meter's, tests/system/rows.test.ts)
+
+With rows.json's `grows` regenerated from empty: **12 growing uses before, 3 after**. The 9
+next-alarm-scan uses are gone, and so is the push commit's coalescing UPDATE (+168 R over 24). The
+3 left are the issue row's read (`SELECT i.number, i.is_pull ...`), not the queue's. Per use: every
+alarm 2–4 W → 1 W, RepoDomain alarm 666 → 616 R, push commit 56 → 50 W, comment 33 → 30 W, issue
+29 → 27 W, Tenant stream delivery 21 → 19 W. The ~600 R that nearly every use still pays is the
+per-request migration read (floor-schema's). Summed over all uses: 232 → 211 W.
+
+## What the suites found (and what each said about the design)
+
+- **Place in line.** Workers' clock stands still within a request, so messages enqueued in one
+  request tie on `scheduled`, and `messageId` decides. A message *brought forward* from a later time,
+  or *replaced*, had kept its old messageId. That ran a CI run's pump ahead of its step and started
+  a matrix job the step was about to cancel. Now both take a new message's place. Only a trigger
+  joining a message already due keeps its place (ensure's "never sent to the back").
+- **The test pool rolls storage back under live objects** (vitest-pool-workers' isolated storage),
+  so the queue's memory outlived its rows: 47 auth tests saw no alarm. `packages/lib/test/
+  queue-forget.ts` is a setup file in each workerd suite that forgets all queue memory before each
+  test. Production has no such path: only the object's own `deleteAll` replaces its storage, and
+  the Domains forget there.
+- **A test that plays the queue's consumer** (reclaim's flood test claims and runs messages itself)
+  raced the object's real alarm. Main's claim row had kept them apart; a claim in memory doesn't.
+  That's the design's premise: the alarm is the only consumer. The test now deletes its object's
+  alarm while it drives the queue.
+- **Fixtures that run rows by hand** (ci-world's drive and runDue) deleted a row and lost its
+  `latest`. They now re-queue it as the ack would.
+- Expectations that pinned a row per trigger (protection's three identical re-checks, a CI dispatch
+  beside a held one, a thousand duplicated dispatch rows) now pin one waiting per message. That's
+  the change, not a regression.
+
 ## Departures from the design, argued
 
 - **Arming reads one row per non-empty priority (≤ 3), not one.** Priority leads the index so a
