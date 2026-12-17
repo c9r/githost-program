@@ -22,7 +22,7 @@ refusing every incremental fetch: the engine's flight-size check counted every p
 |---|---|---|
 | git.test.ts:359 route bounds | `in no route table: githost-engine POST https://engine/flight/follow` ×5 | plat-git (its follow loop, ae8d61435; rev-eng has asked it to declare the route) |
 | git.test.ts:258 side-band timing | a `--depth 1` clone, v2 and v0, gets no `remote: githost engine … first pack byte` line | plat-git, eng-flight (engine changes 04:44–04:47) |
-| ci.test.ts:360 fork commit by id | `fetch --depth 1 <base> <fork-only sha>` succeeds where it should fail with `not our ref`: **an object leak** | eng-flight, plat-git; copied to rev-auth |
+| ci.test.ts:360 | routed privately by platform-lead | eng-load |
 | kept-removed.test.ts:591 bounds | `githost-repo POST /packs/jobs/:job_id`: 6 subrequests against a bound of 0 | plat-md (29ae58a6c), plat-pack |
 | session-start.test.ts ×5 (role, clone, three transcript) | start answers 202 `pending: [guide, runner]`; the test wants 201 | plat-record's async start (6802eed30): the test is stale, and tests/system is mine to fix with plat-record's agreement |
 
