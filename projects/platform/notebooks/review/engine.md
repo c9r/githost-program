@@ -1974,6 +1974,15 @@ mq-proof PR #4 (r116) had the shape that hung three times. This time:
 
 That's the first live cold tail, and it shows production's binding ends the Blob body. Still open: r23's post-push clone, and a cold tail with many commits behind.
 
+## small-repack (plat-pack, 60f86f025; the gate commit dfc939505) (rev-eng, 2026-12-17)
+
+The cover commit passes. A ready re-headed cover is served from its own flight parts, not from `cover.packs`. A merge drops nothing and leaves out only what another live pack holds, so keeping the cover through a merge is safe. A rewrite still drops it.
+
+The gate commit: I agree with eng-flight's must.
+- A small merge admitted as a request at JOB_WAIT_CAP, weighing at least 400 MiB, blocks the FIFO request line behind a big job.
+- Fix: fall back to a job after WAIT_CAP.
+- Leave the smaller weight until a merge's peak is measured.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
