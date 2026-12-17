@@ -103,6 +103,10 @@ engine's door: Claude Code itself must hold an OAuth access + refresh pair (`~/.
   every delivery. The fallback is `--resume`. A new finding: Claude Code's background daemon carries the container's
   ambient caps and would fail the sandbox, so githostd restarts it cap-cleared. It must never kill a running session
   doing so; better, start it clean at boot.
+- **The credential is set (c9r, 04:25Z):** gh-engine `CLAUDE_LOGIN` (the owner's githost.ai-only full login) and, on gh-auth as
+  secrets, `CLAUDE_LOGIN_ACCOUNT=4` (the githost org) and `CLAUDE_LOGIN_PERSON=2` (c9r's account, taken as the owner's
+  person). The two auth values are declared as vars in resources.ts, so before the next auth deploy sh-cfdeploy either
+  moves them into deploy config or the code declares them as secrets.
 - **Runbook note:** c9r sets `CLAUDE_LOGIN` (engine secret), `CLAUDE_LOGIN_ACCOUNT` and `CLAUDE_LOGIN_PERSON` (auth) together. A seed or re-seed of `CLAUDE_LOGIN` isn't given to a boot that already took the login. After c9r seeds
   it, the lead's container needs a fresh start.
 
