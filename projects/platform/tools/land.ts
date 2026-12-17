@@ -21,8 +21,9 @@
 //   reached, the engine binary built and apps/engine's node tests run against it (~30 s, a minute more cold).
 // - Then the unit tests of every package the change reaches (`pnpm test` under `...[origin/main]`), as
 //   CI's gate runs them (`pnpm -r test`, apps/web's in-browser checks only when pages changed), so what CI
-//   would fail can't land. With --all, the Workers' config too and, when crates/ changed, the Rust
-//   workspace's tests. The serve suites (api, web) aren't run here: platform-lead runs them on main's tip.
+//   would fail can't land. When pages changed (apps/web, tests/web, tests/ui), the web suite too, served here
+//   (~7 min). With --all, the Workers' config too and, when crates/ changed, the Rust
+//   workspace's tests. api's serve suite isn't run here: platform-lead runs it on main's tip.
 // - Landings take turns, and land in batches. Once the checks pass, this waits in line (refs/landing/queue/,
 //   in the order waiters came, each place renewed while it waits and pointing at the commit its run
 //   checked) for githost.ai's landing lock (refs/landing/lock, created only where it doesn't exist). The holder
@@ -630,6 +631,12 @@ const unit = check("unit", "pnpm", ["-s", ...reach, "--if-present", "--no-bail",
   UI_TEST_BROWSER: pagesTouched ? "1" : "0",
 });
 if (!unit) stop("A package's tests failed; the log is named above.");
+// A page change doesn't reach main without its page tests (platform-lead, 2026-12-17): the web suite against
+// the system served here (tests/web/run.ts --serve, Playwright's own Chromium), ~7 minutes for all 155 on
+// 2026-12-17. All of it, not a subset: what a page reads is shared (the shell, lib/), so a subset picked by
+// path would miss what a change breaks elsewhere. It runs before the queue, so the lock never waits on it.
+if (pagesTouched && !check("web", "node", ["tests/web/run.ts", "--serve"], { PROGRAM_BROWSER: "" }))
+  stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
 const slow = !all ? [] : [
   !rust() || check("rust", "cargo", ["test", "--workspace", "--offline"]),
   check("config", "pnpm", ["-s", "check:workers"]),
