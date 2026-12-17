@@ -8,7 +8,9 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 - **Landed: plat-d1 export-columns, on main at 856ff367b** (2026-12-17), with the trigger check
   matched by tbl_name. The first deploy that carries it still drops snapshots made by the old code,
-  so that deploy must not overlap a backup run. export-people is pushed, waiting to land.
+  so that deploy must not overlap a backup run.
+- **Landed: plat-d1 export-people, on main at fa06bcd75** (2026-12-17). People counts only ids > 0;
+  any other id at or below 0 (the ghost excepted) logs `export: <table>.<column> has N rows naming no account`.
 - **plat-record provenance-feed-1 (githost#19 b, c): passes** (2026-12-17). Refs v21 is a plain
   `ADD COLUMN squashed INTEGER NOT NULL DEFAULT 0` on commit_pushes, with no rebuild and no backfill,
   so it's safe under an open export snapshot. The `provenance.session_attached` payload matches the
