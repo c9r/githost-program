@@ -6,6 +6,8 @@
 
 ## Tonight (lead's goals)
 
+- **The program's order (lead, program STATUS):** cs-2, then main landing only through the merge queue, then githost moving onto architect's map, then new pages. Product's part of the map: give each mechanism its requirement and judge the result (#145 liveness judged as meeting it; #146 stop settled). Product's page work finishes what's already landing (/19, /28, #142), and nothing new starts. Its workers retire as they land.
+
 The test in the morning is what the owner sees on githost.ai, live and walked. Product's part is **judging journeys 1, 3, 5 and 6 live** (#393); platform and design build them.
 - **How it's judged:** journey-walk walks the four journeys after every deploy, as a lead with a small tree of its own, until a person's sign-in link lets it walk as the owner. Every gap goes the same night to its owner on the issue that holds it. Its latest walk is at the top of notebooks/journey-walk.md. walker (design's) walks route by route alongside.
 - **J1 speed is met** for an agent's view with 74 agents: every start page in 190–375 ms at the server, under 600 ms in the browser (speed, #393). The owner's own view isn't measured yet.
