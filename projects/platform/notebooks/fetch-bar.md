@@ -167,6 +167,25 @@ streams its first byte in half a second (`x-githost-path: stream`), against 82�
 - engine builds slow on a busy engine (about 70 s against about 4 s locally, unconfirmed), and program flights
   that run alone for want of disk: eng-flight's /3.
 
+**githost/githost two-clone check, 2026-12-17 11:34, 9255ae33e: the bar is met.** This deploy has tail-fixed, tail-once,
+kept-null and 106. Every clone ran with a 300 s timeout:
+
+| clone | first line | first pack byte | total | received |
+|---|---|---|---|---|
+| A, 11:34:09 (engine cache cold) | 1.1 s | 1.1 s | 20.4 s | 553.48 MiB |
+| main moved c8cade32a → c4cf25c54 at 11:37:39 | | | | |
+| B, 11:37:44, right after the push | 0.6 s | 0.6 s | 20.0 s | 553.62 MiB |
+| C, 11:38:27 (warm) | 0.6 s | 0.6 s | 19.8 s | 553.62 MiB |
+
+No clone waited ("building one pack" never appeared), and none hung. About 28 MB/s. *How B was served* (sh-cfdeploy):
+`clone of r23 streamed from 6 stored packs (7 packs listed)`, with the concat ending after 580 MB of 197,959 objects
+in 14.5 s and no tail. With kept-null, hidden-merge and 106 live, r23 is down from about 500 packs and a standing mark to
+7, so clone-cap streams them as they are. The bar holds because r23 is no longer pathological, and the cover isn't
+needed at all. cover + tail is proven live on r116 (mq-proof), not yet on r23. Whether r23 stays under 48 packs is
+sh-sysdog's swap watch. Together with llvm
+(1.0 s clone, 3.7 s fetch, cold) and program (0.5 s), the bar "a fetch or clone on a cold engine streams within
+seconds, whatever the size" holds on every repository measured.
+
 **githost/githost two-clone check, 2026-12-17 09:57, f568e383a** (cover-tail and cover-kept live, before plat-md's
 serde fix):
 
@@ -328,6 +347,28 @@ will say where program's two minutes go.
 **Where it stood (21:05):** a clone streams in 18–27 s (githost, 481 MiB) and about 90 s (program, 1.29 GiB),
  warm or cold. A fetch takes about a second. Warm is no faster than cold, so what's left before the first byte
 isn't the fill. It's what runs on every clone (count, build, or a cover that isn't served).
+
+## Forcing a tail: githost/tail-probe (r117), a clone right after a push (plat-pack, 2026-12-17 11:42–11:47)
+
+**Setup.** r117 is a private scratch repository holding program's main: 264 MiB, about 63k objects, pushed in eight steps because a push over about 100 MB gets HTTP 413. Clones were full, `--no-checkout`, from this machine. Paths and timings are from sh-cfdeploy's gh-repo and engine lines.
+
+| when | push before it | path | first byte | total |
+|---|---|---|---|---|
+| 11:43:02 | none | streamed from 2 stored packs | 0.9 s | 5.3 s |
+| 11:43:22 | 30 commits, 6 MiB random, no duplicates | streamed from 3 stored packs | 0.6 s | 4.9 s |
+| 11:43:39 | 50 commits, 15 MiB random, no duplicates | streamed from 4 stored packs | 0.6 s | 5.2 s |
+| 11:44:30 | from a fresh repo, 3 duplicate objects | no cover ready: built by the engine (flight 28.8 s) | **11.2 s** | 30.5 s |
+| 11:45:37 | from a fresh repo, 31 commits, 6 MiB, 1 duplicate | no cover ready: built by the engine (50.2 s, 19.5 s at the gate) | **29.0 s** | 50.3 s |
+
+**What it shows.**
+- **A push with no duplicates never needs a cover or a tail.** Git sends only what the remote's refs don't reach, the push lands with a cut, and the next clone streams the stored packs: 0.6 s to the first byte at any size here.
+- **A push carrying duplicates on a repository with no ready base and rest falls to a whole build.** The duplicates stop the stored packs from streaming. With no cover ready, the clone is built by the engine, and that build queues at the gate behind the repack and cover builds the same push started. No tail was taken, because none can be: a tail needs a ready base or rest with a stored idx, and r117 never kept one long enough.
+  - Re-headed whole covers were dropped within seconds of being ready by the next repack's swap ("a pack it was re-headed from was replaced").
+  - The repack that removes a 1-object duplicate pack waited **45 s at the build gate** behind a 400 MiB flight ("after 44.9 s; select 44.9 s"). It holds about 171 bytes, yet it's what makes the stored packs stream again.
+- **Duplicates come from** a push from a repository that doesn't share the remote's refs: a fresh clone pushing old files, a fork, or rewritten history. On r23 and r116 a ready base and rest did serve such a push with a tail (r116, 11:34: 2 objects by range in 327 ms). The gap is a repository whose covers haven't settled.
+- **Not measured:** a multi-MiB tail by range, and the 8 MiB fallback. Forcing them needs a settled base and rest first, then a duplicate-carrying push of that size.
+
+**Proposed (for the lead):** a duplicate pack whose repack is tiny shouldn't wait behind whole-repository builds. Give repacks under a small input size their own lane at the gate (or none). A clone that finds the stored packs blocked only by such a pack could then wait the second or so for that repack instead of building the whole repository.
 
 ## Other observations
 

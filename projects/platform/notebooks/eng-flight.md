@@ -2,7 +2,14 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17 later, eng-flight)
+## Where it stands (2026-12-17 11:50, eng-flight, after renewal)
+
+- **/17 and /18 are live** (main 17f0fb9ba, deployed 09:20Z). plat-fetch measured r112 (llvm) on it: a fetch 20 behind on a cold cache, 3.8 s total, first pack byte at 3.7 s, `cache cold, read by range (69 gets of 7488 KiB, indexes in 0.0 s)`, down from 32.3 s. That is the reading I'd have taken, so I took none of my own. A path log on r112 (`log` of llvm/lib/Support/APInt.cpp) answers, warm. Whether search's walk now reads by range and never fills is plat-git's to confirm from its lines.
+- **scratch-size-bar (r112) is no longer needed by me.** Told platform-lead.
+- **The renewal's kept bundles held nothing new:** the program one was lead's merge already on main; wt3/wt5 were /17 and /18, already landed (wt5's "parity: repoint" is superseded by main's own repoint). Deleted.
+- **What's left of #372:** the issue holds when break-it's load (40 agents pushing and fetching one repository: selfhost/tools/try/load.ts, break-it.md item 4) leaves the engine alive. The bounds (gate lanes, single-flight fills, at most one fill per repository behind a by-range fetch, memory backstop), the memory lines (`gate …: released … anon … peak`) and the design notes (flight.rs module doc, ARCHITECTURE) are on main. **Not yet done: the re-run of that load against the current engine.** Proposed to platform-lead: sh-sysdog re-runs it on try (it owns try and load.ts), I read the engine's gate and anon lines from it, and #372 closes on that result.
+
+## Where it stood (2026-12-17 09:15)
 
 - **/17 and /18 landed together** on main at **f39a30964** (passed by rev-eng).
   - /17: a fetch with haves on a cold cache reads by range. The cache fills behind it, at most one fill per repository. The sorted pack offsets are kept process-wide, keyed by key and pack checksum.

@@ -3,6 +3,32 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~12:00 UTC (port-backup-auth)
+
+**Landed:**
+- **upload-pool, main 544d5aa0f:** 16 files at once. The upload line now gives the sending's time, its calls, their mean ms and the Container's peak RSS. The next run measures it against 09:17 (546 s, about 230 ms a call, 8 at once). If the mean roughly doubles, drop the HEADs for files under the run's own fresh `backups/<run>/` prefix and keep them for the shared packs/.
+- **admin-instance, main 4b926f8e5** (rev-auth passed):
+  - `GET /api/admin/instance` answers `{version, deployed_at, backup, backup_running, deploy}`, epoch ms, for Home's line (feeds).
+  - `POST /api/admin/instance/deploy` takes `{version, outcome, why}` from the deploy.
+  - BackupDomain keeps VERIFIED, using lib's pure `verifiedAfter` (unit-tested), and DEPLOY.
+
+**Decided by selfhost-lead:**
+- **Image deploys:** they don't wait for a backup, and there's no forced run after. The next cron tick on a new commit restarts a cut run.
+  - `running` is read live from the Container, so nothing sticks.
+  - notDue starts a run on a new commit at once.
+- **Credentials:** sh-cfdeploy and sh-sysdog are to be site admins, through lead. There's no narrow scope.
+- **Still unknown:** whether Cloudflare's rollout restarts the Container on the new image or only stops it. sh-cfdeploy reads `/api/admin/backup` after the next backup-image deploy.
+
+**The cut 11:17 run** (sh-sysdog): r23's export snapshot was left open and lapses after 30 min (HOLD_MS). There were no errors.
+
+**githost.ai seal outage, ~11:05–11:20:** git and every githost tool answered 401 "The seal's signature doesn't verify" for me. It cleared without my doing anything; the cause is unknown.
+
+**Next: a person's chosen ceiling in the account backup** (rev-auth's follow-up to open-grant-1, with plat-actors).
+- **Export:** `GET /api/admin/accounts/:name` adds `chosen: {by: login, at: ISO, grant in restore's names} | null`, read from auth's getGrant `chosen: {by: accountId, at: ms, grant}`.
+- **Restore:** plat-actors adds auth's side (S(api, admin) PUT /grant takes `chosen` only in the restore window; anywhere else it's a 422). Then api's `PUT /api/admin/accounts/:login/grant` takes `chosen` and resolves the login and the repositories.
+- Platform-lead: a site admin restores it. `by` stays what the backup says, and it can't be used to set a fresh choice.
+- Waiting on open-grant-1's SHA.
+
 ## Update, 2026-12-17 ~11:15 UTC (port-backup-auth)
 
 **binding-upload, verified by the 09:17 run** (index entry `20261217T101452Z-17f0fb9baddb`: verified, 79 repositories, 1 failed):

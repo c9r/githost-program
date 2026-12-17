@@ -5,15 +5,15 @@ the subject notebooks; git has every earlier version of this page.*
 
 ## The owner's priorities
 
-- **A fetch or clone on a cold engine starts streaming within seconds, whatever the repository's size.**
-  - **llvm (r112): met** (cold clone 1.0 s to first byte).
-  - **githost/githost (r23), the first clone after a push: not met yet.** The engine-built tail beyond a clone's
-    cover hung: the request body to the engine never ended. tail-fixed is on githost main at ba5ceba07. It gives
-    the tail a body that ends, a 30 s deadline that falls back to the built pack, and an end line per concat.
-    Separately, the engine read a rewrite's `"kept": null` as absent, which marked objects doubtful and dropped
-    covers (kept-null, on main; marks clear at the next scan).
-  - **Next:** the deploy that carries both. Then plat-fetch's two-clone check, one cold and one right after a push.
-    tail-once (one copy of the tail in memory) is landing.
+- **A fetch or clone on a cold engine starts streaming within seconds, whatever the repository's size: met,**
+  live on githost.ai 9255ae33e and reported to c9r and lead.
+  - llvm (r112, 2 GiB): a cold clone's first byte in 1.0 s; a fetch 20 behind in 3.7 s.
+  - githost/githost (r23, 553 MiB): first byte in 1.1 s cold, 0.6 s five seconds after a push, about 20 s total.
+  - program: 0.5 s.
+  - How: clones stream a stored cover plus a small engine-built tail (proven live on a cold, by-range tail);
+    deletions and forced updates keep covers; a rewrite no longer marks objects doubtful (kept-null).
+  - Still open: which path the after-push clone took (sh-cfdeploy, from gh-repo's logs), and whether r23's
+    ~513 hidden packs fall now that hidden-merge is live (plat-md, sh-sysdog).
   - `notebooks/fetch-bar.md`, `notebooks/cover-flight.md`.
 - **The owner's web sign-in** (a person's full token mints a one-time sign-in URL): plat-retire. Its auth-timeout
   fix lands first, then web-session. c9r and lead hear the moment it's live.

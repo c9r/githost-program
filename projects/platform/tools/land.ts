@@ -759,6 +759,15 @@ const unit =
   check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv) ||
   onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv);
 if (!unit) stop("A package's tests failed; the log is named above.");
+// The gate's selfhost suite (scripts/gate.ts, tests/selfhost/run.ts --no-build): pnpm selfhost's refusals, its
+// modules' unit tests, and that every image's Dockerfile inputs are hashed into its tag (an unhashed input lets a
+// stale image be reused). It builds nothing, 12 s on 2026-12-17. Main went red on it unseen because land.ts didn't
+// run it (platform-lead, 2026-12-17). A failure main's tip has too isn't this change's.
+if (
+  !check("selfhost", "node", ["tests/selfhost/run.ts", "--no-build"]) &&
+  !onMainToo("selfhost", "node", () => ["tests/selfhost/run.ts", "--no-build"], {})
+)
+  stop("The selfhost suite failed; its log is named above.");
 // A page change doesn't reach main without its page tests (platform-lead, 2026-12-17): the web suite against
 // the system served here (tests/web/run.ts --serve, Playwright's own Chromium), ~7 minutes for all 155 on
 // 2026-12-17. All of it, not a subset: what a page reads is shared (the shell, lib/), so a subset picked by

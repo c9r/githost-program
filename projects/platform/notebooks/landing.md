@@ -96,7 +96,13 @@ githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stan
 - PRs #1–3 built their groups within 0.5 s, gated in parallel, and landed together at 10:09:21–22.
 - #4's gate hung, and the queue removed it at 15 minutes (CI_TIMEOUT). #5 was rebuilt without it (run 16), passed and merged.
 
-**Not yet seen:** CI_FAILURE, where a red group is removed.
+**CI_FAILURE seen live at 11:34 on 9255ae33e**, after the tail fix deployed:
+- #4 was re-queued, and its run 19 checked out in 1 s.
+- The gate failed, and the queue removed the entry 1 s later with CI_FAILURE.
+
+The history below is how it got there.
+
+**Before the fix:** CI_FAILURE couldn't be seen.
 - #4's group never got past checkout: runs 14 and 18 hung, and so did #5's run 15.
 - The cause is plat-pack's concat-tail hang. A full-history want, with no haves, through a cover with a fresh pack beyond it gets a tail, and the tail's request body never ended.
 - tail-off is on main (eae2f3bb1) but wasn't deployed at 10:36. tail-fixed is landing.
@@ -104,7 +110,7 @@ githost/mq-proof (r116) is private and plat-pack asked to keep it. It has a stan
 
 **Next:**
 1. Once gh-repo is deployed with the fix, re-queue #4 and watch it removed with CI_FAILURE. That's platform-lead's ask, and plat-pack's live check.
-2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The timeout is 60 minutes until the gate's standard-4 timings say otherwise.
+2. Then apply the rule to githost/githost main without asking again, once the runner image is deployed and main is green. The queue's timeout comes from runner-box's side-by-side standard-4/standard-2 measurements (#76), not a guess. On standard-2 the gate has run from about 30 to over 60 minutes: run 840 hit the job's 60-minute limit when build and tsc ran about 2× slower, probably from CPU contention. The queue's timeout must sit above the job's own `timeout-minutes`, or the queue gives up before the gate does.
 3. Write land.ts's end date here: 24 h after the queue goes live.
 4. Announce to the project leads.
 

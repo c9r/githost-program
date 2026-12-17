@@ -1951,6 +1951,38 @@ Both need tests. The deadline and Slow pass as they are.
 
 The serving count moves from a process static into the server's `Fills`. `/busy` answers the same, since the process has one server, and parallel tests stop sharing a counter.
 
+## prefix-cold (plat-git, 37ad80f39): one must (rev-eng, 2026-12-17)
+
+The change: `prefix` reads by range on a cold engine, taking each pack's first 64 index candidates, so cold and filled pick the same candidates.
+
+Must: `kind` swallows header-read errors (`.ok().flatten()`), so a failed get or the `most_gets` cap drops a candidate. Two commits sharing a prefix can then answer as one, and Repo serves the wrong commit instead of "ambiguous".
+
+Fix: propagate the error, so the read falls back to fill. Same on the filled path's `find_header().ok()`.
+
+892819e46 passes.
+- Errors propagate on both paths.
+- `read` checks `store.failure()` before `out?`, so any failed get fills instead.
+- busy-per-server landed at b0c4bcaad.
+
+## Tail fix live (sh-cfdeploy via plat-pack, 11:34)
+
+mq-proof PR #4 (r116) had the shape that hung three times. This time:
+- the clone streamed cover + tail;
+- the tail was 2 objects, 484 B, read cold by range in 1 get, 327 ms;
+- the concat ended after 5168 bytes and 34 objects, in 290 ms;
+- checkout finished in 1 s.
+
+That's the first live cold tail, and it shows production's binding ends the Blob body. Still open: r23's post-push clone, and a cold tail with many commits behind.
+
+## small-repack (plat-pack, 60f86f025; the gate commit dfc939505) (rev-eng, 2026-12-17)
+
+The cover commit passes. A ready re-headed cover is served from its own flight parts, not from `cover.packs`. A merge drops nothing and leaves out only what another live pack holds, so keeping the cover through a merge is safe. A rewrite still drops it.
+
+The gate commit: I agree with eng-flight's must.
+- A small merge admitted as a request at JOB_WAIT_CAP, weighing at least 400 MiB, blocks the FIFO request line behind a big job.
+- Fix: fall back to a job after WAIT_CAP.
+- Leave the smaller weight until a merge's peak is measured.
+
 ## upload-pool (port-backup-auth, dd0a7ff4a): passes (rev-eng, 2026-12-17)
 
 UPLOAD_WIDTH goes to 16. Every body is streamed from disk with a length, and BackupEgress streams PUT bodies to R2, so neither memory grows with the width.
