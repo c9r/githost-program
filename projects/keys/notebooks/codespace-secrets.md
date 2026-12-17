@@ -63,7 +63,32 @@ any rotating secret can have, not a Claude table or ring. The secret's page says
 login-seed-1's lease and reseed logic, and runner-box's #116 on githostd's side, are reused for it. A setup-token is a
 plain secret, for agents not on Remote Control.
 
+## Saved keys fold in too (lead, 2026-12-17)
+
+GitHub's own split (Actions, Codespaces, Dependabot) is the only one people see. So saved keys stop being a store of
+their own: a key an agent uses is a codespace secret with "where it may go" set, and a key a workflow uses is an
+Actions secret. The keys object, its ring and its pages fold in, as the Claude store does. What doesn't fit plainly,
+for keys-store's design to decide rather than drop silently:
+
+1. **Giving to one named agent** (with an end date, an agent's ask, the agent page's list). GitHub selects by
+   repository, so every agent working in a repository gets its secrets. keys-lead's lean: drop per-agent giving, and
+   narrow by repository and by which secrets apply, unless rev-auth shows a reach that repositories don't already
+   bound.
+2. **The mirror's key** is for neither a codespace nor a workflow. GitHub keeps a feature's credential with the feature
+   (a webhook's secret is in the hook), so the mirror's token lives in the mirror's settings.
+3. **A record of each use, and taking it away from the next request,** exist only with "where it may go" set. The
+   page says so.
+
+## The agent's own model calls
+
+The gateway signs Claude Code's own calls with the agent owner's applicable `CLAUDE_CODE_OAUTH_TOKEN` (else
+`ANTHROPIC_API_KEY`) from codespace secrets, by GitHub's precedence, opened by the engine at container start and held
+for the gateway; Claude Code gets its placeholder, and the budget is checked per call there. That's the one credential of
+githost's own agent runtime, not a vendor registry. The agent's commands get the person's secrets through
+`CLAUDE_ENV_FILE` (tmpfs, 0600, gone with the session), never Claude Code's own process (runner-cloud).
+
 ## What goes
 
-The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), login-seed-1 (kept
+The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), the saved-keys object as
+a store of its own (its API, ring and pages folded into codespace and Actions secrets), login-seed-1 (kept
 unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is the owner's codespace secret.
