@@ -126,3 +126,34 @@ the pack count, which repack bounds; the simulation runs no repack, so its pack 
 
 githost main **47ae896316** (platform-head, 2026-12-17, a fast-forward from 6cdc83225e). Checked on it: the repo suite
 (132 files, 2,636 tests), repo typecheck, lint, and format.
+
+## The fetch stall under load (2026-12-17)
+
+product-head's load (projects/product/notebooks/judged.md on project/product: 4 writers, about 85 pushes a minute, 8
+minutes) had 3 of 7 fetches take 108–120 s. The cause is in the engine's gate. Maintenance and step 2a didn't cause it.
+
+- A fetch with haves on a cold view reads by range: it builds its pack under a fetch permit (main.rs `prebuilt`). Still
+  holding that permit, it's admitted again at weight 0 for its flight (`flight::begin`), in the same fetches lane.
+- The gate serves requests strictly in arrival order. A fetch that queued in between waits for the room the first
+  holds, and the first waits for its turn behind it. Both wait out WAIT_CAP (120 s). That broke the module's own rule
+  that a permit is never taken while another in the same lane is held.
+- Locally the fetches lane is one fetch wide (FETCH_WEIGHT, 64 MiB: no container limit to take a share of), so the
+  writers' `git pull --rebase` fetches beside the probe's trigger it often. A wider lane needs to be full first.
+- The slow lines in product-head's excerpt are "read by range … 0 MiB of fetches, gate 119.99 s", the waiting half.
+- It predates 2a: the ranged path landed earlier the same day. Maintenance only makes cold views more frequent.
+- I didn't run the load with maintenance off or before 2a. The unit test shows the deadlock needs only two
+  concurrent fetches, one of them by range.
+
+Fix (proposal/pack-upkeep/3): a permit of no weight goes in at once and never queues (flight.rs `Gate::enter`). It
+takes no one's room. The test `a_permit_of_no_weight_never_waits_behind_the_queue` waited the whole cap before the
+fix and goes straight in after.
+
+Measured with the same script, on main plus the fix (local, so only comparable with product-head's run):
+
+| fetch under load | n | median | worst | gate waits over 1 s |
+|---|---|---|---|---|
+| main 065e6edd9 (product-head) | 7 | 3,091 ms | 119,881 ms | 8, each 102–120 s |
+| with the fix | 18 | about 1,200 ms | 2,217 ms | 0 of 250 (worst 0.18 s) |
+
+Push stayed under 1.6 s and clone under 5.1 s. The script stopped in the seventh minute: its storage walk met a pack
+that maintenance had just retired (a race in the script's `dirSize`, not in githost), so there's no "after" row.
