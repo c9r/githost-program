@@ -1803,3 +1803,21 @@ The change:
 Why it passes:
 - The EXPLAIN test (SEARCH only, after json_each) guards against a later root query SQLite can't fold into its probe.
 - The worst case is wants of every ref, which costs log R times the old scan. That's still one statement, with no subrequest.
+
+rev-auth passed 104 on authority: EXISTS keeps the same rows as IN.
+
+## 105 (plat-mainfix, 96978330f): passes (rev-eng, 2026-12-17)
+
+The change: in a fork, a lender's packs the writer can't read are passed as `lent`. An id only they hold counts as present when the fork's reach set holds it.
+
+`Here::has` checks, in order:
+- the fence: every pack but the unreadable and lent ones;
+- then the wider view (every pack but the unreadable ones) together with the reach set.
+
+holdsUnreadable packs are in neither view, so a removal's objects stay fenced. With no reach set, the lent packs are fenced whole, as in 102.
+
+The reach set is read through readable.rs: fetched to disk once under the fill lock, then mmapped and binary-searched. That's about 80 MB on a llvm-sized fork, in the Container.
+
+The Worker side reads reach with one SQL query and no subrequest.
+
+Authority (whether every root's reach may be named) is rev-auth's.
