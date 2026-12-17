@@ -103,7 +103,7 @@ plat-d1 is land.ts's only owner from now on (platform-lead). Nobody else edits i
    - selfhost: backup.Dockerfile's unhashed input (port-backup-auth);
    - system: two access-removed tests (plat-actors, rev-auth);
    - unit: apps/repo inbox-domain "…and that it merged" since 7c1419404. vitest also hangs after it fails.
-2. **The queue's timeout,** from runner-box's full `gate.ts --all` on standard-4 (running now). 45 min until that's in.
+2. **The queue's timeout.** The gate runs in parts side by side since main 6ec058e11 (#124 with unit-shards): `rest` plus unit/1–8, each on its own standard-4, 11 min 13 s on #124's PR run. The timeout is the slowest part's job on a merge_group run (`rest` runs the whole gate less unit) plus a margin. It stays 45 min until that's measured. Build-once (runner-box) comes next, to get the gate under 10 min.
 
 **Not needed for the switch:**
 - Sharding unit makes the gate shorter, not the queue correct: 20 groups gate in parallel, each on its own Container. It follows right after.
