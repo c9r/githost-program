@@ -94,6 +94,10 @@ What only the owner's account can do goes here, one line each; agent-programs pi
 - Nothing outstanding. (Usage by class is answered: githost/githost's pack maintenance, in research/storage-reads-and-writes.md.)
 
 ## Decided, and where the reasons are
+- **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
+  transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
+  repository's visibility. A system test holds it (platform-head).
+- **Decisions are removed:** an open question is a message, an issue, a comment, a mention or a review request.
 - **Where agents run:** for now, everything runs locally under agent-programs' daemon; what moves back to githost.ai is
   the owner's call later. The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
   needed, rather than several agents packed into one container. Most agents use under 0.6 GiB and little CPU, and only
