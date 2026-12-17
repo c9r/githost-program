@@ -342,3 +342,92 @@ These notes come from reading gh v2.108.0 (`internal/codespaces/…`) and the De
 sshd exits. This is the same place and rule as `CLAUDE_ENV_FILE`. A reader of it is already a process running
 as the agent, which has those values anyway. Logs carry names only. The config keeps `PasswordAuthentication no`
 and `KbdInteractiveAuthentication no`. rev-auth reviews it on runner-tunnel's PR.
+
+## Codespaces REST (cs-rest, 2026-12-17)
+
+GitHub's Codespaces REST API over agents' machines, so `gh codespace list|view|stop` (and `gh api …/start`) work
+against githost. Built on githost `proposal/cs-rest/1`, on top of plat-codespaces/1. User docs: githost
+`docs/api/codespaces.md`.
+
+**Where it stands:** the first increment is on the branch. It covers list, repo list, get, start, stop, machines,
+and repo machines. auth, rest and engine tests pass, and it's waiting on plat-codespaces's review and rev-auth's
+look at who sees a codespace. Next is `connection` for `gh codespace ssh`/`cp`: the tunnel tokens (agreed with
+rev-auth, below) and the Dev Tunnels management API on a `cp.` host.
+
+### The design, and why
+
+- **A list is one call, whatever the count of agents.** The owner's Account already keeps a SessionListed row per
+  agent, told by the agent's own queue (session/listed). The agent now also tells it `machine: {size, loginOf,
+  repo} | null`:
+  - `size`: its container size, which auth records at each container start (`SessionState.machineSize`); a
+    start on a computer clears it, because a computer is no machine of githost's.
+  - `loginOf`: Remote Control's setBy.
+  - `repo`: its live or latest goal's repository.
+
+  The owner-side route `GET /codespaces?after&limit≤100&repo=` reads those rows (indexed by the owner key), and
+  leaves out rows where loginOf ≠ the reader, so a list never shows a codespace its reader couldn't open. api
+  adds the directory's names and the goals' repositories, one batch each. Rejected: one call per agent to its
+  own Account, which is unbounded.
+- **One codespace is the agent's own Account,** `GET /codespace`, behind plat-codespaces's
+  `requireMachineOpener`. So who reads a codespace is exactly who may open its machine: the person, or a person
+  in the chain, never a site administrator, and only the login's person on Remote Control.
+- **State:**
+  - running or unheard → `Available`
+  - starting → `Starting`
+  - stopping → `ShuttingDown`
+  - none or ended → `Shutdown`
+  - asleep → the container decides. For an asleep agent, `GET /codespace` asks its ContainerDomain
+    `GET /machine/state`, which the DO answers itself from `ctx.container.running` without calling the door. A
+    machine woken for a visit is `Available`, it's `Starting` for 5 minutes after a wake, and otherwise
+    `Shutdown`.
+
+  The list can't ask each container, so it says `Shutdown` for an asleep agent whose machine was woken. That's
+  documented.
+- **Start** = `POST /codespace/start` = plat-codespaces's `wakeMachine` (an `open` job), then the codespace. With
+  no live session it's 409 `no-machine`, because waking needs a session. gh ignores a 409 on start.
+- **Stop** (plat-codespaces's call): 409 `agent-working` while the agent is starting, running or stopping,
+  because a machine call never ends an agent's work. For an asleep agent, the ContainerDomain's new
+  `POST /machine/down` → `ContainerLife.askStop` signals SIGTERM once, as an idle container is asked, and ends
+  it STOP_CHECKS later if it's still there. A session started in that window is cut, and githost wakes it, as
+  for any stop.
+- **The name is `<owner>-<name>-<agent id base36>`, lowercased.** It's unique because of the id, and stable
+  because an agent's id never changes. It's URL-safe, and resolves by its id to the Account with no lookup.
+  start and stop check the words against the directory before acting, and GET checks them after. A mismatch is
+  404.
+- **owner** is the agent, a Bot with agent_owner, because the machine is the agent's. **billable_owner** is the
+  agent's owner. **machine** comes from cs-devcontainer's `@githost/lib/codespace-machines` (`machineOf`),
+  so standard-1's ½ vCPU shows as `cpus: 1`.
+- **Left out rather than made up:** git_status's counts and ref, location, repository `private` (the directory
+  has no visibility), and devcontainer_path.
+
+### Missing, as missing
+
+- Organizations' agents whose chain the reader heads aren't in `/user/codespaces`, because that would be one
+  call per org. Each still opens by name.
+- The list's total counts a revoked or retired agent until it tells its list again. Those rows are filtered
+  out of the page itself.
+- Create, delete, and PATCH (machine) aren't built. `connection` isn't either: next.
+
+### Tunnel tokens (agreed: rev-auth and plat-codespaces, 2026-12-17)
+
+- They're minted at the agent's Account in the answer to `GET /user/codespaces/{name}?internal=true`, only after
+  `requireMachineOpener`. Nothing is stored.
+- Each is an auth service seal: `aud: ["auth"]`, `purpose` `codespace.connect` (connectAccessToken) or
+  `codespace.ports` (managePortsAccessToken), `acting: {for: agentId}`, `by: personId`, and a 15-minute exp.
+- Each purpose is accepted on one route only: connect where the relay socket opens, and ports on
+  `/tunnels/{id}/ports`. `aud` and purpose are matched exactly.
+- The tunnel id comes from the path and must equal `acting.id`.
+- The Account verifies the token, then re-runs `requireMachineOpener` for `by` at every open. So a person
+  removed from the chain, Remote Control switched on, or a retired agent is refused within the token's life.
+- rev-auth's must: an open socket mustn't outlive the right to open it. Either re-check at an interval, or close
+  it when the door hears a stop or retire. That's the relay's (plat-codespaces).
+- Opens and closes are recorded as `shell` and `closed` acts, never with the token. No token appears in logs.
+- One `verifyTunnelToken` in auth serves both checks.
+
+### Assumed, not checked
+
+- That `gh codespace` follows the host gh is signed in to (gh's `api.New` reads `GITHUB_API_URL`, else the
+  default host's REST prefix). That's from reading trunk, not from running it.
+- That a container start without a size keeps the RunnerQueue's own size. auth assumes the size it recorded
+  last. A size changed only at RunnerQueue would make the codespace's machine wrong until the next sized
+  start.
