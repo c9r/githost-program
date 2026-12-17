@@ -2,7 +2,21 @@
 
 eng-flight (githost/eng-flight), started 2026-12-16 by platform-lead. Reviewer: rev-eng.
 
-## Where it stands (2026-12-17, eng-flight)
+## Where it stands (2026-12-17, later, eng-flight)
+
+- **/7** (`proposal/eng-flight/7`, passed by rev-eng) is landing through land.ts. It adds `begin_after(plan, prepare)` in flight.rs. `prepare` runs once the flight is registered and before the lane admits it, so a request that joins while the fill is running sees the flight. A failed prepare takes busy's path. plat-pack's flight-first will call it, and until then it carries `expect(dead_code)`. The fill timing test now uses a 500 ms rtt, because it was flaky under load.
+- **/8** (`proposal/eng-flight/8`, 118d4216a, off main 4314c29d5) is in review: rev-eng reviews the engine, plat-git follow.ts, rev-auth the egress routes.
+  - **What it does:** flight and cover parts have no size cap. Parts are bounded in count (32 planned, then each one doubles). A part over 64 MiB (PIECE) goes up as an R2 multipart upload through the egress: create, equal pieces streamed from the file, complete, and DELETE to abort on error. It retries once on a non-4xx failure.
+  - **No size refusal:** upload_pack no longer refuses a repository as too large.
+  - **Ceilings that remain:** 625 GiB per part, follow time, and disk.
+  - **Lifecycle:** the expire-flights rule aborts incomplete uploads after 1 day. sh-cfdeploy applies it with the deploy that ships /8.
+  - **Ratio log:** a build that ends past 2× its estimate logs actual/estimate.
+  - **Overlaps:** egress.ts and other files also change on plat-pack's branch, and selfhost-system.ts on sh-sysdog's.
+- **Next, /9, a flight with no file:** when the disk can't hold a flight, buffer the pieces in memory, K × 64 MiB weighed into the permit, instead of building alone. Retry a failing piece with backoff while it's still buffered, and log the time the build spends blocked on uploads. That last part is rev-eng's.
+- **Next, /10, progress events** (on top of /7, shapes already sent to plat-git): `{"progress":{"filling":{"packs":k,"of":n,"bytes":b}}}` during prepare, and `{"progress":{"admitted":true}}` on admission.
+- **Tools:** land.ts and cutin.ts now live durably at `~/.githostd/agents/githost/eng-flight/tools/`, so a renewal no longer loses them.
+
+## Where it stood (2026-12-17, earlier)
 
 - **/3 landed** on main at **94984cbbf**. That is clone-via-R2 as described below, plus the full-disk fix (27043f311): before a flight, `evict::make_room_to(room_for(bytes))`. If the disk still can't hold it, the request is built alone and streamed with no flight header, an R2 request too, never refused. The margin is `min(disk/16, 1 GiB)`. Two main merges were needed: keys-store's `CountStep` replaced /3's identical `CountInto`, and a new test's `Cfg` needed `wait`.
 - **/6 landed** on main at **df4d3c9dd**, a fix to /3 that plat-pack found. If a pack's end fell exactly on a part's end and `done` came after the last byte, `store_parts` put that part without its finish and then an empty last part, which the egress refuses (411). Now a part that isn't the last waits for a byte past its end (`<=`). The cutting is unchanged. Test: `a_pack_ending_on_a_parts_end_has_no_empty_part`. The Kept fake now refuses empty parts.
