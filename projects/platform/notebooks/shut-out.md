@@ -126,7 +126,15 @@ repository is empty, and instance config is never committed. The owner's princip
 there. lead and sh-sysdog will reach it by their grants. selfhost-lead deletes the repository if
 nobody claims it within the hour.
 
-**Still to see:** repositories outside the githost org. Before step 3 drops the table, they need a
+**Done.** selfhost-lead deleted githost/instance-githost.ai (soft delete, 204 at 15:38Z). It was never
+pushed: no refs, size 0. keys-lead agreed: the deploy reads the KEYS_ public halves from the live
+Workers (`--keep-live`), so no repository holds them. The rows stay until step 3's migration takes
+them, with their audit entries (platform-lead).
+
+**Still to see:** repositories outside the githost org. sh-sysdog is running port-backup-auth's
+read over the 13:07 instance backup's `grants.json` `shutOut` lists. That can undercount an agent
+the directory can't name, so the exact count is a site admin's live
+`GET /api/admin/repos/:r/export/:id/shut-out` (sh-cfdeploy or sh-sysdog). Before step 3 drops the table, they need a
 count from a site admin's view: the latest instance backup's per-repository shut-out lists, or a
 site-admin query. Each row dropped by step 3's migration also writes its `shut-out` delete entry to
 its Tenant's audit log, through the audit trigger, so the removal itself stays on the record.
