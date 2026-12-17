@@ -87,7 +87,7 @@ Open the pages in `out/`, or the shots beside them: each frame at 1440 and 390, 
 
 ## Journey 1's gate: a machine holding a person's Claude login opens only for that person
 
-That's runner-cloud's Remote Control exception, made general by rev-auth on #394: every codespace has its person's login on its disk. Anyone else who may steer such an agent (a lead, or a rule that gave it work) can still give it a goal, fund it or stop it, but sees this in place of the button: "Its machine opens only for c9r: it holds c9r's Claude login." eng-flight holds c9r's login in these drawings, and c9r is the reader, so the button shows.
+That's runner-cloud's Remote Control exception, made general by rev-auth on #394: every codespace has its person's login on its disk. Anyone else who may steer such an agent (a lead, or a rule that gave it work) can still give it a goal, fund it or stop it, but sees this in place of the button, in the act row: "Runs on c9r's Claude login, so only c9r can open its machine." A plain reason beats a missing button, which reads as a bug. eng-flight holds c9r's login in these drawings, and c9r is the reader, so the button shows.
 
 **The visit line gives its times** ("from 12:04 to 12:16 am"), not only its length. A shell in an agent's machine acts with the agent's own token, so a reader of the record needs the window to tell the visit's acts from the agent's (rev-auth).
 
