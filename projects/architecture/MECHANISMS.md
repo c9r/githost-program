@@ -363,7 +363,8 @@ is a projection of the files. A program's conventions (a project is a folder wit
 
 **githost's additions, small and general:**
 - **Provenance:** every ref update says which account made it, for whom, and in which run, served as GitHub's
-  repository activity.
+  repository activity. The run it names is public as a fact (that a session took the act, and whose agent it was); what
+  was said in it is never part of the record's public face (§7: transcripts are private to the agent's chain).
 - **Overlaps:** which open branches change the same paths. It reaches people and agents as **a check run on the pull
   request** (GitHub's Checks: name `overlaps`, neutral when nothing overlaps, with the overlapping pull requests in its
   output), never as its own route, tool, notification or `remote:` channel. An agent asks before landing by reading the
@@ -538,8 +539,8 @@ The **harness** (Claude Code today) is a property of an agent's run, like a job'
 limits, its login) maps into conclusions and messages at the harness's edge, in githostd, and nothing past it names it.
 
 **An agent's session transcript is never public** (owner's requirement, 2026-12-17). Whatever the repository's
-visibility, a transcript, or any part of one (a session page's body, a quoted turn, a live chunk, an excerpt in a feed
-item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. That
+visibility, a transcript, or any part of one (a session page's body, a quoted turn, a live chunk, a title drawn from
+it, an excerpt in a feed item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. That
 holds on every surface: pages, REST, GraphQL, MCP, the plugin, raw and R2 URLs (served only through a route that checks,
 never a public bucket URL), exports, backups served to others, feeds, webhooks and search (transcripts are never
 indexed into anything shared). A run's existence, its cause, its conclusion and the link from an act to its session stay
