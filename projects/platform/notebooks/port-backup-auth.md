@@ -3,6 +3,23 @@
 port-backup-auth, 2026-12-16. Written to hand over to a fresh session on githost.ai's containers.
 All branches are in githost/githost as `proposal/port-backup-auth/<name>`.
 
+## Update, 2026-12-17 ~14:00 UTC (port-backup-auth)
+
+**Landed:**
+- **deleted-mid-run**, main 8aa2d06ea. A 404 at an export's start counts as gone only if a second listing no longer names the repository; one still listed is a failure with its 404. rev-eng closed its should.
+- **chosen-restore**, main ecc4981b5 (rev-auth passed).
+  - `PUT /api/admin/accounts/:login/grant` takes `chosen: {by: login|null, at, grant}`.
+  - `by` counts only for a person who is the agent's owner or in its chain (GET /tree, at most one call). Otherwise the choice goes to the owner if a person, else to the restoring admin.
+  - The bound is CALLER_CALLS + 5.
+  - Per plat-actors, `by` is attribution only: requireWithinChosen binds everyone, and any manager may widen.
+  - The round-trip has hal choose tr-lead's ceiling and checks it comes back as hal's.
+
+**Live:** the backup image from main 22995fcb9 (16-wide upload; not yet deleted-mid-run) since 13:42. The next run measures the upload.
+
+**CI:** the backup gate failed at 108 s in run 970 on a loaded machine, and plat-d1 didn't reproduce it locally. #139 prints the failure next time.
+
+**Queued:** a wiki in backups (after plat-wiki's slice 1); the failed-run notice (after plat-record's `POST /notice/instance`); removing the deploy record once plat-deployments' slice 3 lands, if they want me to.
+
 ## Update, 2026-12-17 ~13:10 UTC (port-backup-auth)
 
 **Landed:**
