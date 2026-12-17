@@ -228,9 +228,11 @@ cf and Docker deploys their own instance the same way, from docs/selfhost.
    Rollback only to versions at or after the newest destructive migration (docs/selfhost/deploy.md).
 4. **A restore proven from the bucket:** a Container drill, or a reviewed read route; then githost/backup deleted and the
    dogfood retired.
-5. **Journey 10 of #393, "keep my instance safe":** one admin line (version, newest verified backup N of M, last deploy
-   and whether it held) and the instance's failures in Notifications: BackupDomain notifies on a failed run
-   (port-backup-auth); the deploy records what it did with the instance (sh-cfdeploy). Design draws the line.
+5. **Journey 10 of #393, now selfhost's (product-head, 10:43Z):** `GET /api/admin/instance` (site admins; version and
+   deployed_at, newest verified backup N of M and whether one runs now, last deploy held or rolled back and why) by
+   port-backup-auth; the deploy records what it did with the instance (sh-cfdeploy); a failed backup and a rolled-back
+   deploy reach the admins through plat-record's Notifications (#96) in one plain line; feeds draws the line on Home.
+   Plan in program#393 (selfhost-lead's "taking J10's data" comment). After backup-report, egress-digest, concurrency.
 6. **Integrity end to end:** manifest sizes and checksums for prefix objects (sh-sysdog with plat-d1).
 7. Later: new keys before launch, all at once; the off-Cloudflare copy (the owner's call); unify `--instance` with
    `--keep-live`; stream the backup per repository before the Container's disk bites.
