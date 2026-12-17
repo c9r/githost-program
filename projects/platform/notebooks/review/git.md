@@ -6,6 +6,14 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **plat-actors plain-why-1 (`ending` on sessions: cause, why, until, detail, next): passes with one
+  must** (2026-12-17).
+  - Must: `momentEnding` reads any stopped moment with text as `stop-unconfirmed`, while `endingOf`
+    matches only the two unconfirmed strings. "stopped; the runner had nothing to stop" reads
+    differently on the session and on Standing.
+  - Nits: `until` repeats `waiting_until`. The fetch and login text patterns are broad, and
+    role-unread is shadowed by fetch-failed.
+  - Pushed, waiting to land.
 - **plat-actors overlap-quiet-1 (overlaps are no longer notifications): passes** (2026-12-17).
   - The push lines and the `overlap.found` payload are unchanged.
   - Doc nit: overlaps.md says both that the list counts only open work and that stale branches
