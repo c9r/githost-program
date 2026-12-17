@@ -115,6 +115,35 @@ per-request migration read (floor-schema's). Summed over all uses: 232 → 211 W
   their own context share it with the Domain only if this holds.
 - That during an alarm handler `getAlarm()` may still show the running alarm's time. Either way, the
   drain marks it spent instead of asking.
-- That no plain-`enqueue` caller needs a run at *each* of three or more distinct future times for
-  one payload. With two times both run. With three or more, the middle ones run late, at the
-  latest. I didn't audit all 206 call sites for this.
+- That a message running late on the push → Tenant feed path isn't something this change does. The
+  alarm's time for work due now is the same as before, and only the writes that didn't move it are
+  gone. I didn't measure latency, and test:web's "not caught up after 15 s" (gate-green) is about
+  1 in 5 runs, so one green gate says little either way.
+
+## In-between times: the audit (2026-12-17)
+
+The row keeps two times, `scheduled` (the earliest asked) and `latest` (the latest). A plain
+`enqueue` of one payload for three distinct future times runs at the first and at the last, so
+the middle one runs late, at the last. Running early is unchanged: the old queue ran every row, the
+earliest included. So the risk is only lateness, and only for a caller that can have three or more
+times waiting for one payload *and* doesn't re-arm itself for the middle one when it runs early.
+`ensure` (earliest only) and `replace` (exactly this time) don't have the risk.
+
+The audit found one bug in the queue itself, now fixed: a message that asked for itself (as it
+ran) later than the `latest` it had kept lost that time. The ack now keeps both, the earlier first.
+`replace` as it runs still sets the time exactly, as it does on a waiting row. Tested in
+queue-piles ("runs by the later time it kept…").
+
+Every plain `enqueue` with a non-now `scheduled` (about 100 sites), by pattern:
+
+| Pattern | Types | Verdict |
+|---|---|---|
+| Id, attempt, generation, cursor or the time itself in the payload | packs/swap {jobId}, packs/receive-expire, export/expire, imports/expire, export/restore-expire, jobs/untaken, jobs/unanswered, session/stop, session/retire, session/prepare, session/line, session/listed, credential/retention {generation}, credential/ending {generation}, transcript/retention {generation}, credential/ending-notice {endsAt, warning}, credential/carry {after}, stream/deliver, replication/deliver, views/deliver {attempt}, agents/member-left {memberId}, heir/handoff {failed}, merge-queue/tick {base, due}, notify/team-page {seq, after, tries}, ci/abandon-*, ci/drop-parts, budget/*, pushhooks retries, record/releases/packs settle retries | Safe: one time per payload |
+| One message at a time behind a flag or a mark set only when unset | tree/step, facts/write, views/agent-reach, outbox/send, decisions/issues/merge/pulls/watches sweep, overlap/sweep, overlap/fold, objects/expire, refs/expire-kept, watches/expire | Safe: the receiver re-arms from what's stored |
+| Mark moved only earlier, receiver re-arms from data | ci/prune, retention/prune, reach/logins | Safe: times come in falling order; an extra run at a kept later time is idempotent |
+| Receiver re-reads its stored due time and re-queues itself when early | repo/purge, session/waited, inbox marks (takeMark), watches/ring | Safe |
+| Retries of the running message (asked as it runs, so a rerun) | repo/delete, repo/restore, boot/forget, *-actor SWEEP_RETRY_MS | Safe: at most two times |
+| **Mark overwritten (can move later), receiver returns without re-arming when early** | **packs/collect, packs/orphans** (pack_work via `setWork`) | **Fixed**: `armAt` uses `replace`, so the message keeps the mark's time exactly. Tested in queue-piles ("follows a pack mark that moves later…") |
+
+The pack_work users that already ensured and re-armed when early (packs/reclaim, packs/commits,
+packs/index) were already safe. ci/expire-artifacts already used `ensure`.
