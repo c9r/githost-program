@@ -872,3 +872,14 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
 - **Proposed** (to platform-lead and rev-auth, 05:30): move marks don't block clones by unrestricted readers, because the same reader can already read those objects by id (`selectReadable`). `unknown` and hidden marks keep blocking. Open point: a kept tip's 90-day expiry doesn't mark; it could mark `unknown`.
 - **Held:** folding the reach calls into one, until this is decided. If it's accepted, the check may go entirely.
 - **Lesson:** I assumed "most deletions are of landed branches" without checking `archived_refs`. One call would have shown the land.ts churn before 97 was built.
+
+### 2026-12-17 05:45: 98 and 99 (plat-mainfix)
+
+- **98 (`proposal/plat-mainfix/98`, waiting for rev-auth):** a move's mark no longer stops a pack from being streamed whole.
+  - `holdsUnreadable` in plan.ts is used by cloneDeclined, reheadDeclined and planStream.
+  - Still blocking: a refused ref's tip, `unknown`, and any mark on a hidden pack. Fork lending keeps `isStray`.
+  - Why it's safe: such packs are already readable by id by any reader of the repository, and planFetch serves only readers of the whole repository.
+  - platform-lead accepted the call not to make the 90-day expiry mark `unknown`: expiries come once a minute on a busy repository, so marking each would bring the fallback back. rev-auth may still require it, as one line.
+  - Checked: the full apps/repo suite, 2,521 passed.
+- **99 (stacked on 98):** takes 97's moved-reach check out and goes back to the generic `moved` mark. `isMoveMark` still reads `moved:<tip>` for the packs that carry it on githost.ai until a scan. 311 tests passed across the affected suites.
+- **Unmeasured:** how many bytes the unreachable objects add to a streamed clone.
