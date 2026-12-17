@@ -46,8 +46,13 @@ Standing's rank (ink): moves to the Project's order when work moves, the same re
   today Home's feed is repository events only (events/read.ts SHOWN_KINDS) and a status is no event,
   so Home shows only each agent's newest status, and Activity none. Proposal: a status that names an
   issue becomes a feed event where repo's said aspect writes it, so Home, Activity and the repository
-  feed all carry it with no new read. Shape asked of architect: our one kind (`statuses.said`, actor
-  the agent, subject the issue) or GitHub's nearest (an issue timeline event). Answer: pending.
+  feed all carry it with no new read. Shape, architect's answer (MECHANISMS §6): our one event kind
+  **`user_status`**, action `created` (not `status`/`statuses.*`: GitHub's `status` event is a commit
+  status), actor the agent or person, subject the issue; recorded once in that repository's log where
+  it's written, so the feed, Activity, the issue's timeline and webhooks all carry it. Documented
+  beside provenance as one of our two non-GitHub events. A status naming no issue stays off repository
+  feeds and shows on the agent's row only. The write is platform's; Home's side is one kind in
+  SHOWN_KINDS and its row's words.
 - **Home's link to the person's Projects** (replacing "Where the work stands", which goes with
   Standing): candidate is What comes first's heading see-all ("Your Projects"), and its empty line
   linking there; no separate hint line.
