@@ -11,8 +11,8 @@ A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/le
 - **Seen working there:** CI, from push to finished in about 10 s (sh-cfdeploy, on 913a6edff), with the internet inside a job; `gh`, Octokit, webhooks, and MCP from the official client (sh-cfdeploy, on 6fa2a3b18).
 - **Not working there yet:**
   - A budget stopping an agent hasn't been seen there.
-  - An ordinary GitHub workflow: Node and most actions come with the next runner image. And a hostile job can probably read every secret of its repository
-    (plat-md, from the code), so no real secrets go there until each job has a container of its own, which comes before strangers do.
+  - A green gate: the runner image has no pnpm, so no gate had got past setup until githost#72 (runner-box). Each CI job
+    has had its own container since the first deploy on 2026-12-16 (plat-md, plat-actors; docs/ci.md).
   - A deleted comment leaves its first words in Activity. An admin can remove a force-pushed commit for good (seen live on a small
     repository), but traces of it remain, and on a full-size one a flooded queue made removal take minutes.
   - Waking an agent hasn't been seen.
