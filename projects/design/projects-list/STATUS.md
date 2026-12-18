@@ -34,3 +34,18 @@ my githost clone.
   there are no templates.
 - Linking: from the repository's tab (Link a project), as GitHub does. The owner list's New project says
   where linking happens.
+
+## Where it stands (paused, 2026-12-17)
+
+- The code is on githost branch `proposal/projects-list/1`, one commit on main. Lint, typecheck, the
+  directory tests and the web build passed on GitHub's machines (away.ts). The first web run failed only
+  because WEB_ONLY left out the sign-in check, so the browser was signed out. The rerun
+  (`WEB_ONLY="sign-in with a human,projects tab,projects lists,projects v2" pnpm test:web`) was in flight.
+- Next: that web run green, then `away.ts --all`, then serve it (`PORT=… pnpm demo:system $TMPDIR/demo`, after
+  waiting for a turn), seed database Projects for geo and ines through GraphQL, and look at and shoot
+  /orgs/geo/projects, /users/ines/projects and /geo/orbit/projects at 390 and 1440, light and dark. Then land,
+  tell views-work the list's path (for its breadcrumb), tell projects-api that listedProjects is on main,
+  and send parity-audit its rows P1–P3 and R2.
+- design-chief's ask: the repository tab's empty state names the owner's open Projects to link and links
+  the owner's list, and a non-empty tab links "All of <owner>'s projects". That's so githost/githost's tab
+  leads to org Project #3.
