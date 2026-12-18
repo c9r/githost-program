@@ -73,18 +73,24 @@ has, in repositories, roles, budget, secrets or internet access. That's checked 
 **The case:** "this one does the work itself." A person who wants one agent and not a tree of them, for attention or
 for a clean account of who did what, turns it off. It costs one field.
 
-**And on what models and effort** (the owner, 2026-12-15, asked again 2026-12-17; notebooks/models.md). Whoever starts
-an agent chooses its model and its effort, and an unchosen one takes its starter's. The same control can carry a limit:
-a list of models ("Opus and below, not Fable") and a highest effort per harness ("up to high, not extra high"). The limit is
-one setting per agent, **what it may start others on** (lead, 2026-12-17, from the owner's own words: which models an
-agent can spawn, and at what effort). The agent itself runs on what its starter chose, within its starter's limit; its
-own limit binds only those it starts, and theirs bind further down, each at most the one above. So a person starts a lead
-on Fable with "Opus and below" for what it starts: the lead thinks on Fable, its workers can't, and their workers can't
-either. Leaving it unset means "no more than I run on myself". A model released later isn't on a
-list until someone adds it. A start outside the list is refused with the list and who can change it; githost never
-quietly picks another. **Default:** no limit, so most people never see it; it reads beside "May start agents" as "Runs on Fable at high. Can start
-agents on Opus and below, up to high." (runner-lead), not as a seventh control. **The case:** "nobody here uses Fable", said once and holding all the way down, which a budget can't
-say: a budget limits how much, not on what.
+**And on what models and effort** (the owner, 2026-12-15 and 2026-12-17; notebooks/models.md). Choosing an agent's
+model and effort is in requirements.md §1. This control can also carry a limit, **what it may start others on:** a list of
+models by name, and a highest effort for each harness, since one tool's levels mean nothing in another. githost keeps no
+ranking of models: "Opus and below" is how a person might say it about one vendor's, and the list is what's stored and
+shown.
+
+The agent itself runs on what was chosen for it, within its starter's limit. Its own limit binds those it starts, and
+theirs bind further down, each at most the one above. So a person starts a lead on Fable and leaves Fable off the list for
+what it starts: the lead thinks on Fable, and nothing under it can. A model released later isn't on a list until someone
+adds it. A start outside the list is refused with the list and who can change it; githost never quietly picks another.
+
+**Default:** its starter's limit, and none where nobody above it set one, so most people never see it. It isn't "no more
+than it runs on itself", or a lead on a small model couldn't start a worker on a stronger one. It reads beside "May start
+agents", with the models named: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5, up to
+high." It isn't a seventh control.
+
+**The case:** "nobody here uses Fable", said once and holding all the way down. A budget can't say it: a budget limits how
+much, not on what.
 
 ### 5. Which secrets it may use
 

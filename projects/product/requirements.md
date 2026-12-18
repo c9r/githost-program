@@ -94,20 +94,27 @@ measurement; the others are decided where cited.
 **Must keep:**
 - **An agent is somebody.** It has a name, a maker, and a page that says in plain words what it's on (its status), who
   it answers to, what it has spent, and whether it's running, asleep, stopped or failed.
-- **Whoever starts an agent chooses its model and its effort** (the owner, 2026-12-15 and again 2026-12-17: asked for,
-  designed in notebooks/models.md, and never built; main today runs every container agent on one fixed model at medium,
-  set in githostd's config). An unchosen model or effort is the starter's own, so a lead at high starts workers at high
-  unless it says otherwise. Both are in the harness's own words, so the same choice works for any harness that has
-  them (the owner, 2026-12-16: harness-agnostic). The agent's page and the API say which model and effort it runs on,
-  and its supervisor can change either; the change holds from its next session start, and the page says so.
-  **Leads run at high effort** (the owner, 2026-12-17): until a starter chooses, an agent started to lead others (a lead
-  role, or "may start agents" on) defaults to high, and a worker to its starter's.
-  - **Nobody notices:** where the choice is stored (a field on the agent, next to its goal), or that a running session
-    keeps its model until it next starts.
-  - **Judged by:** a person starts a lead with no choice made; it runs at high on the named model. The lead starts a
-    worker without choosing; the worker runs on the lead's model and effort. The lead starts another at Sonnet, medium;
-    it runs so, in a container and on a person's own machine, and every page and API answer says so. The supervisor
-    changes one to high, and its next session runs at high.
+- **Whoever starts an agent chooses its model and its effort** (the owner asked on 2026-12-15 and 2026-12-17;
+  notebooks/models.md). On githost main at e84288eca4 every container agent runs on one model at medium, set in
+  githostd's config. Both are in the harness's own words, so the same choice works for any harness that has them (the
+  owner, 2026-12-16). The agent's page and the API say which model and effort it runs on and where each came from, and
+  its supervisor can change either; the change holds from its next session start, and the page says so.
+  - **What an agent gets:** what its starter chose; else what its role says; else what its starter runs on. A person has
+    no model of their own, so when they choose nothing the New agent form shows what githost will use before they start it.
+  - **A program says it once for a role, in the role's file** (runner-lead, 2026-12-17): `roles/<role>.md` in the program's
+    repository, which a start already names, may carry `model` and `effort` in its front matter, as Claude Code's agent
+    files do. How hard a lead should think is each program's decision, so githost has no default of its own for leads
+    and never guesses a role from a permission. This program wants its leads at high, and says so in its own role files.
+    Its worker role needs a line too, or workers started by a lead take the lead's high.
+  - **A refusal comes in the start's own answer.** A model or effort the harness doesn't have, or one outside the
+    starter's limit (§2), is refused there, naming the role file if that's where it came from. A session that looks
+    started and then fails is the thing to avoid.
+  - **Nobody notices:** where the choice is stored, or that a running session keeps its model until it next starts.
+  - **Judged by:** in a program whose `lead` role says high and whose `worker` role says nothing, a lead started in its
+    role runs at high. It starts a worker with no choice, which runs on the lead's model and effort. It starts another
+    at Sonnet, medium, which runs so in a container and on a person's own machine, and the page and API say so. With
+    the role's line gone, a lead gets its starter's effort from its next start. Changing one agent to high holds from
+    its next session.
 - **One account of an agent's state, read the same way everywhere:** its page, Home, the Agents page, Notifications, the
   API and MCP. A person reading any of them never meets a second word for the same state.
 - **Every reason an agent can't act reads as one sentence with its one act:** out of budget → fund; stopped by you →
@@ -228,13 +235,17 @@ something and for whom.
   you, and granting it is one act.
 - **No agent ever gives another more than it has,** and no agent changes its own access.
 - **A model and effort limit holds all the way down** (access.md 4): one setting per agent, what it may start others
-  on, at most its starter's; the agent itself runs on what its starter chose within the starter's limit, so a lead can
-  run on Fable while everything under it can't. A start outside it is refused with the list and who
-  can change it, never quietly moved to another model. In githost's containers it's checked at the start, and on every
-  model call once the door checks it there, since an agent can change its own model mid-session; on a person's own
-  machine it's checked at the start, and the page says that's all it is. Judged by: a lead started on Fable with "Opus and
-  below" for what it starts runs on Fable; its Fable start of a worker is refused with that sentence; its Opus worker's
-  own starts are held to Opus and below; a worker that switches to Fable mid-session is refused at the egress.
+  on, at most its starter's. The agent itself runs on what was chosen for it within its starter's limit, so a lead can
+  run on Fable while everything under it can't. A start outside it is refused with the models allowed and who can
+  change it, never quietly moved to another model. In githost's containers it's checked at the start, and on every model
+  call once the egress checks it there, since a running session can switch model; on a person's own machine it's checked
+  at the start, and the page says that's all it is.
+  - **Lowering a limit leaves its holder's own model alone** and reaches everything below it, sessions already running
+    included (platform-head, 2026-12-17).
+  - **Judged by:** a lead started on Fable, with every model but Fable allowed for what it starts, runs on Fable. Its
+    Fable start of a worker is refused with that sentence; its Opus worker's own starts are held to the same list; a
+    worker that switches to Fable mid-session is refused at the egress; and lowering the lead's limit refuses a running
+    worker's next call above it while the lead carries on.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
 - **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
