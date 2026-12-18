@@ -38,10 +38,10 @@
 // - A machine takes about half a minute to start, or about three when crates/ changed, since nobody has
 //   built that yet. So put short suites in one command, and split only what runs for minutes. Few
 //   run at once for all of us, so stop a run whose answer you no longer need (a newer commit, say):
-//   stopping this command cancels it there.
+//   stopping this command (Ctrl-C, TaskStop, a restart's SIGTERM) cancels it there and deletes its branch.
 //
 // platform-lead, 2026-12-15.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
@@ -276,10 +276,29 @@ const leave = (): void => {
 };
 let going: number | undefined;
 let mine: string | undefined;
+/** Whether GitHub has been asked to start the run, though it may not have said its id yet. */
+let sent = false;
+let ended = false;
+/**
+ * Give up the machines and the branch: nobody waits for the answer any more. What stops this command kills it
+ * moments later, before gh could answer, so a process of its own does it, finding the run by its title when
+ * GitHub hasn't listed it yet.
+ */
+function giveUp(): void {
+  const find = `gh api 'repos/${REPO}/actions/workflows/suites.yml/runs?per_page=50' --jq '.workflow_runs[]|select(.display_title==env.TITLE)|.id'`;
+  const script = `id="$ID"; for i in 1 2 3 4 5 6; do [ -n "$id" ] || id=$(${find}); [ -n "$id" ] && gh run cancel "$id" -R ${REPO} && break; sleep 5; done
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q ${MIRROR} ":refs/heads/$BRANCH"`;
+  spawn("sh", ["-c", script], {
+    detached: true,
+    stdio: "ignore",
+    env: { ...process.env, ID: going === undefined ? "" : String(going), TITLE: follow?.display_title ?? title, BRANCH: tryBranch(sha.slice(0, 10), stamp) },
+  }).unref();
+}
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
-    // Nobody is waiting for the answer any more, so it gives up its machines.
-    if (going !== undefined) run("gh", ["run", "cancel", String(going), "-R", REPO]);
+    if (mine !== undefined) rmSync(mine, { force: true });
+    if (sent && !ended) giveUp();
+    ended = true;
     process.exit(1);
   });
 
@@ -321,10 +340,14 @@ function replaced(): never {
 
 if (follow === undefined) {
   await inLine();
+  sent = true;
   const pushed = github("push", "-q", MIRROR, `${sha}:refs/heads/${tryBranch(sha.slice(0, 10), stamp)}`);
   if (!pushed.ok) stop(`the push to GitHub failed:\n${pushed.out}`);
 }
-process.on("exit", leave);
+process.on("exit", () => {
+  if (!ended) leave();
+});
+sent = true;
 
 // We all ask GitHub as one account, whose 5,000 questions an hour can run out: the start waits for more.
 while (follow === undefined) {
