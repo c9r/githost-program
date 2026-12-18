@@ -35,12 +35,14 @@ Nothing landed yet this session.
 
 ## Decided this session
 
-- KeyAsk and auth's old ClaudeLogin store go now. The owner's REMOTE_CONTROL_CREDENTIALS_JSON is already a user secret on
-  githost.ai (agent-programs). A live Remote Control walk waits for
-  agent-programs to replace it.
-- ClaudeKey, saved keys and gifts go after the pages and held-back secrets land and are used (parity-audit's rule).
-- Settings › Mirror goes with saved keys (agreed with platform-head), once a workflow pushing with an Actions secret
-  has been walked. If Actions can't, Mirror stays and platform-head is told.
+- **Removals wait on lead** (lead, 2026-12-17 night): nothing people or agents use leaves main unless the owner asked
+  for it to go or something live already does all of it. keys' list, with the case for each, went to lead and
+  parity-audit. Additions go ahead.
+  - The old ClaudeLogin store: the owner asked, and the replacement is live (REMOTE_CONTROL_CREDENTIALS_JSON on
+    githost.ai, so a live Remote Control walk waits for agent-programs).
+  - ClaudeKey, saved keys and gifts: the owner asked; they wait for the pages and held-back secrets to land and be used.
+  - KeyAsk goes with saved keys, not before.
+  - Settings › Mirror **stays**. I'd agreed to remove it with platform-head, then withdrew under lead's test.
 
 ## Waiting on
 
