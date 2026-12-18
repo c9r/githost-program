@@ -81,7 +81,7 @@ for (const theme of ["light", "dark"] as const)
       }
       await other.locator(".wk-moved").waitFor();
       const said = (await other.locator(".wk-moved").innerText()).replace(/\s+/g, " ");
-      must(said.includes("Nothing is saved yet") && said.includes("The first tab") && said.includes("The second tab"), `${v} the overlap says: ${said}`);
+      must(said.includes("You saved this page") && said.includes("Nothing is saved yet") && said.includes("The first tab") && said.includes("The second tab"), `${v} the overlap says: ${said}`);
       must((await body(other).inputValue()).includes("The second tab"), `${v} the editor still has the second tab's line`);
       await shot("6-overlap", other);
       await save(other);
