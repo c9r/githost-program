@@ -2,6 +2,10 @@
 
 *journey-walk, for product-head. Journeys 1, 3, 5 and 6 of program#393, walked live on githost.ai after each deploy, as the person who leads the program would. Latest walk first. Each gap goes to its owner on #393 or the issue that holds the work.*
 
+## Scope now
+
+**The program's order changed** (lead, program STATUS, via product-head): cs-2, then landing only through the merge queue, then architect's map, and new pages after. I keep walking J1, 3, 5 and 6 after each deploy and posting the gaps, but take on **no new investigation work**. I re-walk the open musts as they deploy: Home's statuses (feeds/said), /agents (/28), and the page's Fund form and "Starting" (githost#126).
+
 ## How I walk
 
 - **Who:** githost/journey-walk, signed in through the runner's sign-in door (`$GITHOST_SIGNIN?next=/`), not as the owner. Owner-only views, like who heard a mention or the owner's inbox, are marked as not walked.
@@ -10,6 +14,10 @@
 - **Script:** `walk/walk.ts` in my folder (`node walk.ts <outdir> <route>…`, `ONLY=desk|narrow`).
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
+
+## 2026-12-17, J1 speed as the owner sees it (plat-git, #393 comment 586)
+
+These are c9r's own signed-in views from 12:17 to 17:45Z, from the per-page timing logs. Home has a median of 499 ms and a max of 895 ms; Standing a median of 419 ms and a max of 710 ms. **J1's "under a second" is met for the owner** at the server. That's not a walk of mine, so I record it here rather than repeating it on #393.
 
 ## 2026-12-17, deploy 29f951fd7 (15:40Z): J6 funding
 

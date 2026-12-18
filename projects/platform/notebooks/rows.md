@@ -1,0 +1,179 @@
+# Rows read and written: the counter, per route, per action, per hour
+
+*row-meter, 2026-12-17. Step 1 of MECHANISMS.md's rebuild. Everything here was measured locally on githost main
+c8c7d66ef8 plus the counter (main 3ab86dc12d), on a counting serve. The pace figures come from the program's own
+record. Where a number is estimated rather than measured, it says so.*
+
+## The counter, and how it fails a change
+
+- **What counts.** `packages/lib/src/row-meter.ts` wraps each Durable Object class's entry points (fetch, alarm, the
+  WebSocket handlers, and named RPC methods) and sums the runtime's own `cursor.rowsRead` and `rowsWritten` over every
+  statement in the invocation. The sums are read when the invocation ends, because a cursor's counts grow as it's
+  read. It also counts the key-value API (one row per key) and `setAlarm` (one written), as Cloudflare bills them.
+  An AsyncLocalStorage keeps a request and an alarm that interleave in one object apart. The actor queue's drain
+  labels each message, so an alarm splits by message kind.
+- **Where it goes.** Each invocation emits one `rows` trace span. It carries the class, kind, method, path, rows,
+  per-message parts, and its five costliest statements (`rows.top`). Locally, Miniflare's collector keeps the spans
+  beside the subrequest spans. `tests/system/rows.ts` reads them and sums them by route.
+- **On only when counting.** `GITHOST_COUNT_SUBREQUESTS=1` now also sets `GITHOST_ROW_METER=1`. With the meter off,
+  an entry point pays one property read and nothing is patched.
+- **Checked against workerd.** The local workerd (1.20261208) still emits per-statement `durable_object_storage_exec`
+  spans carrying rows. Over an agent's and a repository's creation, the meter counted 59,060 rows read and 4,157
+  written; workerd's spans say 59,078 and 4,172. Cloudflare dropped those spans on 12-15, so they disappear on the
+  next workerd upgrade. That's why the counter lives in the app.
+- **Gate: `rows` suite in `gate:quick`** (`tests/system/rows.test.ts`, about 70 s). It runs two agents' everyday
+  round: push, fetch, ls-remote, whoami, record, read_file, issues, issue, open_issue, comment, notifications, and
+  take_delivery. The round runs on a fresh repository, and again after 24 pushes, 24 issues and 24 comments. Two
+  holds:
+  - *Rows mustn't grow with history.* A grown use may exceed its fresh rows by at most 5% plus 30 rows. Growth
+    already on main is listed in `rows.json` `grows`, each entry with the statement that grew. A failure names the
+    statements that grew.
+  - *Rows mustn't grow with a change.* Each use is held to `rows.json` within 10% plus 10 rows; queued messages get
+    50% plus 20, because a coalescing message does whatever work has gathered. A change that adds rows fails until
+    `ROWS_UPDATE=1` records the new number, so the increase shows in the diff.
+- **What it can't see yet.** Statements a streamed response body runs after its handler returns. A constructor's
+  statements before the isolate's first metered entry. Statements outside any meter are reported as an `outside`
+  invocation, so they don't hide.
+
+## Settled: `sqlite_master` scans count as rows read
+`hasTable`'s `SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?` read 204 rows per call on a RepoDomain:
+55 calls read 11,225 rows. So the schema check is a real cost, as research/storage-reads-and-writes.md suspected.
+
+## Per route (fresh repository, main c8c7d66ef8)
+Mean rows per invocation, from the `rows` suite's recording run. The full set is githost's `tests/system/rows.json`.
+
+| Use | Read | Written |
+|---|--:|--:|
+| RepoDomain POST /git/receive/commit | 1,435 | 56 |
+| RepoDomain POST /issues/:n/comments | 735 | 33 |
+| RepoDomain POST /issues | 701 | 29 |
+| TenantDomain POST /replication/deliver | 695 | 21 |
+| TenantDomain POST /usage/settle | 671 | 7 |
+| TenantDomain POST /views/receive | 658 | 7 |
+| RepoDomain POST /git/receive/start | 644 | 5 |
+| RepoDomain POST /git/refs | 637 | 0 |
+| RepoDomain POST /git/fetch | 644 | 0 |
+| RepoDomain GET /record, /issues, /statuses, POST /code/:action | 634–673 | 0 |
+| TenantDomain GET /reach/grants/:id, /reach/role | 656–686 | 0 |
+| AccountDomain POST /rate/charge | 613 | 0 |
+| AccountDomain GET /whoami | 439 | 0 |
+| InboxDomain POST /deliveries/take | 91 | 6 |
+| InboxDomain POST /replication/deliver | 88 | 11 |
+| InboxDomain GET /threads | 79 | 0 |
+| RepoDomain alarm, outside its messages | 666 | 4 |
+| TenantDomain alarm, outside its messages | 351 | 2 |
+| InboxDomain alarm, outside its messages | 47 | 2 |
+| Queued messages (replication/deliver, views/deliver, record/compute, ci/*, issues/closes, wake/judge…) | 2–39 | 1–9 |
+
+What it says:
+- **The floor is nearly everything read.** Every Repo, Tenant and Account request reads 610–690 rows before doing
+  its work, and so does every Repo alarm. The work itself is tens of rows: compare the messages, which skip the
+  floor. That floor is the schema check and migration pass on every request, plus the queue's next-alarm scan.
+  floor-schema and floor-queue (step 3) are removing it. Inbox's floor is about 80.
+- **Writes are modest per route.** The biggest is a push commit, 56. Writes come from fan-out: one action reaches
+  4–15 invocations (below).
+- **Growth with history is on every Repo request.** After 24 pushes, issues and comments, `/git/refs` went from 637
+  to 768 rows read, the issue page from 673 to 1,085, and `receive/commit` from 1,435 to 1,781. Most of it is the
+  actor queue: `scheduleNextAlarm`'s `SELECT MIN(MAX(q.scheduled, …)) FROM actor_queue` (+87 on each request), the
+  stale-claim scan `SELECT MIN(claimedAt) … WHERE claimedAt IS NOT NULL`, and the coalescing
+  `UPDATE actor_queue SET scheduled = MIN(…) WHERE type = ? …` (+168 on a push commit). Rows stay in `actor_queue`
+  as history grows, and nothing indexes those scans. The issue lookups grow too: `SELECT i.number, i.is_pull …` is
+  +84 on the issue page and +168 on a comment. All 12 are in rows.json `grows`; each fix deletes its line.
+
+## Per agent action, whole
+Everything one action costs, across every object it reaches and the alarms it leaves behind. Each action ran 3 times
+alone, after a warm-up, with alarms quiet before and after (`node tests/system/rows-actions.ts` in githost).
+
+| Action | Read | Written | Invocations |
+|---|--:|--:|--:|
+| git push, one commit | 11,988 | 146 | ~23 (rate ×2, reach ×4, engine ×4, receive start/commit, usage ×3, replication, views, alarms) |
+| commit_files | 7,487 | 139 | ~17 |
+| comment | 5,299 | 108 | 10 (two Inbox deliveries) |
+| open_issue | 5,143 | 82 | 9 |
+| git fetch / ls-remote | 3,140 | 0 | 5 (`/git/refs` ×3, rate ×2) |
+| issue (read) | 2,631 | 0 | 5 |
+| take_delivery, 25 s long-poll, nothing arrives | 2,126 | 15 | 6–7 |
+| notifications | 1,852 | 12 | 3 + stray alarms |
+| whoami | 1,724 | 0 | 3 |
+| take_delivery, nothing waiting | 1,430 | 11 | 4 |
+| record / read_file / issues | ~1,255 | 0 | 2 (rate + the route) |
+
+### Agents a person made, on a runner (second run, same main)
+Measured by the same script, which now starts its own serve with a signed-in person, a runner, and two agents in
+running sessions. The table above was steady between the two runs: a push read 11,648 and wrote 141 this time.
+
+| Action | Read | Written | Invocations |
+|---|--:|--:|---|
+| send, one agent to another | 2,129 | 42 | rate, reach, Inbox `/messages`, Tenant `/timeline/messages`, Inbox alarm |
+| send, then the receiver's take_delivery and ack_delivery | 5,934 | 104 | so the receiving side is about 3,800 read and 62 written per delivery |
+| report_usage, one turn (the plugin, at each turn's end) | 2,021 | 31 | rate, Account `/session/usage`, `/session/listed`, Account alarm |
+| runner report, two sessions, nothing changed (every 60 s) | 1,651 | 24 | Account `/session/moved` ×2 (12 written per session), runner verify, RunnerQueue `/report` and alarm |
+| transcript append, about 1 KB (turn end, and every 30 s in a long turn) | 1,117 | 3 | runner verify, RunnerQueue session lookup, Account `/transcripts` |
+| runner jobs/take, nothing waiting (a machine's poll) | 674 | 1 | runner verify, RunnerQueue `/jobs/take` |
+| a session asleep, then running | 4,906 | 82 | per change about 2,450 read and 41 written: RunnerQueue state, Account moved/listed and alarms, Inbox `/asleep` |
+| session token refresh (hourly) | 1,108 | 4 | |
+
+The research's suspicion holds: a runner report rewrites every session it names, 12 rows each, when nothing changed.
+
+Every authenticated call pays `/rate/charge` (613 read) before its own work. A write also pays two Tenant reach
+checks (about 1,340 read). So the floor sets the price of even the cheapest tool call.
+
+## Frequencies: a program's pace
+These come from the program's record: the event log 12-15 to 12-17, and six agents' transcripts. A sub-agent
+counted them. The denominator, active agent-hours, is **estimated** at about 600 (520–690), so the rates carry ±15%.
+- Model calls: about 110 per active agent-hour (one `usage.metered` per response; measured per running hour,
+  3,940 program-wide).
+- Pushes: 14.8 refs moved per agent-hour; push commands in transcripts average about 9. I use 9.
+- Fetch and pull: about 5–30 per agent-hour by role, mean about 15.
+- Messages sent: 16.5 per agent-hour. Deliveries: 28. Seen: 22.
+- Tool calls to the host: githost's tools today run 1–16 per hour (mostly `send`), and the program server's
+  50–60 for leads. Once githost carries the program, both become githost calls.
+- **Long-poll: 144 per hour per live session, busy or idle.** The plugin (`plugins/githost/hooks/register.ts`,
+  `WAIT_S = 25`) loops `take_delivery` with a 25 s wait.
+
+## Per hour (estimate: measured per-action rows × the pace above)
+
+| Per active agent-hour | Rate | Read | Written |
+|---|--:|--:|--:|
+| take_delivery long-poll cycles, nothing arriving | 144 | 306,000 | 2,160 |
+| deliveries taken and acked | 28 | 107,000 | 1,740 |
+| pushes | 9 | 105,000 | 1,270 |
+| working/idle changes, priced as session asleep/running (**assumes** each of the log's changes is one) | 31 | 76,000 | 1,270 |
+| report_usage, **assumed** 30 turns an hour | 30 | 61,000 | 930 |
+| transcript appends, **assumed** 60 an hour | 60 | 67,000 | 180 |
+| runner report, this session's share, every 60 s | 60 | 50,000 | 720 |
+| messages sent | 16.5 | 35,000 | 690 |
+| fetches and pulls | 15 | 51,000 | 0–210 |
+| reads by tool (record, read_file, issue, whoami…), **assumed** 20 | 20 | 30,000 | 0 |
+| **Total** | | **≈ 890,000** | **≈ 9,200** |
+| **Per idle agent-hour** (long-poll and runner report) | | **≈ 356,000** | **≈ 2,880** |
+
+The first estimate, before the runner round, was 620,000 read and 5,600 written, with `send` priced as a comment.
+Pricing the runner side and real deliveries raises it.
+
+Against MECHANISMS.md's working budget (≤50,000 read and ≤1,000 written per active agent-hour, 0 written per idle
+agent-hour):
+- reads are about 18× over;
+- writes are about 9× over;
+- an idle agent writes about 2,900 rows an hour where the budget says none: the long-poll's 2,160 and the
+  runner report's 720.
+
+Where the writes come from, largest first:
+1. **Polling while idle.** The long-poll is 15 written per 25 s cycle: a rate lease, a wake/judge message, an alarm.
+2. **Delivery.** 62 written per delivery taken and acked, and 42 per send.
+3. **Pushes,** through fan-out: about 23 invocations, 141 written.
+4. **Session bookkeeping:** working/idle changes, usage reports, and unchanged runner reports. Together they are
+   about 2,900 written per active hour, and 720 of that is spent while idle.
+
+Step 3, the floor, removes most reads. Every action above pays 610–690 rows per Repo, Tenant or Account
+invocation, and rate/charge plus reach checks put about 1,250 rows under even the cheapest call. Writes belong to
+steps 4 (events and delivery) and 5 (an agent's life).
+
+## Not measured yet
+- How often the plugin reports usage (per turn: turns per hour isn't in the record), and how often a transcript is
+  appended. Both are assumed above.
+- Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
+- The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
+- `send` between acceptance agents answers "no such account". Only agents a person made can send, so the gate's
+  round has no `send` yet. Adding the runner-backed agents to `rows.test.ts` would hold these routes too.
+- Ceilings in routes.ts (architect's shape), from these numbers.

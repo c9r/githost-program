@@ -490,7 +490,7 @@ Asked by lead and platform-lead before anything trims `repo_events`. From readin
 - **Only there:** who changed a protection rule, a webhook, a label or the repository's settings. Protection keeps the last
   `updated_by` only. The events don't say what a rule or a webhook was changed to.
 
-So trimming waits (platform-lead), and the owner is at ease with the size. `proposal/plat-mainfix/55` has a version, untested,
+So trimming waits (platform-lead), and the owner accepted the size. `proposal/plat-mainfix/55` has a version, untested,
 that deletes only the kinds recorded in other tables and reads past the rest once.
 
 **Nothing records who gave or removed access.** `members`, `access` and `team_grants` hold how things are now. Found by
@@ -938,6 +938,7 @@ platform-lead assigned it. The design is in cover-flight.md; it builds on 95. Br
     - Owner-only was decided, then dropped.
   - The app id is **random**, stored as auth `Token.appId` (credential 0011), carried in the seal as `credential.viaApp`, and kept by a rotation. It is not a hash of the record id, because org owners and admins see token ids.
   - Status: on `proposal/plat-mainfix/108`. rev-auth passed it at b72d44c6d. It lands after #108, behind 107.
+  - **Later, `act` (architect, MECHANISMS.md §2):** `credential.via` and `viaApp` fold into RFC 8693 `act` in the same change that moves *principal* seals to `act`, never as a seal change of their own. plat-codespaces' `act?: {sub}` covers service claims only. Its suggested shape for seals is `act: {sub, name?, app?}`. Only lib `viaOf` and `viaAppOf` read the pair.
   - **New seal fields:** `via` (107) and `viaApp` (108) are in lib's KNOWN_KEYS (seal-fields-in-a-rollout.md). **When they're on main, tell sh-cfdeploy that the deploy goes auth-last**, after every reader is on the new build.
 - **Next after #112's two landings: githost#127** (platform-lead, not ahead of tonight's goals). An agent's every act records the session it was made in, as a push already does: commit_files, comments, reviews, issues and statuses, with the session one link from the author. The session is already in the seal, and the write paths are the ones #112's `performed_via_github_app` uses.
 - **When /87–/89 land** (held), re-run tests/api's delegation and retire parts. plat-apisuites is retired; see api-suites.md "To pick up from here".
