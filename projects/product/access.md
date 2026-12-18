@@ -118,10 +118,13 @@ sandbox on your machine, not enforced by githost".
 - **A mod acts as the repository's own mods, never as whoever landed it** (with hooks-lead and architect, 2026-12-17).
   Acting as its author would put a person's name on acts they didn't take, and would break when they leave. So a mod
   acts like GitHub's `github-actions[bot]`: its own identity per repository, with the permissions `register.ts`
-  declares, at most write on that repository, and never admin, secrets or making agents. It can comment, label, notify,
+  declares, at most write on that repository, and never admin or secrets. It can comment, label, notify,
   mention, and assign an issue to an existing agent, which starts it on that agent's own budget, and the agent's page
   says "started by mod <name> in <repo>". Every act reads "mod <name> in <repo>, on <event> by <who caused it>".
-  Landing or changing `register.ts` needs admin on the repository, as changing workflows does.
+  Landing or changing `register.ts` needs what GitHub asks for workflow files: write on the repository, and the
+  `workflows` permission on a token. The agents working in a repository write their own mods, as mods were meant to be
+  written; a repository that wants it stricter says so with a ruleset or CODEOWNERS on `.githost/` (lead's correction;
+  admin would have ended that).
   - **A reader can tell a mod wrote it, and who answers for it:** each act is marked as a mod's, links to the mod's code
     in `register.ts`, and names who last changed that mod (from git), who answers for it.
   - **What mods do today keeps working while this changes:** the move to the mod's own identity lands with every
