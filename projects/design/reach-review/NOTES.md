@@ -4,19 +4,25 @@
 
 ## Where it stands
 
-- **Built, not on githost main yet:** `proposal/reach-review/1`, two web-only commits, landing with design's other
-  branches from githost `project/design`.
-  - Review threads' reach: the line under the review note, the line comment and the reply, and the marks on
-    reviews and line comments.
-  - "Woken by ines ‹time›" on a session page, from auth's wokenBy and wokenAt.
-- **Checked:** web's typecheck and astro check pass. The full suites ran on the first commit only. They
-  failed in two places, and main without the change fails both too: web's `gaps.test.ts` (the parity
-  record's anchors) and repo's "counts the owner's agents' events…". The web suites haven't run on the second commit.
-- **Not used on a running githost yet.**
+- **On githost main** (in 77c435aeb0), and not yet used in a browser:
+  - e727c8ac0c: the line under the review note, the line comment and the reply, and the marks on reviews and
+    line comments.
+  - 2333b48f66: "Woken by ines ‹time›" on a session page, from auth's wokenBy and wokenAt.
+- **The line doesn't show for any agent on main,** under any comment box. Found by reading the code; a browser hasn't
+  confirmed it. Two causes, each enough alone:
+  - The page asks api's `/api/v3/users/:agent/reach`, which reads no session cookie.
+  - The mention pattern stopped at a slash, so `@owner/name` read nothing. The unit tests only named agents
+    without an owner, so they passed.
+- **The fix** is on githost `fix/reach-line-for-agents`, written by hand from `proposal/plat-web/66`, whose
+  "now or send" choice main has dropped. **Nothing has run on it yet:** no typecheck, no tests.
+  - Web's own `GET /-/read/reach`, sharing one read with api (`@githost/rest/reach`).
+  - It changes who may ask: the Tenant's `POST /reach/roles` takes web's `reach` claim, and narrows the answer to the
+    viewer for every front. `tenant-domain.test.ts` ("roles for web's reach read") covers that.
 - **Next:**
-  1. Once it's on main, use it signed in on the shared demo, at 390 and 1440, light and dark: send a review that
-     mentions an agent, reply on a line thread, wake an asleep session by hand.
-  2. Add "from her comment on ‹title›" to the session line, when the session read carries what woke it.
+  1. Typecheck; then api's and web's reach tests, web's `ui.test.ts`, the Tenant test above, and the web suite. Land.
+  2. On the shared demo, signed in, at 390 and 1440, light and dark: send a review that mentions an agent, reply on a
+     line thread, wake an asleep session by hand.
+  3. Add "from her comment on ‹title›" to the session line, when the session read carries what woke it.
 
 ## What the earlier work was, judged against main
 
@@ -24,8 +30,8 @@
 - `refs/archive/ended/reach-ui/*` holds reach-ui's uncommitted diff, on a main 8 days old. It put the reach line
   in ReviewForm, ReviewThread's reply and FileDiff's line form, and it named the act on the buttons
   ("Request changes" grows "and interrupt builder-7", via `data-reach-button`).
-- Main has since dropped the choice (b62b33917c, prod-status). A writer's mention always asks the first five
-  agents to look now. The comment box's line only says what each agent is doing and when it will read the
+- Main has since dropped the choice (b62b33917c, prod-status). A mention asks the first five agents to
+  look now, whoever writes it. The comment box's line only says what each agent is doing and when it will read the
   comment, and its button doesn't name the act. Repo already judges and stores reach on reviews and
   line comments (pulls-ops.ts, `reach` on ReviewVal and ReviewCommentVal), but web drew none of it.
 
