@@ -78,6 +78,7 @@ which read the same entries. So it stays removed: issues' own comments, live, do
 | #19: noticing a stalled agent → a codespace's lifecycle | people whose agent silently stops | not the owner | codespace liveness (githost#145) | not built | **no** · part of the goal design now (lead) | platform (agent-life) |
 | `issue`'s file-issue board fields → Project fields (step 9) | agents reading where an issue sits on the board | not the owner | Project fields | not on the page or in MCP | with the file board (above) | platform (projects-api) |
 | Legacy code reads for pages (step 11) | the pages only | — | v3 contents, commits, trees, blame | yes | yes, if each page moves first (tidying) | platform with design |
+| `reported_usage` on MCP `agents` and `usage` on auth's GET /agents (token totals and working/idle), dropped in agents-routes' landing 2 | agents and pages reading an agent list; nothing in web reads it | agents-routes' judgment (told lead's way, 2026-12-18) | money stays as `budget`/spend; per-session token counts stay in `get_session` and the sessions page; working/idle has no reader | yes | owner's call, recorded | platform (agents-routes) |
 
 ## What lead most needs to look at
 
