@@ -4,20 +4,19 @@
 
 ## Where it stands
 
-- **On githost main (19f33e82cf):** older exports restore, gone aspects keep their migration lists, the
-  `acceptance` organization comes back with its repositories, and `restore-all --only` takes part of a
-  backup. The backup, export and restore suites passed before it landed. A run of the backup suites on
-  that main commit is queued.
-- **`proposal/restore-proof/3`:** which token restores (below), in `backup.md` and the code. To be tested.
+- **On githost main:** older exports restore, gone aspects keep their migration lists, the `acceptance`
+  organization comes back with its repositories, and `restore-all --only` takes part of a backup
+  (bf427bb8d8, 58220ccc7d, 19f33e82cf). Only an administrator's own token restores, and backup.md says how
+  to get one locally (d36386bab4).
 - **`proposal/restore-proof/2`:** retired agents keep their names, and `pnpm demo:system <workdir> --empty`
-  serves a claimed, empty instance to restore onto. It changes who may make a placeholder agent, so
-  transcript-guard is reading bf629c8fbe, the auth part. Its suites are queued.
-- **The real restore** of the 12-17 13:07 backup (84 repositories) has no result yet. A first try stopped at
-  its first call, on the wrong token. It's waiting for the machine, on /2's code: one repository with
-  `--only`, then the whole backup. Then every repository is exported again and compared row by row, cloned
-  and fscked, and a small fork network is restored with its sources deleted.
-- **Then:** the same restore on main once /2 is in, githost/selfhost-check from the first backup on the new
-  backup code, row #33 on audit/parity, and the copy and the restored state deleted.
+  serves a claimed, empty instance to restore onto. transcript-guard read the auth part and found only a
+  site administrator can make a placeholder, and that one can't be revived or replaced. Typecheck and the
+  repo, auth and api tests passed. The backup suites are being run again on current main.
+- **The real restore** has no result yet. Its check is written: every repository exported again and compared
+  row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs
+  on the newest githost.ai backup I can get a copy of.
+- **Then:** githost/selfhost-check from the first backup on the new backup code, row #33 on audit/parity, and
+  the copies and the restored state deleted.
 
 ## What 12-17 showed, and why
 
