@@ -48,11 +48,13 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after runs-on.
-- **Reviewed, waiting for a turn to land** (this machine is out of memory, and gate-green gives turns out, live fixes
-  first). None of these is on githost main yet:
+- **Reviewed and landing now,** each as soon as it's merged with main and its own tests pass. None was on githost main at
+  ff7d7622aa:
   - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main.
   - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
-    and reported waiting/<cause>. Its walk passed, all five checks.
+    and reported waiting/<cause>. Not ready: an agent the model gateway refused at its budget wasn't woken by being
+    funded, and a limit whose reset had already passed got no wake. Both fixes are written; its suite and walk run again,
+    with funding alone waking the agent, and the new commit is reviewed before it lands.
   - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
     seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
   - runner/model-choice-1: choosing a model and effort. Its walk passed.
