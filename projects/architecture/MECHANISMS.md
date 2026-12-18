@@ -1105,6 +1105,16 @@ heartbeat row: a githost container's stop is an event the Container's object rec
 hibernatable WebSocket whose close (or whose auto-response timestamp going stale, checked by one alarm per running
 machine every 5 minutes) marks it `Failed`. Taking a job is pushed down that socket, not polled.
 
+**A connected computer with nothing running costs nothing, and is looked at when it matters.** A laptop whose lid closed
+says nothing, so the owner's Account can have it as online when it isn't. Its queue object knows, and looking settles it:
+- **A start** goes to the computer the Account picked. If that computer's queue finds its socket silent, it says so at once,
+  and the Account, corrected, picks again: at most 3 computers, then the cloud if the agent may overflow, else the
+  person is told. A start never waits on a computer that isn't there.
+- **A list of someone's computers** asks the queue of each one it shows, at most 10 a page, so it says what's so now.
+
+*Today (runner/own-online):* an alarm looks every 15 minutes while an idle computer is connected, 4 W an hour by count.
+It goes once those two are in.
+
 **Who uses it, and the cases:** an agent's work (it runs there); a person reaching an agent or their own codespace (page,
 mention, ssh, tunnel, API); a self-hosted runner's owner; CI jobs. Cases: reached while up; reached while shut down
 (cold start within the target); idle mid-conversation with a client githost can't hear (timeout "while that's enabled");
@@ -1118,6 +1128,9 @@ runner's RunnerQueueDomain for self-hosted machines; homes in R2.
 | Start (any way of reaching it) | ≤ 20 | ≤ 10 |
 | Placement at start (setting, runner online and capacity, overflow) | ≤ 10 | 0 beyond the start |
 | A transition (Available, ShuttingDown, Shutdown, Failed) | ≤ 5 | ≤ 4 |
+| A connected computer with nothing running, per hour | 0 | 0 |
+| A start whose computer turns out to be gone: each further pick (≤ 2) | ≤ 10 | ≤ 4 |
+| A page of someone's computers (≤ 10, one call each) | ≤ 60 | 0 |
 | A running machine, per hour, nothing changing | ≤ 20 | ≤ 12 (the 5-minute alarm, self-hosted only; 0 for githost's own containers) |
 | Hand a job to a self-hosted runner | ≤ 10 | ≤ 4 |
 | Codespace list or page | ≤ 30 | 0 |
