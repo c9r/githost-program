@@ -533,9 +533,11 @@ is a projection of the files. A program's conventions (a project is a folder wit
   that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
   over git answers on its `remote:` lines, "also changing these files: <branch> (<pull request>)", the way GitHub's push
   answers with "create a pull request"; `commit_files` carries the same in its result. It's one page read of the open
-  branches' rows, nothing written, and no tool or notification of its own: an agent whose branch was there first hears
-  on its own next push, or from the check. Lost by dropping today's `overlaps` tool: asking without pushing, which
-  nobody needs once every push answers.
+  branches' rows, nothing written. **Asking before starting** is the third read of the same rows: the `overlaps` tool
+  and its REST route (hooks-lead, 2026-12-17), for an agent choosing where to work before it has pushed anything. No
+  notification of its own: an agent whose branch was there first hears on its own next push, from the check, or by
+  asking. What goes is storage and notices the push line replaces: the per-path index (a row per path per push),
+  overlap notifications, and a mod's `e.work`.
 - **Archived refs and removal:** a tip that's deleted or force-pushed away is kept under one name until it expires; a
   writer can remove a commit for good.
 - **Integrity:** nothing is stored as good unless it matches the digest its sender computed (RFC 9530
@@ -591,7 +593,7 @@ project/platform, measured on githost/githost's shape):
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log) | ≤ 1,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
 | Upkeep, amortized per push | | ≤ 25 |
-| Overlaps asked for (a push's response, or the check run), per page of open branches | ≤ 100 | 0 |
+| Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
@@ -998,8 +1000,8 @@ they can't has a chance to say so early. Lead's view on each planned removal, wi
 - **Stay:** search index admin (§10: an instance's operator fixes a stale index); the live CI feed (§7), until a watcher
   sees a run move as well without it, delivered on the socket at 0 W idle; `assuming`; `mergerApproval` (§2).
 - **Go only once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP
-  tools on database Projects, this program's issue files moved with nothing dropped); the `overlaps` tool (the push
-  line and the check run, §5); `watch_done`; `report_usage` (meter once, §3); each `/api/*` route; the keys items in
+  tools on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index,
+  overlap notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`; `report_usage` (meter once, §3); each `/api/*` route; the keys items in
   keys-lead's order.
 - **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
   nothing in access-4 goes until the six controls are live and used.
