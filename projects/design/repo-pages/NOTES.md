@@ -29,13 +29,18 @@ over piece by piece onto main, judging each against today's design:
   the filter there is owed: when Repository.refs lands, it takes `query` and the page can
   read it.
 
-**Where it stands (2026-12-18).** The stack is githost proposal/repo-pages/24 at 54f28d1ce0, rebased
-on main fda2bceae0. Not on main yet, and the pages haven't been looked at on a running githost yet.
-It lands on its own: it merges with main cleanly, where project/design (which carries the same
-content) has four conflicts in other pages' files.
+**Where it stands (2026-12-18).** Row #24 is on githost main at 77c435aeb0. It isn't done: nobody
+has used the pages in a browser yet.
 
-- Running on GitHub for that tip: unit, types, fmt, lint, cargo, web, ui and backup (the migration
-  adds columns to ci_runs, so export and restore are in).
+- Read against main after the merge: every line this stack added outside tests/parity is there.
+- On that commit, run here: web's types, the parity record (gaps) and budgets pass. The page tests
+  (apps/web/test/ui.test.ts) and the browser suite aren't through yet.
+- **ci/0030-cancel-why waits on a read of the deployed data.** An older backup of githost.ai has a
+  ci migration 30 recorded already. A repository with that record would skip this one, and the run
+  page and Actions read its columns. It must not be deployed before that's known; if it's so, it
+  takes a number above anything recorded there.
+- Next: the pages signed in on the shared :8823 at 390 and 1440, light and dark, with a scratch
+  repository under harbor whose run is canceled while queued. Then parity rows #24 and R1.
 - The first full run (628c0ed690) was red in five suites. Four reds were this stack's and are fixed:
   the status line's byline skip (per line, and a wrapped paragraph too), the ci roll-up test's
   `canceled: 0`, the web mock's `canceled: null` (Actions answered 500 without it, which also failed
