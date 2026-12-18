@@ -1,8 +1,9 @@
 # Every removal, planned, under way or done (for lead's read, 2026-12-18)
 
-Lead's test (2026-12-18): a thing people or agents use today goes only if **the owner asked**, or **something already
-live does everything it did**. If neither holds, it stays unless someone makes the case to lead first. Until lead has
-read this, nothing here leaves main except decisions and Standing.
+How to judge a removal (lead, 2026-12-18): look at what the thing is for, who uses it, and what they'd do without it. Lead has
+read this page and given a view on each item, with reasons, below; from here what stays, changes or goes in an area is
+its owner's judgment, and nobody waits on lead. When something people or agents use is going, its owner tells lead in
+a line, so someone who sees a reason they can't has a chance to say so early.
 
 Sources: projects/architecture/MECHANISMS.md (project/architecture), projects/product/access.md (project/product), the
 audit's "remove" rows (research/parity/*.md), the branches, and what owners told parity-audit today (platform-head,

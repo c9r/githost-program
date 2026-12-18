@@ -2,12 +2,12 @@
 
 *(parity-audit. This page says where things stand now and is rewritten as they change.)*
 
-**Where it stands (2026-12-18).** Six of seven areas have been exercised on githost main and are complete: record and
-Projects, repositories, collab, API and git, MCP, and branch-only work. Accounts is in progress
-(`research/parity/accounts.md`, first pass pushed). Every gap has an owner below, tagged lost or new. No row is
-closed and re-checked yet. **Next:** accounts finished and routed; then, as owners report landings, re-check each
-row on a running githost and record it under "Closed and re-checked". Anyone picking this up: area workers were
-retired as their files completed; the shared local instance (port 8811) is parity-record's.
+**Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
+record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 474 rows in all. Every gap
+has an owner below, tagged lost or new. Every removal is in `research/parity/removals.md` with lead's view and the
+reasons. One row has landed (branches #34); none is re-checked by the audit yet. **Next:** as owners report landings,
+re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
+are. Area workers were retired as their files completed; the shared local instance (port 8811) is parity-record's.
 
 **What "done" means here (lead, 2026-12-17).** A row is closed only when it is either on githost main in the new
 patterns and **re-checked by use** on a running githost, on the page people land on and through the API or MCP as an
@@ -29,7 +29,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Record and Projects | record-projects.md | complete | 52 | 24 | 11 | 15 | 0 | 2 | 0 | no |
 | Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
 | Issues, pull requests, conversation | collab.md | complete | 62 | 41 | 10 | 0 | 6 (new) | 3 | 1 not exercised (similar issues while typing: issue files) | no |
-| People, orgs, agents | accounts.md | in progress | | | | | | | | no |
+| People, orgs, agents | accounts.md | complete | 86 | 65 | 5 | 2 | 0 | 7 | 6 not exercised, 1 n/a | no |
 | API and git | api-git.md | complete | 86 | 62 | 8 | 4 | 2 (new) | 7 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
 | Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
@@ -75,7 +75,7 @@ repositories are about to be archived and no page shows it.
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request`, with the page's reach line (collab) | lost | platform (to assign) | **come back** (lead) |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
-| accounts: keys | — | keys / keys-lead | ClaudeLogin store removed (owner asked; replacement live); ClaudeKey and saved keys wait for their replacements; KeyAsk and Mirror stay (removals.md) |
+| accounts: keys (all work today) | — | keys / keys-lead | ClaudeLogin store removed (owner asked; replacement live); ClaudeKey and saved keys go only after their replacements are live and used; KeyAsk and Mirror stay, though accounts.md still marks them proposed remove (removals.md is current) |
 | api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
 | api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
@@ -88,7 +88,14 @@ repositories are about to be archived and no page shows it.
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
-| accounts: Teams, People, Add team | to tag | design / settings-pages | build |
+| accounts: an org invitation never reaches the invitee (nothing in Notifications or on /orgs; repo invitations do notify) | lost | platform (to assign) | build |
+| accounts: allowing an agent on someone's computer has no page (API only; start_agent's refusal points to a control that isn't there); start_agent takes only a runner id, not its name (new) | lost | design (to assign); platform for the name | build |
+| accounts: repo Access lost "Add team"; "Make owner" offered on agent members fails; Teams, People (settings-pages) | lost | design / settings-pages | build |
+| accounts: org audit log names agents and teams by number with raw JSON values | lost | platform (to assign) | fix |
+| accounts: Home lost "Ask an agent to rebase" a conflicting pull request | lost | design / home-feed | build |
+| accounts: linked sign-in methods (partial) | lost | platform (to assign) | see accounts.md |
+| accounts: agent sessions not exercisable end to end on the demo: its runners fail every start with a budget ("Set plugin_dir in the runner's config.json"); goal, renew, wake and session stop on a live session not exercised | blocked | runner / platform (to assign) | fix the demo's runner config, then exercise; may be what people hit |
+| accounts: plans and billing (off on the local instance), connected apps and OAuth consent, let an agent back in | not exercised | platform | exercise where they're on |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
 | collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first |
