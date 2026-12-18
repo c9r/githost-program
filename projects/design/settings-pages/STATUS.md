@@ -44,6 +44,12 @@ projects/design/notebooks/settings.md. This folder is the second pass, from 2026
   computer's own page. Not started.
 - **Nested teams:** wait until the Tenant can set a parent team (it keeps one only for imported teams).
 
+- **Queued after these landings (design-chief):** the New agent form (/settings/agents#new, and
+  wherever else the web starts an agent) offers model and effort, defaulting to the starter's own and
+  to high for an agent that may start agents, then the cap, at most the starter's own. githost never
+  quietly picks another model. Read first: requirements.md §1–2 and access.md 4 on project/product
+  (23d83d8f4). platform builds the data; ask platform-head who. The choice lands before the cap.
+
 ## What it lands
 
 - Org Settings as GitHub's side nav of pages: General, Member privileges (base permissions),
