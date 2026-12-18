@@ -76,16 +76,41 @@ Refused by name, still missing: `gh search repos --owner @me`, which needs the c
 
 ## Landing 2: pr status and GraphQL search (branch platform/graphql-gh-2, 2026-12-18)
 
-State: typechecks and the repo and rest tests pass. The api suite, and the walk of repo, pr and issue, haven't answered
-on the current commit. An earlier walk passed `gh pr list --search` and found three faults, each fixed since:
+State (2026-12-18): walked with real gh 2.107 on a counting serve, with two checks failing; typechecks, lint, and the
+repo, rest and web tests passed. Both failures are fixed on the branch, and the next walk has to show it.
 
+Faults the walks found, each fixed:
 - `gh pr status` was refused: the planner ignored a variable's declared default (`$per_page: Int = 10`).
 - `gh issue list --search` was refused: gh pages a search with `last:` and `after:`. `last` counts as a page size in a
   search, and `before` is refused.
+- `gh issue list --search author:x` found nothing: gh sends `( author:x ) repo:…`, and each parenthesis was looked for
+  as a word. A parenthesis standing alone is dropped now, in REST's and the web's search too, which share the parser.
+- `checkRunCountsByState` left out every finished run: its state was typed as a status, so conclusions were filtered
+  out. It's GitHub's CheckRunState now. The unit test caught this one; the walk's pull had no checks yet.
 - `gh pr merge` failed on an import removed by mistake.
 
-The walk runs on a counting serve (`GITHOST_COUNT_SUBREQUESTS=1 node tests/gh/run.ts --serve`), which now ends with
-the rows each route read and wrote. That gives rows per use for both landings' reads.
+The other failing check was the check's own fault: it asked for the branch's pull request from a clone on `main`.
+
+Rows per use, from that walk (mean / most read; none of these writes more than 1):
+
+| Read | Rows |
+|---|---|
+| Repo `GET /pulls` (with `numbers=` and `status=true` among its 17 uses) | 652 / 703 |
+| Repo `GET /issues` | 583 / 585 |
+| Repo `GET /labels` | 594 / 691 |
+| Repo `GET /releases`, one use | 588 |
+| Repo `GET /releases/tags/:tag` | 586 / 586 |
+| Repo `GET /pulls/:n/view` | 701 / 754 |
+| Tenant `GET /directory/repos` | 659 / 678 |
+
+A read that does almost nothing, `POST /roles/forget`, costs 577 on the same serve, so most of each number is what
+every use pays before its own statements. These repositories are small: the numbers show the cost of a use, not that
+it holds still as a repository grows. For pulls, apps/repo/test/pulls.test.ts holds that. Labels by creation, the
+directory's filters and the searches by owner have no growth test yet. The walk's table doesn't name the merged
+reviews read behind a search, so its rows aren't known.
+
+When it meets archived-reviews (on platform/train-1), packages/rest/src/search.ts conflicts: `narrowOf` has to carry
+`archived: q.archived ?? "any"`, or a search loses `archived:`.
 
 `gh pr status` asks, for up to 10 pulls in each of three lists (the branch's, `search(author:)`,
 `search(review-requested:)`), what used to be a read a pull, which the planner refuses under a list. The request's
