@@ -674,6 +674,7 @@ one row, read in one step.
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
+| Open titles like a new one's: the repository's newest 500 open issues and pull requests, scored in memory, the best 5 | ≤ 1,000, not yet measured | 0 |
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
 person's. Reading an issue (the page, `GET /repos/…/issues/{n}` with GitHub's sub-issue parent, MCP `issue`) returns its
@@ -1154,24 +1155,49 @@ with selected repositories), and GitHub's precedence when a name is set at sever
 reads them: `ANTHROPIC_API_KEY` and `CLAUDE_CODE_OAUTH_TOKEN` are Anthropic's.
 
 **One rule set, at every level.** Name rules, who may set, who may read, and precedence are GitHub's, written once and
-read by every level's routes. The "different rules at different levels" the program met came from several stores; there
-is one store per owner (its Tenant or the repository), one resolver, one sealing key per purpose.
+read by every level's routes, with one resolver and one sealing key per purpose.
 
 **githost's addition: a secret can be held back.** A held-back secret never enters the machine. The machine sees a
 stand-in, and githost's egress swaps the real value in only on requests to the hosts the secret names. It's an attribute
-of a GitHub secret, not a store of its own, general to any secret and host. Refreshing an OAuth pair, and metering a model
-call (§3), happen at the same egress.
+of a GitHub secret, general to any secret and host. Refreshing an OAuth pair, and metering a model call (§3), happen at
+the same egress.
+
+**githost's addition: a saved key, given by name.** A secret belongs to a level, and whoever works there gets it. A saved
+key belongs to a repository and reaches only those it's given to: one named agent, whoever answers for that agent, with
+an end date if the giver wants one; the repository's workflows; its mirror. None of them ever holds it: it's always held
+back, and the same egress swaps it in. An agent can save one too, and give it to the agents below it. It's kept beside
+secrets because a secret can't do these things: a held-back secret reaches its owner's own agents, has no end date, and
+doesn't serve a workflow or the mirror.
+
+**Asking for one (`KeyAsk`).** An agent that lacks a key names it, where it would go and why. At most two people
+hear it: whoever saved a key of that name here, then the people the agent answers to, each only if they may give it
+here now. Answering saves the key and gives that agent its use in one step, which is why it's more than an issue or a
+mention. For a Codespaces secret an agent asks in words,
+with a link that opens the form filled in, and hears when it's set.
 
 **Who uses it, and the cases:** a person giving a key once and saying where it may be used; every agent and codespace
-they allow; CI jobs; a person seeing where a key is used and taking it back; an agent that needs a key it lacks (it asks in
-words, an issue or a mention, and the person adds it where GitHub puts secrets). Cases: same name at several levels;
-revoked while machines run (applies within seconds at the egress); OAuth refresh; a held-back key used by many agents at
-once.
+they allow; CI jobs; a person seeing where a key is used and taking it back; an agent that needs a key it lacks. Cases:
+same name at several levels (a workflow secret wins over a saved key of its name); taken back while machines run; OAuth
+refresh; a held-back key used by many agents at once; the agent given a key is stopped (no key works from its next
+request, and they're as they were when it's started), or retired (its uses end); the repository changes owner (every use
+and every ask ends).
 
-**Where it lives:** sealed in the owner's TenantDomain (user and org) or RepoDomain (repository and environment); the
-egress keeps each answer to "may this machine use this secret now" for 10 s, in its isolate's memory, per machine and
-secret, so a revoked secret is refused within 10 s. Every request is still judged against that answer's hosts, headers
-and calls.
+**Where it lives:** Codespaces secrets and saved keys are sealed in the keys object of their level (a repository's, or a
+person's or organization's); a repository's Actions secrets are in its RepoDomain. How soon taking one back applies:
+- **A held-back secret, within 10 s.** The egress keeps each answer to "may this machine use this secret now" for 10 s,
+  in its isolate's memory, per machine and secret. Every request is still judged against that answer's hosts, headers and
+  calls.
+- **A saved key, at the next request.** Each request asks the keys object. The asking writes nothing but the record of
+  use.
+
+**The record of use** is one row per key, user, hour, host and call, kept 90 days and then cleared a few rows at a
+write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repository and 3 an agent.
+
+**To change in today's code,** read on main and not yet measured:
+- Counting a use moves an index entry each time, because the record is indexed by when it was last used. Indexed by key
+  and hour instead, which is the order its page shows, a repeat within the hour writes its one row.
+- The list of keys and a key's own page find "last used" by reading the whole 90 days. They find it by an index instead.
+- What an agent may use is found by reading every giving in the repository; an index by agent answers it.
 
 | Use | R | W |
 |---|---|---|
@@ -1181,9 +1207,17 @@ and calls.
 | Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 20, of which the keys object ≤ 3; not yet measured | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
+| Save, change, give or take back a saved key, with its audit entry | ≤ 20 | ≤ 12 |
+| Saved keys an agent holds, as its machine starts (32 at most) | ≤ 80 | 0 |
+| Use a saved key on a request: the keys object, and the Tenant that answers for the agent | ≤ 20 | ≤ 1; the first of its kind in an hour ≤ 10, with its share of clearing |
+| List of saved keys (100 at most) | ≤ 10 a key, and 1 for each agent given it | 0 |
+| Ask for a key, with the two people told at most (§6) | ≤ 60 | ≤ 30 |
+| Answer or decline an ask, telling the agent and settling each line | ≤ 60 | ≤ 40 |
 
-**Replaces:** `ClaudeKey`, KeysDomain's own store, `KeyAsk`, the `ClaudeLogin` lease, four key rings, name rules that
-differ by store.
+The saved-key rows are ceilings set from reading the code; none is measured yet.
+
+**Replaces:** `ClaudeKey` and the `ClaudeLogin` lease, each once no account depends on it (Codespaces secrets do what
+they did); four key rings; name rules that differ by store.
 
 ### 10. The instance
 
@@ -1354,8 +1388,9 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | The listing row (§1) | | | ≤ 60 |
 | Home's totals: the spend step (24 past the listing row's own 12, and a share of those above), landings, stops, asks, an hour turning | | | ≤ 45 |
 | Queue overhead not counted above (§0) | | | ≤ 50 |
+| Saved keys used (§9): 20 requests, two of them the first of their kind in the hour. Assumed; most agents hold none | | | ≤ 38 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,452** |
+| **Total** | | | **≤ 1,490** |
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
@@ -1416,7 +1451,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only. | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
-| 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; KeysDomain's store, `ClaudeKey`, `KeyAsk`, the login lease go. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
+| 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; `ClaudeKey` and the login lease go; saved keys and `KeyAsk` stay, with their record of use and last-used reads indexed. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
 | 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 10 | **Mods**: rebuilt onto the backend patterns with rows per use, whole (every event, schedules, pre-receive), acting as the repository's mods identity; no githost workflow steps (a workflow assigns an issue). | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
@@ -1432,7 +1467,7 @@ table, no new store, no vendor branch, no use without its ceiling.
 ## Departures, argued
 
 Where githost departs from GitHub on purpose, or from the backend skills, the reason is next to it:
-- **Agents as accounts with a creator chain, budgets, delivery into sessions, held-back secrets, statuses, provenance,
+- **Agents as accounts with a creator chain, budgets, delivery into sessions, held-back secrets, saved keys, statuses, provenance,
   overlaps, integrity:** the additions above, each with what earns it.
 - **githost sets a codespace's idle timeout, not its person** (`liveness.md`): the person never manages machines.
 - **Pages say "Stopped", the API `suspended`** (#146): a person pausing their own agent, not an admin's discipline.
