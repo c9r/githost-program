@@ -1,54 +1,61 @@
 # §9's mechanism: one rule set, held back as an attribute (secrets-held, 2026-12-17)
 
-*secrets-held, under keys-lead. Rebuild step 8: MECHANISMS.md §9 (project/architecture), access.md §5 (project/product),
-and codespace-secrets.md "The fold" here, which this builds from. Proposals go on githost
-`proposal/secrets-held/<n>`.*
+*Rebuild step 8: MECHANISMS.md §9 (project/architecture), access.md §5 (project/product), and
+codespace-secrets.md "The fold" here. Proposals are githost `proposal/secrets-held/<n>`, each on the one before.*
 
 ## Where it stands
 
-- **proposal/secrets-held/1, githost 5061acb68b (WIP, pushed):** one name rule in `packages/lib/src/secret-names.ts`
-  (GitHub's rule; what a machine reads for something else, from key-names.ts, but the standard Claude names; the
-  subscription rule; the model login's names). Actions, the Codespaces keys object, the Repo front, auth's claim and
-  the engine's start all ask it. A value in clear is refused at every level. The web Actions form seals on its server
-  (repo `ci/secret-seal.ts`, GitHub's sealed box moved out of ci-secrets-ops). Tests now seal as `gh` does.
-  **Not yet run:** typecheck and tests on this commit.
-- **Next on /1:** typecheck, the repo/api/auth/engine tests, then send it to keys-lead.
+None of this is on githost `main` yet, and none of it has been used on a running githost.
+
+| Branch | What it does | Checked |
+| --- | --- | --- |
+| /1 | One name rule for every level and store: `packages/lib/src/secret-names.ts` | suites it touches |
+| /2 | Which of a person's agents use a secret; `held_back` on the wire; the model login's defaults; migration `codespaces/0002` (adds two columns and a table, drops nothing) | suites it touches |
+| /3 | A held-back secret is a stand-in in the machine; the value goes in at the egress; `POST /api/runner/secrets/use` | engine's whole suite, api's secrets and route tests; full gate running on GitHub's machines |
+| sealed-put | Only GitHub's sealed PUT is taken; a value in clear is refused | needs rebasing on /3 |
+
+Next: the gh walk on serve:system, then the machine walk on githost.ai once /3 is deployed. serve:system runs no
+agent containers, so it can't show a stand-in inside a machine.
+
+sealed-put lands after secrets-pages' pages, which seal in the browser. Today's web Actions form
+(`apps/web/src/lib/ci/settings.ts`) sends the value in clear, as do `tests/api/ci.ts` and the PUT example in
+`docs/using/ci.md`; all three change with it.
 
 ## Decisions, each with what it assumes
 
+- **The door keeps an answer 10 s, where §9's table says 60 s.** Revoking has to apply within seconds. A hit costs
+  0 R and 0 W, a miss ≤ 3 R at the keys object. Those are ceilings read from the queries, not row-meter measurements.
+  The cache is in isolate memory, per machine and secret.
 - **The full name rule applies only when a value is set.** Get, delete and selection take GitHub's rule alone, so a
-  secret kept on githost.ai under a name the old check let through (`GIT_TOKEN`, say) can still be read and deleted.
-  Assumes live rows like that exist. I haven't looked.
+  secret kept under a name the old check let through (`GIT_TOKEN`, say) can still be read and deleted. Assumes live
+  rows like that may exist; not checked.
 - **An account's keys object checks a name as a person's.** It can't tell a person's account from an organization's.
   auth can, and refuses the login at an organization before the call arrives.
-- **The web form seals on the server, not in the browser,** so main keeps working until secrets-pages lands
-  in-browser sealing. Assumes the clear value crossing web→repo inside Cloudflare is no worse than today.
+- **Secrets kept before 0002 read "all agents",** so no running agent loses one on deploy. A new secret of a person's
+  own is for none of their agents until chosen, except the model login: all agents, held back to api.anthropic.com.
+- **Use is judged by the start's own rule, afresh.** api resolves the agent, its person and its repository from auth,
+  never from the machine. A level the start doesn't read is refused unasked. A same-named secret at a level the
+  repository's one shadowed is judged by that level's own selection, so an agent gets only what already applies to it
+  (tested in `apps/api/test/codespace-secrets.test.ts`). A machine can't name a secret at all: the door swaps only
+  the stand-ins the engine gave it.
 
 ## Agreed on the wire
 
-- **secrets-pages:** `held_back` is null or `{hosts, headers?, calls?}` (KeyPlace in snake_case). It replaces
-  `place`. Headers default from known-keys, otherwise `authorization` bearer. A user secret has `agents: all|selected`
-  and `/agents` routes that mirror `/repositories`. A PUT without a value changes only githost's fields. The defaults
-  follow access.md §5: the model login is "all", held back to api.anthropic.com. Any other new user secret is
-  "selected" with none chosen. Existing user secrets migrate to "all" (assumption: nobody's running agent loses a
-  secret on deploy).
-- **access-set:** `CodespacesClient.forAgent(P, agent)`: 1 subrequest, ≤ 101 R, 0 W. At make, one batch add of the
-  child to the named secrets' selections. access-2 builds the make side later.
-- **secrets-fold:** it removes KeyAsk and auth's Claude store now. Saved keys wait until held-back reaches the egress.
-  It leaves the RC login lease until refresh at the egress replaces it. That refresh is mine, after held-back lands.
+- **secrets-pages:** `held_back` is null or `{hosts, headers?, calls?}` (KeyPlace in snake_case). Headers default from
+  known-keys, otherwise `authorization` bearer. A user secret has `agents: all|selected` and `/agents` routes that
+  mirror `/repositories`. A PUT without a value changes only githost's fields.
+- **Organization Actions secrets** (secrets-pages builds them) live in an object of their own, `o<org>`, running the
+  codespaces aspect, with values sealed under DATA_KEYS so a repository's CI can open them for a job. No held-back or
+  agent selection there: a job has no key door for them.
+- **access-set:** `CodespacesClient.forAgent(P, agent)` reads what an agent uses (1 subrequest, ≤ 101 R, 0 W);
+  `selectAgent` gives a newly made agent named secrets in one call.
 
-## Increments after /1
+## Open
 
-2. Schema and API: migration `codespaces/0002` (agent selection, `agents` column; existing rows set to "all");
-   `held_back` on the wire; the model-login defaults; `forAgent` and the batch select for access-set.
-3. Start and egress: a held-back Codespaces secret gets a stand-in in env and its hosts intercepted at the key door.
-   `POST /api/runner/secrets/use` re-resolves that one secret for this start. The door caches the verdict in memory
-   for 10 s, so a revoke takes effect within 10 s at 0 W.
-   **Departure from §9's table (60 s cache): flagged to keys-lead.**
-4. The walk on serve:system: `gh secret set --app codespaces` at user, org and repository level; the stand-in seen
-   inside a machine; the swap at the egress; revoke, then refused on the next request.
-
-## Gaps raised
-
-- Org-level Actions secrets (`/orgs/:org/actions/secrets`) aren't on main. "Every level" needs them. Not in my
-  increments yet: keys-lead to place.
+- Claude Code's own model calls go through the gateway, whose credential doesn't read agent selection. So
+  deselecting an agent from the model login doesn't yet stop Claude Code using it.
+- Commands' calls to api.anthropic.com through the key door aren't metered (§3).
+- Refreshing an OAuth login at the egress, which replaces the `REMOTE_CONTROL_CREDENTIALS_JSON` lease.
+- Environment-level secrets.
+- docs/api doesn't describe `held_back` or agent selection.
+- Row-meter measurement of the ceilings above.
