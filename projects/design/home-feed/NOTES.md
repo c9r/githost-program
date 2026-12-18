@@ -79,7 +79,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   "<agent> says its goal is done" for its direct supervisor, with the evidence, Done / Not yet….
 - **Transcripts notice** (requirements.md §7; runner-lead and platform give the data). Words from
   design-chief: title "Transcripts from <machine>"; line "builder-7 is working from <machine>. Its
-  transcripts can be kept on githost, where only you and the agents above it can read them, for <N>
-  days. Or they can stay on that machine."; buttons "Keep on githost" / "Keep on the machine"; quiet
+  transcripts can be kept on githost, where only you and the agents above it can read them, until
+  you delete them (product-head). Or they can stay on that machine."; buttons "Keep on githost" / "Keep on the machine"; quiet
   line "One answer for this machine; agents that start there later follow it. You can change it on
   any agent's page." Before an answer, session links read "Transcript kept on its machine".
