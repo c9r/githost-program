@@ -35,7 +35,7 @@ In this order when there's something to say. A good day is short: what has nothi
 ## What's ready is an offer
 
 - **Chosen and ordered by what they'd most want to see:** first what belongs to what they put first, then results they
-  can try, then choices that would be hard to change later, then the rest. Never by age, and never by what it blocks.
+  can try, then the rest. An agent that thinks a choice would be hard to change later says so in its own words. Never by age, and never by what it blocks.
 - **A few, and the rest one press away,** without saying how many. Looking at none of it is a fine way to use the page:
   after a week away it's no longer and no louder than after a day. What the work has moved past drops off by itself.
 - **Work that's stuck until a person answers is a fault in how the agent works.** It belongs in the first row if

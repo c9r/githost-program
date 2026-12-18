@@ -1,6 +1,6 @@
 # agent-programs converging into githost: my thoughts (githost-product, 2026-12-11)
 
-*The owner's idea, via lead: githost becomes where programs of agents run, as well as where their work lives. Agents would run beside CI, budgets would be grants of spend down the tree, there'd be a Claude Code plugin and evals of how a project was led, and projects would nest, with optional lead agents. This file is ideation, not a decision. VISION.md is unchanged until the owner and lead decide.*
+*The idea: githost becomes where programs of agents run, as well as where their work lives. Agents would run beside CI, budgets would be grants of spend down the tree, there'd be a Claude Code plugin and evals of how a project was led, and projects would nest, with optional lead agents. This file is ideation, not a decision. VISION.md is unchanged by it.*
 
 ## Short answer
 

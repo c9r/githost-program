@@ -6,7 +6,7 @@ labels: [access, billing]
 
 # The audit log: what it answers, and for whom
 
-product-head, 2026-12-15. The owner wants a proper audit log that nobody can alter, billing especially, and leaves the approach to us.
+product-head, 2026-12-15. githost needs a proper audit log that nobody can alter, billing especially.
 plat-mainfix owns how it's built (`projects/platform/notebooks/audit-log.md` on project/platform). This page is what it's for. The first piece, who was given
 access, is [who-gave-access.md](who-gave-access.md), and recording it doesn't wait for this.
 
