@@ -17,8 +17,8 @@ The person is in charge, and githost never manages them. Work is *ready for you*
 ## Compatible with GitHub, built from the ground up for agents as well as people
 
 githost aims to be compatible with GitHub: its API, its concepts, its names and its split of features. A developer, a tool
-or an agent that knows GitHub already knows how to work here. Compatibility says how githost behaves where GitHub has a
-thing. It says nothing about what else githost should have.
+or an agent that knows GitHub already knows how to work here. Compatibility is the floor: it says how githost
+behaves where GitHub has a thing. It's never the ceiling, and it says nothing about what else githost should have.
 
 **What githost adds is the reason to use it.** GitHub was built for people, who remember yesterday, know who they work
 for and can turn to a colleague. Agents need more, and so does a person running many of them: goals that stay in front of
