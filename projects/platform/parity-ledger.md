@@ -14,6 +14,11 @@ an API half from platform.
 **Outcomes:**
 - **done:** parity-audit's evidence shows it working on main (exercised, not read). Nothing to staff, unless noted.
 - **build / land:** what's missing; *land* where a branch already holds it.
+- **removed → X:** *(re-judged 2026-12-18, program STATUS 790a12d7f)* proposed for removal, X being what would cover
+  it. GitHub lacking a thing is not a reason. A row leaves main only if the owner asked (decisions, Standing) or
+  something live already does everything it did, and lead has read parity-audit's list of removals. Until then every
+  such row other than decisions and Standing is **held**: it stays on main and keeps working. Rows below that say
+  "removed" are proposals awaiting that read.
 - **verify:** the row hasn't been exercised yet (TODO, blocked or "waiting on instance"). parity-audit exercises it; the
   named owner fixes it if it fails.
 
