@@ -4,16 +4,20 @@
 
 ## Where it stands
 
-- **The restore change:** githost branch `proposal/restore-proof/1`. Older exports restore, gone aspects
-  keep their migration lists, the acceptance accounts come back, and `restore-all --only` takes part of a
-  backup. Not landed: the backup suites and the whole export.test.ts are still to pass on it.
-- **Retired agents' names:** `proposal/restore-proof/2`, stacked on /1. It changes who may make a
-  placeholder agent, so it needs an auth reader before it lands.
-- **The real restore** of the 12-17 13:07 backup (84 repositories) hasn't run yet. It's queued for a turn
-  on the shared machine, on /2's code. Its check is written: every repository exported again and compared
-  row by row, then cloned and fscked.
-- **Then:** the same restore on the landed main, row #33 on audit/parity, and the copy and the restored
-  state deleted.
+- **On githost main (19f33e82cf):** older exports restore, gone aspects keep their migration lists, the
+  `acceptance` organization comes back with its repositories, and `restore-all --only` takes part of a
+  backup. The backup, export and restore suites passed before it landed. A run of the backup suites on
+  that main commit is queued.
+- **`proposal/restore-proof/3`:** which token restores (below), in `backup.md` and the code. To be tested.
+- **`proposal/restore-proof/2`:** retired agents keep their names, and `pnpm demo:system <workdir> --empty`
+  serves a claimed, empty instance to restore onto. It changes who may make a placeholder agent, so
+  transcript-guard is reading bf629c8fbe, the auth part. Its suites are queued.
+- **The real restore** of the 12-17 13:07 backup (84 repositories) has no result yet. A first try stopped at
+  its first call, on the wrong token. It's waiting for the machine, on /2's code: one repository with
+  `--only`, then the whole backup. Then every repository is exported again and compared row by row, cloned
+  and fscked, and a small fork network is restored with its sources deleted.
+- **Then:** the same restore on main once /2 is in, githost/selfhost-check from the first backup on the new
+  backup code, row #33 on audit/parity, and the copy and the restored state deleted.
 
 ## What 12-17 showed, and why
 
@@ -68,11 +72,16 @@ MIGRATIONS or when a retired list doesn't end by dropping what it made.
   whole schema come out identical.
 - *Cost:* every new Repo makes and drops answers' three tables on its first start. Negligible.
 
-**restore-all brings back the acceptance interface's accounts.** Where the target serves the interface
-(the restoring token is its ACCEPTANCE_TOKEN), it makes each agent by name, and the first brings the
-holder and the org into being, as the interface always does. Where it doesn't (401 or 404), it makes
-`acceptance` as an ordinary organization so its repositories restore, and the agents stay left out
-(`acceptance-agents` is reserved).
+**Only an administrator's own token restores.** `ACCEPTANCE_TOKEN` opens `/acceptance/*` and nothing else, so
+a restore with it answers 401 at its first call. An administrator's token gets 401 from `/acceptance/*` in
+turn. I had taken the one for the other from comments in the code and never run it, and it reached main
+twice: as the local recipe in backup.md, and as a branch in restoreAccounts that made the acceptance agents
+through the interface, which no token could ever reach. The suites didn't catch it, since they claim an
+administrator and so always took the other branch.
+
+**restore-all makes `acceptance` as an ordinary organization,** so its repositories have their owner. Its 25
+agents can't come back, even as placeholders: they belong to the person `acceptance-agents`, a reserved name
+no create takes. What they did shows the ghost, and the result counts them separately.
 - *Rests on, unchecked:* nothing on a non-interface instance treats `acceptance` specially beyond its
   directory id 1. On such an instance it comes back with a new id.
 
@@ -97,8 +106,7 @@ would keep more (who made them, when they retired), but helps no backup already 
   head_kept_at) restores, and comes out with the column, the index and every pulls migration applied.
   The 12-17 shape (answers/1, no answers/2) restores, and so does a pre-record/15 export with answers
   rows: the tables are dropped after, and answers/2 and record/15 are recorded. A gap is refused, and so
-  is an unknown migration (pulls/99). The restore tests pass; the
-  whole file is yet to run on the merged code.
+  is an unknown migration (pulls/99).
 - retired-aspects.test.ts: 4 of 4 pass.
 
 ## Dead ends
