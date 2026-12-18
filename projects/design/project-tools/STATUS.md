@@ -7,20 +7,33 @@ puts GraphQL/REST/MCP over the Domain routes I add.
 
 ## Where it stands (2026-12-18)
 
-- **P24 settings, P20 drafts:** githost branch `proposal/project-tools/1`, not yet on main; suites
-  running via away.ts --all.
-  - `…/projects/:n/settings`: name, short description, README (a Markdown textarea), visibility,
-    close and reopen, and delete once the name is typed (the Confirm pattern). An admin changes all
-    of it, a writer closes and reopens, and a reader sees the facts.
-  - Item panel `?pane=issue&itemId=<id>` (GitHub's address) beside a view: a draft's title opens it
-    on the table and board; its title and body are edited there, and it converts to an issue
-    (Domain `POST /items/:id/convert`, keeping the item's id, place and values). An issue's panel
-    shows its state and body, and links to it.
-  - Used signed in on a local serve (seeded org geo, Project "Launch 2027"): saved the description
-    and README, the danger zone, the delete confirm, and a draft edited and converted to
-    geo/atlas#4. Shots at 390 and 1440, light and dark, in progress.
-- **Not started:** P25 workflows, P26 insights, P27 templates and copy, and the collaborators
-  (Manage access) page in P24.
+None of this is on githost main yet.
+
+**In design's batch to main** (`proposal/project-tools/1` to `/3`):
+- **P24 settings:** `…/projects/:n/settings`: name, short description, README (a Markdown textarea),
+  visibility, close and reopen, and delete once the name is typed. An admin changes all of it, a
+  writer closes and reopens, a reader sees the facts.
+- **P20 drafts:** the item panel, `?pane=issue&itemId=<id>` beside a view. A draft's title opens it
+  (table, board, roadmap); title and body are edited there, and it converts to an issue, keeping its
+  id, place and values.
+- **P25, the Status workflows:** `…/workflows`: item added, reopened, closed, pull request merged.
+- **P27:** `…/copy` (fields, views, workflows, and drafts when asked), and an organization's Project
+  marked as a template in its settings.
+
+**Built on top, checks waiting for a machine** (`proposal/project-tools/5`, which holds `/4` and `/6`):
+- **P26 insights:** `…/insights`: column, bar, stacked and line charts of the items now, by any
+  groupable field, counted or a number field summed, filtered; saved, renamed and deleted.
+- **P25, the rest:** auto-archive by a filter, and auto-add from a repository by a filter.
+- **P24, access:** `…/settings/access`: an organization's base role, and roles for users and agents.
+
+**Checked so far:**
+- Settings and the draft panel were used signed in on a local serve.
+- The Project Domain's tests: all 30 passed locally before access was added; its new test and the
+  three automation tests pass with it.
+- The other new pages haven't been opened in a browser yet. The web check hasn't passed yet: its one
+  run failed at once because it ran without the sign-in check it depends on.
+
+**Not built:** a chart over time (GitHub's burn-up), and showing the README beside the views.
 
 ## Decisions
 
@@ -33,6 +46,17 @@ puts GraphQL/REST/MCP over the Domain routes I add.
   the engine's Markdown (a subrequest), and that belongs with the side panel.
 - Domain halves (workflows, charts, copy) are mine; projects-api wraps them in GitHub's API.
   Insights' history must stay bounded per Project (a cap or a rollup), per projects-api.
+
+- A workflow's filter is refused when any part of it doesn't apply, and for `@me`. A view leaves such
+  a part out and shows more; a workflow would archive or add more than was meant. If a field it names
+  is deleted later, it does nothing.
+- Auto-add's filter is judged in the Project. The repository keeps only which Projects listen (20 at
+  most), and offers each new or changed issue through its queue, one call a Project. Whoever turns it
+  on must read that repository's issues and pull requests.
+- Auto-archive runs from the Project object's alarm, at once and then every six hours, 500 items a pass.
+- A chart draws at most 50 X values. Past eight groups, the rest are drawn as "Other".
+- Stored data: projects migrations 0005 to 0008, project-items 0004, project-audit 0003 and directory
+  0013. All only add.
 
 ## How to serve it
 
