@@ -1,5 +1,7 @@
-// The wiki used as a person would, signed in: the Wiki tab, the sidebar, a page by name, edit, preview,
-// save, an overlap from two tabs, a page not written, starting one. Light and dark, at 390 and 1440.
+// The wiki used as people would, signed in: from the repository's page to its Wiki tab, the sidebar, a
+// page by name, edit, preview, save, reload, an overlap with another person's save, a page not written,
+// starting one; then as someone who can only read; then turned off and on again. Light and dark, at
+// 390 and 1440.
 //   GITHOST=<githost clone, installed> node walk.ts <base URL> <seed.json from demo-system> <out dir>
 // It drives the platform's browser ($PROGRAM_BROWSER) when there is one, else the installed Chrome, and
 // exits 1 if a step failed. To run it on a GitHub machine, see STATUS.md.
@@ -10,7 +12,10 @@ const R = resolve(process.env.GITHOST ?? "../githost");
 const { chromium } = createRequire(join(R, "package.json"))("playwright-core") as typeof import("playwright-core");
 const { capture } = (await import(join(R, "tests/ui/capture.ts"))) as { capture: (p: unknown, o?: { full?: boolean }) => Promise<Buffer> };
 const [base, seedFile, out] = process.argv.slice(2) as [string, string, string];
-const seed = JSON.parse(readFileSync(seedFile, "utf8")) as { session: string };
+const { signInAgain } = (await import(join(R, "tests/signin/claim.ts"))) as { signInAgain: (base: string, login: string) => Promise<string> };
+const seed = JSON.parse(readFileSync(seedFile, "utf8")) as { session: string; token: string };
+// rhea writes geo/atlas, as ines does; reviewer-sam only reads it.
+const [rhea, sam] = [await signInAgain(base, "rhea"), await signInAgain(base, "reviewer-sam")];
 mkdirSync(out, { recursive: true });
 const notes: string[] = [];
 const note = (s: string): void => { notes.push(s); console.log(s); };
@@ -27,6 +32,17 @@ for (const theme of ["light", "dark"] as const)
     ctx.setDefaultTimeout(30_000);
     await ctx.addCookies([{ name: "githost_session", value: seed.session, url: base }]);
     const page = await ctx.newPage();
+    const opened: { close: () => Promise<void> }[] = [];
+    /** A page of another person's own browser. */
+    const as = async (session: string) => {
+      const c = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme, deviceScaleFactor: 1 });
+      opened.push(c);
+      c.setDefaultTimeout(30_000);
+      await c.addCookies([{ name: "githost_session", value: session, url: base }]);
+      const p = await c.newPage();
+      watch(p);
+      return p;
+    };
     type P = typeof page;
     const watch = (p: P): void => { p.on("pageerror", (e) => must(false, `${v} script error: ${e.message}`)); };
     watch(page);
@@ -40,6 +56,7 @@ for (const theme of ["light", "dark"] as const)
     const h1 = async (): Promise<string> => ((await page.locator("h1").first().textContent()) ?? "").trim();
     try {
       await page.goto(`${base}/geo/atlas`);
+      await shot("0-repository");
       await page.getByRole("link", { name: /^Wiki/ }).first().click();
       await page.waitForURL(/\/wiki$/, T);
       must(true, `${v} the Wiki tab opens "${await h1()}"`);
@@ -67,26 +84,30 @@ for (const theme of ["light", "dark"] as const)
       await save(page);
       await page.waitForURL((u) => !u.pathname.endsWith("/_edit"), T);
       must((await page.locator("main").innerText()).includes(`(${v})`), `${v} saved, and the page reads it at once`);
+      await page.reload();
+      must((await page.locator("main").innerText()).includes(`(${v})`), `${v} the edit is still there after a reload`);
       await shot("5-saved");
+      // Both open the page to write; rhea saves first, then ines (`other`) in the same line.
+      const hers = await as(rhea);
       const other = await ctx.newPage();
       watch(other);
-      await page.goto(`${wiki}/Architecture/_edit`);
+      await hers.goto(`${wiki}/Architecture/_edit`);
       await other.goto(`${wiki}/Architecture/_edit`);
-      for (const [p, who] of [[page, "The first tab"], [other, "The second tab"]] as const) {
+      for (const [p, who] of [[hers, "rhea"], [other, "ines"]] as const) {
         const l = (await body(p).inputValue()).split("\n");
         l[at] = `${who} wrote this line (${v}).`;
         await body(p).fill(l.join("\n"));
         await save(p);
-        if (p === page) await p.waitForURL((u) => !u.pathname.endsWith("/_edit"), T);
+        if (p === hers) await p.waitForURL((u) => !u.pathname.endsWith("/_edit"), T);
       }
       await other.locator(".wk-moved").waitFor();
       const said = (await other.locator(".wk-moved").innerText()).replace(/\s+/g, " ");
-      must(said.includes("You saved this page") && said.includes("Nothing is saved yet") && said.includes("The first tab") && said.includes("The second tab"), `${v} the overlap says: ${said}`);
-      must((await body(other).inputValue()).includes("The second tab"), `${v} the editor still has the second tab's line`);
+      must(said.includes("rhea saved this page") && said.includes("Nothing is saved yet") && said.includes("rhea wrote this line") && said.includes("ines wrote this line"), `${v} the overlap says: ${said}`);
+      must((await body(other).inputValue()).includes("ines wrote this line"), `${v} the editor still has what ines wrote`);
       await shot("6-overlap", other);
       await save(other);
       await other.waitForURL((u) => !u.pathname.endsWith("/_edit"), T);
-      must((await other.locator("main").innerText()).includes("The second tab"), `${v} saving again after the overlap keeps the second tab's line`);
+      must((await other.locator("main").innerText()).includes("ines wrote this line"), `${v} saving again after the overlap keeps what ines wrote`);
       await other.close();
       await page.goto(`${wiki}/Not-Written`);
       await shot("7-not-written");
@@ -99,12 +120,50 @@ for (const theme of ["light", "dark"] as const)
       await page.waitForURL((u) => !u.pathname.endsWith("/_new"), T);
       must((await h1()) === `Walk ${theme} ${String(width)}`, `${v} a new page saves at ${new URL(page.url()).pathname}`);
       await shot("9-started");
+      // Someone who can only read: every page, and nothing that would be refused.
+      const reader = await as(sam);
+      const controls = reader.locator('main a[href*="/_edit"], main a[href*="/_new"], main a:text-is("Edit"), main a:text-is("Start it")');
+      await reader.goto(`${base}/geo/atlas`);
+      await reader.getByRole("link", { name: /^Wiki/ }).first().click();
+      await reader.waitForURL(/\/wiki$/, T);
+      must((await controls.count()) === 0, `${v} a reader's Home offers no Edit and no New page`);
+      await shot("10-reader-home", reader);
+      await reader.goto(`${wiki}/Architecture`);
+      must((await reader.locator("main").innerText()).includes("ines wrote this line") && (await controls.count()) === 0, `${v} a reader reads Architecture, with nothing to edit it`);
+      await reader.goto(`${wiki}/Not-Written`);
+      must((await reader.locator("main").innerText()).includes("Not written yet") && (await controls.count()) === 0, `${v} a page not written offers a reader no way to start it`);
+      await shot("11-reader-not-written", reader);
+      await reader.goto(`${wiki}/Architecture/_edit`);
+      must(reader.url() === `${wiki}/Architecture`, `${v} the editor's address takes a reader to the page`);
     } catch (e) {
       must(false, `${v} stopped at ${page.url()}: ${(e as Error).message.split("\n")[0] ?? ""}`);
       await shot("x-stopped").catch(() => undefined);
     }
+    for (const c of opened) await c.close();
     await ctx.close();
   }
+// Off, and on again: the tab and the pages go, and come back as they were.
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addCookies([{ name: "githost_session", value: seed.session, url: base }]);
+  const page = await ctx.newPage();
+  const turn = async (on: boolean): Promise<number> =>
+    (await fetch(`${base}/api/v3/repos/geo/atlas`, { method: "PATCH", headers: { authorization: `Bearer ${seed.token}`, "content-type": "application/json" }, body: JSON.stringify({ has_wiki: on }) })).status;
+  const tabs = async (): Promise<number> => {
+    await page.goto(`${base}/geo/atlas`);
+    return page.getByRole("link", { name: /^Wiki/ }).count();
+  };
+  try {
+    must((await turn(false)) === 200 && (await tabs()) === 0, "turned off, the repository has no Wiki tab");
+    must((await page.goto(wiki))?.status() === 404, "turned off, the wiki's address is not found");
+    must((await turn(true)) === 200 && (await tabs()) > 0, "turned on again, the Wiki tab is back");
+    await page.goto(`${wiki}/Architecture`);
+    must((await page.locator("main").innerText()).includes("ines wrote this line"), "turned on again, the pages are as they were");
+  } catch (e) {
+    must(false, `turning the wiki off and on stopped: ${(e as Error).message.split("\n")[0] ?? ""}`);
+  }
+  await ctx.close();
+}
 await browser.close();
 writeFileSync(join(out, "notes.txt"), `${notes.join("\n")}\n`);
 console.log(bad === 0 ? "walk: every step held" : `walk: ${String(bad)} failed`);
