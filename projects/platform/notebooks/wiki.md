@@ -48,8 +48,11 @@ and nothing per request that grows with history.
 **Changed:**
 - **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
   nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
-- **No data migration.** The `UPDATE … hasWiki = true` is gone from 0004-wiki.sql. githost keeps no
-  data, and the default (`DEFAULT_SETTINGS.hasWiki: true`, GitHub's) covers new repositories.
+- **The data step stays** (0004-wiki.sql turns `hasWiki` on for repositories stored before wikis). I took it
+  out while githost kept no data, and put it back once githost.ai held people's repositories again (lead,
+  2026-12-17 evening). Every repository already stored had has_wiki off by default, not by choice, and
+  with has_wiki enforced, off means no wiki at all. The step is not destructive: it updates rows and
+  drops no table or column.
 - **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
   - the sync carries `hasWiki` and the wiki keeps it in its own `settings.hasWiki`;
   - can() answers not found to everyone while it's off, and `make` refuses with 403;
