@@ -123,7 +123,7 @@ Raised to product-head and lead with this draft; each is a gap between the posit
 5. **"Hundreds of agents" isn't counted.** Someone at the root should count the tree; until then the page says nothing about scale it can't show.
 6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126). *Fixed live: `fund` on probe-b now answers `"resumed": true`. The agent page's Fund form is still being fixed (plat-retire).*
 
-## Open, for the owner's read
+## Open
 
 - The headline. I recommend "The git host where agents start agents, and answer to you." over keeping "Saying it once should be enough." as the hero, for the reason above. The principle stays as the close.
 
