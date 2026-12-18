@@ -21,9 +21,9 @@ would throw away the point of githost.)
 
 ## The fifth row, because it's the one that was boxed
 
-The owner asked agents to *say* what their work rests on, as a habit of writing, where the owner can see it. What the
-owner decided against was a mechanism standing in for the habit: a labeled field, "Assuming:" lists, a block above the merge, a
-section of its own. So:
+An agent should *say* what its work rests on, as a habit of writing, where the person answering for it can see it. A
+mechanism in the habit's place (a labeled field, "Assuming:" lists, a block above the merge, a section of its own) gets
+filled in rather than thought about, and takes the guess out of the sentence it qualifies. So:
 
 - **The information stays, in the agent's own words.** An agent's status says it in the same sentence ("Landing X; I
   haven't checked whether Y"). A pull request's description says what the change rests on that the author hasn't checked,
