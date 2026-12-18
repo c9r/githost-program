@@ -183,7 +183,37 @@ function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean
   const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\][^\x07]*\x07/g, "").replace(/\x1b\[[0-9;?>]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-800) : "";
   return { dir, note: "expect bridge=true on hooks, 2 stops, the 2nd saying MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
 }
+// githostd's own launch: `claude --bg ... --plugin-dir ... --remote-control <name>`, then `claude logs`, then `claude stop`.
+function rcBg(): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch("rc-bg", { mode: "once", goal: "say hello" });
+  const id = randomUUID();
+  const name = `githost-goal-bg-${id.slice(0, 6)}`;
+  const start = run("claude", ["--bg", NO_TOOLS, "--session-id", id, "--name", name, "--no-chrome", "--model", MECH,
+    "--plugin-dir", cmdPlugin, "--remote-control", name], dir, 60_000);
+  spawnSync("sleep", ["75"]);
+  const agents = run("claude", ["agents", "--json", "--all"], dir, 30_000);
+  let short = (start.stdout.match(/\b[0-9a-f]{6,12}\b/) ?? [""])[0];
+  try {
+    const list = JSON.parse(agents.stdout) as Array<Record<string, unknown>>;
+    const mine = (Array.isArray(list) ? list : []).find((a) => JSON.stringify(a).includes(name) || JSON.stringify(a).includes(id));
+    if (mine) short = String(mine.id ?? mine.shortId ?? short);
+    writeFileSync(join(dir, "gh", "agents.json"), JSON.stringify(mine ?? null));
+  } catch { /* keep the id from --bg's output */ }
+  if (!short) short = id; // fall back to the full session id
+  const logs = run("claude", ["logs", short], dir, 30_000);
+  const link = (logs.stdout.match(/https:\/\/claude\.ai\/code\/[\w-]+/) ?? [null])[0];
+  const stop = run("claude", ["stop", short], dir, 30_000);
+  return { dir, note: "githostd's path: expect it to start, hooks with bridge=true, 2 stops with MARK-1, and a claude.ai/code link in logs", calls: [{
+    label: "bg", texts: [
+      `start(exit ${start.status}): ${start.stdout.replace(/\s+/g, " ").slice(0, 300)}`,
+      `id=${short} link=${link ? link.slice(0, 40) + "…" : "none"}`,
+      `logs tail: ${logs.stdout.replace(/\s+/g, " ").slice(-300)}`,
+      `stop(exit ${stop.status}): ${stop.stdout.replace(/\s+/g, " ").slice(0, 120)}`,
+    ], tools: [], systems: [], stderr: (start.stderr + logs.stderr + stop.stderr).slice(0, 400) }] };
+}
+
 const rcScenarios: Record<string, Scenario> = {
+  "rc-bg": rcBg,
   "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test", "--model", MECH, NO_TOOLS], { plugin: true, init: false }),
   "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"], { plugin: false, init: true }),
 };
