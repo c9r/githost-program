@@ -68,11 +68,16 @@ Each worker writes its rows' outcomes in its notebook here.
   - A job that ran without isolation says so on its check run (cold-start, from plat-actors' unisolated-shown-1).
 - **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
   - cold-start, after stuck-cause: a CI job whose container ends says why at once (proposal/runner-box/job-exit).
-  - githostd-edge, after the renewal: Claude Code's daemon is looked for only in its own folder
-    (proposal/runner-cloud/daemon-lock); an error names the right setting (runner-cloud/next); a digest on the machine
-    door's file reads and writes (proposal/runner-tunnel/2).
+  - githostd-edge, right after githostd-edge-1: Claude Code's daemon is looked for only in its own folder
+    (proposal/runner-cloud/daemon-lock), ahead of the renewal because githostd's own tests, run by an agent in a
+    container, can otherwise end that agent's session; and an error names the right setting (runner-cloud/next).
+  - githostd-edge, after the renewal: a digest on files going to and from a codespace's page. The page sends and checks
+    one, but nothing between it and the machine passes it on, so a damaged upload is kept unnoticed today.
+  - An agent under Remote Control isn't put to sleep for being idle: githost can't hear the Claude app, so nothing would
+    start it again. It takes both githostd-edge-1, which obeys the timeout a job carries, and codespaces' rule, which
+    sends 0 for these agents, on a person's own computer too. Until both are on main they're still put to sleep.
   - own-runner: git in a sandboxed session on Linux reaches githostd's helper (proposal/runner-cloud/sandbox-helper).
-  - Not runner's: githost's devcontainer image (offered to codespaces), and a limit on cloud containers' time per payer
+  - Not runner's: githost's devcontainer images (codespaces has them, after ssh and cp), and a limit on cloud containers' time per payer
     (product-head to decide hours, money or a spending limit).
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
   says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
