@@ -239,7 +239,7 @@ try {
   check("its container is given the login, and the engine opens it as it was set", given.kind === "given" && (await opened(given.box)), `${String(given.status)} ${given.kind ?? ""}`);
   const other = await ask("22222222-2222-4222-8222-222222222222");
   check("another container start isn't given it while that one holds it", other.kind === "held", `${String(other.status)} ${other.kind ?? ""}`);
-  const stopped = await call("PUT", "/api/v3/users/ines/helper/stop", {});
+  const stopped = await call("POST", "/api/v3/users/ines/helper/stop", {});
   check("the agent is stopped", stopped.status < 300, `${String(stopped.status)} ${stopped.text}`);
   const after = await ask(BOOT);
   check("a stopped agent's container is refused it", after.kind === "refused", `${String(after.status)} ${after.kind ?? ""}`);

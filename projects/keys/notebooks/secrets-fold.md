@@ -55,8 +55,10 @@ ClaudeKey's removal.
   form, prefilled (ANTHROPIC_API_KEY, held back to api.anthropic.com), in a new tab so what's typed stays. One not
   for the agent is named, with a link to choose it. Where agents run links to the same form, and each page makes one
   call fewer.
-- **Not yet:** docs/api/runners.md, the stand-in for Claude's API in serve-system, lib's sealed-box comment, and the
-  githostd Dockerfile comment.
+- **Tests:** auth (claude, runner, session, claude-login, start-secrets, fixtures), the engine's container and egress
+  tests, and api's pass on one GitHub machine (2026-12-18).
+- **Not yet:** a few messages still say Claude's key has a page of its own (repo's `keys-ops.ts` and web's
+  `keys-form.ts`, `features.ts`), and its commits are to be squashed into one.
 
 ### Walk on githost.ai
 
@@ -66,7 +68,9 @@ account is a site administrator's. Nothing here may bill an API key.
 
 1. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --user`, value on stdin. `GET /user/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN`
    says `agents: all` and `held_back` to api.anthropic.com.
-2. Start an agent with `"runner": "githost"`. It starts, and answers a message.
+2. Start an agent with `"runner": "githost"`. It starts, and answers a message. (Through the
+   API this needs `fix/start-on-githost`. Don't start it from the agent's page: until /4, the page's form asks someone
+   with no old key to paste an API key, though their secret is enough. Without the fix, step 3 is the start to use.)
 3. Start another with `runner` left out. It starts in its own container.
 4. In the first agent's session, print its environment: the value isn't in it.
 5. `PUT …/CLAUDE_CODE_OAUTH_TOKEN/agents` with only the second agent. The first agent's next model call is refused,
@@ -75,7 +79,24 @@ account is a site administrator's. Nothing here may bill an API key.
 7. Choose the first agent again. It starts and answers.
 8. Delete the secret. A start says there's no Claude credential and which secret to set.
 
+## The old login store's removal (/2), walked
+
+`secrets-walk/login-secret.ts` on a GitHub machine, 2026-12-18, against /2.
+
+- **Holds:** an account with rows put back in the old login tables migrates and opens; she's still signed in, her secret
+  is still listed, the old tables are gone, the migration is recorded once, and no other table lost a row. gh sets and
+  lists the secret, the removed routes answer as routes that never existed, and the value turns up nowhere.
+- **Not shown yet:** that the secret does the whole job. No agent started, because the API refused `"runner": "githost"`,
+  so a container given the login, a second one held off it, and one given it after the upgrade all failed. "A stopped
+  agent's container is refused it" passed, but proves nothing without a start.
+- **Next:** the same walk with `fix/start-on-githost` under it. /2 doesn't land before that passes.
+
 ## Found
+
+- The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
+  account object takes it. `fix/start-on-githost` accepts it, with a test not run yet.
+- Until /4, the agent page's start form doesn't know about the secret: with no old key saved, it asks for an API key.
+  /3 alone lets the API start on a secret, not the page.
 
 - CLAUDE_LOGIN has no reader in main's code. If gh-engine still has it as a Worker secret, it can be deleted.
 - `claude/0004-no-login` is destructive: the rollback floor moves to its commit once it has held.
