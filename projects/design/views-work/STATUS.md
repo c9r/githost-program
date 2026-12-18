@@ -26,10 +26,9 @@ field sums; GitHub's `#` picker in Add item.
 **The file-backed board** stays until the P rows are re-checked, MCP works on database Projects, and this program's own
 issue files have moved. Its rows R3–R19 need their database equivalents named to parity-audit.
 
-**Why the owner saw no roadmap or New view on githost.ai (parity row #38):** the route, not the deploy. On main,
-"+ New view" exists only in `record/ViewTabs.astro` (the file-backed repo board). The org Project page rendered a
-plain UnderlineNav of saved views, with no New view and no layout control, so the roadmap drew only for a view saved
-as one or with `?layout=roadmap` typed in.
+**Why these controls were missing (parity row P6):** "+ New view" existed only in `record/ViewTabs.astro`, the
+file-backed repository board. The Project page drew its saved views as plain tabs, with no New view and no layout
+control, so a person could reach the roadmap only through a view already saved as one, or by typing `?layout=roadmap`.
 
 **Decided:** words are GitHub's (agreed with work-pages): Projects, views, Table/Board/Roadmap, New view, Save
 changes, Save changes to new view, Discard changes, Rename view, Duplicate view, Delete view; a new view is "View
