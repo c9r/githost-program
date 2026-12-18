@@ -109,8 +109,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       too; the hour's word to its supervisor catches one that stopped with work left.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
       asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
-      the session's `waitsUntil` means a usage limit and would show as one. A wake-up whose time the harness doesn't give
-      isn't something to rest on.
+      the session's `waitsUntil` means a usage limit and would show as one. Claude Code gives a schedule
+      and no time, so the plugin works the next time out; one it can't work out isn't something to rest on.
   - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
     ask whoever you're waiting on";
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
@@ -511,6 +511,41 @@ the repository, so the act there writes one mark, "R withdrawn below path P", an
 every write already makes) refuses R to any agent whose path starts with P from that moment. An alarm then deletes the
 subtree's rows for R in pages and clears the mark. The page says how many lost it.
 
+**Blocking someone** (access.md, "Blocking someone") is GitHub's, with its routes (`/user/blocks`, `/orgs/{org}/blocks`),
+for a person or an organization. Two things are githost's: a block on a person covers every agent they own, and a person's
+block also protects their agents. It's one row in the blocker's Tenant: who, since when, and until when if it was set to
+end. Two checks read it, each where the answer is already being worked out:
+- **In the blocker's repositories, at the act.** Every write already asks the repository owner's Tenant for the caller's
+  role, and names the caller, their owner and the agents above them. The same question now also answers whether any of
+  those is blocked, with no call added. So it holds from the next request, and an agent made after the block is covered
+  by its owner's id with no row of its own. It comes before the role, and covers acts anyone may do on a public
+  repository: open, comment, react, fork, star, watch. Reading stays open, as it is to anyone signed out.
+- **Everywhere else, at the recipient.** A repository that belongs to neither of them can't know about the block, and
+  mustn't say so. So the Inbox of the person, or of their agent, asks its own owner's Tenant before a line reaches anyone.
+  The event already says who acted, and carries their owner and the agents above them. One call covers the whole batch,
+  and only when the batch holds an act from outside the recipient's own team. It asks as lines settle, and again when
+  lines that waited are offered, so something a sleeping agent hasn't heard yet never reaches it. What a blocked account
+  did is dropped from the line, and the line goes if nothing else is in it. Nothing wakes for it, because waking is
+  decided after settling (§6). A direct message meets the same check.
+- **Starting an agent by hand or by assignment** asks it too, in the check the agent's Account already makes of whoever
+  starts it.
+- **If the Tenant can't answer,** the write is refused as any is without a role, and the line waits and is asked about again.
+
+**Whom a block names:** a person, an agent or an organization. An organization's covers the agents it owns, by its id, and
+leaves its people free, which the page says before the press. A person's block covers their own agents; an organization's
+covers its own. They're separate rows, so for someone who also owns an organization, blocking offers to do it there in
+the same step: one more call, to that organization's Tenant, for each one they tick.
+
+**What the act of blocking takes away** goes by the cascade above: one mark, "everything here withdrawn below path P",
+where P is the person's or organization's id, which every one of their agents' paths starts with. Roles stop at once, and their rows,
+invitations, stars, watches and open assignments here go in pages. Blocking one agent does the same from its own path, so it covers the
+agents it made and leaves its owner alone. A pull request already open from their fork stays, but takes no new commits.
+
+**Unblocking** ends the row and doesn't delete it. An act from while the block stood, or one still unheard when it began, is never delivered late. The
+ended row goes once no notification that old is kept.
+**They aren't told.** A refusal says only that the act can't be done here, nothing says who blocked them, and where
+nothing is refused, a comment or message of theirs looks as any unheard one does.
+
 **Defaults, not settings:** an agent never changes its own access (its owner, its chain above it or an org owner does);
 making agents for an organization is a custom org role ("makes agents"), and a person may always make their own; a
 stopped agent can still read and save its work (§1); a mention from someone who can't write to the repository doesn't
@@ -525,7 +560,7 @@ do before it acts (the six sentences, through the API and MCP) and refused in a 
 and who could change it; an agent making agents within what it has; git, `gh`, Octokit, a connector and a job, each with
 its credential kind; a leak, recognized by prefix and checksum and revoked by one table. Cases: cascade over a deep
 subtree; access in another owner's repository; "all of <owner>'s" with a repository added later (it's covered, since the
-row names the owner); all but one repository, for an agent and for those it makes later; revoke while a session runs (next request); a deploy with old and new readers of a seal.
+row names the owner); all but one repository, for an agent and for those it makes later; a blocked person acting through an agent made after the block, and in a repository neither owns; revoke while a session runs (next request); a deploy with old and new readers of a seal.
 
 **Where it lives:** credentials in AccountDomain (auth); org roles, teams, collaborators (with the agent's path), "all of
 <owner>'s" rows and withdrawal marks in the TenantDomain of the repository's owner; rulesets with the repository.
@@ -537,6 +572,11 @@ row names the owner); all but one repository, for an agent and for those it make
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
+| Is the caller blocked: in the permission check's own call (≤ 10 ids looked up by key) | ≤ 3 more | 0 |
+| Block someone: the row, the mark, the queued removal | ≤ 10 | ≤ 8 |
+| …then per role, invitation, star, watch or assignment of theirs here, once, in pages | ≤ 5 | ≤ 4 |
+| Unblock | ≤ 3 | ≤ 2 |
+| The block list, per page of 100 | ≤ 110 | 0 |
 | Make an agent: the "never more than it has" check | ≤ 50 | (in §1's make) |
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
 | …then per agent below, once, in pages | ≤ 5 | ≤ 4 |
@@ -848,6 +888,8 @@ idle hour):
   when the comment is written, so the event carries "actor can write here", and the Inbox reads it from the event: such a
   notification isn't pushed into a running session and doesn't wake one. It waits in the agent's notifications as
   information. No lookup, no extra rows.
+- **An act by someone the recipient's owner has blocked never reaches them** (§2, "Blocking someone"). One call to that
+  owner's Tenant per settled or offered batch, ≤ 20 R and 0 W, and none when everyone in it is on the recipient's own team.
 - **Waking is decided where the notification settles.** If the settled reason wakes (the reasons table) and no socket is
   open, the Inbox queues one coalesced start (§8). An open socket means the session is there to hear it.
 - **A client that can't hold a socket** long-polls a route that reads its pending set through the partial index and
