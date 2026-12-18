@@ -399,7 +399,11 @@ and CODEOWNERS.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort:** a cap on the agent ("Opus and below, not Fable", "high and below"), the most it may use or give
   (projects/product/notebooks/models.md; runner-lead, platform-head, 2026-12-17). Its starter sets it at make, never above
-  its own, so a cap said once holds down the chain; choosing within it defaults to the starter's own. It lives on the
+  its own, so a cap said once holds down the chain; one cap, not a second for what it starts. Choosing within it defaults to the
+  starter's own, and to high for an agent that may start agents; its supervisor can change the choice from its next
+  start. Stored as the models allowed and the most effort, so a model released later isn't allowed until someone adds
+  it. A start or call outside it is refused with the allowed list and who can change it, never quietly swapped
+  (requirements.md §1-2, access.md 4). It lives on the
   agent's Account with a copy on the listing row. It's checked at the start (the early, clear refusal) and on every
   model call at the egress (§8), which holds it from memory for the session, because a running session can switch
   model; that check is what makes the cap hold, and it costs nothing per call. Lowering a cap cascades as a withdrawal
