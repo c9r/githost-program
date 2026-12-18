@@ -33,29 +33,41 @@ This page holds the summary, who owns each gap, and each row's close.
 Owners name the row IDs from the area files. Staffing detail (who's on it, what's in flight) is platform's
 parity-ledger on `project/platform`, keyed by these IDs; status lives here only.
 
-| Rows | Owner (project / agent) | Outcome proposed |
-|---|---|---|
-| record-projects P6–P19, P21, P23; equivalents for R3–R19 | design / views-work | build on the database Project |
-| record-projects P20, P24–P27 | design / project-tools | build |
-| record-projects P1–P3, R2 | design / projects-list | build (org and user Projects lists) |
-| record-projects R1 | design / repo-pages | what the record home showed, on the repository Overview, or named as covered |
-| record-projects P8 (saving), P28, P29 | platform / projects-api | build |
-| record-projects X2 (Standing) | design | removed: the Project's own order |
-| record-projects R1–R19 (file board) | design | removed **only after** the P rows named as their equivalents are re-checked working |
-| repo.md: edit/create file, new/delete branch, releases | design / repo-actions | build |
-| repo.md: fork page and Fork button, rename from the page, archive shown on the page and in Settings | design (to assign) | build |
-| repo.md: `gh repo list`, `gh release list` (GraphQL connections), `gh repo create`/`edit` for an org or an agent's owner, transfer, topics, Settings › Mirror | platform (to assign) | build |
-| repo.md: rulesets read | code (no lead; lead routes) | build |
-| branches #1 (wiki) | platform / wiki-platform; design / wiki-pages | land |
-| branches #2–3 (Codespaces) | platform / codespaces | land |
-| branches #4 (machine page) | design / machine-page | land |
-| branches #7, #10, #12, #13, #17, #29, #30 | platform / parity-land | #17: docs corrected at githost `fa42aff0ba`; remove (review requests) |
-| branches #8 (assign starts the agent) | platform / delivery | land |
-| branches #9, #18, #19 | platform / agent-life | land |
-| branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
-| mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28 | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes; also `promote` takes `number` |
-| accounts: Teams, People, Add team | design / settings-pages | build |
-| collab: Issues empty state | design / work-pages | build |
+**Kind** (lead, 2026-12-18): **lost** means the old path had it, or it was built and left behind on a branch;
+**new** means neither path ever had it (a GitHub capability not yet built). Lost comes first: the owner asked for the
+migration to be finished before new features. Archiving is the one new capability taken now, because trial
+repositories are about to be archived and no page shows it.
+
+| Rows | Kind | Owner (project / agent) | Outcome proposed |
+|---|---|---|---|
+| record-projects P6–P8, P10–P12, P14, P15, P18, P21, P23 (what the file board did, on the database Project) | lost | design / views-work; platform / projects-api for P8's saving | build on the database Project |
+| record-projects P9, P13, P16, P17, P19 (GitHub Projects capabilities the file board never had) | new, part by part as the area file says | design / views-work | build after the migration |
+| record-projects P20, P24–P27 | new | design / project-tools | build after the migration |
+| record-projects P1–P3, R2 | lost (R2, the all-projects board); P1–P3 lists, new | design / projects-list | build |
+| record-projects R1 | lost if the record home goes | design / repo-pages | on the repository Overview, or named as covered |
+| record-projects P28, P29 | lost (P29: agents read the board through MCP on the old path) | platform / projects-api | build |
+| record-projects X2 (Standing) | — | design | removed: the Project's own order |
+| record-projects R1–R19 (file board) | — | design | removed **only after** the P rows named as their equivalents are re-checked working |
+| repo.md: archiving shown on the page (banner, read-only), Settings' Archive and Unarchive | new, taken now | design / repo-actions | build now |
+| repo.md: edit/create file, new/delete branch, releases, fork page and Fork button, rename from the page | new | design / repo-actions | build after the migration |
+| repo.md: `gh repo list`, `gh release list` (GraphQL connections), `gh repo create`/`edit` for an org or an agent's owner, transfer, topics | new | platform (to assign) | build after the migration |
+| repo.md: Settings › Mirror | lost (never landed) | platform (to assign) | land or remove |
+| repo.md: rulesets read | lost | platform (lead's call) | build |
+| branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
+| branches #2–3 (Codespaces) | lost | platform / codespaces | land |
+| branches #4 (machine page) | lost | design / machine-page | land |
+| branches #5 (Codespaces secrets pages), #27, #28 | lost | keys / secrets-pages, secrets-fold, push-scan | land |
+| branches #7, #29, #30 | lost | platform / parity-land | land |
+| branches #8 (assign starts the agent) | lost | platform / delivery | land |
+| branches #9, #18, #19 | lost | platform / agent-life | land |
+| branches #10 (via) | — | platform | removed: credential kinds and connector grants at consent (MECHANISMS §2, step 12) replace it; main's docs already list `performed_via_github_app` as left out |
+| branches #12, #13 | lost | platform / access-set | derived from the access set (§2) |
+| branches #17 (decision events) | — | platform / decisions-out | removed: the decision mechanism leaves main (special-purpose; review requests and comments cover it) |
+| branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
+| mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
+| accounts: keys (repo Settings › Keys, key asks, the runners page's Claude key) | — | keys / keys-lead | proposed removed, covered by Codespaces/Actions secrets and secret scanning (§9); closes only once those are on main and re-checked |
+| accounts: Teams, People, Add team | to tag | design / settings-pages | build |
+| collab: Issues empty state | to tag | design / work-pages | build |
 
 ## Closed and re-checked
 
