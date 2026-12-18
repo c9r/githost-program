@@ -72,3 +72,14 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - Org agents' stuck state comes only from the Tenant's moment (auth's tree is read for the viewer's
   own); "hasn't heard you" for an org agent shows on /agents but not Home until agents-routes' listing
   row (platform) carries suspension with cause.
+
+## Waiting on data (ready.ts item kinds to add)
+
+- **Goal claims** (agent-life + agents-routes, shape in projects/platform/notebooks/agent-life.md):
+  "<agent> says its goal is done" for its direct supervisor, with the evidence, Done / Not yet….
+- **Transcripts notice** (requirements.md §7; runner-lead and platform give the data). Words from
+  design-chief: title "Transcripts from <machine>"; line "builder-7 is working from <machine>. Its
+  transcripts can be kept on githost, where only you and the agents above it can read them, for <N>
+  days. Or they can stay on that machine."; buttons "Keep on githost" / "Keep on the machine"; quiet
+  line "One answer for this machine; agents that start there later follow it. You can change it on
+  any agent's page." Before an answer, session links read "Transcript kept on its machine".
