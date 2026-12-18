@@ -417,6 +417,24 @@ and CODEOWNERS.
   and repository access through a team couldn't be withdrawn from one agent's subtree exactly. An org's base role doesn't
   reach agents. Private repositories it isn't given, it can't read; public ones it reads as anyone can, and it may not
   comment, open or push outside its repositories.
+- **A repository named by itself overrides "all"** (access.md §1). An agent holding "all of <owner>'s" at write can hold
+  read on one of them, or no access, and a repository made later is still covered. Without it, keeping a lead out of
+  billing means swapping "all" for a list of every other repository and adding each new one by hand. So it's a role in
+  one repository, chosen where any other is, with "No access" among the choices, and not a control of its own.
+  - **The rule:** the agent's own role there if it has one, else nothing if that repository is excepted, else "all"'s.
+    Never the higher of the two, or a lower role on one repository would do nothing.
+  - **Setting it:** whoever administers the repository gives a role or chooses "No access", and "Same as all" clears
+    either. Removing the agent (GitHub's `DELETE` collaborator) while it holds "all" is "No access", so nobody has to
+    know which way it got in. An agent never changes its own.
+  - **It covers what the agent made,** in the same act, as any withdrawal does (below): each agent below holding "all"
+    gets the same exception or lower role. An agent it makes later, or gives "all" to, gets its exceptions and lower
+    roles before the "all" row takes effect, including any set while they were being copied. So nothing below reaches
+    what it can't. A person can still give one of them that repository by name.
+  - **Stored** as an exception row (repository, agent) beside the collaborator rows, not as a role "none" among them:
+    every list and count of collaborators reads those rows, and one that forgot "none" would show access that isn't
+    there. It stays if "all" is taken away, so giving "all" again doesn't quietly open the repository. GitHub's API
+    leaves the agent out of the collaborators and answers `none` for its permission. Today's `shut_out` rows are these
+    rows and stay where they are: dropping them would let back in agents people had kept out.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
   writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
   recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
@@ -455,7 +473,7 @@ and CODEOWNERS.
 
 **One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
 roles, budget, secrets, internet access, may-start) must be within what it holds. It's checked once, at that act,
-never re-derived per request but for the one cap below: there's no chain walk on a request, no chosen ceiling, no deputy, no shut-out list, no
+never re-derived per request but for the one cap below: there's no chain walk on a request, no chosen ceiling, no deputy, no
 permission list on an agent's credential.
 
 **One cap is read on each request: the person it answers to.** An agent's role in a repository is at most what the
@@ -488,7 +506,7 @@ do before it acts (the six sentences, through the API and MCP) and refused in a 
 and who could change it; an agent making agents within what it has; git, `gh`, Octokit, a connector and a job, each with
 its credential kind; a leak, recognized by prefix and checksum and revoked by one table. Cases: cascade over a deep
 subtree; access in another owner's repository; "all of <owner>'s" with a repository added later (it's covered, since the
-row names the owner); revoke while a session runs (next request); a deploy with old and new readers of a seal.
+row names the owner); all but one repository, for an agent and for those it makes later; revoke while a session runs (next request); a deploy with old and new readers of a seal.
 
 **Where it lives:** credentials in AccountDomain (auth); org roles, teams, collaborators (with the agent's path), "all of
 <owner>'s" rows and withdrawal marks in the TenantDomain of the repository's owner; rulesets with the repository.
@@ -496,8 +514,10 @@ row names the owner); revoke while a session runs (next request); a deploy with 
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
+| Permission check for a write (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
+| Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
+| …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
 | Make an agent: the "never more than it has" check | ≤ 50 | (in §1's make) |
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
 | …then per agent below, once, in pages | ≤ 5 | ≤ 4 |
@@ -510,7 +530,7 @@ chain cap, `MAX_CLAIMS_CHAIN` (8 today), one constant for both, and making a dee
 no path is ever cut short. That bounds the prefix check.
 
 **Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
-grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shut out and let back in, chain caps
+grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shutting out as a control of its own (now a role in one repository), chain caps
 evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` stays for now, above).
 
 ### 3. Budgets and spend (ours)
@@ -883,7 +903,7 @@ GitHub's way, and a mod does the small acts.
 `.githost/register.ts` is a repository's own code taking part in its workflow: committed, with nothing to register and
 no server, address or secret, so any agent that can commit can make githost react to its work. It hears every event a
 webhook would (and the change itself), runs on a schedule, and refuses a push before a ref moves (pre-receive); it can
-comment, notify, and start an agent, within what whoever landed the file could do by hand. The line between the two is
+comment, notify, and start an agent. The line between the two is
 runners.md's: **if it needs a machine, it isn't a mod.** A mod decides and does the small things inline, at once and
 with no machine; moving them to Actions would make every comment a billed job with a start time. A workflow does what
 needs a machine. Both are kept; githost's actions are the same calls from either. What someone would lose with
@@ -896,23 +916,30 @@ PRINCIPLES.md calls the point ("the program writes its own workflows… by commi
   memory while the object is awake), so an event no hook matches costs nothing more. A matched event writes one run
   row per hook that ran, and each effect pays its own mechanism's budget (a comment's, a notification's, a start's).
   Runs keep the newest 10,000 per repository; a schedule is one alarm per repository with schedules.
-- **Whose authority:** the repository's own mods identity, as `github-actions[bot]` is a workflow's, never its author's: a person's name never goes on acts they didn't take, and a mod doesn't break
-  when its author leaves. Its permissions are what `register.ts` declares, at most write on that repository; never
+- **Whose authority:** the repository's own mods identity, as `github-actions[bot]` is a workflow's, never its author's: a person's name never goes on acts they didn't take, and a mod's
+  comments, labels and refusals carry on when its author leaves (starts have their own rule, next). Its permissions are what `register.ts` declares, at most write on that repository; never
   admin, secrets, or making agents (no mod makes one today, so nothing is lost). It comments, labels, notifies,
   mentions, refuses a push, and starts an existing agent that has access to the repository (by name, or the one an
-  issue is assigned to), on that agent's own budget, as a writer's assignment would; the 10-an-hour limit per hook and
-  the loop rule (never itself or its own chain) stay.
+  issue is assigned to), on that agent's own budget; the 10-an-hour limit per hook and the loop rule (never itself or
+  its own chain) stay.
+- **Starting an agent has assignment's rule, held by whoever answers for the mod.** A mod starts an agent only if the
+  person or agent who answers for it (next bullet) could start that agent by hand, checked afresh at each start, on the
+  credential recorded when that version landed. Whoever sets the mod off must also be able to push to the repository. A
+  start spends someone's budget and runs on their machine, which write on the repository doesn't by itself allow.
+  When whoever answers loses that access, the mod's starts are refused and the run says why; its comments and notices
+  carry on, and someone else landing the file puts it right. One ask of the agent's Account per start: ≤ 5 R, 0 W beside the start's own.
 - **Who answers for it:** every act is marked as a mod's: "mod <name> in <repo>, on <event> by <who caused it>", linking
   to the hook in `register.ts` and naming whoever githost saw push or merge the last change to it (provenance, §5; never a commit's author line,
   which anyone can type), as who answers for it. The agent's
   page says "started by mod <name> in <repo>".
 - **Who may land or change one:** GitHub's rule for workflow files: write to the default branch, and on a token a
   `workflows`-like permission. Not admin: mods exist so the agents working in a repository write them, most have write
-  and not admin, and the identity can do no more than write, so landing a mod lends the lander nothing. A repository
+  and not admin. The identity does no more than write on that repository, and a start has its own check above, so
+  landing a mod lets nobody do what they couldn't by hand. A repository
   that wants mods reviewed protects `.githost/` with CODEOWNERS or a ruleset.
 - **The move:** today's mods act with their lander's authority. The switch lands with
-  every existing mod still acting, and nothing a mod did yesterday stops silently: a start or comment the new identity
-  would refuse is listed for the repository before the switch, never after.
+  every existing mod still acting. The start rule refuses no start that works now; a
+  comment the new identity would refuse is listed for the repository before the switch, never after.
 
 The **harness** (Claude Code today) is a property of an agent's run, like a job's container image. Its vocabulary (its
 limits, its login) maps into conclusions and messages at the harness's edge, in githostd, and nothing past it names it.

@@ -37,6 +37,7 @@ question (how the Workers and objects are built).
   nudge gets work going is measured once the hook has landed.
 - access-set: three points of §2's cap by the person at the root of an agent's path (an organization's agent, a role
   its person doesn't hold, no added subrequest).
+- access-set: a role in one repository overriding "all of <owner>'s" there, and its copy to agents made later (§2).
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
 
 **Next.** Take row-meter's frequencies into the envelope when they land; check each step's measured rows against its
