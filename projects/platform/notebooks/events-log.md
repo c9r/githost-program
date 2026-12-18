@@ -74,3 +74,48 @@ review entries, which are snapshots and are read at send time. The messages are 
 **Overlap and guidance notices** (settled with product-head): they're agents-only. overlap-ops.ts already tells only
 agents with open work, never a person. `subscribed` is in_it, so it doesn't wake. A running agent has to get the
 notice in its session at its next delivery; that's delivery's side.
+
+## 2026-12-18: events-2 rows against its base, and the migration carry-over
+
+Rows (`ROWS_UPDATE=1 node --test tests/system/rows.test.ts`), both run on GitHub's machines via away.ts,
+base main 518b90dcc9 against events-2 (main merged in). Rows written per use, base → events-2:
+
+| use | written | read |
+|---|---|---|
+| RepoDomain POST /issues/:n/comments | 33 → 12 | 736 → 720 |
+| RepoDomain POST /issues | 29 → 15 | 702 → 699 |
+| RepoDomain POST /git/receive/commit | 55 → 52 | 1430 → 1457 |
+| RepoDomain message record/compute | 24 → 16 | 73 → 56 |
+| replication/deliver (gone) → replication/fanout | 9 → 3 | 29 → 12 |
+| RepoDomain alarm | 5 → 4 | |
+
+Every other use is within a few rows read. Main's committed rows.json is stale (its record/compute
+reads 7 written, a fresh base run 24), so compare fresh base runs, not the committed file.
+
+githost.ai holds people's data again (platform-head, 2026-12-17), so a shipped migration is never
+edited and nothing may be dropped with its contents. replication's 0003 (unshipped, on events-2) no
+longer just drops `replication_out`: each destination's unacked items become `stream_held` rows,
+the destination is marked behind, and code migration replication/4 queues its retry once. The
+fan-out's cursor starts past the log already written. Checked: Tenant ingest
+(ingest-ops.ts, `seq <= acked` skip) and the Inbox stream (stream-ops.ts, same) apply every item
+past the stream's ack in order and require no contiguity, so carried items (past the old ack,
+below log seq × SLOTS) are taken first. Neither still answers `resendFrom`; the type and the
+senders' handling of it (auth stream-ops, replication-ops) are dead and can go in a later change.
+
+reclaim's "reported but not yet swapped" passed twice on the base and failed twice on events-2
+locally. The likely cause is the fan-out arming the alarm mid-test. Rerunning it on away.
+
+## 2026-12-18: where it stands (usage may stop us)
+
+platform/events-2 is pushed at cee2d33db6, all of it: the log as the one outbox with sends computed at
+write time, one coalesced fan-out, per-destination cursors only for destinations behind, `account` →
+ready_for_you, and replication 0003 carrying the old outbox's unacked items over. `message` stays in
+REASONS: direct messages are kept (lead, from the owner). On away, the typecheck, replication.test
+and words.test pass, and the rows numbers are in the table above. Blocking review: reclaim.test's
+"counts a job reported but not yet swapped as running" fails on events-2 and passes on main. The job
+is already `swapped` right after its report, so something events-2 queues wakes the alarm, which
+drains the swap. A queue dump on both, from throwaway commits 51b6038f0b (main) and 89ba1f52cf
+(events-2), was running on away. Next: fix that, walk on serve:system (a comment reaches the
+Tenant's feed and the watcher's Notifications), and send to platform-head. After events-1 lands:
+webhook events for label, milestone, member and branch_protection_rule from the log's kinds
+(webhooks.ts), and a design for an actor index behind /users/{u}/events and /orgs/{o}/events.

@@ -8,9 +8,21 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- Branch `platform/wiki-1` on githost is plat-wiki/3 merged with today's main. Three conflicts, all test
-  bookkeeping (parity rows' line numbers, can.test's neighbouring describe blocks). On top of the merge are
-  the changes below. Its tests are queued for a machine turn. Not landed.
+- **2026-12-18:** `platform/wiki-1` is at 1d28cf1bb5 on :7711. It has main merged in, has_wiki
+  enforced, the data step kept (githost.ai holds data), parity anchors re-pointed, and the directory
+  migration renumbered to 0014 (parity-land's agent-ids-int takes 0013 and lands first). Not landed.
+  Tests passed so far: repo (192), mcp, merge3, the API suite's two wiki checks, gaps.
+  Next, in order:
+  1. Full gate (`away.ts --gate`).
+  2. rows.json for the three wiki routes. Run on GitHub's machines with ROWS_UPDATE=1; the log
+     prints the diff. Their growth is the actor_queue scans every RepoDomain route already records.
+     packs/swap now has swaps in the measurement: the wiki round pushes a second repository. A
+     swap's reads are bounded by the pack list, so it gets a reason, not a fix.
+  3. The walk on serve:system with wiki-pages/2 on top (local branch walk/wiki). The script is in
+     tmp/walk/walk.ts: MCP save, merge and refusal, wiki_pages, git clone and push, has_wiki off
+     over REST.
+  4. Send platform-head the SHA, walk and rows. Tell live-ops on landing: a new engine image.
+  5. Send parity-audit row 1 (my half).
 - Seam with wiki-pages, settled (copied to design-chief and platform-head):
   - Reads go through the code client on `owner/x.wiki`; a 404 means no wiki yet.
   - The index is `pages()`; writes are `make()` + `savePage()` from `@githost/repo/wiki-client`.
@@ -48,8 +60,11 @@ and nothing per request that grows with history.
 **Changed:**
 - **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
   nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
-- **No data migration.** The `UPDATE … hasWiki = true` is gone from 0004-wiki.sql. githost keeps no
-  data, and the default (`DEFAULT_SETTINGS.hasWiki: true`, GitHub's) covers new repositories.
+- **The data step stays** (0004-wiki.sql turns `hasWiki` on for repositories stored before wikis). I took it
+  out while githost kept no data, and put it back once githost.ai held people's repositories again (lead,
+  2026-12-17 evening). Every repository already stored had has_wiki off by default, not by choice, and
+  with has_wiki enforced, off means no wiki at all. The step is not destructive: it updates rows and
+  drops no table or column.
 - **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
   - the sync carries `hasWiki` and the wiki keeps it in its own `settings.hasWiki`;
   - can() answers not found to everyone while it's off, and `make` refuses with 403;
