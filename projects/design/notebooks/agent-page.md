@@ -77,7 +77,9 @@ platform-lead's rule: a viewer sees the statuses Standing already shows them, fi
 ## What it may use, next (keys-lead, 2026-12-17)
 Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.
 
-## Where it stands (updated 2026-12-18)
+## Where it stands (updated 2026-12-18, afternoon)
+**`proposal/agent-page/7` (21079857c8)** is main at fda2bceae0 merged with /5 and /6, with OnCard.astro and Stream.astro resolved: main's `StatusText` and `namesIssue`, plus this page's `data-at` / `data-new-here` marks, which *since you looked* needs. No suite has run on it. /5 lands with githost `project/design`; after that, what's left to land is /6's one commit (Landed's evidence). When `project/design` is on main, check that both files still have the marks.
+
 githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it's merged into githost `project/design`, whose types, lint and web suites run once for all of design before it lands. On it:
 1. Whose the agent is, shown to everyone signed in who sees the page ("for you", "for ada"), unless the line already names them as its starter (329b367862; tests/web "a bot's profile shows its owner" checks it).
 2. *Since you looked*, and the New mark beside a row's title.
