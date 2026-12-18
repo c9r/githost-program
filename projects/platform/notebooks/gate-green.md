@@ -112,3 +112,18 @@ there if it recurs. events-log's outbox and floor-queue's queue change that path
 
 Full gates and the workspace's cargo tests on GitHub's machines (away.ts is the start), with an agent
 running locally only what its change reaches.
+
+## The local line is gone, and a small landing runs what its author names (2026-12-18)
+
+**The line held work back and protected nothing.** Every turn was held for 50 minutes by runs compiling the engine, or
+waiting for another checkout's compile. The load average it was meant to hold down stayed above 200 with one run
+going, because most of it wasn't ours. So `turn.ts` now runs its command at once and `turns-at-once` is out of the way.
+I had built a separate line for compiling first; it worked in a stand-in and was dropped with the rest. githost's own
+`scripts/turns.ts` still exists and no longer makes anyone wait here; taking it out is open.
+
+**`land.ts --tests "<command>"`** lands a small change on preflight, the parity record, format and lint of its files,
+types of the packages it touches, and the tests its author names. Migrations, apps/repo's budgets and export, and
+clippy still run when the change touches them. Dry runs on this machine, under load: one line in an auth test file,
+44 s; a line of words, 2 min, most of it checking again because main moved twice while it ran. Assumption: main's
+full run finds what this misses soon enough. Not yet done: without `--tests`, a landing still runs every suite of
+every package it reaches.

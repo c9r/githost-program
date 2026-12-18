@@ -1,8 +1,14 @@
 #!/usr/bin/env node
 // Land the branch you're on onto githost's main: merge main in, check what the change reaches, push.
 //
-//   node <program clone>/projects/platform/tools/land.ts [--all] [--dry-run]     (inside your githost clone)
+//   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--all] [--dry-run]     (inside your githost clone)
 //
+// - For a small change, --tests: it lands on preflight, the parity record, format and lint of the files it touches,
+//   types of the packages it touches, and the test commands you name (repeat it, or `--tests none` for a change no
+//   test bears on, such as CSS or words). Everything below that's wider is skipped, and main's full run catches what
+//   that misses. Three things still run when the change touches them, since a miss there reaches stored data or stops
+//   everyone's build: a migration runs rest's suite on the real schema, apps/repo its alarm budgets and export
+//   (~10 s), and crates/ clippy. Without --tests, everything below runs.
 // - The tree must be clean, and what you want to land committed.
 // - Main is merged in first. A conflict in tests/parity's `system:` and `anchor:` lines only is settled
 //   here, since scripts/parity-repoint.ts writes those again, and so is one where the two sides differ
@@ -136,14 +142,20 @@ const firstWhy =
     : !hold && process.env.LAND_PROGRAM !== undefined && (process.env.LAND_FIRST ?? "") !== ""
       ? (process.env.LAND_FIRST ?? "").trim()
       : undefined;
+/** `--tests "<command>"`, each one: the tests its author chose, run instead of the packages' whole suites. */
+const testsAt = hold ? [] : process.argv.flatMap((a, i) => (a === "--tests" ? [i] : []));
+const chosen = testsAt.map((i) => (process.argv[i + 1] ?? "").trim());
+/** Whether this landing checks what the change touches, and no more. */
+const small = chosen.length > 0;
+const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
 const unknown = hold
   ? []
-  : process.argv.slice(2).filter((a, i) => a !== "--dry-run" && a !== "--all" && i + 2 !== firstAt && i + 2 !== firstAt + 1);
-if (unknown.length > 0 || firstWhy === "" || firstWhy?.startsWith("--") === true) {
+  : process.argv.slice(2).filter((a, i) => a !== "--dry-run" && a !== "--all" && i + 2 !== firstAt && i + 2 !== firstAt + 1 && !testsAt.some((t) => i + 2 === t || i + 2 === t + 1));
+if (unknown.length > 0 || noTests || firstWhy === "" || firstWhy?.startsWith("--") === true) {
   // Landing is no answer to a mistyped flag, or to --help.
   console.error(
-    `land: ${firstWhy === "" || firstWhy?.startsWith("--") === true ? "--first needs a reason" : `no such option: ${unknown.join(" ")}`}\n` +
-      `usage, inside your githost clone: land.ts [--all] [--dry-run] [--first "<why>"]`,
+    `land: ${noTests ? '--tests needs a command, or "none"' : firstWhy === "" || firstWhy?.startsWith("--") === true ? "--first needs a reason" : `no such option: ${unknown.join(" ")}`}\n` +
+      `usage, inside your githost clone: land.ts [--tests "<command>"]... [--all] [--dry-run] [--first "<why>"]`,
   );
   process.exit(2);
 }
@@ -827,7 +839,7 @@ async function onMainToo(
         console.log(`land: couldn't run main's ${name} suite: main's tip didn't check out or install. This change's failures count.`);
         return false;
       }
-      const passed = await oneSuiteAtATime(() => check(`${name}-main`, cmd, argv, env, tree));
+      const passed = await check(`${name}-main`, cmd, argv, env, tree);
       const text = readFileSync(join(LOGS, `${name}-main.log`), "utf8");
       theirs = failedTests(text);
       // A run that failed without naming a test didn't run the suite (a serve that died, a build that broke): it
@@ -893,21 +905,6 @@ async function lockMachine(name: string, what: string): Promise<() => void> {
       said = true;
       await pause(2000);
     }
-  }
-}
-
-/**
- * Run a test suite (unit, web, their builds, main's run of one) while no other land on this machine runs one. Side by
- * side they share the CPUs: on a 1-CPU container two lands' unit suites ran past the 60-minute ceiling where either
- * alone fits (runner-box's #129 and #117, 2026-12-17). Taken inside the main lock, never around it, so the two
- * can't deadlock. Its wait isn't counted against the suite's ceiling.
- */
-async function oneSuiteAtATime(run: () => Promise<boolean>): Promise<boolean> {
-  const unlock = await lockMachine("suite", "running a test suite");
-  try {
-    return await run();
-  } finally {
-    unlock();
   }
 }
 
@@ -1048,8 +1045,8 @@ if (spawnSync("cargo", ["metadata", "--offline", "--locked", "--format-version",
 mergeMain();
 // Not the root, whose own `test` is every package's.
 const reach = ["--filter", "...[origin/main]", "--filter", "!githost"];
-const changed = must("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD").split("\n")
-  .filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
+const files = (): string[] => must("diff", "--name-only", "--diff-filter=d", "origin/main...HEAD").split("\n").filter((f) => f !== "");
+const changed = files().filter((f) => /\.tsx?$/.test(f) && !f.startsWith("tests/parity/"));
 // web's .astro pages are typechecked by apps/astro-check, which reads them without depending on web, so
 // `reach` never includes it: run it whenever web is reached.
 /** What the change on HEAD reaches, against origin/main: read again for a batch, whose reach is all its members'. */
@@ -1090,8 +1087,32 @@ let scope = scopeOf();
 // What cargo builds, or the tests beside it read: the engine, the runner, githostd.
 const rust = (): boolean =>
   must("diff", "--name-only", "origin/main...HEAD").split("\n").some((f) => f.startsWith("crates/") || f.startsWith("Cargo."));
+/** What a change landing with --tests is checked by, wherever main's tip moves it: read again for a batch. */
+const narrow = async (): Promise<boolean[]> => {
+  const at = must("diff", "--name-only", "origin/main...HEAD").split("\n").filter((f) => f !== "");
+  const code = files().filter((f) => /\.(tsx?|astro)$/.test(f));
+  const touched = ["--filter", "[origin/main]", "--filter", "!githost"];
+  const web = at.some((f) => f.startsWith("apps/web/"));
+  const migration = at.some((f) => f.endsWith(".sql"));
+  const repo = at.some((f) => f.startsWith("apps/repo/") && /\.(ts|sql)$/.test(f));
+  return [
+    (code.length === 0 && !web) || await check("astro-types", "node", ["scripts/astro-types.ts"]),
+    code.length === 0 || await check("lint", "pnpm", ["-s", "exec", "oxlint", ...code]),
+    // The root's own code: what no package holds.
+    !code.some((f) => !/^(apps|packages)\//.test(f)) || await rootTypes(),
+    !code.some((f) => /^(apps|packages)\//.test(f)) || await check("types", "pnpm", [...touched, "--if-present", "typecheck"]),
+    !code.some((f) => f.startsWith("apps/web/")) || await check("types-pages", "pnpm", ["--filter", "./apps/astro-check", "typecheck"]),
+    !(rust() || repo) || await check("cargo-fetch", "cargo", ["fetch", "--locked"]),
+    !repo || await check("repo-wasm", "node", [
+      "--input-type=module-typescript", "-e", 'import { buildWasm } from "./scripts/build.ts"; await buildWasm();',
+    ]),
+    !repo || await check("repo-budgets-export", "pnpm", ["--filter", "./apps/repo", "exec", "vitest", "run", "test/alarms.test.ts", "test/export.test.ts"]),
+    !migration || await check("rest", "pnpm", ["--filter", "./packages/rest", "test"]),
+    !rust() || await check("rust-check", "cargo", ["clippy", "--workspace", "--all-targets", "--offline", "--", "-D", "warnings"]),
+  ];
+};
 /** What main has to pass for everyone to keep landing: lint, every type check the change reaches, and Rust's compile. */
-const fast = async (): Promise<boolean[]> => [
+const fast = async (): Promise<boolean[]> => small ? await narrow() : [
   // Astro's generated types, which lint and the pages' check read; nothing to do when they're current.
   await check("astro-types", "node", ["scripts/astro-types.ts"]),
   await check("lint", "pnpm", ["-s", "exec", "oxlint"]),
@@ -1132,6 +1153,12 @@ const quick = [
   ...(await fast()),
 ];
 if (quick.includes(false)) stop("A check failed, so the tests weren't run; its log is named above.");
+if (small)
+  for (const [i, command] of chosen.filter((c) => c !== "none").entries())
+    if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
+if (!small) await wide();
+/** Everything a change reaches: its packages' whole suites, selfhost's, the pages' and the config's. */
+async function wide(): Promise<void> {
 // CI's gate runs `pnpm -r test` with apps/web's in-browser checks only when pages changed (scripts/gate.ts's
 // unit suite, PAGE_PATHS); main went red on apps/web's unit tests that no landing had run (platform-lead,
 // 2026-12-17). The same here for every package the change reaches, so what CI would fail can't land.
@@ -1139,7 +1166,7 @@ const pagesTouched = must("diff", "--name-only", "origin/main...HEAD").split("\n
   .some((f) => ["apps/web/", "tests/web/", "tests/ui/"].some((p) => f.startsWith(p)));
 const unitEnv = { UI_TEST_BROWSER: pagesTouched ? "1" : "0" };
 const unit =
-  (await oneSuiteAtATime(() => check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv))) ||
+  (await check("unit", "pnpm", [...reach, "--if-present", "--no-bail", "test"], unitEnv)) ||
   (await onMainToo("unit", "pnpm", (dirs) => [...dirs.flatMap((d) => ["--filter", `./${d}`]), "--if-present", "--no-bail", "test"], unitEnv));
 if (!unit) stop("A package's tests failed; the log is named above.");
 // The gate's selfhost suite (scripts/gate.ts, tests/selfhost/run.ts --no-build): pnpm selfhost's refusals, its
@@ -1161,11 +1188,11 @@ const webBin = join(LOGS, "bin");
 const webEnv = { PROGRAM_BROWSER: "", GITHOST_PREBUILT: webBin };
 const webRun = 'node scripts/prebuild.ts "$GITHOST_PREBUILT" > /dev/null && node tests/web/run.ts --serve';
 // A build that fails is this change's to fix: it stops here, and has no suite to compare with main's.
-if (pagesTouched && !(await oneSuiteAtATime(() => check("web-build", "node", ["scripts/prebuild.ts", webBin]))))
+if (pagesTouched && !(await check("web-build", "node", ["scripts/prebuild.ts", webBin])))
   stop("The web suite's build failed; its log is named above.");
 if (
   pagesTouched &&
-  !(await oneSuiteAtATime(() => check("web", "node", ["tests/web/run.ts", "--serve"], webEnv))) &&
+  !(await check("web", "node", ["tests/web/run.ts", "--serve"], webEnv)) &&
   !(await onMainToo("web", "sh", () => ["-c", webRun], { ...webEnv, GITHOST_PREBUILT: join(LOGS, "bin-main") }))
 )
   stop("The web suite failed (a FAIL line above, and its serve log under .web-logs/).");
@@ -1181,6 +1208,7 @@ const slow = !all ? [] : [
   !rust() || await check("rust", "cargo", ["test", "--workspace", "--offline"]),
 ];
 if (slow.includes(false)) stop("A check failed; its log is named above.");
+}
 // The checks ran on the working tree: a checkout switched under them checked something else.
 unmoved();
 
