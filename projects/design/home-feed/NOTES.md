@@ -13,10 +13,12 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   typecheck with the Astro pages, lint, the web unit tests, the two repo tests (replication,
   projects-domain) and test:web are in line at GitHub. `astro check` doesn't run on TypeScript 7;
   `pnpm typecheck` covers the pages.
-- **This is a step, not the Home that projects/product/home.md describes.** It still differs: "Show all N"
-  gives a count and the order is by age, where home.md wants neither; "since" moves only on "I'm caught
-  up"; there's no first line on how the work is going, and no going wrong, results or cost. Those need the
-  reads agents-routes, events-log and floor-schema are building. The count goes first, as it needs none.
+- **This is a step, not the Home that projects/product/home.md describes.** It still differs: what's ready is
+  in order of age; "since" moves only on "I'm caught up"; there's no first line on how the work is going, and
+  no results or cost; a stuck line is per kind of cause, not per incident; and `readyFor` takes every ready
+  pull request by an agent they answer for, though nobody asked them. Those need the reads agents-routes,
+  events-log and floor-schema are building.
+- **It lands after a look at it running** (product-head), at 390 and 1440, light and dark, on a messy seed.
 - **Next:** fix what that run finds, land on main, send team-pages the SHA (they switch /agents to
   readyList and take "Ask to rebase" on Going wrong's conflict rows), then look at Home on team-seed's
   :8823 at 390 and 1440, light and dark. Sign in there with `node scripts/demo-signin.ts
@@ -38,9 +40,10 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 ## Decided, and why
 
 - **One list, one rule, one function: `apps/web/src/lib/ready.ts` `readyList`**.
-  Stuck agents first (nothing moves until the person does), then review/merge by `readyFor`
-  (lib/standing/read.ts: isReady, and its waiting-on names you or its author is an agent you answer
-  for), then open items someone else wrote that mention you; each once, the longest waiting first.
+  Review/merge by `readyFor` (lib/standing/read.ts: isReady, and its waiting-on names you or its author is an
+  agent you answer for), then open items someone else wrote that mention you; each once, the longest waiting
+  first. Stuck agents aren't in it: one is something gone wrong, so it has its own part, "What's gone wrong",
+  absent when there are none. What's ready is an offer, so nothing counts it.
   Home shows the whole list; /agents shows it narrowed to its team ("21 of your 30"), so the two can
   differ only by a named filter. Home said 30 and /agents 21 for one person because they were two rules:
   main's Home offered every PR you could review.
@@ -50,7 +53,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   isn't stuck. Each cause has a standalone form (`why`, the tree's and /agents' existing text,
   unchanged) and forms after one or several names (`one`/`many`, Home's lines: "lead hasn't heard
   you", "a and b are out of budget"). team.ts's standingOf/momentWrong call it.
-- **Home carries:** What comes first (top), Ready for you (5, then "Show all N" at ?ready=all), and what
+- **Home carries:** What's gone wrong (stuck agents), What comes first, Ready for you (5, then "Show all" at ?ready=all), and what
   the agents said *since you last looked*. **Home leaves to /agents:** the team and tree, Going wrong
   (what's the agent's own to fix: failing checks, changes requested, conflicts), Landed, spend. Home
   counts none of those, so it can't disagree with them. Before, Home listed every agent with its
@@ -61,16 +64,15 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Failed reads say so (#135):** each section's read stands alone (`orUnread`); a failure shows
   CouldntRead in that section, never its empty state. A spent subrequest budget still fails the page
   (a bug). "I'm caught up" isn't offered when the feed couldn't be read.
-- **Empty lists say why:** Ready for you ("No pull request waits on your review or merge, nothing
-  mentions you, and none of your agents is stuck. Drafts, conflicts and failing required checks are
-  their authors' to see to."); What comes first (no agent named an issue / named issues on no Project).
+- **Empty lists:** Ready for you says "Nothing new to look at."; What comes first says why it's empty (no agent
+  named an issue / named issues on no Project).
 - **No decision cards on Home.** `readableRepos`/`decisionHref` stay exported only while at-work.ts
   uses them.
 - **Skipped from feeds/unread:** heard.ts (a repository's statuses for agents the Tenant didn't answer):
   2 subrequests for agents Home now shows only by their acts. Kept: readsOf (a person reads owned orgs
   whole and the agents they made elsewhere), which fixes "Hasn't said" for org members.
 - **Merge-cleanly pills dropped from Ready rows:** everything there merges cleanly by the rule, so the
-  pill said nothing.
+  pill said nothing. "Checks pass" stays: a pull request with no checks is listed too.
 
 ## Rests on, unchecked
 
