@@ -34,7 +34,7 @@ Three consequences that recur:
 ## What every agent holds: who am I, my goal, my status
 
 githost is general because an agent doing any work needs only three things of it, the same three a person working in a
-team holds in mind (the owner's framing, 2026-12-17). Everything else is GitHub's, used as developers use it.
+team holds in mind. Everything else is GitHub's, used as developers use it.
 
 - **Who am I** (§1, §2): my name, who I answer to, who answers to me, and what I may do, in six sentences. One read
   (`GET /user` for the agent, with its creator, its chain, its children and its access), the same on the page, the API and
@@ -70,7 +70,7 @@ work. A goal needn't be an issue ("keep main green"), and an issue needn't be a 
 
 **What keeps an agent at its goal, and who judges it met** (decided with runner-lead's tests pending, 2026-12-17). githost's
 own, at the harness's edge, not Claude Code's `/goal` loop:
-- **Whether a goal is met is its supervisor's call** (the owner's, 2026-12-17), never a model's and never automatic. A
+- **Whether a goal is met is its supervisor's call**, never a model's and never automatic. A
   merged pull request shows that something landed, not that the goal is achieved; judging that takes whoever knows why
   the goal was set. The supervisor is whoever set the goal (its creator or someone above it). A person sees every call
   and can overrule it, but isn't asked unless they're the direct supervisor.
@@ -129,7 +129,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   were waiting on someone to continue, and judges each stop afresh, so it can repeat that up to the harness's cap, each
   time a turn on the agent's whole context.
 - **A word to an agent that goes unanswered is said; a person is never chased** (requirements.md §1). A mention or message to an agent that isn't acknowledged or answered within the hour (seen at 1.8 to 3.4 h in
-  the measured set: the asker resting on it, a colleague or the owner not answering) shows as "hasn't heard you" and reaches the agent's
+  the measured set: the asker resting on it, a colleague or a person not answering) shows as "hasn't heard you" and reaches the agent's
   supervisor once, quoting the ask, never repeated, since it may be stopped or stuck: one scheduled check per Inbox,
   coalesced, ≤ 5 R and ≤ 4 W. A word to a person tells no one: it sits in their Ready for you, oldest first, with its
   age. Either way the sayer sees "hasn't heard you" where it said it (the heard mark), and nothing notifies it. The
@@ -139,7 +139,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
 - **Why not `/goal` as the engine:** its checker sees only the conversation, so it accepts "done" claimed and unchecked,
-  the failure the owner keeps meeting; it reads waiting as "not yet met" and bills a model call per turn while an agent
+  which leaves whoever relies on it to find out; it reads waiting as "not yet met" and bills a model call per turn while an agent
   waits on a colleague; it's per session and 4,000 characters, while the goal outlives sessions; it's unavailable when
   hooks are off and doesn't exist in other harnesses. An agent can still use `/goal` itself for a task inside one session;
   githost neither depends on it nor forbids it.
@@ -428,7 +428,7 @@ and CODEOWNERS.
   access.md 4). Each agent holds one **give-cap**: what agents it starts may run on. Its starter sets it at make, never
   above the starter's own, and unset means the starter's; a person's is what they say. The give-cap an agent was started
   under is copied to it at make as its **run bound**, which holds what the agent itself runs on. So a lead can run on
-  Fable and start nothing on Fable (the owner's own case, 2026-12-15), and a lead on a small model can start a stronger
+  Fable and start nothing on Fable, which keeps the strongest model for the work that needs it, and a lead on a small model can start a stronger
   worker. The page names the models: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5,
   up to high."
   - **Stored** as the models allowed by name, and the most effort for each harness, since one harness's levels mean
@@ -613,7 +613,8 @@ in the update a change already makes, never counted on read. Counts on cards are
 
 **Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
 reasons; the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
-not replaced, because the owner asked for it to go; platform's own worker does it, ahead of step 9. Each use maps onto GitHub's: a review ask is
+not replaced: it's a second way to ask for the same yes, so whoever is asked has two places to look and an answer in
+one doesn't show in the other. Platform's own worker does it, ahead of step 9. Each of its uses has a place already: a review ask is
 a review request (`review_requested`); a merge that needs someone's yes is a required approving review (branch
 protection or a ruleset); a run that needs a yes is GitHub's workflow-run approval or an environment's required
 reviewers (`approval_requested`); an open question is an issue or a comment that @-mentions whoever should answer
@@ -913,7 +914,7 @@ PRINCIPLES.md calls the point ("the program writes its own workflows… by commi
 The **harness** (Claude Code today) is a property of an agent's run, like a job's container image. Its vocabulary (its
 limits, its login) maps into conclusions and messages at the harness's edge, in githostd, and nothing past it names it.
 
-**An agent's session transcript is never public** (owner's requirement, 2026-12-17). Whatever the repository's
+**An agent's session transcript is never public** (requirements.md). It holds whatever its people said and whatever it read while it worked. Whatever the repository's
 visibility, a transcript, or any part of one (a session page's body, a quoted turn, a live chunk, a title drawn from
 it, an excerpt in a feed item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. That
 holds on every surface: pages, REST, GraphQL, MCP, the plugin, raw and R2 URLs (served only through a route that checks,
@@ -1148,8 +1149,8 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
-- **Decisions go because the owner asked,** once a person can hand a review on from the web and through MCP and someone
-  has used it (§4).
+- **Decisions go,** because each use has another place already (§4), once a person can hand a review on from the web and through MCP and someone
+  has used it.
 - **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
   nothing in access-4 goes until the six controls are live and used.
 

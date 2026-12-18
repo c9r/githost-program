@@ -148,7 +148,7 @@ and marks rows sent once the send succeeds (`emit.ts` ~893), and a failed send i
 alarm. A `send()` to Cloudflare Queues after the write can fail too, so the queue never relieved
 the sender of a durable outbox and its retry. It only added a second hop with a retry of its own,
 and gave up order on the way. Direct delivery changes the drain's target from a queue to the
-Tenant. It adds no new obligation. (The owner's point exactly: the DO's own table is the queue,
+Tenant. It adds no new obligation. (The DO's own table is the queue,
 atomic with the write.)
 
 | Obligation | Where it lives |

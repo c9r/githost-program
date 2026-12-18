@@ -1,6 +1,6 @@
 # Factoring githost's Durable Objects (architect, 2026-12-14)
 
-Lead's ask, after the owner asked whether githost's DOs are monolithic: factor them so each concern can
+githost's Durable Objects are large classes that hold many concerns each. Factor them so each concern can
 be understood, changed and tested on its own. Do it as part of the coming work (the actor queue,
 direct replication, the event bus coming out), touching each class as it's reworked, not as a
 separate rewrite. Read on githost main (`repo.ts` 7,871 lines, `accounts/account.ts` 4,731,
@@ -71,7 +71,7 @@ piecemeal:
 - **Per-key backoff:** a failed message reschedules itself with its attempt count.
 - **Isolation:** one message's failure retries that message, and the others run.
 - **Outbound delivery:** `replication/deliver` is a message, so the sender's retry, backoff and bound
-  live in its own queue (the owner's answer on the event path).
+  live in its own queue.
 - **Self-dispatch through a bus:** ci, search, push hooks and collab become `<aspect>/<action>` messages
   in the Repo DO's own queue.
 
@@ -297,8 +297,7 @@ written reason:
   - dynamic WHERE, ORDER and column lists built by concatenation from constants;
   - each template literal carries its clarity reason beside it.
 
-**Superseded twice; the rule now (the owner's, via lead, 2026-12-14; program notes/review-domain-module-2026-12-14.md).**
-The dead row and requeue are withdrawn, along with my threshold log. Handlers are designed not to
+**The rule (program notes/review-domain-module-2026-12-14.md).** There's no dead row and no requeue. Handlers are designed not to
 fail repeatedly, and a throw is consent to be dropped. Every message type declares its kind and why:
 - **May be dropped.** The next cause redoes its work: a pointer behind a cursor, or a superseded
   report. It may throw. It gets six attempts from 2 s while holding the head, then it is dropped and
@@ -329,7 +328,7 @@ The first is one I should have caught: it contradicts plat-d1's point 1. My own 
 - **`aud`:** an insufficient `aud` fails loudly, with a test;
 - **dogfood tokens:** reissue them in the cutover runbook.
 
-### The queue's contents are never read; sagas are one message (the owner's rules, via lead, 2026-12-14)
+### The queue's contents are never read; sagas are one message (2026-12-14)
 
 Source: program notes/review-domain-module-2026-12-14.md, the last section. These reverse parts of
 this file, which stay above as history:
@@ -385,8 +384,8 @@ and nothing reads the queue. It is approved, with three findings.
 3. **`agents/create`:** the job row records who holds the job, with an expiry. The 60 s message
    reschedules itself while the request holds it.
 
-**Corrected: hold or yield (the owner, via lead, 2026-12-14).** Rule 3 above ("the queue sees only
-short steps") was too absolute. The queue is sequentially consistent with its other messages even
+**Hold or yield.** This narrows rule 3 above ("the queue sees only
+short steps"). The queue is sequentially consistent with its other messages even
 across awaits, though not with requests. So a saga may hold the queue, and every other message then
 sees it either not started or done, at the cost of the object being unresponsive behind it. Or a
 saga may yield between pages, which keeps the object responsive, but the messages that run in
@@ -466,11 +465,8 @@ with the per-instance bound, chaining and creation-429 handling.
 
 ## One Worker per Domain: architect's read (2026-12-14)
 
-> **WITHDRAWN (2026-12-14).** The owner decided against one Worker per Domain. Lead misread their
-> question about one Worker serving auth, MCP and the API as asking for it. Build nothing toward this.
-> The `cf` move and the Domain rebuild continue in the current Worker layout. Lead is asking the owner
-> what split they meant. Kept below only as a record, along with the shared-library settlement that
-> depended on it. The documented facts still hold: service-binding hops count as subrequests, and
+> **Not adopted.** Build nothing toward this. Kept below for its analysis, along with the shared-library
+> settlement that depended on it. The documented facts still hold: service-binding hops count as subrequests, and
 > cross-script DO bindings and one `cloudflare.config.ts` per Worker are how Workers reach each other.
 
 Lead's proposal: split the gateway into one Worker package per Domain as each Domain is rebuilt,
@@ -686,9 +682,9 @@ The owner raised this as something to weigh. KV facts, from Cloudflare's docs to
 |---|---|---|
 | Refs, the pack list a fetch starts from, push state | **The Repo DO's SQL** (already) | A ref update depends on it, so staleness is wrong by definition. Never R2 or KV. |
 | Permissions, visibility, membership, seals | **DO or D1** (already) | The removed-collaborator and private-cache bugs show what a stale verdict costs. Never KV. |
-| Packs and their indexes (`packs/<repo>/<id>.pack`, and the engine's index files) | **R2**, cached on the engine's disk. Nothing of a pack goes in KV (lead). | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
+| Packs and their indexes (`packs/<repo>/<id>.pack`, and the engine's index files) | **R2**, cached on the engine's disk. Nothing of a pack goes in KV. | Immutable, but often over 25 MiB, and read with ranges (`packstore.ts` `readPack`). KV can do neither. The engine's warm disk is the cache. |
 | Rendered or derived content (rendered Markdown, highlighted blobs, diff and blame pages for a commit) | **KV, keyed by content hash plus renderer version,** or the Cache API per location | The key names its input, so a stale entry is impossible and a miss just recomputes. Small, read-heavy, write-once: KV's design point. Visibility is checked before the cache read, never stored in it. |
-| Images and similar assets: avatars, the image proxy's fetched images, critter art | **KV**, in web's `assets` namespace (the owner) | Small, read-heavy, written rarely, served whole: KV's design point. Key them by content hash (an avatar's URL names its hash), so a new image is a new key and the 60 s cacheTtl never shows a stale one. A proxied image is keyed by its source URL's hash plus a fetch date, and expires with `expirationTtl`. Only public images go here. Anything visibility-gated is checked before the read, as for rendered output. |
+| Images and similar assets: avatars, the image proxy's fetched images, critter art | **KV**, in web's `assets` namespace | Small, read-heavy, written rarely, served whole: KV's design point. Key them by content hash (an avatar's URL names its hash), so a new image is a new key and the 60 s cacheTtl never shows a stale one. A proxied image is keyed by its source URL's hash plus a fetch date, and expires with `expirationTtl`. Only public images go here. Anything visibility-gated is checked before the read, as for rendered output. |
 | Search segments | **R2** | Read by the engine, like packs. |
 | Archives (`tmp/archive-*`), temporary fetch packs | **R2** (already) | Large and streamed, with lifecycle expiry. |
 | CI live logs | **R2** | Readers expect the latest part, so they need R2's consistency. |
@@ -698,7 +694,7 @@ The owner raised this as something to weigh. KV facts, from Cloudflare's docs to
 - anything a ref update, a permission or a visibility decision reads stays in the DO or D1;
 - KV for images and similar assets (avatars, the image proxy's cache, critter art), and for small
   rendered output keyed by content hash plus renderer version: a miss recomputes or refetches, and a
-  miss never means absence (the owner; lead: nothing of a pack goes in KV);
+  miss never means absence;
 - everything large or ranged stays in R2.
 
 **One measurement before any KV front ships:** count R2 reads per clone, per page and per fetch on

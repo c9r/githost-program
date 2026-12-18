@@ -26,18 +26,18 @@ is deleted afterwards. There is no dogfood script on main.
 
 ## Read by a deploy or a running instance: fix
 
-1. **`ghcr.io/c9r` as the default image source** (`scripts/selfhost/config.ts:37`).
+1. **A personal account's registry path as the default image source** (`scripts/selfhost/config.ts:37`).
    - It doesn't stay a default: `selfhost.ts:240,352` merges DEFAULTS into the settings and saves
-     them, so every operator's `githost.config.jsonc` now holds `"source": "ghcr.io/c9r"`.
+     them, so every operator's `githost.config.jsonc` now holds that path as its `source`.
    - Changing the default won't reach instances that have already run. selfhost should stop saving
      defaults, and should not override a saved `source` silently.
-   - This needs the owner's decision: is a fixed upstream publisher acceptable at all (as a
+   - To decide: is a fixed upstream publisher acceptable at all (as a
      README's repository link is), or must the image source be a required setting? Until it's
      decided, at least the person's handle shouldn't be what gets written into operators' files.
 2. **The GHCR login defaults to the source path's owner:** `GITHOST_GHCR_USER ??
    sourcePath.split("/")[0]` (`selfhost.ts:683`). An operator who sets only `GITHOST_GHCR_TOKEN`
-   authenticates as `c9r`. Make the user required whenever a token is given.
-3. **`SOURCE_REPO = "https://github.com/c9r/githost"`** (`apps/web/src/lib/docs/sections.ts:60`,
+   authenticates as that account. Make the user required whenever a token is given.
+3. **`SOURCE_REPO`, fixed to one GitHub repository** (`apps/web/src/lib/docs/sections.ts:60`,
    used in `docs/pages.ts:134` and `docs/[...slug].astro:100,102`). Every self-hosted instance's
    docs link "source" and "Suggest a change" to this one repository, and no setting overrides it.
    Make it an instance var with no default; with no value, the links don't show.
@@ -60,8 +60,8 @@ is deleted afterwards. There is no dogfood script on main.
    in copy-ready commands (`--host staging.githost.ai`, `HOST=…`, `dig … githost.ai`) and writes
    namespace `1002` into a config the deploy reads. Use `example.com`, and let selfhost choose the
    namespaces (#4).
-7. **docs/selfhost/index.md:54,147,177 and deploy.md:221** repeat `github.com/c9r/githost` and
-   `ghcr.io/c9r/…`. Follow #1's decision.
+7. **docs/selfhost/index.md:54,147,177 and deploy.md:221** repeat that repository and
+   registry path. Follow #1's decision.
 8. **deploy.md:135,155,157 present githost.ai's plans and idle settings as reference.** Label them as
    one operator's example, or make them generic. `apps/gateway/src/plans/plans-config.ts:5` names
    them in a comment only.
