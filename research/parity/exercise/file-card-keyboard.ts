@@ -1,0 +1,16 @@
+import { open, say, api, B } from "./lib.ts";
+const { browser, page } = await open();
+await page.goto(B + "/geo/orbit/projects");
+say("tab links:", await page.$$eval("main a", (a) => a.map((x) => `${(x as HTMLElement).innerText.trim()} ${x.getAttribute("href")}`).filter((t) => /board|folder|Parity/i.test(t))));
+const st = async (ref: string) => { const r = await api("GET", `/api/v3/repos/geo/orbit/contents/projects/geocoding/issues/warm-tiles.md?ref=${ref}`); const j = r.json as any; return j.content ? Buffer.from(j.content, "base64").toString().split("\n").find((l: string) => /^state:/.test(l)) : r.status; };
+await page.goto(B + "/geo/orbit/projects/projects/geocoding?group=none");
+say("before:", await st("project/geocoding"));
+page.on("response", (r: any) => { if (r.request().method() === "POST") say("POST", r.status()); });
+const card = page.locator(".board-list a", { hasText: "Warm the tile cache" }).first();
+await card.focus(); await page.keyboard.press("Space"); await page.waitForTimeout(300);
+const live = async () => (await page.$$eval("[aria-live]", (l) => l.map((x) => (x as HTMLElement).innerText.trim()).filter(Boolean))).join(" | ");
+say("lifted:", await live());
+await page.keyboard.press("ArrowLeft"); await page.waitForTimeout(300); say("moved:", await live());
+await page.keyboard.press("Space"); await page.waitForTimeout(3000);
+say("after keyboard:", await st("project/geocoding"));
+await browser.close();
