@@ -18,13 +18,13 @@ open branch changes the same files. Every read answers from the same rows, one p
 - **The check run** (first piece): on githost `hooks/land`, being landed by hooks-lead. Not on main yet.
 - **Rows, reads and backfill** (second piece): githost `hooks/overlap-2`, one commit on the first.
   Every read above uses the rows; the path index's `overlap:` push line is gone.
-  - Passed on this code: overlaps tests, apps/repo types, lint.
-  - Not run on it yet: export, restore, workflows, merge and the other apps/repo suites it touches, and
-    tests/api/overlap.ts.
-  - tests/system/overlaps.test.ts failed on its first run, on two wrong expectations of its own (a login's
-    full form, and SQL the meter cuts at 160 characters), both corrected; not run since. Before failing it
-    showed, on a running githost, the push line printing and two pull requests' checks naming each other.
-    It hadn't reached a merge or commit_files.
+  - Nothing has run on its latest commit, the refs page fix below: no types, lint or tests.
+  - On the commit before it: overlaps tests, apps/repo types and lint passed. tests/system/overlaps.test.ts's
+    first half passed on a running githost: the push line and commit_files name the other branch, two pull
+    requests' checks name each other, the tool answers by path, and after one merges the other's check stops
+    naming it. Its second half, rows with 500 branches, failed on the test's own limit (see "Rows measured").
+  - Never run: tests/api/overlap.ts (`COLLAB_ONLY=overlap node tests/api/run.ts --serve --shard collab`), and
+    export, restore, workflows, merge and the other apps/repo suites it touches.
 - **Removing the path index** (third piece): not started in code.
 
 ## How it works
@@ -64,22 +64,26 @@ For the removal's commit: `branch_paths` (which branch changes which path, and w
 flight and what had already been told; nothing replaces them. All of it was derived from pushes.
 `overlap.found` stops being recorded; events already in the feed stay.
 
-## Rows measured, so far
+## Rows measured
 
-From that first run, with 500 branches pushed, against §5. These are whole requests and messages, not the
-overlap rows alone, so they don't yet say whether the budgets hold.
+On a running githost with 500 branches open, before the refs page fix.
 
-| Use | Rows read | Rows written |
+| Use | overlap_branches rows read | Whole use, read / written |
 |---|---|---|
-| GET /overlaps | 826-828 | 0 |
-| overlaps/check, one message | 533 | 40 |
-| merge/compute | 184 | 18 |
-| sweep | 192 | 8 |
-| push, commit | 1647-1871 | 59-68 |
-| the path index's own fold, one new branch | 892 | 365 |
+| The tool, by path or by ref | 101 | 838-840 / 0 |
+| A push's commit | 101, for the line's page | 1672-1725 / 58-59 |
+| A pull request's whole check | 508 | 533 / 40 |
+| A whole sweep | not separated | 6794 / 74 |
+| The path index's own fold, one new branch | none | 892 / 365 |
 
-§5 gives a page of the asked read 100 rows read. What the rest of the 826 are isn't known, nor whether the
-sweep had finished when it was read.
+- The reads hold to one page of 100 and one more, which is one over §5's 100 rows a page. The other 740 or so
+  rows of GET /overlaps aren't overlaps' own; starting a push, which reads no overlaps, costs 746.
+- **The meter adds up every step of one message type that an alarm ran.** 508 is the whole check, about five
+  pages. It counts the runs now, so the test can hold each step's mean.
+- **The sweep's steps grew with the number of branches.** `RefsSql.selectMany` gave SQLite two lower bounds on
+  the name, and it seeks with one, the prefix, so each page read every earlier one again. In SQLite alone, a
+  page of 25 after the 450th branch read 475 rows, and 26 with the bounds made one. Every ref listing by name
+  used it. Not measured on githost since the fix.
 
 ## Next
 
