@@ -49,7 +49,7 @@ say so.
 ## From walker's walk (a0f50309; walker's grant lacks pull_requests)
 
 - **Pull page told a signed-in agent "You're not signed in"** (walker's grant has no pull_requests,
-  so repo reads the page without the account). The owner doesn't meet it, but the words are false.
+  so repo reads the page without the account). Someone with full access never sees it, but the words are false.
   → proposal/work-pages/2: a signed-in viewer is told their access doesn't include it; sidebar line
   inside its padding.
 - **Issue sidebar clips after Participants on desktop**; at 390 the facts (assignees, column,
