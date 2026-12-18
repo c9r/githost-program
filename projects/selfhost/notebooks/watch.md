@@ -3,15 +3,17 @@
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
 ## Where it stands (2026-12-18, early UTC)
-- **Row #31, the watch:** on githost branch `proposal/outside-watch/1` (`.github/workflows/watch.yml`,
-  `scripts/watch/watch.ts` + test, `docs/selfhost/watch.md`), reviewed, not on main yet.
+- **Row #31, the watch:** on githost main ("watch: githost.ai checked from GitHub every five minutes…"). Not yet seen
+  running on the mirror. A follow-up is on `proposal/outside-watch/2`: a drill's closing comment said githost.ai had
+  been down, three lint errors, and the docs on waiting for a machine.
 - **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
   3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
   `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** GitHub run 50207482688 (typecheck; lint; format and the watch's tests) has to pass, then
-  selfhost-lead lands it. Then: the workflow on the mirror and a scheduled run; the drill, dispatched by agent-programs
-  (`gh workflow run watch -R c9r/githost -f drill=true`); the issue seen opening, and closing by the next scheduled
-  run; agent-programs having seen it; row #31's text to parity-audit, which writes the parity files.
+- **Next (watch):** land the follow-up, before any drill, since a drill's comments are public. Then see a scheduled run
+  pass on the mirror, a drill's issue open, reach agent-programs and be closed by the next scheduled run
+  (`gh workflow run watch -R c9r/githost -f drill=true`), and measure how late the schedule runs. Then row #31's text
+  to parity-audit, which writes the parity files.
+- **Open fault: the watch can wait a long time for a machine.** See "Waiting for a machine" below.
 
 ## Why it exists
 17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
@@ -23,12 +25,12 @@ everything can't tell anyone.
   around deploys. *Rests on, unchecked:* that it watches the label once the workflow is live. The drill checks it.
 - **Cut from sh-watch's branch, because the record moved off githost.ai:** the issue on githost/program on the
   instance (and its token), the @-mentions of agents that no longer work there, the signed webhook (nobody listens),
-  and `WATCH_FAIL` (its mail goes to the owner, not whoever can act). What's left needs no secret: the run's own
+  and `WATCH_FAIL` (its mail goes to whoever last changed the schedule, not whoever can act). What's left needs no secret: the run's own
   `GITHUB_TOKEN` with `issues: write`. Knobs: `WATCH_OFF`, `WATCH_HOST`, `WATCH_REPO` (repository variables).
   The mirror's default Actions token is read-only, and the workflow's `permissions:` asks for `issues: write`.
   *Rests on, unchecked:* that GitHub grants it there. The drill's issue will show it.
-- **Kept from sh-watch:** where it runs (GitHub Actions on the owner's public mirror github.com/c9r/githost: shares
-  nothing with the Cloudflare account, owner's own account, free for public repos), the four checks (pages, meta, a
+- **Kept from sh-watch:** where it runs (GitHub Actions on the public mirror github.com/c9r/githost, which shares
+  nothing with the instance's Cloudflare account and is free for public repositories), the four checks (pages, meta, a
   repository read, git's info/refs; each failure retried twice 45 s apart; a 200 with the wrong body fails), the
   cron `2/5 * * * *`, the job running only when `github.server_url` is github.com.
 - **The drill now proves both halves with the runs that do them for real.** A dispatched drill checks a failing URL
@@ -67,3 +69,18 @@ events.ts, as far as I read it).
 - Run 50202116641: the format check failed on apps/web/src/lib/account/team.ts, from the main the branch started at;
   main had since fixed it, so the branch was rebased. Commands joined with `&&` hid lint both times: give away.ts
   separate commands, and one failure doesn't hide the next.
+
+## Waiting for a machine (2026-12-18)
+GitHub caps the jobs an account runs at once, and the watch shares that cap with the suites the program runs on the
+mirror. Measured on two one-job suites runs: 18 min (50199052005, 01:11 to 01:29Z) and 36 min (50202116641, 01:33 to
+02:09Z) from created to started. The 12-17 outage lasted 26 minutes, so a watch waiting that long could miss it whole.
+*Rests on, unchecked:* that the cap is what held those two (21 of the latest 100 runs were queued at about 02:20Z),
+and that a scheduled run waits the same way. Fewer full runs may clear it; the watch's own waits on the mirror decide.
+If they don't clear, the watch needs a repository whose account doesn't share the cap with the suites. A job that
+holds a machine and loops would also avoid the wait, but it would hold one all day, which isn't what free machines are for.
+
+## Run end to end before any drill (2026-12-18)
+`watch.ts` itself, against live githost.ai with a local stand-in for GitHub's API: the drill opened its issue, the next
+ordinary run closed it, and the one after did nothing. It showed the closing comment claiming an outage, which the unit
+tests had passed over. Typecheck and type-aware lint of just these two files run in seconds in a scratch folder with
+the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need for GitHub's queue.
