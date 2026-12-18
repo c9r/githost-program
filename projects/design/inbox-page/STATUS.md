@@ -27,9 +27,9 @@ from branch `proposal/inbox-page/1`. A small follow-up is on `proposal/inbox-pag
 - Suites ran on GitHub (run 50201483167) on the branch before its last rebase. Passed: test:web, git/api/mcp/auth,
   engine/hooks/packages, cargo, repo shard 2/2.
 - Web unit was red because parity rows pointed at old line numbers. Fixed; the test passes.
-- Repo shard 1/2 (`reclaim.test.ts`) and test:system (`kept-removed.test.ts`) were red, both on removing kept commits
-  for good. This work doesn't touch packs. It's intermittent, and looks like a real fault in reclaim's timing
-  (perhaps `47ae896316`, unproved); pack-upkeep has the logs.
+- Repo shard 1/2 and test:system were red on two faults that aren't this work's, and any run on main can hit either
+  until `proposal/pack-upkeep/4` lands: `kept-removed.test.ts` is reclaim's timing, and `reclaim.test.ts` ("goes ahead
+  of a flood") is a race in the test itself, with the object's own alarm.
 - **Nobody has used the page on a running githost yet.** That's next, signed in on the shared demo at 390 and 1440,
   light and dark. The unit test's mock has few threads, so expect the look to turn things up.
 
