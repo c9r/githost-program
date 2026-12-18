@@ -4,13 +4,22 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-- **Ready to land, not on main:** githost branch `proposal/backup-proof/2`, one commit, "backup: every write checked by its
-  sha256, the copy read back before it counts, every 6 hours" (a6b1e0de67).
-- **Next:** build the backup image at the landed SHA. Deploy the engine alone with only that image new (`pnpm selfhost --ref
-  <sha> --only engine --keep-live --keep-images --new-images backup`). See a scheduled run on githost.ai verify its own
-  copy, have that copy downloaded and restored, then update row #32.
-- **Migrations in that deploy:** none, live 17c83c01a0 to the branch. The engine has no migrations, its one workspace
-  import (packages/lib) changed no SQL, and no Durable Object class comes or goes. To be repeated at the landed SHA.
+- **On githost main, not yet on githost.ai:** "backup: every write checked by its sha256, the copy read back before it
+  counts, every 6 hours" (4893d3dc58 before the history rewrite).
+- **Next, in this order:**
+  1. The backup image in the registry, tag `src-50da543bbabf3195b3a97768`. It hashes the image's eight input files, so it
+     holds across the rewrite unless one of them changes.
+  2. The engine deployed alone, with only that image new, at the commit's id after the rewrite: `pnpm selfhost --ref <sha>
+     --only engine --keep-live --keep-images --new-images backup`. A backup records the commit it ran on and a restore
+     deploys that commit, so it has to be one that still exists.
+  3. A run's report read: checksums, what was already there, the read-back, how long it took, and the engine's CPU time
+     hashing the largest pack. Then a second run seen starting on the 6-hour schedule.
+  4. That backup downloaded and restored, then row #32.
+- **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
+  them; a new Container gets no sha256 from an old engine's HEAD and stops. Either way the backup fails and says so. One
+  deploy does both, since the engine starts the image its own Worker version pins. It goes out while no backup is running.
+- **Migrations in that deploy:** none, live 17c83c01a0 to 4893d3dc58. The engine has no migrations, its one workspace
+  import (packages/lib) changed no SQL, and no Durable Object class comes or goes. To be repeated at the new id.
 
 ## The gap on 12-17 was the schedule, not a fault
 No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
