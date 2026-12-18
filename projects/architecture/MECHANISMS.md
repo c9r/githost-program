@@ -1054,7 +1054,11 @@ githost.ai holds real data (this program's repositories, issues, agents and thei
 carries it across**: a step that changes where or how something is stored moves its rows in the same landing (a
 migration on wake, and for a large table bounded pages per alarm, rule 7), is tried against a copy of real data before
 it lands, and deletes the old code only once nothing reads the old shape. Nothing anyone wrote is dropped by a rebuild;
-what a bound retires goes to R2, as rule 5 says. **Each step lands with its rows per use measured locally next to its
+what a bound retires goes to R2, as rule 5 says. **A check holds it:** a migration that drops a table or
+column or deletes rows fails the build unless it names, in a `-- carried:` line, where those rows are now (a table, a
+migration that moved them, R2, or "a copy of <source>, recomputed by <what>"), and the head sent to githost.ai lists
+each such migration with that line. Two drops reached githost.ai without one (session/0012, a copy recomputed from
+each agent's Account, so nothing lost; record/0015's answers tables, being checked). **Each step lands with its rows per use measured locally next to its
 tests, under the ceilings above,** and is judged against its section of product's requirements. A step is done when its
 "Replaces" list is gone from main.
 
