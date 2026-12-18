@@ -12,7 +12,7 @@ retired as their files completed; the shared local instance (port 8811) is parit
 **What "done" means here (lead, 2026-12-17).** A row is closed only when it is either on githost main in the new
 patterns and **re-checked by use** on a running githost, on the page people land on and through the API or MCP as an
 agent would, with the githost main SHA it was re-checked at and what was seen; or **removed**, naming the GitHub
-mechanism that covers the need. A notebook, a test or a screenshot doesn't close a row. An area is done only when every
+or **removed** because the owner asked, or because something live, named in the row, does everything it did (lead, 2026-12-18: whether GitHub has it isn't the test; every removal is in `research/parity/removals.md` for lead's read). A notebook, a test or a screenshot doesn't close a row. An area is done only when every
 one of its rows is closed that way.
 
 **Baseline.** githost main `884a0e5a04`, run locally as the split system (`pnpm demo:system`), seeded, signed in as a
@@ -59,7 +59,7 @@ repositories are about to be archived and no page shows it.
 | repo.md: edit/create file, new/delete branch, releases, fork page and Fork button, rename from the page | new | design / repo-actions | build after the migration |
 | repo.md / api-git: `gh repo list`, `gh release list` (GraphQL connections), `gh pr view`/`status`, `gh label list`, `--search`, `gh repo create`/`edit` for an org or an agent's owner | new | platform / graphql-gh | build (started) |
 | repo.md: transfer, topics | new | platform | build after the migration |
-| repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host), and depends on the keys pages proposed for removal | platform with keys-lead | leaning removed with keys: a workflow pushing to the other remote with a secret covers it, once Actions secrets are on main |
+| repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host) | platform with keys-lead | **stays** (keys-lead withdrew the removal); exercise once end to end |
 | repo.md: rulesets read | lost | platform / access-set | build, with rulesets write |
 | branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | lost | platform / codespaces | land |
@@ -68,12 +68,12 @@ repositories are about to be archived and no page shows it.
 | branches #7, #29, #30 | lost | platform / parity-land | land |
 | branches #8 (assign starts the agent) | lost | platform / delivery | land |
 | branches #9, #18, #19 | lost | platform / agent-life | land |
-| branches #10 (via) | — | platform | removed: credential kinds and connector grants at consent (MECHANISMS §2, step 12) replace it; main's docs already list `performed_via_github_app` as left out |
+| branches #10 (via) | lost | platform | proposed removed for credential kinds at consent (§2, step 12, not built): **fresh look**, see removals.md |
 | branches #12, #13 | lost | platform / access-set | derived from the access set (§2) |
 | branches #17 (decision events) | — | platform / decisions-out | removed: the decision mechanism leaves main (special-purpose; review requests and comments cover it) |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
-| accounts: keys (repo Settings › Keys, key asks, the runners page's Claude key) | — | keys / keys-lead | proposed removed, covered by Codespaces/Actions secrets and secret scanning (§9); closes only once those are on main and re-checked |
+| accounts: keys | — | keys / keys-lead | ClaudeLogin store removed (owner asked; replacement live); ClaudeKey and saved keys wait for their replacements; KeyAsk and Mirror stay (removals.md) |
 | api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
 | api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
@@ -81,6 +81,7 @@ repositories are about to be archived and no page shows it.
 | api-git: `notifications/threads/:id/subscription` (405) | lost | platform / parity-land | build |
 | api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
 | api-git: search `user:`/`org:` qualifiers (gh `--owner`) | lost | platform (staffing) | build |
+| api-git: CI live feed `actions/events` | lost | platform | proposed removed (polling and `workflow_run`/`workflow_job` webhooks, both live): **fresh look** under lead's test, see removals.md |
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
