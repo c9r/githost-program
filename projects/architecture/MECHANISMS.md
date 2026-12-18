@@ -986,9 +986,12 @@ what it replaces, with no migration of data. **Each step lands with its rows per
 tests, under the ceilings above,** and is judged against its section of product's requirements. A step is done when its
 "Replaces" list is gone from main.
 
-**What anyone uses today leaves only after its replacement is live and has been used** (lead, 2026-12-17), unless the
-owner asked for it to go (decisions, Standing). Lead's calls on each planned removal are in removals.md (audit/parity),
-row by row, and they govern where this document says less. In particular:
+**Taking away what people or agents use.** Whoever owns the area judges it: what it's for, who uses it, what they'd do
+without it. The usual answer is that it goes only once its replacement is live and has been used, because until then
+"what they'd do without it" is a guess; the owner's own asks (decisions, Standing) are the exception. Whoever decides
+that something in use goes says so to lead in a line, what and why, when they decide it, so someone who sees a reason
+they can't has a chance to say so early. Lead's view on each planned removal, with reasons, is in removals.md
+(audit/parity); as reasoned there and taken into this design:
 - **Come back:** filing several issues in one call (each paid at an issue's budget, a page per call); `reach` on comment
   and review, with the page's reach line; a program acting under its owner's name shows as "<owner> via <program>",
   so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4).
