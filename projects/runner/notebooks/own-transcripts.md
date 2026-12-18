@@ -4,9 +4,25 @@
 
 ## Where it stands
 
-Design drafted (below), seams sent to agent-life, hooks-lead, githostd-edge and delivery. Nothing built yet. Next: agree
-who builds the self-started session (agent-life or me), then build server side first (append through MCP, the
-machine's answer), then the plugin's uploader.
+Built on githost branch `runner/own-transcripts-1` (pushed to :7711), not yet used for real, not landed:
+- **auth:** the machine aspect (`MachineAnswer` at the person, `SessionMachine` at the agent), the self-started
+  run (`POST /session/machine`, `/session/machine/end`, agent-life's shape), the agent as a second transcript
+  appender for its own machine session, refused `not-chosen` until the person's answer is `githost`; the
+  person's `GET /machines`, `PUT /machines/:id`. Runner-only paths (wake, stop, retire, codespace) never ask a
+  RunnerQueue for a machine session. Workerd tests in `apps/auth/test/workerd/machine.test.ts`.
+- **mcp:** hidden tools `begin_session`, `append_transcript`, `end_session`.
+- **plugin:** begin at start, ship at each turn end, catch up at the next start, scrub on the machine.
+  Tests in `plugins/githost/test/transcript.test.ts` (91 plugin tests pass).
+
+Next: (1) the person's side on the web: "Transcripts from <machine>" in Ready for you, and session links reading
+"kept on its machine" (design-chief's words); (2) used for real: a real Claude Code session with the plugin
+against a locally served githost, rows measured; (3) review: runner-lead (server), hooks-lead (plugin).
+
+Seams agreed (2026-12-17): agent-life (build the run in its aspect to its shape; it reviews), hooks-lead (shape OK;
+asks: no hand-copied patterns without a drift test — done; never block delivery's part — waitUntil, everything
+caught; tools through auth's routes — done; a test that a token and a stand-in arrive masked — done),
+githostd-edge (its append op unchanged; the plugin uploads nothing when GITHOST_SESSION is set), delivery (no
+turn-end hook of its own in flight).
 
 ## What the code shows (githost main 4eaede09d4)
 
@@ -67,6 +83,40 @@ transcripts (separate files) can wait for a second pass; that Claude Code's `red
 deterministic between versions (if not, a lost offset map means re-upload refused by 409 → rescan from `have` by
 searching the line boundary).
 
+## Decisions and why
+
+- **The run, not only the transcript.** A plugin-connected agent had no session on githost; its acts couldn't
+  link to a run either. So the plugin begins one, and the transcript is that run's, under the same chain-only
+  read as any other.
+- **Two front doors, one op.** githostd keeps its runner PUT; the plugin's tool reaches the same auth append (same
+  offsets, `have`, `last`). The plugin sends text, whole JSON lines, through the plain namespace (≤1 MiB a piece
+  so JSON escaping stays under mcp's 4 MiB request cap).
+- **Offsets are githost's bytes, not the file's.** Scrubbing changes lengths (the engine's `[REDACTED]`), so the
+  plugin keeps (file offset, githost offset) per session; scrubbing is deterministic, so a lost map is found again
+  by scrubbing from the start.
+- **The answer is enforced by githost,** cached on each machine session and refreshed whenever the plugin begins
+  a session; a new answer reaches the agent's earlier sessions on that machine, so what waited goes up once the
+  person says yes. A machine session's transcript stays open until the plugin closes it (a runner's closes a day
+  after its session ends), so waiting doesn't lose it.
+- **No goal carried into a machine session:** it was started by its person by hand; carrying an old run's goal
+  into the system prompt would change what the agent does unasked.
+
+## Gaps, said as gaps
+
+- A line whose scrubbed text is over 1 MiB (an image, a huge tool output) goes up as a note; its content stays on
+  the machine. Splitting a line across pieces is possible (githost doesn't care about lines) and is the next step
+  if it matters.
+- Subagents' transcripts (separate files) aren't sent yet.
+- A machine killed mid-session leaves its run `running` until the next session there renews it; agent-life asked
+  for `waiting` after the socket closes, and the plugin has no socket (delivery's long-poll). `end_session away`
+  exists for when there's a signal.
+- An organization's agent has no one person to ask, so its transcripts stay on the machine.
+- The per-agent override ("changeable per agent") isn't built yet.
+- "Values of secrets githost gave the agent": a plugin-only agent on a person's machine is given none by githost,
+  so there's nothing to mask yet.
+
 ## Log
 
+- 2026-12-17: server, mcp and plugin built on runner/own-transcripts-1; tests pass (auth workerd machine,
+  transcript, client; mcp tools and docs; plugin 91).
 - 2026-12-17: brief received. Usage may be scarce until Dec 19; steps kept small and recorded.
