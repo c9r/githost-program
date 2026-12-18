@@ -33,7 +33,8 @@ question (how the Workers and objects are built).
   keep the design current as they find what it missed.
 
 **Waiting on.**
-- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going.
+- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going,
+  and whether Claude Code gives the time of a wake-up a session set itself.
   goal-hook: the same hook under githostd's own `--bg` launch.
 - agents-routes, events-log and floor-schema: response shapes and measured rows for Home's six reads (MECHANISMS.md,
   "Home").

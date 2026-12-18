@@ -98,10 +98,18 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   - the goal was called done → it's cleared, and the session hears the reason;
   - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
-    pull request that hasn't concluded, its own @-mention of someone that's unanswered, its pull request queued to merge,
-    a background task of its own session still running, which the harness reports) → it rests quietly, sleeps per
+    pull request that hasn't concluded, its own @-mention of someone or direct message to them that's unanswered, its pull
+    request queued to merge, a background task of its own session still running or a wake-up it set itself, which the
+    harness reports) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
     mention or review request;
+    - **Unanswered** means the agent had the last word: the other account hasn't commented or reviewed there since the
+      mention, or written back since the message. It counts for a day. After that an answer isn't likely to come by
+      waiting, so the agent gets its nudge. githost can't tell a question from a "thanks", so a "thanks" rests an agent
+      too; the hour's word to its supervisor catches one that stopped with work left.
+    - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
+      asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
+      the session's `waitsUntil` means a usage limit and would show as one.
   - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
     ask whoever you're waiting on";
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
@@ -165,6 +173,8 @@ issue on the listing row.
 | Read it at session start or after compaction | ≤ 3 | 0 |
 | Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows) | ≤ 30 | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
+| …with a wake-up it set itself: the time kept, and the alarm if it's the earliest | ≤ 2 | ≤ 3 |
+| An unanswered mention kept at the asker's home, then removed (answered, closed, or a day old) | ≤ 3 | ≤ 4 |
 | A nudge's outcome, counted on the session's row when the turn after it ends | ≤ 1 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
@@ -1140,7 +1150,8 @@ owners it left out, and the page's first line says so and doesn't say all is wel
 1. **What stopped, by cause.** When an agent's listing row (§1) goes into or out of a stop nobody chose, the same act
    adds to or takes from one row per **incident**: its cause, what it's about, since when, until when if that's known,
    and how many agents. The row goes at zero. The incident's key is the cause and the one thing that would put it right:
-   the Claude login and its reset for a usage limit; the owner for machine minutes; the runner for a lost machine; the
+   the Claude login for a usage limit (the row keeps the latest reset it heard, since two agents on one login can report
+   it seconds apart); the owner for machine minutes; the runner for a lost machine; the
    repository for a failed fetch. For a budget it's the agent whose budget the stopped agents were spending, or, where
    each spent its own, the agent or person who funds them. So 40 agents on one limit are one row, and a lead's spent
    budget is one row however many worked from it. A stop someone chose (stopped, retired, revoked, renewed) has no
@@ -1150,11 +1161,13 @@ owners it left out, and the page's first line says so and doesn't say all is wel
      a fault in how that agent works, so its supervisor hears it once ("<agent> stopped to wait for an answer; have it go
      on with its best guess"), and Home shows it as work that stopped, never as an answer someone owes.
 2. **Spend, over a subtree.** One row per agent per UTC day, holding what it **and everyone below it** spent in each
-   quarter hour, updated in place, and one such row for the owner's whole team. An agent's push already carries its
-   running total, so a step every 5 minutes adds each change to the agents above it, once per agent above however many
+   quarter hour, updated in place, and one such row for the owner's whole team. An agent's push carries a
+   running total of **its own** spending, apart from `spent`, which for a budget's holder includes what agents below charged
+   to it. The first total heard is where counting starts, so past spend never shows as today's. A step every 5 minutes adds each change to the agents above it, once per agent above however many
    below it spent. A late or lost push corrects itself at the next. Quarter hours, because "today" is the reader's
-   day and every time zone starts on one. Spend githost or a key is billed for is kept apart from an estimate on
-   a person's own Claude plan, so an estimate never reads as a bill. What's left is kept the same way, with how many
+   day and every time zone starts on one. The answer says its
+   basis. Today that's always an estimate, at list prices, because githost bills nobody for model use; the first thing
+   githost bills for gets an amount of its own. What's left is kept the same way, with how many
    agents have no limit. The leads shown are the agents directly below the person, or, where there's only one, the
    agents directly below it. The envelope's 12 an hour is for agents that share the ones above them; a lone agent at the
    bottom of the deepest chain (8) costs up to 96. Rows go after 9 days: an agent's own usage (§3) is the record. An agent that moves takes its
@@ -1219,7 +1232,8 @@ record is on main.
 **Bounds:** incidents by stopped agents; spend by 9 days an agent; outcomes by 9 days; what's ready by live asks. Past 20 of
 anything, the rest is the list's own page. What's ready is the one that never says how many more.
 **Where it lives:** 1, 2 and 6 beside the listing rows; 3 in the Repo, copied to its owner's Tenant; 4 and 5 in the
-person's Inbox. While the listing rows are in the owner's Account (§1), 1 and 2 are there too, and move with them.
+person's Inbox. 1 and 2 are built in the owner's Tenant, once the listing rows have moved there (§1), so their totals
+never have to be carried over.
 
 ## The envelope, summed
 
