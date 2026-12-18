@@ -15,7 +15,7 @@ Nothing on main is built but unshown. Each has been used for real on a running g
 | branches #16 overlaps forget merged work | covered by the per-branch path set against base; no separate prune | hooks-overlap | started |
 | api-git 166, 167, 169, 171: pre-receive, `githost.hooks=skip` | stay; 171 (non-admin, partial view) still to be exercised | hooks-rules | started |
 | api-git 168 after-push effects, 170 push-hooks run log, schedules | removed: covered by workflows and Actions runs | hooks-rules | started |
-| api-git 88 overlaps route; mcp `overlaps`; collab merge box overlaps | replaced by the `overlaps` check run | hooks-overlap | started |
+| api-git 88 overlaps route; mcp `overlaps`; collab merge box overlaps | replaced by the push's `remote:` line (before a PR) and the `overlaps` check run (after) | hooks-overlap | started |
 
 No row is done until it has been used on a running githost and the row says so.
 
@@ -27,9 +27,14 @@ No row is done until it has been used on a running githost and the row says so.
   `issues.labeled`.
 - **Start-agent waits on #8** (assignment starts an agent, delivery's, not on main). It's built against
   `issues.assigned` and used for real once #8 lands.
-- **Overlap rows are one per open pull request**, written in merge/compute at +0 subrequests and deleted on close. The
-  check is posted by `githost[bot]`. hooks-lead asked for `neutral` both ways, with the title carrying the overlap, so a red
-  dot keeps meaning failure. hooks-overlap decides.
+- **Overlaps (product-head's second look, 2026-12-17 night):** agents still hear about an overlap before there's a PR. Each
+  push answers on `remote:` with "also changing these files: <branch or PR>", from one page read over one row per
+  open branch (against its merge-base with the default branch, so merged work drops out: #16). Once a PR exists, the
+  `overlaps` check run carries it, posted by `githost[bot]`. What goes: the MCP `overlaps` tool, overlap
+  notifications and e.work. The old REST route goes once the push line and the check run are both on main. hooks-lead
+  asked for `neutral` both ways, so a red dot keeps meaning failure; hooks-overlap decides.
+- **If usage runs short,** hooks comes after live bugs, transcripts, the wiki and the Project page, and mentions in the
+  program's order (lead, 2026-12-17). Workers push work in progress and note where it stands.
 - **A rule's spend** is §3's rollup keyed by the run's cause: one row per (workflow, day), ≤3 W, no new store.
 - **Running githost locally:** `pnpm serve:system`, under a machine-wide turn (project/platform tools/turn.ts).
   githost.ai waits on a deploy by agent-programs.
