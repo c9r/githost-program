@@ -11,6 +11,15 @@
 - **Next deploy: comment-author's fix, on its own head,** once it's on main. comment-author walks it on data
   that main's code wrote. Then: run its migration on main's schema in SQLite, list the drops and the images
   needed from fda2bceae0 to that head, and send agent-programs the deploy.
+- **Then keys-lead's 572f83eb78** (no migration, no drops), or main's tip if it holds both. If the
+  forged-comment fix is still not on main by then, it goes without waiting for it.
+- **Backups (2026-12-18, from gh-engine's logs):** newest success 21:15Z, on cf6e22d31165. The first run on
+  fda2bceae0 is at the 02:17Z tick, 5.5 h after the last run's start. It is expected to fail on the acts row
+  with id 0, which the snapshot counts and the pages skip, until fix/backup-row-zero is live. On failure it
+  retries every 2 h.
+- **What I can't read:** Durable Object tables (decisions, ClaudeLogin, ClaudeKey, Codespaces secrets,
+  push-hook registrations), and private repositories' contents. D1, Workers logs and versions, the
+  registry, and public repositories I can.
 - **After it: the train,** once on main. It drops the download links' columns (transcript/0004).
 - **Backups:** selfhost-lead's and backup-proof's.
 
