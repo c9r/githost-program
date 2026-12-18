@@ -398,14 +398,17 @@ and CODEOWNERS.
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort:** a cap on the agent ("Opus and below, not Fable", "high and below"), the most it may use or give
-  (projects/product/notebooks/models.md; runner-lead, platform-head, 2026-12-17). Its starter sets it at make, never above
-  its own, so a cap said once holds down the chain; one cap, not a second for what it starts. Choosing within it defaults to the
+  (projects/product/notebooks/models.md; runner-lead, platform-head, 2026-12-17). It's two sets of the same
+  shape: **runs on**, what the agent itself may use, and **may give**, what agents it starts may run on, at most its
+  own runs on and by default equal to it. A starter sets both at make, the child's runs on never above the starter's
+  may give, so a cap said once holds down the chain, and "a lead on Fable that starts nothing on Fable" is one setting
+  (the owner's own case, 2026-12-15). Choosing within it defaults to the
   starter's own, and to high for an agent that may start agents; its supervisor can change the choice from its next
   start. Stored as the models allowed and the most effort, so a model released later isn't allowed until someone adds
   it. A start or call outside it is refused with the allowed list and who can change it, never quietly swapped
   (requirements.md §1-2, access.md 4). It lives on the
-  agent's Account with a copy on the listing row. It's checked at the start (the early, clear refusal) and on every
-  model call at the egress (§8), which holds it from memory for the session, because a running session can switch
+  agent's Account with a copy on the listing row. The start checks the starter's may give and the agent's runs on (the early, clear refusal); every
+  model call is checked against runs on at the egress (§8), which holds it from memory for the session, because a running session can switch
   model; that check is what makes the cap hold, and it costs nothing per call. Lowering a cap cascades as a withdrawal
   does (a mark, then alarm pages down the subtree by path), and running sessions get it at the egress at once.
   On a person's own machine githost isn't in the model call's path, so there it's checked at the start only, and the
