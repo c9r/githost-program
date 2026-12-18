@@ -1,10 +1,8 @@
 # Parity: people, organizations and their agents
 
-**Where it stands (2026-12-18):** sign-in, orgs, teams, invitations, repo access, tokens, profile and push
-protection are exercised; the agents section is part done. Left: the rows marked TODO, plus repo keys
-and key asks, runners (register, capacity, remove), connected apps, OAuth consent, device flow, instance
-sign-in settings, full-access tokens and the home page. Budget/billing/plans can't be exercised on the
-shared instance: plans are off there, and the billing page is a 404 without them by design (on both paths).
+**Where it stands (2026-12-18): complete.** Every capability below was exercised, except where a row says
+"not exercised" and why. Budget/billing/plans can't be exercised on the shared instance: plans are off
+there, and the billing page is a 404 without them by design, on both paths.
 
 What the old path offered around who's who and who may do what, and where each capability stands on
 githost main at the baseline (`884a0e5a04`, 2026-12-17). Exercised on the shared parity instance (the
@@ -77,7 +75,7 @@ Owners are directories under `projects/` in the program repo.
 | Capability | Old path | Status | Evidence | Missing | Owner |
 |---|---|---|---|---|---|
 | Generate a fine-grained token | settings/tokens, create | works | Generate new token: name, 7 days, only parity-accounts-org/pa-repo, Contents: Read. Shown once ("Copy it now"). With it: pa-repo 200, geo/atlas 404, opening an issue 403. | | platform |
-| Generate a full-access token | settings/tokens, create (full) | TODO | | | platform |
+| Generate a full-access token | settings/tokens, create (full) | works | Full access, 7 days: shown once; then revoked it. | | platform |
 | Revoke a token | settings/tokens, Revoke… | works | Confirm "Yes, revoke it": "revoked. It stops working within a minute"; the token then answers 401. | | platform |
 | See the agents a token made or changed | settings/tokens?agents= | works | Lists the agents the first-administrator token made, revoked ones marked. "Revoke selected" not pressed: it would revoke the shared story's agents. | | platform |
 | Manage an agent's tokens | settings/tokens?for=&lt;agent&gt;; REST /users/{agent}/tokens | works | ?for=ines/parity-accounts lists its token with Revoke…; minting one by REST for the agent returned it (fine-grained, one repo). | | platform |
@@ -85,8 +83,8 @@ Owners are directories under `projects/` in the program repo.
 | Profile name and bio | settings/profile | works | As rhea, saved a bio: "Your profile is updated"; REST /users/rhea and the public profile carry it. | | platform |
 | Public profile | -/profile/[name], [owner] | works | Signed out, /rhea lists her public repository. | | design |
 | Your deleted repositories | settings/repositories | works (by the org page) | Lists a deleted repo with Restore… and Delete for good…; the same controls exercised on the org's page work. | | platform |
-| Connected apps | settings/connections | TODO | Page shows the MCP address and "Nothing is connected yet". | | platform |
-| Instance sign-in settings (name, join policy, invites) | settings/instance/sign-in | TODO | Page offers all of them; links exercised above. | | platform |
+| Connected apps; OAuth consent (connect an app) | settings/connections; /connect; /oauth/authorize | not exercised | The page shows the MCP address and "Nothing is connected yet". An authorize request naming a client document served on loopback was refused (`/connect?error=invalid_client`): a client document must be at a public name, which the instance's test switch maps only for a test's own receivers. So consent, a connection appearing, and ending it weren't exercised. | | platform |
+| Instance sign-in settings: invites, name, join policy | settings/instance/sign-in | works (invites); name and policy not changed | Invited an email: "Invited… can join by signing in with a provider that has verified that address", listed Pending; Revoke: gone. Instance name and join policy are offered, and not changed on the shared instance. | | platform |
 
 ## Agents: managing them as a person and as an agent
 
@@ -107,14 +105,49 @@ session, wake, transcript with content) are checked for presence on the seeded l
 | Set a goal (MCP) | MCP set_goal (PATCH session) | works as designed; not exercised live | On an agent with no live session: "No such live session". No live session of my own could be made here. | | platform |
 | Read a transcript (MCP) | MCP transcript | works (empty) | Returned the failed session's transcript: empty text, as it never ran. | | platform |
 | Agents page (yours at work) | agents/index | works | Header: working, not running, stopped, today's landed/ready/going wrong, spend. Items: mentions and review requests for you, "scout: its budget is spent… Fund", "planner: couldn't start", failing checks, conflicts, merges. | | design |
-| Agents page for an org | agents/index?org= | TODO | | | design |
+| Agents page for an org | agents/index?org= | works | /agents?org=parity-accounts-org: its header counts and empty sections, once the org had an agent. | | design |
 | Every agent on the instance (admin) | agents/index?all=1 | works | /agents?everyone=1 lists every agent with its owner, state and repositories. (/agents/everyone directly is a 404; the query rewrites to it.) | | design |
 | Who started whom | agents/tree | works | Nested list (pa-child under parity-accounts), states, spend, last status. | | design |
-| Stopped agents, restart | agents/stopped | TODO (listing works) | Lists agents not running, each with Restart. | | design |
+| Stopped agents, restart | agents/stopped | works up to the runner | Lists agents not running, each with Restart; Restart on pa-child: "Restarted pa-child. It starts when its runner takes the work." | | design |
 | Agent page: message it | agents/[name], message | works | Send: "Sent to pa-child." | | design |
 | Agent page: start a session | agents/[name], start (goal, message, where, amount) | works up to the runner | Start form offers githost (with a Claude key) and each runner. Posting with "most it may spend" $1 redisplayed the form (it can't be less than the budget left, $3); with $3: "Started. ines/pa-child starts when its computer next takes work"; the runner then failed it (above). | | design |
 | Agent page: fund | agents/[name], fund | works | Fund $1: "Funded $1.00"; budget $3. | | design |
-| Agent page: stop (suspend) | agents/[name], stop | TODO | The old page's "stop" ended a session; now Stop… asks why and suspends the agent. | | design |
-| Agent page: change goal, renew, wake, keep going until | agents/[name] and session page | TODO | On builder-7's live session the page offers Renew… (confirm). | | design |
-| Agent page: "Start it again" after a stop | agents/[name], again | TODO | | | design |
-| Agent page: revoke and restore | agents/[name] revoke; settings/agents Restore… | TODO | | | design |
+| Agent page: stop | agents/[name], stop | works | Stop… asks why, then suspends the agent: the page says "Stopped by you… It does nothing on githost until it's started again" with the reason. While stopped, my agent's token could still read (GET /user 200, whoami) and a write was refused 403 `agent_stopped` ("…save your work to a new branch under ended/…"). The old page's stop ended a session; ending one session is now the session page's and MCP stop_agent's (not exercised live, see above). | | design |
+| Agent page: change goal, renew, wake, keep going until | agents/[name] and session page | not exercised | No live session could be started here (the runner refuses budgeted sessions). On the seeded live session (builder-7), the page offers Renew… (with a confirm); I didn't press it on the shared story. Goal and wake appear only with a session in those states. | | design |
+| Agent page: "Start it again" after a stop | agents/[name], again | works | "pa-child is started again: it does what it's asked, from where it was"; the suspension is gone (MCP agent: suspended null); my agent's writes worked again. | | design |
+| Agent page: revoke and restore | agents/[name] revoke; settings/agents Restore… | works | Revoke… → "Revoke pa-child": "is revoked. Nothing it holds works any more; its history stays." Settings → Agents then lists it Revoked with Restore…; restoring showed its new token once and it's active again. | | design |
+| Make an org's agent | orgs/[org]/agents, New agent | works | Created parity-accounts-org/pa-org-bot: "is created. Its token is below… shown only this once". | | platform |
+| Make your own agent | settings/agents, New agent; REST POST /user/agents | works | Made ines/parity-accounts by REST (token returned once); it's listed on Settings → Agents with Tokens and Revoke…. | | platform |
+
+## Machines, keys and sign-in for tools
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Register a runner | settings/runners and orgs/[org]/settings/runners, New runner | works | Registered pa-runner (capacity 2) for the org: the credential shown once, with the `githostd join`/`run` lines; listed Offline, never heard from. | | runner |
+| Change a runner's capacity | runners/[id], capacity | works | "pa-runner runs up to 3 sessions at once." | | runner |
+| Remove a runner | runners/[id], Remove runner… | works | Confirm, then "pa-runner is removed. Its credential no longer works."; REST lists none. | | runner |
+| See a runner's sessions and jobs | runners/[id] | works | build box's page: status, running count, live sessions, free disk, kind, who registered it, sessions and recent jobs (none). | | runner |
+| The Claude key for agents on githost | settings/runners and org runners, Claude API key | works; proposed **remove** | Saved a stand-in key for the org: "You added it on…", Replace it, Remove it…; removing: "claude-removed". Outcome proposed by keys-lead: remove, covered by Codespaces/Actions secrets (MECHANISMS.md §9). Those covering mechanisms aren't on main yet (Codespaces secrets pages are on a branch only), so it isn't closed until they are. | | keys |
+| Saved repository keys | repo settings/keys (new since the old gateway's pages) | works; proposed **remove** | Saved EXAMPLE_TOKEN for api.example.com, bearer, only `GET /v1/**`, for this repository's workflows: listed; its page shows where it may go, who may use it, who used it, Replace/Remove. Outcome proposed by keys-lead: remove, covered by Codespaces/Actions secrets and secret scanning (MECHANISMS.md §9); not closed until those land on main. | | keys |
+| Give a key to an agent | repo settings/keys/[n], "Let an agent use it" | works; proposed **remove** | Gave EXAMPLE_TOKEN to my agent: "did=gave". Same proposed outcome and caveat as saved keys. | | keys |
+| An agent asks for a key | REST POST /api/repos/{o}/{r}/keys/asks; repo settings/keys/asks/[n] | works (REST only); proposed **remove** | As my agent, asked for OTHER_TOKEN (three tries to learn the body's shape from the 422s: headers as `{header, how}`, calls as `{name, method, path}`). 201, reached ines; her Notifications: "ines/parity-accounts would like OTHER_TOKEN in parity-accounts-org/pa-repo"; the ask's page offers a form to save the key it asks for. There's no MCP tool for it. Same proposed outcome and caveat as saved keys. | | keys |
+| Sign in a tool by device code (`gh auth login`) | login/device | works | Asked for a device code with GitHub CLI's client id; /login/device took the code and showed "Approve GitHub CLI?", what it may do and where it came from; approved for one repository; the token then reached pa-repo (200) and not geo/atlas (404). The page placed the loopback request "From Austin, Texas, US", a location made up for 127.0.0.1. | **new**: no location should be shown for a local address | platform |
+
+## Plans, budget and billing
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Your plan and this month's usage | settings/billing (settings/plan redirects) | not exercised | 404 on the shared instance, as REST /user/plan: plans are off there. The page is a 404 without plans by design, on the old path too. Needs a serve with GITHOST_PLANS. | | platform |
+| Upgrade (checkout) and manage billing (portal) | settings/billing, org settings BillingBox | not exercised | Needs plans and a Stripe stand-in; neither is on the shared instance. | | platform |
+| An agent's budget, as a person | agents/[name] Fund…, budget figures | works | See the agents section: Fund from the page, "$0.00 of $3.00" on the agent's page, spend on /agents and /agents/tree. | | platform |
+
+## Home
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Home: what's ready for you, with Merge | index | works | Signed in, home shows "Ready for you" pull requests with Merge buttons (posting to the pull request), Review links, the org's order of work, and what your agents say. | | design |
+| Home: since you last looked, "I'm caught up" | index, /seen | works | "I'm caught up": "You're caught up. What happens from now shows here next time." | | design |
+| Home: New agent | index | works | A New agent link. | | design |
+| Home: ask an agent to rebase a conflicting pull request | index, "Ask to rebase" (posted a comment asking for a rebase onto the target) | missing | The old home offered it on conflicting pull requests; main's home and /agents list conflicts ("planner has conflicts on Rewrite README intro") with only an Open link. A comment on the pull request does the same by hand. | **lost** (small: a pull request comment covers it) | design |
+| Home: decisions asked of you | index (decisions) | remove | Decisions went on purpose (2026-12-16). Covered by GitHub's mechanisms: a review request or an issue assigned/mentioning you, which /agents and home already show. | | collab |
+| Repo standing page | [owner]/[repo]/standing | remove | Now a redirect to the Project's order (2026-12-17). Covered by a Projects view. | | collab |
