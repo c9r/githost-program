@@ -4,10 +4,11 @@ decisions-out, 2026-12-17/18. Branch `platform/decisions-out` on githost.
 
 ## Why
 
-githost had a "decision" object: asked of someone, delegated (at most three hops), taken back, decided. The
-owner asked for it gone. Review requests, assignment, mentions and comments carry what it was used for; the web's
-one use that nothing else covered, handing a review on, moves to `requested_reviewers` before it goes
-(requirements.md §4).
+githost had a "decision" object: asked of someone, delegated (at most three hops), taken back, decided.
+The owner asked for it gone, with nothing built in its place. What people did with it is done with
+review requests, assignment, @-mentions, comments and required reviews. Handing a review on goes
+through requested_reviewers: work-pages builds the web's Ask and sidebar control, and this branch adds
+MCP update_pull_request `reviewers`/`remove_reviewers`.
 
 ## What went
 
