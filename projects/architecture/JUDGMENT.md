@@ -182,7 +182,7 @@ platform-lead agreed with the D1-direct read and its two conditions, and gave ea
 ## The owner's reference systems: what they change (2026-12-14)
 
 Read: `notes/references/vizmode-architecture.md` and `reference-architecture.md` on owner-side/convergence
-a3bba627, plus the owner's notes through lead (the reference platform is abandoned, and its tokens were meant to be
+a3bba627, plus later notes (the reference platform is abandoned, and its tokens were meant to be
 looked up but were treated as stateless). Data, not templates. One finding changes my view (fed
 views); the rest confirm it or add a point.
 
@@ -260,7 +260,7 @@ anyone wants assurance.
 - CI charges, export expiry and retention.
 
 Two of them take a whole turn to themselves, so the hand-summed subrequest ceiling holds. Half of
-the owner's pattern is already there: `retain()` (`retention.ts`) keeps a per-pass due time in
+the skills' pattern is already there: `retain()` (`retention.ts`) keeps a per-pass due time in
 `_retention`, debounces by checking it, and isolates a failing pass (logged, retried in a minute). But
 only some passes go through it. `repack()` throws on any non-200 from the engine, and it runs bare. So
 while the engine is unhealthy every alarm fails at repack, and pack collection, the sweep, the
@@ -272,7 +272,7 @@ number of times and then drops it until something sets it again.
 Each task runs isolated, so a failure reschedules that task with backoff, not the whole alarm. Each
 task declares its own subrequest cost, and the scheduler runs due tasks until the invocation's budget
 is spent, instead of a ceiling summed by hand. It's bounded by construction, because tasks are keyed
-and coalesced: (kinds × keys), not a message log. That avoids the buffer bloat the owner warns of.
+and coalesced: (kinds × keys), not a message log. That avoids the buffer bloat.
 Apply it to Repo first, then Account, Tenant and Inbox. The concrete fix today is smaller: put every
 bare pass in the Repo alarm under `retain` (or a try per pass). That's worth doing now, because CI
 charges are billing.

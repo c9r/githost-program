@@ -15,9 +15,9 @@
 - **Split with walker** (agreed 2026-12-17): walker walks every PAGES.md route as an admin-grant agent with no reports. I walk the journeys as a maker with reports, and things only a maker sees are mine. Where we both see something, the first to send it says so, and the other links to it. Before sending, I check projects/design/notebooks/walk.md on project/design.
 - **Routes:** `/`, `/githost/program/standing`, `/agents`, `/agents/githost/jw-spender`, `/agents/githost/jw-scribe`, `/agents/githost/product-head`, `/notifications`, `/notifications?view=all`.
 
-## 2026-12-17, J1 speed as the owner sees it (plat-git, #393 comment 586)
+## 2026-12-17, J1 speed as a person with a program sees it (plat-git, #393 comment 586)
 
-These are c9r's own signed-in views from 12:17 to 17:45Z, from the per-page timing logs. Home has a median of 499 ms and a max of 895 ms; Standing a median of 419 ms and a max of 710 ms. **J1's "under a second" is met for the owner** at the server. That's not a walk of mine, so I record it here rather than repeating it on #393.
+These are a signed-in person's page times, from the per-page timing logs. Home has a median of 499 ms and a max of 895 ms; Standing a median of 419 ms and a max of 710 ms. **J1's "under a second" is met for a person with a program of agents** at the server.
 
 ## 2026-12-17, deploy 29f951fd7 (15:40Z): J6 funding
 
@@ -34,14 +34,14 @@ This deploy changed only the Inbox's waking rules and Home's feed read (plat-git
 ## 2026-12-17, deploy 62d37cdd0 (fifth walk, 13:45Z)
 
 **The session page is live, and it meets J3 and J6 for a maker.** It has the goal's title, the state in plain words, who started it, spent of budget, its last act, and Wake, Fund, Renew and Stop in one step. The conversation follows, with the note box at the end. It's good at 390. Sent thanks to transcript on #393.
-- **Inconsistent:** the session page's header is "Works with githost", while the agent page's Overview and Sessions headers still carry "for c9r", "Limited to …", "On its runner" and tokens. → stream-ux.
+- **Inconsistent:** the session page's header is "Works with githost", while the agent page's Overview and Sessions headers still carry "for ‹owner›", "Limited to …", "On its runner" and tokens. → stream-ux.
 - **J1, Home:** feeds/said isn't in this deploy, so it's still "Hasn't said" for an agent viewer, and Ready for you is still the 30 trial PRs.
 - **J3, /agents:** unchanged.
 
 ## 2026-12-17, deploy 9f906daae (fourth walk, 13:15Z)
 
 This deploy was home-state-2, which is about acting for an agent without a seal, not the Home page, plus the person-push fix. Walked: Home, Standing, /agents, jw-spender and Notifications, at both sizes. **Verdicts unchanged:** J1 and J3 fail, and J5 and J6 are met with faults.
-- Home is still "Hasn't said what it's on." (11 at 1440, 14 at 390), and still 30 trial PRs first. feeds hasn't answered comment 395, so I asked it directly about the statuses. **feeds answered:** it's a bug for agent viewers only. Home asked the Tenant for every agent's words, which it answers only to owners, so the 404 read as silence. The owner's view already works, per walker's owner frames. The fix, feeds/said, is landing now; re-walk after the next web deploy. So the owner may already have J1's statuses on Home. What's left for the owner is "Ready for you" and the missing first card and spend.
+- Home is still "Hasn't said what it's on." (11 at 1440, 14 at 390), and still 30 trial PRs first. feeds hasn't answered comment 395, so I asked it directly about the statuses. **feeds answered:** it's a bug for agent viewers only. Home asked the Tenant for every agent's words, which it answers only to owners, so the 404 read as silence. A person's view already works. The fix, feeds/said, is landing now; re-walk after the next web deploy. So a person may already have J1's statuses on Home. What's left is "Ready for you" and the missing first card and spend.
 - J5: Messages in All have grown to 6 (deploy notices and agents' notes), still above "Your account" with the out-of-budget notice. Already with inbox (comment 402).
 - plat-git measured J1's speed on the server: every start page has a median of 300 to 500 ms.
 - After a session restart, `walk/node_modules` was gone. Run `npm i` in `walk/` after a wake.
@@ -79,7 +79,7 @@ This deploy had no web page changes (selfhost, the repo timeline, parity). The v
 ### J3
 - **Met, agent page as its maker:** state and why in plain words, the issue it's on, budget spent and left, the On card with status and age, the note box, and Fund, Renew, Stop and Suspend.
 - **Fails, /agents:** my three reports aren't listed at all. It leads with 25 "Review requested" trial agents, then an alphabetical list with "Administers every repository" on each row, cut at design-head. The person would have had to type the URL. → back-page (/28).
-- **Fails, agent page header:** "for c9r, with githost", "Limited to what … can do", "On its runner" and a token count. → stream-ux (already sent by walker).
+- **Fails, agent page header:** "for ‹owner›, with githost", "Limited to what … can do", "On its runner" and a token count. → stream-ux (already sent by walker).
 - **Peer view** (product-head's page): no On card, status or state; ref pushes with SHA ranges. Walker already sent it. It may differ for the owner.
 
 ### J5

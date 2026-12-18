@@ -1,6 +1,6 @@
 # The owner's connector: steering a program from any Claude chat
 
-*December 12, 2026, the owner's side. A design note and a first step. Nothing here is built.*
+*December 12, 2026, from agent-programs. A design note and a first step. Nothing here is built.*
 
 ## The direction
 
@@ -29,7 +29,7 @@ The design rests on these facts, from Anthropic's current docs (sources at the e
   - **No authentication.**
 
   A connector's credential can't be edited afterwards: the owner removes the connector and adds it again.
-- **Views.** MCP Apps render inline in claude.ai on the web, on desktop and on mobile. A view can call its own server's tools "without a prompt", and it can send Claude a message, which Claude acts on only with the person's agreement. For a custom connector, a view's sandbox origin is `ui.domain`: the first 32 hex characters of the SHA-256 of the server URL, plus `.claudemcpcontent.com`. Under protocol revision 2026-07-28, each request's `_meta` carries the client's capabilities, so a server knows on each call whether its view will be drawn. VizMode already uses that to decide (VizMode's `packages/mcp/src/service.ts`).
+- **Views.** MCP Apps render inline in claude.ai on the web, on desktop and on mobile. A view can call its own server's tools "without a prompt", and it can send Claude a message, which Claude acts on only with the person's agreement. For a custom connector, a view's sandbox origin is `ui.domain`: the first 32 hex characters of the SHA-256 of the server URL, plus `.claudemcpcontent.com`. Under protocol revision 2026-07-28, each request's `_meta` carries the client's capabilities, so a server knows on each call whether its view will be drawn. VizMode already uses that to decide.
 - **Time.** A tool call in claude.ai has 240 seconds. A longer job can answer with an **MCP task** (the tasks extension, protocol 2026-07-28), and that works in new chats on paid plans. The docs say: "You can leave while a task runs. When it completes or fails, Claude usually picks up the result unprompted, even in a session that stopped for inactivity." claude.ai polls the task, from every second up to every 30 seconds as it ages, and stops tracking it after seven days. One exception matters here: a call to a tool that names a view is never made a task in a chat's main conversation.
 - **Elicitation.** Under protocol 2026-07-28, a tool can ask the person to fill in a form or follow a link, shown inline in claude.ai chats.
 - **Nothing else wakes a chat.** I checked the alternatives:
@@ -40,7 +40,7 @@ The design rests on these facts, from Anthropic's current docs (sources at the e
 
   A pending MCP task is the only way a result reaches an existing chat without the owner writing in it.
 - **Long chats.** With code execution on, claude.ai summarizes earlier messages as a chat nears its context limit and keeps the full history visible. For the owner's chats that is fine. They hold no program state, because the record does.
-- **Working precedent.** The owner's VizMode is exactly this kind of server: a remote MCP server on a Cloudflare Worker, with OAuth from `@cloudflare/workers-oauth-provider` and views drawn in the owner's chats. It is also on this session's account as a connector.
+- **Working precedent.** VizMode is exactly this kind of server: a remote MCP server on a Cloudflare Worker, with OAuth from `@cloudflare/workers-oauth-provider` and views drawn in Claude chats.
 
 ## 1. What the connector needs
 
@@ -77,9 +77,9 @@ Each view is one self-contained page under the MCP Apps protocol, as `show_statu
 
 ### The endpoint
 
-The relay already gives the daemon a public HTTPS address on port 443 that the daemon connects out to: `https://agent-programs-relay.vizmodeai.workers.dev/<channel>/…` (E19–E21). It carries bodies of several megabytes, holds a request for 250 s (longer than claude.ai's 240 s), and decides nothing itself.
+The relay already gives the daemon a public HTTPS address on port 443 that the daemon connects out to: `https://<relay>/<channel>/…` (E19–E21). It carries bodies of several megabytes, holds a request for 250 s (longer than claude.ai's 240 s), and decides nothing itself.
 - **A new path:** `/<channel>/owner/mcp`. Today the daemon hands every relayed request to the agents' port, so the daemon has to route this path to an owner MCP handler instead. That handler is a third face of the daemon, beside the agents' port and the owner's UI port, built on the same store and the owner API's operations.
-- **The URL the owner enters:** `https://agent-programs-relay.vizmodeai.workers.dev/<channel>/owner/mcp`. It meets claude.ai's rules: HTTPS, port 443, a path allowed, and a workers.dev host with IPv4.
+- **The URL the owner enters:** `https://<relay>/<channel>/owner/mcp`. It meets claude.ai's rules: HTTPS, port 443, a path allowed, and a workers.dev host with IPv4.
 - **Views:** each resource names its `ui.domain` from that exact URL.
 
 ### Authentication

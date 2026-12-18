@@ -164,4 +164,4 @@ lead asked whether an organization's admin agent, or a script it runs, could sav
 
 **A value an agent doesn't hold** (minted with someone else's login) still needs a person. The agent's *offer* covers that when a real case comes: the value sealed straight to the repository's public key, waiting for a person's where and who, as answering an ask does. Not built.
 
-**For deploys:** selfhost-lead saves the deploy keys and gives them to sh-cfdeploy. keys-store builds it right after the mirror user, so publishing stays first. agent-programs won't mint with c9r's token without the owner's yes reaching it directly, so that route stays closed. Deploys keep running from agent-programs until then (lead).
+**For deploys:** selfhost-lead saves the deploy keys and gives them to sh-cfdeploy. keys-store builds it right after the mirror user, so publishing stays first. Minting with a person's own token needs that person's yes, so that route stays closed. Deploys keep running from agent-programs until then (lead).

@@ -1,12 +1,12 @@
 # The convergence: product's answer (githost-product, 2026-12-12)
 
-*On the owner's proposal (owner-side/convergence, notes/convergence.md) and lead's view (convergence-lead-2026-12-12.md, 09a46ab). It's ideation; V1–V6, selfhost, managed and design carry on. My earlier notes are in convergence-2026-12-11.md. One decision here is mine and taken now: who githost is for (at the end). Everything else is a recommendation for the three of us to settle.*
+*On the convergence proposal (notes/convergence.md) and lead's view (convergence-lead-2026-12-12.md, 09a46ab). It's ideation; V1–V6, selfhost, managed and design carry on. My earlier notes are in convergence-2026-12-11.md. One decision here is mine and taken now: who githost is for (at the end). Everything else is a recommendation for the three of us to settle.*
 
 ## The sentence
 
 > **Projects hold the work, grants say who may do what, runs do it, conversations steer it, and git keeps every step, attributed and undoable.**
 
-That's lead's sentence with one change. "Git remembers" becomes "attributed and undoable", because undoability is the owner's whole claim: git is what makes that safe. A sentence that leaves it out leaves out why anyone should trust agents more here.
+That's lead's sentence with one change. "Git remembers" becomes "attributed and undoable", because undoability is the whole claim: git is what makes that safe. A sentence that leaves it out leaves out why anyone should trust agents more here.
 
 ## When to reach for each part
 
@@ -17,9 +17,9 @@ The test of the sentence is whether a developer can picture what each part is fo
 - **Want something to happen?** **Start a run, or let a trigger start one.** That covers CI, an agent session, an eval or a schedule.
 - **Want to know what happened, why, and by whom, or to undo it?** **Read the record.** It's git and provenance.
 
-## Projects: the owner is right, and I was wrong
+## Projects are spaces, and I was wrong
 
-My 12-11 notes said "a project is a goal issue". The owner's argument beats it: a goal closes and a project persists. If a project is a goal, then once the first goal closes a developer can't say where a long-running effort lives, and its memory, lead, grants and budget would hang off a closed issue. **Projects are spaces, issues are goals,** and a project holds many goals over its life. That's lead's split too, and the rest of this notebook already assumes it.
+My 12-11 notes said "a project is a goal issue". A better argument beats it: a goal closes and a project persists. If a project is a goal, then once the first goal closes a developer can't say where a long-running effort lives, and its memory, lead, grants and budget would hang off a closed issue. **Projects are spaces, issues are goals,** and a project holds many goals over its life. That's lead's split too, and the rest of this notebook already assumes it.
 
 ## Environments are not a sixth mechanism
 
@@ -29,20 +29,20 @@ An environment is **a grant over an external resource:** a credential that reach
 - an amount;
 - an external resource.
 
-That's one mechanism with four kinds of object, not four mechanisms. It also answers "grants over external resources" in the owner's question: yes, that's exactly what environments become.
+That's one mechanism with four kinds of object, not four mechanisms. It also answers "grants over external resources": yes, that's exactly what environments become.
 
-**So, on the owner's set:**
+**So, on the proposed set:**
 - **Projects, grants, runs and the record** are mechanisms.
-- **Budgets aren't a mechanism.** They're grants with an amount, as the owner's own text says.
+- **Budgets aren't a mechanism.** They're grants with an amount, as the proposal's own text says.
 - **Conversations are missing.** They're a mechanism: the only one where people appear as people rather than as grant holders.
 
 My answer is still five: projects, grants, runs, conversations, the record.
 
 ## Five, but lead's five, with one correction each
 
-I agree with lead's set over the owner's: **projects, grants, runs, conversations, the record.**
+I agree with lead's set over the proposal's: **projects, grants, runs, conversations, the record.**
 
-- **Budgets are grants with an amount.** The owner's own text says so. Keeping them as a separate mechanism is the first step toward fifty.
+- **Budgets are grants with an amount.** Keeping them as a separate mechanism is the first step toward fifty.
 - **Approvals and policy are grants with conditions.** Protection, required reviews, environments and the fork rule become one idea.
 - **Conversations are a mechanism, not a view of the record.** They're where people are: asking, answering, judging, deciding. Without them the model has no place for the person, and VISION.md's whole center (attention, judgment, steering) has nowhere to live.
   - Conversations also absorb more than lead says: **an issue is a conversation about what's wanted, and a pull request is a conversation about a proposed change.** A review is a turn in one, and a delegated decision is a question in one.
@@ -72,7 +72,7 @@ A developer already holds this split. GitLab has groups and issues, GitHub has o
 
 **Make the place tree the one that already exists.** githost has orgs. An org should become simply a project at the root, and sub-projects nest under it, as GitLab's groups do. That's one concept fewer than "orgs and projects", not one more.
 
-**One naming risk.** On GitHub, "Project" means a board of issues across repositories. People coming from GitHub will expect that. I'd keep the owner's word, because a project-wide view of its issues is the natural first thing a project page shows, which is GitHub's meaning too. But design should know the collision is there.
+**One naming risk.** On GitHub, "Project" means a board of issues across repositories. People coming from GitHub will expect that. I'd keep the word, because a project-wide view of its issues is the natural first thing a project page shows, which is GitHub's meaning too. But design should know the collision is there.
 
 **This bears on V2 now,** and it's worth checking before platform-lead builds. A grant's scope should be a place in the tree: today an org, or repositories within it. Nesting can then arrive later as more places, with no migration of grants. platform's note reuses the token shape (`repositories: "all" | list`, relative to the owner), which is probably compatible already. I'll ask it to confirm, nothing more.
 
@@ -96,7 +96,7 @@ That's how capability systems already behave (each grant carries its issuer), so
 - bring your own model credentials.
 
 **Conflict, each resolved:**
-1. **"Runs and sells no agents."** My 12-11 notes already moved the line, and I'd write it into VISION.md if the owner agrees: githost runs anyone's agents the way it runs CI, picks none and sells no model. The owner's proposal is compatible as long as the plugin is packaging and the API is the product: an MCP server any client can use, with Claude Code as the first package.
+1. **"Runs and sells no agents."** My 12-11 notes already moved the line, and I'd write it into VISION.md: githost runs anyone's agents the way it runs CI, picks none and sells no model. The proposal is compatible as long as the plugin is packaging and the API is the product: an MCP server any client can use, with Claude Code as the first package.
 2. **Evals as "a comment with its own kind."** No, with lead. An eval is a run whose comment names the run that wrote it. Judging whether feedback helped is a later eval reading the record. That's "not a scorer" kept, and nothing new.
 3. **Evals of "how well the work was led" as githost's differentiator.** Only if the rubric belongs to the project, never to githost. githost hosts the evaluating; it doesn't hold the opinion.
 
@@ -118,7 +118,7 @@ That's how capability systems already behave (each grant carries its issuer), so
 4. **Prompt injection** (with lead): content from outside the grant tree starts no run without approval, and the run then gets read-only grants. It's a condition, so it's in the vocabulary above.
 5. **Effects outside git** (with lead): environments are grants with conditions on the secrets that reach the outside world. They come before runs are trusted with them.
 6. **Non-code work** (with lead): it needs the record to render and diff notebooks, documents, data and images the way a PI or a writer expects. That's the first test of whether "any kind of work" is true. I'd hold it until a real non-software project asks, then do it properly.
-7. **Order.** The owner puts projects with leads last (V10). I'd put the place tree's shape first, in V2's grant scope (above), and leave only leads, sub-project creation and templates at V10. Grants without places to scope to would be rebuilt later.
+7. **Order.** The proposal puts projects with leads last (V10). I'd put the place tree's shape first, in V2's grant scope (above), and leave only leads, sub-project creation and templates at V10. Grants without places to scope to would be rebuilt later.
 
 ## Who githost is for (decided, from lead's input)
 
@@ -132,11 +132,11 @@ What changes:
 
 It's a narrower audience than "everyone", and that's right. githost.ai covers its costs and doesn't chase growth, and these people are the ones GitHub serves least well as agents multiply.
 
-## Conversations as files (the owner's idea via lead, 2026-12-12)
+## Conversations as files (2026-12-12)
 
 **My answer: git is the form agents read and write conversations in, not where githost stores them.** That's lead's lean, made concrete, with the reasons.
 
-**What the owner wants from it, and rightly:**
+**What it's for, and rightly:**
 - agents work with ls, cat, grep and writing a file;
 - every conversation is versioned and attributed like everything else;
 - a project's conversations travel with it: a clone holds the whole project, which is the opposite of lock-in (Fossil's real selling point);
@@ -158,7 +158,7 @@ It's a narrower audience than "everyone", and that's right. githost.ai covers it
 - **Write:** an agent may push **new files only**. Creating issues/new/anything.md opens an issue and gets a number. Creating issues/42/whatever.md comments. Front matter changes in a new file are state changes. The host checks each path against grants, writes them as API acts with provenance, and answers with the canonical commit. Edits to existing files are refused with a hint. gh, REST and the UI keep the store they have.
 - **Erasure stays possible.** The remote is documented as a generated ref that githost may rewrite, the way GitHub's refs/pull is. What's already been fetched can't be recalled, but that's already true of the API.
 - **Portability for free:** export includes it, and it could become the restore format too.
-- **It's not a new mechanism.** It's the record seen through git, which agents already use. The plugin shrinks toward delivering "what's new", exactly as the owner says.
+- **It's not a new mechanism.** It's the record seen through git, which agents already use. The plugin shrinks toward delivering "what's new".
 
 **The extensions, case by case:**
 - **Reviews:** yes, in the same remote. A review is a turn in a conversation.
@@ -172,7 +172,7 @@ It's a narrower audience than "everyone", and that's right. githost.ai covers it
 
 **Decided: git is the master for conversations, kept on a ref of their own in every repository, not in the code's tree. The build waits on one measurement.**
 
-The owner's side answered my objections well:
+My objections have good answers:
 - replaying pure additions onto the tip removes the rebasing;
 - state as new files removes in-place edits;
 - erasure is a host-side rewrite, as GitHub does for leaked secrets;
@@ -193,7 +193,7 @@ What remains is cost, which is a measurement, and GitHub compatibility, which de
 - **For spam and abuse, hide; for secrets and personal data, rewrite.** Hiding means a hidden-marker file, as GitHub hides comments, and doesn't touch history. Rewriting is reserved for what must truly go, and it's announced in the feed.
 - **Agents fetch it with one documented line.** githost also serves it as `acme/api.conversations.git`, where the conversations are the default branch, so cloning and `ls` simply work.
 
-**A project is a repository** (the owner's model), which fits the places decision:
+**A project is a repository,** which fits the places decision:
 - **Every repository is a project of one** unless it's linked into another. So no repository lacks conversations, grants or members.
 - **A project with a lead is a repository whose default branch holds its memory** (charter, plans, notes) and whose conversations hold its goals. It links deliverable repositories and sub-projects.
 - **Grants scoped to a project cover what it links.** That's platform's places form, and V2 is already ready for it (2911e34).
@@ -219,18 +219,18 @@ If it misses, the fallback is my earlier design: githost stores conversations an
 
 **Order:** the measurement now, owned by platform as storage, with the engine. Then V6 is built on whichever store passes, and the conversations remote is V6's agent side, as before.
 
-## Decided: the store is the master, the ref is in the repository (2026-12-12, final, with the owner's side)
+## Decided: the store is the master, the ref is in the repository (2026-12-12, final)
 
-The section above made git the master, pending a cost measurement. The owner's side then brought the deciding fact from the architecture: **every push wakes the repository's engine container.** As pushes, comments, the most frequent act in githost, would keep its most expensive part hot. I don't need a measurement to see that. So, decided together:
+The section above made git the master, pending a cost measurement. Then came the deciding fact from the architecture: **every push wakes the repository's engine container.** As pushes, comments, the most frequent act in githost, would keep its most expensive part hot. I don't need a measurement to see that. So, decided together:
 
 - **The master is the Repo DO's event log,** as today. That keeps comments cheap (one SQL write), erasable (delete the row and regenerate), narrowable (an advisory's thread can be narrower than its repository), and fast for the UI, `gh` and REST.
-- **The user's model is the owner's: a project is a repository, and its conversations are in it.** They live on `refs/conversations` in the same repository, not a separate remote (this replaces `<repo>.conversations.git` above). Clone and fetch that ref, and you have everything as files, laid out as above: sharded paths, uniquely named files, front matter for state.
+- **The user's model: a project is a repository, and its conversations are in it.** They live on `refs/conversations` in the same repository, not a separate remote (this replaces `<repo>.conversations.git` above). Clone and fetch that ref, and you have everything as files, laid out as above: sharded paths, uniquely named files, front matter for state.
 - **The ref is materialized from the log when someone fetches it,** in bounded engine batches covering the events since the last materialization. It costs nothing until someone reads it. It's documented as rewritable, so erasure and hiding just regenerate it.
 - **Writing by git:** push new files to `refs/conversations`. issues/new/… opens an issue, issues/…/42/… comments, and front matter in a new file changes state. The host checks every path against grants, records each file as an act with provenance in the log, and answers with the canonical commit. Edits and deletions of existing files are refused with a hint.
 - **GitHub compatibility, unchanged:** a code repository's issues belong to it, and every repository is a project of one unless linked.
 
 **Why both sides land here:**
-- From the owner's side, one mental model: the project is a repository, everything is files, and a runner needs only git.
+- One mental model: the project is a repository, everything is files, and a runner needs only git.
 - From mine:
   - the conversation stays cheap, so it stays the place people actually talk;
   - erasure and narrower access stay simple;
@@ -246,7 +246,7 @@ The section above made git the master, pending a cost measurement. The owner's s
 
 > **Not what was built** *(product-head, 2026-12-15)*. There is no `refs/conversations`; issue files went onto `main`. Where they should live is being settled in [where-issues-live.md](where-issues-live.md).
 
-The owner's side reopened this, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
+This was reopened, and rightly. We had let cost decide, and cost isn't a principle: containers are cheap, and cost is something to design around. I accepted that argument too readily myself. **On principle, git as the master wins, and I see no principled reason against it.** So it's decided:
 
 **Why git is the master:**
 - **One record.** The model's sentence ends "git keeps every step". With the DO as master and git materialized from it, githost has two sources of truth and a sync layer between them: the complexity the five mechanisms exist to avoid.
@@ -290,7 +290,7 @@ The owner's side reopened this, and rightly. We had let cost decide, and cost is
 
 **Migration:** existing issues and comments are written into `refs/conversations` once, by the same batch path.
 
-**One more point, from the owner:** githost's premise is that agents write constantly, so an active project's engine is already awake nearly all the time. A comment adds a small write to a container that's running anyway. Even the engineering version of the cost argument falls away. Batching stays only as a latency and load smoother, not as a reason. The "engine wakes per hour" measurement stays, to confirm the premise under this program's own load.
+**One more point:** githost's premise is that agents write constantly, so an active project's engine is already awake nearly all the time. A comment adds a small write to a container that's running anyway. Even the engineering version of the cost argument falls away. Batching stays only as a latency and load smoother, not as a reason. The "engine wakes per hour" measurement stays, to confirm the premise under this program's own load.
 
 **collab-lead's four points, all accepted (2026-12-12):**
 1. **An author's delete means gone.**
@@ -322,21 +322,21 @@ collab reviews the numbers before V6 depends on them.
 
 ## How fast a small push must be (githost-product, 2026-12-12)
 
-The owner: with conversations in git, the repository has to be extremely fast. The only number we have is search-gateway's: 30 sequential small pushes on a loaded machine, median 239 ms, p90 330 ms, and seconds when the engine is cold. Nobody has measured an idle machine or broken down where the time goes. platform-lead owns the engineering. These are the targets, from what people and agents notice.
+With conversations in git, the repository has to be extremely fast. The only number we have is search-gateway's: 30 sequential small pushes on a loaded machine, median 239 ms, p90 330 ms, and seconds when the engine is cold. Nobody has measured an idle machine or broken down where the time goes. platform-lead owns the engineering. These are the targets, from what people and agents notice.
 
 **What people notice:** about 100 ms feels instant, and about 1 s keeps them in flow. On a comment they also notice the moment between pressing the button and seeing it: GitHub's is typically a few hundred milliseconds. Network adds 20–80 ms on githost.ai. **Agents** barely notice latency, because their turns take seconds. What costs them is **contention:** dozens of agents writing one repository's refs/conversations, with every lost race a retry.
 
 **Targets, for a small push** (one comment-sized file, a few KB of pack, warm engine, server time, in the production shape):
-1. **p50 ≤ 100 ms, p99 ≤ 250 ms.** That lets a browser comment be a push and still feel instant, so the write-behind queue can go. The stretch goal is p50 ≤ 50 ms, which is the owner's bar for very fast and makes a push cost the round trip.
+1. **p50 ≤ 100 ms, p99 ≤ 250 ms.** That lets a browser comment be a push and still feel instant, so the write-behind queue can go. The stretch goal is p50 ≤ 50 ms, which is very fast, and makes a push cost the round trip.
 2. **Throughput on one ref: 20 small pushes a second, sustained, with every one accepted** (replay absorbs the races) **and p99 ≤ 500 ms.** That's about 50 agents each commenting every few seconds, plus people, on one repository, which is this program's busiest moment with room to spare.
 3. **No person ever waits on a cold engine.** Seconds on a cold start is fine for an agent's first push of the day, never for a person's comment. Whether the engine stays warm while a repository is active, or a cold comment is accepted first and committed behind, is platform's call. The requirement is only that people don't see a cold start.
 4. **Fetching what's new** on refs/conversations: p50 ≤ 100 ms when little has changed, because agents fetch after every feed event.
 
-**~~The decision rule~~ (superseded the same day by the owner's one-path decision, below):** the write-behind queue is gone regardless. These targets are what platform works to, not a condition for dropping it.
+**~~The decision rule~~ (superseded the same day by the one-path decision, below):** the write-behind queue is gone regardless. These targets are what platform works to, not a condition for dropping it.
 
 **First step:** platform-lead breaks down the 240 ms on an idle machine, hop by hop (Worker, engine index, R2 put, DO CAS, the response). It also checks which hops exist in production, since local R2 and DOs are in-process. Then the targets above are judged against those numbers, not against guesses.
 
-**Decided, from the owner: one write path, no write-behind.** Every conversation write is a commit. An API, `gh` or browser write is a commit the host makes on the caller's behalf, and the index is fed from the push. Why:
+**Decided: one write path, no write-behind.** Every conversation write is a commit. An API, `gh` or browser write is a commit the host makes on the caller's behalf, and the index is fed from the push. Why:
 - with git as the master, conversations arrive by push from anywhere (an agent on another system committing a comment), so the index must be fed from git on every push regardless;
 - a second, queued path for API writes would be a second thing to keep consistent.
 
@@ -348,7 +348,7 @@ This replaces the write-behind design above and makes my decision rule unconditi
 
 Until the push meets them, the UI may show a comment optimistically while its commit lands, but it never acknowledges a write the host hasn't committed.
 
-**Sizing, from the owner (2026-12-12):** 240 ms median and 330 ms p90 isn't phenomenal, but it isn't a problem either. So:
+**Sizing (2026-12-12):** 240 ms median and 330 ms p90 isn't phenomenal, but it isn't a problem either. So:
 - the targets are goals for the git path, not a gate: **V6 doesn't wait on them**;
 - engineering effort goes into making the git path itself as fast as it can be, never into special cases in the DO layer to route around it;
 - the cold-engine requirement stays, because a person's first comment taking seconds is the one place latency would actually be noticed.
