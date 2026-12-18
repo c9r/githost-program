@@ -5,14 +5,18 @@ requirement is requirements.md §1 and §7 on project/product. The earlier plan,
 worth reading for its causes table and the githostd boundary. This notebook holds what the code showed, what was
 measured, and what was decided. Newest first within each part.*
 
-## Where it stands
+## Where it stands (2026-12-17, evening)
 
-- **Landing 1, a report that changes nothing writes nothing:** branch `platform/agent-life-1` on githost, for
-  platform-head to review. Numbers are below.
-- Next: run transitions in Account (asleep→running costs 80 W today, ≈18 is the target), transcripts at turn ends, then
-  the causes table and the removals (timeline_session, the ending vocabularies, the Claude-named causes).
-- State shape agreed with agents-routes (below). The listing row now lives in the owner's TenantDomain
-  (architect's move), so the agent's on-change push goes auth→Tenant. agents-routes sends the route.
+- **agent-life-1** (runner report 0 W, 6ef6c82a8e): approved by platform-head and waiting on main's gate. Keep it merged
+  with main.
+- **agent-life-retire** (api/2 retire red, a498fa0a21): on GitHub's machines three of four cases pass (person 404,
+  retire again 202, handed_from). The fourth, the creator notified of items handed to it, still fails. The test now
+  says which threads came; read that from the next away run, then fix it.
+- **agent-life-2**: only rows-actions' ONLY= and DETAIL= so far. The run transitions start from it.
+- **Next, in order:** the fourth retire case; the goal's record, history, claim and calls (shape below; not the
+  continue-or-rest part, which waits for runner-lead's tests); then the run transitions on agents-routes' account/run;
+  then parity rows #9, #18 and #19.
+- Everything above is pushed to :7711.
 
 ## For whoever leads the runner side next
 
