@@ -1,6 +1,6 @@
 # What runs the work, and what we call it
 
-*product-head, 2026-12-15. The owner's question, through lead: what is the one thing that runs both CI and agents on githost, and what do we call it? This is about what a person or an agent has to understand. How it's built is in what-runs.md (project/platform) and the runner plan (project/runner). Decided unless it says open. Nothing here is built unless it says so.*
+*product-head, 2026-12-15. The question: what is the one thing that runs both CI and agents on githost, and what do we call it? This is about what a person or an agent has to understand. How it's built is in what-runs.md (project/platform) and the runner plan (project/runner). Decided unless it says open. Nothing here is built unless it says so.*
 
 ## The answer
 
@@ -49,7 +49,7 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 
 ## What an agent finds when it starts
 
-*product-head, 2026-12-15, from the owner's questions, with facts from runner-cloud and plat-md. For githost's machines; on a person's own computer githost prepares nothing.*
+*product-head, 2026-12-15, with facts from runner-cloud and plat-md. For githost's machines; on a person's own computer githost prepares nothing.*
 
 **The machine belongs to the repository, and the home folder belongs to the agent.** A job needs a machine that's right once. An agent that lives there for weeks needs one that's right again after every sleep. So there are two parts, and they last differently:
 
@@ -83,7 +83,7 @@ That's all of it. The machine is the same, how it's prepared is the same, and so
 
 ## Where a new agent runs, and who decides
 
-*product-head, 2026-12-15, from questions the owner was thinking aloud about, through lead. lead split it in two: what the work needs, and what I allow. Keeping the second with the machine is rev-authority's, who confirmed today's rule by reading main.*
+*product-head, 2026-12-15, in two parts: what the work needs, and what I allow. Keeping the second with the machine is rev-authority's, who confirmed today's rule by reading main.*
 
 **Today nobody is asked.** Whoever may start an agent may name any of its owner's runners, and with none named githost picks the online one with the most room (docs/api/runners.md). So an agent in the cloud that may start others can start one on its person's laptop. A container is the agent's own and is thrown away. A laptop has somebody's files and logins on it. Someone who allows "start other agents" with containers in mind hasn't agreed to that.
 

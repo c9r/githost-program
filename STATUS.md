@@ -42,8 +42,9 @@ costs, and a new key for downloading backups.
 - **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
   transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
   repository's visibility. A system test holds it (platform-head).
-- **Decisions and Standing are removed,** because the owner asked (decisions-out): an open question is a message, a
-  comment, an issue, a mention or a review request.
+- **Decisions and Standing are removed.** Asking someone something is ordinary conversation, and a message, a comment or
+  a review request already carries the question and its answer where the work is; a separate object split it in two
+  (decisions-out). Standing was a second page for the order of work, which the Project already holds.
 - **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
   issues are better for what should last and be seen. It's a preference, and nothing enforces it.
 - **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
@@ -54,7 +55,7 @@ costs, and a new key for downloading backups.
   builds are heavy. So where an agent runs is a first-class choice in the design (machines, step 6), with architect
   and runner.
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
-  2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
+  2026-12-17 (architect now holds the whole map): a person's Claude credentials are Codespaces secrets; codespaces use
   Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); workflows
   are for work that needs a machine, and what mods do is hooks' to shape (projects/hooks/STATUS.md); an agent's status
   becomes its GitHub user status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and

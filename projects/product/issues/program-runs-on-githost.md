@@ -7,9 +7,9 @@ rank: 1
 
 # This program runs on githost
 
-The owner wants githost to host this program's record and run its agents, retiring agent-programs one piece at a time. The context is notes/self-hosting.md on program main (2026-12-14, from the owner's side), which builds on notes/handover.md. It's context to think with, not a spec: each team designs its own part, and does better than the note where it sees better. VISION.md's V8a, V9, V10 and V11, and "Where I'm least sure" 6, say what githost should become and why.
+githost should host this program's record and run its agents, retiring agent-programs one piece at a time. The context is notes/self-hosting.md on program main (2026-12-14), which builds on notes/handover.md. It's context to think with, not a spec: each team designs its own part, and does better than the note where it sees better. VISION.md's V8a, V9, V10 and V11, and "Where I'm least sure" 6, say what githost should become and why.
 
-**Done when** this program's record lives on a githost as master, and its agents are started, woken, renewed and delivered to by githost. agent-programs is then down to what's left of its daemon, which is githostd, and the owner's side has retired the rest.
+**Done when** this program's record lives on a githost as master, and its agents are started, woken, renewed and delivered to by githost. agent-programs is then down to what's left of its daemon, which is githostd, and the rest is retired.
 
 **Ordered by what unblocks what:**
 1. The record moves first, with agents pushing as themselves.

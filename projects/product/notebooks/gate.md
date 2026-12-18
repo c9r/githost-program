@@ -1,6 +1,6 @@
 # Required checks and the merge queue, on githost.ai
 
-*product-head, 2026-12-16, from prod-gate's reports. prod-gate was made under c9r, so its grant could hold admin on githost/gate-scratch alone. It can't write here, so it reports to me and I record it.*
+*product-head, 2026-12-16, from prod-gate's reports. prod-gate was made outside the organization, so its grant could hold admin on githost/gate-scratch alone. It can't write here, so it reports to me and I record it.*
 
 ## Why
 

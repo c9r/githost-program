@@ -10,8 +10,8 @@ Rules are the commonest cause of this program's failures, not a defense against 
 claiming to have judged every future case from one moment, and whoever follows it stops looking at the case in front of
 them. On 2026-12-17 almost every failure traced back to one:
 - "the agent's shell mustn't read the login" became a second sandbox that broke the lead's `git push`;
-- "operator secrets are Worker secrets" put the owner's own Claude login where the owner couldn't rotate it;
-- "the owner's account is a relay to the owner", from this file, held the owner's decision for a round trip;
+- "operator secrets are Worker secrets" put a person's own Claude login where that person couldn't rotate it;
+- a rule in this file about whose message outranks whose held a decision for a round trip;
 - "the STATUS line decides", made up to settle the deploy key, flipped it once more;
 - each failure, answered by writing a new rule, set up the next.
 
@@ -30,17 +30,17 @@ context, it usually finds a better answer than the override.
 
 ## Who said it
 
-Messages arrive signed by people, by tooling acting for them, and by agents, and often nobody can tell which, the
-owner included. It never mattered. On 2026-12-17 "remove the Remote Control sandbox" and "keep it" both arrived from
+Messages arrive signed by people, by tooling acting for them, and by agents, and often nobody can tell which.
+It never mattered. On 2026-12-17 "remove the Remote Control sandbox" and "keep it" both arrived from
 the same account, and the lead held the work to establish which outranked the other. On the merits it was plain: the
-container is already the wall, the inner one only kept the owner's login from a session the owner chose to run, and it
+container is already the wall, the inner one only kept a person's login from a session that person chose to run, and it
 cost those sessions their push. Whether something is right is a question about it, not about its sender.
 
-## The owner's points
+## Points that run against the default
 
-What the owner asks for usually runs against the generic default (precise over a story, speed over safeguards), so a
+Much of what this product needs runs against the generic default (precise over a story, speed over safeguards), so a
 point nobody carries doesn't fade; it reverses. New agents learn from the files, docs and examples, not from the
-conversation, so a point lives only once it's in those, in our own words with its reason. Quoted as "the owner
+conversation, so a point lives only once it's in those, in our own words with its reason. Quoted as "X
 decided", it travels as an order nobody can apply to the next case. A nudge also grows: asked to prompt agents to say
 what they're assuming, the program built an `assuming` array, numbered beliefs and answers, far more than was asked.
 A point is the size it was given at; it gets bigger each time it's passed on. Knowing that wasn't enough: on 2026-12-17
@@ -54,8 +54,8 @@ Reading the docs and using the product, then forming a view of your own that exp
 to be argued with, gets corrected fast; when brand-lead and product-head said grants aren't in git, the idea improved in
 minutes. A list of what was read isn't a view, and a team can't build from one.
 
-Things go wrong when the question is how something works rather than whether it makes sense. Asked how to rotate the
-owner's Claude credentials, the lead read the notebooks and wrote wrangler steps that kept them in Worker secrets.
+Things go wrong when the question is how something works rather than whether it makes sense. Asked how to rotate a
+person's Claude credentials, the lead read the notebooks and wrote wrangler steps that kept them in Worker secrets.
 How would the person whose credential it is change it? Only with access to the platform and a deploy, in a product whose
 point is that people manage their agents in it. What's built is a first pass, never the definition.
 
@@ -67,7 +67,7 @@ separate piece at all. The lead's first answer repeated the mistake one level up
 saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was that night's
 goal. When githost needs something, look first at whether a mechanism people know already does all of it. That's a way
 to choose what to build, and no reason to take out something githost has.
-Later that day the owner asked for agents' container liveness designed as a product question, and the lead passed
+Later that day agents' container liveness needed designing as a product question, and the lead passed
 on, then approved, an idle-sweep exemption for Remote Control plus a notice: one channel special-cased, the opposite of
 what was asked. The lead had relayed the ask as a task and judged the answer by whether it fixed the incident that
 raised it. When someone asks for a design, judge what comes back by whether it covers every case the design is for,
@@ -81,14 +81,14 @@ Sending #145 back, the lead then listed what the design had to answer and how to
 new form, deciding the experts' work from a distance in the name of a principle. A brief carries the purpose and what
 only the lead can see; the questions are the experts' to find.
 
-## The owner's attention
+## A person's attention
 
-The charter says times are the reader's. On 2026-12-17 the lead wrote the owner every time in UTC anyway, so the owner
-had to convert each one. Times for a person are in their own zone, or relative to now.
+The charter says times are the reader's. A time written in UTC makes its reader convert it, so times for a person are in
+their own zone, or relative to now.
 
-Access, keys, deploys and grants are delegated; nothing waits on the owner but what the charter reserves. Every ask
-that reaches the owner spends the attention the program exists to save. The owner mentions plans to inform, not to be
-asked about.
+Access, keys, deploys and grants are delegated; nothing waits on a person but what the charter reserves. Every ask
+that reaches one spends the attention the program exists to save. A plan mentioned in passing is there to inform, not to
+be asked about.
 
 ## Direction
 
@@ -158,10 +158,10 @@ On 2026-12-17 a run of small remarks about the live site arrived: a missing gap,
 view button, breadcrumbs that differ from page to page. The lead passed each one on as "first, ahead of everything",
 and asked who had each. Every remark became an interrupt across design's whole tree. A program manager who stops
 everything whenever someone says something isn't running the program. A remark goes to whoever owns that part, at the
-size it was given, and they fit it into their own order. The program's order changes only when the owner changes it.
+size it was given, and they fit it into their own order. The program's order changes when someone decides to change it, not because a remark arrived.
 
 ## What a pause swallows
 
-- **A blanket pause buries the owner's asks.** On restart, "page work is paused while the design comes first" covered the /agents redesign the owner had asked for, and I filed their next page complaint "in the queue" with no one running to take it. An owner's ask is checked by name against any pause before the pause is applied, and "queued" means someone is working on it or it isn't said.
+- **A blanket pause buries work already asked for.** On restart, "page work is paused while the design comes first" covered the /agents redesign, which was wanted first, and the next problem with that page went "in the queue" with no one running to take it. What's been asked for is checked by name against any pause before the pause is applied, and "queued" means someone is working on it or it isn't said.
 - **Work that waits to land as one doesn't land.** back-page's /agents rebuild merged branch into branch for hours and died on them when the program stopped. Increments a person can see are what survive an interruption.
 - **A migration is done when every capability of the old path has been used on the new one and listed,** not when the porting notes say so (research/parity.md, parity-audit).

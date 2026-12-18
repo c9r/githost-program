@@ -36,8 +36,7 @@ githost/githost's shape), and I take those as met.
 **How:** `notebooks/scripts/maintenance-load.ts` runs `pnpm serve:system` (the real native engine), seeds one
 repository (2,000 files, 300 commits), and times a small push, a fetch into a stale clone and a fresh clone: 6 times
 quiet, every ~30 s during 8 minutes in which 4 writers push all the time (commits to main with rebase on refusal, and
-branches made, force-pushed and deleted, about 85 pushes a minute), and 6 times once it's quiet again. Local, on the
-owner's machine, so absolute times are only comparable with each other.
+branches made, force-pushed and deleted, about 85 pushes a minute), and 6 times once it's quiet again. Local, on one shared machine, so absolute times are only comparable with each other.
 
 | | push median / worst | fetch median / worst | clone median / worst |
 |---|---|---|---|

@@ -14,8 +14,8 @@ none was run. Those worth having now have a branch, named here, so their owners 
 | `feat/deployments-whole-commit-id` | The last piece of Deployments (branches.md 7): a self-hosted deploy is recorded under its whole commit id, which GitHub's Deployments filter by. Main has no Deployments | conflicts in 1 file | parity-land, with branches.md 7; it replaces proposal/plat-deployments/1 and /2 |
 | `fix/selfhost-ref-stop` | Stopping `pnpm selfhost --ref` stops the deploy it started. Nothing on main passes the signal on | yes | to land: selfhost-lead, once a `--ref` deploy that asks a question in the terminal is shown not to hang, since the run it hands over to has a process group of its own |
 | `fix/selfhost-only-step-name` | With `--only`, the build step names the one Worker it builds. Main says "Build every Worker" | yes | to land: selfhost-lead, with the branch above |
-| `feat/codespace-tunnel-trial` | A way to try `gh codespace ssh` and `cp` against githostd on one machine, with the tunnel it needs (branches.md 2) | yes | keys-lead, with branches.md 2 |
-| `docs/status-words` | The docs and README say what a status is instead of "where the work stands", and say what a grant allows now. Main still has the old words in several places | yes, rebuilt | to land: brand-lead, who rebuilt it on main as `3d40f6b7e7`, which replaces `c22c47d574` |
+| `feat/codespace-tunnel-trial` | A way to try `gh codespace ssh` and `cp` against githostd on one machine, with the tunnel it needs (branches.md 2) | yes | platform-head, to judge with branches.md 2: `gh codespace ssh` and `cp` are platform's, and the ports in progress may already cover it |
+| `docs/status-words` | The docs and README say what a status is instead of "where the work stands", and say what a grant allows now. Main still has the old words in several places | yes, rebuilt | to land: brand-lead, who rebuilt it on main as `04939d9e08`, which replaces `c22c47d574` and proposal/brand-lead/plain-status |
 
 ## On main
 
