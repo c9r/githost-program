@@ -175,12 +175,12 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     await p.fill("#secret-value", v1);
     if (page.level === "organization") await p.check('input[name="visibility"][value="selected"]');
     if (page.level !== "repository") await p.locator('input[name="repo"]').first().check();
-    // githost's own fields, where the API keeps them (secrets-page.ts GITHOST_FIELDS).
-    if ((await p.locator('input[name="agents"]').count()) > 0) {
+    // githost's own: which agents, on a person's; held back, on a Codespaces secret.
+    if (page.level === "user") {
       await p.check('input[name="agents"][value="selected"]');
       await p.locator('input[name="agent"]').first().check();
     }
-    if ((await p.locator('input[name="held"]').count()) > 0) {
+    if (kind === "codespaces") {
       await p.check('input[name="held"][value="1"]');
       await p.fill("#secret-hosts", "api.cloudflare.com");
     }
@@ -192,8 +192,17 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     // Update: a new value and another selection.
     const kept = await api<{ total_count: number }>("GET", `${apiOf(page.path)}/${name}/repositories`, session).catch(() => undefined);
     if (page.level !== "repository") expect(kept?.total_count === 1, `${label}: the API has it for one selected repository (${kept?.total_count})`);
+    type Kept = { held_back?: { hosts: string[] } | null; agents?: string };
+    const read = () => api<Kept>("GET", `${apiOf(page.path)}/${name}`, session);
+    const heldIs = async (hosts: string) => kind === "actions" || (await read()).held_back?.hosts.join(" ") === hosts;
+    expect(await heldIs("api.cloudflare.com"), `${label}: the API has it held back to its host`);
+    if (page.level === "user") {
+      const chosen = await api<{ total_count: number }>("GET", `${apiOf(page.path)}/${name}/agents`, session);
+      expect((await read()).agents === "selected" && chosen.total_count === 1, `${label}: the API has it for one selected agent (${chosen.total_count})`);
+    }
     await form(editPath);
     await shot(`${slug}-05-update`);
+    if (kind === "codespaces") await p.fill("#secret-hosts", "api.cloudflare.com\n*.example.com");
     await p.fill("#secret-value", v2);
     if (page.level !== "repository") {
       const boxes = p.locator('input[name="repo"]');
@@ -202,6 +211,7 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     await p.click('button[value="save"]');
     await p.waitForURL((u) => u.pathname === list);
     expect((await flash()).includes(`${name} updated`), `${label}: updated (${await flash()})`);
+    expect(await heldIs("api.cloudflare.com *.example.com"), `${label}: the API has its two hosts after the update`);
     // Delete, confirmed in place.
     await p.click(`a[aria-label="Delete ${name}"]`);
     await shot(`${slug}-06-confirm-delete`);
@@ -260,9 +270,9 @@ for (const [w, s] of sizes) {
   await p.goto(BASE + link);
   await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
   const held = p.locator('input[name="held"][value="1"]');
-  const heldSaid = (await held.count()) > 0 ? await held.isChecked() : (await p.getByText("can’t be held back here yet").count()) > 0;
+  const heldSaid = await held.isChecked();
   const picked = await p.locator('input[name="repo"]:checked').count();
-  expect((await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && heldSaid && picked === 1, `prefill link fills the name and the repository (${picked}), and held back is chosen or said to be missing (${heldSaid})`);
+  expect((await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && heldSaid && picked === 1, `prefill link fills the name and the repository (${picked}), and chooses held back (${heldSaid})`);
   await frameOf(ctx, p, "ines-ask-link-1440-light");
   await p.fill("#secret-value", "made-up-asked-" + randomBytes(4).toString("hex"));
   await p.click('button[value="save"]');
@@ -271,6 +281,16 @@ for (const [w, s] of sizes) {
   expect(f.includes("Replied on"), `saved from the link, replied (${f.trim()})`);
   const comments = await api<{ body: string; user: { login: string } }[]>("GET", `/api/v3/repos/ines/orbit/issues/${issue.number}/comments`, ines.token);
   expect(comments.some((c) => c.body.includes("CLOUDFLARE_API_TOKEN") && c.user.login === "ines"), `the issue has ines's reply: ${JSON.stringify(comments.map((c) => c.body))}`);
+  // The model login with its choices left alone: all her agents, held back to Anthropic's API.
+  await p.goto(`${BASE}/settings/codespaces/secrets/new?name=ANTHROPIC_API_KEY&repo=ines/orbit`);
+  await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+  await frameOf(ctx, p, "ines-model-login-1440-light");
+  await p.fill("#secret-value", "made-up-model-" + randomBytes(4).toString("hex"));
+  await p.click('button[value="save"]');
+  await p.waitForURL((u) => u.pathname === "/settings/codespaces");
+  const login = await api<{ agents: string; held_back: { hosts: string[] } | null }>("GET", "/api/v3/user/codespaces/secrets/ANTHROPIC_API_KEY", ines.session);
+  expect(login.agents === "all" && login.held_back?.hosts.join(" ") === "api.anthropic.com", `the model login starts for all her agents, held back (${JSON.stringify(login)})`);
+  await frameOf(ctx, p, "ines-list-1440-light");
   await ctx.close();
 }
 

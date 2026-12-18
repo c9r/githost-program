@@ -18,9 +18,13 @@ and the pages. Not landed. Waiting on its suites and on the browser walk.
   and organization routes ask for; the walk checks it.
 - **The browser seals the value** (libsodium's sealed box, `lib/secrets/seal.ts`) to the level's public key. The
   field has no `name`, so without the script nothing typed is sent, and the page says why.
-- **Held back and "which of my agents" are built and switched off** (`GITHOST_FIELDS` in `lib/secrets/secrets-page.ts`).
-  main's API ignores `held_back`, so offering it would put a value in the environment that its owner was told is held
-  back. They go on once secrets-held's fields are on main.
+- **"Which of your agents" lands with or after secrets-held/4.** Before it, taking an agent off the model login
+  doesn't stop that agent's Claude Code from using it, and the page would let someone think it had. /1 is stacked on /4.
+- **Remote Control's login takes no choice of agents and no holding back** in the form: it goes to the agents Remote
+  Control is on for, which each agent's page says.
+- **A new model login saved with its choices untouched** takes the API's default (all the person's agents, held back
+  to Anthropic's API), which the form's hint says.
+- **A selection larger than the form shows** can't be changed there; a save leaves it alone.
 - **An agent asks with a link** that fills the form in: `?name=&held=1&hosts=&repo=owner/name&thread=owner/repo%23N`.
   Saving replies on the thread as the person who set it. A reply that fails doesn't undo the save; the page says so.
 - **An organization's Actions secrets have an object of their own** (`o<org id>`), running the Codespaces aspect's
@@ -48,4 +52,4 @@ repository's.
 **Missing:** GitHub lists the organization's secrets that reach a repository on that repository's page. That needs
 `…/actions/organization-secrets`, which githost doesn't have.
 
-**Next:** the walk and its pictures; then held back and agent selection on top of secrets-held.
+**Next:** the walk and its pictures.
