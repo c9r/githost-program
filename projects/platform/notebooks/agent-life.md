@@ -5,17 +5,31 @@ requirement is requirements.md §1 and §7 on project/product. The earlier plan,
 worth reading for its causes table and the githostd boundary. This notebook holds what the code showed, what was
 measured, and what was decided. Newest first within each part.*
 
-## Where it stands (2026-12-17, evening)
+## Where it stands (2026-12-18)
 
-- **agent-life-1** (runner report 0 W, 6ef6c82a8e): in platform-head's train (platform/train-1). Not walked on a page
-  yet: a runner's "last seen" and disk after the change still need a look on a served githost.
-- **agent-life-retire**: has the train merged in. All four cases are fixed in code; the fourth has passed only as a unit
-  test so far, and its retire shard is running on GitHub. Land it once that's green.
-- **agent-life-2**: only rows-actions' ONLY= and DETAIL= so far. The run transitions start from it.
-- **Next, in order:** land retire; the goal's record, history, claim and calls (shape below; not the
-  continue-or-rest part, which waits for runner-lead's tests); then the run transitions on agents-routes' account/run;
-  then parity rows #9, #18 and #19.
-- Everything above is pushed to :7711.
+- **agent-life-1** (runner report 0 W): in platform/train-1, which isn't on main yet. Not walked on a page: a runner's
+  "last seen" and disk after the change still need a look on a served githost.
+- **agent-life-retire-2** (272c538950): the retire fixes alone, on main's tip. It replaces agent-life-retire, which had
+  the train merged in and would have landed it too. Types, lint, format and rest's suite pass. Its retire shard and
+  notification tests are queued on GitHub. It lands when they pass. No migration, nothing stored dropped.
+- **agent-life-3**: the goal record at the agent's Account (apps/auth/src/goal), its REST routes, client, docs and a
+  `goal` shard that walks it. Types and lint pass; tests are still being run, and the shard hasn't run at all. It was
+  cut from the train, so it has to move onto main alone, like retire. Not in it yet: the `account/goal` fact.
+- **Next, in order:** land both; then `/goal/turn` and `/goal/rest`; the `account/goal` fact; run transitions; the
+  transcript append's third row; parity rows #9, #18 and #19.
+
+## Promised to others, not built
+
+- **hooks-goal**, at the agent's Account: `POST /goal/turn {nudged?}` gives {sentence, version, state} and counts nudges
+  on the live session's row. `POST /goal/rest {version, as, on, person_only, wake_at}`: idle or stalled moves the goal's
+  state and tells whoever set it once; waiting keeps what it rests on. An older version is ignored.
+- **wake_at** gets a column of its own: ending.ts reads any `waitsUntil` as a Claude usage limit.
+- **agents-routes**, with the run transitions: an optional `about: {kind, id}` on a run (the repository of a failed fetch,
+  once githostd sends it as a field), and the cause waiting-for-answer, after an hour resting on a person alone, with
+  one message to the supervisor.
+- **Transcript append:** 3 W on main against a ceiling of 2, measured by githostd-edge on a served githost. The rows are
+  the part, the Transcript row and TranscriptTail. The tail could be columns on the Transcript row, if its other
+  readers don't then carry the bytes; its migration has to carry the stored tails across.
 
 ## For whoever leads the runner side next
 
