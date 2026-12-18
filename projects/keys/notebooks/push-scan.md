@@ -1,6 +1,6 @@
 # Parity row #28: push protection in GitHub's shape, and `security_and_analysis`
 
-*push-scan, 2026-12-17. Built on githost `proposal/push-scan/1`; its walk and tests aren't finished, and it isn't on main.*
+*push-scan, 2026-12-18. Built on githost `proposal/push-scan/1`; its walk isn't finished, and it isn't on main.*
 
 ## What it does
 
@@ -33,3 +33,16 @@
 - **Alerts aren't built.** GitHub's carries the secret, and githost keeps only a hash.
 - **GH013's frame is from memory.** GitHub's docs show only the per-secret block, which matches. A real refusal from
   github.com would settle the rest.
+
+## The walk so far
+
+On a running githost on GitHub's Linux machine, with git, gh, curl and Chrome:
+
+- **Seen working:** `git push` of a planted token refused with GH013; the unblock page, which is a 404 to the site's
+  administrator and to a signed-out visitor; the bypass taken there, and the same push then landing;
+  `security_and_analysis` read with curl and changed with gh; a 422 for disabling `secret_scanning`; a push landing with
+  push protection off.
+- **Not walked yet:** a live token let through and then failing a call; the settings page; the bypass with curl.
+- **What it found:** the refusal and the unblock page said `config.env`, not `config.env:2`. The Repo's parse of a
+  receive's outcome (`git-messages.ts` `tokensOf`) lists a token's fields one by one and left out `line`. The tests had no
+  line in the engine's answer, so they passed. The fix is committed, and neither its test nor the walk has run on it.
