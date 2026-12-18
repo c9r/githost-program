@@ -122,6 +122,10 @@ sandbox on your machine, not enforced by githost".
   mention, and assign an issue to an existing agent, which starts it on that agent's own budget, and the agent's page
   says "started by mod <name> in <repo>". Every act reads "mod <name> in <repo>, on <event> by <who caused it>".
   Landing or changing `register.ts` needs admin on the repository, as changing workflows does.
+  - **A reader can tell a mod wrote it, and who answers for it:** each act is marked as a mod's, links to the mod's code
+    in `register.ts`, and names who last changed that mod (from git), who answers for it.
+  - **What mods do today keeps working while this changes:** the move to the mod's own identity lands with every
+    existing mod still acting, and nothing a mod did yesterday stops silently.
 - **Tokens a person makes for their own tools** are GitHub's fine-grained tokens, with GitHub's form. Agents don't need
   them: an agent's credential carries its access as set out above, with no permission list of its own.
 
