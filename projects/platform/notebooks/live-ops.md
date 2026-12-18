@@ -2,28 +2,20 @@
 
 ## Where it stands
 
-- **Images: done.** Pushed to the account's registry and read back after each push, built with
-  build-image.ts's flags (linux/amd64, `--provenance=false`): engine `src-730803b6c77e8d37f2358410`,
-  agent `src-0a12b2a57aadba59273116cb`, agent-web `src-90583a1907d44e9c5f9f13f1`. runner was
-  already current. backup was not: main's `src-9144f70dc0da90384c42fdda` isn't in the registry, and live runs
-  `src-a48d52b3f04d44686a01d845` (@e521198c); backup-proof has that. The image inputs are unchanged from 17c83c01a0 through 4eaede09d4, so these
-  are the images for every one of those commits. agent-programs has the tags. The deploy that changes
-  only images is `pnpm selfhost --host githost.ai --prefix gh --keep-live --keep-images --new-images engine,agent,agent-web`.
-- **Ratelimit migrations and floor: landed** on main as 4eaede09d4 (platform-head merged
-  platform/live-ops-1).
-- **4eaede09d4 is live** (deployed by someone else at about 17:35 PT), and gh-engine's version pins the
-  three images above, so item 1 holds on githost.ai itself. Its walk was dropped.
-- **Next: the comment-author deploy.** Once the forged-comment fix lands on main (on or after
-  635881dda8), walk it on a seeded serve:system under `turn.ts --first`: repeat the spoof and see the
-  comment attributed to the pusher, then open a person's profile signed out (635881dda8's fix). Then
-  send agent-programs the head with `--keep-images` (nothing in the image inputs changed after
-  4eaede09d4). The floor moves to 4eaede09d4 in the same change, naming both destructive migrations live since
-  ab9c958a33: auth ratelimit/0003 and auth session/0012 (which drops SessionListed; shipped, never to be edited).
-- **Backup image: pushed** for main 4893d3dc58, `src-50da543bbabf3195b3a97768` @sha256:9715f3454d5d…,
-  read back from the registry; the container itself wasn't run. Its deploy needs `--new-images backup`
-  beside `--keep-images`. backup-proof and selfhost-lead own the deploy.
-- **Still to build when it lands:** wiki-1's images.
-- **Backups:** went to selfhost-lead. I found nothing on them before the handoff.
+- **Live:** fda2bceae0 since 14:13 PT on 2026-12-18. Its backup image is the one that commit computes
+  (`src-ee793b133fcfe3b836f4027e`). Its engine, agent and agent-web images are older than that commit's
+  own tags, which are in the registry: engine `src-124cb0b93cea169031a4d1c4`, agent
+  `src-e53805f893fb7c3f785bec5f`, agent-web `src-bfa37af446b39be3089cf848`. What they lack isn't worked out.
+- **Done:** ratelimit 0001 and 0002 restored with 0003 dropping the tables, and the floor at ab9c958a33.
+- **Next deploy: a fix from comment-author, on its own head.** Not on main or live. Its first migration
+  (record/0016) failed on main's schema, and a corrected one is coming. When it does: run the migration on
+  main's schema in SQLite, add the floor commit from platform/live-ops-3, then walk it.
+- **The walk, in two turns:** the first seeds today's live code and keeps its data. The second starts the
+  fix on a copy of that data, so the migration meets rows the old code wrote.
+- **Floor:** the next one is fda2bceae0, with seven destructive migrations (listed in the commit on
+  platform/live-ops-3). It goes with that deploy.
+- **After it: the train,** once on main. It drops the download links' columns (transcript/0004).
+- **Backups:** selfhost-lead's and backup-proof's.
 
 ## What I found, and why
 
@@ -44,3 +36,6 @@
 - **Disk:** the three builds took about 16 minutes and left about 6 GB of build cache. The local
   images are removed. A `docker buildx prune --filter until=1h` meant for my cache instead removed
   740 MB of older unused cache. That cache is regenerable, but it wasn't only mine.
+- **A typecheck and a clean cherry-pick say nothing about a migration's SQL.** Loading the repository's
+  migration files into SQLite in order, then the new one, finds a missing column in a second. Starting the
+  new code on data the live code wrote finds the rest.
