@@ -21,12 +21,6 @@ Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
    (delivery); messages dated on delivery.
 4. Then the agents pages' needs (agents-routes, agent-life's goal), main's gate, the rebuild steps.
 
-**What leaves main:** only what the owner asked to go (decisions, Standing), or what something live already does
-entirely. Whether GitHub has a thing is not the test. Direct messages, goals (with the `goal` reason), path watches
-and early overlap warnings stay (MECHANISMS.md 9bbdcfbcf). Every other removal (watch_done, the built-in watch,
-actions/events, search-index admin, the file-board backend, access-1's inheritance change, the timeline copy of
-messages) is held until lead has read parity-audit's list.
-
 ## Where each step stands
 
 | Step | Who | State |
@@ -44,13 +38,12 @@ graphql-gh (new worker): gh's GraphQL gaps (repo list, release, label, pr view/s
 org or an agent's owner). parity-land: agent databaseId Int overflow (agent-ids-int; parity-audit's gravest), then the
 gh issue edit label+assignee compare-and-set race. events-log: webhook label/milestone/member/branch_protection_rule
 events, and /users/{u}/events in place of the agent activity feed. access-set: rulesets read and write.
-decisions-out: decisions' removal (the owner asked). Mirror stays (keys-lead
-withdrew). parity-land after its two: repository Watch and subscriptions (wrong answer first). api-green: update-branch.
+decisions-out: decisions only. parity-land after its two: repository Watch and subscriptions (wrong answer first). api-green: update-branch.
 Messages to §6: events-log (both ends' Inboxes, 90 days then R2), delivery (wake, carry, 20 recipients),
 transcript-guard (who may read). Path watches' match: events-log. agents-routes: "Said to it", the chain-only read of what was addressed to an
 agent. Unstaffed still: account and org rows, admin memberships, thread subscription, search user:/org:.
 #1 wiki-platform (with design's wiki-pages; platform half first); #2–3 codespaces (devcontainer reader first); #7, #10,
-#12, #13, #29, #30 parity-land; #17 was landed as docs at fa42aff0ba, now superseded by decisions' removal; #8 delivery
+#12, #13, #29, #30 parity-land; #30 landed ab6148d4bf; #17 superseded by decisions' removal; #8 delivery
 (assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
 with events-log, agent-life and delivery.
 
