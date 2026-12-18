@@ -2,14 +2,23 @@
 
 *reach-review, from 2026-12-17. Under design-chief.*
 
-## Where it stands
+## Where it stands (2026-12-17, paused on design-chief's usage order)
 
-- **Review threads' reach** is built on githost branch `proposal/reach-review/1` and typechecks. It isn't landed:
-  it goes through away.ts --all, then main, then gets looked at signed in on a running githost.
-- **"Woken by" on a session page** is built on the same branch, from what auth already records
-  (Session.wokenBy and wokenAt). "From which comment" waits on platform: delivery's `triggers` on the
-  wake message (platform/delivery-1b), and agent-life's trigger on the run. agent-life sends the
-  field and route when it's on a branch.
+- githost branch `proposal/reach-review/1` (674096c7f8, on main 3532a74717) holds two commits:
+  - 10370e4cdc, review threads' reach: the line under the review note, line comment and reply,
+    plus the reviews' and line comments' marks;
+  - 674096c7f8, "Woken by ines ‹time›" on a session page, from auth's wokenBy/wokenAt.
+  Web's typecheck and astro check pass.
+- away --all on 10370e4cdc: everything green but two checks, neither in my files:
+  - web's `gaps.test.ts`: the parity record's anchors into auth and repo;
+  - repo shard 2: "counts the owner's agents' events…".
+  A run on bare main (3532a74717) checks whether main is red on the same two. It's GitHub run 50199925198.
+- Next:
+  1. If main is red on the same two checks, rebase, land both commits, and tell design-chief.
+  2. Look at the pages whole. The driver is in reach-review's $TMPDIR/look/look.ts: it serves the demo,
+     sends a review mentioning builder-7 and scout, replies on a line thread, wakes scout's session by hand, and
+     captures screencast frames at 390 and 1440, light and dark. The shots then go to design-chief and parity-audit (row #36).
+  3. When agent-life sends the trigger's field, add "from her comment on ‹title›" to the session line.
 
 ## What the earlier work was, judged against main
 
