@@ -183,3 +183,21 @@ list, a global /issues page, and Update branch on a pull request.
 1c5f4a50e1). Next: read the away --all result (GitHub run 50198959490) and main's own run on the
 checks red before (50198957111: test:system, tenant-domain, web unit). Land if mine are green and
 any red is main's too. Then shots to design-chief and the row, SHA and shots to parity-audit.
+
+### Reviewers, and one stack (2026-12-17, later)
+
+**Where it stands:** githost proposal/work-pages/8 is /6 and the Reviewers control (/7), stacked on
+main e84288eca4. One GitHub run covers every suite and the typecheck. Next: land it when it adds no
+failure, use it signed in on team-seed's :8823, then send design-chief the SHA and shots, parity-audit
+the empty-state row, and decisions-out the SHA.
+
+- **Reviewers:** Request, Withdraw and Request again in the pull request's sidebar, over
+  `requested_reviewers`, for the author or whoever may triage. Teams aren't offered yet: the form
+  sends account ids, and a team needs its own id looked up.
+- **Ask in the review form** is unchanged in this landing. The follow-up: with no decision held, it
+  requests a review and withdraws the asker's own request. A held decision is handed on as today.
+- **/6 on its earlier base** (2cc2f2ef67): web, test:web, cargo and the rest were green. Red were
+  tenant-domain ("counts the owner's agents' events…") and test:system's kept-tip tests; main
+  1c5f4a50e1 failed the same ones. Check again on the new base before landing.
+- **A trap:** rebasing conflicts on the parity citations' line numbers. Skip that commit and run
+  `node scripts/parity-repoint.ts` again.
