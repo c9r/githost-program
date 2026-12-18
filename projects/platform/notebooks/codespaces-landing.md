@@ -8,6 +8,10 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 - **Landing 1, `platform/codespaces-1` (githost):** cs-devcontainer/1 merged onto main. Pushed, **not yet tested.**
   The machine's disk filled (2026-12-17), so pnpm install and tests are held until there's space.
+- **The agent-container stand-in, `platform/agent-containers-1` (githost):** pushed and typechecked, not walked yet.
+  It exists because "done" now means used for real, and nothing local ran githost's own agent container. Both the
+  devcontainer walk (tests/system/walk-devcontainer.ts) and every later codespace walk need it. See below.
+- Landing 1's typecheck and lib tests pass (12/12). Repo's vitest is queued for a machine turn.
 - Landings 2 and 3 are planned below and not started.
 
 ## Landing 1: the devcontainer reader (row #3)
@@ -50,11 +54,31 @@ what changes:
 Landing order: (1) the reader; (2) the REST resource over the recorded state, built on agent-life-1's report
 comparison; (3) Dev Tunnels and ssh/cp; (4) the idle timeout and ContainerDomain's heartbeat removed.
 
+## The agent-container stand-in
+
+- `GITHOST_AGENT_CONTAINERS=1` on serve:system makes ContainerDomain build a stand-in Container
+  (apps/engine/src/agent-container-stand-in.ts) wherever the platform binds none. The stand-in drives
+  scripts/agent-container-host.ts on loopback, which `docker run`s a githost-agent image (default `githost-agent:main`,
+  already on disk) with the start's real environment. The checkout's Linux githostd (scripts/agent-githostd.ts, built in
+  githost-agent:box with the shared `gd-target` and `gd-cargo` volumes) and plugin are mounted over the image's.
+- The container's calls to `gateway.internal` and the login door come back to the host, then to the engine's
+  `AgentContainerDoor` (a direct socket, behind a secret), then to ContainerDomain, which answers them with the Fetcher it
+  intercepted for that host, as the platform's intercept does. The machine door's port is proxied, WebSockets included.
+- Not covered: HTTPS key intercepts and instance sizes. `running` is what the object last heard, refreshed on wake.
+- Containers are named `githost-ac-*`, and the host removes them and their volumes when it stops.
+- Its users: agent-life (step 5 walks), runner's githostd-edge (who writes the fake `claude` against the
+  `GITHOST_AGENT_CLAUDE` mount) and cold-start.
+
 ## Seams agreed
 
 - **agent-life (2026-12-17):** doesn't touch tellPrepare or the job shape. Codespace transitions ride
   RunnerQueue.Report as `machine?: {state: "Starting"|"Available"|"ShuttingDown", since, idle_timeout_minutes}`,
   compared in noteHeard. agent-life's typed session fields go on the session entries, so the two don't clash.
+- **runner-lead (runner's lead, back 2026-12-17):** githostd's idle decision and its `machine` reports are runner's
+  (githostd-edge). The server side is codespaces': noting `machine`, how githost sets the timeout, and ContainerDomain's
+  60 s check. Snapshots (#6) are runner's.
+- **agent-life:** compare `since` only together with the state. A write happens only when (state, idle_timeout_minutes)
+  changes.
 - **Audit rows:** parity-audit records outcomes. Tell it the row, SHA and outcome.
 
 ## Assumed, not checked
