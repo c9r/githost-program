@@ -72,6 +72,21 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
 - Local, on backup-proof/1: tests/backup/upload 9/9 (incl. read-back with a damaged and a short pack), client 16/16,
   lib backup-run 11/11, engine backup-egress 19/19, backup-workerd 3/3, api admin-backup 7/7 (vitest), tsc clean.
 
+## Which backup code githost.ai runs (2026-12-18)
+- The live backup image is githost-backup@sha256:e521198c…, tag `src-a48d52b3f04d44686a01d845` (live-ops read the registry
+  over the OCI API: 14 githost-backup tags, one on that digest). Main's tag is `src-9144f70dc0da90384c42fdda`, not in the
+  registry.
+- A tag is images.ts's hash of the Dockerfile and the blobs it copies (plus .dockerignore). Recomputing it for every commit
+  that changed those inputs since 12-12 reproduces main's tag exactly, and maps all 14 registry tags to main commits.
+  **`src-a48d52b3…` is 1ad615d993** (12-17 14:56Z, "Merge githost/port-backup-auth's landing").
+- 1ad615d993 → main differs only in packages/lib/src/backup-run.ts (0823381408: the error scrubber's regexes made linear).
+  The Container imports that file for types only, which Node strips. So **the live run is main's backup code in
+  behaviour**: no sha256, "already there" by size, no read-back.
+- The 12-17 12:17Z run that the owner asked about started before that image was built, so it ran an older one (which, I
+  haven't checked; not needed, as its result is known: the damaged pack carried forward).
+- Rests on: that the deployed engine actually starts the image its config pins (live-ops' reading of gh-engine
+  4eaede09d4's container config). The next report's behaviour (no `readback`, no `damaged`) would confirm it.
+
 ## Open
 - **githost.ai's newest backup isn't whole today.** restore-proof (2026-12-18): agent-programs downloaded the 12-17 13:07
   backup (c3cd3775f263), and one selfhost-check pack still fails its check, the same damage sh-sysdog found (61a7891e,
