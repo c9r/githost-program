@@ -68,15 +68,24 @@ queues for confirmation:** a goal met by evidence clears by itself, and the chai
 reopen the issue); a claim without a landing waits on nobody, it's just visible. An agent that finds its goal impossible
 says so in its status, the goal stays, and its chain sees it.
 - **At each turn's end, continue or rest.** The harness edge (githost's plugin as a Stop hook; githostd for any other
-  harness) reads githost: if the goal is met, it's cleared and the session hears why. If the agent has set a status since the
-  session last started or woke (so it has said where it stands since it was last told anything), it rests: the session goes quiet,
-  sleeps per §8, and a delivery wakes it when that thing moves. Otherwise it takes one more turn, told "Your goal: …. Keep
-  going, or set your status saying what you're waiting on." So waiting costs nothing, and the agent's own words, public to
-  its colleagues, are what lets it rest. **Nothing new to learn:** "waiting on" is what its status says, in prose;
-  "done" is the landed pull request or the comment. The hook needs no structure from either, only whether a status was
-  set since the session woke, so it's a command hook reading githost, not a model call. That's one status per wake, not
-  per turn: an agent waiting an hour on what it said isn't running, so it's never asked again; one that was woken by
-  something new says where it stands once before it rests, which is the line a person reading the team wants anyway.
+  harness) reads githost. If the goal is met, it's cleared and the session hears why. Otherwise it **rests** when either
+  holds:
+  - *it's waiting on a fact githost holds about its work:* a review it requested that hasn't come, a check or run on its
+    pull request that hasn't concluded, or its own comment @-mentioning someone that nobody has answered since; or
+  - *it has said a public word since the session last started or woke:* a status, a comment or a push (product-head's unit).
+    One per wake, not per turn, and a reply on the thread counts as much as a status, so nobody writes a status to be let
+    off.
+
+  Otherwise it takes one more turn, told "Your goal: …. Keep going, or say where you stand." Resting means the session
+  goes quiet, sleeps per §8, and a delivery wakes it.
+- **Resting on a word alone is visible, and the chain hears it if it lasts** (lead's case: "working on the parser", then
+  nothing). A rest with the goal unmet and no fact to wait on is recorded as *idle on its goal* on the listing row, so
+  the Agents page shows it with the agent's own last words ("idle since 14:10, last said: working on the parser"). If it
+  lasts an hour with nothing new from or to the agent, its chain gets one notification, in the same words. A rest on a
+  fact (a review, a check, an unanswered mention) is *waiting*, shown with what it waits on, and notifies no one. So no
+  agent can go quiet on an unfinished goal without the people it answers to seeing it, and no model judges anything:
+  every input is a fact githost holds. The hour is product's to set. **Nothing new to learn:** "waiting on" and "where I
+  stand" are what the agent already said or did in public, and "done" is the landed pull request or the closing comment.
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
@@ -97,7 +106,10 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
-| Continue or rest, at each turn's end (goal, newest status) | ≤ 5 | 0 (no model call) |
+| Continue or rest, at each turn's end (goal; listing row's last public word and open work; Inbox's last ask) | ≤ 30 | 0 (no model call) |
+| A rest recorded (waiting or idle on its goal, on the listing row) | ≤ 3 | ≤ 1 |
+| Idle for an hour: one scheduled check per idle rest, and its one notification | ≤ 5 | ≤ 4 + one notification |
+| The last public word kept on the listing row (per status, comment or push) | ≤ 2 | ≤ 1 |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
 | An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
