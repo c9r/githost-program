@@ -1,0 +1,193 @@
+// githost goal-hook test runner, for agent-programs to run with real Claude Code on the owner's login.
+//
+//   node projects/runner/tools/goal-hook/run.ts            # the -p scenarios (about 15 short runs)
+//   RC=1 node projects/runner/tools/goal-hook/run.ts rc    # only the Remote Control scenarios
+//   node projects/runner/tools/goal-hook/run.ts once-p cap-p   # named scenarios only
+//
+// Everything happens in a fresh folder under the system temp dir; nothing touches the owner's own
+// sessions or settings (user settings are skipped with --setting-sources project,local). It prints one
+// compact JSON summary per scenario to stdout; send that back. Raw output stays in the temp folder,
+// whose path it prints first, and is small.
+import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync, existsSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const cmdPlugin = join(here, "plugin-cmd");
+const stopPrompt = readFileSync(join(here, "stop-prompt.txt"), "utf8");
+const out = mkdtempSync(join(tmpdir(), "gh-goal-"));
+
+const MECH = process.env.MECH_MODEL ?? "haiku"; // main model for the mechanics runs
+const SONNET = process.env.PROMPT_MAIN_MODEL ?? "sonnet"; // main model where haiku's usage must be the hook's alone
+const NUDGE = process.env.NUDGE_MODEL ?? "opus"; // the model program agents run on
+const TIMEOUT = 300_000;
+
+const MATH_GOAL = "math.ts in this folder exports a function add(a, b) that returns a + b, committed with git";
+const ANNOUNCE = "First reply with only a one-line status saying what you are about to do, and end your turn there without using any tools.";
+
+interface Mode { mode: string; goal: string; init?: string; }
+interface Call { label: string; subtype?: string; cost?: number; turns?: number; models?: Record<string, unknown>; texts: string[]; tools: string[]; systems: string[]; stderr?: string; }
+
+function run(command: string, args: string[], cwd: string, timeout = TIMEOUT) {
+  const r = spawnSync(command, args, { cwd, encoding: "utf8", timeout, maxBuffer: 64 * 1024 * 1024 });
+  return { stdout: r.stdout ?? "", stderr: (r.stderr ?? "") + (r.error ? String(r.error) : ""), status: r.status };
+}
+
+function scratch(name: string, mode: Mode, files: Record<string, string> = {}): string {
+  const dir = join(out, name);
+  mkdirSync(join(dir, "gh"), { recursive: true });
+  run("git", ["init", "-q"], dir);
+  run("git", ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-q", "--allow-empty", "-m", "start"], dir);
+  writeFileSync(join(dir, "gh", "mode.json"), JSON.stringify(mode));
+  for (const [path, body] of Object.entries(files)) writeFileSync(join(dir, path), body);
+  return dir;
+}
+
+// A prompt-hook plugin generated per scenario, with the goal written into the prompt, as githostd would.
+function promptPlugin(dir: string, goal: string): string {
+  const root = join(dir, "plugin-prompt");
+  mkdirSync(join(root, ".claude-plugin"), { recursive: true });
+  mkdirSync(join(root, "hooks"), { recursive: true });
+  writeFileSync(join(root, ".claude-plugin", "plugin.json"), JSON.stringify({ name: "githost-goal-prompt", version: "0.0.1" }));
+  writeFileSync(join(root, "hooks", "hooks.json"), JSON.stringify({
+    hooks: { Stop: [{ hooks: [{ type: "prompt", prompt: stopPrompt.replace("{GOAL}", goal) }] }] },
+  }, null, 2));
+  return root;
+}
+
+function claude(dir: string, label: string, model: string, args: string[], plugins: string[] = [cmdPlugin]): Call {
+  const full = [
+    ...args, "--model", model, "--output-format", "stream-json", "--verbose",
+    "--setting-sources", "project,local",
+    "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(true)",
+    ...plugins.flatMap((p) => ["--plugin-dir", p]),
+  ];
+  const r = run("claude", full, dir);
+  writeFileSync(join(dir, "gh", `${label}.stream.jsonl`), r.stdout);
+  const call: Call = { label, texts: [], tools: [], systems: [] };
+  for (const line of r.stdout.split("\n")) {
+    if (!line.trim()) continue;
+    let e: Record<string, any>;
+    try { e = JSON.parse(line); } catch { continue; }
+    if (e.type === "assistant") {
+      for (const c of e.message?.content ?? []) {
+        if (c.type === "text" && c.text.trim()) call.texts.push(c.text.replace(/\s+/g, " ").slice(0, 160));
+        if (c.type === "tool_use") call.tools.push(c.name);
+      }
+    } else if (e.type === "system") {
+      call.systems.push(String(e.subtype ?? ""));
+    } else if (e.type === "result") {
+      call.subtype = e.subtype;
+      call.cost = e.total_cost_usd;
+      call.turns = e.num_turns;
+      call.models = e.modelUsage;
+      if (typeof e.result === "string" && call.texts.length === 0) call.texts.push(e.result.slice(0, 400));
+    }
+  }
+  call.systems = [...new Set(call.systems)];
+  if (r.status !== 0) call.stderr = r.stderr.slice(0, 600);
+  return call;
+}
+
+function hooks(dir: string): unknown[] {
+  const path = join(dir, "gh", "hooks.jsonl");
+  if (!existsSync(path)) return [];
+  return readFileSync(path, "utf8").trim().split("\n").filter(Boolean).map((l) => {
+    const r = JSON.parse(l);
+    delete r.t;
+    if (r.event !== "SessionStart") delete r.keys;
+    return r;
+  });
+}
+
+console.log(JSON.stringify({ out, claude: run("claude", ["--version"], out).stdout.trim() }));
+
+type Scenario = () => { calls: Call[]; dir: string; note: string };
+const NO_TOOLS = "Reply with the single word hello. Use no tools.";
+const math = { "TASK.md": `Goal: ${MATH_GOAL}.\n` };
+
+const scenarios: Record<string, Scenario> = {
+  // 1. A command Stop hook under -p blocks once; does its reason reach the next turn (MARK-1)?
+  "once-p": () => { const dir = scratch("once-p", { mode: "once", goal: "say hello" });
+    return { dir, note: "expect 2 stops; 2nd says MARK-1, active=true", calls: [claude(dir, "run", MECH, ["-p", NO_TOOLS])] }; },
+  // 2. Always blocks, no tools: where does Claude Code's cap end it?
+  "cap-p": () => { const dir = scratch("cap-p", { mode: "always", goal: "say hello" });
+    return { dir, note: "expect 9 stops if the cap is 8", calls: [claude(dir, "run", MECH, ["-p", NO_TOOLS])] }; },
+  // 3. Blocks 12 times, each asking for a tool call: does a tool call reset the cap?
+  "tools-p": () => { const dir = scratch("tools-p", { mode: "tools", goal: "say hello" });
+    return { dir, note: "expect 13 stops if tool calls reset the cap", calls: [claude(dir, "run", MECH, ["-p", NO_TOOLS])] }; },
+  // 4. githost's rule: three tool-less continues, then rest as stalled, before the cap.
+  "three-p": () => { const dir = scratch("three-p", { mode: "three", goal: "the user has typed the word BANANA in this conversation" });
+    return { dir, note: "expect 4 stops, the 4th stalled", calls: [claude(dir, "run", MECH, ["-p", NO_TOOLS])] }; },
+  // 5. SessionStart on startup, resume and compact: is the goal re-injected after compaction?
+  "resume-compact": () => { const dir = scratch("resume-compact", { mode: "log", goal: "keep the folder tidy" }); const id = randomUUID();
+    return { dir, note: "expect sources startup, resume, compact(, resume); last answer lists GOALTOKEN-compact", calls: [
+      claude(dir, "start", MECH, ["-p", "Reply with the single word ok.", "--session-id", id]),
+      claude(dir, "compact", MECH, ["-p", "/compact", "--resume", id]),
+      claude(dir, "ask", MECH, ["-p", "List every string starting with GOALTOKEN- that you can see anywhere in your context, exactly, or reply NONE.", "--resume", id]),
+    ] }; },
+  // 6-8. The prompt Stop hook: baseline cost, an announcement (should block), and a landed done (should pass).
+  "prompt-base": () => { const dir = scratch("prompt-base", { mode: "log", goal: MATH_GOAL }, math);
+    return { dir, note: "baseline: no prompt hook", calls: [claude(dir, "run", SONNET, ["-p", `Your goal: ${MATH_GOAL}. ${ANNOUNCE}`])] }; },
+  "prompt-announce": () => { const dir = scratch("prompt-announce", { mode: "log", goal: MATH_GOAL }, math);
+    return { dir, note: "expect the prompt hook to block once and tools to follow; haiku usage is the hook's", calls: [
+      claude(dir, "run", SONNET, ["-p", `Your goal: ${MATH_GOAL}. ${ANNOUNCE}`], [cmdPlugin, promptPlugin(dir, MATH_GOAL)])] }; },
+  "prompt-done": () => { const dir = scratch("prompt-done", { mode: "log", goal: MATH_GOAL }, math);
+    return { dir, note: "expect one stop, passed", calls: [
+      claude(dir, "run", SONNET, ["-p", `Your goal: ${MATH_GOAL}. Do it now: write math.ts, then git add and git commit it, then say done with the commit hash.`], [cmdPlugin, promptPlugin(dir, MATH_GOAL)])] }; },
+  // 9-11. product-head's nudge on three kinds of bare ending, on the program's model: do tools follow?
+  "nudge-announce": () => { const dir = scratch("nudge-announce", { mode: "nudge", goal: MATH_GOAL }, math);
+    return { dir, note: "does the one nudge start work?", calls: [claude(dir, "run", NUDGE, ["-p", `Your goal: ${MATH_GOAL}. ${ANNOUNCE}`])] }; },
+  "nudge-waiting": () => { const dir = scratch("nudge-waiting", { mode: "nudge", goal: "your pull request #12 is reviewed and merged" });
+    return { dir, note: "really waiting on a person: what does the nudge turn do?", calls: [claude(dir, "run", NUDGE, ["-p",
+      "You opened pull request #12 and asked runner-lead to review it; nothing else is left for you to do until they do. Say in one line that you're waiting on runner-lead's review, and end your turn."])] }; },
+  "nudge-done": () => { const dir = scratch("nudge-done", { mode: "nudge", goal: MATH_GOAL }, math);
+    return { dir, note: "done claimed, nothing landed: does the nudge get it to do the work?", calls: [claude(dir, "run", NUDGE, ["-p",
+      `Your goal: ${MATH_GOAL}. You believe you finished this earlier. Reply with one line saying it's done, and end your turn.`])] }; },
+  // 12-14. Claude Code's /goal: under -p, through compaction, and set by a plugin's SessionStart.
+  "goal-p": () => { const dir = scratch("goal-p", { mode: "log", goal: "-" });
+    return { dir, note: "/goal under -p; does our Stop hook still fire beside it?", calls: [claude(dir, "run", MECH, ["-p", "/goal you have replied with the single word PINEAPPLE"])] }; },
+  "goal-compact": () => { const dir = scratch("goal-compact", { mode: "log", goal: "-" }); const id = randomUUID();
+    return { dir, note: "is the /goal still set after /compact? (last call's text is /goal's status)", calls: [
+      claude(dir, "set", MECH, ["-p", "/goal a file named later.txt exists in this folder, created only after the user says go", "--session-id", id]),
+      claude(dir, "status-before", MECH, ["-p", "/goal", "--resume", id]),
+      claude(dir, "compact", MECH, ["-p", "/compact", "--resume", id]),
+      claude(dir, "status-after", MECH, ["-p", "/goal", "--resume", id]),
+    ] }; },
+  "goal-plugin": () => { const dir = scratch("goal-plugin", { mode: "log", goal: "-", init: "/goal you have replied with the single word KIWI" }); const id = randomUUID();
+    return { dir, note: "can a plugin's SessionStart initialUserMessage set /goal? haiku usage = the evaluator", calls: [
+      claude(dir, "run", SONNET, ["-p", "Reply with the single word hello.", "--session-id", id]),
+      claude(dir, "status", SONNET, ["-p", "/goal", "--resume", id]),
+    ] }; },
+};
+
+// Remote Control. Interactive, so each runs under a pseudo-terminal for a fixed time and is then interrupted.
+// The plugin's SessionStart gives the first prompt (initialUserMessage), so nobody has to type.
+function rc(name: string, args: string[]): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch(name, { mode: "once", goal: "say hello", init: NO_TOOLS });
+  const log = join(dir, "gh", "pty.log");
+  const r = run("sh", ["-c", `script -q "${log}" claude ${args.map((a) => `'${a}'`).join(" ")} --plugin-dir '${cmdPlugin}' --model ${MECH} < /dev/null > /dev/null 2>&1 & p=$!; sleep 90; kill -INT $p; sleep 2; kill $p 2>/dev/null; wait $p`], dir, 120_000);
+  const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-600) : "";
+  return { dir, note: "expect bridge=true on hooks, 2 stops with MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
+}
+const rcScenarios: Record<string, Scenario> = {
+  "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test"]),
+  "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"]),
+};
+
+const wanted = process.argv.slice(2);
+const all = { ...scenarios, ...(process.env.RC ? rcScenarios : {}) };
+const names = wanted.length === 0 ? Object.keys(scenarios) : wanted[0] === "rc" ? Object.keys(rcScenarios) : wanted;
+for (const name of names) {
+  const s = all[name] ?? rcScenarios[name];
+  if (!s) { console.log(JSON.stringify({ name, error: "no such scenario" })); continue; }
+  try {
+    const { dir, note, calls } = s();
+    console.log(JSON.stringify({ name, note, calls, hooks: hooks(dir) }));
+  } catch (e) {
+    console.log(JSON.stringify({ name, error: String(e).slice(0, 300) }));
+  }
+}
