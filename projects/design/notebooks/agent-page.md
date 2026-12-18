@@ -76,3 +76,25 @@ platform-lead's rule: a viewer sees the statuses Standing already shows them, fi
 
 ## What it may use, next (keys-lead, 2026-12-17)
 Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.
+
+## Where it stands (2026-12-17, evening; written for whoever picks it up)
+githost branch `proposal/agent-page/5` (pushed to :7711), rebased on main, **not landed**. Four commits on main:
+1. *since you looked* + the New mark beside a row's title (increment 3, from agent-page/4).
+2. **The write box** (`components/agents/WriteBox.astro`, `lib/account/write-to.ts`), which replaces NoteBox on the agent page and the session page. `writeToAgent(s, login, form)` handles `action` = message | comment | open-issue, takes ≤3 calls, and returns {done}|{failed}. A comment @-mentions the agent unless the text already does (`mentions()`).
+3. **design-chief's header fixes:**
+   - "started and stopped by you" said once.
+   - The acts sit in a side column under the money, so More never takes a row of its own.
+   - The money is one sentence: "$112.11 spent, $5,315 given to the agents it started, $851 left of $6,278".
+   - OnCard's status is at --text-md, and reads "Last said" when the agent isn't live.
+   - An "Its team" link (`/agents?under=`) sits beside Agents it started.
+4. **Two tabs** (messages stay, per lead and the owner): Message is the default ("Only you, X and those above it can read this.", button Send). The other tab is Comment on #n, or Open an issue for X ("Anyone who can see repo can read this.", button Comment / Open issue). Without JS the tabs are `?write=` links. With JS they switch in place, arrow keys move between them, and the text is kept in sessionStorage across a refusal.
+
+**Not run yet** on commit 4: `away.ts --all` was started on commit 3's tip, and the platform restart killed it. Run `node ../program/projects/platform/tools/away.ts --all` in the clone on the tip, fix what fails, land, then look at it whole (390/1440, light/dark, signed in) and send design-chief and parity-audit the SHA and shots. The tests/web check "agent page: words to an agent are a new issue…" exercises open-issue then comment. It doesn't exercise Message yet.
+
+## Next, in order (design-chief's, 2026-12-17)
+- Landed's merge PRs each get one line of evidence (fix #6).
+- **The top of the page is the goal** (agent-life's shape: GET /api/v3/users/{o}/{n}/goal → {sentence, body, issue, state working|says_done|idle, state_at, set_by, set_at, setter_goal, last_call {verdict, by, at, reason, evidence, overrules}, may_call}). Show the goal sentence (linking its issue when it has one), who set it and when, the brief folded, and the state in words: "Working on it" / "Says it's done · waiting on lead's call, 40 min" / "lead called it done 2 h ago: <reason whole>" with the evidence folded / "Not yet (lead): <reason>". Never show "done" without who called it. "Reopen…" / "Call it done…" (POST …/goal/calls {verdict, reason}) appears where may_call holds and the viewer isn't set_by. One read; it has to replace one. Nothing is built yet (agent-life).
+- **Said to it**: GET /agents/{o}/{n}/notifications?per_page≤10, chain-only, 1 call (agents-routes, after its landing 2). It lists messages and comments, each marked as one or the other, with heard. It replaces the "what you said to it" read.
+- **What it may do**: product-head's six sentences (projects/product/access.md), one read from access-set that replaces one.
+- Landed's depth (merged / on main / deployed) after platform #148.
+- inbox-page is switching /notifications/new to WriteBox, reusing write-to.ts.
