@@ -13,12 +13,12 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-80 rows: **64 work, 4 partial, 0 missing, 10 never landed, 2 remove.**
+80 rows: **64 work, 4 partial, 0 missing, 10 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
   uses still works. The only old route that's gone, `forks/network`, was an operator's storage
-  diagnostic (marked remove).
+  diagnostic (removed: no operator sees it; it is machinery that lets forks share packs).
 - **Several capabilities are new since the old path** and work: renaming a repository (the old path
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
 - **The partial rows:** an archived repository looks like any other on every page; rulesets link to a
@@ -129,7 +129,7 @@ to a test receiver, but no row here depends on either.
 | List a repository's forks (`GET forks`) | `forks/routes.ts` | works | Listed the forks made above. | | code |
 | Sync a fork from upstream (`POST merge-upstream`, `gh repo sync`) | `forks/routes.ts` | works | After the parent's main moved, both answered and all three forks' main matched the parent's tip ("fast-forwarded from upstream"). | | code |
 | A fork's page: says what it's forked from, offers to sync; the parent's page counts and lists its forks; a Fork button | never on the old path | never landed | The fork's page shows no "forked from" and no sync, and the parent's page has no fork count, list or Fork button, then or now. The fork's page also offers "Your recently pushed branches: feature · pushed by you", a branch pushed to the parent, not the fork. | All four page elements, and the recent-pushes box counting only pushes to this repository. | design |
-| `GET forks/network`: the network's packs and storage ledger, for administrators | `forks/routes.ts` | remove | Now 404. It was an operator's storage diagnostic, not something people or agents use. The instance's admin routes (`/api/admin/repos/:repo/reclaim`, `/check`) cover what an operator needs. | | platform |
+| `GET forks/network`: the network's packs and storage ledger, for administrators | `forks/routes.ts` | removed | Now 404. It was an operator's storage diagnostic, not something people or agents use. The instance's admin routes (`/api/admin/repos/:repo/reclaim`, `/check`) cover what an operator needs. | | platform |
 
 ### Repository settings
 
@@ -185,5 +185,5 @@ to a test receiver, but no row here depends on either.
 |---|---|---|---|---|---|
 | Watch a folder or a file from its tree page | changelog 2026-12-13 | works | Watch on `src` turned to "Watching". (What a watch delivers is notify's.) | | notify |
 | Settings › Mirror: push this repository to another host after every push | `settings/mirror` | partial | The page renders and explains itself, but a mirror needs a saved key, and pushing to an outside host can't be done from this machine. | Not exercised to the far side: someone with a key and an outside repository should push through it once. | platform |
-| "Where the work stands" (`standing`) | `standing` page | remove | Removed on purpose; its address redirects to the Project's order. GitHub's Projects (a field and a sorted view) cover it. Detailed in record-projects.md. | | collab |
+| "Where the work stands" (`standing`) | `standing` page | removed (the owner asked) | Its address redirects to the Project's order. Detailed in record-projects.md. | | collab |
 | The seeded busy repository (28 branches, releases, a protected release branch, the ref log, search) | — | works | Every code, settings and search page of `geo/atlas` and the seeded empty repository answered with its content. | | design |

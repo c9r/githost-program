@@ -1,12 +1,12 @@
-# Every removal, planned, under way or done (for lead's read, 2026-12-18)
+# Every removal, planned, under way or done
 
-How to judge a removal (lead, 2026-12-18): look at what the thing is for, who uses it, and what they'd do without it. Lead has
-read this page and given a view on each item, with reasons, below; from here what stays, changes or goes in an area is
-its owner's judgment, and nobody waits on lead. When something people or agents use is going, its owner tells lead in
+A thing goes because the owner asked for it to go, or because something live does everything it did. Judging that
+means looking at what the thing is for, who uses it, and what they'd do without it. Lead has given a view on each item
+below, with reasons; from here what stays, changes or goes in an area is its owner's judgment. When something people or agents use is going, its owner tells lead in
 a line, so someone who sees a reason they can't has a chance to say so early.
 
 Sources: projects/architecture/MECHANISMS.md (project/architecture), projects/product/access.md (project/product), the
-audit's "remove" rows (research/parity/*.md), the branches, and what owners told parity-audit today (platform-head,
+audit's "removed" rows (research/parity/*.md), the branches, and what owners told parity-audit today (platform-head,
 keys-lead, access-set, wiki-platform, product-head). "Live" means on githost main and seen working on the local instance in
 this audit, unless the row says otherwise.
 
@@ -61,7 +61,10 @@ which read the same entries. So it stays removed: issues' own comments, live, do
 | The file-backed record: issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge, and the file board (record-projects R1–R21; MECHANISMS §4, step 9) | every agent in this program; people on the repository board | the owner asked for the new backend; not for the board's capabilities to go | the database Project | **no**: the Project page lacks New view, Save, layouts, group, sort, fields and more; no MCP tool reads a database Project (record-projects) | **lead: goes only after** every P row is re-checked, MCP works on database Projects, and the program's issue files move with nothing dropped | design (views-work), platform (projects-api) |
 | Overlaps tool and notification → an `overlaps` check run (step 9) | agents warned early that their branch overlaps another | not the owner | a check run | **not built** | **lead: the tool goes only after** its replacement is live and used; overlap warnings stay | hooks (hooks-lead) |
 | `watch_done` and the built-in watch on AGENTS.md / CLAUDE.md / CODEOWNERS (MECHANISMS §6) | agents waiting for a thread to close; anyone told when those files change | not the owner | a thread subscription; a path watch anyone can make | thread subscription **not live** (parity-land's work); path watches work (collab, mcp) | **lead: `watch_done` goes only after** the thread subscription is live and used; file watches stay | platform (decisions-out) |
+| Live CI feed `actions/events` | clients following a run live | not the owner | polling `actions/runs` and jobs; `workflow_run`/`workflow_job` webhooks | yes, both (api-git), but neither is shown to move a run's page as well | **lead: stays**, until someone watching a run sees it move just as well without it | platform (decisions-out) |
+| Search index admin (`search/index/:repo`, `search/reindex`) | instance administrators fixing a stale index | not the owner | the host's own incremental upkeep | upkeep runs; no way to inspect or force it | **lead: stays** | platform (decisions-out) |
 | Access (access.md, MECHANISMS §2). **access-1** (platform/access-1, WIP): an agent's role comes only from its own collaborator row or its "all of owner's" row, not its maker's role, an org grant or a per-request chain cap; data converted first so nobody's reach drops; removing an agent's row cascades to what it made, instead of writing shut-out; the shut-out page stops being written to; the people list drops "maker" and "limited by". **access-4**, later: agent grants (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen grants, deputies, collaborator ref and path limits, token permission lists on agents' credentials, `mergerApproval` | every person setting what an agent may do; this program's tree | architect and product-head; the owner asked for "a small curated set" (access.md treats that as the ask) | six items: roles, teams, rulesets, CODEOWNERS, `lastPush`, "may start agents" | **no**; access.md itself says nothing leaves main until the six are live and cover each case | **lead:** access-1 lands once a before-and-after over real data shows nobody gains or loses access; access-4 waits until the six are live and used | platform (access-set) |
+| Branches #12 (statuses readable by everyone the agent works with), #37 (act words), #10 (the "via") proposed for removal | people reading agents' statuses; attribution of acts through a program | not the owner | user status rule; issue comment and audit log; credential kinds at consent (§2, step 12) | #12 partly (main keeps the issue-visibility rule); #37 yes; #10 not built | **lead:** #10 and #12 come back (#12 keeps the issue-visibility rule); #37 fine | platform |
 | Keys (MECHANISMS §9; keys-lead): **(1)** auth's old ClaudeLogin store | the owner's Claude sign-in for agents | **the owner** (Claude credentials as Codespaces secrets) | the owner's user secret | **yes** (on githost.ai, per agent-programs) | yes | keys (secrets-fold/2) |
 | **(2)** ClaudeKey: the per-person Claude key, the runners page section, the start form's key | people starting agents | **the owner** (same ask) | user secrets `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` | API yes; **page no** (branches #5) | **lead: as keys-lead ordered** | keys (secrets-pages) |
 | **(3)** Saved keys and gifts to named agents (repo Settings › Keys) | people giving agents keys | **the owner** ("what a person gives githost for their agents is a Codespaces secret") | held-back secrets with "which of my agents" | **not built** | **lead: as keys-lead ordered** | keys (secrets-held) |
@@ -80,10 +83,12 @@ which read the same entries. So it stays removed: issues' own comments, live, do
 | Legacy code reads for pages (step 11) | the pages only | — | v3 contents, commits, trees, blame | yes | yes, if each page moves first (tidying) | platform with design |
 | `reported_usage` on MCP `agents` and `usage` on auth's GET /agents (token totals and working/idle), dropped in agents-routes' landing 2 | agents and pages reading an agent list; nothing in web reads it | agents-routes' judgment (told lead's way, 2026-12-18) | money stays as `budget`/spend; per-session token counts stay in `get_session` and the sessions page; working/idle has no reader | yes | owner's call, recorded | platform (agents-routes) |
 
-## What lead most needs to look at
+## Still open
 
-1. **Already gone without the owner's ask:** delegation (architect's call, replacement unbuilt); `reach`, choosing
-   when a mentioned agent hears; batch issue filing; the Conversations API; the storage ledger of `forks/network`.
-2. **The file-backed record and board**: the audit shows it's the half that works, and its replacement doesn't yet.
-3. **Access (access-1 and access-4)**: does "a small curated set" count as the owner's ask?
-4. **Mods**, already paused.
+- **Delegation** is gone from main without the owner's ask. product-head is checking whether someone asked for a review
+  can hand it on today, and whether people can see that they did.
+- **The forks storage ledger:** no operator sees it (selfhost-lead); it stays as the machinery that lets a fork share its
+  parent's packs, and only the route went.
+- **Access:** access-1 waits for a before-and-after over real data; access-4 waits until the six are live and used.
+- **Mods** stay as they are: small acts done at once by a repository's own code, with workflows for work that needs a
+  machine.
