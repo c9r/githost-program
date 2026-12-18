@@ -74,7 +74,7 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | REST › Notifications (notify) | done | — | — |
 | REST › `GET notifications/threads/:id/subscription` | build: GitHub's read of a thread subscription | events-log | — |
 | REST › Watches, subscription, mutes, notices, marks | **stays**: path watches, with events-log building the paged match on push (MECHANISMS 9bbdcfbcf); `watch_done` goes once thread subscriptions are live and used | events-log (match); parity-land (subscriptions) | — |
-| REST › `GET actions/events` | **build** (stays: a person watching a run needs to see it move): the live CI feed, in the new patterns | api-green (ci) | — |
+| REST › `GET actions/events` | not built: nothing calls it, and polling runs and jobs or the workflow webhooks cover it; a run's page has to move by itself | repo-actions (the page) | — |
 | REST › Merge queue read, merge-upstream, archived refs, overlaps, provenance, push-hooks, decisions | done for merge queue, archived refs, push-hooks; decisions removed (below); overlaps become a check run in step 9 (hooks); provenance becomes activity in step 9 | decisions-out (decisions); step 9 unstaffed on platform | decisions-out |
 | REST › Decisions (`/decisions`, `user/decisions`) | removed (the owner asked) → review requests, assignment and mentions | decisions-out | decisions-out |
 | REST › Orgs: teams CRUD | verify | unstaffed | — |
@@ -125,8 +125,8 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | #8 Assigning an issue starts the agent | land: assignment wakes in delivery's judge | delivery | delivery-1b (wake triggers, related) |
 | #9 Stop means the agent / GitHub's suspension | land (b): `PUT/DELETE /users/:agent/suspended`, a canceled run; stopping an agent and ending one session both stay possible | agent-life | — |
 | #10 Acting through a program (`performed_via_github_app`) | land | parity-land | — |
-| #11 Statuses as prose; `User.status`, `changeUserStatus` | land platform's half (plat-userstatus); `assuming` **stays** (lead); pages are design's | agents-routes | — |
-| #12 Statuses readable by everyone the agent works with | **comes back** (lead): readable by everyone the agent works with; one naming an issue shows only to its repository's readers | access-set | — |
+| #11 Statuses as prose; `User.status`, `changeUserStatus` | land platform's half (plat-userstatus); `assuming` folds into the text as a sentence (product-head, requirements.md); pages are design's | agents-routes | — |
+| #12 Statuses readable by everyone the agent works with | build: readable by everyone the agent works with; one naming an issue shows only to its repository's readers | access-set | — |
 | #13 Access by role, the shut-out list goes | with access-1: removing the agent's collaborator row cascades to the agents it made; lands only with a before-and-after over real data | access-set (move from parity-land) | — |
 | #17 Decision events and `handed_from` | decision events go with decisions (the owner asked); `handed_from` stays on REST's timeline | decisions-out; agent-life (`handed_from`) | decisions-out; agent-life-retire |
 | #18 Smaller agent-lifecycle fixes (fund form, ending words, `budget_exceeded_error`) | land | agent-life | — |
@@ -161,11 +161,11 @@ line, silent failures) are design's and not staffed here.
 | `read_file`, `list_tree`, `log`, `compare`, `search`, `commit_files` | done | — | — |
 | `overlaps` | done; becomes the `overlaps` check run in step 9 (hooks) | — (hooks) | — |
 | `pull_request`, `pull_files`, `open_pull_request`, `update_pull_request`, `merge_pull_request`, `cancel_merge` | done; `pull_request` not saying auto-merge is on → verify against the old tool | unstaffed | — |
-| `review_pull_request` › `reach` | **comes back** (lead), with the page's reach line | delivery | — |
+| `review_pull_request` › `reach` | not built: delivery judges when a mention lands; the page's line saying who hears stays | delivery (the line) | — |
 | `issues` › `similar` | build: likely-duplicate search before filing, as GitHub's new-issue form shows (search is dormant) | unstaffed | — |
 | `issue` › a file issue's board fields | goes → Project fields, once issue files have moved to issues with nothing dropped (step 9) | projects-api | — |
-| `open_issue` › batch `issues` | **comes back** (lead) | parity-land | — |
-| `comment` › `reach` | **comes back** (lead) | delivery | — |
+| `open_issue` › batch `issues` | not built: an agent makes several calls in one turn | — | — |
+| `comment` › `reach` | not built, as above | delivery | — |
 | `edit_comment`, `delete_comment` | done | — | — |
 | `promote` | done; build: take `number` like the other issue tools | unstaffed | — |
 | `decision`, `ask_decision`, `decide`, `record_reported_decision` | removed (the owner asked) → an issue assigned to the person, a mention, a review request, a comment; tools gone, the rest of the mechanism going | decisions-out | decisions-out |
@@ -267,9 +267,6 @@ is live and used.
   before-and-after over real data shows nobody gains or loses access (lead).
 - **Rulesets' write API is on access-set's path,** after §2. Ref and path limits stay until their replacement is live
   and used.
-- **decisions-out's queue (lead, removals.md):** decisions only. Path watches, `set_goal` and the `goal` reason stay;
-  the search-index admin and the live CI feed stay; `watch_done` goes only after a thread subscription is live and
-  used.
-- **Coming back (lead):** batch `issues` on open_issue (parity-land), `reach` on comment and review plus the reach
-  line (delivery), #10 "via" (parity-land), #12 status visibility (access-set).
+- **decisions-out's queue:** decisions only. Path watches, `set_goal` and the `goal` reason stay; `watch_done` goes after
+  a thread subscription is live and used.
 - **Shared rows:** #20 and #21's platform halves both sit with events-log, which events-2 is already part of.

@@ -21,13 +21,17 @@ Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
    (delivery); messages dated on delivery.
 4. Then the agents pages' needs (agents-routes, agent-life's goal), main's gate, the rebuild steps.
 
-**What leaves main** is judged by whoever owns the area: what it's for, who uses it, what they'd do without it. When
-something people or agents use is going, its owner tells lead and platform-head in a line when deciding, not for
-approval. Lead's views with reasons are in research/parity/removals.md ("Lead's calls") and in parity-ledger.md:
-decisions and Standing go (the owner asked); messages, goals, path watches, overlap warnings, Mirror, the search-index
-admin, the live CI feed, `assuming`, `mergerApproval` and the forks pack ledger stay; batch issues, `reach`, #10 and #12
-come back; the file board, the overlaps tool, `watch_done`, `report_usage` and `/api/*` go only after their replacement
-is live and used; access-1 needs a before-and-after over real data showing nobody's access changes.
+**What leaves main** is judged by whoever owns the area: what it's for, who uses it, what they'd do without it. Neither
+"it exists" nor "GitHub lacks it" is a reason. When something people or agents use is going, its owner tells lead and
+platform-head in a line. Stored data is the careful part: a migration that drops or deletes says what the rows held and
+where they are now (floor-schema builds the check), and githost.ai deploys list every drop.
+- Going: decisions, once a review can be handed on through `requested_reviewers` (work-pages; decisions-out for MCP).
+- Not built, though once used: batch `issues` (several calls in one turn do it), the `reach` parameter on comments and
+  reviews (delivery judges; the page's line saying who hears stays), the live CI feed (nothing calls it; the run's page
+  has to move by itself, repo-actions checking).
+- Going after its replacement is live and used: the file board, the overlaps tool, `watch_done`, `report_usage`, `/api/*`.
+- access-1: lands with a before-and-after over real data showing nobody's access changes. Shut-out stays, as the
+  exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Where each step stands
 
@@ -35,9 +39,9 @@ is live and used; access-1 needs a before-and-after over real data showing nobod
 |---|---|---|
 | 1 Counter and ceilings | row-meter (reports to lead) | counter and `rows` suite on main 3ab86dc12d; rows-actions.ts, rows.json fixes, the `rows` span off the subrequest count and pack jobs deterministic in the round are all on main. Ceilings held until green |
 | 2 Pack upkeep | pack-upkeep (reports to lead) | 2a on main 47ae896316 (690,638 → 3,746 W/hour); fetch deadlock fixed 58b07a0e9b (120 s → 3.2 s worst). product-head judges §5 met; deploy 58b07a0e9b or later. Next 2b, 2c |
-| 3 Object floor | floor-schema, floor-queue (floor-rate done, retired) | floor-rate on main f20c9d6248; ratelimit migrations restored as shipped plus a 0003 for both live states, rollback floor at ab9c958a33: 4eaede09d4 (live-ops-1). Approved, landing when main is green: floor-schema (schema 605 R → 0 per request), issue-counts, floor-queue (22 R/9 W → 3/4 per message; its actor 0003 now carries waiting rows across). floor-schema next: `archived` onto the Tenant's review index, so archived repos leave Home (home-feed and design-chief consume it) |
-| 4 Events and delivery | delivery (and the plugin's receiver while hooks-lead is away); events-log | events-1 (one reasons table) approved, waiting on green; events-2 (one outbox) and delivery-1 (idle listen writes nothing) in progress |
-| 5 An agent's life | agent-life (and githostd's edge while runner's lead is away) | agent-life-1 approved (runner report 34 W → 0), waiting on green; next run transitions (asleep→running 80 W → ≈18) |
+| 3 Object floor | floor-schema, floor-queue (floor-rate done, retired) | floor-rate on main f20c9d6248; ratelimit migrations restored as shipped plus a 0003 for both live states, rollback floor at ab9c958a33: 4eaede09d4 (live-ops-1). Approved, landing now: floor-schema (schema 605 R → 0 per request), issue-counts, floor-queue (22 R/9 W → 3/4 per message; its actor 0003 now carries waiting rows across). floor-schema next: `archived` onto the Tenant's review index, so archived repos leave Home (home-feed and design-chief consume it) |
+| 4 Events and delivery | delivery (and the plugin's receiver while hooks-lead is away); events-log | events-1 (one reasons table) approved, landing now; events-2 (one outbox) and delivery-1 (idle listen writes nothing) in progress |
+| 5 An agent's life | agent-life (and githostd's edge while runner's lead is away) | agent-life-1 approved (runner report 34 W → 0), landing now; retire; then goals (record, history, claim, calls); then run transitions (asleep→running 80 W → ≈18) |
 | 7, 9, 11, 12 | — | in order |
 
 ## Parity rows (platform's)
@@ -61,17 +65,24 @@ privacy (api-green's code owners, transcript-guard), then what the migration los
 Project page), then mentions reaching agents (delivery), then the rest. See "What leaves main" above.
 Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,
 /agents, Home and the call write); the carry-on-or-rest part waits on runner-lead's tests.
-Migration numbers in flight: directory 0013 (wiki-1 and agent-ids-int), issues 0024 (issue-counts and decisions-out);
-the second to land renumbers.
+Migration numbers: whoever lands second renumbers just before merging; checkMigrations refuses a gap.
+Model and effort: runner's (runner-lead, model-choice). The choice goes on the agent's Account and landing 2's
+`agent_listing`; the limit is on what an agent may give (MECHANISMS.md §2).
 
 ## Main's gate
-Red on main (gate-green's GitHub run on 0a42bfbf42): api/2, 22 lines. api-green has ci, merge queue (stalls),
-protection (a bypasser wrongly blocked; the protection read 404s on pattern rules) and collab (code owners fail closed
-on githost.ai: owners' approvals can't merge, fix on api-green-3). agent-life has retire, delivery has send/settle/edit,
-and events-log has required_check_source. Of these, nothing lets a merge or push through, the queue's landing path
-included (api-green read it). fmt and gaps are fixed on gate-green-9.
-Deploys: whoever has a walked head sends it to agent-programs directly (lead). Current head 4eaede09d4, walked and sent
-by live-ops with live-ops' images.
+14 of 15 machines green on 45b6615937 (gate-green, run 50201391942); api/1 and api/2 still running there. Known red is
+api/2's: api-green (ci, merge-queue stalls, a bypasser wrongly blocked, code owners failing closed; fixes on
+api-green-3), agent-life (retire), delivery (send, settle), events-log (required_check_source). None lets a merge or
+push through. The bottleneck is GitHub's queue: about 50 runs waiting, 40 finishing an hour (evening of 12-17).
+
+## githost.ai
+Runs 4eaede09d4. Deploys go one head at a time from whoever walked it (live-ops) to agent-programs, with every drop
+listed. Next: comment attribution (comment-author; also carries the profile 404 fix and the new front page), then the
+agents-list retell, then transcript-guard. agents-routes' landing 1 (518b90dcc9), live in 4eaede09d4, dropped the owner's
+copy of each agent's last reported run, spend, goal and stop; the source is each agent's own Account, and until the
+retell lands idle agents show those as unknown.
+
+## Toward green, done
 Landed toward green: macOS Rust builds c8c7d66ef8; gate-green-1 e2ccc22caa; machine-wide turns d9ae0379f7 and the
 nesting fix bfcdcf7f04; gate-green-7 cad3305a55; gate-green-8 a4ef8e7dda. Full gates run on GitHub's machines with
 project/platform's tools/away.ts --gate. Remaining: api/2 areas (api-green; agent-life retire; delivery; events-log
