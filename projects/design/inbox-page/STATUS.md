@@ -1,7 +1,7 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-17.* Nothing of this is on githost main yet. The page is on the design train (githost `project/design`),
-from branch `proposal/inbox-page/1`. A small follow-up is on `proposal/inbox-page/2`.
+*2026-12-18.* On githost main since 77c435aeb0, with the rest of design's merged branches. **Nobody has used it on a
+running githost yet**, so row #21 isn't done. One follow-up, New message, is on `feat/new-message-agent-box`.
 
 ## What it does
 
@@ -19,19 +19,15 @@ from branch `proposal/inbox-page/1`. A small follow-up is on `proposal/inbox-pag
    its one act: sign the Claude login in again, fund, start again, or billing. agent-life moves it to
    `packages/lib/src/causes.ts` as the one causes table; don't add a second list.
 3. **Retiring an agent ends the review requests it made** on its own pull requests.
-4. **New message** (`proposal/inbox-page/2`): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
+4. **New message** (not on main yet): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
    page. With no agent named, the page is a message box.
 
 ## Checked, and not
 
-- Suites ran on GitHub (run 50201483167) on the branch before its last rebase. Passed: test:web, git/api/mcp/auth,
-  engine/hooks/packages, cargo, repo shard 2/2.
-- Web unit was red because parity rows pointed at old line numbers. Fixed; the test passes.
-- Repo shard 1/2 and test:system were red on two faults that aren't this work's, and any run on main can hit either
-  until `proposal/pack-upkeep/4` lands: `kept-removed.test.ts` is reclaim's timing, and `reclaim.test.ts` ("goes ahead
-  of a flood") is a race in the test itself, with the object's own alarm.
-- **Nobody has used the page on a running githost yet.** That's next, signed in on the shared demo at 390 and 1440,
-  light and dark. The unit test's mock has few threads, so expect the look to turn things up.
+- On main: every change of this work is there after the merge, compared line by line. Types, the Astro check, the parity
+  rows and `merge-queue.test.ts` (retire's hand-back) pass.
+- Not yet: the web suite on the merged commit (design-chief is running it), and the page in a browser. The unit test's
+  mock has few threads, so expect the look to turn things up.
 
 ## Decided, and why
 

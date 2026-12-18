@@ -5,25 +5,20 @@ research/parity/accounts.md. Earlier notebook: projects/design/notebooks/setting
 
 ## Where it stands
 
-Nothing is on githost main yet. Five branches, in landing order:
+On githost main at adf7ac2750: the settings batch (below), the audit log with everyone and every team
+by name, an agent's settings without Tokens and Where agents run, and a computer's page that says who
+can start agents on it. Checked before landing: types, lint, format, the rule-words, audit and ui.test
+web unit tests, and the Tenant's audit tests. The web suite hasn't been run on this commit by me.
 
-| Branch | What it does | Checked |
-|---|---|---|
-| proposal/settings-pages/1 (0cd386984a) | the settings batch, below; on design's train | typecheck, lint, format, the org, billing and rule-words tests |
-| proposal/settings-pages/audit (f72249c746) | the audit log, with parity-land's naming at the source | web and repo typecheck, lint, the page's and the Tenant's audit tests |
-| proposal/settings-pages/2 (acaeb24cf6) | an agent's settings without Tokens and Where agents run | web typecheck, lint, the three page tests it touches |
-| proposal/settings-pages/3 (a0361ed2ef) | a computer's page says who can start agents on it, and adds or removes them | web typecheck, lint, the runners page test; seen on the unit-test mocks at 1440, and at 390 light |
-| choose-model-form (01b3370020) | model and effort on Start, Renew and New agent; lands after runner/model-choice-1 and offered-models | web and auth typecheck, lint, the form's unit tests, auth's model tests; not yet looked at |
+In flight: choose-model-form (01b3370020), the model and effort on Start, Renew and New agent. It lands
+after runner/model-choice-1 and offered-models. Checked: web and auth typecheck, lint, the form's unit
+tests, auth's model tests. Not yet looked at.
 
-proposal/settings-pages/audit-train1 (0dceb7ed28) is the audit log already merged with
-platform/train-1, for whichever train lands second.
+proposal/settings-pages/audit-train1 (0dceb7ed28) has the audit log resolved against platform/train-1
+as it stood at 8c2e34fd40. Delete it once that train is on main.
 
-**Next:** cherry-pick the last three onto main once the train is there (the third meets it in
-tests/web/budget.ts, where both raise ceilings) (project/design was rebuilt, so
-never merge its old tip). Then use the pages signed in at 390 and 1440, light and dark, on :8823
-(scripts/demo-signin.ts on main signs in). Not yet looked at by anyone: the team page's repositories,
-the audit log as it reads now, Access's "Make a team", and an agent's two pages. Then send the shots
-to design and the rows to parity-audit.
+**Next:** use each page signed in on a running githost, at 390 and 1440, light and dark, doing what it's
+for; fix on main; then the shots to design and the rows to parity-audit.
 
 ## What the batch does
 

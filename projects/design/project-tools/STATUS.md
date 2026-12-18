@@ -7,9 +7,7 @@ puts GraphQL/REST/MCP over the Domain routes I add.
 
 ## Where it stands (2026-12-18)
 
-None of this is on githost main yet.
-
-**In design's batch to main** (`proposal/project-tools/1` to `/3`):
+**On githost main** (77c435aeb0):
 - **P24 settings:** `…/projects/:n/settings`: name, short description, README (a Markdown textarea),
   visibility, close and reopen, and delete once the name is typed. An admin changes all of it, a
   writer closes and reopens, a reader sees the facts.
@@ -20,20 +18,27 @@ None of this is on githost main yet.
 - **P27:** `…/copy` (fields, views, workflows, and drafts when asked), and an organization's Project
   marked as a template in its settings.
 
-**Built on top, checks waiting for a machine** (`proposal/project-tools/5`, which holds `/4` and `/6`):
+**Next to land:** branch `fix/project-delete-lands-on-list`: deleting a Project lands on its owner's
+Projects list, which says it's deleted. Main's web check for Project settings fails until it's in.
+
+**Then:** branch `feat/project-insights-automations-access`, on top of that fix:
 - **P26 insights:** `…/insights`: column, bar, stacked and line charts of the items now, by any
   groupable field, counted or a number field summed, filtered; saved, renamed and deleted.
 - **P25, the rest:** auto-archive by a filter, and auto-add from a repository by a filter.
 - **P24, access:** `…/settings/access`: an organization's base role, and roles for users and agents.
+- **P24, README:** folded under the description on the Project's page.
 
 **Checked so far:**
-- Settings and the draft panel were used signed in on a local serve.
-- The Project Domain's tests: all 30 passed locally before access was added; its new test and the
-  three automation tests pass with it.
-- The other new pages haven't been opened in a browser yet. The web check hasn't passed yet: its one
-  run failed at once because it ran without the sign-in check it depends on.
+- Settings and the draft panel were used signed in on a local serve. No other page here has been
+  opened in a browser yet; that needs a local serve or the shared instance.
+- The feature branch's first run on GitHub had two failures: the access page's form makes 5
+  subrequests where its ceiling said 4, and a test wrote the base role past the audit log. Both are
+  corrected, and the rerun hasn't finished.
 
-**Not built:** a chart over time (GitHub's burn-up), and showing the README beside the views.
+**Not built:** a chart over time (GitHub's burn-up).
+
+**After it lands:** GET /access and PUT /base-role should leave out agents that are retired or
+revoked, once projects-api's `agentsGone` is on main.
 
 ## Decisions
 
@@ -42,8 +47,8 @@ None of this is on githost main yet.
 - A view with the panel open drops a Load more's cell, so the item's read fits its ceiling (5).
 - The convert's repository is typed as `owner/name`, suggesting the repositories the view's items
   come from. Listing the owner's repositories would name private ones the viewer can't read.
-- The README isn't rendered yet: GitHub shows it in the Project's side panel. Rendering it takes
-  the engine's Markdown (a subrequest), and that belongs with the side panel.
+- The README is rendered in the Worker (`lib/projects/readme.ts`), so it costs no subrequest. Raw HTML
+  in it shows as text, images become links, and links go only to http, https, mailto or this site.
 - Domain halves (workflows, charts, copy) are mine; projects-api wraps them in GitHub's API.
   Insights' history must stay bounded per Project (a cap or a rollup), per projects-api.
 

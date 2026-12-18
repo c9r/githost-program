@@ -9,10 +9,11 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
   out of the feeds; the repo route for which Projects issues are on; Home on the one list
   (lib/ready-list.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
-- On GitHub, at 11bed675af: web unit tests and the two repo tests (replication, projects-domain) pass. The
-  typecheck found one error in index.astro (a pull request's checks can have no state), and three Home cases
-  of test:web failed because their pull requests asked nobody: builder isn't an agent ada answers for, so by
-  the rule they're not ready for her. The tests now request her review. Both checks are running again.
+- The branch is three commits on main: the feeds, the Projects route, and Home. On GitHub, typecheck with the
+  Astro pages, lint, web unit tests and the two repo tests pass. In test:web Home's checks pass; three others
+  fail, and they're main's: Reviewers (fixed on main since), and a Project's delete and its copy page (both
+  fixed on project-tools' branches). The rebase after that run touched only a comment in tests/web/budget.ts.
+- **What's left before landing:** a look at it running, and status-prose's rename.
 - **The new Home is home-feed's to build.** Drawings first, in ../home-directions: one data file, and a folder
   for each direction (home-feed, team-pages, design-chief). product-head judges the first screens.
 - **Before landing:** status-prose's rename removes lib/standing/read.ts and renames team.ts's standingOf to

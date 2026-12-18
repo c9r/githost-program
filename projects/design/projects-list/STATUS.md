@@ -1,9 +1,9 @@
 # projects-list: status
 
-*2026-12-17.* Building the lists of database Projects: `/orgs/<org>/projects`, `/users/<user>/projects`, and
+*2026-12-18.* The lists of database Projects are on githost main (77c435aeb0): `/orgs/<org>/projects`, `/users/<user>/projects`, and
 the repository's Projects tab, as GitHub has them.
 
-## What's built (not landed)
+## What's built
 
 - **One read for every list** (packages/directory/src/project-reads.ts `listedProjects`): scope (an owner or a
   repository), visibility (public, the viewer's own, and the owner's when the viewer is inside it), `is:open`
@@ -11,7 +11,9 @@ the repository's Projects tab, as GitHub has them.
   direction. It reads the page and both counts in one D1 batch, so it's **one subrequest at any number of
   Projects**. The cursor is the last row's id. The query looks that row's sort key up itself, so a title cursor
   needs no long text in the address. It replaces `repoLinkedProjects`. GraphQL's `ownerProjects`/`repoProjects`
-  are untouched: projects-api moves `projectsV2(query, orderBy)` onto it once this lands.
+  are untouched: projects-api moves `projectsV2(query, orderBy)` onto it, which
+  hasn't happened yet. `listedProjects` lists open or closed, never both at once, so `projectsV2` without an
+  `is:` filter needs that added.
 - **One list on the page** (apps/web/src/components/projects/ProjectList.astro) for all three: the search box
   holds the state (GitHub's `is:` and `sort:` qualifiers), Open / Closed with counts, a Sort menu (Recently
   updated, Least recently updated, Newest, Oldest, Title), rows linking `/…/projects/<n>` (the Project, not a
@@ -36,8 +38,8 @@ the repository's Projects tab, as GitHub has them.
 
 ## Where it stands
 
-- The code is on githost branch `proposal/projects-list/1`, and is going to main with design's other finished
-  branches through githost's `project/design`. Types, lint, format and the directory tests pass on it.
+- On main, with types, lint, the directory tests and the Projects web checks green. The web checks passed on the
+  change itself (cb31f73aec), before it was merged with the rest.
 - Signed out, `/orgs/…` and `/users/…` pages ask for sign-in, the Project page included, so these lists do too.
   Someone signed in from outside the owner sees its public Projects only.
 - The repository tab leads to its owner's Projects: with none linked, it says how many open ones there are to link
@@ -50,3 +52,5 @@ the repository's Projects tab, as GitHub has them.
   Templates choice in New project.
 - To run the web checks alone, include the sign-in check, or the browser stays signed out:
   `WEB_ONLY="sign-in with a human,projects tab,projects lists,projects v2" pnpm test:web`.
+- [seed-projects.ts](seed-projects.ts) makes eight Projects on a served demo team, so the lists have something to show.
+  It's typechecked by nothing and hasn't been run yet.

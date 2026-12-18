@@ -177,10 +177,10 @@ list, a global /issues page, and Update branch on a pull request.
 
 ### Reviewers, and one stack (2026-12-17, later)
 
-**Where it stands:** githost proposal/work-pages/8 (090b429dd7) is both increments on main
-e84288eca4, and it's merged into githost project/design to land with the other design branches. The
-Reviewers control has passed lint and format; the typecheck, its web check and a look in the browser
-are still to come. Next: use the pages signed in at 390 and 1440, light and dark.
+**Where it stands:** the work pages and the Reviewers control are on githost main (77c435aeb0), with
+every line checked after the merges. Types, lint and format pass there; the web suite hasn't passed on
+that commit yet. Nobody has used the Reviewers control in a browser. Next: use these pages signed in
+on team-seed's instance at 390 and 1440, light and dark, and fix on main what that shows.
 
 - **Reviewers:** Request, Withdraw and Request again in the pull request's sidebar, over
   `requested_reviewers`, for the author or whoever may triage. Teams aren't offered yet: the form
