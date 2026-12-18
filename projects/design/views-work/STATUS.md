@@ -6,10 +6,20 @@
 changes, Save changes to new view, Duplicate, Rename and Delete write through the database-backed Projects model and
 show on reload; board, table and roadmap looked at whole at 390 and 1440, light and dark.
 
-**Where it stands:** githost `proposal/views-work/1` carries roadmap-ux/5 (merged cleanly onto main) and the view
-writes (`ProjectViewTabs.astro`; `op=view-*` in `lib/projects/project-write.ts`, parsed in `moves.ts`). It isn't on
-main yet. The unit tests for the forms pass. Typecheck is clean in the files I touched; `src/lib/docs/pages.ts` has
-4 errors this branch doesn't cause. Not yet looked at served: waiting on a machine turn behind the /agents work.
+**Where it stands (2026-12-18, paused for the usage limit):** five increments, each a githost branch on the one
+before, none on main yet:
+- `proposal/views-work/1`: roadmap-ux/5, plus New view (Table/Board/Roadmap) and the view menu (Layout, Save changes,
+  Save changes to new view, Discard, Rename/Duplicate/Delete view), all through the Domain's createView/patchView/deleteView.
+- `/2`: Group by, Sort by, Column by in the view menu (`sort=none` clears a saved sort).
+- `/3`: the table's "+" field picker (`fields=` in the address; saved with the view).
+- `/4`: every custom field (text, number, date, iteration) editable in table cells.
+- `/5`: Add item takes `owner/repo#12` or an issue's/PR's address.
+away.ts --all on /1 (with main of that hour): 5 of 8 green. The 3 red are main's own (test:system subrequest bounds,
+web gaps.test parity anchors), except repo shard 2 (inbox-domain, tenant-domain), which is being compared on /1 vs
+plain main (1c5f4a50e1). **Next:** if shard 2 fails the same on main, land /1 with land.ts, then /2…/5 in order;
+then shots (tools/seed-project.ts + tools/shots.ts on a demo:team serve; never yet served: the machine's queue and
+two platform restarts killed it), then archive (needs projects-api's is:archived), the header "⋯" (project-tools'
+routes), reorder views (projects-api's ViewPatch.after), then removing the file-backed board's web side.
 
 **Why the owner saw no roadmap or New view on githost.ai (parity row #38):** the route, not the deploy. On main,
 "+ New view" exists only in `record/ViewTabs.astro` (the file-backed repo board). The org Project page rendered a
