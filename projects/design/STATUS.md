@@ -2,7 +2,7 @@
 
 *The present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
 
-**Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route. The goal: every page a person uses is on main in the current design, with nothing left behind by the migration. Each design capability in parity-audit's inventory (research/parity/) is on the page people actually land on, or went because something live does everything it did.
+**Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route. The goal: every page a person uses is on main in the current design, with nothing of value left behind by the migration. Each design capability in parity-audit's inventory (research/parity/) is on the page people actually land on, or is gone for a reason its row states on the merits: what it was for, who used it, and why githost is better without it.
 
 **Done means used.** A row is done when someone has used it signed in on a running githost, on the page people land on, at 390 and 1440, in light and dark. Its worker sends parity-audit the row and the SHA, and parity-audit uses it too before marking it.
 
