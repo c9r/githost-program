@@ -6,14 +6,11 @@
   (`src-ee793b133fcfe3b836f4027e`). Its engine, agent and agent-web images are older than that commit's
   own tags, which are in the registry: engine `src-124cb0b93cea169031a4d1c4`, agent
   `src-e53805f893fb7c3f785bec5f`, agent-web `src-bfa37af446b39be3089cf848`. What they lack isn't worked out.
-- **Done:** ratelimit 0001 and 0002 restored with 0003 dropping the tables, and the floor at ab9c958a33.
-- **Next deploy: a fix from comment-author, on its own head.** Not on main or live. Its first migration
-  (record/0016) failed on main's schema, and a corrected one is coming. When it does: run the migration on
-  main's schema in SQLite, add the floor commit from platform/live-ops-3, then walk it.
-- **The walk, in two turns:** the first seeds today's live code and keeps its data. The second starts the
-  fix on a copy of that data, so the migration meets rows the old code wrote.
-- **Floor:** the next one is fda2bceae0, with seven destructive migrations (listed in the commit on
-  platform/live-ops-3). It goes with that deploy.
+- **Done:** ratelimit 0001 and 0002 restored with 0003 dropping the tables. The floor on main is fda2bceae0
+  (githost 26075f38d0), naming the seven destructive migrations live since the floor before it.
+- **Next deploy: comment-author's fix, on its own head,** once it's on main. comment-author walks it on data
+  that main's code wrote. Then: run its migration on main's schema in SQLite, list the drops and the images
+  needed from fda2bceae0 to that head, and send agent-programs the deploy.
 - **After it: the train,** once on main. It drops the download links' columns (transcript/0004).
 - **Backups:** selfhost-lead's and backup-proof's.
 
