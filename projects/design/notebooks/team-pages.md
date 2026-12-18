@@ -14,10 +14,14 @@
   - signed out, both pages go to sign-in and back;
   - a failed pull request read says so on the page;
   - "Ask to rebase" on a conflicting pull request comments on it, mentioning the agent.
-- **Checked:** the web suite passes on all of that but "Ask to rebase", which has no test and hasn't been run. Nobody has used these on a running githost yet. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
+- **Checked:** the web suite passes on all of that but "Ask to rebase", whose test is `proposal/team-pages/3`: the form posts and comes back, and the test as it stands now hasn't passed yet. Nobody has used these on a running githost. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
+- **Wrong on main:** /agents lists a stop someone chose ("mara stopped it") under Going wrong, since 1c5f4a50e1. It's a state, not a fault (home.md), and leaves with step 2 below.
 - **Next, in order:**
   1. Use both pages signed in on the seeded team with its ~90 idle agents, at 390 and 1440, light and dark. Shots go under projects/design/team-pages/.
-  2. Ready for you from lib/ready.ts's `readyList`, narrowed to the team: "Ready for you from these agents · N of your M". Stuck agents move there from Going wrong, since only a person can move them. Until then Home and /agents count differently.
+  2. Once lib/ready.ts and lib/account/stuck.ts are on main, the same rules as Home (projects/product/home.md), so the two pages can't disagree:
+     - what's gone wrong comes first, one line per cause from `stuckGroups`, absent when there's nothing;
+     - Ready for you is `readyList` narrowed to the team, with no count, because a count of what's offered reads as a debt;
+     - an agent's own work to fix (failing required checks, changes requested, conflicts) follows in its own part: it's neither stuck nor the person's to do.
   3. "Called done" beside Landed, from the listing row's `last_call` (account/goal; GET /user/agents?sort=called&since&below). Not built on the platform side yet.
   4. Archived repositories left out, once the review index carries `archived`. Today only each repository's own row has it, and reading that would cost a subrequest per repository.
   5. How far each landing got (merged, on main, deployed), once Deployments (#148) lands.
