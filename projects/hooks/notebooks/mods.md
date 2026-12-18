@@ -452,25 +452,41 @@ and pre-receive. What the rebuild builds on:
    - Agreed with comment-author: an issue file comment's commit is credited to whoever githost saw
      push it (commit_pushes). For a mod that's the hook's writer today and the mods bot after the switch, and the
      mod line in the body says the rest.
-2. **"Starts agents here" with spend this week** (githost `hooks/rules-3`, lands
-   once it's been used on a demo, with shots): rule-spend.md has the placement (design-chief) and
-   the per-(day, hook, agent) rows, fed with what the running total grew by.
-3. **The switch to the mods identity.** Each repository gets its own mods bot, as a workflow has
-   `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
-   never gets admin or secrets, and never makes agents. It starts an existing agent that has access
-   to the repository, on that agent's budget, with the 10-an-hour limit and the loop rule kept.
-   First a listing, per repository, of what a mod does today that the bot would refuse, so its owner
-   hears before the switch lands rather than from a mod that stopped acting. The landing record of who
-   pushed or merged register.ts stays, because the "answers for it" line reads it. The bot's commits
-   record the bot in commit_pushes as write.by (an issue file's comment is credited from that row).
-   One of the switch's real uses on serve:system: someone without write proposes
-   a register.ts change from a fork pull request, and someone with write merges it. Before the
-   merge, nothing from the PR's register.ts runs, whether the event fires on the PR or on the fork.
-   After it, the mod acts as the bot within what register.ts declares, and its acts name the merger as
-   who answers for it. The audit row records it.
-   Revisit when platform's #8 (assignment starts an agent) lands: `start: {assignee|reviewer}` may
-   become plain assignment.
-4. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
+2. **"Starts agents here" with spend this week** (githost `hooks/rules-6`, on fda2bceae0; lands once it's
+   been used on a demo, with shots): rule-spend.md has the placement (design-chief). A rule's `costs` row keeps its
+   running sum, and `cost_days` (costs migration 0002) what that sum grew by each day, under the same key, so a
+   retry or a late message adds nothing. One telling reads the rule's row and writes two (its sum, its day), and
+   drops that rule's days past a week; a listing reads at most 7 day rows for each rule row it shows. Reasoned from
+   the queries, not measured. A rule taken out of register.ts keeps at most its last week's rows.
+3. **Who a mod's start rests on, before the switch** (githost `hooks/rules-5`). A mod starts an agent only if
+   whoever landed register.ts could start it by hand, with the credential they landed it with, checked at
+   each start. Starting an agent spends its budget, so write in the repository isn't enough.
+   - What landed it is an act (repo's `acts`): the account, its chain and its credential. A merge queue entry and an
+     auto-merge keep the act of whoever asked for the merge, and the landing is recorded under it, so that person
+     answers for the mod. Tests hold both to it, a fine-grained token included.
+   - auth asks whether that person may start the agent. It doesn't ask about the credential, so a fine-grained token
+     that lands register.ts can still set off starts. An agent's grant narrows the same act its token does, so
+     the act now says apart whether the token was limited (`limited`).
+   - `GET .../push-hooks` says it as `landed.start_problem`: a fine-grained token, a connected app, no one known,
+     or an agent's token recorded before `limited`. Landing the file again with a whole credential clears it. Nothing is refused for
+     it until every repository's is clear, or its owner has chosen otherwise.
+4. **The switch to the mods identity** (githost `hooks/rules-4`, unfinished, written before acts and to be redone on
+   them). Each repository gets its own mods bot, as a workflow has `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
+   never gets admin or secrets, and never makes agents. Its comments and notices don't stop when whoever landed the
+   file leaves; its starts do, and the run says why. The 10-an-hour limit and the loop rule stay.
+   Its real uses on serve:system:
+   - someone without write proposes a register.ts change from a fork's pull request, and someone with write
+     merges it. Before the merge nothing from it runs, whether the event fires on the pull request or on the fork. After it,
+     the mod acts as the bot within what register.ts declares, and its acts name the merger;
+   - a start refused because whoever landed the mod couldn't make it;
+   - a mod landed through the merge queue and one through auto-merge, each starting an agent, then changed and landed again.
+   Revisit when assignment starts an agent: `start: {assignee|reviewer}` may become plain assignment.
+5. **A mod's @mention wakes an agent.** Today it doesn't (read in the code, not run): a hook's comment is written
+   with no mentions and stored as waiting, and a notice is sent with reach `send`, which the wake query leaves out.
+   The plan: both count as a mention and wake, as anyone's does, but never the agent that set the hook off, and at
+   most 10 an hour for each hook, after which they wait for the agent's next pause and the run says so. The cap is
+   needed because hooks not hearing hooks doesn't stop two hooks that have two agents wake each other.
+6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
    measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
