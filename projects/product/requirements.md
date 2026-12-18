@@ -227,12 +227,14 @@ something and for whom.
 - **An agent reads only the private repositories it's given.** One that needs another asks in words, through Ready for
   you, and granting it is one act.
 - **No agent ever gives another more than it has,** and no agent changes its own access.
-- **A model and effort cap holds all the way down** (access.md 4; a cap on the agent itself, set by its starter at
-  most its own, platform-head): a start outside it is refused with the list and who
+- **A model and effort limit holds all the way down** (access.md 4): one setting per agent, what it may start others
+  on, at most its starter's; the agent itself runs on what its starter chose within the starter's limit, so a lead can
+  run on Fable while everything under it can't. A start outside it is refused with the list and who
   can change it, never quietly moved to another model. In githost's containers it's checked at the start, and on every
   model call once the door checks it there, since an agent can change its own model mid-session; on a person's own
-  machine it's checked at the start, and the page says that's all it is. Judged by: "not Fable" set on a lead refuses
-  its Fable start and its worker's, with that sentence, and the worker's worker inherits the cap.
+  machine it's checked at the start, and the page says that's all it is. Judged by: a lead started on Fable with "Opus and
+  below" for what it starts runs on Fable; its Fable start of a worker is refused with that sentence; its Opus worker's
+  own starts are held to Opus and below; a worker that switches to Fable mid-session is refused at the egress.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
 - **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
