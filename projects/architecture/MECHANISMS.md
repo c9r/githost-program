@@ -109,7 +109,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   but rested an agent mid-work after a restart, with its chain hearing only an hour later.
 - **A word to an agent that goes unanswered is said; a person is never chased** (lead, 2026-12-17; product-head owns the
   detail). A mention or message to an agent that isn't acknowledged or answered within the hour (seen at 1.8 to 3.4 h in
-  the measured set, during long tool waits when no Stop fires) shows as "hasn't heard you" and reaches the agent's
+  the measured set: the asker resting on it, a colleague or the owner not answering) shows as "hasn't heard you" and reaches the agent's
   supervisor once, since it may be stopped or stuck: one scheduled check per Inbox, coalesced, ≤ 5 R and ≤ 4 W. A word
   to a person just waits, ready for them; the asking agent rests on it as a fact or carries on with its best guess.
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
