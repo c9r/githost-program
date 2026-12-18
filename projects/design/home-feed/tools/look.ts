@@ -11,7 +11,7 @@ if (base === undefined || out === undefined || pages.length === 0 || PW === unde
   throw new Error("usage: PW=… SESSION=… node look.ts <base> <out dir> <name>=<path> …");
 const { chromium } = (await import(join(PW, "node_modules/playwright-core/index.mjs"))) as typeof import("playwright-core");
 mkdirSync(out, { recursive: true });
-const browser = await chromium.connectOverCDP(PROGRAM_BROWSER);
+const browser = await chromium.connectOverCDP(PROGRAM_BROWSER, { timeout: 300_000 });
 try {
   for (const [w, h] of [[1440, 900], [390, 844]] as const)
     for (const scheme of ["light", "dark"] as const) {

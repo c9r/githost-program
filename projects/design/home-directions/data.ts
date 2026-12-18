@@ -408,7 +408,7 @@ const twoBad: Case = {
     left_out: [],
   },
   // Three times the usual: notes has been rewriting the same README all night.
-  spend: { ...(twoGood.spend as Spend), today_usd: 14.1, days: days([4.4, 5.1, 3.9, 4.8, 4.2, 4.6, 13.8, 14.1]), left_usd: 33.4 },
+  spend: { ...(twoGood.spend as Spend), today_usd: 14.1, days: days([4.4, 5.1, 3.9, 4.8, 4.2, 4.6, 13.8, 14.1]), left_usd: 33.4, runs_out_at: ago(-57) },
   ready: { asOf: ago(0.05), entries: [] },
   landed: { as_of: ago(0.05), outcomes: [], pulls_count: 0 },
   agents: junAgents(true),

@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Home · two-bad</title><style>
+:root{--bg:#f6f7f9;--card:#fff;--fg:#1c2128;--muted:#5d6672;--line:#e3e6ea;--accent:#2f6fde;--bad:#c4372f;--bad-bg:#fdf1f0;--warn:#9a5b00;--ok:#1f7a45;--ok-bg:#e9f6ee;--handled-bg:#fff8e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Helvetica,Arial,sans-serif}
+a{color:var(--accent);text-decoration:none}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{display:flex;align-items:center;gap:24px;padding:0 24px;height:52px;background:#fff;border-bottom:1px solid var(--line)}.logo{font-weight:700;letter-spacing:-.02em}
+.top nav{display:flex;gap:18px}.top nav a{color:var(--muted);font-size:14px}.top nav a.on{color:var(--fg);font-weight:600}.me{margin-left:auto;color:var(--muted);font-size:14px}
+main{max-width:1180px;margin:0 auto;padding:28px 24px 48px}
+.lede{margin-bottom:20px}.since{margin:0;color:var(--muted);font-size:14px}h1{margin:4px 0 6px;font-size:28px;line-height:1.25;letter-spacing:-.015em;font-weight:650;max-width:900px}.rest{margin:0;font-size:17px;color:#38414b;max-width:900px}
+.pulse{margin:12px 0 0;font-size:15px;color:#38414b}
+.wrong ul{list-style:none;margin:0 0 20px;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.wrong li{display:flex;flex-direction:column;gap:12px;align-items:flex-start;justify-content:space-between;padding:12px 16px;border-radius:10px;border:1px solid var(--line);background:#fff}
+.wrong li.bad{border-color:#f0c6c2;background:var(--bad-bg)}.wrong li.handled{background:var(--handled-bg);border-color:#f0dfb0}
+.wrong .t{margin:0;font-weight:600}.wrong .m{margin:2px 0 0}.q{font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}.col{display:flex;flex-direction:column;gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px}.card h2{margin:0;font-size:16px}.h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:10px}.h a{font-size:14px}
+.m{color:var(--muted);font-size:14px;margin:0}.muted{color:var(--muted);margin:8px 0 0}.unread{margin:8px 0 0;color:var(--muted);font-style:italic}
+.foot{border-top:1px solid var(--line);padding-top:10px}
+.said{margin:4px 0 0;color:#38414b;font-size:14px}.t{margin:0}
+ol.order,ul.done,ul.ready,ul.leads{list-style:none;margin:0;padding:0}
+ol.order li{display:grid;grid-template-columns:22px 1fr;gap:8px;padding:10px 0;border-top:1px solid var(--line)}ol.order li:first-child{border-top:0}.rank{color:var(--muted);font-variant-numeric:tabular-nums}
+.pill{display:inline-block;font-size:12px;padding:1px 8px;border-radius:99px;background:#eef1f4;color:#46505b;margin-left:6px;vertical-align:1px}.pill.ok{background:var(--ok-bg);color:var(--ok)}.pill.bad{background:var(--bad-bg);color:var(--bad)}
+ul.done li,ul.ready li{padding:10px 0;border-top:1px solid var(--line)}ul.done li:first-child,ul.ready li:first-child{border-top:0}.check{color:var(--ok);font-weight:700;margin-right:6px}
+.from{font-weight:600}.row{display:flex;align-items:center;gap:10px;margin:8px 0 0}
+.btn{display:inline-block;flex:none;padding:5px 12px;border:1px solid #cfd5dc;border-radius:8px;color:var(--fg);background:#fff;font-size:14px;font-weight:550;white-space:nowrap}.btn.primary{background:var(--fg);color:#fff;border-color:var(--fg)}
+.big{font-size:26px;font-weight:650;margin:0 0 6px}.big .m{font-size:14px;font-weight:400}.warn{color:var(--warn)}
+.bars{display:flex;align-items:flex-end;gap:6px;height:46px;margin:4px 0 8px}.bar{flex:1;background:#d5dbe2;border-radius:3px 3px 0 0}.bar.today{background:var(--accent)}
+ul.leads{margin-top:10px;border-top:1px solid var(--line)}ul.leads li{display:flex;justify-content:space-between;padding:6px 0;font-size:14px}
+.offer{display:none}
+@media (max-width:760px){.offer{display:block;margin-top:4px}.wrong .q{display:none}main{padding:18px 16px 40px}h1{font-size:22px}.rest{font-size:16px}.grid{grid-template-columns:1fr}.top nav a:not(.on){display:none}.wrong li{flex-direction:column;align-items:flex-start;gap:10px}}
+</style></head><body>
+<header class="top"><span class="logo">githost</span><nav><a class="on" href="#">Home</a><a href="#">Agents</a><a href="#">Pull requests</a><a href="#">Issues</a></nav><span class="me">jun</span></header>
+<main>
+  <div class="lede"><p class="since">Since 7 last night</p><h1>fixer has stopped.</h1><p class="rest">notes is working. Nothing has landed since 7 last night. Spend today is $14.10, about 3 times a usual day.</p><p class="pulse"><a href="#">$33.40 left</a>, enough for about 2 days at this pace</p></div>
+  <section class="wrong"><h2 class="sr">What’s gone wrong</h2><ul><li class="bad"><div><p class="t">fixer stopped 13 hours ago: a turn failed.</p><p class="m">It won't go on by itself. Its transcript says where it stopped.</p></div><a class="btn primary" href="#">Restart fixer</a></li></ul></section>
+  <div class="grid"><div class="col"><section class="card"><div class="h"><h2>What they’re on</h2><a href="#">Agents</a></div><ul class="done"><li><p class="t"><a href="#"><strong>fixer</strong></a> <span class="pill bad">Stopped</span></p><p class="said">“Making imports keep the photos' order.”</p></li><li><p class="t"><a href="#"><strong>notes</strong></a> <span class="pill">Working</span></p><p class="said">“Rewriting the README's setup steps a third time to get them shorter.”</p></li></ul><p class="m foot">Keep an order in a <a href="#">Project</a>, and its top shows here.</p></section><section class="card"><h2>What got done since 7 last night</h2><p class="muted">Nothing landed since 7 last night. The last thing that did is on <a href="#">Agents</a>.</p></section></div><div class="col side"><section class="card"><h2>Ready for you</h2><p class="muted">Nothing new to look at.</p></section><section class="card"><div class="h"><h2>What it costs</h2><a href="#">Spend</a></div><p class="big">$14.10 <span class="m">today so far · <strong class="warn">about 3× a usual day</strong></span></p><div class="bars" aria-hidden="true"><span class="bar" style="height:14px" title="2026-12-11: $4.40"></span><span class="bar" style="height:16px" title="2026-12-12: $5.10"></span><span class="bar" style="height:12px" title="2026-12-13: $3.90"></span><span class="bar" style="height:15px" title="2026-12-14: $4.80"></span><span class="bar" style="height:13px" title="2026-12-15: $4.20"></span><span class="bar" style="height:14px" title="2026-12-16: $4.60"></span><span class="bar" style="height:43px" title="2026-12-17: $13.80"></span><span class="bar today" style="height:44px" title="2026-12-18: $14.10"></span></div><p class="m">$33.40 left, which runs out in about 2 days at this pace · estimated at list prices</p></section></div></div>
+</main></body></html>

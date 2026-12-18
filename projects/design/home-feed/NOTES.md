@@ -9,10 +9,14 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
   out of the feeds; the repo route for which Projects issues are on; Home on the one list
   (lib/ready-list.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
-- On the branch as rebased on 2026-12-18, the small unit tests and the parity record pass here. The full
-  typecheck with the Astro pages, lint, the web unit tests, the two repo tests (replication,
-  projects-domain) and test:web are in line at GitHub. `astro check` doesn't run on TypeScript 7;
-  `pnpm typecheck` covers the pages.
+- On GitHub, at 11bed675af: web unit tests and the two repo tests (replication, projects-domain) pass. The
+  typecheck found one error in index.astro (a pull request's checks can have no state), and three Home cases
+  of test:web failed because their pull requests asked nobody: builder isn't an agent ada answers for, so by
+  the rule they're not ready for her. The tests now request her review. Both checks are running again.
+- **The new Home is home-feed's to build.** Drawings first, in ../home-directions: one data file, and a folder
+  for each direction (home-feed, team-pages, design-chief). product-head judges the first screens.
+- **Before landing:** status-prose's rename removes lib/standing/read.ts and renames team.ts's standingOf to
+  conditionOf. It lands first; then readyFor, with the isReady it uses, moves into lib/ready-list.ts.
 - **This is a step, not the Home that projects/product/home.md describes.** It still differs: what's ready is
   in order of age; "since" moves only on "I'm caught up"; there's no first line on how the work is going, and
   no results or cost; a stuck line is per kind of cause, not per incident; and `readyFor` takes every ready
