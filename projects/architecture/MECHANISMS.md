@@ -91,7 +91,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   - the goal was called done → it's cleared, and the session hears the reason;
   - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
-    pull request that hasn't concluded, its own @-mention of someone that's unanswered) → it rests quietly, sleeps per
+    pull request that hasn't concluded, its own @-mention of someone that's unanswered, its pull request queued to merge,
+    a background task of its own session still running, which the harness reports) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
     mention or review request;
   - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
@@ -100,7 +101,16 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     (the Agents page shows it with its last status), and its chain is told once.
 
   No status is ever required to stop, words never let an agent off, and no model judges: every input is a fact githost
-  holds. "Done" is the landed pull request or the closing comment.
+  holds, and the hook is a command, not a prompt. **Measured** (goal-hook, projects/runner/notebooks/goal-hook.md on
+  project/runner: 37 real endings scored): this rule agreed with the right call on 84% once background tasks count as
+  waiting; its misses are a wasted single nudge, cheap and bounded. A prompt hook scored 78% and kept continuing agents
+  that were waiting on a named person, judging each stop afresh up to the harness's cap (a real session was blocked
+  147 times while waiting), at a model call per stop. Letting any public word since waking count as a rest scored 81%
+  but rested an agent mid-work after a restart, with its chain hearing only an hour later.
+- **A word to an agent that goes unheard is said.** A mention or message delivered to a running agent and not
+  acknowledged within the hour (seen at 1.8 to 3.4 h in the measured set, during long tool waits when no Stop fires) is
+  shown as "hasn't heard you" on the listing row and told once to whoever said it: one scheduled check per Inbox,
+  coalesced, ≤ 5 R and ≤ 4 W.
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
@@ -110,9 +120,13 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   hooks are off and doesn't exist in other harnesses. An agent can still use `/goal` itself for a task inside one session;
   githost neither depends on it nor forbids it.
 
-*Rests on, for runner-lead to test:* that a plugin's Stop hook fires under Remote Control and `-p`, and its continue reason
-reaches the next turn; that a SessionStart hook on `compact` re-injects the goal after compaction; that githostd can do the
-same for a harness without hooks. If a plugin can't, githostd carries both everywhere.
+*Measured* (goal-hook, Claude Code 2.1.352 under `-p`): a plugin's command Stop hook fires and its reason reaches the
+next turn; SessionStart on `compact` is needed and re-injects the goal (the startup injection doesn't survive
+compaction), and on `resume` fires on resume; the harness caps blocks at 8, reset by a tool call, and the three-tool-less
+rule ends at the fourth stop, inside it; a limit-error ending fires no Stop hook, so githostd reports that ending
+itself. *Still resting on:* Remote Control. `claude remote-control` refuses `--plugin-dir`, so githostd runs it with the
+plugin installed or enabled in settings; the run with folder trust answered is pending. githostd carries the same rule
+for a harness without hooks.
 
 **Where it lives:** the agent's AccountDomain (the goal and its history: the record, small); a copy of the sentence and
 issue on the listing row.
