@@ -3,7 +3,7 @@
 *(parity-audit. This page says where things stand now and is rewritten as they change.)*
 
 **Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
-record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 475 rows in all. Every gap
+record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 476 rows in all. Every gap
 has an owner below, tagged lost or new. What's gone or going, and why,
 is in `research/parity/removals.md`. Branches #34 and the first half of #11 have landed; none is re-checked by the audit yet. **Next:** as owners report landings,
 re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
@@ -30,7 +30,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Record and Projects | record-projects.md | complete | 52 | 24 | 11 | 15 | 0 | 2 | 0 | no |
 | Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
 | Issues, pull requests, conversation | collab.md | complete | 62 | 41 | 10 | 0 | 6 (new) | 3 | 1 not exercised (similar issues while typing: issue files) | no |
-| People, orgs, agents | accounts.md | complete | 86 | 65 | 5 | 2 | 0 | 7 | 6 not exercised, 1 n/a | no |
+| People, orgs, agents | accounts.md | complete | 87 | 65 | 5 | 2 | 1 (new) | 7 | 6 not exercised, 1 n/a | no |
 | API and git | api-git.md | complete | 87 | 62 | 8 | 4 | 2 (new) | 8 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
 | Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
@@ -75,7 +75,7 @@ repositories are about to be archived and no page shows it.
 | branches #17 (decision events) | — | platform / decisions-out | removed: review requests and comments carry the asks |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request` | — | platform (platform-head) | gone for good (removals.md): several calls do the first, and a mention asks an agent to look now whoever writes it |
-| mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
+| mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | api-green: `promote` by number and `view_mark_seen` without a session are on branches (promote-by-number, mark-seen-stateless), tests in line; `similar` being built on the existing title index; `issue`'s board fields go with the file board (removals.md) |
 | accounts: keys (all work today) | — | keys / keys-lead | the old Claude sign-in store goes now; the Claude key and saved keys go once secrets replace them; an agent asking for a key stays, as a message; Mirror stays (removals.md) |
 | api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
@@ -103,6 +103,7 @@ repositories are about to be archived and no page shows it.
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
 | collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first. On a branch (platform/subscriptions), not walked yet: the watch is kept and both lists answer. Telling watchers of events is events-log's, after events-2, so the row closes only then |
+| accounts: block a person, for an account and an organization | new | platform | build, after the fixes now in hand; product-head writes the requirement |
 | collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform / api-green (REST); design (button) | build after the migration |
 | collab: resolve-thread button, removing your own reaction, lock control, issue-type picker, templates, issue list search and sort, a global /issues page | new | design (to assign) | build after the migration |
 | collab: gh `--search` (GraphQL has no `search`); MCP `search` covers files only, not issues | new | platform / graphql-gh | build after the migration |
