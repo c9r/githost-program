@@ -78,6 +78,38 @@ comparison; (3) Dev Tunnels and ssh/cp; (4) the idle timeout and ContainerDomain
 - Its users: agent-life (step 5 walks), runner's githostd-edge (who writes the fake `claude` against the
   `GITHOST_AGENT_CLAUDE` mount) and cold-start.
 
+## The API over recorded transitions (`platform/codespaces-3`)
+
+Built 2026-12-17 on codespaces-1 and -2. It brings the old branches' REST and tunnel tokens onto today's main, with the
+machine's state recorded instead of asked for.
+
+- **Who says what.** RunnerQueue's machine-ops.ts: a boot's ask says `Starting`, a githostd's report says `Available`
+  (or what its `machine` field says), `POST /ended` says `Shutdown`, or `Failed` when nobody asked for the end. It
+  compares with what it last told, held in memory, so an unchanged report reads and writes nothing for this.
+- **Send first, then record.** One queue send and one row at the runner per transition. Only a failed send is queued
+  for retry. The outbox wasn't used: its rows are sessions' moves, and a machine can change with no session moving.
+- **Order is by time.** The Account drops a word older than the one it keeps. The time is the RunnerQueue's, since a
+  container's clock can be off; githostd's own `since` isn't read.
+- **The owner's list.** SessionListed is gone from main, so the machine's columns are on OwnedAgent (agents v11), with a
+  partial index that changes only when an agent gains or loses a machine. `total_count` is counted only when the first
+  page doesn't hold the whole list.
+- **Removed:** the engine's `/machine/state`, and `machineWokenAt`. Nothing asks a container on a read.
+- **`idle_timeout_minutes`** was a fixed 10. It's now what githostd says, and null until it does or when the machine
+  never shuts for idleness.
+
+Passed: the REST package's typecheck and codespaces and tunnels tests (14), the engine's container-life and machine-door
+tests (38). Waiting in the turn queue: the runner queue's and the Account's Workers tests. Not yet done: rows per
+transition and per list measured against §8, a migration tried on a copy, a walk with `gh codespace`.
+
+Assumed, not checked: that a report can't arrive after the engine's word that its container is gone. One that did would
+leave the codespace saying `Available` until its next start.
+
+## The walk of landing 1
+
+- First try, on GitHub: the script named its goal in a way start_agent refuses, so no agent started. The script now makes
+  an issue and names that.
+- Landing 1 is off the train until a walk passes. A second GitHub run and a local one are under way.
+
 ## Seams agreed
 
 - **agent-life (2026-12-17):** doesn't touch tellPrepare or the job shape. Codespace transitions ride
