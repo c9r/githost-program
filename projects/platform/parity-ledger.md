@@ -172,7 +172,7 @@ line, silent failures) are design's and not staffed here.
 | `decision`, `ask_decision`, `decide`, `record_reported_decision` | removed (the owner asked) → an issue assigned to the person, a mention, a review request, a comment; tools gone, the rest of the mechanism going | decisions-out | decisions-out |
 | `watch`, `unwatch`, `watches` | **stays**: `watch`/`unwatch`/`watches` for path watches (MECHANISMS 9bbdcfbcf); `watch_done` proposed to go, held | decisions-out; events-log | — |
 | `notifications`, `read_notification` | done | — | — |
-| `take_delivery`, `ack_delivery` | land delivery's rebuild: socket and a long-poll writing nothing (§6); the tools carry mentions, not messages | delivery | delivery-1, delivery-1b |
+| `take_delivery`, `ack_delivery` | land delivery's rebuild: socket and a long-poll writing nothing (§6); the tools carry mentions and messages (§6) | delivery | delivery-1, delivery-1b |
 | `send` | **stays** (§6): messages reach the agent like a mention; brought to §6's bounds | events-log, delivery, transcript-guard | — |
 | `session` | verify | agent-life | agent-life-2 |
 | `report_usage` | **held** (proposed removal, for lead's read) → metering once at the egress (step 7, §3); runner removes the plugin's call | unstaffed (step 7) | — |
@@ -266,9 +266,13 @@ restore pending lead (batch issues, `reach` ×2), and the rest are held proposal
 
 ## Notes for platform-head
 
-- **#13 belongs to access-set, not parity-land:** §2's "Replaces" list names the shut-out list and "let back in", so
-  landing #13's branch separately would build on machinery access-set is removing.
-- **Rulesets' write API is now on access-set's path:** §2 replaces ref and path limits with rulesets and CODEOWNERS,
-  and main can only read rulesets (repo.md › Rulesets read).
-- **decisions-out's queue is long:** decisions, then path and once-watches, then the `goal` reason (`set_goal`).
+- **#13 belongs to access-set, not parity-land.** Shut-out and "let back in" are held: access-1 lands only once a
+  before-and-after over real data shows nobody gains or loses access (lead).
+- **Rulesets' write API is on access-set's path,** after §2. Ref and path limits stay until their replacement is live
+  and used.
+- **decisions-out's queue (lead, removals.md):** decisions only. Path watches, `set_goal` and the `goal` reason stay;
+  the search-index admin and the live CI feed stay; `watch_done` goes only after a thread subscription is live and
+  used.
+- **Coming back (lead):** batch `issues` on open_issue (parity-land), `reach` on comment and review plus the reach
+  line (delivery), #10 "via" (parity-land), #12 status visibility (access-set).
 - **Shared rows:** #20 and #21's platform halves both sit with events-log, which events-2 is already part of.
