@@ -80,7 +80,7 @@ The owner's list claims the agents on its page that never told their row (OwnedA
 and queues `agents/retell`, 8 calls a message.
 An agent with no session or budget also has generation 0, so it's asked too.
 
-**Landing 2** (`platform/agents-routes-2` @ a1303394be; typechecks, suites and walk not yet run). The row moves to the
+**Landing 2** (`platform/agents-routes-2` @ a1303394be; it typechecks; its suites, gate and walk have not finished). The row moves to the
 Tenant (`agent_listing`), and agents that exist already are carried:
 - The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
   `listing/fill` message. A fact about an agent still to come fills its row first. Until the last page, agents
@@ -95,8 +95,9 @@ Tenant (`agent_listing`), and agents that exist already are carried:
 - The OwnedAgent listing columns stay. Dropping them is a later landing.
 - The row has model, effort and caps (`account/model`, recorded by model-choice).
 
-**Assumed, not checked.** The Tenant's Worker deploys before auth's: an older Tenant would refuse account/run and
-account/spend, and the asking happens once.
+**Checked in code.** The Tenant's Worker deploys before auth's (selfhost-system.ts deployOrder: each Worker after those it
+binds, and auth binds the Tenant). An older Tenant would refuse account/run and account/spend, and the asking
+happens once.
 
 ## Queued after landing 2 (platform-head's go)
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
