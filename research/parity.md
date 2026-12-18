@@ -20,9 +20,9 @@ This page holds the summary, who owns each gap, and each row's close.
 
 | Area | File | Exercised | Rows | Works | Partial | Missing | Never landed | Remove | Blocked | Done |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | first pass | | | | | | | | no |
+| Record and Projects | record-projects.md | complete | 52 | 24 | 11 | 15 | 0 | 2 | 0 | no |
 | Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
-| Issues, pull requests, conversation | collab.md | in progress | | | | | | | | no |
+| Issues, pull requests, conversation | collab.md | complete | 62 | 41 | 10 | 0 | 6 (new) | 3 | 1 not exercised (similar issues while typing: issue files) | no |
 | People, orgs, agents | accounts.md | in progress | | | | | | | | no |
 | API and git | api-git.md | complete | 86 | 62 | 8 | 4 | 2 (new) | 7 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
@@ -79,7 +79,12 @@ repositories are about to be archived and no page shows it.
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
 | accounts: Teams, People, Add team | to tag | design / settings-pages | build |
-| collab: Issues empty state | to tag | design / work-pages | build |
+| collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
+| collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery | fix (on a branch) |
+| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform (to assign) | fix |
+| collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform + design (to assign) | build after the migration |
+| collab: resolve-thread button, removing your own reaction, lock control, issue-type picker, templates, issue list search and sort, a global /issues page | new | design (to assign) | build after the migration |
+| collab: gh `--search` (GraphQL has no `search`); MCP `search` covers files only, not issues | new | platform / graphql-gh | build after the migration |
 
 ## Closed and re-checked
 
