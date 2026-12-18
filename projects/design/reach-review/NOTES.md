@@ -2,23 +2,21 @@
 
 *reach-review, from 2026-12-17. Under design-chief.*
 
-## Where it stands (2026-12-17, paused on design-chief's usage order)
+## Where it stands
 
-- githost branch `proposal/reach-review/1` (674096c7f8, on main 3532a74717) holds two commits:
-  - 10370e4cdc, review threads' reach: the line under the review note, line comment and reply,
-    plus the reviews' and line comments' marks;
-  - 674096c7f8, "Woken by ines ‹time›" on a session page, from auth's wokenBy/wokenAt.
-  Web's typecheck and astro check pass.
-- away --all on 10370e4cdc: everything green but two checks, neither in my files:
-  - web's `gaps.test.ts`: the parity record's anchors into auth and repo;
-  - repo shard 2: "counts the owner's agents' events…".
-  A run on bare main (3532a74717) checks whether main is red on the same two. It's GitHub run 50199925198.
-- Next:
-  1. If main is red on the same two checks, rebase, land both commits, and tell design-chief.
-  2. Look at the pages whole. The driver is in reach-review's $TMPDIR/look/look.ts: it serves the demo,
-     sends a review mentioning builder-7 and scout, replies on a line thread, wakes scout's session by hand, and
-     captures screencast frames at 390 and 1440, light and dark. The shots then go to design-chief and parity-audit (row #36).
-  3. When agent-life sends the trigger's field, add "from her comment on ‹title›" to the session line.
+- **Built, not on githost main yet:** `proposal/reach-review/1`, two web-only commits, landing with design's other
+  branches from githost `project/design`.
+  - Review threads' reach: the line under the review note, the line comment and the reply, and the marks on
+    reviews and line comments.
+  - "Woken by ines ‹time›" on a session page, from auth's wokenBy and wokenAt.
+- **Checked:** web's typecheck and astro check pass. The full suites ran on the first commit only. They
+  failed in two places, and main without the change fails both too: web's `gaps.test.ts` (the parity
+  record's anchors) and repo's "counts the owner's agents' events…". The web suites haven't run on the second commit.
+- **Not used on a running githost yet.**
+- **Next:**
+  1. Once it's on main, use it signed in on the shared demo, at 390 and 1440, light and dark: send a review that
+     mentions an agent, reply on a line thread, wake an asleep session by hand.
+  2. Add "from her comment on ‹title›" to the session line, when the session read carries what woke it.
 
 ## What the earlier work was, judged against main
 
@@ -34,7 +32,7 @@
 ## Decided
 
 - **No renamed buttons.** Main settled this: there's nothing to choose, and the line under the box
-  says it once. "Request changes" stays "Request changes", as "Comment" does. (design-chief agreed.)
+  says it once. "Request changes" stays "Request changes", as "Comment" does.
 - **The reach line** goes in every review box: the review form's note, the Files tab's line comment, and each
   thread's reply. Reach.astro is unchanged.
 - **The marks:**
@@ -43,8 +41,8 @@
   - A reply in a thread says "rhea asked builder-7 to look now" after the name.
   - The names come from the page's one directory batch (reviewIds adds the reach ids), so no subrequest
     is added.
-- **The review form's "Ask someone" (DELEGATE) is left alone.** decisions-out is taking decisions and
-  delegation out of main. I added nothing that reads them: no rule that hides the line for DELEGATE.
+- **The review form's "Ask someone" choice is left alone:** the reach line shows under its note too. Its meaning is
+  changing to GitHub's review request (work-pages), so nothing here depends on it.
 - **"Woken by":** only when someone other than the agent woke it. A Claude-limit reset or its own watch
   answering wakes it as itself, and saying so tells a reader nothing. It's the latest wake: auth
   overwrites it on each one.
