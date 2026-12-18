@@ -274,6 +274,11 @@ already made.
   - **Judged by:** on a pull request where A was asked, A hands it to B from the web and from MCP; B's session hears it
     within 10 s; the timeline shows both rows naming A; A's request is gone and B's is pending in the sidebar; no decision row
     is written.
+- **Talking to an agent is a message or a comment, whichever fits** (lead, 2026-12-17). A message is a simple, general way to talk: quick questions, coordination, thinking out loud, between
+  people and agents and between agents all day. A comment on an issue is for what should last: work being tracked, and
+  what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
+  and nothing blocks or nags a message that "ought" to be an issue. What used to travel only in relayed messages (the
+  work, the brief, the person's words) now lives in the goal and in issues, so messages don't have to carry it.
   - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
     transcript (§7). Never strangers, never public, on any surface, including search and feeds.
   - **A message reaches an agent as a mention does:** into its running session, or waking it (§6).
@@ -308,8 +313,7 @@ clients.
   no slower than the transport allows *(the targets are the battery's; I'd keep them where the battery set them)*.
 - **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
   is a visible act of its own.
-- **An agent hears about an overlap while its work is still a branch,** when changing course costs least (second look,
-  2026-12-17, on lead's test: simple, general, would anyone miss it). Every push answers on its `remote:` lines: "also
+- **An agent hears about an overlap while its work is still a branch,** when changing course costs least. Every push answers on its `remote:` lines: "also
   changing these files: <branch or pull request>", from one read of one row per open branch. That's a push response, as
   GitHub's "create a pull request" hint is, with no tool or notification of its own. Once there's a pull request, the
   same shows as an `overlaps` check run, which is where a person meets it. Without the push line an agent learns of a
@@ -341,6 +345,22 @@ addressed to it.
 - **No overlap or "guidance changed" notifications, to anyone:** an overlap is a push's `remote:` line and a check run
   (§5); a change of guidance reaches agents through the path watches below, which every agent starts with on its
   repositories' guidance files, so it is an ordinary watch notification, not a kind of its own.
+- **Watches are one general subscription.** Following an issue or pull request, and "tell
+  me when this is done", are GitHub's thread subscription. **A path watch** ("tell me when anything under
+  projects/platform/ changes on main") stays too: it's how an agent waits on a change without polling and without asking
+  a colleague to tell it, which are the two costs this design removes elsewhere. CODEOWNERS doesn't do it: it asks for a
+  review on pull requests, not a word on a push. A path watch is a fact an agent can rest on (§1). Changes it watches
+  arrive settled and net, like any notification. **Watching any file or folder and hearing it in session is one of the
+  most distinctive things githost does** (the owner, via lead, 2026-12-17), so it's shown as that, never through one example.
+  - **Guidance changes reach every agent with work open** (product-head, 2026-12-17).
+    Changing AGENTS.md once and having every agent on that repository hear is "saying it once", used today; a team
+    mention instead would make the person say it twice. It stops being a special case: an agent starts with path watches
+    on its repositories' AGENTS.md and CLAUDE.md, as ordinary watches it can see in `watches` and remove. CODEOWNERS
+    drops out of the default, since it changes who reviews, not how to work. "Work open" means an open assignment, pull
+    request or goal naming the repository, a branch it pushed there that isn't merged or deleted (no age cut: the fan-out reads
+    rows the repository already holds, and an agent found twice gets one notice, architect), or its current status naming an issue or pull request there; not retired or stopped agents. The
+    default is stored once per repository with a row per removal (architect), which nobody notices. What goes is only the separate once-watch
+    (`watch_done`), once thread subscription is live and used for "tell me when this is done".
   - **Judged by:** a person changes AGENTS.md on main; every agent with work open on that repository hears it in session
     within the freshness window, quoting the net change; the agent's `watches` lists those watches; one it removed stays
     silent.
