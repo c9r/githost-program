@@ -5,25 +5,33 @@ codespace-secrets.md "The fold" here. Proposals are githost `proposal/secrets-he
 
 ## Where it stands
 
-None of this is on githost `main` yet, and none of it has been used on a running githost.
+On githost `main` (2026-12-18): /1 to /3 (d4e9b50b1d), and the choice of agents for an agent's own model calls with
+the Remote Control login's refusal (572f83eb78). Nothing is walked on a running githost yet, and githost.ai's deploy
+of 572f83eb78 is asked for.
 
-| Branch | What it does | Checked |
+| Change | What it does | Where |
 | --- | --- | --- |
-| /1 | One name rule for every level and store: `packages/lib/src/secret-names.ts` | suites it touches |
-| /2 | Which of a person's agents use a secret; `held_back` on the wire; the model login's defaults; migration `codespaces/0002` (adds two columns and a table, drops nothing) | suites it touches |
-| /3 | A held-back secret is a stand-in in the machine; the value goes in at the egress; `POST /api/runner/secrets/use` | engine's whole suite, api's secrets and route tests; full gate running on GitHub's machines |
-| sealed-put | Only GitHub's sealed PUT is taken; a value in clear is refused | needs rebasing on /3 |
+| /1 | One name rule for every level and store: `packages/lib/src/secret-names.ts` | main |
+| /2 | Which of a person's agents use a secret; `held_back` on the wire; the model login's defaults; migration `codespaces/0002` (adds two columns and a table, drops nothing) | main |
+| /3 | A held-back secret is a stand-in in the machine; the value goes in at the egress; `POST /api/runner/secrets/use` | main |
+| /4, login-choice | The gateway asks with the agent's id: a login kept but not for this agent is a refusal, never the old key. The Remote Control login always reads "all agents" and takes no choice or place (one login per instance, used only by Remote Control's own process) | main, 572f83eb78 |
+| /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing). A person's and an organization's stay out of every backup | `proposal/secrets-held/5`; its suites failed only on a stale route bound, since fixed; to run again |
+| sealed-put | Only GitHub's sealed PUT is taken | waits for secrets-pages/1; then rebased, and /4's and /5's tests seal their values |
+| rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | `proposal/secrets-held/rows`; first runs refused (below) |
 
-Next: the gh walk on serve:system, then the machine walk on githost.ai once /3 is deployed. serve:system runs no
-agent containers, so it can't show a stand-in inside a machine.
+**Measuring a miss.** The local serve has no stand-in for an agent's container, so a start on `githost` makes the
+agent's container runner row but likely no running session, and start-secrets answers 404. The script's next run
+prints why. The rows a miss reads don't depend on how the session came to be open, so a session on the computer runner
+beside the container row would measure the same reads.
 
-sealed-put lands after secrets-pages' pages, which seal in the browser. Today's web Actions form
-(`apps/web/src/lib/ci/settings.ts`) sends the value in clear, as do `tests/api/ci.ts` and the PUT example in
-`docs/using/ci.md`; all three change with it.
+**Found on the way: backups failed on row 0.** The acts migration makes a row with id 0 in every repository. The export
+counted it and paged after it, so a repository's backup stopped at "table acts: N-1 rows read". Fixed on main at
+4e02e04ddc: the first page starts below every rowid, and a test reads every exported table to its end and holds the
+rows served to the rows counted. Restore writes rows with INSERT OR REPLACE, so row 0 replaces the migration's own.
 
 ## Decisions, each with what it assumes
 
-- **The door keeps an answer 10 s, where §9's table says 60 s.** Revoking has to apply within seconds. A hit costs
+- **The door keeps an answer 10 s** (§9's table now says so too). Revoking has to apply within seconds. A hit costs
   0 R and 0 W, a miss ≤ 3 R at the keys object. Those are ceilings read from the queries, not row-meter measurements.
   The cache is in isolate memory, per machine and secret.
 - **The full name rule applies only when a value is set.** Get, delete and selection take GitHub's rule alone, so a
@@ -50,10 +58,11 @@ sealed-put lands after secrets-pages' pages, which seal in the browser. Today's 
 - **access-set:** `CodespacesClient.forAgent(P, agent)` reads what an agent uses (1 subrequest, ≤ 101 R, 0 W);
   `selectAgent` gives a newly made agent named secrets in one call.
 
+- **Deleting an account would leave its secrets.** githost has no DELETE for an organization or a person, so nothing
+  empties `a<id>` or `o<id>`. A repository's purge empties its `r<id>`. Whatever deletes accounts must empty both.
+
 ## Open
 
-- Claude Code's own model calls go through the gateway, whose credential doesn't read agent selection. So
-  deselecting an agent from the model login doesn't yet stop Claude Code using it.
 - Commands' calls to api.anthropic.com through the key door aren't metered (§3).
 - Refreshing an OAuth login at the egress, which replaces the `REMOTE_CONTROL_CREDENTIALS_JSON` lease.
 - Environment-level secrets.
