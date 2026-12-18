@@ -6,8 +6,30 @@ record are other files' (collab.md, record-projects.md); git over HTTP and CI ar
 Baseline: githost main `884a0e5a04`, served locally as the split system, seeded with the demo story,
 signed in as ines (a person with agents). Old path: the tree before the old gateway was removed.
 
-**Status of this file: inventory drafted from the old gateway's route tables and the old pages;
-rows are being exercised now. A row without evidence is not yet checked.**
+Each row was exercised on that instance, through the page in a browser and through REST and `gh` with a
+token of an agent of ines's own, unless the row says otherwise. Writes went to repositories made for
+the audit; the seeded story was only read. The instance ran with CI jobs unisolated and webhooks sent
+to a test receiver, but no row here depends on either.
+
+## What it found
+
+80 rows: **64 work, 4 partial, 0 missing, 10 never landed, 2 remove.**
+
+- **Nothing in this area that worked on the old path is gone.** Every repository page the old path
+  served is still there and answers with its content, and every old REST route a person or agent
+  uses still works. The only old route that's gone, `forks/network`, was an operator's storage
+  diagnostic (marked remove).
+- **Several capabilities are new since the old path** and work: renaming a repository (the old path
+  refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
+- **The partial rows:** an archived repository looks like any other on every page; rulesets link to a
+  page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
+  couldn't be pushed through from here.
+- **Never landed, on either path:** most authoring from the pages. You can't edit a file, create or
+  delete a branch, draft a release, rename, or fork from a page, and a fork's page doesn't say what
+  it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
+  or `releases` connection. Transfer and topics also never landed.
+- **Docs are behind the code in one place:** "Coming from GitHub" says creating a branch or building
+  a commit over REST is missing, and it works.
 
 ## How the inventory was made
 
@@ -69,7 +91,7 @@ rows are being exercised now. A row without evidence is not yet checked.**
 |---|---|---|---|---|---|
 | `PUT contents`: create, update with `sha`, on another branch; a stale `sha` refused | `code/files.ts` | works | As my agent: 201 create, 200 update, 201 on `feature`; the stale `sha` got 409 "does not match". | | code |
 | `DELETE contents` | `code/files.ts` | works | 200, a commit removing the file on `feature`. | | code |
-| `POST /files`: several edits in one commit, each with the blob it read (githost's own, used by the record and board) | `code/files.ts` | works | 201 with two new files in one commit. The body is `edits`, not `files`; a `files` body gets 422 "edits must be a non-empty list". | | code |
+| `POST /files`: several edits in one commit, each with the blob it read (githost's own, used by the record and board) | `code/files.ts` | works | 201 with two new files in one commit. The body is `edits`, not `files`; a `files` body gets 422 "edits must be a non-empty list". Kept rather than marked remove, though not clear-cut: GitHub's `createCommitOnBranch` (with the head it expects) and the git data API cover a multi-file commit, but neither lets two agents commit to different files of the same branch without one of them rebasing, which a per-file `base` does. | | code |
 | Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. The docs' "Coming from GitHub" still lists creating a branch or building a commit over REST as missing; it's now there, so that page is wrong. | Docs only. | platform |
 | Editing or creating a file from its page (GitHub's pencil, "Add file") | never on the old path | never landed | No edit control on the file or tree pages, then or now. | The whole capability: an editor on the file page that commits as the signed-in person, to the branch or a new one. | design |
 
@@ -98,3 +120,70 @@ rows are being exercised now. A row without evidence is not yet checked.**
 | `gh release list` | never on either path | never landed | Fails: "GraphQL: Cannot query field "releases" on type "Repository"". Neither the old nor the new GraphQL has `releases`. `gh release view` and the REST list work. | The `releases` connection on Repository in GraphQL. | platform |
 | Releases page and a release's page: latest, drafts to writers, notes rendered, assets with sizes, source archives | `releases/` pages | works | The edited release showed as Latest with its notes and "3 assets (including the source code archives)"; the draft showed as Draft to its writer. | | design |
 | Drafting, editing or deleting a release from the page | never on the old path | never landed | No "Draft a new release", edit or delete control on either page, then or now. | Release authoring on the Releases page. | design |
+
+### Forks
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Fork by API, into an org or the caller's own account, and with `gh repo fork` | `forks/routes.ts` | works | `POST forks` 202 for ines into geo and for my agent (landing in its owner's account); `gh repo fork` made a third. Each fork reports `fork: true` with parent and source. | | code |
+| List a repository's forks (`GET forks`) | `forks/routes.ts` | works | Listed the forks made above. | | code |
+| Sync a fork from upstream (`POST merge-upstream`, `gh repo sync`) | `forks/routes.ts` | works | After the parent's main moved, both answered and all three forks' main matched the parent's tip ("fast-forwarded from upstream"). | | code |
+| A fork's page: says what it's forked from, offers to sync; the parent's page counts and lists its forks; a Fork button | never on the old path | never landed | The fork's page shows no "forked from" and no sync, and the parent's page has no fork count, list or Fork button, then or now. The fork's page also offers "Your recently pushed branches: feature · pushed by you", a branch pushed to the parent, not the fork. | All four page elements, and the recent-pushes box counting only pushes to this repository. | design |
+| `GET forks/network`: the network's packs and storage ledger, for administrators | `forks/routes.ts` | remove | Now 404. It was an operator's storage diagnostic, not something people or agents use. The instance's admin routes (`/api/admin/repos/:repo/reclaim`, `/check`) cover what an operator needs. | | platform |
+
+### Repository settings
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Description and default branch on Settings › General | `settings` page | works | Changed both from the page; they held across a reload and in the API. | | design |
+| How pull requests merge (merge commit, squash, rebase, auto-merge, delete the head branch) on the page | `settings` page | works | Turning rebase off held across a reload and showed as `allow_rebase_merge: false` in the API. | | design |
+| Visibility from the page | `settings` page | works | "Make it public": public, and then readable signed out. | | design |
+| Editing settings by API: description, homepage, default branch, merge options, visibility (`PATCH repos/:o/:r`) | `api/v3-repos.ts` | works | 200 for each; visibility public 202 then public. | | platform |
+| Renaming a repository by API and `gh repo rename`; the old name redirects | old path refused it ("rename not supported yet") | works | Renamed by API: the old name's API 301s to `/repositories/:id`, its page 301s to the new name, and git still answers at the old URL. `gh repo rename` worked too. New since the old path. | | platform |
+| Renaming from the page | never on the old path | never landed | Settings › General shows the name with no control to change it. | A rename control on Settings › General. | design |
+| Archiving a repository (`archived: true`) | not on the old path | partial | `PATCH {archived: true}` 200, and a push is then refused ("Repository was archived so is read-only"). | No page shows it: the archived repository's page still says "No commits yet… push", Settings has no archive or unarchive control, and nothing marks it archived anywhere. | design |
+| Moving a repository to another owner (`POST transfer`) | never on either path | never landed | 404. The docs list it as missing. | The transfer route and a Settings control. | platform |
+| Topics (`GET`/`PUT topics`) | never on either path | never landed | 404. The docs list topics as missing. | Topics on the API and pages. | platform |
+
+### Deleting and restoring
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Delete from the page, typing the name to confirm | `settings` page | works | Deleted `parity-repo-web`; landed on Repositories with "restorable for 90 days". Its API then 404s. | | design |
+| Delete by API and `gh repo delete` | `api/v3-repos.ts` | works | `DELETE` 204; `gh repo delete` removed a repository made with `gh`. | | platform |
+| Deleted repositories, restored from Settings › Repositories or by API | `settings/repositories`, deleted-repos API | works | Restored from the page (the API answered 200 again), and by `POST deleted-repos/:id/restore`. | | design |
+| Delete for good | `settings/repositories` | works | From the page, typing the name: gone from the deleted list. By API with a token: 403 "a person does it, signed in: never an agent or a token", by design. | | design |
+
+### Access
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Settings › Access: add a person (invitation) or an agent, choose a role, limit a writer to refs and paths, change, remove | `settings/access` | works | Added my second agent as a writer, then limited it to `refs/heads/agents/a2/*`; its push to another branch was refused ("outside this agent's ref scope") and to its own accepted. Inviting rhea showed under Invited with an expiry. | | design |
+| Collaborators by API: list, permission (with limits), add, remove; invitations list and cancel; teams | `api/v3-repos.ts` | works | All answered; the permission showed the ref limit; cancel and remove 204. | | platform |
+| The repository's people page: roles and where each comes from | `people` page | works | "ines as the owner", the agent "added directly". | | design |
+
+### Code search
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Search code in a repository from its page, with path, regex and other qualifiers, and its commits | `search` page | works | `sub` found the line in `src/math.ts`; `path:src/ return` and `/su./` narrowed correctly; the Commits tab found the commit by message. | | search |
+| Search repositories across the instance (`/search`) | `search/index` page | works | `parity-repo` found my six. | | search |
+| Code, commit and repository search by API and `gh search code` | `search/api.ts` | works | `search/code` and `search/commits` with `repo:`, `search/repositories`; `gh search code --repo` printed the line. Code search without `repo:` is 422 "needs a repository", as on the old path. | | search |
+
+### Lists and reading without signing in
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Lists of repositories: `/repos`, an owner's page, `user/repos`, `users/:u/repos`, `orgs/:o/repos`, `repositories/:id` | `repos` page, v3 lists | works | `/repos` "17 repositories you can see"; geo's page lists its six; the API lists match. | | platform |
+| `gh repo list` | never on either path | never landed | Fails: GraphQL has no `RepositoryPrivacy` or `repositories` on User, then or now. | The `repositories` connection in GraphQL. | platform |
+| `gh repo create` and `gh repo edit` | GraphQL `createRepository`, v3 PATCH | partial | Both work for the caller's own account. `gh repo create geo/<name>` refuses "for an organization use POST /orgs/{org}/repos", as on the old path. An agent naming its owner (`ines/<name>`) is refused the same way, though the agent creates there by default. | Creating in an organization, or in an agent's owner's account named explicitly, through `createRepository`. | platform |
+| A public repository read signed out: every code page, raw, archives, search, the API and `git ls-remote`; a private one reads as absent | changelog 2026-12-13 | works | Eleven pages, raw and an archive gave 200; settings sent me to sign in; a private repository gave 404 on page and API; `git ls-remote` listed refs; signed-out search found the line. | | platform |
+
+### Elsewhere on a repository
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Watch a folder or a file from its tree page | changelog 2026-12-13 | works | Watch on `src` turned to "Watching". (What a watch delivers is notify's.) | | notify |
+| Settings › Mirror: push this repository to another host after every push | `settings/mirror` | partial | The page renders and explains itself, but a mirror needs a saved key, and pushing to an outside host can't be done from this machine. | Not exercised to the far side: someone with a key and an outside repository should push through it once. | platform |
+| "Where the work stands" (`standing`) | `standing` page | remove | Removed on purpose; its address redirects to the Project's order. GitHub's Projects (a field and a sorted view) cover it. Detailed in record-projects.md. | | collab |
+| The seeded busy repository (28 branches, releases, a protected release branch, the ref log, search) | — | works | Every code, settings and search page of `geo/atlas` and the seeded empty repository answered with its content. | | design |
