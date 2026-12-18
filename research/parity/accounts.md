@@ -1,5 +1,11 @@
 # Parity: people, organizations and their agents
 
+**Where it stands (2026-12-18):** sign-in, orgs, teams, invitations, repo access, tokens, profile and push
+protection are exercised; the agents section is part done. Left: the rows marked TODO, plus repo keys
+and key asks, runners (register, capacity, remove), connected apps, OAuth consent, device flow, instance
+sign-in settings, full-access tokens and the home page. Budget/billing/plans can't be exercised on the
+shared instance: plans are off there, and the billing page is a 404 without them by design (on both paths).
+
 What the old path offered around who's who and who may do what, and where each capability stands on
 githost main at the baseline (`884a0e5a04`, 2026-12-17). Exercised on the shared parity instance (the
 split system, `pnpm demo:system`, seeded), signed in through the page as ines (first site administrator,
