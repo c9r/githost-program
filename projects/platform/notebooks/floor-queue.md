@@ -10,9 +10,32 @@ Branch platform/floor-queue at bb556ac8bd on :7711, everything pushed. Done: the
 the in-between-time audit and its two fixes, and actor 0003 carrying waiting rows over (githost.ai
 keeps data now). Queue and packs suites pass locally (queue 23/23 after the migration change). Not
 done: the full gate on GitHub's machines (two runs lost to the disk filling and to platform restarts;
-a third started), and the walk on a served githost (tmp walk.ts, waiting for a serve turn). Next: the
-gate result and the walk to platform-head. It lands after main's gate is green, after floor-schema.
+a third started), the walk is done (below). Next: the gate result, and both to platform-head. It lands after main's gate is green, after floor-schema.
 Whoever deploys 0003 moves config/rollback-floor.ts (live-ops has been told).
+
+## The walk (2026-12-17, on bb556ac8bd)
+
+A seeded `demo:system` (serve:system plus the story) on the branch. The seed itself ran through it:
+pushes, issues, pull requests, agents and runners, all by the queue. Then, as ines over REST: a
+repository, an agent (`POST /user/agents`), push granted; five `git push`es as the agent; each polled
+every 100 ms for the commit in `GET /repos/…/commits`, its event in `GET /repos/…/events`, and (first
+push) the agent's `last_active_at` in `GET /user/agents`, which is test:web's 15 s "not caught up" wait.
+
+| push | git push (s) | commit in REST (s) | event in repo events (s) | agent's last_active_at (s) |
+|---|---|---|---|---|
+| 1 | 0.29 | 0.38 | CreateEvent¹ | 0.36 |
+| 2 | 0.43 | 0.61 | 0.49 | — |
+| 3 | 0.24 | 0.29 | 0.26 | — |
+| 4 | 0.25 | 0.51 | 0.32 | — |
+| 5 | 0.48 | 0.55 | 0.53 | — |
+
+¹ A branch's first push is a CreateEvent, as on GitHub (packages/rest/src/events.ts), so the walk's
+PushEvent check never matched it; the CreateEvent was there at the push's time.
+
+/settings/agents in Chrome then: the agent's row says "Reaches 1 repository · Last active just now"
+(shots/floor-queue-settings-agents.png). Not walked: a timer that runs later (a sweep, a purge),
+which the tests cover; and main for a baseline (usage is short), so "faster" is against the 15 s
+wait, not against main.
 
 ## Measured: rows before and after
 
