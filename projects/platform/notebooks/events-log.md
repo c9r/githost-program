@@ -126,8 +126,10 @@ replication and words tests, the rows suite on the merged commit, and the walk. 
 
 **Next, in order, and what's settled about each:**
 
-1. **Webhook events** for label, milestone, member and branch_protection_rule, mapped from the log's kinds in
-   github-shapes' webhooks.ts. The log has `protection.*` already; the other three aren't recorded yet.
+1. **Webhook events.** The log already records `issues.label_*`, `issues.milestone_*` and `protection.*`, so `label`,
+   `milestone` and `branch_protection_rule` need only the mapping and GitHub's body (github-shapes' webhooks.ts, the
+   Repo's webhooks-body.ts). They land first, on platform/webhooks-1, which doesn't need events-2. `member` isn't
+   recorded: collaborators change in the owner's Tenant, which tells the Repo nothing, so it needs that path.
 2. **Messages' storage** (MECHANISMS.md §6). A copy in both ends' Inboxes, 90 days in rows and then R2, and a `send`
    use in rows. People and agents use `send` for quick questions and coordination, so it stays throughout: the Tenant
    timeline's copy goes only once the Inbox copy serves what the agent page reads from it. delivery wakes the
