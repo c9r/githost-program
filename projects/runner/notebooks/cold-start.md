@@ -24,6 +24,20 @@
 - The baseline is now the same tree as the "after" side with main's `crates/githostd`, so the two differ only in the restore.
 - A lesson: one clone can't hold a running check and a branch switch. Build the other side with a temporary index instead.
 
+## 2026-12-18: next after `runner/stuck-cause`, in order
+
+1. **A job whose container ends says why at once** (from `proposal/runner-box/job-exit`, b5f7d620d7; branch `feat/job-exit-reason`).
+   It merges cleanly. Read against the causes, two things to change, neither run yet:
+   - Its report carries no `cause`. Without one, repo writes no words on the check run and the job page shows no banner, only an
+     annotation. It should say `machine-lost`, as the 15-minute silence does: the same thing, known sooner and with the exit code.
+   - Its report carries no steps, and repo then keeps them as they were, so a job that's over still has a step "in progress". The
+     pump's own ends (lost, never reported) do the same. repo should close a running step whenever a job ends without saying.
+   - Its 137 advice names `standard-4`; check that size is still offered.
+2. **A job run without isolation says so on its check** (from `proposal/plat-actors/unisolated-shown-1`, e00f5cbfc0; branch
+   `feat/unisolated-annotation`). Changes the count in `a_long_checkout_is_heard`; a stuck job's last report replaces annotations.
+
+Delete each old branch once its change is on main.
+
 ## Carrying the branches over a rewrite of githost's history
 
 Each with `git rebase --onto origin/main <base> <branch>`, then `git log origin/main..<branch>` to see only its own commits.
