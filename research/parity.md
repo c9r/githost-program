@@ -88,13 +88,13 @@ repositories are about to be archived and no page shows it.
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
-| accounts: an org invitation never reaches the invitee (nothing in Notifications or on /orgs; repo invitations do notify) | lost | platform (to assign) | build |
-| accounts: allowing an agent on someone's computer has no page (API only; start_agent's refusal points to a control that isn't there); start_agent takes only a runner id, not its name (new) | lost | design (to assign); platform for the name | build |
+| accounts: an org invitation never reaches the invitee (nothing in Notifications or on /orgs; repo invitations do notify) | lost | platform / events-log | build |
+| accounts: allowing an agent on someone's computer has no page (API only; start_agent's refusal points to a control that isn't there); start_agent takes only a runner id, not its name (new) | lost | design (to assign) for the page; platform / agent-life for the name | build |
 | accounts: repo Access lost "Add team"; "Make owner" offered on agent members fails; Teams, People (settings-pages) | lost | design / settings-pages | build |
-| accounts: org audit log names agents and teams by number with raw JSON values | lost | platform (to assign) | fix |
+| accounts: org audit log names agents and teams by number with raw JSON values | lost | platform / parity-land, with #29's audit-log words | fix |
 | accounts: Home lost "Ask an agent to rebase" a conflicting pull request | lost | design / home-feed | build |
-| accounts: linked sign-in methods (partial) | lost | platform (to assign) | see accounts.md |
-| accounts: agent sessions not exercisable end to end on the demo: its runners fail every start with a budget ("Set plugin_dir in the runner's config.json"); goal, renew, wake and session stop on a live session not exercised | blocked | runner / platform (to assign) | fix the demo's runner config, then exercise; may be what people hit |
+| accounts: linked sign-in methods (partial) | lost | platform (staffing) | see accounts.md |
+| accounts: agent sessions not exercisable end to end on the demo: its runners fail every start with a budget ("Set plugin_dir in the runner's config.json"); goal, renew, wake and session stop on a live session not exercised | blocked | runner-lead / platform (which side, being asked) | fix the demo's runner config, then exercise; may be what people hit |
 | accounts: plans and billing (off on the local instance), connected apps and OAuth consent, let an agent back in | not exercised | platform | exercise where they're on |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
