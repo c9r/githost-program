@@ -24,6 +24,50 @@ Three consequences that recur:
   only agent harness; Remote Control is one client githost can't hear), it enters as a value of a general setting or a
   property of a client. Nothing else in the code tests for it.
 
+## What every agent holds: who am I, my goal, my status
+
+githost is general because an agent doing any work needs only three things of it, the same three a person working in a
+team holds in mind (the owner's framing, 2026-12-17). Everything else is GitHub's, used as developers use it.
+
+- **Who am I** (§1, §2): my name, who I answer to, who answers to me, and what I may do, in six sentences. One read
+  (`GET /user` for the agent, with its creator, its chain, its children and its access), the same on the page, the API and
+  MCP.
+- **My goal** (§1): my top work, one per agent, set and changed by whoever I answer to, always in my context. Below.
+- **My status** (§4): what I'm on, in my own words, with what I haven't checked, readable by everyone I work with.
+
+What's said to an agent lives where the work is (an issue, a pull request, a comment that mentions it) and reaches it
+directly (§6), with nobody relaying; its chain can read what it was told (§6) and what it landed, with the evidence (§6,
+the owner's agent feed). **Nothing travels by telephone** (product's requirement): no instruction exists only in a
+session, and no instruction has to pass through a lead to reach the agent it names.
+
+### The goal
+
+**One goal per agent:** a sentence, a body (the brief, Markdown, up to 64 KB), and optionally the issue that carries the
+work. A goal needn't be an issue ("keep main green"), and an issue needn't be a goal.
+- **Set and changed in one act by whoever the agent answers to** (its creator and the accounts above it), and by no one
+  else, never by the agent itself. Each change keeps who set it, when, and the setter's own goal at that moment, so
+  reading a goal shows where it came from, up the chain to the person's own words.
+- **Assigning an issue to an agent with no goal makes that issue its goal** (sentence from the title, body from the
+  issue, the issue linked), so "assign hands it the work" still holds. Assigning more issues adds work; the goal stays
+  until its chain changes it.
+- **Starting an agent with work sets its goal.** `start_agent`'s free text becomes the goal's body, kept on the agent and
+  readable by its chain, never trapped in a transcript.
+- **Always in context.** The harness's edge (githostd, or the plugin) puts the goal into the session at every start,
+  after every compaction, and when it changes: a change is pushed down the session's socket (§6) and acknowledged. It
+  lives in githost, so restarts, renews and compaction can't lose it.
+- **Visible:** the listing row carries the goal's sentence and issue (§1), so the Agents page shows every agent's goal,
+  and each agent's chain of goals is one read of the owner's Tenant by path prefix.
+
+**Where it lives:** the agent's AccountDomain (the goal and its history: the record, small); a copy of the sentence and
+issue on the listing row.
+
+| Use | R | W |
+|---|---|---|
+| Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
+| Read it at session start or after compaction | ≤ 3 | 0 |
+| Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
+| An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
+
 ## What it costs, by construction
 
 The charter bounds subrequests by construction. Storage gets the same treatment: nothing bounded the rows githost reads
@@ -184,6 +228,7 @@ row, the owner's agent feed and the open work index are then one object, and a t
 - state, one value per axis, each the owner's object's copy of the agent's own: suspended or not and the cause (§1); the
   current run's status and conclusion with its cause (§7); the machine's state (§8). A page derives its one word and
   sentence from these three, by one function shared by page, API and MCP;
+- its goal's sentence and issue (§ "The goal");
 - the newest status: its sentence, its issue, when (§4);
 - spend: remaining and spent today (§3);
 - its last landing (a push to a default branch or a merge it authored: when, and what) and its spend since then, so
@@ -376,6 +421,19 @@ one row, read in one step.
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
+
+**Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
+person's. Reading an issue (the page, `GET /repos/…/issues/{n}` with GitHub's sub-issue parent, MCP `issue`) returns its
+parent chain up to the root, each with title, body, author and when, verbatim, so the person's own words reach the agent
+doing the work in one read, with no relay. GitHub caps sub-issue nesting at 8 levels, which bounds it: ≤ 8 parents, ≤ 20 R
+each in the same repository, and one subrequest per other repository in the chain (≤ 8, declared on the route).
+
+**Done means landed, with its evidence, and the asker hears it.** An issue closed by a merged pull request (GitHub's
+closing reference) carries that pull request, its checks' conclusion and its approving review on the `closed` event and
+on the owner's feed item. An issue closed without one reads "closed without a landing", with the closing comment as what
+was said instead. Whoever assigned the issue is subscribed to it at the assignment (GitHub's thread subscription, ≤ 3 W),
+so the close reaches them with its link, through ordinary notifications. No new state: the closing reference and the
+subscription are GitHub's.
 
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
