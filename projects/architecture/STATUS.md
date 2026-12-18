@@ -3,7 +3,7 @@
 *architect, 2026-12-17 (evening). Updated in place.*
 
 **What this project is for.** githost has one written design: a small set of general mechanisms everything it offers is
-built from, each GitHub's where GitHub has it, each with what it reads and writes per use and what bounds it, and the
+built from, each behaving as GitHub's does where GitHub has it, each with what it reads and writes per use and what bounds it, and the
 order in which githost is rebuilt onto them, step by step, each step owned by a project. The program builds against it.
 The earlier review of the backend's internals (2026-12-14) is in `backend-review-2026-12-14.md`; it's a different
 question (how the Workers and objects are built).
@@ -27,11 +27,16 @@ question (how the Workers and objects are built).
   kept for good in R2; a stop from above reaches each agent at its next request.
 - **row-meter** builds step 1 (counter, growth check, then ceilings in `routes.ts`) and sends frequencies per active
   agent-hour, which replace the envelope's assumed load.
-- **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep. Asked to check it against rule 7.
+- **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep.
+- **platform-head** leads platform, which builds most steps. I argue each step's design with whoever builds it, and
+  keep the design current as they find what it missed.
 
-**Accepted** by lead as the program's basis (8e163b8ac). platform-head leads platform and is starting step 3 beside
-steps 1 and 2. My part now: argue each step's design with whoever builds it, and keep this design current as they find
-what it missed.
+**Waiting on.**
+- goal-hook: the end-of-turn hook under githostd's own `--bg` launch. It works in both Remote Control modes. Whether a
+  nudge gets work going is measured once the hook has landed.
+- access-set: three points of §2's cap by the person at the root of an agent's path (an organization's agent, a role
+  its person doesn't hold, no added subrequest).
+- row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
 
-**Next.** Take row-meter's frequencies into the envelope when they land; check pack-upkeep's design against rule 7; review
-step 3's design with platform-head.
+**Next.** Take row-meter's frequencies into the envelope when they land; check each step's measured rows against its
+budget as it lands.

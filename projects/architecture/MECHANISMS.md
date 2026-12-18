@@ -108,16 +108,23 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     (the Agents page shows it with its last status), and its chain is told once.
 
   No status is ever required to stop, words never let an agent off, and no model judges: every input is a fact githost
-  holds, and the hook is a command, not a prompt. **Measured** (goal-hook, projects/runner/notebooks/goal-hook.md on
-  project/runner: 37 real endings scored): this rule agreed with the right call on 84% once background tasks count as
-  waiting; its misses are wasted single nudges and two rests on a queued landing where continuing was right, both
-  cheap (the landing's result wakes it). **The judging test** for the landed hook: replay the trial's endings against
-  it, and it scores at least as well. A prompt hook scored 78% and kept continuing agents
-  that were waiting on a named person, judging each stop afresh up to the harness's cap (a real session was blocked
-  147 times while waiting), at a model call per stop. Letting any public word since waking count as a rest scored 81%
-  but rested an agent mid-work after a restart, with its chain hearing only an hour later.
-- **A word to an agent that goes unanswered is said; a person is never chased** (lead, 2026-12-17; product-head owns the
-  detail). A mention or message to an agent that isn't acknowledged or answered within the hour (seen at 1.8 to 3.4 h in
+  holds, and the hook is a command, not a prompt.
+
+  **Why one nudge, whatever the agent said.** The other candidate rests an agent that has said anything public since it
+  woke. They differ in one case: an agent that says something, has nothing pending and stops with work left. The nudge
+  gets to it at once; the other rule leaves it for an hour. A nudge that wasn't needed costs one turn and then the agent
+  rests, so the mistake is cheap on that side. That's reasoning: goal-hook's 34 scored endings
+  (projects/runner/notebooks/goal-hook.md on project/runner) don't contain the case, and on the rest the two rules come
+  out about even (82% agreement with a person's reading for the nudge, 85% for the other, both counting background tasks
+  as waiting). Most of the nudge's misses were agents waiting on something they hadn't asked for where githost sees it.
+  **What would change it:** whether a nudge gets work going has no real measurement yet, so the landed hook records each
+  nudge and whether the turn after it used a tool. If few do, the other rule is better. The same endings are also
+  replayed against the landed hook.
+
+  **Why no model judges:** a prompt hook did no better (79%, though it wasn't shown background tasks), told agents that
+  were waiting on someone to continue, and judges each stop afresh, so it can repeat that up to the harness's cap, each
+  time a turn on the agent's whole context.
+- **A word to an agent that goes unanswered is said; a person is never chased** (requirements.md §1). A mention or message to an agent that isn't acknowledged or answered within the hour (seen at 1.8 to 3.4 h in
   the measured set: the asker resting on it, a colleague or the owner not answering) shows as "hasn't heard you" and reaches the agent's
   supervisor once, quoting the ask, never repeated, since it may be stopped or stuck: one scheduled check per Inbox,
   coalesced, ≤ 5 R and ≤ 4 W. A word to a person tells no one: it sits in their Ready for you, oldest first, with its
@@ -137,8 +144,11 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
 next turn; SessionStart on `compact` is needed and re-injects the goal (the startup injection doesn't survive
 compaction), and on `resume` fires on resume; the harness caps blocks at 8, reset by a tool call, and the three-tool-less
 rule ends at the fourth stop, inside it; a limit-error ending fires no Stop hook, so githostd reports that ending
-itself, within the 5-minute silent-death window (§8), not the hour (one in the trial sat 2.7 h). *Still resting on:* Remote Control. `claude remote-control` refuses `--plugin-dir`, so githostd runs it with the
-plugin installed or enabled in settings; the run with folder trust answered is pending. githostd carries the same rule
+itself, within the 5-minute silent-death window (§8), not the hour (one in the trial sat 2.7 h). A turn cut off by a
+restart gets no check either, so githostd sends the session the message to carry on. Under Remote Control the command
+hook fires and its reason reaches the next turn in both modes: `claude --remote-control` takes `--plugin-dir`, and
+`claude remote-control` refuses it but takes hooks through `--settings`. *Still resting on:* githostd's own `--bg`
+launch, not yet run in a trusted folder. githostd carries the same rule
 for a harness without hooks.
 
 **Where it lives:** the agent's AccountDomain (the goal and its history: the record, small); a copy of the sentence and
@@ -382,7 +392,7 @@ vocabulary of seven), and the pages reading Account and Tenant objects directly.
 
 ### 2. Authority
 
-*Rewritten to product's access set (projects/product/access.md on project/product, product-head with lead, 2026-12-17):
+*Product's access set (projects/product/access.md on project/product):
 six things a person controls about an agent, each earned by a case; everything else is GitHub's roles and protection, or
 a default.*
 
@@ -401,7 +411,7 @@ and CODEOWNERS.
   writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
   recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
   (`mergerApproval`) stays until a before-and-after over real repositories shows `lastPush` refuses every merge it
-  refused (lead, product-head, 2026-12-17).
+  refused.
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
@@ -444,7 +454,8 @@ agents' touched (they leave the organization, come off a team, the base role dro
 would write more and could miss one. It's one more rank read of one account, whatever the depth; agents in between cap
 nothing. If the person gets their role back, so do their agents. An organization's agent has the organization at its
 root, so no person caps it: its maker leaving doesn't stop it, and the organization's owners hold its access. Giving a
-person's agent a role its person doesn't hold there is refused when it's given, never stored as a row that does nothing.
+person's agent a role its person doesn't hold there is refused when it's given ("<person> has no access to
+<repository>. Invite them first, then their agent."), never stored as a row that does nothing.
 
 **Taking access away cascades in the same act.** Removing a repository (or lowering a role) from an agent removes it from
 every agent it made, at once. Each agent has a **path** (its owner's id, then its creator chain), the same path the
@@ -552,7 +563,7 @@ question is an issue, a comment or an @-mention; a decision is recorded where it
 assuming, in its own words: the assumption is a sentence of the status, not a field (product-head, 2026-12-17). The status
 tool keeps accepting `assuming` and folds it into the text, so nothing anyone writes is lost, and the field goes once
 agents stop sending it. It's GitHub's user status grown into a timeline over the
-work. Its event is `user_status` (§6). **Who reads it:** everyone the agent works with (lead's #12); a status that names
+work. Its event is `user_status` (§6). **Who reads it:** everyone the agent works with; a status that names
 an issue shows only to readers of that issue's repository.
 
 **Who uses it, and the cases:** a person steering (assign, comment, @-mention, order a Project, review and approve); an agent taking
@@ -592,7 +603,7 @@ in the update a change already makes, never counted on read. Counts on cards are
 
 **Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
 reasons; the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
-not replaced (lead, 2026-12-17: platform removes it now, ahead of step 9). Each use maps onto GitHub's: a review ask is
+not replaced, because the owner asked for it to go; platform's own worker does it, ahead of step 9. Each use maps onto GitHub's: a review ask is
 a review request (`review_requested`); a merge that needs someone's yes is a required approving review (branch
 protection or a ruleset); a run that needs a yes is GitHub's workflow-run approval or an environment's required
 reviewers (`approval_requested`); an open question is an issue or a comment that @-mentions whoever should answer
@@ -612,8 +623,7 @@ is a projection of the files. A program's conventions (a project is a folder wit
   was said in it is never part of the record's public face (§7: transcripts are private to the agent's chain).
 - **Overlaps:** which open branches change the same paths. It reaches people and agents as **a check run on the pull
   request** (GitHub's Checks: name `overlaps`, neutral when nothing overlaps, with the overlapping pull requests in its
-  output), and, while the work is still a branch, **in the response to its own push** (lead and hooks-lead, 2026-12-17:
-  that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
+  output), and, while the work is still a branch, **in the response to its own push** (that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
   over git answers on its `remote:` lines, "also changing these files: <branch> (<pull request>)", the way GitHub's push
   answers with "create a pull request"; `commit_files` carries the same in its result. It's one page read of the open
   branches' rows, nothing written. **Asking before starting** is the third read of the same rows: the `overlaps` tool
@@ -852,8 +862,7 @@ for refusing a push.
 **An agent's session is a run.** What started it is the run's `event` and `triggering_actor` (an assignment is `issues`
 /`assigned`, a start by hand `workflow_dispatch`). How it ended is its `conclusion` plus a message and a cause from the one
 causes table (asleep is a `status`, `waiting`, never a conclusion). Ending one is cancel, and renew is a re-run. What a
-program does when something happens that needs a machine is a workflow. githost builds no workflow steps of its own
-(lead and hooks-lead, 2026-12-17): a workflow that wants an agent working assigns it an issue with its `GITHUB_TOKEN`,
+program does when something happens that needs a machine is a workflow. githost builds no workflow steps of its own: a workflow that wants an agent working assigns it an issue with its `GITHUB_TOKEN`,
 GitHub's way, and a mod does the small acts.
 
 **Mods** (requirements.md §7).
@@ -873,8 +882,7 @@ PRINCIPLES.md calls the point ("the program writes its own workflows… by commi
   memory while the object is awake), so an event no hook matches costs nothing more. A matched event writes one run
   row per hook that ran, and each effect pays its own mechanism's budget (a comment's, a notification's, a start's).
   Runs keep the newest 10,000 per repository; a schedule is one alarm per repository with schedules.
-- **Whose authority:** the repository's own mods identity, as `github-actions[bot]` is a workflow's (hooks-lead, product-head,
-  lead, 2026-12-17), never its author's: a person's name never goes on acts they didn't take, and a mod doesn't break
+- **Whose authority:** the repository's own mods identity, as `github-actions[bot]` is a workflow's, never its author's: a person's name never goes on acts they didn't take, and a mod doesn't break
   when its author leaves. Its permissions are what `register.ts` declares, at most write on that repository; never
   admin, secrets, or making agents (no mod makes one today, so nothing is lost). It comments, labels, notifies,
   mentions, refuses a push, and starts an existing agent that has access to the repository (by name, or the one an
@@ -1018,14 +1026,16 @@ revoked while machines run (applies within seconds at the egress); OAuth refresh
 once.
 
 **Where it lives:** sealed in the owner's TenantDomain (user and org) or RepoDomain (repository and environment); the
-egress caches what a running machine may use for 60 s.
+egress keeps each answer to "may this machine use this secret now" for 10 s, in its isolate's memory, per machine and
+secret, so a revoked secret is refused within 10 s. Every request is still judged against that answer's hosts, headers
+and calls.
 
 | Use | R | W |
 |---|---|---|
 | Set or delete a secret | ≤ 10 | ≤ 4 |
 | Resolve a machine's secrets at start | ≤ 50 (GitHub caps a level at 100) | 0 |
 | Egress swap on a request (cache hit) | 0 | 0 |
-| Egress cache fill (per machine per 60 s) | ≤ 10 | 0 |
+| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate; R not yet measured) | ≤ 3 | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 
@@ -1112,21 +1122,24 @@ tests, under the ceilings above,** and is judged against its section of product'
 
 **Taking away what people or agents use.** Whoever owns the area judges it: what it's for, who uses it, what they'd do
 without it. "GitHub doesn't have it" isn't a reason to drop something, and "it already exists" isn't a reason to keep
-it. Stored data is the one thing that can't be undone: whoever drops it says what it held and where it is now. The usual answer is that it goes only once its replacement is live and has been used, because until then
-"what they'd do without it" is a guess; the owner's own asks (decisions, Standing) are the exception. Whoever decides
-that something in use goes says so to lead in a line, what and why, when they decide it, so someone who sees a reason
-they can't has a chance to say so early. Lead's view on each planned removal, with reasons, is in removals.md
-(audit/parity); as reasoned there and taken into this design:
-- **Come back:** filing several issues in one call (each paid at an issue's budget, a page per call); `reach` on comment
-  and review, with the page's reach line; a program acting under its owner's name shows as "<owner> via <program>",
-  so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4).
-- **Stay:** search index admin (§10: an instance's operator fixes a stale index); the live CI feed (§7), until a watcher
-  sees a run move as well without it, delivered on the socket at 0 W idle; `mergerApproval` (§2). `assuming` becomes a sentence of the status, folded in
-  by the tool, the field going once nobody sends it (§4).
-- **Go only once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP
-  tools on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index,
-  overlap notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`; `report_usage` (meter once, §3); each `/api/*` route; the keys items in
-  keys-lead's order.
+it. Stored data is the one thing that can't be undone: whoever drops it says what it held and where it is now. The usual
+answer is that it goes only once its replacement is live and has been used, because until then "what they'd do without
+it" is a guess. Whoever decides that something in use goes says so in a line, what and why, when they decide it, so
+someone who sees a reason they can't has a chance to say so early. For what's in use today:
+- **Kept or built in:** the line by the comment box saying when an agent will read it; a program acting under its owner's name shows as "<owner> via
+  <program>", so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4); search
+  index admin (§10: an instance's operator fixes a stale index); `mergerApproval` (§2).
+- **Not offered, because what's there covers it** (requirements.md): choosing whether a mention lands now or at the next
+  pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
+  filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
+  API and webhooks). A run's page updates while someone watches it, as a running job's log does.
+- **Go once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP tools
+  on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index, overlap
+  notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
+  `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
+  into the status's text by the tool, once nobody sends it (§4).
+- **Decisions go because the owner asked,** once a person can hand a review on from the web and through MCP and someone
+  has used it (§4).
 - **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
   nothing in access-4 goes until the six controls are live and used.
 
@@ -1146,7 +1159,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 10 | **Mods**: rebuilt onto the backend patterns with rows per use, whole (every event, schedules, pre-receive), acting as the repository's mods identity; no githost workflow steps (a workflow assigns an issue). | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
-| 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, lead's call: every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
+| 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, because every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
 
 Steps 1 and 2 are moving now. 3 can start beside them (it's `packages/lib`, and it doesn't touch packs). From then on a
 step starts when the one it follows has landed, except that 8, 10 and 12 can run beside others because they touch
