@@ -184,6 +184,13 @@ tight on W and loose on R.
    request touches a route table, a `-sql.ts`, a `-actor.ts` or a migration, and says when it was skipped; growth already
    known (rows.json's `grows`) is listed in the output so it shrinks visibly as steps land; the walk through what was measured is a comment on the pull request (platform-head's
    shape). Both are GitHub's own, and both are evidence a supervisor reads when calling a goal met.
+   **What it holds so far** (row-meter, 2026-12-17): 56 of 775 Durable Object routes declare rows, the ones its round
+   reaches. The rest aren't held: a change that makes one of them read more passes green. So the check's output says how
+   many routes are held, by class, and names any undeclared route the pull request's own round reached. Two things close
+   the gap: the other system suites' traces go through the same ceilings, since they reach more routes; and the routes
+   with no ceiling are a list in the repository that may only shrink, so a new route declares its rows or fails the
+   build without any test having to reach it. A rebuild step declares the routes of the mechanism it rebuilds, and isn't
+   done until it has.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
    shows itself. (`PRAGMA user_version` is refused in Durable Object SQLite, `SQLITE_AUTH`; a `sqlite_master` lookup reads
