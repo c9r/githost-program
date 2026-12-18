@@ -1,14 +1,21 @@
 # api-green: api/2's red in merge queue, protection, collab, ci, path grants, releases
 
-**Where it stands (2026-12-18):** api-green-1 is ready (releases, path grants; green on GitHub's
-machines). api-green-2 is plat-fetch's unlanded fixes plus fmt. api-green-3 is stacked on it: the
-code-owner fix (234d549d29, a live bug on githost.ai: every real code owner unresolved, so
-code-owner-protected merges fail closed), noreply authors, the code-owner port, the protection url,
-ci's concurrency label and isolation check, and the hint's @. Repo merge tests pass locally (65/65).
-A GitHub run of api-green-3 is in flight. **Next:** land 2 then 3 on green; then the merge queue's
-3 stalls (not timing: they fail the same with settle-factor-1; an earlier test's #3 stays
-AWAITING_CHECKS); then PUT pulls/:n/update-branch (404); then the four MCP rows from parity-audit.
-**Not permissive:** I read the queue's landing against the merge box's gates; nothing lands that the box would stop.
+**Where it stands (2026-12-17, evening, Pacific):**
+- api-green-1 is on githost main (releases' `changes`, the path-grants test).
+- api-green-3 (58d92dd2d3, which holds all of api-green-2) is in platform/train-1, not on main yet.
+  It brings two migrations: merge 0007 (`owners_asked`) and ci 0032 (reporter login).
+  **Unproven:** its later fixes (merge queue test, a team member's approval as code owner, the
+  protection url and hint, the concurrency spelling) pass their unit tests, and no api suite has run
+  on them.
+- platform/update-branch (78f83f6f51, main plus api-green-3 plus this) adds `PUT pulls/:n/update-branch`
+  and `gh pr update-branch`. Not landed: its checks wait for a turn on the machine.
+
+**Next:** the turn's results (the repo, api and rest tests, types, lint, real gh, then api `collab` and
+`ci`, which are the missing proof above); land; walk code owners and update-branch; then the four MCP
+rows from parity-audit.
+
+**Not permissive:** the queue's landing read against the merge box's gates: nothing lands that the box
+would stop.
 
 api-green, 2026-12-17. Goal: test:api's api/2 shard green in these areas, each failure fixed where
 the code or the test is wrong, or skipped naming the rebuild step that replaces it.
@@ -26,9 +33,10 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 | ci | end to end: refusal names the check | code | plat-fetch's blocker-message-1 (0f5a5893bf), never landed | api-green-2 |
 | protection | rule on a pattern; bypasser's box; code-owner hint | code | plat-fetch's held-fixes-2 (3586b627af), never landed | api-green-2 |
 | witnessed | blocker names the reporter | code | plat-fetch's 913bbf822a (held-fixes-2), never landed (events-log's area) | api-green-2 |
-| merge queue | rebuilt within 60 s ×2, dequeue order | timing (plat-fetch, api2-failures.md) | the inbox's settle wait starves the queue under the suite; plat-fetch's settle-factor-1 (3080da670f) | api-green-2 |
+| merge queue | rebuilt within 60 s ×2, dequeue order | test | "a failing group leaves" expected #b gone while #a, ahead of it, was undecided. Since 6471a5481d groups are cumulative and a failed one waits, UNMERGEABLE, for the one ahead. The other two are read as fallout from that one (its pulls stay queued): inferred, not shown. Not timing: they failed the same with settle-factor-1. docs/api/pulls.md "A failing entry" now says the rule | api-green-3 |
 | collab | noreply authors: the account's id | code | REST commits' `author` was `{login, type}`, not GitHub's simple user; the directory's commitPeople now gives the id (and an agent's owner) | api-green-3 |
 | collab, protection | CODEOWNERS asks the owners; team owner; code-owner hint | code | **the engine names owners without @ and apps/repo looked up only @-names**: every real owner unresolved (fixed, 234d549d29). Also the old gateway's code owners on a pull never came across: owners were worked out only under a code-owner rule, `code_owners` was never shaped, nobody was asked. Ported per docs/api/pulls.md "Code owners" | api-green-3 |
+| collab | team owner met by a member's approval | code | an approval kept no teams, so an `@org/team` owner was never met; it now keeps the reviewer's teams, as can() answered them | api-green-3 |
 | ci | end to end: job ran unisolated | test | expected the unisolated warning everywhere; GitHub's machines have bubblewrap. Now reads the log's Sandbox line | api-green-3 |
 | ci | concurrency: replaced job says why | code | named the newcomer's spelling of the group; now the stopped run's own | api-green-3 |
 | protection | rule on a pattern: url | code | url named the pattern, not the branch asked | api-green-3 |
@@ -47,3 +55,20 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   as a request by hand does (pulls-http.ts).
 - **Assumed, unchecked:** that a draft is asked like any pull (GitHub waits for ready-for-review;
   docs/api/pulls.md doesn't say, and nothing computes on ready-for-review here).
+
+## update-branch
+
+- **One landing for two routes.** A fork's merge-upstream already moved a branch to what the engine
+  made, under a push's gates. Its `hold` and `land` are now `merge/branch-land.ts`, and
+  `merge/update-branch.ts` uses them, so the two can't drift.
+- **Judged as a push:** contents:write on the head branch (a rebase as a force push, so a rule that
+  bars those bars it), linear history, push protection, push hooks. The answers are GitHub's 422
+  words; gh looks for "merge conflict between base and head".
+- **A path-limited writer** is held to the pull's whole change against its base, as merging is. That's
+  stricter than a push, which looks only at what differs from both sides: one can be refused an
+  update that a push of the same merge would pass. Chosen because it reuses the merge's check.
+- **Missing, and refused saying so:** a head in a fork (it's the fork's object to move; merge-upstream
+  with another base branch is the likely way), and a refs/for proposal, which has no branch.
+- **Not from memory:** GitHub's contract is from its OpenAPI description, and gh's from its source.
+  The 422 texts other than the conflict's are recalled, not checked.
+- **Heavy runs take a turn** (`tools/turn.ts`). Three of mine skipped it once, at a load over 220.
