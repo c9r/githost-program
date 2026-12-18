@@ -148,3 +148,38 @@ replication and words tests, the rows suite on the merged commit, and the walk. 
    or drops the line without one (slots-ops.ts).
 5. **/users/{u}/events and /orgs/{o}/events.** The log is per repository, so these need an index by actor whose reads
    stay bounded. The design comes first.
+
+## 2026-12-18, later: the landing tree, webhooks, and Home's two reads
+
+Branches now: `one-event-log` (was events-1 and events-2), `webhooks-labels-milestones-protection`, and
+`home-ready-and-visits` on top of both. The entries above use the old names.
+
+**Rows on one-event-log against main** (both on GitHub's machines, written): a comment 33 → 12, an issue 29 → 15, a
+push 54 → 51, the fan-out 3 a message where a delivery was 10. Nothing else of the 41 uses moved beyond a few rows read.
+
+**Webhooks.** Three tests failed and the code was right each time. Naming an unknown label on an issue makes it, so
+`label created` is told between the issue's own events. And the tests deleted things at 1970 times: the aspect's clean-up
+then purged the row before its delivery was prepared, and the body fell back to the raw event. Date what a test deletes now.
+
+**Home's read 4, what's asked of you** (`GET /api/v3/user/ready`). An ask is columns on its slot, derived from the facets
+in the same row write, with a partial index over the live ones.
+
+- **SQLite doesn't skip with `(ask, repo_id) > (?, ?)`** on a three-column index: it starts at the group it should pass and
+  reads it all (`.scanstats on`: 60 rows for 60 asks). Two seeks, the next repository of this kind and else the next
+  kind, read one row each. The plan says `SEARCH` either way, so only a count of rows shows it; the cost test did.
+- **One function answers the api route and the page** (`readyForYou` in @githost/rest). The architect asked for the check
+  in the api route with the page using that route; web has no binding to api and calls @githost/rest itself, so sharing
+  the function is the same check with one call fewer. The Tenant takes web's `reach` claim too, and bounds every
+  caller but repo's own `authorize` to what its viewer may see (it named api before, so a new caller would have been
+  unbounded).
+- **At most 7 owners a read:** 8 would have made it api's most expensive route (13 subrequests; the ceiling is 12).
+  `more` says some were left out. A Tenant that doesn't answer fails the read.
+- **What was asked before the columns existed** is read off the same facets by a migration. A review given left no mark on
+  the request then, so a request stands only when nobody has reviewed since: it can miss one, never offer an answered one.
+- Not in it yet: runs waiting for approval (the Inbox's `decisions`), and a team's review request, which tells no member.
+
+**Read 5, the visit.** The middleware's unread count becomes `POST /visit` when someone opens a page: a document request,
+not a prefetch, a post or an island. `Astro.locals.visit` is null when it's unknown.
+
+**Next:** land the first two together once the walks pass on GitHub's machines (an upgrade from what's deployed, cut off by SIGKILL;
+and a real receiver hearing eleven webhooks), then Home's reads, then read 6. After that the order above, from 2.
