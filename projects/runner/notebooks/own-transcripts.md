@@ -125,6 +125,13 @@ searching the line boundary).
   rules, would otherwise have sent it or let it go. Held once is held for good, and never known counts as held.
 - **A line is masked whole, then string by string.** `{"password":"…"}` gives its secret away only by the key beside
   it, which masking each string alone never sees. The second pass reads each string unescaped, as `key=value`.
+- **Who is asked, for an organization's agent:** the member who made the token it's connected with, since whoever
+  connected it is whose machine it is; where an agent made that token, the person at the top of its chain. It's kept
+  with the run, so a conversation resumed on another token is still the first person's to answer for. Each check and
+  append also asks the organization whether they're still a member (one more call, two in all), so leaving ends it. The
+  assumption: whoever made a token is who uses it. A token handed to someone else asks its maker.
+- **The same conversation on another machine is another run,** as each machine has its own answer; matched on Claude
+  Code's id alone, the second machine's text would have gone up under the first one's yes.
 - **An agent's acts name its machine session through the seal.** A push, a ref change or an acknowledged delivery takes
   its session from the caller's claims, and an agent's lasting token named none, so beginning a run alone linked
   nothing. The token's seal now names the session running on a person's machine (one indexed read at verify). It's for
@@ -144,12 +151,9 @@ searching the line boundary).
 
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
   question a person is asked names only its chain, so the question waits for that change to be live.
-- **Who is asked isn't yet what the requirement says** (requirements.md §7): the person who connected the machine, else
-  the person at the top of the agent's chain, and the answer ending if that
-  person leaves the organization. The question names only the chain as readers, and says that an organization's owners
-  can't read a transcript unless they're in it. As built, the agent's owner is asked, so for an organization's agent
-  nobody is, and its transcripts stay on the machine. The program's own agents look to be organization-owned, so
-  this comes before the row is done.
+- **Who is asked is written but not tested or landed** (`runner/own-transcripts-asked`, after the sleeping sessions):
+  see Decisions. On main's shape until then the agent's owner is asked, so for an organization's agent nobody is, and
+  its transcripts stay on the machine.
 - The names of a JSON line's keys are scrubbed only with the whole line: where masking the line would break its JSON,
   only its string values are.
 - A conversation forked from one a data rule held gets a new id and a copy of its history, and the plugin doesn't know
