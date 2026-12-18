@@ -14,8 +14,6 @@ Keys restarted under keys-lead after a day with nobody on it. Four workers start
 - **secrets-pages:** Settings pages for Codespaces and Actions secrets at user, org and repository level (parity #5).
 - **push-scan:** push protection in GitHub's shape and `security_and_analysis` (parity #28).
 
-Nothing landed yet this session.
-
 ## What's on githost main today (a848110eef), keys' area
 
 - GitHub's Codespaces secrets REST at every level, and secrets injected at a machine's start (keys-store's cs-1,
@@ -47,6 +45,20 @@ Nothing landed yet this session.
   - Settings › Mirror stays: people use it to push a repository to another host after every push, and its token
     keeps working when saved keys become secrets.
 
+## Branches on githost, and what each needs to land
+
+Nothing is on main yet.
+
+| Branch | What | Needs |
+|---|---|---|
+| secrets-held/1, /2, /3 | one name rule; which of my agents, held_back; stand-ins and `/secrets/use`, revoked within 10 s (a departure from §9's 60 s, accepted) | read by keys-lead; full gate (away.ts) on /3. The machine part is walked on githost.ai after a deploy: nothing local runs agent containers |
+| secrets-held/sealed-put | GitHub's sealed PUT only | lands right after secrets-pages/1; agent-programs' scripts already seal |
+| secrets-pages/1 | pages at three levels, prefill link, reply on set, organization Actions secrets that jobs receive | its walk and screenshots; held back and agent selection follow as /2 |
+| secrets-fold/2 | auth's old ClaudeLogin store goes | read by keys-lead; full gate, local walk. Before its deploy, agent-programs checks no other account has a row |
+| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | a fix: a githost token could get in unrevoked when the send to auth's queue fails and a bypass is taken (or push protection is off); then its gate and walk |
+
 ## Waiting on
 
-The workers' first branches.
+- The workers' gates and walks, above.
+- agent-programs deploys githost.ai, with three other fixes ahead of keys'. Each landing note to it says the SHA, what
+  to walk and what stored data goes.
