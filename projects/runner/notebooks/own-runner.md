@@ -136,3 +136,10 @@ pick may choose that computer. The queue itself knows better, and placement (run
 
 The walk's dropped-connection check is `runner/own-drop`: a proxy stands in for the computer's network, goes silent, then
 cuts, with a session running.
+
+**It passed** (fe4b3502e1, run 50406579900 on githostai/githost, 2026-12-18): all 14 checks, native githostd against a
+served githost, the fake harness, on a GitHub machine. With a session running, the proxy went silent: githostd gave up on
+the unanswered ping and connected again by itself. Then the proxy cut the connection: githost saw the computer leave, and
+it came back. After each, githost said the session was running, in the same conversation, and the computer online; then
+the turn ended and the session slept. The dropped connection took 154 s, most of it the 150 s turn. "Started again after
+the stop" passed too, reading every page. This is the branch, not main: main is walked after the landing.
