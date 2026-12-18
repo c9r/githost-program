@@ -31,6 +31,19 @@ over piece by piece onto main, judging each against today's design:
   the filter there is owed: when Repository.refs lands, it takes `query` and the page can
   read it.
 
+**Where it stands (2026-12-18).** The stack is on githost proposal/repo-pages/24, rebased on
+main 4eaede09d4. away --all, first run: four reds were mine, and are fixed:
+- the status line's byline skip (keep per-line skipping, and also skip a wrapped paragraph);
+- the ci roll-up test's `canceled: 0`;
+- the web mock's `canceled: null` (Actions 500'd without it, which also failed axe);
+- parity re-pointed (scripts/parity-repoint.ts).
+
+The commit page header rework from batch 2 is dropped: main chose written-out dates there.
+test:system and test:web were red too; they're being run on main for comparison. Next: land
+when my run adds no red over main's. Then use the pages on team-seed's :8823 signed in, at 390
+and 1440, light and dark. Then send design-chief SHAs and shots, and send parity-audit rows #24
+and R1.
+
 What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's merge commit
 for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
 in").
