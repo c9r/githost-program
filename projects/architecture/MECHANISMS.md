@@ -771,9 +771,12 @@ project/platform, measured on githost/githost's shape):
   - **A new base** reads every root once, streamed into one R2 put, and marks each changed row as listed. It's paid
     for by the changes before it: an eighth of the roots, so 8 R per change. That holds up to 32,768 roots. Past that the
     4,096 cap, which keeps the delta small enough for the engine's message, makes it N / 4,096 R per change, growing
-    with the repository. Carrying the delta as its own R2 object lifts the cap, so it's base/8 at every size.
-  - **Marking every root as listed after the first base is one statement over all of them** (measured: 30,884 W at 20,000
-    roots, a 282 ms wait at 200,000). It's paged, and no job starts until it's done.
+    with the repository. Next, after 2b lands: the delta goes as its own R2 object, in the full list's order (visible
+    first, each part by oid), and the engine merges the two streams, so it holds nothing whatever the size. The cap goes,
+    and a new full list costs 8 R per change at every size, for one more R2 read per job.
+  - **After a new base, its rows settle 512 a transaction,** and nothing folds and no job starts until they're done. (It
+    was one statement over every root: 30,884 W at 20,000 roots in one go.) Every step stays under 4,096 roots and
+    20,480 W.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
   needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
