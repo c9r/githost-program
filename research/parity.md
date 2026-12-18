@@ -94,4 +94,10 @@ repositories are about to be archived and no page shows it.
 
 ## Closed and re-checked
 
-None yet.
+A row closes in two steps: its owner lands it and sends the walk (what they did on a running githost and what came
+back); then the audit uses it again itself on a running githost, on the surface people land on, before the row is
+re-checked. An area is done only when every row is re-checked.
+
+| Row | Outcome | Landed (githost main) | Owner's walk | Audit re-check |
+|---|---|---|---|---|
+| branches #34 (a merge is one event) | done, by another route than the archived branch: `pulls.merged` emits no event, and the close is the single PullRequestEvent `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: merging githost/event-proof#1 gave one PullRequestEvent `closed`, `merged: true`, in `GET /repos/githost/event-proof/events`, and no second | pending |
