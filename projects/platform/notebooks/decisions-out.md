@@ -5,10 +5,16 @@ decisions-out, 2026-12-17/18. Branch `platform/decisions-out` on githost.
 ## Why
 
 githost had a "decision" object: asked of someone, delegated (at most three hops), taken back, decided.
-The owner asked for it gone, with nothing built in its place. What people did with it is done with
-review requests, assignment, @-mentions, comments and required reviews. Handing a review on goes
-through requested_reviewers: work-pages builds the web's Ask and sidebar control, and this branch adds
-MCP update_pull_request `reviewers`/`remove_reviewers`.
+Everything it carried has a simpler home that people already know: a review request, an assignment, an
+@-mention, a comment, a required review. Two ways to ask for the same thing meant two places to look
+and two sets of rules to learn, so the second one goes and nothing is built in its place.
+
+**Handing a review on** is requested_reviewers: ask the next person, then withdraw your own request. In
+that order, because a refused new reviewer must not leave nobody asked. Where each half is:
+- MCP: update_pull_request `reviewers`/`remove_reviewers`, on main (0529e89f45).
+- Web, the pull request's sidebar: work-pages', in the design train, not on main yet.
+- Web, the review form's "Request a review": `platform/form-ask`, one commit to carry onto main after
+  the train.
 
 ## What went
 
@@ -62,12 +68,38 @@ mid-work, and from then on a shipped migration is never edited or removed. So:
   that carries them once it has held on githost.ai. The deploy's own live-floor check sees them
   meanwhile.
 
+### What the dropped data held
+
+A review decision's note is the review's own body, kept in `reviews`. Only here: a merge decision's
+question and answer, the notes on each hand-on, who decided and when, and `reviews.delegated_by`. The
+Inbox's `decisions` rows are copies that only decisions-feed.ts writes, from a repository's own decision.
+
+Counted by restore-proof in githost.ai's backup of 2026-12-17T13:07Z, all 84 repositories: `decisions`,
+`decision_hops` and `decisions_versions` 0 rows; `issue_events` with event = 'decision' 0 of 1,286;
+`reviews.delegated_by` other than '[]' 0 of 72 (the column is never null, so test for `<> '[]'`).
+Inboxes aren't in a backup; with no decision in any repository there is nothing to have copied. Count
+again from a newer backup just before landing: the routes are still live, so a row can still appear.
+
+## Held runs: the notice that replaces the run_approval decision
+
+`platform/run-approval-notice`, landing before the removal. A fork's run that waits for approval used to
+ask `holdRun`'s owner id. For an organization's repository that is the organization's own account, so
+nobody heard (docs/api/decisions.md said its first admin or writer did, which was wrong).
+
+- It tells the people who administer the repository, by GitHub's reason `approval_requested`: at most 20,
+  never an agent or an organization. Not every writer, so a large team isn't all asked at once; any writer
+  can still approve.
+- The ask is on the pull request, so several workflows and pushes are one line, and its page has the
+  "Approve and run" button. One approval clears it for everyone told.
+- The people told are kept on the run (`ci_runs.approvers`), so the approval reaches the same ones even
+  if who administers has changed.
+- Still to do: closing the pull request should settle it too. A held run can't be canceled (its status is
+  already completed, so cancel answers 409).
+
 ## Assumed, not checked
 
 - Nothing outside githost's own code reads `delegated` notifications or `decisions.*` events (no
   webhook carried them: docs said so).
-- Removing ReviewForm's DELEGATE leaves the page's own reviewer request (sidebar) as the way to ask
-  someone to review. I didn't walk that page before removing it.
 - `commits-ops.ts`'s "what a decision made here" comment and mcp's session 0001 comment aren't about
   the mechanism. The second is a shipped migration's text, so it stays anyway.
 
@@ -78,8 +110,8 @@ the branch. The diff is below once the after-run is in.
 
 ## Where it stands (2026-12-18)
 
-The branch is complete and merged with main, and pushed. Typecheck, lint and fmt are clean. The full gate
-(away --gate --all) and the rows after-run are going on GitHub's machines. Next: read the gate, add the
-rows diff here, walk it on a running githost, and send platform-head the landing note. issues/0024 and
-issue-counts' 0024: the second to land renumbers. Watches and the goal reason are on hold (lead). After
-this: the actions/events live feed, then the search-index admin API.
+The removal is written and pushed, but its branch sits on old design history, so it has to be carried onto
+main by cherry-pick or rebase, never merged. Migration numbers are the next free ones at that moment, and
+main's own `REPO_RETIRED` (answers) stays ahead of decisions' entries. Order: the held-run notice, then
+form-ask once the design train is on main, then someone hands a review on each way, then a fresh count,
+then the removal.
