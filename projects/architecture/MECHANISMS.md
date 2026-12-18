@@ -1110,7 +1110,14 @@ machine every 5 minutes) marks it `Failed`. Taking a job is pushed down that soc
 says nothing, so the owner's Account can have it as online when it isn't. Its queue object knows, and looking settles it:
 - **A start** goes to the computer the Account picked. If that computer's queue finds its socket silent, it says so at once,
   and the Account, corrected, picks again: at most 3 computers, then the cloud if the agent may overflow, else the
-  person is told. A start never waits on a computer that isn't there.
+  person is told. Picking again happens where the job is handed over, after the start has answered, so it moves the
+  session's row and the owner's placement together, in one act, and the session says where it went. Another of the
+  person's computers comes first, as its own piece; the cloud follows, since a container job also needs its size, image and
+  metering settled.
+- **Where only one computer will do** (a start that names it; a resume or renewal, whose conversation is on it), the
+  person is told at once that it's offline, and the job is held 15 minutes in case it's back. After that a start ends,
+  saying why, to be started again in one press. A resume or renewal doesn't fail: the agent goes back to sleep with its
+  conversation, and starts when that computer connects if something still waits for it.
 - **A list of someone's computers** asks the queue of each one it shows, at most 10 a page, so it says what's so now.
 
 *Today (runner/own-online):* an alarm looks every 15 minutes while an idle computer is connected, 4 W an hour by count.
