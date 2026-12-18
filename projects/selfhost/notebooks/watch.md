@@ -7,9 +7,13 @@
   (`.github/workflows/watch.yml`, `scripts/watch/watch.ts` + test, `docs/selfhost/watch.md`). Not on main yet.
   Next: tsc/fmt/lint on GitHub (away.ts), review and land, see it on the mirror's schedule, then the drill,
   dispatched by agent-programs.
-- **Row #34, one event per merge:** main already covers it, by `7c14194049` (12-17), and githost.ai runs a version
-  that includes it (meta said 3ee493d6ce at 01:2xZ). Not yet seen with a real merge on githost.ai: waiting on
-  agent-programs for a githost.ai identity that can merge in a scratch repo (or for it to make the merge).
+- **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
+  3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
+  `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
+- **Next (watch):** run 50199052005 (tsc/fmt/lint/test) is queued on GitHub. When it's green, selfhost-lead lands it.
+  Then wait for the workflow on the mirror and a scheduled run, ask agent-programs to dispatch
+  `gh workflow run watch -R c9r/githost -f drill=true`, watch the issue open and the next scheduled run close it,
+  confirm agent-programs saw it, and update rows #31 and #34 with parity-audit.
 
 ## Why it exists
 17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
@@ -52,3 +56,12 @@ apps/repo/test/pulls.test.ts. So the archived half isn't needed.
 - 01:2xZ 12-18, from this machine: githost.ai's four checks 200 in 550–710 ms; githost.ai/watch-drill's four 404.
 - githost.ai's githost/githost events feed: 13 events, one PullRequestEvent (a synchronize on #141, 18:35Z). No merge
   there since the fix went live, so #34 needs a fresh merge.
+
+## Row #34 seen on githost.ai (2026-12-18 01:19Z)
+agent-programs gave this worker a githost.ai bot (githost/outside-watch) and a private scratch repository,
+githost/event-proof. Through REST: branch `one-event`, one file, PR #1, merged at head 6f304a4115 (merge f2d083c1e9).
+`GET /repos/githost/event-proof/events` then: CreateEvent ×2, PushEvent, PullRequestEvent opened, PushEvent,
+**PullRequestEvent closed with merged: true**, one for the merge, as GitHub shows it. githost.ai's meta said 3ee493d6ce.
+Seen beside it, not this row's: `GET /users/githost/outside-watch/events` answers 404 (a login with a slash in a path).
+*Rests on, unchecked:* that a private repository's feed is built the same way as a public one's (same code path in
+events.ts, as far as I read it).
