@@ -169,7 +169,7 @@ live is the replacement. Until then the old machinery stays.
 | Shut out / Let back in | gone: remove the collaborator or the team, which cascades to what it made (1) |
 | Chain caps evaluated on every request (lowest role over the chain) | gone: the bound is applied at creation, and a removal cascades at the act |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection (whoever merges must be an approver) | GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes: nobody lands their own last push without someone else's approval (architect, confirmed) |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | **stays** until GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` (lead, 2026-12-17). Then it goes |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 

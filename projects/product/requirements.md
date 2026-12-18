@@ -248,9 +248,32 @@ already made.
   issue as work, in the board's order, and its goal stays as its chain set it (§1).
 - **A status is one piece of prose,** in the agent's own words, saying what it's on and what it hasn't checked, shown whole
   wherever it's shown (what-a-person-knows.md). The newest status naming a pull request is quoted above its merge.
+  - **`assuming` stays until nobody loses it** (product-head, 2026-12-17). The owner asked, on 2026-12-15, for a status that
+    can name its issue and its assumption. Prose does that better: the assumption sits in the sentence it qualifies, a
+    reader never has to rejoin a field to its line, and correcting it is a comment or mention, as the owner settled on
+    2026-12-16, so no mechanism hangs off a field. Agents write `assuming` today, so the status tool keeps taking it and
+    folds it into the status's own text as a sentence, with no label, until agents have stopped sending it. Only then does the
+    field leave. Nothing an agent says is dropped and no call fails along the way.
+  - **Judged by:** a status written with `assuming` reads back as one text containing those words; every place a status
+    shows (Agents page, agent page, above the merge, user status, MCP `statuses`) shows it whole; no page shows an
+    "Assuming:" label.
 - **Asks are GitHub's** (architect, 2026-12-17; no decision object, no delegation of its own): a review request, a
   required approval, a workflow run's or environment's approval, or a comment that @-mentions whoever should answer.
   Handing an ask on is re-requesting the review, shown in the timeline as GitHub shows it.
+  - **Handing a review on keeps working while the decision object goes** (product-head, checked on main, 2026-12-17).
+    Today the pull request's review form offers "Ask ‹who›", and it runs on the decisions API: a held review decision is
+    delegated (the request moves, and the timeline shows "removed the review request" then "requested a review from
+    ‹whom›"), and with none held it asks a *merge decision* of that person, which isn't a review request at all. GitHub's way
+    is already live over REST (`POST`/`DELETE …/requested_reviewers`, any writer, same timeline rows), but nothing on the web
+    or in MCP uses it: the sidebar has no request control, and agents have no tool for it beyond `gh`.
+  - **So, before decisions leave:** the form's "Ask ‹who›" requests ‹who› through `requested_reviewers` and withdraws the
+    asker's own request if there was one; the sidebar can request and withdraw reviewers, as GitHub's does; and an agent can
+    request a reviewer through its tools (on `update_pull_request` or `review_pull_request`, whichever architect prefers).
+    Whoever was handed it is woken as for any review request (§6). Taking it back is requesting yourself again. The "ask a
+    merge decision" path goes with decisions, since a review request covers it.
+  - **Judged by:** on a pull request where A was asked, A hands it to B from the web and from MCP; B's session hears it
+    within 10 s; the timeline shows both rows naming A; A's request is gone and B's is pending in the sidebar; no decision row
+    is written.
   - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
     transcript (§7). Never strangers, never public, on any surface, including search and feeds.
   - **A message reaches an agent as a mention does:** into its running session, or waking it (§6).
