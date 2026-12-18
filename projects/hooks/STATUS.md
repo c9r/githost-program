@@ -31,15 +31,14 @@ unshown. Each has been used for real on a running githost, and its row says so.
 - landing a mod needs write, plus a workflows-like permission on a token, as for GitHub's workflow files;
 - what landed the file is an act (repo's `acts`): who, for whom, and with what credential. A merge queue entry and an
   auto-merge keep the act of whoever asked for the merge (read in main's code; its real use is still to do);
-- mods that work before the switch keep working, except starts by a file landed with a limited token or a connected
-  app, or by no one githost knows. `GET …/push-hooks` is to say so per repository (`landed.start_problem`) before
-  anything is refused, and landing the file again with a whole credential puts it right.
+- mods that work before the switch keep working. `GET …/push-hooks` says which credential problems a mod has
+  (`landed.start_problem`), and landing the file again with a whole credential puts them right.
 
 **githost has no built-in rule of its own:** keep-comments went with fd4f08bd00, live on githost.ai, and the mods guide
 has the hook that does its job ("An example: keep a folder's files"). A repository with `builtins: keep-comments` in its
-`.githost/config` is no longer protected by it. Of the public repositories, only hooks' own
-scratch ones (hk-attack-1 and its fork) have it, and no one relies on them. restore-proof is counting the private ones
-in the December 17 backup.
+`.githost/config` is no longer protected by it. On githost.ai
+only hooks' own scratch repositories set it, and no one relies on them (the December 17 backup's 84 repositories, and
+the public ones read on December 18; the four made after that backup weren't read).
 
 **Overlaps: three reads of one set of rows** (§5, project/architecture f580d692c). Each open branch keeps one row: the
 paths it changes against its merge-base with the default branch, so work main has taken in drops out (#16). A push
@@ -61,9 +60,9 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `land/hooks-b`, waiting for its test run; what a start rests on (hooks/rules-5) waiting for its tests |
-| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; waiting for its tests, its real use and shots |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `land/hooks-b`, waiting for its test run; push line, tool, route and `e.work` built (hooks/overlap-2), waiting for tests and rows at 500 branches |
+| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `hooks/land`, waiting for its test run; what a start rests on (hooks/rules-5) reviewed, waiting for a rerun on today's main |
+| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `hooks/land`, waiting for its test run; push line, tool, route and `e.work` built (hooks/overlap-2) and used for real on a local githost, waiting for its suites and rows at 500 branches |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
@@ -99,6 +98,10 @@ No row is done until it has been used on a running githost and the row says so.
 - Running githost locally, and any heavy suite: under a machine-wide turn (projects/platform/tools/turn.ts), since
   about twenty agents share the machine and tests time out when it's overloaded. githost.ai
   waits on a deploy by agent-programs.
+- A new migration reaches main only once platform-head has checked its aspect and number. An aspect of its own, starting
+  at 1, is the safe choice.
+- A problem that's live and not fixed yet stays out of commits, notebooks, issues and pages until the fix is live: this
+  repository is public. Tell the people who fix it by message.
 - One branch per change, named by kind, issue and a few words (`fix/142-login-redirect`), deleted when it lands.
   hooks-lead reviews, lands on main and tells lead the SHA.
   Landing takes the typecheck, the tests the change could break, and using the thing; full runs happen on main. A new
