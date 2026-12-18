@@ -8,9 +8,10 @@ projects/runner/notebooks/goal-hook.md. This page holds how it's built, why, and
 On githost `hooks/goal-1`, not landed:
 - **The plugin's half:** a `classic.Stop` hook in `plugins/githost/hooks/register.ts` (`GoalCheck`, `continueOrRest`).
   The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32 and 34.
-- **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Its tests need the
-  WebAssembly build, so they run through away.ts.
-- **Missing:** the MCP tools `turn_end` and `turn_rest`, which need agent-life's `/goal/turn` and `/goal/rest`.
+- **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Typechecked;
+  its tests and its row count have not run yet (queued in the local line).
+- **The tools between them:** `turn_end` and `turn_rest` (`apps/mcp/src/tools/goal-check-tools.ts`), over agent-life's
+  goal routes on `agent-goal-rest`, which this branch sits on and which must land first. Tests not run yet either.
 - **Not to land** until a real Claude Code has been seen to load the module: one refused line takes down budgets,
   deliveries and wakes with it. `tools/goal-real/run.ts` is that run; it's with agent-programs.
 
@@ -29,6 +30,13 @@ On githost `hooks/goal-1`, not landed:
 - **Messages need no table.** The newest 8 rows of `timeline_message` show who had the last word in each conversation.
 - **A wake-up counts only with a time.** Claude Code gives a cron expression, in local time, and no time. The plugin
   works out the next one, up to 8 days ahead, and sends it as `wake_at`. One it can't read doesn't count.
+- **Its writes never cost what they come with.** `wrote`, `closed` and `prune` run inside a feed event, a review's
+  update, a repository's removal and retention. As first written, a failure there undid all of it: the feed entry lost,
+  and for a removal the repository's whole stream stalled. Each now has a savepoint of its own, and a failure is logged
+  and costs the waiting row alone. Reading still fails out loud, so agents rest. Notifications never passed through
+  here: a repository sends them straight to the Inbox.
+- **Its index is its own migration** (`waiting/2`, on the review index's table). The read names it, so without it
+  `GET /waiting` fails rather than slows. In the aspect that needs it, the two arrive together.
 - **The budget's refusal is left alone.** A turn the plugin itself ended for a spent budget isn't nudged.
 - **Which fact it rested on** goes with every rest (`on`), so the "thanks" case can be counted.
 
