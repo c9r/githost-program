@@ -4,16 +4,14 @@
 
 ## Now
 
-- **Nothing on main yet.** Platform lands first (wiki-platform owns plat-wiki/1–3); the pages follow.
-- **The seam with wiki-platform (agreed):**
-  - reading: `owner/x.wiki` is an ordinary repository read through web's code client; a 404 on it means no wiki yet;
-  - writing: `@githost/repo/wiki-client` `make` and `savePage` (shapes as on plat-wiki/3; wiki-platform sends the final names before I depend on them);
-  - names: GitHub's flat names (product-head's revision on #395, comment 557, which replaced pages by path). The rules live once, in `apps/repo/src/wiki/wiki-links.ts`; web imports them and keeps no copy.
-  - order: plat-wiki lands, then wiki/1 (read), then wiki/2 (edit, merge, overlap).
-- **My working branch:** main + plat-wiki/3 (merged locally, its three test-file conflicts left to wiki-platform) + proposal/wiki/2, plus:
-  - web's name rules replaced by wiki-links' (one copy);
-  - **the demo seed has a wiki**: geo/atlas.wiki, started by docs-writer through MCP `save_wiki_page`, written over the week with git by rhea, builder-7 and ines (pages in `design/` and `ops/`, `_Sidebar` with sections and a nested page, `_Footer`, a link to an unwritten Glossary), then edited by docs-writer through MCP. The pushed history replaces the MCP-started one so edits read in order.
-  - the wiki's pages in `scripts/ui-pages.ts` (wiki, wiki-page, wiki-edit, wiki-new, wiki-missing at 404), so ui-shots shoots them and the UI gate checks them.
+- **Nothing on main yet**, of the pages or platform's half.
+- **Branches (githost at :7711), on platform/wiki-1 9f2338cc7b:**
+  - `proposal/wiki-pages/1` 171c0f2258: read a wiki, pages by name, the sidebar; the demo seed's wiki on geo/atlas; the phone sidebar inset and the not-written page's width (UI gate); the seed's `rm -rf` after the orphan checkout.
+  - `proposal/wiki-pages/2` 05ce927680: editing, preview, merged saves, the overlap notice; the suite's overlap check reads the editor's Markdown.
+- **Order (design-chief):** platform/wiki-1 lands, then /1 the moment it's on, then /2, each once it adds no failure (main needn't be fully green). wiki-platform may prefer one stack; either is fine. wiki-platform reports platform's half to parity-audit (research/parity row 1); I report the pages' half, after using it on main.
+- **Checks on GitHub's machines (away.ts):** earlier runs found the seed bug, the two layout faults and the test's wrong assertion, all fixed. The run on the current tips (Actions run 50198950163) was still queued when my local away.ts died in a platform restart; read its result with `gh run view 50198950163 -R c9r/githost`, or run away.ts again: `WEB_ONLY="sign-in with a human,wiki" pnpm test:web`, `node tests/ui/run.ts --serve --rule all --every-page --only wiki,wiki-page,wiki-edit,wiki-new,wiki-missing`, `pnpm --filter @githost/web test`. A filter without the sign-in check fails setup on the sign-in redirect.
+- **Not yet done: the signed-in look.** No one has used the pages signed in on a running githost. Next: serve /2 (`node scripts/demo-system.ts <dir>` with CARGO_TARGET_DIR and GITHOST_BIN_CACHE on the run's shared cache, PORT, GITHOST_STATE_DIR) and walk it at 390 and 1440, light and dark: Wiki tab, sidebar, a page by name, edit, preview, save, an overlap from two tabs, a missing page. Send design-chief the shots; after landing, send parity-audit the row with the SHA and shots.
+- **Not the wiki's:** web's `ui.test.ts:722` "Stop stops an agent everywhere" fails on platform's base; wiki-platform is checking whether it's main's.
 
 ## Assumed, unchecked
 
