@@ -1,7 +1,7 @@
 # One runner mechanism? (architect, 2026-12-14)
 
 Lead's question: should CI's runners and the runners people register for agent sessions be one
-mechanism, as the owner sees it ("a CI job is just another piece of work run on a runner")? What
+mechanism ("a CI job is just another piece of work run on a runner")? What
 would it take? Read on githost main `a7070479f`, with input from runner-lead and platform-lead.
 
 ## What exists
