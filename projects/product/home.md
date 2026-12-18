@@ -26,7 +26,7 @@ In this order when there's something to say. A good day is short: what has nothi
 
 | | What they're asking | What tells them | What makes it wrong |
 |---|---|---|---|
-| **1. What's gone wrong** | Is something broken, and is it being dealt with? | One line per **cause**, not per agent: what broke, since when, and **what the agents are already doing about it**, in the words of whoever's on it. If nobody is, it says so, and the lead whose work it is hears it too. Where the person's own choice would change it, that's offered beside it: "The launch's budget ran out 40 min ago, and its 6 agents stopped. Add to it" | 40 rows for one usage limit; a stop someone chose shown as a fault; a failure that's only in a log; a fault handed to the person as a job |
+| **1. What's gone wrong** | Is something broken, and is it being dealt with? | One line per **cause**, not per agent: what broke, since when, and **what the agents are already doing about it**, in the words of whoever's on it: for a failing branch, the open issue or pull request that links the failing commit or run. If there's none, it says "nothing open for it yet", since githost can't know that nobody's looking, and the lead whose work it is hears it too. Where the person's own choice would change it, that's offered beside it: "The launch's budget ran out 40 min ago, and its 6 agents stopped. Add to it" | 40 rows for one usage limit; a stop someone chose shown as a fault; a failure that's only in a log; a fault handed to the person as a job |
 | **2. Is it going well** | Is what I put first moving? | The top of their Project's order: each with where it stands, who's on it, and whether it moved since they last looked. What **hasn't moved** matters as much: "No change in 2 days, nobody on it" | A percentage nobody can check; activity shown as progress |
 | **3. What got done** | What do I have now that I didn't? | Results, rolled up to the goal or issue they were for, in the words a person would use: "Checkout works offline: done". Goals called done by the agent above, first | Pushes, commits and comments counted; one row per pull request |
 | **4. What's ready for them** | What would I like to see, try or have a say in? | An offer: a few things, each worth opening for itself. Something finished they can try; a choice an agent made that they may care about, **with what it went ahead with**: "Went with one price for every country. Change it"; a pull request someone asked them to look at | A pile to clear; a total or a badge; how long it's been there; what it holds up; every pull request they could review; something an agent should sort out first (failing checks, a conflict) |
@@ -55,8 +55,9 @@ In this order when there's something to say. A good day is short: what has nothi
 
 ## Real work, never buried
 
-- **Ready for them means meant for them,** by name, through a team they're on, or because it belongs to a goal they set.
-  Being allowed to review a pull request isn't enough. That's how 30 trial pull requests came to fill the page.
+- **Ready for them means someone meant it for them,** by name or through a team they're on, or it's the result of a goal
+  they set. githost doesn't work out that only they could act: whoever wants a merge from them says so. Being allowed to
+  review a pull request isn't enough. That's how 30 trial pull requests came to fill the page.
 - **A repository counts by the work in it.** What their Projects and goals are on comes first, whatever else is busy. An
   archived repository never appears.
 - **Quantity never wins.** A hundred of one kind of thing take one line, whatever repository they're from.
@@ -65,7 +66,8 @@ In this order when there's something to say. A good day is short: what has nothi
 
 "Since" is measured from their last visit, shown in their own time ("since 6 last night"). It holds still while they look
 around, on every device, and it's right without them pressing anything: someone who came for ten seconds won't press "I'm
-caught up". They can look further back, at today or the week. What's wrong, what's ready and what's left to spend are as of
+caught up". A visit starts after 30 minutes away, and "since" counts from the start of the one before it. They can look
+further back, at today or the week, in one press, since a glance at 8 moves what the page says at 9. What's wrong, what's ready and what's left to spend are as of
 now, whenever they last looked.
 
 ## What isn't on it
@@ -108,21 +110,17 @@ noted beside it.
 
 ## What it needs from githost's data
 
-Read on main at 4893d3dc58; "not found" means I looked and didn't find one read that answers it.
+architect designed the reads in MECHANISMS.md, under "Home" (project/architecture). None is built yet. Each costs the
+same for 2 agents or 500, because its totals are kept as things change and never added up when the page opens. What this page asks of them:
 
-| Needs | Today |
-|---|---|
-| Each agent's state and the cause that stopped it, with agents stopped by one cause told apart from others | The owner's agent listing has state and budget, up to 100 a page. No cause shared between agents |
-| Whether the default branch is passing in the repositories this work is in, and since when | Per commit only. Not found across repositories |
-| Spent today and over seven days, across everyone this person answers for, with what's left and the pace | Per agent by day. Not found as one total |
-| What landed since a time, by the goal or issue it was for | Events, one by one. The goal isn't on them |
-| Goals called done, by whom and why | Planned (MECHANISMS.md, "The goal") |
-| What's ready for this person, with the goal it's for and what the agent went ahead with | Notifications have what's addressed to them. The rest not found; what it holds up isn't needed |
-| Who's on a failure, and what they say they're doing | An agent's status, when it names the issue or pull request. Not found for a failing branch |
-| The start of their last visit, kept for every device | A marker moved by pressing "I'm caught up" |
-
-Each is a fixed number of reads however many agents there are, so the totals are kept as things change, not added up when
-the page opens.
+- **What stopped or is failing,** by cause, with who's on it.
+- **Spend** across everyone the person answers for. Until it has seven days, it says since when, and there's no "usual".
+- **What's ready for them,** with the goal or issue it's for, and what the agent went ahead with, in its own words. What it
+  holds up isn't read, because the page never uses it.
+- **What landed,** by the goal or issue it was for, and which of those goals this person set.
+- **When this visit and the one before it started,** on every device.
+- **Anyone left out, by name.** If some of the person's organizations couldn't be included, the first answer says which,
+  and doesn't say all is well.
 
 ## What I'm assuming
 
