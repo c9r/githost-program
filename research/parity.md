@@ -53,7 +53,7 @@ repositories are about to be archived and no page shows it.
 | repo.md: edit/create file, new/delete branch, releases, fork page and Fork button, rename from the page | new | design / repo-actions | build after the migration |
 | repo.md / api-git: `gh repo list`, `gh release list` (GraphQL connections), `gh pr view`/`status`, `gh label list`, `--search`, `gh repo create`/`edit` for an org or an agent's owner | new | platform / graphql-gh | build (started) |
 | repo.md: transfer, topics | new | platform | build after the migration |
-| repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host), and depends on the keys pages proposed for removal | platform | exercise once end to end, or remove with keys |
+| repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host), and depends on the keys pages proposed for removal | platform with keys-lead | leaning removed with keys: a workflow pushing to the other remote with a secret covers it, once Actions secrets are on main |
 | repo.md: rulesets read | lost | platform / access-set | build, with rulesets write |
 | branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | lost | platform / codespaces | land |
@@ -75,8 +75,6 @@ repositories are about to be archived and no page shows it.
 | api-git: `notifications/threads/:id/subscription` (405) | lost | platform (staffing) | build |
 | api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
 | api-git: search `user:`/`org:` qualifiers (gh `--owner`) | lost | platform (staffing) | build |
-| api-git: search index admin | lost | platform | proposed removed; the covering mechanism to be named |
-| api-git: CI live feed `actions/events` | lost | platform | proposed removed; the covering mechanism to be named |
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
