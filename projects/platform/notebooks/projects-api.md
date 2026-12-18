@@ -56,10 +56,35 @@ Rows per use, read/written:
 | MCP project_save_view | 2286/6 |
 | updateProjectV2ViewPosition, plus a read of the order | 3685/6 |
 
-Fixed costs dominate: the rate charge is 613 rows per call, and the Tenant's POST /projects/standing
-is about 650 per Project request. That standing read is the largest single cost of every Project
-call, and it's worth a look of its own: it's a reach scan, and I haven't checked whether it grows
-with an owner's repositories.
+Where the rows go. This comes from a third walk with `ROWS_DETAIL=1`, which prints each object's
+rows per action and its costliest statement:
+
+- **A fixed floor, removed by floor-schema.** `SELECT 1 FROM sqlite_master WHERE type = 'table' AND
+  name = ?` costs 472 R in each Tenant call, 528 R in each Account call (the rate charge) and 404 R
+  in each Repo call. It's a per-request schema check, not the actor queue: the Project's own
+  calls don't show it. With it gone, the Tenant's standing is about 180 R, the rate charge about
+  90 R, and the Repo's GET / about 215 R. Remeasure when floor-schema lands.
+- **The Project's own work is 120–260 R per call.** The largest statement is the field list's
+  options (`field_options … json_each`), 39 R per read, read once per call (78 R when a write
+  reads the fields before and after). The rest is the view, its items page and the write itself.
+- **Each Project call asks the owner's Tenant for the caller's standing** (POST /projects/standing).
+  So an action that makes two Project calls pays the standing twice:
+  - `project_view` makes GET /views, then GET /views/:n/items;
+  - `project_set_item` and `project_save_view` read the fields with GET /, then write;
+  - the view move in the walk is the mutation, then a separate read of the order.
+
+What to cut, in step 9's database Projects or sooner:
+
+1. One Project call per page. GET /views/:n/items should answer the views and fields along with
+   the page, and take "the first view" itself. Then `project_view` is one Project call and one
+   standing. Writes can resolve field names inside the Project: a ValueSet by field name, and a
+   view's settings by name. Then `project_set_item` and `project_save_view` are one call too.
+   That removes about 650 R per action now, and about 180 R after floor-schema.
+2. The standing per request. A Project could keep the caller's standing for a short time (seconds,
+   keyed by seal), so a page's several reads ask the Tenant once. That needs a judgment about how
+   fast a role change must show, so it's not done here.
+3. Past both, a page is the floor (rate charge about 90 R, standing about 180 R) plus about 150 R of
+   the Project's own, about 420 R in all.
 
 ## Next, agreed with design
 
