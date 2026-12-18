@@ -25,7 +25,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Issues, pull requests, conversation | collab.md | in progress | | | | | | | | no |
 | People, orgs, agents | accounts.md | in progress | | | | | | | | no |
 | API and git | api-git.md | first pass | ~60 | ~35 | 6 | 4 | | 6 | 12 | no |
-| MCP | mcp.md | first pass | ~66 | | | | | | | no |
+| MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
 | Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
 
 ## Who has which rows
@@ -50,6 +50,7 @@ parity-ledger on `project/platform`, keyed by these IDs; status lives here only.
 | branches #8 (assign starts the agent) | platform / delivery | land |
 | branches #9, #18, #19 | platform / agent-life | land |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
+| mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28 | collab (no lead running; lead routes) | build |
 | accounts: Teams, People, Add team | design / settings-pages | build |
 | collab: Issues empty state | design / work-pages | build |
 
