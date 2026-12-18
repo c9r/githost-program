@@ -10,33 +10,67 @@ projects/architecture/MECHANISMS.md on project/architecture ("The rebuild, in or
 each step is judged against projects/product/requirements.md on project/product. githost main is served at
 http://127.0.0.1:7711/git/githost.git; push and fetch by that URL (clones whose origin is :7800 are stale).
 
-Lead's order for platform, first to last:
-1. **Owner's hard requirement: agents' session transcripts are never publicly readable**, on any surface, whatever the
-   repository's visibility; only the agent's owner and the chain above it (requirements.md "Every mechanism" and §7;
-   MECHANISMS.md §5 and §7). A session link answers 404 outside the chain, as for one that doesn't exist.
-   transcript-guard verifies every surface and lands a marker-based system test.
-3. **The agents pages' needs** (design-chief's): agents-routes.
-4. **Main's gate green** before non-page platform landings (fixes toward green land at once).
-5. **The rebuild steps**, and **parity-audit's never-landed rows** (outcomes recorded by parity-audit, not by us).
+Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
+1. **Bugs live on githost.ai, and transcript privacy.** Agents' session transcripts are never publicly readable, on any
+   surface; only the agent itself, its owner and the chain above it (requirements.md §7; MECHANISMS.md §5, §7). A
+   refusal reads as a missing session. transcript-guard (three fixes plus a marker test); api-green's code owners
+   failing closed on githost.ai.
+2. **What the migration lost:** the wiki (wiki-platform), the Project page (projects-api), then the rest of
+   parity-audit's lost rows.
+3. **Mentions reaching agents:** the owner/name mention, team mentions waking members, assignment starting an agent
+   (delivery); messages dated on delivery.
+4. Then the agents pages' needs (agents-routes, agent-life's goal), main's gate, the rebuild steps.
+
+**What leaves main:** only what the owner asked to go (decisions, Standing), or what something live already does
+entirely. Whether GitHub has a thing is not the test. Direct messages, goals (with the `goal` reason), path watches
+and early overlap warnings stay (MECHANISMS.md 9bbdcfbcf). Every other removal (watch_done, the built-in watch,
+actions/events, search-index admin, the file-board backend, access-1's inheritance change, the timeline copy of
+messages) is held until lead has read parity-audit's list.
 
 ## Where each step stands
 
 | Step | Who | State |
 |---|---|---|
-| 1 Counter and ceilings | row-meter (reports to lead) | counter and `rows` suite on main 3ab86dc12d; rows-actions.ts 065e6edd98; rows.json fixes f22570d617. Pending: `rows` span not counted as a subrequest (proposal/row-meter/5), pack jobs deterministic in the round; ceilings held until green |
+| 1 Counter and ceilings | row-meter (reports to lead) | counter and `rows` suite on main 3ab86dc12d; rows-actions.ts, rows.json fixes, the `rows` span off the subrequest count and pack jobs deterministic in the round are all on main. Ceilings held until green |
 | 2 Pack upkeep | pack-upkeep (reports to lead) | 2a on main 47ae896316 (690,638 → 3,746 W/hour); fetch deadlock fixed 58b07a0e9b (120 s → 3.2 s worst). product-head judges §5 met; deploy 58b07a0e9b or later. Next 2b, 2c |
-| 3 Object floor | floor-schema, floor-queue (floor-rate done, retired) | floor-rate on main f20c9d6248. Approved, landing when main is green: floor-schema (schema 605 R → 0 per request), issue-counts, floor-queue (22 R/9 W → 3/4 per message; after an audit of future-scheduled callers) |
+| 3 Object floor | floor-schema, floor-queue (floor-rate done, retired) | floor-rate on main f20c9d6248; ratelimit migrations restored as shipped plus a 0003 for both live states, rollback floor at ab9c958a33: 4eaede09d4 (live-ops-1). Approved, landing when main is green: floor-schema (schema 605 R → 0 per request), issue-counts, floor-queue (22 R/9 W → 3/4 per message; its actor 0003 now carries waiting rows across). floor-schema next: `archived` onto the Tenant's review index, so archived repos leave Home (home-feed and design-chief consume it) |
 | 4 Events and delivery | delivery (and the plugin's receiver while hooks-lead is away); events-log | events-1 (one reasons table) approved, waiting on green; events-2 (one outbox) and delivery-1 (idle listen writes nothing) in progress |
 | 5 An agent's life | agent-life (and githostd's edge while runner's lead is away) | agent-life-1 approved (runner report 34 W → 0), waiting on green; next run transitions (asleep→running 80 W → ≈18) |
 | 7, 9, 11, 12 | — | in order |
 
 ## Parity rows (platform's)
+Ledger: parity-ledger.md. Lost (built, then left behind) comes before new (no path ever had it), per lead.
+graphql-gh (new worker): gh's GraphQL gaps (repo list, release, label, pr view/status, --search, repo create/edit for an
+org or an agent's owner). parity-land: agent databaseId Int overflow (agent-ids-int; parity-audit's gravest), then the
+gh issue edit label+assignee compare-and-set race. events-log: webhook label/milestone/member/branch_protection_rule
+events, and /users/{u}/events in place of the agent activity feed. access-set: rulesets read and write.
+decisions-out: decisions' removal (the owner asked). Mirror stays (keys-lead
+withdrew). parity-land after its two: repository Watch and subscriptions (wrong answer first). api-green: update-branch.
+Messages to §6: events-log (both ends' Inboxes, 90 days then R2), delivery (wake, carry, 20 recipients),
+transcript-guard (who may read). Path watches' match: events-log. agents-routes: "Said to it", the chain-only read of what was addressed to an
+agent. Unstaffed still: account and org rows, admin memberships, thread subscription, search user:/org:.
 #1 wiki-platform (with design's wiki-pages; platform half first); #2–3 codespaces (devcontainer reader first); #7, #10,
 #12, #13, #29, #30 parity-land; #17 was landed as docs at fa42aff0ba, now superseded by decisions' removal; #8 delivery
 (assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
 with events-log, agent-life and delivery.
 
+## Order when work competes
+Usage was a false alarm (lead). Order when things compete: bugs live on githost.ai and transcript
+privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
+Project page), then mentions reaching agents (delivery), then the rest. See "What leaves main" above.
+Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,
+/agents, Home and the call write); the carry-on-or-rest part waits on runner-lead's tests.
+Migration numbers in flight: directory 0013 (wiki-1 and agent-ids-int), issues 0024 (issue-counts and decisions-out);
+the second to land renumbers.
+
 ## Main's gate
+Red on main (gate-green's GitHub run on 0a42bfbf42): api/2, 22 lines. api-green has ci, merge queue (stalls),
+protection (a bypasser wrongly blocked; the protection read 404s on pattern rules) and collab (code owners fail closed
+on githost.ai: owners' approvals can't merge, fix on api-green-3). agent-life has retire, delivery has send/settle/edit,
+and events-log has required_check_source. Of these, nothing lets a merge or push through, the queue's landing path
+included (api-green read it). fmt and gaps are fixed on gate-green-9.
+Deploys: whoever has a walked head sends it to agent-programs directly (lead). Current head 4eaede09d4, walked and sent
+by live-ops with live-ops' images.
 Landed toward green: macOS Rust builds c8c7d66ef8; gate-green-1 e2ccc22caa; machine-wide turns d9ae0379f7 and the
 nesting fix bfcdcf7f04; gate-green-7 cad3305a55; gate-green-8 a4ef8e7dda. Full gates run on GitHub's machines with
 project/platform's tools/away.ts --gate. Remaining: api/2 areas (api-green; agent-life retire; delivery; events-log
