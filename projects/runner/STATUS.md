@@ -63,7 +63,9 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Built, waiting on a walk:** runner/cold-start (two-phase restore) for times before and after and a kill mid-restore,
   since it touches an agent's home.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
-  needed, a cheaper model where it isn't. model-choice, building, nothing landed.
+  needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
+  lands when its auth, api, mcp and githostd checks pass; the container test and the walk finish on main. The forms are
+  written and not yet looked at as served pages. The cap is being built.
   What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
   own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
   high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
