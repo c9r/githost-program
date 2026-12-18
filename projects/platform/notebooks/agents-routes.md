@@ -78,10 +78,9 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 SessionListed, so an agent that hasn't pushed since has empty listing columns. Landing 2 carries the retell's
 migration (agents/0012) and replaces its ask-on-view with one ask of every agent, so one walk covers both.
 
-**Landing 2** (githost `agents-listing-in-tenant`; its suites passed at fedf535e34, the walk is still to run). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
+**Landing 2** (githost `agents-listing-in-tenant`; its suites passed at 99776a63d4, the walk is still to run). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
 - The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
-  `listing/fill` message. On githost.ai the most one owner has is 349 of 374 agents, counting the retired
-  (read 2026-12-17), so the first page covers everyone there. A fact about an agent still to come fills its row first. Until the last page, agents
+  `listing/fill` message. The first page is meant to cover any owner there is now. A fact about an agent still to come fills its row first. Until the last page, agents
   still to come are missing from the list and creators' counts are short; the last page recounts.
 - Run and spend aren't in the Tenant, so the owner's object asks each agent once (agents/0013, `agents/retell`,
   at the owner's next wake). It replaces the retell landing's ask-on-view. A stopped agent re-sends its grant at the
@@ -110,8 +109,8 @@ Shapes and reasons: home-stops-spend.md. What building it settled:
   changes. A budget above it is known spent there only by what it refused: the agent's last turn, or a wake
   (SessionState.heldAt). So an agent asleep with nothing waiting isn't counted until something tries to wake it.
 - **An agent someone also stopped or revoked** keeps its cause on the row and leaves the count while that stands.
-- **Spend has no baseline.** `own` starts at zero in auth when it begins keeping it, so nothing earlier is in it.
-  Dropping the first value heard would have lost every new agent's first burst.
+- **A new agent's first spend counts.** `own` starts at zero in auth, and says when it began. A row that first hears
+  it over 11 minutes after that (rebuilt, restored) counts from there instead, or the whole total would read as today's.
 - **A spend charged above whose answer was lost** is counted once in `own`, when its retry is answered.
 - **Leads are 16 an owner**, not 20, to stay under 200 rows read.
 - `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
