@@ -14,8 +14,22 @@ projects/design/notebooks/settings.md. This folder is the second pass, from 2026
   Standing", which main retired (it 301s to the Project's order, where spend now lives beside the
   issue page's sidebar). Reworded to the agent's page, the issue, and the repository's project.
 - **No decision parts** in the branch (checked, per lead's word that decisions leave main).
-- **Checks so far:** web typecheck clean, web unit tests (apps/web, node --test) green locally.
-  Full suites: away.ts --all running. Shots: queued behind turn.ts.
+- **Looked at whole (first shots, 2026-12-17):** the audit log still failed its reader: accounts
+  the Tenant has no name for (agents working by grant) read "account 1099511628805", branch rules
+  were raw JSON, an accepted invitation read "pat gave pat Write", and a repository made listed
+  "State live / Owner id 5". Fixed: the page names every account through one directory batch
+  (`people()`, +1 subrequest, ceiling 9 → 10), rules read in GitHub's words (lib/account/rule-words.ts,
+  unit-tested), an acceptance reads "pat accepted an invitation to geo/orbit: Write", nothing shows
+  under a thing taken whole, and a repository made says how visible it is in its sentence.
+- **Rows added by design-chief** (research/parity/accounts.md): the team page now lists its
+  repositories and its role on each (Tenant's team repos, +1, ceiling 10 → 11). Access offers "Make a
+  team" where the org has none (the Add team form already showed once teams exist). People already
+  invites in place (from github-names). **Nested teams are left out:** the Tenant keeps a parent only
+  for imported teams and has no way to set one, so a page can't offer it honestly yet.
+- **Suites:** away.ts --all twice; everything green except test:web's subrequest audit, which wanted
+  the new org Billing page requested (it's a 404 without plans, as /settings/billing is). Fixed.
+- **Lesson:** don't start away.ts with `&` inside a background command; it outlives the command and
+  the platform has to kill it.
 
 ## What it lands
 
