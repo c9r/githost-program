@@ -27,6 +27,18 @@ ContainerDomain, never githostd. codespaces builds the local agent-container sta
 serve:system); runner uses it rather than building another.
 
 
+## Why it's shaped this way
+
+- **Agents run on a person's own machine first, and overflow to the cloud.** Most are light (measured under 0.6 GiB,
+  little CPU), so a machine the person already has carries many at no extra cost, beside their own tools. The cloud is
+  for when it's off or full. Where an agent runs decides what it can reach and what it costs, so the person chooses it.
+- **Nothing reports on a timer when nothing changed.** Idle agents are most of them, and their writes were most of the
+  storage cost.
+- **A session is put to sleep early only when something will bring it back by itself.** Otherwise one brief outage
+  takes away a session its person reaches in a way githost can't hear.
+- **An agent's transcript reaches githost wherever it ran,** because every act links to its session and the link has to
+  lead somewhere. From a person's own machine nothing leaves until they've chosen: it can hold things never meant to go.
+
 ## Where each row stands
 
 Each worker writes its rows' outcomes in its notebook here.
@@ -36,9 +48,11 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after the socket.
-- **In review soon:** runner/own-1 (socket push, silent death, stale opening, size) and runner/githostd-edge-1
-  (reports on change, transcript at turn ends kept beside the 30 s live upload, holds put to sleep and reported
-  waiting/<cause>). Each waits on a walk against serve:system.
+- **Landing:** runner/stuck-cause (a stuck CI job ends failed with its cause). Its row closes when the walk passes.
+- **Reviewed, three fixes to make:** runner/githostd-edge-1 (reports on change, transcript at turn ends beside the 30 s
+  live upload, holds put to sleep and reported waiting/<cause>). Then e2e, the walk, and it lands.
+- **Built, waiting on a walk:** runner/cold-start (two-phase restore) for times before and after and a kill mid-restore,
+  since it touches an agent's home; runner/own-1 (socket push, silent death, stale opening, size, runs-on).
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice, building, nothing landed.
   What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
@@ -53,7 +67,8 @@ Each worker writes its rows' outcomes in its notebook here.
   uploads on githost.ai before transcript-guard is live.
 
 How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
-runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead.
+runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
+change could break and for the thing being used, not for a full run: a bug on main is fixed in minutes.
 
 ## Budget
 
