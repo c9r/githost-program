@@ -458,18 +458,18 @@ and pre-receive. What the rebuild builds on:
    retry or a late message adds nothing. One telling reads the rule's row and writes two (its sum, its day), and
    drops that rule's days past a week; a listing reads at most 7 day rows for each rule row it shows. Reasoned from
    the queries, not measured. A rule taken out of register.ts keeps at most its last week's rows.
-3. **Who a mod's start rests on, before the switch** (githost `hooks/rules-5`). A mod starts an agent only if
-   whoever landed register.ts could start it by hand, with the credential they landed it with, checked at
+3. **Who a mod's start rests on** (githost `hooks/rules-5`, then `feat/mod-start-credential`). A mod starts an agent
+   only if whoever landed register.ts could start it by hand, with the credential they landed it with, checked at
    each start. Starting an agent spends its budget, so write in the repository isn't enough.
    - What landed it is an act (repo's `acts`): the account, its chain and its credential. A merge queue entry and an
      auto-merge keep the act of whoever asked for the merge, and the landing is recorded under it, so that person
-     answers for the mod. Tests hold both to it, a fine-grained token included.
-   - auth asks whether that person may start the agent. It doesn't ask about the credential, so a fine-grained token
-     that lands register.ts can still set off starts. An agent's grant narrows the same act its token does, so
-     the act now says apart whether the token was limited (`limited`).
-   - `GET .../push-hooks` says it as `landed.start_problem`: a fine-grained token, a connected app, no one known,
-     or an agent's token recorded before `limited`. Landing the file again with a whole credential clears it. Nothing is refused for
-     it until every repository's is clear, or its owner has chosen otherwise.
+     answers for the mod. Tests hold both to it.
+   - The repository checks the credential, and auth whether that person may start the agent. An agent's grant narrows
+     the same act its token does, so the act says apart whether the token was limited (`limited`).
+   - A credential that could start one by hand: signed in, an agent's session, or a token with no limits of its own.
+     Not a fine-grained token, a connected app, or a landing by no one githost knows.
+   - `GET .../push-hooks` says why a mod's credential couldn't, as `landed.start_problem`. Landing the file again with a
+     whole credential clears it.
 4. **The switch to the mods identity** (githost `hooks/rules-4`, unfinished, written before acts and to be redone on
    them). Each repository gets its own mods bot, as a workflow has `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
    never gets admin or secrets, and never makes agents. Its comments and notices don't stop when whoever landed the
