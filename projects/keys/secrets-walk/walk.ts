@@ -1,5 +1,5 @@
 // Walk the secrets Settings pages (parity row #5) in a real browser on a running githost, as each kind of
-// person: ines, at her own level (Codespaces); olga, owner of the org lumen (Codespaces and Actions); remy,
+// person: ines, at their own level (Codespaces); olga, owner of the org lumen (Codespaces and Actions); remy,
 // an admin of ines/orbit who doesn't own it (Actions and Codespaces). Each adds a secret, refuses a bad one
 // (the value is asked for again), updates it (new value and a selection), and deletes it. An agent's prefill
 // link is followed, and saving from it replies on the issue. Every request the browser sends, and every answer,
@@ -8,7 +8,11 @@
 //
 //   GITHOST=<githost clone> node walk.ts             (starts githost with serve:system and a mock IdP)
 //
-// Needs $PROGRAM_BROWSER, and playwright-core where Node resolves it (GITHOST's node_modules).
+// On a GitHub machine: put this file at .walk/walk.ts in a commit on no branch, on top of the one to walk, and
+//   node $CARGO_HOME/../away.ts --ref <it> -- 'GITHOST=$PWD SHOTS=$PWD/.web-logs/shots node .walk/walk.ts; echo "walk exit $?"; exit 1'
+// It ends in 1 so that suites.yml uploads .web-logs/, which it does for a failure alone: "walk exit" is the result.
+//
+// On GitHub's machines (away.ts) it starts the Chrome installed there; here, $PROGRAM_BROWSER. Needs playwright-core where Node resolves it (GITHOST's node_modules).
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
@@ -26,7 +30,7 @@ const { claimIdp, claimFirstAdminSession, signInByLink } = (await import(join(RO
 const { chromium } = createRequire(join(ROOT, "apps/web/package.json"))("playwright-core") as typeof import("playwright-core");
 
 console.log("starting the mock IdP");
-const idp = await claimIdp(BASE, ["ada", "ines", "olga", "remy"]);
+const idp = await claimIdp(BASE, ["ada", "ines", "olga", "remy", "mia", "wes", "rae"]);
 console.log("starting serve:system on", PORT);
 const child = spawn("pnpm", ["serve:system"], {
   cwd: ROOT,
@@ -78,20 +82,29 @@ async function person(login: string) {
 const ines = await person("ines");
 const olga = await person("olga");
 const remy = await person("remy");
+const mia = await person("mia");
+const wes = await person("wes");
+const rae = await person("rae");
 await api("POST", "/api/v3/user/repos", ines.token, { name: "orbit", private: true, auto_init: true });
 await api("POST", "/api/v3/user/repos", ines.token, { name: "notes", auto_init: true });
-const agent = await api<{ login: string }>("POST", "/api/v3/user/agents", ines.token, { name: "deployer" });
+const agent = await api<{ login: string; token: string }>("POST", "/api/v3/user/agents", ines.token, { name: "deployer" });
 const issue = await api<{ number: number }>("POST", "/api/v3/repos/ines/orbit/issues", ines.token, { title: "Needs the Cloudflare token to deploy" });
 await api("POST", "/api/orgs", olga.session, { login: "lumen", fullName: "Lumen", baseRole: "read", owners: ["olga"] });
 await api("POST", "/api/v3/orgs/lumen/repos", olga.token, { name: "site", private: true, auto_init: true });
 await api("POST", "/api/v3/orgs/lumen/repos", olga.token, { name: "docs", auto_init: true });
 await api("PUT", "/api/v3/repos/ines/orbit/collaborators/remy", ines.token, { permission: "admin" });
-const invites = await api<{ id: number }[]>("GET", "/api/v3/user/repository_invitations", remy.token);
-for (const i of invites) await api("PATCH", `/api/v3/user/repository_invitations/${i.id}`, remy.token);
+for (const [who, permission] of [[wes, "push"], [rae, "pull"]] as const) await api("PUT", `/api/v3/repos/ines/orbit/collaborators/${who === wes ? "wes" : "rae"}`, ines.token, { permission });
+for (const who of [remy, wes, rae]) {
+  const invites = await api<{ id: number }[]>("GET", "/api/v3/user/repository_invitations", who.token);
+  for (const i of invites) await api("PATCH", `/api/v3/user/repository_invitations/${i.id}`, who.token);
+}
+await api("PUT", "/api/v3/orgs/lumen/memberships/mia", olga.token, { role: "member" });
+await api("PATCH", "/api/v3/user/memberships/orgs/lumen", mia.token, { state: "active" });
 console.log("seeded: ines (agent", agent.login + "), olga (lumen), remy (admin of ines/orbit), issue #" + issue.number);
 
 // ---- The walk.
-const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
+const at = process.env.PROGRAM_BROWSER;
+const browser = at === undefined ? await chromium.launch({ channel: "chrome" }) : await chromium.connectOverCDP(at);
 const report: string[] = [];
 let leaks = 0;
 let problems = 0;
@@ -180,7 +193,10 @@ async function walk(who: string, session: string, width: number, scheme: "light"
       await p.check('input[name="agents"][value="selected"]');
       await p.locator('input[name="agent"]').first().check();
     }
-    if (kind === "codespaces") {
+    // Held back is offered on a Codespaces secret once lib/secrets/held.ts says so.
+    const offers = (await p.locator('input[name="held"][type="radio"]').count()) > 0;
+    if (kind === "actions") expect(!offers, `${label}: an Actions secret isn't offered held back`);
+    if (offers) {
       await p.check('input[name="held"][value="1"]');
       await p.fill("#secret-hosts", "api.cloudflare.com");
     }
@@ -194,7 +210,7 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     if (page.level !== "repository") expect(kept?.total_count === 1, `${label}: the API has it for one selected repository (${kept?.total_count})`);
     type Kept = { held_back?: { hosts: string[] } | null; agents?: string };
     const read = () => api<Kept>("GET", `${apiOf(page.path)}/${name}`, session);
-    const heldIs = async (hosts: string) => kind === "actions" || (await read()).held_back?.hosts.join(" ") === hosts;
+    const heldIs = async (hosts: string) => !offers || (await read()).held_back?.hosts.join(" ") === hosts;
     expect(await heldIs("api.cloudflare.com"), `${label}: the API has it held back to its host`);
     if (page.level === "user") {
       const chosen = await api<{ total_count: number }>("GET", `${apiOf(page.path)}/${name}/agents`, session);
@@ -202,7 +218,7 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     }
     await form(editPath);
     await shot(`${slug}-05-update`);
-    if (kind === "codespaces") await p.fill("#secret-hosts", "api.cloudflare.com\n*.example.com");
+    if (offers) await p.fill("#secret-hosts", "api.cloudflare.com\n*.example.com");
     await p.fill("#secret-value", v2);
     if (page.level !== "repository") {
       const boxes = p.locator('input[name="repo"]');
@@ -261,6 +277,56 @@ for (const [w, s] of sizes) {
   ]);
 }
 
+// A repository's Actions secrets take write access, so a writer who doesn't administer it does all of it too.
+await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/secrets/actions", level: "repository" }]);
+
+// Who may not, at each level: no page, and a whole, rightly sealed form posted anyway keeps nothing. Each form is
+// posted by someone who may as well, so a refusal is about who asked and never a form that was wrong.
+{
+  const { sealValue } = (await import(join(ROOT, "apps/web/src/lib/secrets/seal.ts"))) as typeof import("../../../../githost/apps/web/src/lib/secrets/seal.ts");
+  const signIn = await fetch(`${BASE}/signin`, {
+    method: "POST",
+    redirect: "manual",
+    headers: { origin: BASE, "content-type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ name: agent.login, token: agent.token }),
+  });
+  const bot = /githost_session=([^;]+)/.exec(signIn.headers.getSetCookie().join("; "))?.[1];
+  if (bot === undefined) throw new Error(`the agent didn't sign in: ${signIn.status}`);
+  const post = async (session: string, path: string, name: string) => {
+    const owner = path.startsWith("/orgs") ? olga : ines;
+    const key = await api<{ key_id: string; key: string }>("GET", `${apiOf(path)}/public-key`, owner.token);
+    const r = await fetch(`${BASE}${path === "/settings/codespaces" ? `${path}/secrets` : path}/new`, {
+      method: "POST",
+      redirect: "manual",
+      headers: { origin: BASE, cookie: `githost_session=${session}`, "content-type": "application/x-www-form-urlencoded" },
+      body: new URLSearchParams({ action: "save", name, sealing: "1", encrypted_value: sealValue("made-up-refused", key.key), key_id: key.key_id, visibility: "all", agents: "all", held: "0" }),
+    });
+    const kept = await api<{ secrets: { name: string }[] }>("GET", apiOf(path), owner.token);
+    return { status: r.status, kept: kept.secrets.some((x) => x.name === name) };
+  };
+  const refuse = async (who: string, session: string, path: string, page: number | undefined) => {
+    const got = await fetch(BASE + path, { redirect: "manual", headers: { cookie: `githost_session=${session}` } });
+    const r = await post(session, path, "REFUSED");
+    expect((page === undefined || got.status === page) && (r.status === 403 || r.status === 404) && !r.kept, `${who} is refused at ${path}: page ${got.status}, post ${r.status}, kept ${r.kept}`);
+  };
+  for (const path of ["/orgs/lumen/settings/secrets/actions", "/orgs/lumen/settings/secrets/codespaces"]) {
+    const may = await post(olga.session, path, "CONTROL");
+    expect(may.status === 303 && may.kept, `the same form from an owner is kept at ${path} (${may.status})`);
+    await refuse("a member who isn't an owner", mia.session, path, 404);
+    await refuse("an agent", bot, path, 404);
+  }
+  for (const path of ["/ines/orbit/settings/secrets/actions", "/ines/orbit/settings/secrets/codespaces"]) {
+    const may = await post(remy.session, path, "CONTROL");
+    expect(may.status === 303 && may.kept, `the same form from an administrator is kept at ${path} (${may.status})`);
+    await refuse("someone who only reads", rae.session, path, 404);
+  }
+  // An agent of the repository's owner may write there, but a Codespaces secret takes a person who signed in.
+  await refuse("an agent", bot, "/ines/orbit/settings/secrets/codespaces", undefined);
+  const may = await post(ines.session, "/settings/codespaces", "CONTROL");
+  expect(may.status === 303 && may.kept, `the same form from its person is kept at /settings/codespaces (${may.status})`);
+  await refuse("an agent", bot, "/settings/codespaces", 404);
+}
+
 // The prefill link an agent asks with, and the reply on the issue.
 {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -270,9 +336,19 @@ for (const [w, s] of sizes) {
   await p.goto(BASE + link);
   await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
   const held = p.locator('input[name="held"][value="1"]');
-  const heldSaid = await held.isChecked();
+  const offers = (await held.count()) > 0;
+  const heldSaid = offers ? await held.isChecked() : (await p.getByText("can’t be held back here yet").count()) === 1;
+  if (!offers) {
+    // Refused once, the form still says it.
+    await p.fill("#secret-name", "1_BAD");
+    await p.click('button[value="save"]');
+    await p.locator("#secret-name-why").waitFor();
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+    expect((await p.getByText("can’t be held back here yet").count()) === 1, "a refused save from that link still says it can't be held back here yet");
+    await p.fill("#secret-name", "CLOUDFLARE_API_TOKEN");
+  }
   const picked = await p.locator('input[name="repo"]:checked').count();
-  expect((await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && heldSaid && picked === 1, `prefill link fills the name and the repository (${picked}), and chooses held back (${heldSaid})`);
+  expect((await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && heldSaid && picked === 1, `prefill link fills the name and the repository (${picked}), and chooses held back, or says it can't be yet (${heldSaid}, offered ${offers})`);
   await frameOf(ctx, p, "ines-ask-link-1440-light");
   await p.fill("#secret-value", "made-up-asked-" + randomBytes(4).toString("hex"));
   await p.click('button[value="save"]');
@@ -280,16 +356,71 @@ for (const [w, s] of sizes) {
   const f = (await p.locator(".flash").first().textContent())?.replace(/\s+/g, " ") ?? "";
   expect(f.includes("Replied on"), `saved from the link, replied (${f.trim()})`);
   const comments = await api<{ body: string; user: { login: string } }[]>("GET", `/api/v3/repos/ines/orbit/issues/${issue.number}/comments`, ines.token);
-  expect(comments.some((c) => c.body.includes("CLOUDFLARE_API_TOKEN") && c.user.login === "ines"), `the issue has ines's reply: ${JSON.stringify(comments.map((c) => c.body))}`);
-  // The model login with its choices left alone: all her agents, held back to Anthropic's API.
+  expect(comments.some((c) => c.body.includes("CLOUDFLARE_API_TOKEN") && c.user.login === "ines"), `the issue has the reply: ${JSON.stringify(comments.map((c) => c.body))}`);
+  // The choices follow a model login's name typed by hand, until someone makes the choice themselves.
+  {
+    const chosen = () => p.locator('input[name="agents"]:checked').getAttribute("value");
+    await p.goto(`${BASE}/settings/codespaces/secrets/new`);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+    const before = await chosen();
+    await p.fill("#secret-name", "anthropic_api_key");
+    const named = await chosen();
+    await p.fill("#secret-name", "OTHER_KEY");
+    const other = await chosen();
+    await p.fill("#secret-name", "");
+    await p.check('input[name="agents"][value="all"]');
+    await p.check('input[name="agents"][value="selected"]');
+    await p.fill("#secret-name", "ANTHROPIC_API_KEY");
+    const mine = await chosen();
+    expect(before === "selected" && named === "all" && other === "selected" && mine === "selected", `typed by hand, the choice follows the name until it's made (${before}, ${named}, ${other}, ${mine})`);
+    // And what's shown is what's saved: selected, none ticked, is no agent.
+    await p.fill("#secret-value", "made-up-shown");
+    await p.click('button[value="save"]');
+    await p.waitForURL((u) => u.pathname === "/settings/codespaces");
+    const at = "/api/v3/user/codespaces/secrets/ANTHROPIC_API_KEY";
+    const kept = await api<{ agents: string; held_back: unknown }>("GET", at, ines.token);
+    const agents = await api<{ total_count: number }>("GET", `${at}/agents`, ines.token);
+    expect(kept.agents === "selected" && agents.total_count === 0 && kept.held_back !== null, `a model login saved for no agents is for none, and still held back (${JSON.stringify(kept)})`);
+    await api("DELETE", at, ines.token);
+  }
+  // A secret that's already held back, set through the API, then updated on the page at each level: it stays so.
+  for (const [path, person, edit] of [
+    ["/settings/codespaces", ines, "/settings/codespaces/secrets/KEPT_BACK/edit"],
+    ["/orgs/lumen/settings/secrets/codespaces", olga, "/orgs/lumen/settings/secrets/codespaces/KEPT_BACK"],
+    ["/ines/orbit/settings/secrets/codespaces", ines, "/ines/orbit/settings/secrets/codespaces/KEPT_BACK"],
+  ] as const) {
+    const at = `${apiOf(path)}/KEPT_BACK`;
+    const place = async () => JSON.stringify((await api<{ held_back: unknown }>("GET", at, person.token)).held_back);
+    await api("PUT", at, person.token, { value: "made-up-kept", held_back: { hosts: ["api.example.com"] } });
+    const before = await place();
+    const c = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await c.addCookies([{ name: "githost_session", value: person.session, url: BASE, httpOnly: true }]);
+    const q = await c.newPage();
+    for (const value of ["", "made-up-kept-two"]) {
+      await q.goto(BASE + edit);
+      await q.locator('input[name="sealing"]').waitFor({ state: "attached" });
+      if (value === "") await frameOf(c, q, `held-already-${path.split("/")[1]}-1440-light`);
+      if (value !== "") await q.fill("#secret-value", value);
+      if (path.startsWith("/orgs")) await q.check('input[name="visibility"][value="all"]');
+      await q.click('button[value="save"]');
+      await q.waitForURL((u) => u.pathname === path);
+      const after = await place();
+      expect(before !== "null" && after === before, `${path}: updated ${value === "" ? "without" : "with"} a value, what was held back still is (${after})`);
+    }
+    await c.close();
+  }
+  // The model login with its choices as a link opens them: all their agents, held back to Anthropic's API.
   await p.goto(`${BASE}/settings/codespaces/secrets/new?name=ANTHROPIC_API_KEY&repo=ines/orbit`);
   await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+  expect((await p.getByText("they never see it").count()) === 1, "the form says, where the key is added, that agents use it without seeing it");
+  const chosen = () => p.locator('input[name="agents"]:checked').getAttribute("value");
+  expect((await chosen()) === "all", "opened with the model login's name, the form shows all their agents chosen");
   await frameOf(ctx, p, "ines-model-login-1440-light");
   await p.fill("#secret-value", "made-up-model-" + randomBytes(4).toString("hex"));
   await p.click('button[value="save"]');
   await p.waitForURL((u) => u.pathname === "/settings/codespaces");
   const login = await api<{ agents: string; held_back: { hosts: string[] } | null }>("GET", "/api/v3/user/codespaces/secrets/ANTHROPIC_API_KEY", ines.session);
-  expect(login.agents === "all" && login.held_back?.hosts.join(" ") === "api.anthropic.com", `the model login starts for all her agents, held back (${JSON.stringify(login)})`);
+  expect(login.agents === "all" && login.held_back?.hosts.join(" ") === "api.anthropic.com", `the model login starts for all their agents, held back (${JSON.stringify(login)})`);
   await frameOf(ctx, p, "ines-list-1440-light");
   await ctx.close();
 }

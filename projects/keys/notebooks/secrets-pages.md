@@ -22,8 +22,9 @@ and the pages. Not landed. Waiting on its suites and on the browser walk.
   doesn't stop that agent's Claude Code from using it, and the page would let someone think it had. /1 is stacked on /4.
 - **Remote Control's login takes no choice of agents and no holding back** in the form: it goes to the agents Remote
   Control is on for, which each agent's page says.
-- **A new model login saved with its choices untouched** takes the API's default (all the person's agents, held back
-  to Anthropic's API), which the form's hint says.
+- **A save sends what the form shows.** A person's model login opens with all their agents chosen, and the choice follows
+  the name as it's typed until someone makes it. A form that showed "selected, none" while the save gave the key to
+  every agent was found by walking it.
 - **A selection larger than the form shows** can't be changed there; a save leaves it alone.
 - **An agent asks with a link** that fills the form in: `?name=&held=1&hosts=&repo=owner/name&thread=owner/repo%23N`.
   Saving replies on the thread as the person who set it. A reply that fails doesn't undo the save; the page says so.
@@ -37,6 +38,15 @@ and the pages. Not landed. Waiting on its suites and on the browser walk.
 - **A repository's Actions settings keep variables and `pull_request_target`,** and link to its secrets page, which
   does everything the old form did.
 
+- **The pages don't go through REST.** Web reaches auth and repo directly, as its other pages do. At an account, auth
+  decides (`/codespaces/claim`) and signs the claim the keys object takes; at a repository, its Repo decides on the
+  viewer's seal. No keys route accepts web, so a mistake in a page can't open a secret. Which repositories and agents a
+  secret may be selected for is checked in one place, `@githost/rest`'s `secrets.ts`, for REST and the pages.
+- **A repository's Actions secrets take write access,** as on GitHub, so an agent that may write there may set one.
+
+**What didn't work:** building the pages on `locals.api`. Web stopped reaching the gateway, so each page answered 500,
+and typecheck says nothing about it. `apps/web/test/pending-pages.test.ts` does, in a second.
+
 **Measured or tested**
 - A job gets its organization's secret when it's for all repositories or selected for this one, not one selected for
   another, and the repository's own of the same name wins (`apps/repo/test/ci-runs.test.ts`).
@@ -47,7 +57,7 @@ and the pages. Not landed. Waiting on its suites and on the browser walk.
 **The walk:** `projects/keys/secrets-walk/walk.ts`. A person, an organization's owner and a repository's admin each
 add, get refused, update and delete, at 1440 and 390 wide, light and dark. It searches every request and answer for
 the values, follows an agent's link, and runs workflows that print a hash of the organization's secret, then of the
-repository's.
+repository's. It also posts a whole, sealed form as each person who may not, beside the same form from one who may.
 
 **Missing:** GitHub lists the organization's secrets that reach a repository on that repository's page. That needs
 `…/actions/organization-secrets`, which githost doesn't have.
