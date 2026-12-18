@@ -463,6 +463,11 @@ and pre-receive. What the rebuild builds on:
    it, and the owners of githost/program and githost/githost are told, before the switch lands. The landing record of who
    pushed or merged register.ts stays, because the "answers for it" line reads it. The bot's commits
    record the bot in commit_pushes as write.by (comment-author).
+   One of the switch's real uses on serve:system (lead, via hooks-lead): someone without write proposes
+   a register.ts change from a fork pull request, and someone with write merges it. Before the
+   merge, nothing from the PR's register.ts runs, whether the event fires on the PR or on the fork.
+   After it, the mod acts as the bot within what register.ts declares, and its acts name the merger as
+   who answers for it. The audit row records it.
    Revisit when platform's #8 (assignment starts an agent) lands: `start: {assignee|reviewer}` may
    become plain assignment.
 4. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
