@@ -259,9 +259,15 @@ go. The key door asks one thing per use: `POST /api/runner/secrets/use` (cs-1b) 
 `where` and still applies to this start's repository. So taking a key away still works from the next request, and every
 use is a row there: the "recorded use" is the held-back secret's, at its level.
 
-**KeyAsk goes.** An agent that needs a key says so where people already answer it: a comment on its issue, or a
-question to its person. The person sets a secret. There's no ask object, no ask wording, and no ask on the agent page.
-A secret's page links to where it's used. That's the conversation and GitHub's own surfaces, not a mechanism.
+**Which agents use a person's secret: selected repositories, and "which of my agents"** (access.md §5, project/product).
+Every agent its person answers for, working in a selected repository it may write, can get the secret (cs-1-start's
+rule), and a person's own secret also names which of their agents use it, so "this agent deploys, the others don't"
+is one choice on the secret rather than a gift per agent. The earlier per-agent gift with an end date is replaced by
+that choice; taking the secret away, or the agent off it, is the end.
+
+**An agent asking for a key** is words, not an object (product-head, 2026-12-17): a message or a mention to whoever may
+set the secret (a refusal names them), carrying a link that opens the secrets form prefilled; setting it from the
+link replies on the thread, so the agent carries on. KeyAsk's object goes once that link and reply are used.
 
 **known-keys.ts stays, as what it is:** the form's suggestion of hosts for a well-known name, and a stand-in's prefix so
 programs that check a key's shape accept it. Nothing is judged by it after a person saves. That's data for a form,
@@ -306,7 +312,8 @@ What exists now, and why:
 cs-3, one branch per step, through the merge queue:
 1. secret-names.ts, and every caller onto it.
 2. cs-1b: held-back secrets as stand-ins at the start, and `/secrets/use` at the door.
-3. Saved keys, gifts and KeyAsk go: the keys object keeps only the codespaces aspect.
+3. Saved keys and gifts become held-back secrets; KeyAsk's object follows its replacement. The keys object keeps only
+   the codespaces aspect.
 
 **Agreed (architect, 2026-12-17):**
 - the two rings by purpose;

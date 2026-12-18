@@ -35,6 +35,8 @@ Nothing landed yet this session.
 
 ## Decided this session
 
+- **What stays or goes in keys is keys' to judge:** what it's for, who uses it, what they'd do without it. A thing
+  goes once its replacement is used, and lead hears a line saying what and why. Where keys' items stand:
   - The old ClaudeLogin store: the owner asked, and the replacement is live (REMOTE_CONTROL_CREDENTIALS_JSON on
     githost.ai, so a live Remote Control walk waits for agent-programs).
   - ClaudeKey, saved keys and gifts: the owner asked; they wait for the pages and held-back secrets to land and be used.
@@ -42,7 +44,8 @@ Nothing landed yet this session.
     may set the secret (the refusal names them), carrying a link that opens the secrets form prefilled; setting it
     from the link replies on the thread. secrets-pages builds the link and the reply. KeyAsk's object goes once both
     are used.
-  - Settings › Mirror **stays**. I'd agreed to remove it with platform-head, then withdrew under lead's test.
+  - Settings › Mirror stays: people use it to push a repository to another host after every push, and its token
+    keeps working when saved keys become secrets.
 
 ## Waiting on
 
