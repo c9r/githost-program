@@ -423,3 +423,18 @@ hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.a
   - mods.md names `start` among the matcher keys, uses whole logins, and says how to make an agent without starting it.
 - **Decided:** a refused start isn't a fault in the hook, which did what it should. So the run passes, and the refusal comes first in its message, where a long log can't push it past the 2,000-character cut. Whoever lists runs by outcome doesn't see it; that's the tradeoff hooks-lead accepted.
 - **Next, from hooks-lead:** a start that takes its agent from the event (an issue's assignee, a pull request's requested reviewer). Design it in api-as-author.md, including what the matcher says and how a reviewer of register.ts still sees who it can start, then send it to rev-authority before building.
+
+## The mods rebuild (hooks-lead, 2026-12-18)
+
+Mods are rebuilt onto the backend patterns (MECHANISMS.md §7, rebuild step 10), whole: every event, schedules, effects
+and pre-receive. What the rebuild builds on:
+- **A mod acts under an identity of its own:** the repository's mods bot, with what register.ts declares, at most write,
+  never admin, secrets or making agents. The switch
+  lands with every existing mod still acting, and anything the bot would refuse is listed before it.
+- **Every act says it's a mod's:** "mod <name> in <repo>, on <event> by <who>", linking to the hook. Whoever githost saw
+  push or merge the hook's last change answers for it, read from the ref log (who moved the default branch, with which
+  credential), never a commit's author line.
+- **A rule's spend is keyed by the run's cause,** one row per (hook, day), with no store of its own, shown on the
+  repository page beside each hook.
+- **Rows a mod writes are marked as a mod's,** so they set off no other reaction (the loop rule).
+- **Landing a mod needs write,** plus a workflows-like permission on a token.
