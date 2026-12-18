@@ -45,3 +45,15 @@ Unchecked, and would change this if wrong: that a Worker returning a DO's 101 re
 without holding the Worker invocation open (Cloudflare documents this pattern for hibernation); that
 `getWebSocketAutoResponseTimestamp` survives hibernation (documented); that workerd under `wrangler dev` implements
 auto-response the same way (to check in the walk).
+
+## 2026-12-18: where it stands (written in case usage stops us)
+
+- githost branch `runner/own-1` on :7711 (WIP, not for review yet): RunnerQueue `GET /socket` (link/link-ops.ts,
+  link/link-actor.ts), jobs pushed and held while connected, `left_at`/`left_how` written once per going offline,
+  `link/lost` after a 5-min grace puts running sessions asleep and re-queues what it held; the watch in the alarm
+  (auto-response ping/pong, 3-min stale); JobsOps.hand as take's and push's one path, carrying #35 stale-opening and
+  size-restart (both proposals' tests ported). Repo typechecks; domain tests 85/92, the 7 failures being my socket
+  close code in one test and the old take-based tests whose expectations the shared path changed (looking now).
+- Next, in order: green the domain tests; api's `GET /api/runner/channel` passing the upgrade through; githostd's
+  socket client (self-hosted only, take kept for containers); then runs-on and overflow at start (auth's pickRunner
+  asks the RunnerQueue whether it's online and has room, 1 subrequest, 0 W); then the walk with githostd native.
