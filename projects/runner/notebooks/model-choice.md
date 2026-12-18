@@ -71,3 +71,9 @@ and its walk (below). Next: the New agent form and the agent's page, then the ca
   once that event exists.
 - Carrying the model in an agent's claims, so a start could read its starter's for free: claims carry no
   authority or settings on purpose, and one fixed read was enough.
+
+## Branches, for the move to the rewritten history
+
+Both githost branches are my own commits on `main` at e84288eca4, with no merge of main in them:
+`runner/model-choice-1` (choosing) and `runner/model-choice-form-1` (the forms, on top of it). After the
+move: `git rebase --onto origin/main e84288eca4 <branch>`, the second onto the first.
