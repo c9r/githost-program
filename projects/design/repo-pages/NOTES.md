@@ -112,9 +112,8 @@ branches, tags, releases, search), Actions and the ref log.
   repo-pages/three as land6. land5 failed on apps/api/test/fakes.ts, which lacked the new CI
   fields `canceled`; that's fixed now. To land, the landing clone's repo-pages/two was reset to
   three. land.ts commits its own parity repoint, so expect divergence after a failed run.
-- **"landed in" dropped** (design-head): it was land.ts showing through, and a product page
-  shouldn't know about it. Commits still hides merges by default (`git log --no-merges`). The
-  engine's `landedIn` is removed too.
+- **Commits hides merges by default** (`git log --no-merges`). What a row says about the merge that
+  landed it is at the top of this page.
 - **GitHub's strings.** The branch filter now reads "Search branches..." (checked on github.com).
   github.com's commit page is React, so its fold wording isn't in the HTML. "Large diffs are not
   rendered by default.", "This file was deleted.", "Some generated files are not rendered by
