@@ -8,7 +8,7 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- `platform/wiki-1` is at 3917c59524, with main merged in. Not landed. Left to do: its suites on GitHub's
+- The branch is `repository-wikis`: one commit on main. Not landed. Left to do: its suites on GitHub's
   machines (typecheck, lint, cargo, rows, the API suite's mcp shard, the changed packages' unit tests), and
   the walk on a running githost (MCP save, merge and refusal, `wiki_pages`, git clone and push, has_wiki off
   and on over REST).
