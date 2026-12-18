@@ -4,8 +4,9 @@
 
 - **Images: done.** Pushed to the account's registry and read back after each push, built with
   build-image.ts's flags (linux/amd64, `--provenance=false`): engine `src-730803b6c77e8d37f2358410`,
-  agent `src-0a12b2a57aadba59273116cb`, agent-web `src-90583a1907d44e9c5f9f13f1`. runner and backup
-  were already current. The image inputs are unchanged from 17c83c01a0 through 4eaede09d4, so these
+  agent `src-0a12b2a57aadba59273116cb`, agent-web `src-90583a1907d44e9c5f9f13f1`. runner was
+  already current. backup was not: main's `src-9144f70dc0da90384c42fdda` isn't in the registry, and live runs
+  `src-a48d52b3f04d44686a01d845` (@e521198c); backup-proof has that. The image inputs are unchanged from 17c83c01a0 through 4eaede09d4, so these
   are the images for every one of those commits. agent-programs has the tags. The deploy that changes
   only images is `pnpm selfhost --host githost.ai --prefix gh --keep-live --keep-images --new-images engine,agent,agent-web`.
 - **Ratelimit migrations and floor: landed** on main as 4eaede09d4 (platform-head merged
