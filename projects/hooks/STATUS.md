@@ -29,9 +29,15 @@ unshown. Each has been used for real on a running githost, and its row says so.
 - every act reads "mod <name> in <repo>, on <event> by <who>" and links to the hook. Whoever githost saw push or merge
   the hook's last change answers for it, never a commit's author line;
 - landing a mod needs write, plus a workflows-like permission on a token, as for GitHub's workflow files;
-- mods that work before the switch keep working, except two kinds of start, each listed for its repository before the
-  switch and put right by landing the file again: files landed with a limited token or a connector, and files the
-  merge queue landed, where the credential wasn't recorded.
+- what landed the file is an act (repo's `acts`): who, for whom, and with what credential. A merge queue entry and an
+  auto-merge keep the act of whoever asked for the merge (read in main's code; its real use is still to do);
+- mods that work before the switch keep working, except starts by a file landed with a limited token or a connected
+  app, or by no one githost knows. `GET …/push-hooks` is to say so per repository (`landed.start_problem`) before
+  anything is refused, and landing the file again with a whole credential puts it right.
+
+**githost has no built-in rule of its own on main:** keep-comments went with fd4f08bd00, and the mods guide has the hook
+that does its job. A repository with `builtins: keep-comments` in its `.githost/config` stops being protected when
+that deploys. githost and program don't use it; whether any other repository on githost.ai does is asked of lead.
 
 **Overlaps: three reads of one set of rows** (§5, project/architecture f580d692c). Each open branch keeps one row: the
 paths it changes against its merge-base with the default branch, so work main has taken in drops out (#16). A push
@@ -53,22 +59,24 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line (hooks/rules-2) in its gate |
-| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-3), in the Overview sidebar after About; waiting for its real use on a local serve |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run (hooks/overlap-1) in its gate; push rows and push line built (hooks/overlap-2) |
+| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `land/hooks-b`, waiting for its test run; what a start rests on (hooks/rules-5) waiting for its tests |
+| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; waiting for its tests, its real use and shots |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `land/hooks-b`, waiting for its test run; push line, tool, route and `e.work` built (hooks/overlap-2), waiting for tests and rows at 500 branches |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
 No row is done until it has been used on a running githost and the row says so.
 
 ## Workers and what they land first
-- **hooks-rules:** (1) provenance on every mod act; (2) RulesHere with spend per hook; (3) the mods identity switch,
-  with its list of anything that would stop acting shown first; (4) the backend patterns and rows per use. Where a mod
+- **hooks-rules:** (1) provenance on every mod act; (2) RulesHere with spend per hook; (3) what a start rests on,
+  listed per repository; (4) the mods identity switch; (5) a mod's @mention wakes an agent, at most 10 an hour for
+  each hook; (6) the backend patterns and rows per use. Where a mod
   comments on an issue file, it agrees attribution with platform's comment-author, which is fixing a live comment spoof.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
-- **hooks-goal:** the goal check, with platform answering whether the agent is waiting on something githost holds.
+- **hooks-goal:** the goal check (notebooks/goal-check.md). It doesn't land until a real Claude Code has been seen to
+  load the module, because one refused line would take budgets, deliveries and wakes down with it.
 
 ## Coming to hooks for review
 - **The plugin's transcript upload** (runner's own-transcripts, design in projects/runner/notebooks/own-transcripts.md
@@ -79,9 +87,11 @@ No row is done until it has been used on a running githost and the row says so.
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.
 
 ## How hooks works here
-- Running githost locally: `pnpm serve:system`, under a machine-wide turn (project/platform tools/turn.ts). githost.ai
+- Running githost locally, and any heavy suite: under a machine-wide turn (projects/platform/tools/turn.ts), since
+  about twenty agents share the machine and tests time out when it's overloaded. githost.ai
   waits on a deploy by agent-programs.
-- Workers push `hooks/<name>` branches to githost on :7711; hooks-lead reviews, lands on main and tells lead the SHA.
+- One branch per change, named by kind, issue and a few words (`fix/142-login-redirect`), deleted when it lands.
+  hooks-lead reviews, lands on main and tells lead the SHA.
   Landing takes the typecheck, the tests the change could break, and using the thing; full runs happen on main. A new
   table always reaches apps/repo's export.test.ts.
 - What stays, changes or goes in a worker's piece is its judgment: what it's for, who uses it, what they'd do without
