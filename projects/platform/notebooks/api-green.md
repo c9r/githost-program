@@ -12,9 +12,27 @@
   `gh pr update-branch`. Types, the parity record and formatting pass; its tests and real gh are
   running. It lands straight after the train.
 
-**Next:** land pull-update-branch, run api `collab` and `ci` on main once the train is there (they
-haven't run on the later fixes), walk code owners and update-branch, then the four MCP rows from
-parity-audit (MECHANISMS.md and bounds.md are in projects/architecture on `main`).
+- **The four MCP rows** (research/parity/mcp.md), judged against MECHANISMS.md with architect,
+  parity-audit and views-work:
+  - `promote` takes `number`; `subject` and the Repo's POST /record/promote (its only caller) go.
+    Branch promote-by-number.
+  - `view_mark_seen` needs no session: show_project answers `mark_seen` ({thing, at}) and the view
+    sends it back. The tool moves only a project page's marker; the Inbox takes the earlier of the
+    time and now, and never moves a marker back. The session's binding routes and sweep go; the
+    `view_binding` table stays until this is live, and its drop migration says in a `-- carried:`
+    line that it held only short-lived session state. Branch mark-seen-stateless.
+  - `issue` doesn't get a file issue's board fields back: the file board goes once Projects replace
+    it (MECHANISMS.md, removals.md), and `board` keeps them until then.
+  - `similar` comes back, on `open_issue` and `issues`, from the Tenant's existing title index
+    (reviews_fts). The index covers the whole Tenant and the repository filter applies after the
+    match, so an OR of common words would read a share of all history. It's bounded by an fts5vocab
+    read per term: at most 4 terms, none in more than 500 documents, rarest first, about 2,000
+    entries at most (architect's rule). Being built on issue-similar, with rows counted on a large
+    Tenant before it lands.
+
+**Next:** land pull-update-branch, promote-by-number and mark-seen-stateless as their tests come
+back; run api `collab` and `ci` on main once the train is there (they haven't run on the later
+fixes); walk code owners and update-branch.
 
 **Two mistakes worth knowing:**
 - A new table must be named in apps/repo/src/export/export-tables.ts. `owners_asked` wasn't, and an
