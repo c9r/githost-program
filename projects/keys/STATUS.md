@@ -31,7 +31,7 @@ Nothing landed yet this session.
 | #5 Codespaces secrets pages | secrets-pages working |
 | #27 Claude sign-in set in githost | secrets-fold working; shape is the person's user secret, not `PUT …/claude-login` |
 | #28 Push protection in GitHub's shape; `security_and_analysis` | push-scan working |
-| keys capabilities on main not in branches.md (saved keys pages, key asks, Claude key) | parity-accounts adds them to accounts.md as "remove". A remove closes only once what covers it is on main and used, so saved keys and the Claude key go after held-back secrets and the pages land; KeyAsk can go now |
+| keys capabilities on main not in branches.md (saved keys pages, key asks, Claude key) | parity-accounts adds them to accounts.md as "remove". A remove closes only once what covers it is on main and used, so saved keys and the Claude key go after held-back secrets and the pages land; KeyAsk stays, retargeted |
 
 ## Decided this session
 
@@ -41,7 +41,9 @@ Nothing landed yet this session.
   - The old ClaudeLogin store: the owner asked, and the replacement is live (REMOTE_CONTROL_CREDENTIALS_JSON on
     githost.ai, so a live Remote Control walk waits for agent-programs).
   - ClaudeKey, saved keys and gifts: the owner asked; they wait for the pages and held-back secrets to land and be used.
-  - KeyAsk goes with saved keys, not before.
+  - KeyAsk **stays**, retargeted to ask for a secret (name, level, repository) and routed to whoever may set it, when
+    saved keys move (lead's correction, program STATUS 790a12d7f: what it's for and who'd miss it is the test, not
+    whether GitHub has it).
   - Settings › Mirror **stays**. I'd agreed to remove it with platform-head, then withdrew under lead's test.
 
 ## Waiting on
