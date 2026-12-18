@@ -60,6 +60,23 @@ ClaudeKey's removal.
 - **Not yet:** a few messages still say Claude's key has a page of its own (repo's `keys-ops.ts` and web's
   `keys-form.ts`, `features.ts`), and its commits are to be squashed into one.
 
+### Landing order
+
+1. /3 with `fix/start-on-githost`: a start on the secret works through the API, and the form is as it was.
+2. secrets-pages/1, once walked.
+3. `fix/start-form-secret`, right after the pages and in the same deploy. Without them, someone with no credential would
+   get a dead link where today they can paste a key and start.
+
+### Walk of the form, before it lands
+
+On a running githost, secrets-pages/1 with `fix/start-form-secret` on top, so its links are followed for real:
+
+- **Kept:** it starts, with no key asked for.
+- **Not for this agent:** it names the secret, and the link opens that secret's "Which of your agents".
+- **Neither:** type a message, an issue and an amount; follow the link; set the secret in the other tab; come back. What
+  was typed is still there, and Start works without a reload. From the code it should: the start decides afresh and
+  doesn't go by what the form was drawn with.
+
 ### Walk on githost.ai
 
 Needs /3 deployed, and an account that has no old Claude key and isn't the operator's token account; with either, an
