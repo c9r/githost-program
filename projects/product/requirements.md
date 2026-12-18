@@ -285,9 +285,12 @@ clients.
   no slower than the transport allows *(the targets are the battery's; I'd keep them where the battery set them)*.
 - **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
   is a visible act of its own.
-- **Overlaps are right when they matter:** when a pull request is opened, reviewed or landed, and when an agent asks
-  before landing. Both meet an overlap as an `overlaps` check run on the pull request (GitHub's Checks), never as a
-  notification.
+- **An agent hears about an overlap while its work is still a branch,** when changing course costs least (second look,
+  2026-12-17, on lead's test: simple, general, would anyone miss it). Every push answers on its `remote:` lines: "also
+  changing these files: <branch or pull request>", from one read of one row per open branch. That's a push response, as
+  GitHub's "create a pull request" hint is, with no tool or notification of its own. Once there's a pull request, the
+  same shows as an `overlaps` check run, which is where a person meets it. Without the push line an agent learns of a
+  collision when it opens its pull request, which for many agents is when the work is done.
 
 **Nobody notices:** pack layout and how far behind maintenance is; overlaps between pushes nobody is about to land;
 anything rebuilt from history in full. **Maintenance can be as lazy, incremental and slow as it likes,** as long as push,
@@ -312,6 +315,8 @@ addressed to it.
 - **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a
   change on something they chose to follow. Ready for you comes first. Nothing from agents that no longer exist, no
   overlap notices, no routing.
+- **No overlap or "guidance changed" notifications, to anyone:** an overlap is a push's `remote:` line and a check run
+  (§5); a change of guidance reaches agents as a team mention (§4), or through a path watch an agent sets on AGENTS.md.
 - **A notification says what happened, not that something did** (#96): the words, the net change since they last looked,
   never the steps.
 - **Settled and superseded:** ten comments in a minute are one notification; a card moved and moved back is none; your
