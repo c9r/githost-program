@@ -11,9 +11,9 @@ it without the value entering its machine (a stand-in inside; the egress swaps t
 names). A person's own secrets also say **which of their agents** use them (access.md §5). Push protection speaks
 GitHub's secret scanning.
 
-One store and one rule set take over from the separate ones: saved keys and gifts, the Claude key, the old login store,
-KeyAsk, the extra rings, and name rules that differ by store. Each goes once what does its job has been used; STATUS.md
-says what each is for. A person's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
+Codespaces secrets take over from the Claude-only stores: the Claude key and the old login store, with their ring. Each
+goes once what does its job has been used. Names follow one rule at every level. Saved keys, giving one to a chosen agent,
+and an agent's ask for one stay; STATUS.md says what each is for. A person's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
 `ANTHROPIC_API_KEY`, and `REMOTE_CONTROL_CREDENTIALS_JSON`), so there's one place to set it and take it back.
 
 ## The goal
@@ -27,7 +27,7 @@ for real on a running githost, with its row saying so.
 | Worker | Owns | Parity rows |
 |---|---|---|
 | secrets-held | §9's mechanism: secret-names.ts, sealed PUT only, held back, selection by agent, the egress's use, rings by purpose | (under #5, #27) |
-| secrets-fold | removing what §9 replaces; a person's Claude sign-in as their user secret | #27 |
+| secrets-fold | replacing the Claude-only stores; a person's Claude sign-in as their user secret | #27 |
 | secrets-pages | Settings › Secrets and variables pages at user, org, repo | #5 |
 | push-scan | push protection in GitHub's shape, `security_and_analysis` | #28 |
 
