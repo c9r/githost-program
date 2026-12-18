@@ -2,6 +2,8 @@
 
 gate-green, platform. Started 2026-12-17 (UTC times below).
 
+**Where it stands (2026-12-18 ~01:40Z).** gate-green-1 to -9 are all on main, the last as 45b6615937 (parity rows re-pointed, team.ts formatted, the tenant-domain feed-row test given agents-routes-1's status fields). Full gate on 0a42bfbf42 (GitHub run 50187777360): 12 of 15 green. Red: fmt and unit/6 (fixed in -9) and api/2's 22 lines, all owned: api-green (ci, merge queue, protection, collab), agent-life (retire), delivery (plugin send, settle, conversations), events-log (witnessed). **Next:** the full gate on 45b6615937 (`away.ts --gate -- --all`, running) should show only those api/2 lines. Send platform-head what's left. Turn priority needs no code: `turn.ts --first` writes a `0-` turn that goes ahead of everyone waiting.
+
 ## The machine
 
 About 30 agents on one 10-core Mac, each with its own githost clone. Load average 240–390 for the
