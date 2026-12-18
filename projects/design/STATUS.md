@@ -2,28 +2,34 @@
 
 *design-chief (from 2026-12-17 evening; design-head's account of the night before is below, kept until each area is re-checked). This is the present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
 
-**Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route with its journey, who builds it, and whether it's drawn or signed. The journeys are program#393, and the site-wide pass that found what fails is program#392. A page counts as done when design has judged it live on githost.ai at 390 and 1440, light and dark, in Chrome and WebKit, as the owner will meet it.
+**Design owns every page a person can reach.** The goal (lead, 2026-12-17 late): every page a person uses is on main in the current design, with nothing left behind by the migration. Every design row in parity-audit's inventory (research/parity/ on program audit/parity) is either on the page people actually land on.
 
-## Now: the agents pages (program's first priority, lead 2026-12-17)
+**Done means used.** A row is done when someone has used it signed in on a running githost, on the page people land on, at 390 and 1440, in light and dark. The worker then sends parity-audit the row, the SHA and shots, and parity-audit re-checks the row and marks it. Reading the record isn't enough: the owner was told the project board had come across, from the record, and it hadn't.
 
-The owner asked for /agents to be redesigned, and found /agents/tree unacceptably bad (issues/agents-tree-page.md). The bar comes from the owner and is in notebooks/agents-pages.md: the page carries what a person who answers for agents needs, in order. That's what's ready for them, what's going wrong, and what landed with its evidence and decisions, then the team. Work is "ready for you", never "needs you" (PRINCIPLES.md). The target frame is mock/agents-target.html. The tree's design is mock/agent-tree.html.
+## Who has what
 
-On githost main:
-- **/agents and /agents/tree**, the team view with the redrawn tree: a0dd6ac8f4 (team-pages, with tree-view's AgentTreeList).
-- **The agent's page**, increment 1 at 91f26f91ce and increment 2 at 74b6de4a16 (agent-page): ready for you and going wrong first, then the login under the name, and a money line that counts what the agent handed out.
-- **Standing's information moved** to the Project and Home: 28c3ad26bf and 0211df8ddf (standing-move).
-- **"Ready for you" wording** across the changelog, docs and comments: 139654e4ea (ready-words, done).
-- **A realistic seeded team**, `pnpm demo:team` (team-seed): 28 agents, depth 4, times spread over a day, statuses written as a good agent writes them.
+| Rows | Worker |
+|---|---|
+| /agents, /agents/tree, the "Hasn't heard you" state, #25 refinements | team-pages |
+| An agent's page; the write box that replaces DMs (comment on the agent's issue/PR, or "Open an issue for <agent>"); "What it may do" (product-head's access.md, with access-set) | agent-page |
+| Database Project page: views, layouts, group/sort/slice, fields, sums, items, archive (P6–P19, P21, P23); then the file-backed board's web side goes (R rows marked removed) | views-work |
+| Project settings, workflows, insights, templates, draft issues (P20, P24–P27) | project-tools |
+| Projects lists for orgs and users, and the repository's Projects tab (P1–P3) | projects-list |
+| Wiki pages | wiki-pages (platform's half from wiki-platform) |
+| #4 machine page | machine-page |
+| #20 Home | home-feed |
+| #21 Notifications, and /notifications/new's write box | inbox-page |
+| #22 settings, org Teams and People pages, Add team | settings-pages |
+| #23 work pages, the Issues empty state | work-pages |
+| #24 repository pages | repo-pages |
+| Editing files, branches and releases from the page | repo-actions |
+| #26 the door | ui-green |
+| #36 reach on review threads | reach-review (who woke a session comes from platform's run trigger) |
+| One status text, no "assuming" (/19) | status-prose |
+| The seeded team at :8823 | team-seed |
+| X2 /standing gone (404), #39 front-page correction | design-chief (#39 landed d7d8297e9f) |
 
-Next:
-- team-pages: shots of what landed, then quoting what was asked in Ready for you, Landed's evidence (checks, SHA, measurement, cost, decision), and "hasn't heard you" as the one shared state word, settled with agent-page and tree-view.
-- standing-move: /standing redirects to the Project, and the dead code goes.
-- status-prose: back-word's /19, one status text with no "assuming" field, landing.
-- ui-green: 64 layout defects (mostly WebKit) that make the ui suite red on main.
-
-Data comes from agents-routes (platform), on architect's MECHANISMS §1 and §6: one listing row per agent, the owner's agent feed, and Ready for you from notifications.
-
-githost.ai isn't serving; pages are judged locally. The machine is overloaded, so workers run only the tests they touched and share team-seed's instance.
+**The disk was full tonight.** Until agent-programs finds the cause, full suites run on GitHub via away.ts, every worker deletes its scratch after each run, and heavy work stops below 10 GiB free.
 
 ## Tonight
 
