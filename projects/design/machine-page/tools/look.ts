@@ -43,6 +43,13 @@ async function frame(page: Page, file: string): Promise<void> {
 }
 
 async function signIn(page: Page): Promise<void> {
+  // A session from `node scripts/demo-signin.ts <base>`: the cookie, for every port on 127.0.0.1.
+  const cookie = process.env.COOKIE ?? "";
+  if (cookie !== "") {
+    const [name, ...rest] = cookie.split("=");
+    await page.context().addCookies([{ name: name ?? "", value: rest.join("="), domain: "127.0.0.1", path: "/" }]);
+    return;
+  }
   await page.goto(`${base}/signin`);
   await page.getByRole("button", { name: /Harbor SSO/ }).or(page.getByRole("link", { name: /Harbor SSO/ })).first().click();
   const pick = page.getByRole("button", { name: /mara/ });
