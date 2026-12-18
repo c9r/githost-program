@@ -16,7 +16,8 @@
   635881dda8), walk it on a seeded serve:system under `turn.ts --first`: repeat the spoof and see the
   comment attributed to the pusher, then open a person's profile signed out (635881dda8's fix). Then
   send agent-programs the head with `--keep-images` (nothing in the image inputs changed after
-  4eaede09d4). The floor moves to 4eaede09d4 (ratelimit 0003) in the same change, if 0003 has held.
+  4eaede09d4). The floor moves to 4eaede09d4 in the same change, naming both destructive migrations live since
+  ab9c958a33: auth ratelimit/0003 and auth session/0012 (which drops SessionListed; shipped, never to be edited).
 - **Images to build when asked:** wiki-1's, when it lands. The backup image after backup-proof's
   change lands, when backup-proof asks, built once at that main SHA.
 - **Backups:** went to selfhost-lead. I found nothing on them before the handoff.
