@@ -449,17 +449,22 @@ and pre-receive. What the rebuild builds on:
    body the hooks were given, so it needs no extra call. A schedule says "on its daily schedule".
    Measured: repo's record-writes, pushhooks-schedule, pushhooks-shape and inbox-domain suites pass
    (181). tests/api/pushhooks.ts is updated to match and not yet run against a serve.
-   - Proposed to comment-author (waiting on an answer): an issue file comment's commit is attributed to whoever githost saw
-     push it. For a mod that's the hook's writer today and the mods bot after the switch, and the
+   - Agreed with comment-author: an issue file comment's commit is credited to whoever githost saw
+     push it (commit_pushes). For a mod that's the hook's writer today and the mods bot after the switch, and the
      mod line in the body says the rest.
-2. **"Starts agents here" with spend this week**: rule-spend.md has the placement (design-chief) and
-   the per-(hook, day) key.
+2. **"Starts agents here" with spend this week** (githost `hooks/rules-3`, reviewed by hooks-lead,
+   lands once it's been used on a demo with shots): rule-spend.md has the placement (design-chief) and
+   the per-(day, hook, agent) rows, fed with what the running total grew by.
 3. **The switch to the mods identity.** Each repository gets its own mods bot, as a workflow has
    `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
    never gets admin or secrets, and never makes agents. It starts an existing agent that has access
    to the repository, on that agent's budget, with the 10-an-hour limit and the loop rule kept.
    First a listing, per repository, of what a mod does today that the bot would refuse. hooks-lead sees
-   it, and the owners of githost/program and githost/githost are told, before the switch lands.
+   it, and the owners of githost/program and githost/githost are told, before the switch lands. The landing record of who
+   pushed or merged register.ts stays, because the "answers for it" line reads it. The bot's commits
+   record the bot in commit_pushes as write.by (comment-author).
+   Revisit when platform's #8 (assignment starts an agent) lands: `start: {assignee|reviewer}` may
+   become plain assignment.
 4. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
