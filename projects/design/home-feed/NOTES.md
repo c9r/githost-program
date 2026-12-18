@@ -8,7 +8,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 - **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
   out of the feeds; the repo route for which Projects issues are on; Home on the one list
-  (lib/ready.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
+  (lib/ready-list.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
 - On the branch as rebased on 2026-12-18, the small unit tests and the parity record pass here. The full
   typecheck with the Astro pages, lint, the web unit tests, the two repo tests (replication,
   projects-domain) and test:web are in line at GitHub. `astro check` doesn't run on TypeScript 7;
@@ -39,7 +39,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Decided, and why
 
-- **One list, one rule, one function: `apps/web/src/lib/ready.ts` `readyList`**.
+- **One list, one rule, one function: `apps/web/src/lib/ready-list.ts` `readyList`**.
   Review/merge by `readyFor` (lib/standing/read.ts: isReady, and its waiting-on names you or its author is an
   agent you answer for), then open items someone else wrote that mention you; each once, the longest waiting
   first. Stuck agents aren't in it: one is something gone wrong, so it has its own part, "What's gone wrong",
@@ -76,6 +76,8 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Rests on, unchecked
 
+- `projectHref` is in lib/format.ts for Home and in the Projects code for its own pages, so this branch merges
+  cleanly with design's train, which moves it. Once both are on main, keep one.
 - Home's subrequests: about 17 at most (2 shell + 3 review-index reads + events + marker + auth tree +
   sources + up to 3 owners' words + 2 projectsOf + 2 orders + people + repos; first run's 1 only when
   there are no agents). The feed's older page gives way. Measured only by the mock so far.
@@ -86,7 +88,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   own); "hasn't heard you" for an org agent shows on /agents but not Home until agents-routes' listing
   row (platform) carries suspension with cause.
 
-## Waiting on data (ready.ts item kinds to add)
+## Waiting on data (ready-list.ts item kinds to add)
 
 - **Goal claims** (agent-life + agents-routes, shape in projects/platform/notebooks/agent-life.md):
   "<agent> says its goal is done" for its direct supervisor, with the evidence, Done / Not yet….
