@@ -72,7 +72,10 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     goal-history row (who, when, verdict, reason, and the evidence as it stood, captured from the open work index and
     the claim), so each call is one readable record. Done clears the goal; not yet keeps it and is pushed into the agent's
     session as the reason, which is the most useful thing it can hear. When the goal names an issue, the reason is also
-    posted there as the supervisor's comment (done closes the issue as completed), so it stays where the work is.
+    posted there as the supervisor's comment, so it stays where the work is. Done never closes the issue by itself:
+    several goals can name one issue, a goal can be a part of it, and the issue may be a person's, filed for more than
+    this agent was asked. The caller may close it in the same act if they choose to and GitHub would let them; otherwise
+    it closes as issues do, by its pull request or its owner.
   - **Overruling** is the same act by anyone above the supervisor, with a reason: it's another history row, the agent
     and the supervisor hear it, and the page shows both calls.
   - **A slow or gone supervisor:** a claim uncalled for an hour (product sets the time) is also put before the
@@ -121,7 +124,7 @@ issue on the listing row.
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
-| A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 comment, ≤ 6 close) |
+| A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 comment; + ≤ 6 if the caller also closes the issue) |
 | A claim uncalled after the hour: one scheduled check, one notification up | ≤ 5 | ≤ 4 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
 | An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
@@ -147,7 +150,9 @@ tight on W and loose on R.
    platform) sums each invocation's rows (fetch, alarm, WebSocket message, RPC) under `pnpm serve:system` and in tests,
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
    declared is still caught. Local development doesn't bill rows, so this test is the only place an unbounded use shows up
-   before production.
+   before production. On a pull request it reports as a check run, failing on a breach or a growth and naming each use with
+   its measured and declared rows; the walk through what was measured is a comment on the pull request (platform-head's
+   shape). Both are GitHub's own, and both are evidence a supervisor reads when calling a goal met.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
    shows itself. (`PRAGMA user_version` is refused in Durable Object SQLite, `SQLITE_AUTH`; a `sqlite_master` lookup reads
