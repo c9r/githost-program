@@ -23,7 +23,7 @@
 ## What /agents is
 
 In the order a person acts (design-chief's notebook agents-pages.md; the owner judged the first target a roster):
-1. **Ready for you**: reviews requested of you on your agents' pull requests, a pull request whose next move is yours (waitingOn names you: review or merge), decisions your agents asked you, open items of theirs that mention you. Never "needs you" or "waiting": the person is in charge (PRINCIPLES.md; design-chief's correction).
+1. **Ready for you**: reviews requested of you on your agents' pull requests, a pull request whose next move is yours (waitingOn names you: review or merge), open items of theirs that mention you (the passage quoted from your notification). Never "needs you" or "waiting": the person is in charge (PRINCIPLES.md; design-chief's correction).
 2. **Going wrong**: a stop and its cause (budget spent, its person left the org, its computer stopped answering, a failed turn or start, unreachable), failing required checks, changes requested, conflicts.
 3. **Landed**: merged pull requests by the team since you looked (a cookie), or today, or this week, with +/− and files.
 4. **The team**, beside them: who started whom, each with its state (said in words unless running), its newest status in its own words (gray when its session isn't running: its last word), spend, and what it landed in the window.
@@ -32,7 +32,7 @@ Buttons name their act: Review, Reply, Open #N, Fund, Transcript.
 
 ## Where it reads from, and the seam
 
-`apps/web/src/lib/account/team.ts`: `readMembers` (tree page + the owner's newest statuses + which status issues' repositories the viewer reads) and `readTeam` (that, plus four pull-request reads, the decisions asked, repository names). At most 10 subrequests, whatever the team's size. When agents-routes lands the listing row (`GET /user/agents`, MECHANISMS.md §1) and the owner's feed (§6), only these two functions change.
+`apps/web/src/lib/account/team.ts`: `readMembers` (tree page + the owner's newest statuses + which status issues' repositories the viewer reads) and `readTeam` (that, plus four pull-request reads, repository names, and your unread notifications for what a mention said). At most 11 subrequests, whatever the team's size. When agents-routes lands the listing row (`GET /user/agents`, MECHANISMS.md §1) and the owner's feed (§6), only these two functions change.
 
 Decided with agents-routes and architect:
 - Page sums of subtree spend, labeled as the page's, not a rollup kept on every push (rule 8).
