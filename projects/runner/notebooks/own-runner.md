@@ -46,18 +46,6 @@ without holding the Worker invocation open (Cloudflare documents this pattern fo
 `getWebSocketAutoResponseTimestamp` survives hibernation (documented); that workerd under `wrangler dev` implements
 auto-response the same way (to check in the walk).
 
-## 2026-12-18: where it stands (written in case usage stops us)
-
-- githost branch `runner/own-1` on :7711 (WIP, not for review yet): RunnerQueue `GET /socket` (link/link-ops.ts,
-  link/link-actor.ts), jobs pushed and held while connected, `left_at`/`left_how` written once per going offline,
-  `link/lost` after a 5-min grace puts running sessions asleep and re-queues what it held; the watch in the alarm
-  (auto-response ping/pong, 3-min stale); JobsOps.hand as take's and push's one path, carrying #35 stale-opening and
-  size-restart (both proposals' tests ported). Repo typechecks; domain tests 85/92, the 7 failures being my socket
-  close code in one test and the old take-based tests whose expectations the shared path changed (looking now).
-- Next, in order: green the domain tests; api's `GET /api/runner/channel` passing the upgrade through; githostd's
-  socket client (self-hosted only, take kept for containers); then runs-on and overflow at start (auth's pickRunner
-  asks the RunnerQueue whether it's online and has room, 1 subrequest, 0 W); then the walk with githostd native.
-
 ## 2026-12-18: decisions since (with agent-life, delivery, githostd-edge)
 
 - **The watch alarm only while it matters.** agent-life pointed out 12 W/h per connected idle computer is against rule
@@ -73,7 +61,7 @@ auto-response the same way (to check in the walk).
 
 ## runs-on and overflow: the design
 
-- **The setting lives on the agent at its owner's Account** (auth, agents table): `runs_on` = a runner id of the owner's
+- **The setting lives at the agent's owner's Account** (auth's runner aspect, table RunsOn): `runs_on` = a runner id of the owner's
   (their computer) or `githost` (the cloud), and `overflow` (bool). Default: githost's cloud where the owner has a
   Claude key, else their most recently seen computer, which is today's pick. A start naming a runner overrides it.
 - **Placement at each start, one path** (session-ops `pickRunner`): the Account's pick answers the runner (setting or
@@ -86,3 +74,45 @@ auto-response the same way (to check in the walk).
 - **Where it runs and why is shown** from what the start recorded (session `runner` + `placed_why`), on the agent page
   and Agents list: "on studio laptop", "in the cloud: studio laptop is offline". That's the web's; I'll give the fields.
 - Unchecked: that agents-routes/agent-life aren't also adding a placement column to sessions (asking before I add it).
+
+## 2026-12-18: what a computer that drops and comes back showed
+
+The socket is for a laptop that sleeps or changes networks, and reading it for that case found what the tests hadn't
+asked. Each is fixed on githost `runner/own-socket`, with a test:
+
+- A ping that's only sent says nothing: writes into a dead TCP connection succeed for minutes. githostd now treats 10 s
+  without an answer as a drop, and pings at once when the wall clock says the machine slept.
+- tungstenite's own `connect` has no time limit, so a hung handshake stopped reconnecting for good and held up shutdown.
+- **A pushed job is never offered twice, so a lost answer is worse than it was with take.** With a 2-minute lease the job
+  came again. Held for 20 minutes, it was then failed, and the session that was running was ended. githostd answers again
+  until githost takes or refuses it.
+- A job taken over HTTP keeps its 2-minute lease when the socket comes up, and under a socket a lapse is a failure: a
+  stop still saving would have failed. Connecting renews every lease the runner holds, lapsed ones too.
+- githost calls a computer's sessions asleep after 5 minutes away, and only a report corrects that, so githostd reports
+  each time the socket is back.
+- A socket's leaving could be written twice (closed as silent, then its close heard), which started the grace over.
+- A removed computer's socket stayed open, and read as online.
+
+## 2026-12-18: the walk, and an idle computer's cost
+
+Native githostd against a served githost, the fake harness, on GitHub's machines (tests/runner/githostd.ts --serve):
+
+- The socket's commits before those fixes (76fea4fe4c, run 50205076915): 12 of 13 checks passed, among them a start taken
+  down the socket with no HTTP take (`asked_at` null), and githostd killed and seen gone in 0.5 s. One failed: "started
+  again after the stop" resumed the same conversation, but its transcript didn't show the new turn within 60 s.
+- main without the socket (74d92a8af1, run 50209017681): all passed. So the failure is the socket's, or comes and goes.
+  **Open:** the walk of the branch merged with main, printing githostd's logs, is running.
+
+**An idle computer isn't free yet.** githostd reports every 5 minutes whatever happens, and each report writes the runner
+row and its folders. githostd-edge's change drops that for socket holders. The settings page and auth's pick both read
+"online" from the last call's time, so before the report goes, auth has to be told when a computer's socket opens and
+closes. That's its own small landing. Rows per use are still to be measured.
+
+## Landing order
+
+1. `runner/own-socket`: the socket, silent death, stale openings, size-restart, the fixes above.
+2. auth told when a socket opens and closes; the pages and the pick read that.
+3. `runner/own-1`: runs-on and placement. It decides who may start what on a person's machine, so it needs its tests for
+   that and a walk of its own.
+4. githostd finds githost's plugin itself: unset by default today, so a start with a budget is refused on a fresh
+   computer.
