@@ -4,16 +4,16 @@
 
 **Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
 record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 474 rows in all. Every gap
-has an owner below, tagged lost or new. Every removal is in `research/parity/removals.md` with lead's view and the
-reasons. One row has landed (branches #34); none is re-checked by the audit yet. **Next:** as owners report landings,
+has an owner below, tagged lost or new. What's gone or going, and why,
+is in `research/parity/removals.md`. One row has landed (branches #34); none is re-checked by the audit yet. **Next:** as owners report landings,
 re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
 are. Area workers were retired as their files completed; the shared local instance (port 8811) is parity-record's.
 
-**What "done" means here (lead, 2026-12-17).** A row is closed only when it is either on githost main in the new
+**What "done" means here.** A row is closed only when it is either on githost main in the new
 patterns and **re-checked by use** on a running githost, on the page people land on and through the API or MCP as an
-agent would, with the githost main SHA it was re-checked at and what was seen; or **removed**, because the owner
-asked for it to go, or because something live, named in the row, does everything it did. Every removal, with what it
-was for and who used it, is in `research/parity/removals.md`. A notebook, a test or a screenshot doesn't close a row. An area is done only when every
+agent would, with the githost main SHA it was re-checked at and what was seen; or **removed**, for a
+reason stated on the merits: what it was for, who used it, and why githost is better without it, naming whatever now
+does the job. Removals are gathered in `research/parity/removals.md`. A notebook, a test or a screenshot doesn't close a row. An area is done only when every
 one of its rows is closed that way.
 
 **Baseline.** githost main `884a0e5a04`, run locally as the split system (`pnpm demo:system`), seeded, signed in as a
@@ -40,9 +40,9 @@ This page holds the summary, who owns each gap, and each row's close.
 Owners name the row IDs from the area files. Staffing detail (who's on it, what's in flight) is platform's
 parity-ledger on `project/platform`, keyed by these IDs; status lives here only.
 
-**Kind** (lead, 2026-12-18): **lost** means the old path had it, or it was built and left behind on a branch;
-**new** means neither path ever had it (a GitHub capability not yet built). Lost comes first: the owner asked for the
-migration to be finished before new features. Archiving is the one new capability taken now, because trial
+**Kind**: **lost** means the old path had it, or it was built and left behind on a branch;
+**new** means neither path ever had it (a GitHub capability not yet built). Lost comes first, because
+people had it or it was already built. Archiving is the one new capability taken now, because trial
 repositories are about to be archived and no page shows it.
 
 | Rows | Kind | Owner (project / agent) | Outcome proposed |
@@ -68,15 +68,15 @@ repositories are about to be archived and no page shows it.
 | branches #5 (Codespaces secrets pages), #27, #28 | lost | keys / secrets-pages, secrets-fold, push-scan | land |
 | branches #7, #29, #30 | lost | platform / parity-land | land |
 | branches #8 (assign starts the agent) | lost | platform / delivery | land |
-| branches #9, #18, #19 | lost | platform / agent-life | land; #9 as GitHub's suspension, with stopping an agent and ending one session both possible (lead); #19 is part of the goal design |
-| branches #10 (via) | lost | platform / parity-land | **comes back** (lead): land |
-| branches #12 | lost | platform | **comes back** (lead), keeping the rule that a status naming an issue shows only to that repository's readers |
+| branches #9, #18, #19 | lost | platform / agent-life | land; #9 as GitHub's suspension, with stopping an agent and ending one session both possible; #19 is part of the goal design |
+| branches #10 (via) | lost | platform / parity-land | land: a program acts under its owner's name every day, and readers can't tell |
+| branches #12 | lost | platform | land, keeping the rule that a status naming an issue shows only to that repository's readers |
 | branches #13 (shut-out list) | lost | platform / access-set | with access-1: lands once a before-and-after over real data shows nobody gains or loses access |
-| branches #17 (decision events) | — | platform / decisions-out | removed: the owner asked for decisions to go; review requests and comments carry the asks |
+| branches #17 (decision events) | — | platform / decisions-out | removed: review requests and comments carry the asks |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
-| mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request`, with the page's reach line (collab) | lost | platform (to assign) | **come back** (lead) |
+| mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request` | — | platform (platform-head) | gone for good (removals.md): several calls do the first, and githost judges a mention's timing |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
-| accounts: keys (all work today) | — | keys / keys-lead | ClaudeLogin store removed (owner asked; replacement live); ClaudeKey and saved keys go only after their replacements are live and used; KeyAsk and Mirror stay, though accounts.md still marks them proposed remove (removals.md is current) |
+| accounts: keys (all work today) | — | keys / keys-lead | the old Claude sign-in store goes now; the Claude key and saved keys go once secrets replace them; an agent asking for a key stays, as a message; Mirror stays (removals.md) |
 | api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
 | api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
@@ -84,8 +84,9 @@ repositories are about to be archived and no page shows it.
 | api-git: `notifications/threads/:id/subscription` (405) | lost | platform / parity-land | build |
 | api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
 | api-git: search `user:`/`org:` qualifiers (gh `--owner`) | lost | platform (staffing) | build |
-| api-git: search index admin | lost | platform | **stays** (lead): re-check it works |
-| api-git: CI live feed `actions/events` | lost | platform | **stays** (lead), until someone watching a run sees it move as well without it: build back |
+| api-git: search index admin | lost | platform | worth questioning before it's built (removals.md) |
+| api-git: `GET actions/events` | — | platform (platform-head) | gone for good (removals.md): webhooks, and polling runs and jobs |
+| a run's page doesn't update by itself: "Running for …" beside a Reload link, while a job's page follows its log (read in main's code at `e84288eca4`) | new: the old page had the same link | design / repo-actions | the page polls the run |
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
 | api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
@@ -117,3 +118,4 @@ re-checked. An area is done only when every row is re-checked.
 | branches #34 (a merge is one event) | done, by another route than the archived branch: `pulls.merged` emits no event, and the close is the single PullRequestEvent `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: merging githost/event-proof#1 gave one PullRequestEvent `closed`, `merged: true`, in `GET /repos/githost/event-proof/events`, and no second | pending |
 | record-projects P8 (platform half: a view saves group, sort, slice, sums, roadmap zoom and date field; reorder views), P28 (`Repository.projectsV2`), P29 (MCP `projects`, `project_view`, `project_add_item`, `project_set_item`, `project_save_view`) | walked on a branch; **not on main** (platform/projects-2, in review) | — | projects-api, on serve:system with real GraphQL, REST and MCP calls as a signed-in person: each read back as set | pending its landing; P8 closes only with design's page half (Save, view menu) |
 | accounts: demo runners refusing budgeted starts (fixture) | fixed | `7232af8f62` | own-runner; parity-record on the shared instance, applying the same report: budgeted starts by MCP and page, then goal, renew, wake and ending a session | pending: re-seed from main |
+| api-git, collab: `gh issue view` on an issue an agent is assigned to | fixed on a branch; **not on main** (platform/train-1) | — | parity-land, with real `gh` on serve:system: an agent and its issue made on main, then the fix started on the same stored data. Before, exit 1 on the Int overflow. After, the existing agent keeps its id and token, and `gh issue view` names it and a new agent. An existing agent's `databaseId` is null in GraphQL (`gh` prints 0), so a script has to use its login or node id | pending its landing; then repeat on githost.ai with an agent made before the fix |
