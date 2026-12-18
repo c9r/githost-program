@@ -404,6 +404,8 @@ and CODEOWNERS.
   model call at the egress (§8), which holds it from memory for the session, because a running session can switch
   model; that check is what makes the cap hold, and it costs nothing per call. Lowering a cap cascades as a withdrawal
   does (a mark, then alarm pages down the subtree by path), and running sessions get it at the egress at once.
+  On a person's own machine githost isn't in the model call's path, so there it's checked at the start only, and the
+  agent's page says so. Order: choosing lands first, then the cap at the start, then the egress refusal with step 7.
   Setting it: ≤ 10 R, ≤ 6 W plus the listing row's ≤ 5.
 
 **One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
@@ -460,6 +462,9 @@ evaluated on every request, permission lists on agents' credentials, and the thr
 ### 3. Budgets and spend (ours)
 
 **What GitHub has:** billing, usage reports, budgets per cost center that alert or stop usage.
+
+The model and effort an agent may use is a cap beside its budget (§2): the egress that meters each call (meter once)
+refuses one above it.
 
 **githost's addition:** every agent has a **budget**, taken from its creator's when it's given, and spending it suspends
 the agent with cause `budget` until it's funded. Money moves by one act, a **transfer** between a budget and its parent
