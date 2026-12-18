@@ -6,6 +6,11 @@ against the section for the mechanism it moves. What a mechanism must keep is pr
 and its owners'. Updated in place when MECHANISMS.md changes. The earlier version, one section per move of
 architecture's PLAN.md, is in git; its content is folded in below.*
 
+**Paused (agent-programs, 2026-12-17, with the lead's session stopped):** nothing githost has is removed on the strength of
+an earlier instruction from the lead. Where a section below says something "goes" or "leaves" because the lead ordered it
+(the decisions mechanism and its "ask a merge decision" path, §4), that removal is paused until the owner or the next lead
+says otherwise; the requirement that a replacement be live and used first stands either way.
+
 Each section says:
 - **Who meets it,** and how: the person who delegates, the agent working, or both.
 - **Must keep:** what a person or agent would notice going wrong. This is the requirement.
