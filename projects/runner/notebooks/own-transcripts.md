@@ -4,10 +4,16 @@
 
 ## Where it stands
 
-Built, not landed, and not yet used for real: no upload has been made and no rows measured. Branches on githost:
-- `runner/own-transcripts-server` (auth and mcp, main merged in): in review with runner-lead and agent-life.
-- `runner/own-transcripts-links` (on top of it): an agent's acts name its machine session.
-- `runner/own-transcripts-1`: the plugin and the web's answer, on an older copy of the server part.
+Built, not landed, and not yet used for real: no upload has been made and no rows measured. Branches on githost, each one
+change on top of main, in the order they can land:
+1. `runner/own-transcripts-server-flat`: auth and mcp. Reviewed by runner-lead and agent-life; their points are fixed.
+2. `runner/own-transcripts-gone`: a run on a person's machine sleeps once nothing has listened for it for five minutes.
+   Must be on main before any plugin begins a session, or a machine that dies leaves its agent "running", and the agent
+   can't be started anywhere else.
+3. `runner/own-transcripts-links-flat`: an agent's acts name its machine session.
+4. `runner/own-transcripts-plugin`: the plugin. hooks-lead reviews it. It also waits for 2.
+5. `runner/own-transcripts-web`: the person's question and answer. Held until transcript-guard is live on githost.ai,
+   since nothing can upload without an answer.
 
 What each part does:
 - **auth:** the machine aspect (`MachineAnswer` at the person, `SessionMachine` at the agent), the self-started
@@ -115,13 +121,24 @@ searching the line boundary).
   the record only: what a session's own token may not do (make or end tokens) still goes by the credential, so the
   lasting token keeps what it could do. The agent has one live session, so work done elsewhere on the same token while
   it runs is linked to it too.
+- **How githost knows the machine is gone:** the agent's Inbox already keeps when it last listened, across restarts, so
+  five minutes after the last listen it tells auth once, on the wake queue. No heartbeat and no new row for a listening
+  agent: the one write is when it goes, and one when it's back. A runner's session is still its runner's to say.
+- **A machine session stays apart from the runners' ways:** never woken, renewed or resumed from githost; a folder to
+  remove or a goal to carry on with comes from the newest session a runner held; left asleep, it gives way to the next
+  start.
 - **No goal carried into a machine session:** it was started by its person by hand; carrying an old run's goal
   into the system prompt would change what the agent does unasked.
 
 ## Gaps, said as gaps
 
-- **A site administrator can read any transcript,** besides the agent, its owner and its chain (auth's `requireReader`,
-  there before this). The question a person is asked has to say so, or it has to change.
+- **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
+  question a person is asked names only its chain, so the question waits for that change to be live.
+- **Who is asked isn't yet what the requirement says** (requirements.md §7): the person who connected the machine, else
+  the person at the top of the agent's chain, with the organization's owners named among the readers, and the answer
+  ending if that person leaves the organization. As built, the agent's owner is asked, so for an organization's agent
+  nobody is, and its transcripts stay on the machine. The program's own agents look to be organization-owned, so
+  this comes before the row is done.
 - The names of a JSON line's keys aren't scrubbed, only its string values.
 
 - **Unchecked: what `dataRules` reads where an agent signs in with an API key.** Absent holds the upload, since what
@@ -132,11 +149,8 @@ searching the line boundary).
   the machine. Splitting a line across pieces is possible (githost doesn't care about lines) and is the next step
   if it matters.
 - Subagents' transcripts (separate files) aren't sent yet.
-- A machine killed mid-session leaves its run `running` until the next session there renews it; agent-life asked
-  for `waiting` after the socket closes, and the plugin has no socket (delivery's long-poll). `end_session away`
-  exists for when there's a signal.
-- An organization's agent has no one person to ask, so its transcripts stay on the machine.
-- The per-agent override ("changeable per agent") isn't built yet.
+- The per-agent override ("changeable per agent") isn't built yet, nor is deleting a transcript for good. The
+  question promises the deletion, so it has to exist before the question is shown.
 - "Values of secrets githost gave the agent": a plugin-only agent on a person's machine is given none by githost,
   so there's nothing to mask yet.
 
@@ -144,6 +158,8 @@ searching the line boundary).
 
 - 2026-12-17: server, mcp and plugin built on runner/own-transcripts-1; tests pass (auth workerd machine,
   transcript, client; mcp tools and docs; plugin 91).
+- 2026-12-18: each piece made one commit on main. The auth and mcp suites on GitHub's machines had one
+  failure of ours (a route's call count, its worst case now a machine's session) and one that main had already fixed.
 - 2026-12-17: the server part split out and sent for review; the append asks the person each time; acts linked through
   the seal, on a branch of its own.
 - 2026-12-17: brief received. Usage may be scarce until Dec 19; steps kept small and recorded.
