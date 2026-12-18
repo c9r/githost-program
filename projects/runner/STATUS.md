@@ -79,11 +79,13 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
   server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
   say yes, held until transcript-guard is live on githost.ai.
-  - Server part (runner/own-transcripts-server): reviewed by runner-lead and agent-life, fixes to make. Who may append and
-    who is asked hold up. The gaps are in starting the agent elsewhere after a run on a person's machine (renew,
-    stop then start, one left asleep).
-  - Before the plugin lands: a machine that dies must have its run ended (own-transcripts'), or the agent can't be
-    started anywhere until someone stops it.
+  - Server part (runner/own-transcripts-server-flat): reviewed by runner-lead and agent-life, fixes made, landing.
+  - Ending a run when its machine goes (runner/own-transcripts-gone): the agent's Inbox tells auth once nothing has
+    listened for five minutes, and the run sleeps until something listens again. Reviewed; lands once its tests pass, and
+    before any plugin can begin a session.
+  - The plugin (runner/own-transcripts-plugin): hooks-lead's review found text leaving the machine before the person
+    says yes, and one session's rules applied to another's transcript. Both are being fixed; it needs a run with a real
+    Claude Code before it lands.
   - Before the row is done: an organization's agents must have someone to ask (proposed: the person at the top of the
     chain; product-head's to settle), the choice per agent, and deleting a transcript for good.
   - Who reads one: its owner and the chain above it. Site administrators can on main today; transcript-guard ends that
