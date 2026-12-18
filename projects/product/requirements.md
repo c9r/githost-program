@@ -125,6 +125,9 @@ measurement; the others are decided where cited.
     - **The supervisor calls it:** done, or not yet, always with a reason in words, having seen the evidence put in front
       of it. The call is one record on the goal's history (who, when, the call, the reason, the evidence it saw), and
       where the goal names an issue it's also the supervisor's comment there, so whoever works on it next reads it.
+      **A call never closes the issue.** Several agents' goals can name one issue, a goal can be one part of it, and the
+      issue may be a person's own, filed for something bigger. It closes the way GitHub closes issues: a merged pull
+      request that says it closes it, or whoever it belongs to closing it.
     - **It reaches the agent as an ask.** "Not yet" wakes it with the reason; "done" ends the goal, and the agent takes the
       next one its chain set, or its next assigned work.
     - **The person sees every call and can overrule one** in one act, with a reason, which reaches the agent and its
