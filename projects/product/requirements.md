@@ -6,11 +6,6 @@ against the section for the mechanism it moves. What a mechanism must keep is pr
 and its owners'. Updated in place when MECHANISMS.md changes. The earlier version, one section per move of
 architecture's PLAN.md, is in git; its content is folded in below.*
 
-**Paused (agent-programs, 2026-12-17, with the lead's session stopped):** nothing githost has is removed on the strength of
-an earlier instruction from the lead. Where a section below says something "goes" or "leaves" because the lead ordered it
-(the decisions mechanism and its "ask a merge decision" path, §4), that removal is paused until the owner or the next lead
-says otherwise; the requirement that a replacement be live and used first stands either way.
-
 Each section says:
 - **Who meets it,** and how: the person who delegates, the agent working, or both.
 - **Must keep:** what a person or agent would notice going wrong. This is the requirement.
@@ -99,6 +94,20 @@ measurement; the others are decided where cited.
 **Must keep:**
 - **An agent is somebody.** It has a name, a maker, and a page that says in plain words what it's on (its status), who
   it answers to, what it has spent, and whether it's running, asleep, stopped or failed.
+- **Whoever starts an agent chooses its model and its effort** (the owner, 2026-12-15 and again 2026-12-17: asked for,
+  designed in notebooks/models.md, and never built; main today runs every container agent on one fixed model at medium,
+  set in githostd's config). An unchosen model or effort is the starter's own, so a lead at high starts workers at high
+  unless it says otherwise. Both are in the harness's own words, so the same choice works for any harness that has
+  them (the owner, 2026-12-16: harness-agnostic). The agent's page and the API say which model and effort it runs on,
+  and its supervisor can change either; the change holds from its next session start, and the page says so.
+  **Leads run at high effort** (the owner, 2026-12-17): until a starter chooses, an agent started to lead others (a lead
+  role, or "may start agents" on) defaults to high, and a worker to its starter's.
+  - **Nobody notices:** where the choice is stored (a field on the agent, next to its goal), or that a running session
+    keeps its model until it next starts.
+  - **Judged by:** a person starts a lead with no choice made; it runs at high on the named model. The lead starts a
+    worker without choosing; the worker runs on the lead's model and effort. The lead starts another at Sonnet, medium;
+    it runs so, in a container and on a person's own machine, and every page and API answer says so. The supervisor
+    changes one to high, and its next session runs at high.
 - **One account of an agent's state, read the same way everywhere:** its page, Home, the Agents page, Notifications, the
   API and MCP. A person reading any of them never meets a second word for the same state.
 - **Every reason an agent can't act reads as one sentence with its one act:** out of budget → fund; stopped by you →
@@ -209,7 +218,8 @@ something and for whom.
 
 **Must keep:**
 - **A person controls six things about an agent, and no more** (access.md, with the case and default for each): where
-  it works, what may land without a person, what it may spend, whether it may start agents, which secrets it uses, and
+  it works, what may land without a person, what it may spend, whether it may start agents (and on what models and
+  effort, access.md 4), which secrets it uses, and
   its internet access. Everything else is a default or GitHub's ordinary roles. A step that adds a seventh control has
   to bring a case where a person would set it differently, and the product's agreement.
 - **They read as six sentences under "What it may do" on the agent's page,** each changed in place, never as grant
@@ -217,6 +227,11 @@ something and for whom.
 - **An agent reads only the private repositories it's given.** One that needs another asks in words, through Ready for
   you, and granting it is one act.
 - **No agent ever gives another more than it has,** and no agent changes its own access.
+- **A model and effort limit holds all the way down** (access.md 4): a start outside it is refused with the list and who
+  can change it, never quietly moved to another model. In githost's containers it's checked at the start, and on every
+  model call once the door checks it there, since an agent can change its own model mid-session; on a person's own
+  machine it's checked at the start, and the page says that's all it is. Judged by: "not Fable" set on a lead refuses
+  its worker's Fable start with that sentence, and the worker's worker inherits the limit.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
 - **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
