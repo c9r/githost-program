@@ -66,6 +66,14 @@ Each worker writes its rows' outcomes in its notebook here.
     online for good.
   - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
   - A job that ran without isolation says so on its check run (cold-start, from plat-actors' unisolated-shown-1).
+- **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
+  - cold-start, after stuck-cause: a CI job whose container ends says why at once (proposal/runner-box/job-exit).
+  - githostd-edge, after the renewal: Claude Code's daemon is looked for only in its own folder
+    (proposal/runner-cloud/daemon-lock); an error names the right setting (runner-cloud/next); a digest on the machine
+    door's file reads and writes (proposal/runner-tunnel/2).
+  - own-runner: git in a sandboxed session on Linux reaches githostd's helper (proposal/runner-cloud/sandbox-helper).
+  - Not runner's: githost's devcontainer image (offered to codespaces), and a limit on cloud containers' time per payer
+    (product-head to decide hours, money or a spending limit).
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
   says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
   - First, another of the owner's computers, at most 3 handovers in all. The session's row and the owner's placement move
