@@ -51,7 +51,8 @@ A piece goes once what does its job is on main and has been used.
   stores people set today, it's the only one being replaced.
 - **Saved keys, and giving one to a chosen agent, stay.** An agent uses a key without ever holding it, which is the kind
   of thing githost is for. Held-back secrets don't do all of it: [codespace-secrets.md](notebooks/codespace-secrets.md),
-  "Saved keys stay", lists what people would lose.
+  "Saved keys stay", lists what people would lose. Next for secrets-pages, after its pages land: making this easy to find
+  and use, beside two kinds of secret that look much like it.
 - **KeyAsk stays while saved keys do.** An agent asks for a key it lacks, and a person's answer saves the key and gives
   the agent its use in one step. A message with a link to the secrets form doesn't give a saved key to that agent.
   `proposal/secrets-fold/1` has parts of its removal and is held.
