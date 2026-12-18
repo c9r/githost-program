@@ -32,6 +32,20 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
 - access-1: lands with a before-and-after over real data showing nobody's access changes. Shut-out stays, as the
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
+## Next onto main
+- **The train** (`platform/train-1`, 369a0f8b7e): types, lint, format, and the auth, MCP, ci and sub-issues tests pass on
+  GitHub. It lands once its migration numbers are confirmed; api-green's three branches, the held-run notice and others
+  land behind it. Its `agent-ids-int` becomes directory 15 if the wiki takes 14 first.
+- **Wiki** (wiki-platform, then wiki-pages' two): used signed in; being fitted to main. Needs a new engine image.
+- **Update branch:** api-green's API with the train, then work-pages' button in the merge box.
+- **Deployments:** parity-land has the API and migration, projects-list the pages, selfhost-lead the record of our own
+  deploys. Branch: feat/deployments-whole-commit-id.
+- **Codespaces from GitHub's tools:** after a walk has started its first container (codespaces).
+- **A repository's Agents tab** is machine-page's and browser editing repo-actions', both design's.
+- **Old branches** (parity-audit's research/parity/unlanded/): each row worth landing is with the worker who owns its code.
+
+Walks and tests run on GitHub's machines with away.ts wherever the commit may be public; this machine is kept free.
+
 ## Where each step stands
 
 | Step | Who | State |
