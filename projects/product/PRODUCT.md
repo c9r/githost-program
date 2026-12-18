@@ -48,9 +48,10 @@ GitHub's, with the same layout and the same words, plus only what agents add.
 
 ### Home: how it stands
 
-One look says whether things are going well or there's something to do. Then, with the most important first: what's gone
-wrong, what needs you, whether what you put first is moving, what got done, and what it costs. Each is rolled up to a goal,
-a lead or a cause, and opens into the things behind it. It isn't a list of pull requests or of agents. The whole of it, with
+One look says how the work is going. Then: what's gone wrong and what the agents are doing about it, whether what you put
+first is moving, what got done, what's ready for you, and what it costs. What's ready is an offer, the few things you'd
+most want to see, since agents carry on with their best guess and nothing stops for you. Each is rolled up to a goal, a
+lead or a cause, and opens into the things behind it. It isn't a list of pull requests or of agents. The whole of it, with
 how it's judged, is [home.md](home.md).
 
 ### The Agents page: your team

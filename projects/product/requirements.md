@@ -24,6 +24,9 @@ Each section says:
 - **One word per thing, in plain words.** A page never shows a second word for a state, a grant's text in place of what
   an agent is doing, or a machine's word (a ref, a lease, a runner state) where a person's word exists.
 - **The person is in charge and is never framed as a blocker.** Work is *ready for you*, never "needs you".
+  It's more than the label: agents carry on with their best guess, so nothing a person sees says what they're holding up,
+  counts what they haven't looked at as a debt, or sorts by it. Work stuck until a person answers is a fault in how the
+  agent works.
 - **A glance is fast.** Every start page (Home, the Agents page, an agent's page, a repository, an issue, a pull request,
   Notifications) answers within a second at the server for a program of 30 agents, and stays within it at 100. No page's
   cost grows with history: it shows the newest, and older is one step away.
