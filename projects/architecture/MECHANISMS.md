@@ -663,11 +663,14 @@ adds because people and agents would miss it (lead's test, 2026-12-17: simple, g
   checked when the watch is made and again when it fires.
 - **Guidance reaches every agent working in the repository** (product-head, 2026-12-17, reversing its earlier call): a
   change to AGENTS.md or CLAUDE.md on the default branch reaches each agent with work open there (an open assignment,
-  pull request or goal naming the repository), because changing it once and having them hear it is saying it once.
+  pull request or goal naming the repository, a branch it pushed that isn't merged or deleted, or its current status
+  naming an issue or pull request there; not a retired or stopped agent, and an asleep one hears when it wakes), because changing it once and having them hear it is saying it once.
   It's no special case: each agent has these as ordinary path watches by default, listed in its `watches` (marked
   *default*) and removable. Stored as the repository's one default plus a row per agent that removed it, never a row
-  per agent per repository, so defaults don't count toward the caps. A change fans out through the repository's open
-  work in pages (rule 8): one notification per agent working there, coalesced per push.
+  per agent per repository, so defaults don't count toward the caps. A change fans out in pages (rule 8) over three
+  things the repository already holds: its open work index, its open branches' rows (the overlap rows, which carry the
+  pusher) and its newest status per account. An agent found twice costs a read, not a second notice: its Inbox
+  coalesces the push's thread. Nothing new is stored, so no cap is touched.
 - **What goes:** CODEOWNERS from the default set, and `watch_done` once thread subscriptions are live and used (the
   thread's close notifies under GitHub's own reasons).
 
