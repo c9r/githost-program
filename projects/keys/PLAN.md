@@ -13,8 +13,8 @@ GitHub's secret scanning.
 
 One store and one rule set take over from the separate ones: saved keys and gifts, the Claude key, the old login store,
 KeyAsk, the extra rings, and name rules that differ by store. Each goes once what does its job has been used; STATUS.md
-says what each is for. The owner's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
-`ANTHROPIC_API_KEY`, and `REMOTE_CONTROL_CREDENTIALS_JSON`).
+says what each is for. A person's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
+`ANTHROPIC_API_KEY`, and `REMOTE_CONTROL_CREDENTIALS_JSON`), so there's one place to set it and take it back.
 
 ## The goal
 
@@ -27,7 +27,7 @@ for real on a running githost, with its row saying so.
 | Worker | Owns | Parity rows |
 |---|---|---|
 | secrets-held | §9's mechanism: secret-names.ts, sealed PUT only, held back, selection by agent, the egress's use, rings by purpose | (under #5, #27) |
-| secrets-fold | removing what §9 replaces; the owner's Claude sign-in as their user secret | #27 |
+| secrets-fold | removing what §9 replaces; a person's Claude sign-in as their user secret | #27 |
 | secrets-pages | Settings › Secrets and variables pages at user, org, repo | #5 |
 | push-scan | push protection in GitHub's shape, `security_and_analysis` | #28 |
 
@@ -40,7 +40,7 @@ for real on a running githost, with its row saying so.
 
 ## Assumed, not checked
 
-- That no account but the owner's has a login in auth's old store on githost.ai. Dropping the table would lose it, so
+- That no account has its only copy of a login in auth's old store on githost.ai. Dropping the table would lose it, so
   it's checked before that deploy.
 - That a job in an organization's selected repository receives the organization's Actions secret, with the repository's
   own winning on the same name. secrets-pages' walk shows it.

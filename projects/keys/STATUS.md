@@ -16,11 +16,11 @@ subject is in [notebooks/](notebooks/).*
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/1, /2, /3 | one name rule; which of my agents, `held_back`; stand-ins and `/secrets/use`, revoked within 10 s | the full gate on /3. The machine part is walked on githost.ai after a deploy: nothing local runs agent containers |
+| secrets-held/1, /2, /3 | one name rule; which of my agents, `held_back`; stand-ins and `/secrets/use`, revoked within 10 s | /3 (85f64bf677) read; typecheck, engine, auth, api and lib pass; repo's codespaces tests running on GitHub's machines. The machine part is walked on githost.ai after a deploy: nothing local runs agent containers |
 | secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
 | secrets-pages/1 | pages at three levels, prefill link, reply on set, organization Actions secrets that jobs receive | its walk and screenshots. Held back and agent selection follow as /2 |
-| secrets-fold/2 | auth's old login store goes | the full gate and a local walk. Before its deploy, a check that no other account has a row |
-| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | every githost token found is at least queued for revocation, bypass or not, push protection on or off; then the gate and walk |
+| secrets-fold/2 | auth's old login store goes | repo's codespaces-claude tests on GitHub's machines. Before its deploy, a check that no account has its only copy of a login there |
+| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | every githost token found is at least queued for revocation, bypass or not, push protection on or off (fixed, being tested); then its walk |
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
@@ -50,5 +50,6 @@ A piece goes once what does its job is on main and has been used.
 
 ## Waiting on
 
-- The gates and walks in the table above.
+- The tests and walks in the table above. This machine's load makes tests that sign requests time out, so those run on
+  GitHub's machines.
 - githost.ai's deploys are agent-programs'. Each landing note to it gives the SHA, what to walk and what stored data goes.
