@@ -6,19 +6,21 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 ## Where it stands
 
-**2026-12-17, evening (usage may stop):** Both branches are pushed. Landing 1 (`platform/codespaces-1`) has passed
-typecheck and lib's tests. Its repo vitest and its walk (tests/system/walk-devcontainer.ts on `platform/agent-containers-1`,
-with the Linux githostd from scripts/agent-githostd.ts) were queued, and platform restarts killed them twice. **Next:** run
-both, then send landing 1 and the stand-in to platform-head with the walk. After that comes landing 2, the server side
-of `machine` and `idle_timeout_minutes` and the Codespaces REST, once agent-life-1 is on main.
-
-- **Landing 1, `platform/codespaces-1` (githost):** cs-devcontainer/1 merged onto main. Pushed, **not yet tested.**
-  The machine's disk filled (2026-12-17), so pnpm install and tests are held until there's space.
-- **The agent-container stand-in, `platform/agent-containers-1` (githost):** pushed and typechecked, not walked yet.
-  It exists because "done" now means used for real, and nothing local ran githost's own agent container. Both the
-  devcontainer walk (tests/system/walk-devcontainer.ts) and every later codespace walk need it. See below.
-- Landing 1's typecheck and lib tests pass (12/12). Repo's vitest is queued for a machine turn.
-- Landings 2 and 3 are planned below and not started.
+- **Landing 1, the devcontainer reader (`platform/codespaces-1`):** typecheck passes, and so do lib's devcontainer
+  tests and repo's record and runner-queue tests. Auth's devcontainer tests (test/workerd/claude.test.ts) and the walk
+  haven't finished. It goes to platform-head for review when both pass.
+- **The agent-container stand-in (`platform/agent-containers-1`):** typechecks, and **has never walked**. Its first walk is
+  queued on GitHub (run 50203434699). Local serves are kept for lead's top items while the disk is short.
+- **The idle timeout, server side (`platform/codespaces-2`, on landing 1):** RunnerQueue stamps `idle_timeout_minutes` on a
+  start, fresh, resume or wake job as githostd takes it (jobs/idle-timeout.ts): 0 under Remote Control, otherwise absent,
+  githostd's default. Set at the take because wakes are queued from several places, one of which (boot/cut-ops.ts)
+  bypasses JobsOps.enqueue. A caller's own value is dropped. Types pass; its test hasn't finished. githostd-edge lands the
+  reading side and wants to walk the two together.
+- **The Codespaces REST (row #2):** not started. Waits for platform/agent-life-1 on main (noteHeard). Session migration
+  0012 is taken on main, so the old branch's 0012-machine.sql needs the next free number.
+- **Walking on GitHub:** away.ts with `docker build -f crates/githostd/Dockerfile -t githost-agent:walk .`, then
+  `GITHOST_AGENT_IMAGE=githost-agent:walk node tests/system/walk-devcontainer.ts`. Don't switch branches in a checkout a
+  local walk or test is using: it builds from the working tree.
 
 ## Landing 1: the devcontainer reader (row #3)
 
@@ -33,15 +35,16 @@ producer. cs-devcontainer/1 is the producer, and it merges cleanly onto today's 
 - RunnerQueue: `spec.devcontainer`, and `container.sizeAtLeast` raises a container's size and never lowers it.
 
 **Judged against §8:** it's read once per start, never per wake (a codespace keeps its config until it's rebuilt).
-It writes nothing: the job carries the result, and githostd keeps it with the folder. Its own rows are ≤ 2 R and
-0 W beside the route's per-wake floor, held in apps/repo/test/record.test.ts. The JSON shape was checked field by
+It writes nothing: the job carries the result, and githostd keeps it with the folder. Its own rows are 4 R and
+0 W at its worst layout (the ref, and one live pack read by each of three engine calls' grants), beside the route's
+per-wake floor. apps/repo/test/record.test.ts holds it. It grows with live packs, never with history. The JSON shape was checked field by
 field against githostd's `Devcontainer` struct, and they match.
 
 **Kept unchanged.** Nothing in it contradicts the design.
 
 **Not measured yet:** the whole start's rows with a devcontainer. The rows suite's agents are acceptance agents
 with no container runner, so serve:system never takes the container path. The route adds one RepoDomain fetch to
-a start (its floor plus ≤ 2 R, 0 W), and §8's start budget is ≤ 20 R / ≤ 10 W *beyond the floor*.
+a start (its floor plus 4 R with one live pack, 0 W), and §8's start budget is ≤ 20 R / ≤ 10 W *beyond the floor*.
 
 ## The plan for rows #2 (the API) and step 6
 
