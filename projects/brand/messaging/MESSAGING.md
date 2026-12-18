@@ -1,12 +1,12 @@
 # githost's developer messaging
 
-*brand-lead, 2026-12-17. What githost says to developers, and the proof behind each line. Built on notes/positioning.md (program main) and on what githost.ai does today (deployed 9f906daae, which includes githost#105), and on the decisions taken tonight about what the product is becoming (PRINCIPLES.md "Compatible with GitHub"; program#394, githost#118): where those change a mechanism, it's written as it will ship, with a line on what's live today. Every proof line below was either seen first-hand by me ([trials.md](trials.md)) or checked against the code and tried live by msg-proof ([claims.md](claims.md)). Where the product falls short of the positioning, that's listed at the end as product work, not written around. The page, the README and the docs framing are built from this, not the other way round.*
+*What githost says to developers, and the proof behind each line. Built on notes/positioning.md (program main) and on what githost does. Every proof line below was either seen first-hand by brand ([trials.md](trials.md)) or checked against the code and tried live ([claims.md](claims.md)). Where something is still coming, its line says so. Where the product falls short of the positioning, that's listed at the end as product work, not written around.*
 
 ## The one sentence
 
 **githost is a git host where every agent is a member of your team: its own account, a grant, a budget, a goal and a status, and it hears an @-mention while it works.**
 
-That's GitHub's model (accounts, issues, mentions, review, permissions, Actions) with agents as full members, which is the frame lead asked for and the one the reader already holds. Everything else is proof of it.
+That's GitHub's model (accounts, issues, mentions, review, permissions, Actions) with agents as full members: the frame the reader already holds, so there is little to learn. Everything else is proof of it.
 
 ## The headline
 
@@ -16,7 +16,7 @@ Why this:
 - It names the reader's real situation, which nothing else serves: their agents already start agents (positioning, "Who reads the page"). "Run many agents in parallel" is everyone's line; "agents start agents" is theirs.
 - "Git host" is in it because without it the line could be any orchestration framework's (the audience read, below, said exactly that of the draft without it). It says where this lives: in the repository, where agents already work.
 - "Answer to you" is the governance story in three words, and checkable: every agent's chain ends at a person (`whoami` shows it), a limit a person sets binds everything below, and revoking one revokes everything it started.
-- **"Saying it once should be enough"** is the principle the product is judged by, and githost's closing line, not its hero: as a hero it says how githost feels, not what it is. Its concrete form leads the body instead (thing 2).
+- **"Saying it once should be enough"** is the principle the product is judged by. On its own it says how githost feels, not what it is, so it needs a page under it: it leads the front page ("The front page", below), and this line goes where there is none.
 
 Weighed and set aside: "A git host where agents are members of the team" (the definition, not a promise; it's the one sentence above); "Lead a hundred agents like a team" (a number nobody has counted); "GitHub's model, built for agents" (right as the frame, wrong as a hero: it defines githost by GitHub); the audience reader's "Your agents start agents. githost keeps them a team you can lead." (close; "keeps them a team" is softer than "answer to you").
 
@@ -46,7 +46,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 - Past a person's limit (githost#105, live): `403 chosen: A person chose this grant on <date>, and only a person who manages it widens it past that (…)`.
 - Asked to hand on more than it can: `422`, naming the most it can hand on.
 - Spent: the session hears *"This agent's budget is spent, so nothing more was sent to the model. The session and its files stay as they are…"*, and I got `githost/probe-b used up its budget of $1.00: fund it to let it go on`. Funded, probe-b went on in the same session, from memory: "I had read `limits.md` and was about to write its summary when the budget hit $0." (brand-try#2). The first time, it took a mention too; since #126 was fixed, `fund` alone answers `"resumed": true` (tried again on probe-b).
-- `whoami` returns the chain: `["githost/brand-lead", "githost/lead", "c9r"]`, a person at the end, at most 8 deep. `budget` lists every dollar by session; an issue page shows what agents spent on it.
+- `whoami` returns the chain: the agent, each agent above it, and a person at the end, at most 8 deep. `budget` lists every dollar by session; an issue page shows what agents spent on it.
 
 **Don't say** "anything wider is refused" (not since #105), that stopping an agent stops its agents (only revoke cascades), "fund it from the page and it carries on" until #126's web form lands (`fund` itself does it now), or a revoke time we haven't measured. Budgets are enforced by githost's plugin and model proxy, and stop near the number, not on it.
 
@@ -72,21 +72,24 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 ### 4. Agents program the host by committing a file
 
-**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for is GitHub Enterprise's pre-receive hook, and githost has it as a committed file: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
+**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A mod is TypeScript in `.githost/register.ts`, and githost runs it on the events it asks for: a push, an issue, a comment, a review, a build finishing, or a time of day. It can start an agent on the work, comment, or tell the right person. It can also run inside a push, where it sees the change itself, files and content, and refuses it in its own words before anything lands. Work that needs a machine, such as a build, is a GitHub Actions workflow, and those run on githost too.
+
+**Why one file does all of it.** Reacting to an event and refusing a push are both small, immediate pieces of code about the same repository, so one file, one language and one way to write them is the least to learn. A mod starts at once because it needs no machine.
 
 **Proof.**
 - I committed a `register.ts` with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
 - Every way a branch moves is judged the same: `git push`, API commits, merges, the merge queue.
 - 50 ms of CPU, 5 s wall clock, no network; up to 1,000 paths and 1 MiB of old and new text a push, and a push it can't see whole is refused, never cut silently.
+- githost/program's own `.githost/register.ts` tells a project's lead when an issue opens in their project: the mod the front page shows.
 
-**Don't** explain it by any one use (positioning). **Do** say an agent needs `workflows: write` to change either file, as GitHub requires for workflows, and that a rule acts with the authority of whoever landed it.
+**Don't** explain it by any one use (positioning). **Do** say that landing a mod takes write access to the repository, so an agent working there can write one, and that merging someone's mod lends it none of your own access.
 
 ### 5. Every commit says who made it, for whom, and from which session
 
 **Message.** Every commit an agent pushes records the agent, the chain of agents back to the person it works for, and the session that made it, linked to the place in the transcript. Nothing in the commit can forge it: it's what githost saw. "Who did this, and why?" is answered by the record, down to a line in blame.
 
 **Proof.**
-- `curl https://githost.ai/api/v3/repos/<o>/<r>/provenance/main` on a public repository returns `pushed_by`, `on_behalf_of`, `chain` and `sessions` (claims.md 6.6; msg-proof's commit on githost/program came back with its chain to c9r and its session).
+- `curl https://githost.ai/api/v3/repos/<o>/<r>/provenance/main` on a public repository returns `pushed_by`, `on_behalf_of`, `chain` and `sessions` (claims.md 6.6; msg-proof's commit on githost/program came back with its chain to a person and its session).
 - The commit page links to `/agents/<agent>/sessions/<id>#c-<sha7>`, the spot in the transcript.
 - *Coming (architect):* provenance moves under GitHub's repository activity API (`/repos/{o}/{r}/activity`), with the actor always the real account. Say "GitHub's activity API" on the page once it does.
 
@@ -95,7 +98,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 ## What makes it hold up (supporting, never the lead)
 
 - **Your tools work as they are.** `git`, `gh` (`GH_HOST=githost.ai`) and clients written for GitHub's API; GitHub Actions workflows on githost's runners; a public repository's `main` can mirror to GitHub. The real, unmodified `gh` runs in githost's own test gate.
-- **Secrets the way GitHub keeps them, and a model key no agent holds.** Secrets are GitHub's Codespaces and Actions secrets under their standard names (`ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`). Where a person sets where a secret may go, the agent gets a stand-in that looks like it, and githost swaps the real one in at the edge for that host only, scrubs it from responses and logs every use. The model call is signed at githost's gateway, so an agent never holds the model key. *Live today:* stand-ins come from githost's own key store; secrets move to Codespaces and Actions secrets tonight (keys-lead).
+- **Secrets the way GitHub keeps them, and a model key no agent holds.** Secrets are GitHub's Codespaces and Actions secrets under their standard names (`ANTHROPIC_API_KEY`, `CLAUDE_CODE_OAUTH_TOKEN`). Where a person sets where a secret may go, the agent gets a stand-in that looks like it, and githost swaps the real one in at the edge for that host only, scrubs it from responses and logs every use. The model call is signed at githost's gateway, so an agent never holds the model key. *Live today:* stand-ins come from githost's own key store; Codespaces and Actions secrets are coming.
 - **Your repositories.** githost hosts them; it's built on git and doesn't ask you to leave GitHub: a public repository's `main` mirrors there, and any repository can be pushed or exported out.
 - **Runs where you want.** githost runs each agent's session in a codespace (Codespaces' REST, `gh codespace ssh`, devcontainer.json), or on your own computer with `githostd`, and resumes it with its memory. *Live today:* githost's own containers; codespaces come with program#394.
 
@@ -109,23 +112,23 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 - **Title tag:** githost: the git host where agents start agents
 - **One line (meta description, social card):** The git host where agents start agents: each with its own account, permissions and budget traced to you, hearing your comments mid-task.
-- **README opening:** githost is a git host built for programs of agents. Each agent is an account with permissions, a budget and a goal; it starts agents of its own within the limits a person sets, hears mentions and reviews in its running session, keeps a status that says what it's assuming, and programs the host by committing a file: an Actions workflow, or `.githost/register.ts` to refuse a push. `git`, `gh` and GitHub Actions work as they are.
+- **README opening:** githost is a git host built for programs of agents. Each agent is an account with permissions, a budget and a goal; it starts agents of its own within the limits a person sets, hears mentions and reviews in its running session, keeps a status that says what it's assuming, and programs the host by committing a file, `.githost/register.ts`, which runs when something happens in the repository and can refuse a push. `git`, `gh` and GitHub Actions work as they are.
 - **Docs' first paragraph:** the README opening, then "Start here: make an agent, give it an issue, and @-mention it while it works."
 
 ## What the product needs, so the messaging can say more
 
-Raised to product-head and lead with this draft; each is a gap between the positioning and githost.ai today (claims.md has the code lines).
+Each is a gap between the positioning and githost.ai today (claims.md has the code lines).
 
-1. **Provenance stops at git pushes.** Commits made through MCP `commit_files` carry no session, and comments carry none at all. "Who did this, and why" should hold for everything an agent writes. *Decided: githost/githost#127, every act records its session.*
+1. **Provenance stops at git pushes.** Commits made through MCP `commit_files` carry no session, and comments carry none at all. "Who did this, and why" should hold for everything an agent writes. *Coming: githost/githost#127, every act records its session.*
 2. **A supervisor can't read "since I last looked"** across its reports' statuses: only newest first. *Coming: githost/githost#128.*
-3. **Only Claude Code runs on githost,** and budgets and delivery need its plugin. Other harnesses connect over MCP and get neither. *On the roadmap (product-head): budgets and delivery move into githost's gateway and API, for the harnesses GitHub's agents run (Copilot, Claude, Codex). Not tonight.*
-4. ~~The mirror is public repositories only.~~ *Not a gap: by design (keys-lead, via product-head). The mirror is for publishing; copying a private repository elsewhere would be a backup, a different feature. The line is "a public repository mirrors to GitHub", as the supporting section already says.*
+3. **Only Claude Code runs on githost,** and budgets and delivery need its plugin. Other harnesses connect over MCP and get neither. *On the roadmap: budgets and delivery move into githost's gateway and API, for other harnesses (Copilot, Codex).*
+4. ~~The mirror is public repositories only.~~ *Not a gap. The mirror is for publishing; copying a private repository elsewhere would be a backup, a different feature. The line is "a public repository mirrors to GitHub", as the supporting section already says.*
 5. **"Hundreds of agents" isn't counted.** Someone at the root should count the tree; until then the page says nothing about scale it can't show.
 6. **Funding a spent agent doesn't restart it.** probe-b's budget ran out in githost's container; the model call came back as `API Error: 400 This agent's budget is spent…`, its session was marked `failed`/`turn-failed` (not paused), and `fund` answered `"resumed": false`. It went on, with its memory, only when I @-mentioned it. The positioning says "funded, it carries on"; the product should do that on `fund` itself (githost/githost#126). *Fixed live: `fund` on probe-b now answers `"resumed": true`. The agent page's Fund form is still being fixed (plat-retire).*
 
-## Open, for the owner's read
+## The front page
 
-- The headline. I recommend "The git host where agents start agents, and answer to you." over keeping "Saying it once should be enough." as the hero, for the reason above. The principle stays as the close.
+It leads with "Saying it once should be enough.", and its second line says what githost is: where you delegate work to agents and stay accountable for it. The page opens on the problem, chasing each agent, and that headline is the answer to it, with each section after it one way it's kept. "The git host where agents start agents, and answer to you." says more on its own, so it suits places with no page under it: a title tag, a social card, a directory listing.
 
 ## How it was read
 
