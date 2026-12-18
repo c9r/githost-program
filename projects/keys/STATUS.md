@@ -31,7 +31,7 @@ Nothing landed yet this session.
 | #5 Codespaces secrets pages | secrets-pages working |
 | #27 Claude sign-in set in githost | secrets-fold working; shape is the person's user secret, not `PUT …/claude-login` |
 | #28 Push protection in GitHub's shape; `security_and_analysis` | push-scan working |
-| keys capabilities on main not in the inventory (saved keys pages, key asks, Claude key) | to be added as "remove" with what covers them; asked parity-audit |
+| keys capabilities on main not in branches.md (saved keys pages, key asks, Claude key) | parity-accounts adds them to accounts.md as "remove". A remove closes only once what covers it is on main and used, so saved keys and the Claude key go after held-back secrets and the pages land; KeyAsk can go now |
 
 ## Waiting on
 
