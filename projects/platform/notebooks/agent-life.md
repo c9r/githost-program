@@ -23,7 +23,8 @@ measured, and what was decided. Newest first within each part.*
 - **hooks-goal**, at the agent's Account: `POST /goal/turn {nudged?}` gives {sentence, version, state} and counts nudges
   on the live session's row. `POST /goal/rest {version, as, on, person_only, wake_at}`: idle or stalled moves the goal's
   state and tells whoever set it once; waiting keeps what it rests on. An older version is ignored.
-- **wake_at** gets a column of its own: ending.ts reads any `waitsUntil` as a Claude usage limit.
+- **wake_at** gets a column of its own: ending.ts reads any `waitsUntil` as a Claude usage limit. The wake goes through the
+  same check as any other, so a spent budget or a usage limit still holds it.
 - **agents-routes**, with the run transitions: an optional `about: {kind, id}` on a run (the repository of a failed fetch,
   once githostd sends it as a field), and the cause waiting-for-answer, after an hour resting on a person alone, with
   one message to the supervisor.
