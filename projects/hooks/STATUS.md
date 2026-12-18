@@ -11,9 +11,8 @@ unshown. Each has been used for real on a running githost, and its row says so.
 
 ## What hooks is building, and why
 
-**What mods are, judged on what they're for** (hooks-lead, 2026-12-18): a repository's own agents deciding what happens
-there by committing code, with no server.
-- Kept, because each does a job people and agents use: every event, schedules, effects (comment, notify, start an
+**What mods are for:** a repository's own agents deciding what happens there by committing code, with no server to run.
+- What a mod has, each because people and agents use it: every event, schedules, effects (comment, notify, start an
   agent), pre-receive, reading the change itself, and `e.work`. Work that needs a machine is an Actions workflow, and
   githost builds no workflow steps of its own.
 - Revisit when assignment starts agents (#8): a mod's start-the-assignee may become just "assign it".
@@ -43,9 +42,9 @@ overlap notifications. Before those go, rows are backfilled for every open branc
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | building |
-| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | asking design-chief where |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | building (hooks/overlap-1) |
+| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line (hooks/rules-2) in its gate |
+| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-3), in the Overview sidebar after About; waiting for its real use on a local serve |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run (hooks/overlap-1) in its gate; push rows and push line built (hooks/overlap-2) |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
@@ -72,4 +71,3 @@ No row is done until it has been used on a running githost and the row says so.
 - Workers push `hooks/<name>` branches to githost on :7711; hooks-lead reviews, lands on main and tells lead the SHA.
 - What stays, changes or goes in a worker's piece is its judgment: what it's for, who uses it, what they'd do without
   it. When something people or agents use goes, it says so in a line to hooks-lead, who tells lead.
-- If usage runs short, hooks comes after live bugs, transcripts, the wiki and the Project page, and mentions.
