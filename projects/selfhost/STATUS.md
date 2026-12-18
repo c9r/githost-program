@@ -19,6 +19,9 @@ and its row says so.
   (agent-programs knows), which blocks downloading a backup for restore.
 - **Integrity (#32):** a pack was stored damaged on 12-17 (right size, wrong bytes) and carried forward by the size
   check. The fixes (sha256 on every write, read-back) are on branches and not on main.
+- **Restore (#33):** the last real restore brought back 6 of 84 repositories. The `answers` aspect is removed and
+  decisions' removal (the owner's ask) is close. restore-proof's tombstones cover
+  whatever is actually removed.
 - **Outside watch (#31):** rebuilt on githost proposal/outside-watch/1. It files `outage` issues on the mirror only,
   which agent-programs watches. Reviewed by selfhost-lead; it lands once its CI run is green, then agent-programs
   dispatches the drill.
