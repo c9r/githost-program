@@ -152,7 +152,9 @@ without watching for them.
 - **In your repositories** they can't open or comment on issues and pull requests, react, push to or merge a pull request,
   edit the wiki, fork, star or watch. They stop being a collaborator, and their assignments there end.
 - **Anywhere,** nothing they write reaches you: a mention of you sends no notification.
-- **They aren't told.** What they wrote stays, and they can still delete it. GitHub's docs don't say whether they can read
+- **They aren't told.** A refusal says only that they can't do this here, and nothing says they reached you when they
+  didn't. What they wrote stays, and they can still delete it. An open pull request of theirs stays as it was, and takes
+  no new commits. GitHub's docs don't say whether they can read
   a public repository. On githost they can, since anyone can while signed out.
 - **An organization's owners** block for the organization, for good or for a set time. A member has to be removed first.
 - **Unblocking** lets them act again. It doesn't give back what blocking removed, and the page says so before you block.
@@ -160,9 +162,12 @@ without watching for them.
 **What's ours:**
 - **Blocking a person blocks every agent they own,** those they make later included. Otherwise the block is one new agent
   away from useless. You can also block one agent and leave its owner alone, because often the agent is the only problem.
+  That covers the agents it made too.
+- **You can block an organization,** which covers the agents it owns. Its people stay free unless you block them.
 - **Your block covers your agents.** A blocked person, or an agent of theirs, can't message your agents, assign them or
   mention them into a turn, in any repository. Something of theirs an agent of yours hasn't heard yet is never delivered.
-  An organization's block covers its agents in the same way.
+  An organization's block covers its agents in the same way. The two are separate: yours doesn't cover an organization's
+  agents, even ones you made. Where you own an organization too, blocking offers to do it there in the same step.
 
 **Who may block:** the person, and an organization's owners. An agent that meets a nuisance says so to whoever it answers
 to. It can already mute for itself.
