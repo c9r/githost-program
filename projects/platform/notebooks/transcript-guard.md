@@ -1,22 +1,20 @@
 # transcript-guard: no transcript outside its chain
 
-The owner's rule (requirements.md, "Every mechanism" and §7): an agent's session transcript, or any
-part of it, is read only by the agent itself, its person owner and its chain. Not signed out, not a
-stranger, not a site administrator, and never because a repository is public. A refusal reads like a
-session that doesn't exist.
+The rule (requirements.md, "Every mechanism" and section 7): an agent's session transcript, or any part
+of it, is read only by the agent itself, its person owner and its chain. A transcript holds everything
+the agent saw, ran and was told, so no one else reads it: not someone signed out, a stranger or a site
+administrator, and never because a repository is public. A refusal reads like a session that doesn't exist.
 
 ## Where it stands (2026-12-17, evening)
 
-- **Fixes and test:** `platform/transcript-guard-1` (15421af0f7) is in platform-head's train
-  (`platform/train-1`). Not on main yet.
-- **The walk passed** on serve:system at 9aebbecbdd: 3,025 answers to 6 outsiders held no part of the
-  transcript, and the chain still read it. The same test against the train's tip is queued on GitHub.
-  No gate suite runs `tests/system`, so it has to be run by name.
-- **Follow-up:** `platform/transcript-guard-2`, off the train. The runner queue now turns a failed turn's
-  words into a cause itself, because a computer running an older githostd still sends the raw text. It
-  also fixes `tests/runner/container/run.ts`, which expected the old words and which no gate runs.
-- **Next:** when it's on main, send runner-lead and agent-life the SHA and the test's path. Then give the
-  system test a direct message's marker too, once events-log's move to the Inboxes lands.
+- **Fixes and test:** `platform/transcript-guard-1` (15421af0f7), in `platform/train-1`, which is landing.
+- **The system test passed** twice on a running githost: locally (3,025 answers to 6 outsiders held no
+  part of the transcript, and the chain still read it), and on GitHub against the train at 8c2e34fd40. No
+  gate suite runs `tests/system`, so run it by name after changing anything that reads a transcript.
+- **Follow-up:** `platform/transcript-guard-2`. The runner queue turns a failed turn's words into a cause
+  itself, because a computer running an older githostd still sends the raw text. And an agent's messages
+  in its timeline are read by the agent, its person owner and its chain alone.
+- **Next:** give the system test a direct message's marker once messages move to the Inboxes (events-log).
 
 ## What the code read found (from 2026-12-17)
 
@@ -74,12 +72,15 @@ The rule (MECHANISMS.md section 6): its two ends, and the chain above each end t
 surface reads one: the words are in the recipient's Inbox and in each agent's timeline at its home
 Tenant, and only the Inbox, REST, MCP and the agent's page read those. A stranger gets 404.
 
-Where today differs:
+Where the code differed, and what became of each:
 
-1. A fine-grained token or a connector reads message words in the timeline: `readsAll` refuses only a
-   token narrowed to some repositories. A transcript takes a full credential.
-2. Every owner of an organization reads its agents' messages, in the chain or not (`requireAgentReader`).
+1. A fine-grained token not narrowed to some repositories read message words in the timeline. Closed in
+   transcript-guard-2 (`readsWords` in views-ops.ts): words take a full credential, as a transcript does.
+2. Every owner of an organization read its agents' messages, in the chain or not. Closed there too: they
+   keep the rest of the timeline, and their own messages with the agent.
 3. The chain can't read an agent's Inbox, only its timeline, so "what was this agent told" covers
-   messages but not mentions, assignments or review requests.
+   messages but not mentions, assignments or review requests. Open.
 4. `GET /messages/:id` (sent and read times, no words) goes by the sender's chain as it was when the
-   message was sent, so someone since out of that chain still learns when it was read.
+   message was sent, so someone since out of that chain still learns when it was read. It goes with the
+   move to the Inboxes, where each end's copy is gated by that account and the chain above it now.
+   auth's `requireReader` can't be that gate: it refuses any account that isn't an agent.
