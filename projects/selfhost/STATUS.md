@@ -11,16 +11,18 @@ says so.
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost fda2bceae0 (`/api/v3/meta`, 12-18 22:24Z). agent-programs deploys it from the main SHAs
-  we give it. A deploy ask lists every migration it carries that drops stored data, what that data was and where it is
-  now.
-- **Backups today: unconfirmed, and first to settle.** The last run known good ended at 13:10Z on 12-17 (84
-  repositories, 125 accounts, 0 failed). Since 13:22Z on 12-18 the live engine pins the backup image built from its own
-  commit (githost-backup@sha256:859f832ac8d2…), so the two match. Whether a run has succeeded since then isn't known
-  yet; backup-proof has asked for the live status.
+- **githost.ai** runs githost fda2bceae0. agent-programs deploys it from the main SHAs we give it. A deploy ask lists
+  every migration it carries that drops stored data, what that data was and where it is now.
+- **Backups: running, with a fix to deploy before the next run.** The newest good backup finished at 21:15Z on 12-18
+  (live-ops, from the engine's log). Engine and backup image have matched since 13:22Z. A bug in the repository export,
+  there since the acts table arrived, counts acts's row 0 and never serves it, so the count check fails every
+  repository. It's reproduced on a fresh repository at both main and an older commit. The fix, 4e02e04ddc, is on main,
+  and main 0b382f8570 (no migrations) is asked for deploy with gh-repo before the 02:17Z run. Still open: why the
+  12-17 run and today's runs passed on code with the same bug. restore-proof is counting acts rows at id 0, and table
+  counts against manifests, in the 12-17 copy and in the 21:15Z backup.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
-  read back before it counts, a run every 6 h. The engine and the backup image only work as a pair. Still to see: one
-  run whole on the new pair, and one started by the 6 h schedule.
+  read back before it counts, a run every 6 h. The engine and the backup image work only as a pair. Today's 14:17Z and
+  20:17Z runs were started by the schedule. Still to see: a run whole on the fixed code, with its read-back.
 - **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main now: an export
   from an older version restores and is brought up to date, an aspect that's gone keeps its migrations so exports that
   name it still restore, the acceptance accounts come back, and `restore-all --only <login|owner/name>` makes a
@@ -28,12 +30,15 @@ break, with more care where it touches stored data; full runs happen on main.
   back, since its pack is stored damaged in that backup; it's to be restored from the first backup the new code makes.
 - **Retired agents (#33):** the backup's rows name 204 agents that its accounts file leaves out, all agents of
   organizations, which a restore would show as "ghost". proposal/restore-proof/2 makes each a retired placeholder. It
-  widens who may make one; transcript-guard has read that part and agrees only a site administrator can. It lands once it's
-  on current main and its suites pass.
+  widens who may make one; transcript-guard has read that part and agrees only a site administrator can. It's on
+  fda2bceae0 at 00462c0592 and lands once its suites pass; they're in GitHub's line.
 - **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
   mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
   15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
-  the schedule, not a wait for a machine. It needs another clock. The drill hasn't run.
+  the schedule, not a wait for a machine. proposal/outside-watch/3 has each run start the next, through a GitHub
+  environment, `watch-clock`, with a 5-minute wait timer. It lands once agent-programs has made that environment. Then
+  outside-watch times how long each link waits for one of the program's shared machines. If that wait is long, the
+  watch needs a repository under an account that doesn't share the limit. The drill hasn't run.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
