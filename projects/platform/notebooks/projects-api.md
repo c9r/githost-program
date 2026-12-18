@@ -6,11 +6,29 @@ each paired with design's Project pages (views-work, projects-list, project-tool
 measured. Parity rows: P8 (platform's half), P28, P29 (research/parity/record-projects.md on
 audit/parity).
 
-## Where it stands (2026-12-17)
+## Where it stands (2026-12-18)
 
-Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
+One branch on githost to land, **platform/projects-4**: everything below plus the one-call cut,
+merged with main. Not landed yet: its checks and a walk of the merged branch come first. projects-1
+to -3 are contained in it, except projects-3's merge of train-1, which brought in branches that had
+since come off the train.
 
-- **platform/projects-1**: a view saved whole through the API.
+**The one-call cut.** GET /views/:n/items answers the view and every view's tab with the page, and
+view 0 is the first tab. An item's values can be set by field, option and iteration name inside the
+Project (`ItemPatch.named`). So `project_view` and `project_set_item` make one Project call each.
+`project_save_view` still reads the fields first: views are saved rarely.
+
+**Who may act under a service claim.** Only S(mcp, projects) acts for the person whose seal it
+carries. A test found that any service's claim on a person's seal (S(api, projects), or mcp's for
+another purpose) read that person's private Project: the read routes also take a signed-out caller,
+and `requireAccepted` lets any claims through a route that takes anonymous ones. So accepting a
+claim in the route table isn't enough to trust what it carries. `underMcp` (projects-routes.ts)
+names the issuer and purpose itself, for the Project and for the Tenant's POST /projects/standing.
+This was only ever on these branches, never on main.
+
+What each part holds:
+
+- **A view saved whole** (projects-1): a view saved whole through the API.
   - GraphQL: `ProjectV2ViewConfigurationInput` gains `groupByFieldIds`, `verticalGroupByFieldIds`
     and `sortByFields`, the names GitHub's ProjectV2View reads them by (GitHub's own input takes
     only `visibleFieldIds`). It also gains githost's `sliceByFieldId`, `fieldSums`, `roadmap`
@@ -25,7 +43,7 @@ Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
     sent `sliceBy: null`, which cleared every view's slice. Now a patch sends only what it changes.
   - `Repository.projectsV2` had a resolver, but the schema never declared it.
   - Tests: repo projects-domain (whole create, reorder), api projects-graphql plans and routes.
-- **platform/projects-2** (on top of 1): MCP tools `projects`, `project_view`, `project_add_item`,
+- **MCP tools** (projects-2): `projects`, `project_view`, `project_add_item`,
   `project_set_item` and `project_save_view`, with fields, options and iterations named as people
   see them. Each tool makes at most 3 subrequests.
   - The Project Domain accepts `S(mcp, projects)` and judges the principal under it. It passes the
@@ -41,7 +59,26 @@ an owner's private Project: TenantAuth.isPrincipal doesn't look under a service 
 standingWith now does. Sent to platform-head for landing as platform/projects-2 at 654e605a34, and
 the walk to parity-audit for P8, P28 and P29.
 
-Rows per use, read/written:
+Rows per use, read/written, measured on projects-3 with the one-call cut and train-1 merged
+(2026-12-17). Train-1 had floor-schema's counts, which take out the schema check described below;
+without them each Tenant, Account and Repo call costs about 400 to 530 R more.
+
+| use | rows |
+|---|---|
+| MCP projects | 12/0 |
+| MCP project_view | 129/0 |
+| MCP project_set_item | 236/4 |
+| MCP project_save_view | 366/6 |
+| MCP project_add_item | 148/5 |
+| updateProjectV2View | 226/2 |
+| updateProjectV2ViewPosition, plus a read of the order | 498/6 |
+| REST GET views | 128/0 |
+| REST PATCH view | 261/6 |
+| repository.projectsV2 | 32/0 |
+
+What's left is the Project's own: the field list's options, 39 R a read, twice in a write.
+
+Before the cut and before floor-schema (projects-2):
 
 | use | rows |
 |---|---|
@@ -73,18 +110,8 @@ rows per action and its costliest statement:
   - `project_set_item` and `project_save_view` read the fields with GET /, then write;
   - the view move in the walk is the mutation, then a separate read of the order.
 
-What to cut, in step 9's database Projects or sooner:
-
-1. One Project call per page. GET /views/:n/items should answer the views and fields along with
-   the page, and take "the first view" itself. Then `project_view` is one Project call and one
-   standing. Writes can resolve field names inside the Project: a ValueSet by field name, and a
-   view's settings by name. Then `project_set_item` and `project_save_view` are one call too.
-   That removes about 650 R per action now, and about 180 R after floor-schema.
-2. The standing per request. A Project could keep the caller's standing for a short time (seconds,
-   keyed by seal), so a page's several reads ask the Tenant once. That needs a judgment about how
-   fast a role change must show, so it's not done here.
-3. Past both, a page is the floor (rate charge about 90 R, standing about 180 R) plus about 150 R of
-   the Project's own, about 420 R in all.
+Decided: no kept standing. A Project could hold a caller's standing for a few seconds and save the
+Tenant call, but a role change should show on the next request.
 
 ## Next, agreed with design
 
@@ -95,14 +122,13 @@ What to cut, in step 9's database Projects or sooner:
    and the REST lists onto it. The MCP `projects` tool reads ownerProjects/repoProjects until then.
 3. Multi-select fields.
 4. GraphQL/REST over project-tools' Domain routes as they land: convertProjectV2DraftIssueItemToIssue
-   (POST /items/:id/convert, on proposal/project-tools/1), copyProjectV2, markProjectV2AsTemplate,
-   workflows.
+   (POST /items/:id/convert), copyProjectV2 (POST /copy), markProjectV2AsTemplate (template on
+   PATCH /), workflows (GET /workflows, PATCH /workflows/:n, PUT /workflows/auto-archive,
+   /workflows/auto-add[/:n]), insights (GET /insights, /charts[/:n]), access (GET /access, PUT
+   /base-role). Built on proposal/project-tools/1 to /5.
 5. Once design says the database page has everything, remove the file-backed board's backend.
 
 ## Assumed, not checked
 
-- MCP's service claim is checked by the Domain's route table alone. I assumed that
-  `getAuthClaims` opens the inner seal's claims with the same stopped-principal rules for
-  S(mcp, projects) as for the other S(mcp, …) purposes.
-- The fakes test which routes accept mcp's claim. Whether a Project and a Tenant really accept it
-  at runtime is what the walk checks.
+- I assumed that `getAuthClaims` opens the inner seal's claims with the same stopped-principal rules
+  for S(mcp, projects) as for the other S(mcp, …) purposes.
