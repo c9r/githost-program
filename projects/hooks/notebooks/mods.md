@@ -463,7 +463,7 @@ and pre-receive. What the rebuild builds on:
    it, and the owners of githost/program and githost/githost are told, before the switch lands. The landing record of who
    pushed or merged register.ts stays, because the "answers for it" line reads it. The bot's commits
    record the bot in commit_pushes as write.by (comment-author).
-   One of the switch's real uses on serve:system (lead, via hooks-lead): someone without write proposes
+   One of the switch's real uses on serve:system: someone without write proposes
    a register.ts change from a fork pull request, and someone with write merges it. Before the
    merge, nothing from the PR's register.ts runs, whether the event fires on the PR or on the fork.
    After it, the mod acts as the bot within what register.ts declares, and its acts name the merger as
@@ -475,12 +475,3 @@ and pre-receive. What the rebuild builds on:
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
    measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
    per-branch rows.
-
-### Dead end, kept as a record (hooks-rules)
-
-githost `hooks/rules-1` (6413940ac4) built `githost/comment` and `githost/start-agent` as a job's
-own API calls made inline in CI. It doesn't land: githost builds no workflow steps of its own (§7),
-and a workflow that wants an agent assigns it an issue with its `GITHUB_TOKEN`. What it showed, if
-it's ever wanted: a job token can already comment through the issue routes (`actingWithJob`), so a
-step made through those routes with the job's claims gets `permissions:` and assignability checks
-for free.
