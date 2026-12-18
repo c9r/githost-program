@@ -19,7 +19,9 @@ subject is in [notebooks/](notebooks/).*
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/4 | which agents the model login is for also holds for Claude Code's own calls through the gateway | being built. Until then, deselecting an agent doesn't stop its Claude Code from using the login |
+| secrets-held/4 | which agents the model login is for also holds for Claude Code's own calls through the gateway | read and merged locally; its tests on GitHub's machines. It goes out in the same deploy as d4e9b50b1d: without it, the API lets a person take the login from an agent whose Claude Code keeps using it |
+| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed | being built. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
+| secrets-fold/3 | an agent starts in githost's container on the model login kept as a secret | being built. Today the start looks only at the old Claude key, so the secret alone isn't a replacement for it yet |
 | secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
 | secrets-pages/1 | pages at three levels, prefill link, reply on set, organization Actions secrets that jobs receive | its walk and screenshots. Held back and agent selection follow as /2 |
 | secrets-fold/2 | auth's old login store goes | tests pass at 587e5cf062. Held off main until it's known that no account on githost.ai has its only copy of a login there, since any deploy of main would drop the table |
@@ -44,8 +46,9 @@ A piece goes once what does its job is on main and has been used.
 - **auth's old login store:** kept the Remote Control login. The user secret REMOTE_CONTROL_CREDENTIALS_JSON does that
   now, so the store goes.
 - **The Claude key:** what a person's agents call Claude with. Their user secret CLAUDE_CODE_OAUTH_TOKEN or
-  ANTHROPIC_API_KEY, held back, does it once the pages are used.
-- **Saved keys and gifts:** a key an agent uses without holding it. Held-back secrets with "which of my agents" do it.
+  ANTHROPIC_API_KEY, held back, does it once an agent starts on it (secrets-fold/3) and the pages are used.
+- **Saved keys and gifts:** a key an agent uses without holding it. Held-back secrets with "which of my
+  agents" do it, once a repository's export carries them as it carries saved keys (secrets-held/5).
 - **KeyAsk:** an agent telling whoever can give a key that it needs one. A message or mention does it, with a link that
   opens the secrets form prefilled, and a reply on the thread when it's set. The object goes once both are used.
 - **Settings › Mirror stays:** it pushes a repository to another host after every push. Its token keeps working when
