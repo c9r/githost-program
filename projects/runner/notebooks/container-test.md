@@ -2,6 +2,20 @@
 
 `tests/runner/container/run.ts` on githost: githostd's image, the real Claude Code, and stand-ins for githost and the API.
 
+## Where it stands
+
+Fixed on `fix/container-start-id`, reviewed, not on main yet. runner-lead's reading below was right: with
+only the githostd change, the whole test passes (run 50411760387), and it passes with the gateway's
+listing added (run 50411877838).
+
+- **What a container start is now:** the kernel's boot id and process 1's start time (`/proc/1/stat`,
+  field 22). Two containers on one kernel each have their own process 1; githostd started again in the
+  same one reads the same value. A marker file outside what's saved would have worked too, but the agent
+  runs as the same user and could delete it.
+- **Agents on Cloudflare shouldn't be hit.** Its docs give each instance a microVM with its own kernel,
+  and box.md records a new boot id on a real wake. That's one observation.
+- **The gateway answers the listing,** in the engine's shape.
+
 ## Red on main at "the folder is back" (2026-12-18)
 
 Run 50408491705 on githostai/githost, at main 0b382f8570. Found by model-choice; the cause below is runner-lead's

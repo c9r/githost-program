@@ -92,8 +92,7 @@ start isn't shown here, and I didn't break down the 150 or so `PUT /session/mode
   tests/runner/container/run.ts asks it, with the real Claude Code and a stand-in for the API.
 - What Claude Code does with a model it doesn't know, or an effort its model doesn't have. Steps for
   both are on `feat/unknown-model`.
-- Neither can be answered until that test gets past its second step, "never: the folder is back". Main
-  fails there too (0b382f8570), so it isn't from choosing.
+- Both wait on the container test, which is fixed on `fix/container-start-id` (container-test.md).
 
 ## For the cap
 
