@@ -484,6 +484,12 @@ own or another's run; a program's workflows.
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
     Until they answer, transcripts stay on the machine and the agent's links say "kept on its machine" (final words design-chief's; never framed as waiting on the person); nothing is lost, and the upload of what's waiting starts only once they say yes.
+  - **The person asked is the one whose machine it is:** whoever connected it. Where githost doesn't know that, it's the
+    person the agent answers to, at the top of its chain. That holds for an organization's agent too, because what goes up
+    came off that person's computer, and an organization's owners can't answer for it. The question then also names the
+    organization's owners among who can read it, since they own the agent.
+  - **If that person leaves the organization,** their answer ends with them: nothing more uploads from that machine. What
+    was already uploaded stays, as the organization's record of its own agent's work.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
