@@ -7,9 +7,15 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 - Branch `runner/githostd-edge-1` on githost (:7711), not landed. The walk is tests/runner/githostd-edge.ts: a counting
   serve:system, githostd native, and the fake `claude` with two new script fields (`busyLines`, `answer`). It checks
-  the turn-end transcript upload, an idle runner sending no report, the budget hold, the limit hold and its wake at
-  the reset, and an unanswered renewal leaving the old session running. It prints rows per use. **It hasn't run yet:**
-  this machine's serve queue and GitHub's were both backed up, so no row below is measured.
+  transcript uploads, an idle runner sending no report, the budget hold, the limit hold and its wake at the reset, and
+  a renewal githostd hasn't answered. It prints rows per use, by route.
+- **First walk (2026-12-18, GitHub's Linux machine): four of four checks failed.** Two were the check's own mistake, one
+  was a missing record in githostd, and one is a gap in githost's server:
+  - transcript: with no `watched` from githost, the live view's first upload goes at once, then every 30 s;
+  - idle for 30 s: 0 reports, 2 rows written, with only `jobs/take`, `/channel` and `/runner/verify` called;
+  - budget hold: asleep with no failure, but githostd didn't record the cause;
+  - renewal: githost moves the old session to `stopping` when the renewal is asked, and nothing brings it back if the
+    runner never answers. `runner-reliable/renewal`'s auth and RunnerQueue half does. That's the next landing.
 - Next: run it, put its table here, then land with codespaces' `platform/codespaces-2`, which sets the job's
   `idle_timeout_minutes` (0 under Remote Control). It merges clean with this branch and the field matches. Until it
   lands, a Remote Control session still sleeps at the default, as on main.
@@ -29,9 +35,11 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   The value is **each session's, and saved with it**. One value per machine was wrong twice over: on a computer,
   another agent's job reset a session's 0 to the default, and a restart of githostd forgot it. The machine reports
   0 if any of its sessions is 0, else the longest.
-- **A hold sleeps at once.** A turn that ended on a limit, a spent budget or the provider away sleeps 5 s after its
-  file settles, whatever the idle timeout: no hook of the harness's fires on such an ending, and with a timeout of 0
-  nothing would ever report it. It counts **only from a turn since the last wake**. A wake with nothing to say takes
+- **A hold sleeps at once, if githost brings the session back from it.** A turn that ended on a limit with a reset time,
+  or at its budget, sleeps 5 s after its file settles, whatever the idle timeout: no hook of the harness's fires on
+  such an ending, and with a timeout of 0 nothing would ever report it. An outage, or a rate limit with no time, waits
+  for the idle timeout. Asleep on one, a session with a timeout of 0 could wait for good, since only something sent
+  through githost would wake it. So with a timeout of 0, those two are still never reported. It counts **only from a turn since the last wake**. A wake with nothing to say takes
   no turn, so the old error is still the conversation's last word, and the session would sleep again 5 s later.
 - **Reports on change**, with a keepalive of 240 s: RunnerQueue's untaken-start deadline counts a computer in touch
   only if it reported within 5 min. The keepalive goes for computers once their job socket (`runner/own-1`) says
@@ -42,8 +50,16 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   Absent, every session counts as watched, as on main. Dropping the mid-turn upload outright was a dead end: it's the
   run page's only live view, so a person watching a long turn would see nothing. Same PUT ?offset=N; 409 unchanged.
 - **Renewal**: budget, capacity and disk are checked before the old session ends, so the common refusals leave it
-  running (`ended: null`); a start that fails after the end still says `ended` (runner-reliable/renewal's fix).
+  running, and the answer has no `ended` (null would say the old session wasn't on this machine, which githost counts
+  as renewed); a start that fails after the end still says `ended` (runner-reliable/renewal's fix).
   Server side (only `renewed` once the new one runs) is agent-life's.
+
+## Next landings
+
+1. `runner-reliable/renewal`'s server half (above).
+2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
+   session whose container ended, and tells it so (boot/cut-ops.ts), but it goes by the state `running`, so an agent
+   that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
 
 ## Open
 
