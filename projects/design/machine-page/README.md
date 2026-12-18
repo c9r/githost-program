@@ -5,7 +5,17 @@
 ## Where it stands
 
 Porting the codespace page from githost `proposal/machines/2` (and /1) onto today's main, judged against the redesigned
-agent page. Not landed yet.
+agent page. Not landed yet. Paused 2026-12-18 on design-chief's word (usage limit); this row is behind the first two groups.
+
+**Where the work is:** githost `proposal/machine-page/1` (3 commits on main as of 1c5f4a50e1). The first gate run
+found my bug (the agent page read its stop before declaring it, so every agent page 500'd) and a missing `what: []`
+in api's REST timeline; both fixed in the third commit. `away.ts --all` on that commit was queued on GitHub when
+paused (run 50198748668); not yet seen green. The gate's gh and api/2 reds looked like others' (device flow,
+CI/CODEOWNERS), to confirm against main.
+
+**Next:** see the suites green; serve it (`PORT=8947 pnpm demo:team $TMPDIR/team`), run the door and
+`tools/door-proxy.ts` on a folder, shoot with `tools/look.ts` at 390 and 1440, light and dark; fix what looking
+finds; land on main; send design-chief and parity-audit the SHA and shots.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
