@@ -18,10 +18,13 @@ open branch changes the same files. Every read answers from the same rows, one p
 - **The check run** (first piece): on githost `hooks/land`, being landed by hooks-lead. Not on main yet.
 - **Rows, reads and backfill** (second piece): githost `hooks/overlap-2`, one commit on the first.
   Every read above uses the rows; the path index's `overlap:` push line is gone.
-  - Passed here: overlaps, overlaps-client, git-receive, export-keys and retired-aspects tests; lint;
-    types, but for two errors in pushhooks-effects.ts that its base already has.
-  - Not known yet: tests/system/overlaps.test.ts (real use, and rows with 500 branches open) and
-    tests/api/overlap.ts. Neither has run. The other touched apps/repo suites are running.
+  - Passed on this code: overlaps tests, apps/repo types, lint.
+  - Not run on it yet: export, restore, workflows, merge and the other apps/repo suites it touches, and
+    tests/api/overlap.ts.
+  - tests/system/overlaps.test.ts failed on its first run, on two wrong expectations of its own (a login's
+    full form, and SQL the meter cuts at 160 characters), both corrected; not run since. Before failing it
+    showed, on a running githost, the push line printing and two pull requests' checks naming each other.
+    It hadn't reached a merge or commit_files.
 - **Removing the path index** (third piece): not started in code.
 
 ## How it works
@@ -33,8 +36,10 @@ open branch changes the same files. Every read answers from the same rows, one p
 - merge/compute writes a pull request's row from the mergeability call it makes anyway.
 - The default branch moving queues a sweep: 25 branches per engine call, `overlap-paths`. A branch whose
   work was merged, squashed or cherry-picked loses its row.
-- **Backfill:** migration 0003 queues that sweep and each base's open pull requests (merge/base), so
-  branches already open get rows a page at a time, without waiting for a push. A restore queues it too.
+- **Backfill:** queued from code the first time a repository wakes, once (`overlaps_backfill` marks it), and
+  tried again at the next wake if it fails. It queues the sweep, and each open pull request's mergeability, 25
+  a step. A restore queues the sweep too. It isn't a migration because a migration that throws stops the
+  repository from starting, while a late backfill only leaves some overlaps unshown.
 
 ## Decisions
 
@@ -58,6 +63,23 @@ For the removal's commit: `branch_paths` (which branch changes which path, and w
 `overlap_branches`. `overlap_pending`, `overlap_measured`, `overlap_seen` and `overlap_marks` were work in
 flight and what had already been told; nothing replaces them. All of it was derived from pushes.
 `overlap.found` stops being recorded; events already in the feed stay.
+
+## Rows measured, so far
+
+From that first run, with 500 branches pushed, against §5. These are whole requests and messages, not the
+overlap rows alone, so they don't yet say whether the budgets hold.
+
+| Use | Rows read | Rows written |
+|---|---|---|
+| GET /overlaps | 826-828 | 0 |
+| overlaps/check, one message | 533 | 40 |
+| merge/compute | 184 | 18 |
+| sweep | 192 | 8 |
+| push, commit | 1647-1871 | 59-68 |
+| the path index's own fold, one new branch | 892 | 365 |
+
+§5 gives a page of the asked read 100 rows read. What the rest of the 826 are isn't known, nor whether the
+sweep had finished when it was read.
 
 ## Next
 
