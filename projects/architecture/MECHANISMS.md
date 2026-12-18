@@ -55,21 +55,36 @@ work. A goal needn't be an issue ("keep main green"), and an issue needn't be a 
 - **Always in context.** The harness's edge (githostd, or the plugin) puts the goal into the session at every start,
   after every compaction, and when it changes: a change is pushed down the session's socket (§6) and acknowledged. It
   lives in githost, so restarts, renews and compaction can't lose it.
-- **Visible:** the listing row carries the goal's sentence and issue (§1), so the Agents page shows every agent's goal,
+- **Visible:** the listing row carries the goal's sentence, issue, state and last call (§1), so the Agents page shows every agent's goal,
   and each agent's chain of goals is one read of the owner's Tenant by path prefix.
 
 **What keeps an agent at its goal, and who judges it met** (decided with runner-lead's tests pending, 2026-12-17). githost's
 own, at the harness's edge, not Claude Code's `/goal` loop:
-- **Met is judged by evidence or by the chain, never by a model reading the conversation.** A goal naming an issue is met
-  when that issue closes by a merged pull request (§4: the closing reference, its checks and review), which githost knows
-  without asking anyone. Otherwise whoever set the goal clears or changes it. The agent may say it thinks it's done, in
-  its status; that's a claim, shown as one ("says done, nothing landed"), which its chain clears or answers. **Nothing
-queues for confirmation:** a goal met by evidence clears by itself, and the chain can only disagree (set it again,
-reopen the issue); a claim without a landing waits on nobody, it's just visible. An agent that finds its goal impossible
-says so in its status, the goal stays, and its chain sees it.
+- **Whether a goal is met is its supervisor's call** (the owner's, 2026-12-17), never a model's and never automatic. A
+  merged pull request shows that something landed, not that the goal is achieved; judging that takes whoever knows why
+  the goal was set. The supervisor is whoever set the goal (its creator or someone above it). A person sees every call
+  and can overrule it, but isn't asked unless they're the direct supervisor.
+  - **The agent says it's done** with one act on its goal (`claim`, with what it believes shows it: pull requests, checks,
+    a deploy, a comment). The goal's state becomes *says done*, its supervisor gets one notification (asked of them, with
+    the evidence), and the agent rests, shown as waiting on its supervisor, or takes its next assigned work: it's waiting on a fact
+    githost holds.
+  - **The supervisor calls it** with one act on the goal: *done* or *not yet*, always with a reason. The call is a
+    goal-history row (who, when, verdict, reason, and the evidence as it stood, captured from the open work index and
+    the claim), so each call is one readable record. Done clears the goal; not yet keeps it and is pushed into the agent's
+    session as the reason, which is the most useful thing it can hear. When the goal names an issue, the reason is also
+    posted there as the supervisor's comment (done closes the issue as completed), so it stays where the work is.
+  - **Overruling** is the same act by anyone above the supervisor, with a reason: it's another history row, the agent
+    and the supervisor hear it, and the page shows both calls.
+  - **A slow or gone supervisor:** a claim uncalled for an hour (product sets the time) is also put before the
+    supervisor's own supervisor, once; a stopped, spent or retired supervisor's calls pass up the chain at once, as its other
+    asks do (§1). The person at the top can always call it. Only a gone supervisor shows as going wrong; a slow one is information.
+  - **Goals that never finish** are never called done; the supervisor changes them.
+  - **Landed work is the evidence,** put in front of the supervisor with the claim; it never decides. An agent that finds
+    its goal impossible says so in its status, the goal stays, and its supervisor sees it.
 - **At each turn's end, continue or rest, on facts only** (product-head's rule, requirements.md §1). The harness edge
   (githost's plugin as a Stop hook; githostd for any other harness) reads githost:
-  - the goal is met → it's cleared, and the session and its chain hear why;
+  - the goal was called done → it's cleared, and the session hears the reason;
+  - it has claimed done and the call hasn't come → it rests: that's a fact githost holds;
   - it's **waiting on a fact githost holds** about its work (a review it requested that hasn't come, a check or run on its
     pull request that hasn't concluded, its own @-mention of someone that's unanswered) → it rests quietly, sleeps per
     §8, and a delivery wakes it when that thing moves. Waiting on a person means asking them where githost sees it, by
@@ -105,6 +120,9 @@ issue on the listing row.
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
+| Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
+| A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 comment, ≤ 6 close) |
+| A claim uncalled after the hour: one scheduled check, one notification up | ≤ 5 | ≤ 4 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
 | An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
 
@@ -268,7 +286,8 @@ row, the owner's agent feed and the open work index are then one object, and a t
 - state, one value per axis, each the owner's object's copy of the agent's own: suspended or not and the cause (§1); the
   current run's status and conclusion with its cause (§7); the machine's state (§8). A page derives its one word and
   sentence from these three, by one function shared by page, API and MCP;
-- its goal's sentence and issue (§ "The goal");
+- its goal's sentence and issue, the goal's state (*working*, *says done* since when, *called not yet*), and the last call's
+  verdict, caller and first line of its reason (§ "The goal"), so /agents shows a call without a second read;
 - the newest status: its sentence, its issue, when (§4);
 - spend: remaining and spent today (§3);
 - its last landing (a push to a default branch or a merge it authored: when, and what) and its spend since then, so
