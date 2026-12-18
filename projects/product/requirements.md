@@ -501,7 +501,11 @@ own or another's run; a program's workflows.
     organization's owners can't read it unless they're in the agent's chain.
   - **If that person leaves the organization,** their answer ends with them: nothing more uploads from that machine. What
     was already uploaded stays, as the organization's record of its own agent's work, read by whoever is left in the
-    agent's chain. **Open:** who reads it when no person is left there. Until that's settled, nobody new does.
+    agent's chain. With nobody left, nobody new reads it until an owner adopts the agent.
+  - **Whoever adopts an agent reads from the adoption on, never before,** whether its maker had left or not. Owning the
+    organization doesn't open a conversation they weren't in. The adoption is on the agent's record, the page says
+    before the press what they'll read and that the maker will be told, and the maker is told. A maker adopted away
+    reads no more of its transcripts; their own messages with it stay theirs.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
