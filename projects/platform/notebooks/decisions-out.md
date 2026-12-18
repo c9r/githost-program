@@ -74,11 +74,10 @@ A review decision's note is the review's own body, kept in `reviews`. Only here:
 question and answer, the notes on each hand-on, who decided and when, and `reviews.delegated_by`. The
 Inbox's `decisions` rows are copies that only decisions-feed.ts writes, from a repository's own decision.
 
-Counted by restore-proof in githost.ai's backup of 2026-12-17T13:07Z, all 84 repositories: `decisions`,
-`decision_hops` and `decisions_versions` 0 rows; `issue_events` with event = 'decision' 0 of 1,286;
-`reviews.delegated_by` other than '[]' 0 of 72 (the column is never null, so test for `<> '[]'`).
-Inboxes aren't in a backup; with no decision in any repository there is nothing to have copied. Count
-again from a newer backup just before landing: the routes are still live, so a row can still appear.
+Before landing, count what's stored: rows in the three tables, events of this kind, and reviews whose
+`delegated_by` isn't '[]' (the column is never null). Inboxes aren't in a backup; with no decision in any
+repository there is nothing to have copied. The routes stay live until the removal does, so count just
+before landing.
 
 ## Held runs: the notice that replaces the run_approval decision
 
