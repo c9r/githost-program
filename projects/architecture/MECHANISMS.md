@@ -549,12 +549,22 @@ default branch, opened, reviewed, a check failing, asked, stopped, ended. **Each
 carries what the page shows (title, size, files changed, the checks' conclusion, the status sentence or the ask in the
 agent's words, spend since its previous landing), the way GitHub's event payloads do, so a page of items is one read of
 one object, never a call per repository. "Since you looked" is a cursor per reader, kept in the reader's Inbox and written
-only when it moves.
+only when it moves. Items carry the acting agent's path (§2's encoding), and the feed is indexed by (path, seq), so one
+index serves `actor=A` (that path) and `below=A` (its subtree's range): a person reads the team at whatever level they
+choose, the whole tree, one lead's part of it, or one agent, with the same read.
+
+**What was said to an agent is readable by its chain.** Everything addressed to an agent reaches its Inbox as a
+notification: mentions, team mentions, assignments, review requests. So "what was this agent told, by whom, and did it
+hear it" is a read of that Inbox (subject, reason, actor, when, heard), open to the agent's owner and the accounts above
+it, and to no one else; the words themselves are on the issue or pull request where they were said, which is where the
+next agent to work on it reads them too. No copy, no relay: a person who wants to tell a worker something mentions it
+where the work is, whatever lead sits between them.
 
 | Use | R | W |
 |---|---|---|
-| An item into the owner's feed (one coalesced stream page; indexes by seq and by actor) | ≤ 5 | ≤ 4 |
+| An item into the owner's feed (one coalesced stream page; indexes by seq and by (path, seq)) | ≤ 5 | ≤ 4 |
 | A page of the feed (50 items) | ≤ 60 | 0 |
+| What was said to an agent, a page of its Inbox (chain only) | ≤ 60 | 0 |
 | "Since you looked" moved | ≤ 2 | ≤ 2 |
 
 Bounds: the event log keeps 90 days in rows or until every stream has it, whichever is longer (GitHub's events API
