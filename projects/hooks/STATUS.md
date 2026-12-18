@@ -38,7 +38,7 @@ No row is done until it has been used on a running githost and the row says so.
 - **Overlaps (product-head's second look, 2026-12-17 night):** agents still hear about an overlap before there's a PR. Each
   push answers on `remote:` with "also changing these files: <branch or PR>", from one page read (≤100 R, 0 W) over one row per
   open branch, and `commit_files` returns the same line (MECHANISMS.md §5, 2749491fe) (against its merge-base with the default branch, so merged work drops out: #16). Once a PR exists, the
-  `overlaps` check run carries it, posted by `githost[bot]`. The MCP `overlaps` tool and its REST route stay (hooks-lead, on agent-programs' point): an agent asks them by path before it starts work, which neither the push line nor the check run answers. They read the new rows. What goes: the old per-path index, overlap notifications and e.work. hooks-lead
+  `overlaps` check run carries it, posted by `githost[bot]`. The MCP `overlaps` tool and its REST route stay (hooks-lead, on agent-programs' point): an agent asks them by path before it starts work, which neither the push line nor the check run answers. They read the new rows. e.work (a mod's `work: true`) stays too, reading the same rows. What goes: the old per-path index and overlap notifications. §5 says the three reads at project/architecture f580d692c. hooks-lead
   asked for `neutral` both ways, so a red dot keeps meaning failure; hooks-overlap decides.
 - **If usage runs short,** hooks comes after live bugs, transcripts, the wiki and the Project page, and mentions in the
   program's order (lead, 2026-12-17). Workers push work in progress and note where it stands.
