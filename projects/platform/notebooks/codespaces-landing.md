@@ -6,6 +6,12 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 ## Where it stands
 
+**2026-12-17, evening (usage may stop):** Both branches are pushed. Landing 1 (`platform/codespaces-1`) has passed
+typecheck and lib's tests. Its repo vitest and its walk (tests/system/walk-devcontainer.ts on `platform/agent-containers-1`,
+with the Linux githostd from scripts/agent-githostd.ts) were queued, and platform restarts killed them twice. **Next:** run
+both, then send landing 1 and the stand-in to platform-head with the walk. After that comes landing 2, the server side
+of `machine` and `idle_timeout_minutes` and the Codespaces REST, once agent-life-1 is on main.
+
 - **Landing 1, `platform/codespaces-1` (githost):** cs-devcontainer/1 merged onto main. Pushed, **not yet tested.**
   The machine's disk filled (2026-12-17), so pnpm install and tests are held until there's space.
 - **The agent-container stand-in, `platform/agent-containers-1` (githost):** pushed and typechecked, not walked yet.
