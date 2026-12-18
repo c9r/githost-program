@@ -15,13 +15,19 @@ main, and **not yet seen in a browser**:
 4. Text, number, date and iteration cells are edited in place, as a single select's are.
 5. Add item takes `owner/repo#12` or an issue's or pull request's address, else makes a draft.
 
+Two more are on branches of their own, to land after those five:
+- githost `proposal/views-work/6`: the Project header's "⋯" (Workflows, Settings, Make a copy) and a breadcrumb to the
+  owner's Projects.
+- githost `proposal/views-work/7`: Slice by (a panel of a field's values beside the view) and Field sum (number fields
+  totaled in group and column headings), both unsaved changes in the address until saved. It also makes a view's PATCH
+  send only what changes: it sent `sliceBy: null` for "leave it", which cleared the slice when a view was renamed.
+
 **Checked:** unit tests for the forms and the address; types of web and its .astro pages (0 errors); roadmap-ux/5's
 own test. Repo's tenant-domain "counts the owner's agents' events" fails on plain main (1c5f4a50e1) as well.
 
 **Next:** use every action signed in on the shared seeded githost at 390 and 1440, light and dark (tools/shots.ts), and
-send parity-audit each P row with its SHA and shots. Then: the header's "⋯" to project-tools' pages; moving a view left
-and right (projects-api's `ViewPatch.after`); archive and the archived list (projects-api's `is:archived`); slice by;
-field sums; GitHub's `#` picker in Add item.
+send parity-audit each P row with its SHA and shots. Then: Insights in the header's "⋯" once its page is on main; moving a view left
+and right (projects-api's `ViewPatch.after`); archive and the archived list (projects-api's `is:archived`); GitHub's `#` picker in Add item.
 
 **The file-backed board** stays until the P rows are re-checked, MCP works on database Projects, and this program's own
 issue files have moved. Its rows R3–R19 need their database equivalents named to parity-audit.
