@@ -57,3 +57,32 @@ auto-response the same way (to check in the walk).
 - Next, in order: green the domain tests; api's `GET /api/runner/channel` passing the upgrade through; githostd's
   socket client (self-hosted only, take kept for containers); then runs-on and overflow at start (auth's pickRunner
   asks the RunnerQueue whether it's online and has room, 1 subrequest, 0 W); then the walk with githostd native.
+
+## 2026-12-18: decisions since (with agent-life, delivery, githostd-edge)
+
+- **The watch alarm only while it matters.** agent-life pointed out 12 W/h per connected idle computer is against rule
+  3's 0 W per idle hour. Changed: the recurring 5-min watch runs only while the computer has a running session or a held
+  job (active agent-hours, where a death has to flip sessions within ~5 min). Idle, its socket's staleness is checked
+  lazily wherever something asks whether it's online (placement, offer, view). Idle computer: 0 W/h.
+- **Report stays HTTP**, on change only (githostd-edge drops the 240 s keepalive report for socket holders once this
+  lands). untaken-actor's in-touch becomes `online || seen recently` (mine, in this landing).
+- **Lost moves carry agent-life's cause** `machine-lost`, message "its computer went offline", once moveSession takes
+  status/cause (agent-life's landing).
+- **Wakes coalesce already** (one waiting wake per session); a wake queued while offline waits for the reconnect, which
+  delivery confirmed is right.
+
+## runs-on and overflow: the design
+
+- **The setting lives on the agent at its owner's Account** (auth, agents table): `runs_on` = a runner id of the owner's
+  (their computer) or `githost` (the cloud), and `overflow` (bool). Default: githost's cloud where the owner has a
+  Claude key, else their most recently seen computer, which is today's pick. A start naming a runner overrides it.
+- **Placement at each start, one path** (session-ops `pickRunner`): the Account's pick answers the runner (setting or
+  named), as today. For a computer, the start then asks its RunnerQueue `GET /placement` → `{online, room}` from memory
+  (open push socket, fresh ping; capacity − busy): 1 subrequest, ≤ 3 R, 0 W. Online with room → there. Otherwise, with
+  overflow on and a cloud available → the agent's container, and the session records why ("offline" | "full"). With
+  overflow off → it still queues on the computer (it starts when the machine is back), the start's answer says
+  `placed: {runner, waiting: "offline"}`, and agent-life's reach fact gets cause `start` (its existing 60 s rule) so the
+  person is told; never a silent wait.
+- **Where it runs and why is shown** from what the start recorded (session `runner` + `placed_why`), on the agent page
+  and Agents list: "on studio laptop", "in the cloud: studio laptop is offline". That's the web's; I'll give the fields.
+- Unchecked: that agents-routes/agent-life aren't also adding a placement column to sessions (asking before I add it).
