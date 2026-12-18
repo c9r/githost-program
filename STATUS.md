@@ -36,7 +36,7 @@ costs, and a new key for downloading backups.
   transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
   repository's visibility. A system test holds it (platform-head).
 - **Decisions and Standing are removed,** because the owner asked (decisions-out): an open question is a message, a
-  comment, an issue, a mention or a review request. Nothing else follows from that; see "What leaves githost" above.
+  comment, an issue, a mention or a review request.
 - **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
   issues are better for what should last and be seen. It's a preference, and nothing enforces it.
 - **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
@@ -48,7 +48,8 @@ costs, and a new key for downloading backups.
   and runner.
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
   2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
-  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user
+  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); mods stay whole,
+  and workflows are for work that needs a machine; an agent's status becomes its GitHub user
   status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
   starts machines itself (githost#146); an agent's liveness is a codespace's lifecycle, with no exemption for any channel
   (githost#145, projects/architecture/liveness.md).
