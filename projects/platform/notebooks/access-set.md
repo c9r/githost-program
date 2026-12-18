@@ -5,7 +5,12 @@ projects/product/access.md. Where things stand is at the top; the reasoning unde
 
 ## Where it stands
 
-- Plan written (below). access-1 in progress on githost `platform/access-1`.
+- Plan written (below). access-1 in progress on githost `platform/access-1` (pushed, typechecks, untested):
+  reach 0022 (paths, `agent_all`, `withdrawals`, conversion of org grants and chain-inherited roles), the agent
+  rank by its own rows capped by marks (`reach-sql.ts` agentRank; chain walk, GRANT_RANK and shut_out no longer
+  rank), `access-set-sql.ts`/`access-set-ops.ts` (path, mark, paged cascade `reach/withdrawn`), removal and
+  lowering cascade in `reach-ops.ts`. Next: "all of" routes, tests (rank, cascade, conversion), rows measured,
+  then hand to platform-head.
 - Took parity rows #12 (statuses readable by everyone the agent works with) and #13 (shut-out list goes) from
   parity-land. Their branches to read: proposal/plat-actors/shutout-gone-1, remove-role-1, statuses-open-1.
 - Path encoding: `packages/lib/src/creator-path.ts` (agents-routes, on main a848110eef), shared with the listing row.
