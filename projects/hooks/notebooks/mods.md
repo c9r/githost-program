@@ -483,9 +483,15 @@ and pre-receive. What the rebuild builds on:
    Revisit when assignment starts an agent: `start: {assignee|reviewer}` may become plain assignment.
 5. **A mod's @mention wakes an agent.** Today it doesn't (read in the code, not run): a hook's comment is written
    with no mentions and stored as waiting, and a notice is sent with reach `send`, which the wake query leaves out.
-   The plan: both count as a mention and wake, as anyone's does, but never the agent that set the hook off, and at
-   most 10 an hour for each hook, after which they wait for the agent's next pause and the run says so. The cap is
-   needed because hooks not hearing hooks doesn't stop two hooks that have two agents wake each other.
+   The plan: both count as a mention and wake, as anyone's does, with nothing asked about who answers for the mod,
+   since anyone who can comment can already wake an agent by mentioning it (auth's wakeCheck asks only about its
+   session, its budget and its owner's Claude limit). A wake spends the agent's budget, and two hooks could have two
+   agents wake each other all day, which hooks not hearing hooks doesn't stop. So:
+   - never the agent that set the hook off;
+   - at most 10 an hour for each hook, then they wait for the agent's next pause;
+   - never an agent with no budget, as for a start, so a budget always ends it. The mention is delivered, and the run
+     says "delivered; didn't wake <agent>, which has no budget". The guide says so too, since anything else
+     addressed to an agent wakes it.
 6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
