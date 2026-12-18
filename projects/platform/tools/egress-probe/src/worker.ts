@@ -5,6 +5,9 @@
 //   http   http://probe.internal/o        intercepted (interceptOutboundHttp) into Source
 //   https  https://probe-tls.internal/o   intercepted (interceptOutboundHttps), as githost's key door
 //   net    https://<this Worker>/o        straight out to the internet, as the backup's 07:27 upload
+//   relay-bare / relay-sized / relay-star   https, intercepted: the Worker fetches a body from its own public
+//          URL and passes it back bare, through a FixedLengthStream, or through a copying TransformStream and
+//          a FixedLengthStream, as githost's key door does. Download only.
 //
 // Every 1 KiB block of a body starts with its index and the body's seed, so a moved block names
 // where it came from. Source checks what the Container uploads and the Container checks what it
@@ -121,10 +124,54 @@ async function bodies(req: Request, env: Env, path: string): Promise<Response> {
   return new Response("no", { status: 405 });
 }
 
-/** The intercepted hosts: http for probe.internal, https for probe-tls.internal. */
+/**
+ * A body from the internet, passed back as the key door passes one (key-egress.ts → hidden.ts): fetched by
+ * the Worker from this Worker's own public URL, then handed to the Container bare, through a
+ * FixedLengthStream, or through a copying TransformStream and a FixedLengthStream (the door's whole chain).
+ */
+async function relayed(req: Request, env: Env, how: "bare" | "sized" | "star"): Promise<Response> {
+  const url = new URL(req.url);
+  if (url.pathname !== "/o" || req.method !== "GET")
+    return new Response("not found", { status: 404 });
+  const origin = await env.PROBE.getByName("one").origin();
+  const up = await fetch(`${origin}/o${url.search}`, {
+    encodeResponseBody: "manual",
+  } as RequestInit);
+  if (how === "bare" || up.body === null) return up;
+  const headers = new Headers(up.headers);
+  let body: ReadableStream<Uint8Array> = up.body;
+  if (how === "star") body = body.pipeThrough(copying());
+  return new Response(
+    body.pipeThrough(new FixedLengthStream(Number(up.headers.get("content-length")))),
+    {
+      status: up.status,
+      headers,
+    },
+  );
+}
+
+/** What hidden.ts's starring does to bytes with no key in them: each chunk copied, held back by none. */
+function copying(): TransformStream<Uint8Array, Uint8Array> {
+  return new TransformStream({
+    transform(chunk, out) {
+      const bytes = new Uint8Array(chunk.length);
+      bytes.set(chunk);
+      out.enqueue(bytes);
+    },
+  });
+}
+
+/**
+ * The intercepted hosts: http for probe.internal, https for probe-tls.internal (bodies made here), and the
+ * relays, https all: relay-bare.internal, relay-sized.internal, relay-star.internal (bodies fetched).
+ */
 export class Source extends WorkerEntrypoint<Env> {
   override async fetch(req: Request): Promise<Response> {
-    const path = new URL(req.url).protocol === "https:" ? "https" : "http";
+    const url = new URL(req.url);
+    if (url.hostname === "relay-bare.internal") return await relayed(req, this.env, "bare");
+    if (url.hostname === "relay-sized.internal") return await relayed(req, this.env, "sized");
+    if (url.hostname === "relay-star.internal") return await relayed(req, this.env, "star");
+    const path = url.protocol === "https:" ? "https" : "http";
     return await bodies(req, this.env, path);
   }
 }
@@ -146,6 +193,8 @@ export class Probe extends DurableObject<Env> {
     if (c.running) return "running";
     await c.interceptOutboundHttp("probe.internal", this.ctx.exports.Source);
     await c.interceptOutboundHttps("probe-tls.internal", this.ctx.exports.Source);
+    for (const host of ["relay-bare.internal", "relay-sized.internal", "relay-star.internal"])
+      await c.interceptOutboundHttps(host, this.ctx.exports.Source);
     c.start({
       image: c.images.base,
       enableInternet: true,
@@ -158,6 +207,11 @@ export class Probe extends DurableObject<Env> {
   }
 
   /** The Container stopped and started again: to run a new probe.ts after a deploy. Counts are kept. */
+  /** This Worker's public URL, as /start was called at. */
+  async origin(): Promise<string> {
+    return (await this.ctx.storage.get<string>("origin")) ?? "";
+  }
+
   async restart(origin: string): Promise<string> {
     const c = this.ctx.container;
     if (c === undefined) return "no container";

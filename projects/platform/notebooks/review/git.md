@@ -6,6 +6,18 @@ finding goes to its owner, who decides the fix; the outcome is recorded here.
 
 ## Open now (rev-wire, 2026-12-16 17:15 UTC)
 
+- **From 2026-12-17, every review asks which mechanism the change is a case of**
+  (projects/architecture/MECHANISMS.md on project/architecture, via platform-lead).
+  - Four things send a change back with that question: a page reading a DO directly, a reason
+    outside the reasons table, a new store, or a vendor branch. So does any departure from GitHub's
+    name and shape where GitHub has the thing.
+  - When it's unclear, ask architect.
+  - Passes already given keep their pass.
+- **door/2 (web's handling of a deploy changeover)** (2026-12-17).
+  - It retries only on a 503 `claims-*` with Retry-After, once, waiting at most 5 s at verify and in
+    withGrant. The page answers 503 with Retry-After, Refresh and no-store.
+  - To change: a POST refused by the changeover wasn't saved, yet the page says "nothing you need to
+    do" and Refresh reloads with GET. For a non-GET, say the change wasn't saved and leave out Refresh.
 - **plat-fetch media-types-1 (raw, text, html and full bodies, and X-GitHub-Media-Type's param): passes**
   (2026-12-17).
   - `body_text` from the rendered HTML's text is close to GitHub's.

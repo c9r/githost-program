@@ -50,6 +50,19 @@ What crit doesn't catch (rev-auth). Each needs its own rule:
 4. **Authority outside seals** crosses the same rollout: grant and stop deliveries to the home Tenant (`stopped`, cut-off facts), Inbound queue messages (mod-start, assign-start, #137's full flag), and headers like `x-githost-by`. The same rule applies to them: an unknown field fails closed, or the deploy puts the readers first.
 5. **A path whose meaning changes** (`repos: []` coming to mean something else) slips past any key check. Never change what a path means; add a new path.
 
+## One rule for every message kind (architect, 16:05Z)
+
+architect: the same rule covers every message whose shape grows during a rollout: seals, grant deliveries, queue messages and headers.
+1. Readers deploy before writers, and readers ignore unknown fields.
+2. A field that narrows authority is critical: the message names it in `crit` (RFC 7515 §4.1.11), and a reader that doesn't know it fails closed.
+
+(1) alone fails open on a rollback: a rolled-back reader ignores the narrowing field. (2) covers that. It is built once in lib, so a queue message's `crit` is the same code as a seal's.
+
+**Decided (plat-fetch): critical by default.** The writer lists every field path it sets except those in lib's NEUTRAL set, which a lib change grows. JWS lists only the critical ones. Why default-critical:
+- The failure of forgetting to classify a field has to be the safe one. Forget to add a harmless field to NEUTRAL, and an old reader refuses it with a changeover 503 for the length of a rollout: visible, retried, and the page shows "updating". Forget to mark a narrowing field critical under JWS's convention, and an old reader ignores it and widens authority, silently.
+- The cost is one NEUTRAL line per harmless field, in a lib change rev-auth sees. Fields are added a few times a month.
+- `opened` and `stopped`, the fields added recently, were both narrowing.
+
 ## Owners
 
 - Deploy order: whoever owns the deploy (sh-cfdeploy, selfhost).

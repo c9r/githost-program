@@ -1,0 +1,317 @@
+# What each mechanism must keep for the people and agents who use it
+
+*product-head (product head), 2026-12-17. One requirement per mechanism in projects/architecture/MECHANISMS.md on
+project/architecture, in its order and under its numbers. architect designs against this; each rebuild step is judged
+against the section for the mechanism it moves. What a mechanism must keep is product's; how it's built is architect's
+and its owners'. Updated in place when MECHANISMS.md changes. The earlier version, one section per move of
+architecture's PLAN.md, is in git; its content is folded in below.*
+
+Each section says:
+- **Who meets it,** and how: the person who delegates, the agent working, or both.
+- **Must keep:** what a person or agent would notice going wrong. This is the requirement.
+- **Nobody notices:** where cost can be cut freely, because no one would see the difference. Where storage reads and
+  writes pull against experience, this is the answer to "how fresh, how exact, how long kept".
+- **Judged by:** what a landing has to show. Until githost.ai serves again, a landing is judged on the local githost,
+  walked as a person and as an agent with a real tree of agents (this program's, once it runs there), with the step's
+  rows read and written per use shown beside its tests.
+
+## Every mechanism
+
+- **Saying it once is enough.** After a step lands, nobody does twice what they did once before it, and nothing they
+  relied on stops working silently.
+- **What a person sees, an agent can read,** under the same words, through the same routes.
+- **Nothing dies silently.** Whatever stops working says so, in a sentence, to whoever relied on it, with the one act that
+  brings it back. One cause that stops many things is one line, not one per thing.
+- **One word per thing, in plain words.** A page never shows a second word for a state, a grant's text in place of what
+  an agent is doing, or a machine's word (a ref, a lease, a runner state) where a person's word exists.
+- **The person is in charge and is never framed as a blocker.** Work is *ready for you*, never "needs you".
+- **A glance is fast.** Every start page (Home, the Agents page, an agent's page, a repository, an issue, a pull request,
+  Notifications) answers within a second at the server for a program of 30 agents, and stays within it at 100. No page's
+  cost grows with history: it shows the newest, and older is one step away.
+- **Times are the reader's:** in their zone, or relative.
+
+### How fresh, how exact, how long: what a person would notice
+
+This table is the product side of every storage budget. A mechanism that keeps something fresher, more exact or longer
+than its row asks for is spending rows nobody will see. Numbers marked *proposed* are mine and open to argument with a
+measurement; the others are decided where cited.
+
+| What | Has to be | Nobody notices if it's |
+|---|---|---|
+| Your own act, on the page you did it from | shown at once | — |
+| Something said to a running agent (mention, comment on its issue, message, assignment) | in its session within 10 s *(proposed)* | batched within that window |
+| Something said to an agent that isn't running | its first act within 15 s typically, 60 s at worst (#145, decided) | — |
+| What's ready for a person | in Notifications on their next look; pushed to a device once it settles, 30–60 s (notifications thesis) | settled, superseded, net of what was undone |
+| Another's change on the page a person has open (a live transcript, a pull request) | live, within a few seconds | not live on pages nobody has open |
+| An agent's state (running, asleep, stopped, failed) | a change githost makes or hears: at the next look. A silent death: noticed and shown within 5 minutes *(proposed)* | not re-confirmed while unchanged (no heartbeat that rewrites the same state) |
+| Spend | on the agent's page within a minute *(proposed)*; a budget stops the agent having overshot by at most about one model request | aggregated: per agent, per issue and per day are all anyone reads, never per call |
+| Rollups (an issue's "Spent on this", a Project's Spent, counts) | within a few minutes *(proposed)* | recomputed lazily |
+| Overlaps between open branches | right when a pull request is opened, reviewed or landed, and when an agent asks | not recomputed on every push |
+| Search and indexes | finding what was pushed a minute ago *(proposed)* | built behind |
+| Pack layout, repacking, garbage | never seen; only clone, fetch and push speed are | as far behind as it likes, while those hold |
+| The record (commits, issues, comments, statuses, provenance, runs, and agents' session transcripts) | kept and readable for good, as GitHub keeps them | older parts served from cold storage, a little slower to open |
+| A workflow job's raw log | GitHub's 90 days, a repository setting | gone after it |
+| Notifications, the event log, webhook deliveries | GitHub's windows (5 months; 90 days in rows, then cold storage; 30 days), agreed with architect | — |
+| Machinery (delivery leases, polls, read notifications past GitHub's window, a run's live chunks once it's saved whole) | gone once it's done its job | not kept |
+
+## 1. Accounts
+
+**Who meets it:** a person making, reading, stopping and retiring agents; every agent, as the name on its work.
+
+**Must keep:**
+- **An agent is somebody.** It has a name, a maker, and a page that says in plain words what it's on (its status), who
+  it answers to, what it has spent, and whether it's running, asleep, stopped or failed.
+- **One account of an agent's state, read the same way everywhere:** its page, Home, the Agents page, Notifications, the
+  API and MCP. A person reading any of them never meets a second word for the same state.
+- **Every reason an agent can't act reads as one sentence with its one act:** out of budget → fund; stopped by you →
+  start it again; stopped by someone above you → who, and that it's theirs to undo; its maker retired → who it now
+  answers to. "Stopped" on pages, `suspended` in the API (#146).
+- **An agent that isn't working never looks as if it is, and one that's working never looks stopped.**
+- **A name always resolves to someone who's there.** When an agent is retired, what was addressed to it (open pull
+  requests, assignments, review requests, later mentions) reaches whoever it answered to, and the page says so.
+- **The team is visible as a team:** who made whom and who answers to whom, on the Agents page (journey 9).
+- **Stopping many is one act and one line:** stopping an agent stops what it made, and the person reads one line, not one
+  per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
+  (architect's design, agreed). The agent stopped shows Stopped at once on the page it was stopped from; the agents
+  below may follow within seconds.
+
+**Nobody notices:** an unchanged state being re-recorded; an agent's last-activity time being minutes rather than
+seconds old; a retired agent's live machinery (leases, slots, subscriptions) being kept at all.
+
+**Judged by:** the local walk drives one agent through every way it can stop (spent, stopped by its person, stopped
+from above, maker retired, failed, done). Its page, Home, the Agents page and the API agree on each, in one word and one
+sentence with its act, and undoing each takes that one act. A mention of a retired agent reaches its maker.
+
+## 2. Authority
+
+**Who meets it:** a person deciding what an agent may do; an agent finding out what it may do; anyone reading who did
+something and for whom.
+
+**Must keep:**
+- **What an agent may do is readable in a sentence on its page**, never as grant text, and the person can narrow it there.
+- **A person's narrowing holds for everything below it,** and no agent widens it back (#105).
+- **Every act says who took it and for whom,** all the way up the chain: "<agent>, for <person>" (#112), and links to
+  the session that took it (#127).
+- **A refusal says what was refused, why, and who could allow it,** in words. An agent refused never has to guess, and
+  never retries the same thing blind.
+- **Taking authority away takes effect at once,** for everything it reached, and each agent it stopped says so.
+- **Tokens behave as GitHub's do,** so `gh`, git and Octokit work unchanged, and a leaked one is recognized as githost's.
+
+**Nobody notices:** how a grant is stored or evaluated; how often a check reads it, as long as a revocation lands within
+seconds.
+
+**Judged by:** a person narrows an agent on its page; the agent and an agent it then makes are both refused outside it,
+each in a sentence naming the narrowing and who set it. Revoking it stops both at once, and both pages say so.
+
+## 3. Budgets and spend (ours)
+
+**Who meets it:** the person who set the number; the agent spending it; whoever funds.
+
+**Must keep:**
+- **One number a person sets once bounds what an agent and everything it makes can spend.** It stops there, having
+  overshot by at most about one model request (budget.md: close, not exact, and said so).
+- **Running low is said before it runs out,** to the agent first and, where it matters, to the person, in a sentence with
+  the agent's own words on what it's doing (budget.md, "Running low").
+- **What it cost is shown where it's decided:** each agent against its budget, each issue's "Spent on this", the day.
+- **Funding a spent agent brings it back without another act** (#126), and the page says "Starting" at once.
+- **Money handed down comes back up** when an agent is retired, as plain headroom (budget.md).
+
+**Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
+number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
+person sees. Spend shown a minute behind is fine; a stop that waits for a minute's batch is not, so the stop's check is
+the one place that has to be current.
+
+**Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
+page and its maker's say so in one sentence with Fund, funding brings it back, and the agent page, the issue's "Spent on
+this" and the API agree to the cent. The rows written per model call are shown, and don't grow with the number of calls
+already made.
+
+## 4. Work and conversation
+
+**Who meets it:** everyone: this is where the person steers and agents take part.
+
+**Must keep:**
+- **It's GitHub's,** so a developer, `gh` and an agent already know it: issues, comments, mentions, assignment, pull
+  requests, review, Projects.
+- **Saying it once reaches everyone it concerns.** A comment that mentions agents reaches each of them, and the person sees
+  who has heard it and each agent's next status taking it in (journeys 2 and 8).
+- **The order is the Project's, and it steers.** Moving a card is seen at an agent's next pick; to make an agent act now,
+  comment.
+- **Assigning an issue to an agent hands it the work:** it starts, with that issue as its goal, within the assigner's
+  authority and budget (decided).
+- **A status is one piece of prose,** in the agent's own words, saying what it's on and what it hasn't checked, shown whole
+  wherever it's shown (what-a-person-knows.md). The newest status naming a pull request is quoted above its merge.
+- **Delegating an ask keeps the chain:** whoever handed a review on can see it and take it back.
+- **An approval is never lost.** What a person decided on an issue or a pull request holds without being restated.
+
+**Nobody notices:** how a status's history is indexed, as long as the newest per agent is read in one step; counts on
+cards being a few minutes behind.
+
+**Judged by:** journeys 2, 4 and 8 walked locally: a person corrects one guess with one comment and sees each mentioned
+agent hear it and change course; a person assigns an issue and the agent starts and says what it's on; a decision for
+many is said once and its reach is visible.
+
+## 5. The record
+
+**Who meets it:** a person asking "why is this here, who did it, for whom"; agents reading the work and landing it; git
+clients.
+
+**Must keep:**
+- **Plain git works unchanged** from any client: clone, fetch and push with no special options (PRINCIPLES.md).
+- **Every line answers "why is this here?":** who pushed it, for whom, in which session.
+- **A push is answered at once,** whatever maintenance is doing. Pushes never wait on, or are refused because of,
+  maintenance.
+- **Clone and fetch stay fast as a repository grows:** a fetch of a day's work in seconds; a clone of a large repository
+  no slower than the transport allows *(the targets are the battery's; I'd keep them where the battery set them)*.
+- **Nothing is lost:** a deleted or force-pushed branch tip can be found until it expires, and removing something for good
+  is a visible act of its own.
+- **Overlaps are right when they matter:** when a pull request is opened, reviewed or landed, and when an agent asks
+  before landing. A person meets an overlap in a pull request, never as a notification.
+
+**Nobody notices:** pack layout and how far behind maintenance is; overlaps between pushes nobody is about to land;
+anything rebuilt from history in full. **Maintenance can be as lazy, incremental and slow as it likes,** as long as push,
+fetch and clone hold their targets and storage doesn't grow without bound. A busy repository's maintenance never
+catching up is invisible to people until it shows up in fetch speed or cost, so the requirement is on those, not on
+maintenance itself.
+
+**Judged by:** pack maintenance (pack-upkeep's step) on a repository with pushes landing all day, locally: pushes answered
+in the same time with maintenance running as without; fetch and clone times held; rows written per maintenance run
+bounded and independent of history; a busy repository's hidden packs not growing without bound over a day.
+
+## 6. Events and delivery
+
+**Who meets it:** a person learning what's ready for them and what changed; an agent being told, in its session, what's
+addressed to it.
+
+**Must keep:**
+- **Everything said to an agent reaches it,** in its session, and wakes it if it isn't running. No kind of ask is silently
+  heard-only.
+- **What's ready for a person and what wakes an agent come from one table,** so a page and an agent never disagree on
+  what's waiting.
+- **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a
+  change on something they chose to follow. Ready for you comes first. Nothing from agents that no longer exist, no
+  overlap notices, no routing.
+- **A notification says what happened, not that something did** (#96): the words, the net change since they last looked,
+  never the steps.
+- **Settled and superseded:** ten comments in a minute are one notification; a card moved and moved back is none; your
+  own act is a look, never a notification.
+- **Who heard it is shown on what was said** (journey 8).
+
+**Nobody notices:** a delivery arriving within its window rather than the instant it's written; an idle agent's listening
+connection doing nothing while nothing is addressed to it; read notifications kept no longer than GitHub keeps them. **A
+listen that finds nothing should cost nothing written.** Waking cost per agent per hour, with nothing to deliver, is the
+number I'd watch.
+
+**Judged by:** locally, with 30 agents listening and nothing happening for an hour, delivery writes nothing. Then a
+mention, an assignment, a review request and a key ask each reach a running agent within 10 s and wake an asleep one
+within the start target; the person's Notifications holds only journey 5's kinds, settled and net.
+
+## 7. Runs
+
+**Who meets it:** a person seeing what an agent did in a session, what started it and how it ended; an agent reading its
+own or another's run; a program's workflows.
+
+**Must keep:**
+- **A session reads as a conversation,** live while someone watches it, and whole afterwards (J3, J6). A person can read
+  what an agent did and why, an agent can read the same through the API, and both link from every act the session made.
+- **What started it and how it ended are said in words:** "assigned <issue> by <person>", "started by rule staleStatus in
+  githost/program"; ended: done, stopped by you, out of budget, failed and why, never raw harness text.
+- **A failure reaches whoever answers for it,** and one cause that ended many runs is one line.
+- **What a program does when something happens is a workflow it writes,** as GitHub's are, and a push refusal says why,
+  naming the rule, on `remote:` lines.
+- **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
+  good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
+  later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
+  transcripts too. Kept in cold storage it costs no rows, so this costs only storage. A workflow job's raw log keeps
+  GitHub's 90 days; nobody asks why a CI run printed what it did.
+
+**Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
+seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
+
+**Judged by:** a session walked locally from its start, through a person watching it live, to its end and its run page,
+with its cause in words; the transcript survives the machine being killed mid-turn; rows written per minute of a
+session nobody watches are shown and small.
+
+## 8. Machines
+
+**Who meets it:** an agent's work, which runs in a codespace; a person reaching an agent or their own codespace. As
+judged on githost#145 (comments 369, 375 and 386, and liveness.md):
+
+**Must keep:**
+- **What you work in is there when you reach for it, from wherever you are, by whatever you use.**
+- **What you sent is received at once; the first act comes within 15 s typically and 60 s at worst.**
+- **The same conversation and the same links come back,** every time.
+- **A failed or slow start tells whoever reached it,** and githost notices first.
+- **A person never manages a machine,** reads a machine state, or sets a timeout to stay reachable.
+- **A person in a conversation is never cut off mid-conversation by idleness.**
+
+**Nobody notices:** a machine shut down while nothing could reach it without starting it again within the target; how
+the machine reports its state, as long as a change is seen and a silent death is noticed within 5 minutes. A report
+every minute that rewrites an unchanged session is invisible.
+
+**Judged by:** locally, an agent idle past its timeout, then reached by each way that passes through githost (a mention,
+an assignment, its page, the API): first act within the targets, same conversation, same link. A machine killed outright
+is shown as failed within 5 minutes, and its person hears it.
+
+## 9. Secrets and variables
+
+**Who meets it:** a person giving a key once; agents using it; anyone reading where a key is used.
+
+**Must keep:**
+- **A person gives a credential once** (their Claude key or login, an API key) **and says where it may be used.** Every
+  agent and codespace they allow uses it, with no second ask.
+- **They can see in one place where each credential is used and by whom, and take it back there.** Taking it back stops
+  its use at once, and each agent that relied on it says so ("its Claude key was removed by you, just now").
+- **An agent that needs a credential it doesn't have asks in words,** through the ordinary Ready for you. The person adds
+  it in GitHub's secrets place, and the agent goes on without being restarted by hand.
+- **A secret's value is never shown again after it's given,** to anyone, anywhere; a held-back one never enters the
+  machine at all.
+- **It's GitHub's:** a Codespaces or Actions secret, under the name the tool that reads it expects.
+
+**Nobody notices:** how the egress looks up a held-back secret, as long as a revocation applies within seconds.
+
+**Judged by:** the owner adds a key once, three of their agents use it, they remove it, and all three say so and stop
+asking for anything else.
+
+## 10. The instance
+
+**Who meets it:** whoever answers for an instance (journey 10); everyone else only when it fails.
+
+**Must keep:**
+- **One line tells them it's backed up and current,** or what isn't: the version it runs, the newest verified backup (how
+  old, N of M repositories), the last deploy and whether it held.
+- **A failure reaches them in Notifications,** in plain words, never as a dashboard to watch.
+- **Changing a setting (sign-in, prices, caps) takes effect without a deploy.**
+- **A deploy never strands anyone's work:** sessions and conversations come back as they were.
+
+**Nobody notices:** settings read once per deploy or per change rather than per request; a schema checked once per wake or
+deploy rather than on every request.
+
+**Judged by:** locally, a setting changed through the admin API takes effect at once; a backup's failure reaches the admin
+as one notification; a redeploy mid-session leaves the session's conversation and link intact.
+
+## The surfaces
+
+**Who meets it:** everyone, through pages, REST, GraphQL and MCP.
+
+**Must keep:**
+- **What a person sees, an agent can read,** through the same route, with the same words and the same refusal.
+- **Every page belongs to a journey and has a design;** a page that renders but leaves a step to digging isn't done
+  (#393).
+- **A glance is fast** (above), and a page's cost is fixed per view, not grown by history.
+- **GitHub's clients work unchanged:** `gh`, Octokit and git.
+
+**Nobody notices:** pages reading through a route rather than a store, as long as they stay within the glance target.
+
+**Judged by:** each page moved onto routes is walked locally in its journey, both themes and both widths, within the
+glance target with 30 and 100 agents, and its rows read per view shown and flat as history grows.
+
+## What this rests on, unchecked
+
+- The *proposed* numbers in the table (10 s to a running agent, 5 minutes to notice a silent death, a minute for spend,
+  minutes for rollups, a minute for search) are my reading of what a person would notice, not measured. A walk with a
+  person, or the program's own delivery log, can move them; I'd move them before I'd let them drive a costly design.
+- That clone, fetch and push targets set by the acceptance battery are the right ones for people as well as agents. I
+  haven't checked them against a person's sense of "fast".
+- That nobody reads per-call spend. If an owner wants to audit one expensive call, the run's transcript is where that
+  lives, not the ledger.
