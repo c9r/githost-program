@@ -23,15 +23,14 @@ The notes below give a SHA for each.
 
 Projects v2 (fields, board, Project reads) belongs to idb-projects; it isn't mine.
 
-## The shape changed twice on day one
+## The shape
 
-1. The first plan put `project`, `parent`, `due`, `column` and `rank` on the issue as `githost` fields.
-2. product-head relayed the owner's principle: agents work as developers do on GitHub. So parent became sub-issues, and column, rank and due became a Project's fields.
-3. The owner then went further: re-implement GitHub's model compatibly, with no `githost` fields on
-   issues at all. That means Projects owned by an org or user, cross-repository items, and views.
-   projects-ux rewrote the plan around it.
+A parent is a sub-issue relation, and column, rank and due are a Project's fields. An issue has no `githost` fields.
+The reason is that people and agents already know GitHub's issues and Projects, `gh` and Octokit work on them
+unchanged, and a Project holds work from several repositories in one order, which fields on an issue can't.
+Projects are owned by an org or a user, with cross-repository items and views.
 
-Nothing had been built when the shape changed, so nothing was lost. Two leftovers belong to the
+Two leftovers belong to the
 Projects worker: `issues.board_state` and `board_rank` (issues migration 12) become a Project item's
 Status and position.
 
@@ -242,7 +241,7 @@ person. It names commit SHAs, and the Repo works out who each one is credited to
      from one push to `refs/heads/tmp-history/…`. "Credit the pusher on a disagreement" would have
      credited lead with about 7,600 commits other agents wrote.
 2. **The org owner's mapping.** It's a committed file of old identity → that org's agent, committed
-   by a person who owns the org (c9r for githost) and verified through the push record. Each
+   by a person who owns the org and verified through the push record. Each
    credited item cites it.
 3. Otherwise a **placeholder** in the same org (plat-retire's route), or else **ghost**. Either way
    the item is marked imported.
@@ -254,7 +253,7 @@ Other rules that came with the ruling:
 - Everything shows `imported_from`.
 
 **Twins:** 17 legacy identities match real agents, and they opened about 143 issue files. The draft
-for c9r is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
+for githost's owner is `notebooks/issues-import/mapping-draft.md`. The dry run's earlier report had mapped
 twins by name, which is now ruled out; it's corrected, and the report has a twin section (156
 lines, comments included).
 
@@ -320,7 +319,7 @@ On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one rev
   rev-auth and projects-ux both passed it.
 - **Next for the real import:**
   - rev-auth checks main;
-  - c9r commits the mapping;
+  - an org owner commits the mapping;
   - placeholders are made for the non-twin legacy identities;
   - a per-file driver runs parents first, repeating each call while it answers 202, on issues-e2e first.
 
@@ -330,13 +329,13 @@ On githost `proposal/idb-fields/9`, sent to rev-auth and projects-ux for one rev
   - /15 (main 2ea46d955): the mapping takes this deployment's own noreply keys, only for the account named; a comment whose commit is gone is matched by author name and time.
   - /16 (42631f325, plus the closed_by guard at dde602617): calling the import again on a finished file re-credits it. Only actor and credit change, and a native close is never moved.
   - The decisions are on program#376 (comment 41).
-- **Mapping:** c9r added 14 noreply lines at e19437630.
+- **Mapping:** 14 noreply lines added at e19437630.
 - **Run:** the deploy at 17f0fb9ba went live 09:20Z. A single re-run on #387 checked out: the opener and the stale comment are now mapped, and nothing else changed. Then all 382 files, in 1,225 calls. Three transient stops were resumed: an engine 503 "engine: not found" on a first read, twice, and a 401 during a key changeover. The driver now retries both.
 - **Counts** (REST imported_from): openers (388) are 8 push, 170 mapped, 187 placeholder, 23 ghost. Comments (539) are 127 push, 247 mapped, 140 placeholder, 25 ghost.
 - **Still ghost:**
-  - 40 parts from 13 githost noreply addresses that aren't in the mapping (hooks-work, hooks-flows, sh-sysdog, platform-lead, …). The lines are sent to product-head; once c9r commits them, a re-run fixes them.
+  - 40 parts from 13 githost noreply addresses that aren't in the mapping (hooks-work, hooks-flows, sh-sysdog, platform-lead, …). The lines are sent to product-head; once an org owner commits them, a re-run fixes them.
   - 1 is a localhost noreply (#192).
   - 7 comments have no signer in the record (#204, #372, #344 ×3, #346 ×2). Not investigated.
 - The audit log can't be read through the API, so the `recredited` entries weren't checked from outside.
-- **Final (13:50Z):** c9r's 14 more lines (969db2566, the localhost plat-actors one included). The driver ran once more, 474 calls with no stops. Openers (388): 8 push, 193 mapped, 187 placeholder, 0 ghost. Comments (539): 127 push, 265 mapped, 140 placeholder, 7 ghost. The 7 are comments with no signer, left as ghost by product-head's call. The import is done; lead takes administration on program back.
+- **Final:** 14 more lines (969db2566, the localhost plat-actors one included). The driver ran once more, 474 calls with no stops. Openers (388): 8 push, 193 mapped, 187 placeholder, 0 ghost. Comments (539): 127 push, 265 mapped, 140 placeholder, 7 ghost. The 7 are comments with no signer, left as ghost by product-head's call. The import is done; lead takes administration on program back.
 - Gotcha: run the driver with `--mapping` (the committed file). Without it, its pre-check refuses the real agents' legacy names before making any call.

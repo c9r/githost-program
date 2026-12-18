@@ -151,7 +151,7 @@ waiting for that clone. Estimate: a cold start drops to about 15 s, launch inclu
    A snapshot (`snapshotContainer`, runner-kit's branch) is the other way to make a restore cheap: one restore of the whole
    rootfs instead of a file walk. Measure both against the breakdown and keep the faster.
 4. **The same link across a cold start.** `~/.claude/jobs` is already in the saved home, and githostd's wake already tries
-   `claude respawn` first. Whether respawn succeeds in a new container is unmeasured: the lead's link after c9r's wake today
+   `claude respawn` first. Whether respawn succeeds in a new container is unmeasured: a Remote Control link's behavior after a wake
    would say. I'll test it with a Remote Control session put through a Shutdown, and fix what fails.
 5. **The lease is the person's, and one person's agents reached from the app don't take it from each other.** Today the
    store gives the login to one container at a time (claude_login.rs: a 5-minute lease, renewed every minute). A second
@@ -182,7 +182,7 @@ Sequenced, from the mechanism's side:
 7. **The API reports the agent's machine as a codespace** (states, `idle_timeout_minutes`) under GitHub's shapes, where
    cs-rest is already building Codespaces' REST.
 
-### Across sessions (runner-cloud, from c9r's #145 comment 395)
+### Across sessions (runner-cloud, #145)
 
 A Remote Control link belongs to a Claude conversation. A resumed conversation reconnects to it (Claude Code's docs;
 githostd's wake uses `claude respawn`).

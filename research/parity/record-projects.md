@@ -18,8 +18,8 @@ through the API.
 model, 2 removals.
 
 Status words: **works**, **partial** (the "What's missing" column says what), **missing**, **never
-landed**, **removed** (gone, because the owner asked for it to go, or because something live, named in the row, does everything it did). Each gap row is tagged by kind: **lost** (the old path had it) or **new** (neither path
-had it: a GitHub feature the pages imply). The owner asked for lost before new.
+landed**, **removed** (gone for a reason stated on the merits in removals.md or the row: what it was for, who used it, why githost is better without it, and what does the job now). Each gap row is tagged by kind: **lost** (the old path had it) or **new** (neither path
+had it: a GitHub feature the pages imply). Lost comes first, because people had it or it was already built.
 
 ## The headline
 
@@ -112,15 +112,15 @@ had it: a GitHub feature the pages imply). The owner asked for lost before new.
 
 | # | Capability | Old path | Status | Evidence | What carries it now | Owner |
 |---|---|---|---|---|---|---|
-| X1 | Decisions on the record (ask, choices, "decided" pages, for-you) | record/Decided, DecisionChoice, ForYou, `ask_decision` | removed (the owner asked) | Their pages and the record's for_you were deleted before the baseline, on purpose; open questions are issues now (the Overview's "Open questions"). | An issue assigned to the person, answered in a comment. | collab |
-| X2 | Standing (an agent's order of its work) | `/<repo>/standing` | removed (the owner asked) | Its address answers a redirect to the Project's order, by design. | The Project's own order (P22). | design |
+| X1 | Decisions on the record (ask, choices, "decided" pages, for-you) | record/Decided, DecisionChoice, ForYou, `ask_decision` | removed (a review request, an assigned issue or a mention carries the ask) | Their pages and the record's for_you were deleted before the baseline, on purpose; open questions are issues now (the Overview's "Open questions"). | An issue assigned to the person, answered in a comment. | collab |
+| X2 | Standing (an agent's order of its work) | `/<repo>/standing` | removed (the Project holds the order) | Its address answers a redirect to the Project's order, by design. | The Project's own order (P22). | design |
 
 ## Counts
 
 52 rows. **works 24** (R1–R20, P4, P5, P14, P22), **partial 11** (R21, P3, P9, P10, P11, P12, P17,
 P18, P20, P21, P23), **missing 15** (P1, P2, P6, P7, P8, P13, P15, P16, P19, P24, P25, P26, P27, P28,
 P29; for P6, P7, P19 and P24 the API does part of it and the page none), **never landed 0**,
-**removed 2** (X1, X2, both the owner's ask).
+**removed 2** (X1, X2: issues and the Project do what they did).
 
 The gaps **lost** in the move: P6 New view, P7 the view menu, P8 Save, P9 the layout switch, P10
 group, P12 sort, P15 which fields show, P16 sums, P23's saved roadmap settings, P29 MCP for Projects,

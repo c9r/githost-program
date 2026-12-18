@@ -185,5 +185,5 @@ to a test receiver, but no row here depends on either.
 |---|---|---|---|---|---|
 | Watch a folder or a file from its tree page | changelog 2026-12-13 | works | Watch on `src` turned to "Watching". (What a watch delivers is notify's.) | | notify |
 | Settings › Mirror: push this repository to another host after every push | `settings/mirror` | partial | The page renders and explains itself, but a mirror needs a saved key, and pushing to an outside host can't be done from this machine. | Not exercised to the far side: someone with a key and an outside repository should push through it once. | platform |
-| "Where the work stands" (`standing`) | `standing` page | removed (the owner asked) | Its address redirects to the Project's order. Detailed in record-projects.md. | | collab |
+| "Where the work stands" (`standing`) | `standing` page | removed (the Project holds the order) | Its address redirects to the Project's order. Detailed in record-projects.md. | | collab |
 | The seeded busy repository (28 branches, releases, a protected release branch, the ref log, search) | — | works | Every code, settings and search page of `geo/atlas` and the seeded empty repository answered with its content. | | design |
