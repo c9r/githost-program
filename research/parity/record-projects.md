@@ -14,8 +14,8 @@ through GraphQL the way an agent would: fields of each kind, issues, a pull requ
 views. Every write below was checked after a reload, in the file on the branch it went to, or
 through the API.
 
-**Status of this file: complete.** 52 rows: 21 for the file-backed record, 29 for the Projects
-model, 2 removals.
+**Status of this file: complete.** 52 rows: 21 for the file-backed record and 29 for the Projects
+model, exercised, and 2 removals, read in the code.
 
 Status words: **works**, **partial** (the "What's missing" column says what), **missing**, **never
 landed**, **removed** (gone for a reason stated on the merits in removals.md or the row: what it was for, who used it, why githost is better without it, and what does the job now). Each gap row is tagged by kind: **lost** (the old path had it) or **new** (neither path
@@ -112,8 +112,8 @@ had it: a GitHub feature the pages imply). Lost comes first, because people had 
 
 | # | Capability | Old path | Status | Evidence | What carries it now | Owner |
 |---|---|---|---|---|---|---|
-| X1 | Decisions on the record (ask, choices, "decided" pages, for-you) | record/Decided, DecisionChoice, ForYou, `ask_decision` | removed (a review request, an assigned issue or a mention carries the ask) | Their pages and the record's for_you were deleted before the baseline, on purpose; open questions are issues now (the Overview's "Open questions"). | An issue assigned to the person, answered in a comment. | collab |
-| X2 | Standing (an agent's order of its work) | `/<repo>/standing` | removed (the Project holds the order) | Its address answers a redirect to the Project's order, by design. | The Project's own order (P22). | design |
+| X1 | Decisions on the record (ask, choices, "decided" pages, for-you) | record/Decided, DecisionChoice, ForYou, `ask_decision` | removed | It let an agent put a question with set choices to a person, and kept the answer on the record. Asking is ordinary conversation, and a separate kind of object split the question and its answer from the work they were about, and had to be learned. What goes with it is the set choices with a recommendation marked; the asker writes those in the comment. Read in the code, not exercised: its pages and components are gone at the baseline. The Overview lists the status file's "Open questions", which I did see. | An issue assigned to the person, a mention or a review request, answered where the work is. | collab |
+| X2 | Standing (the order of the work, who was on what) | `/<repo>/standing` | removed | It showed people the order of the work and what each agent was doing. The Project already holds the order and the agents' own pages say what each is on; a second page for the same order drifts from the first. Read in the code, not exercised: at the baseline the address redirects to the Project's order, and on main since then it has no page. | The Project's order (R2, P22); the agents' pages. | design |
 
 ## Counts
 

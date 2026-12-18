@@ -1,0 +1,40 @@
+# The scripts behind record-projects.md and accounts.md's live sessions
+
+Each script does something as a person in a browser, or as an agent through GraphQL, REST or MCP, and
+prints what came back. They print evidence to be read; none of them passes or fails. They were written
+against the demo story (`pnpm demo:system <workdir>` in githost) at the audit's baseline, so a page
+that has changed since may need a selector changed.
+
+Environment:
+
+- `SEED`: the demo's `<workdir>/seed.json`. The scripts act as ines, with its token and session.
+- `BASE`: the instance, by default `http://127.0.0.1:8811`.
+- `PLAYWRIGHT_CORE`: the `index.mjs` of an installed playwright-core. `PROGRAM_BROWSER`: the DevTools endpoint.
+- `PACE`: milliseconds before each GraphQL mutation, by default 1500. Without it, a burst meets
+  githost's secondary rate limit, for everyone on the same token.
+- Frames go to `$TMPDIR/frames`, which has to exist.
+
+Most of them write. Use a throwaway instance, and run them in this order on a fresh seed.
+
+| Script | What it does | Rows |
+|---|---|---|
+| `look.ts <path>…` | opens pages and lists their text and controls (`FRAME=1` keeps a frame) | any |
+| `file-views.ts` | the file board's views: new, save, rename, duplicate, move, delete | R4–R10 |
+| `file-board.ts` | its layouts, grouping, filter, roadmap drag, issue and project pages | R11, R14, R15, R18, R19 |
+| `file-columns.ts` | a column added, limited, described, deleted; puts Rate-limit back in Todo | R12 |
+| `file-card-menu.ts`, `file-card-keyboard.ts` | a card moved by its menu, and by the keyboard (← puts it back, → moves it on) | R13 |
+| `file-issue-and-project.ts` | an issue filed, a project started; then, on Project 1, an item moved to the top | R16, R17, P22 |
+| `record-api-and-mcp.ts` | the record through REST and MCP | R20, R21 |
+| `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
+| `project-model.ts` | its fields, items, values, views and settings through GraphQL | P6–P8, P17, P19–P21, P24 |
+| `project-link.ts` | the Project linked to atlas; a person's own Project | P2, P4, P28 |
+| `project-page.ts` | a draft, moves, filters, and the view's settings in the address | P9–P14, P18, P20, P21 |
+| `project-roadmap.ts` | #6's bar moved by keyboard and pointer; #6 needs both dates first | P23 |
+| `runner-report.ts` | the seeded runner's report, saying it keeps budgets | accounts.md, Agents |
+| `session-start.ts`, `session-answer-start.ts` | a budgeted agent started over MCP, and its runner's answer | accounts.md, Agents |
+| `session-life.ts`, `session-wake.ts`, `session-end.ts`, `session-start-page.ts` | goal, renew, stop; wake; end; a start from the page | accounts.md, Agents |
+
+`file-issue-and-project.ts` ends on Project 1, so its last two steps need `project-new.ts` and
+`project-model.ts` run first. `runner.ts` plays the seeded runner's side of the protocol, as the seed
+does: in the session scripts githost's side is real and the runner's answers are scripted. `lib.ts` and
+`mcp.ts` are shared.
