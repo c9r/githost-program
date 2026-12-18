@@ -68,13 +68,15 @@ queues for confirmation:** a goal met by evidence clears by itself, and the chai
 reopen the issue); a claim without a landing waits on nobody, it's just visible. An agent that finds its goal impossible
 says so in its status, the goal stays, and its chain sees it.
 - **At each turn's end, continue or rest.** The harness edge (githost's plugin as a Stop hook; githostd for any other
-  harness) reads githost: if the goal is met, it's cleared and the session hears why. If the agent has said, in a status
-  set since the turn began, what it's waiting on (a review, a gate, a person, an issue), it rests: the session goes quiet,
+  harness) reads githost: if the goal is met, it's cleared and the session hears why. If the agent has set a status since the
+  session last started or woke (so it has said where it stands since it was last told anything), it rests: the session goes quiet,
   sleeps per §8, and a delivery wakes it when that thing moves. Otherwise it takes one more turn, told "Your goal: …. Keep
   going, or set your status saying what you're waiting on." So waiting costs nothing, and the agent's own words, public to
   its colleagues, are what lets it rest. **Nothing new to learn:** "waiting on" is what its status says, in prose;
   "done" is the landed pull request or the comment. The hook needs no structure from either, only whether a status was
-  set this turn, so it's a command hook reading githost, not a model call.
+  set since the session woke, so it's a command hook reading githost, not a model call. That's one status per wake, not
+  per turn: an agent waiting an hour on what it said isn't running, so it's never asked again; one that was woken by
+  something new says where it stands once before it rests, which is the line a person reading the team wants anyway.
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
