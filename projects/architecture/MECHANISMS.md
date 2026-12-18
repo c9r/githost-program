@@ -109,7 +109,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       too; the hour's word to its supervisor catches one that stopped with work left.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
       asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
-      the session's `waitsUntil` means a usage limit and would show as one.
+      the session's `waitsUntil` means a usage limit and would show as one. A wake-up whose time the harness doesn't give
+      isn't something to rest on.
   - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
     ask whoever you're waiting on";
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
@@ -1196,11 +1197,14 @@ owners it left out, and the page's first line says so and doesn't say all is wel
    Each carries the goal or issue it's for, worked out as read 6 works out an outcome, and **the asker's own words**: the
    opening of the comment that asked, or of the pull request's description. An agent says there what it went ahead with
    ("Went with one price for every country"), because that's how it asks (§ "The goal"). So it's a sentence and not a
-   field. Many alike are one entry per kind and repository, so 100 trial pull requests are one. First come
+   field. The Inbox keeps a copy of those words that follows the original: edited when it's edited, gone when it's deleted.
+   The answer holds at most 3 of one kind in one repository and says whether there are others, so 100 trial pull requests
+   take one line and three choices in one repository can each be seen. First come
    those under what the person put first, in their Project's order, then results, then the rest. An entry goes when it's
-   answered, or when its pull request or issue closes. The answer carries no total, age or `blocking` count.
+   answered, marked done, or its pull request or issue closes; a mention also goes once they've read it, since it's often
+   only for information. The answer carries no total, age or `blocking` count.
 5. **When their last visit started.** The Inbox keeps three times on one row: when this visit started, when the one before
-   did, and when they were last here. A page opened 30 minutes or more after the last one starts a visit. Home counts
+   did, and when they were last here. A page opened after 30 to 40 minutes away starts a visit. Home counts
    from the start of the visit **before** this one, so it holds still while they look around, on every device. It's kept by
    the unread count every page already asks for, so no page makes a new call. "Last here" is written at most once in 10
    minutes. Only a person opening a page counts: not a prefetch, a tab refreshing itself, or a token. The "I'm caught up"
@@ -1212,7 +1216,8 @@ owners it left out, and the page's first line says so and doesn't say all is wel
    (read 4). It answers seven days in quarter hours and the page counts from the last visit, so it doesn't wait for read 5. The goal's part waits for the goal (step 5); the issue's doesn't.
 
 Names and titles are asked for as the page is read, with the reader's role, from each repository's owner, at most 10
-owners in one call each. **A read that fails is a failure:** each part answers with its own "as of", or says it couldn't be
+owners in one call each. The route that answers drops whatever the reader has no role on, words included, before anything
+leaves githost, so a page, an agent and the API get the same checked answer. **A read that fails is a failure:** each part answers with its own "as of", or says it couldn't be
 read, and is never zero. The page then names the part and doesn't say all is well. The first screen is two rounds of calls side
 by side: the owners (at most 4: reads 1, 2 and 6), the Inbox (4 and 5) and the top of the order; then the repositories'
 owners (at most 10) for names and read 3. That's a fixed number, at most 17.
@@ -1228,7 +1233,8 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
 | …something written while it's failing: checked against the failing commits in memory, and a row if it matches | ≤ 1 | ≤ 1 |
 | …30 minutes failing with nothing open for it: its supervisor told once | ≤ 5 | ≤ 2 + one notification |
-| Ready for them: at most 20 entries, one per kind and repository | ≤ 60 | 0 |
+| Ready for them: at most 20 entries, 3 of one kind in one repository | ≤ 60 | 0 |
+| …the words of a live ask edited or deleted | ≤ 2 | ≤ 1 |
 | …an ask opens or settles (its entry in the partial index of live asks) | ≤ 2 | ≤ 1 |
 | The last visit, with the unread count | ≤ 2 | ≤ 1, at most once in 10 minutes |
 | What landed: 20 outcomes, at most 7 days back, and the total | ≤ 180 | 0 |
