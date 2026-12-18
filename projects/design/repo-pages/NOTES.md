@@ -59,6 +59,23 @@ What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's mer
 for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
 in").
 
+## Next, in order (2026-12-18)
+
+1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
+2. **Activity page** (githost feat/repository-activity-page): the ref log at `/<owner>/<repo>/activity`,
+   the address GitHub uses and the REST route already has. Main's page (log.astro) already shows
+   branches and tags by default. What has to come across whole: restore a replaced tip, remove a kept
+   tip, the way in to Remove a commit, one ref's own history, "Show all refs", and paging by `before`.
+   Old `/log` addresses redirect, query included. The branch itself hasn't been read yet.
+3. **Places to look at 390** from design-system's second pass (ee8cc56ce6), read against main
+   77c435aeb0 by its code only; look before changing any:
+   - Actions: do the status tabs wrap onto a second line? Is a filtered branch name cut in its field?
+   - A run: do the summary's facts line up from row to row, and does a long branch name fit? Are the
+     lines between stages visible in both themes? (repo-actions is changing this page: agree first.)
+   - Page headers: do the actions sit between the title and its description when they wrap?
+   - Already on main: a settings sheet's foot note on its own line, no second ring on a confirm, and
+     New repository's owner / name on one line (main's own version of it).
+
 ## What's planned on these pages, and why (repo-pages, 2026-12-18)
 
 My pages are the repository Overview, the code views (tree, blob, blame, commits, commit, compare,
