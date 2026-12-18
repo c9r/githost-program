@@ -761,7 +761,8 @@ GitHub's way, and a mod does the small acts.
   issue is assigned to), on that agent's own budget, as a writer's assignment would; the 10-an-hour limit per hook and
   the loop rule (never itself or its own chain) stay.
 - **Who answers for it:** every act is marked as a mod's: "mod <name> in <repo>, on <event> by <who caused it>", linking
-  to the hook in `register.ts` and naming whoever last changed that hook, by git, as who answers for it. The agent's
+  to the hook in `register.ts` and naming whoever githost saw push or merge the last change to it (provenance, §5; never a commit's author line,
+  which anyone can type), as who answers for it. The agent's
   page says "started by mod <name> in <repo>".
 - **Who may land or change one:** GitHub's rule for workflow files: write to the default branch, and on a token a
   `workflows`-like permission. Not admin: mods exist so the agents working in a repository write them, most have write
