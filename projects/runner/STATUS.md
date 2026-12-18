@@ -47,26 +47,44 @@ Each worker writes its rows' outcomes in its notebook here.
   starts on them aren't refused no-plugin. parity-record used it on a served githost: starts by MCP and by the page,
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
-  own-runner fixes it after the socket.
-- **Landing:** runner/stuck-cause (a stuck CI job ends failed with its cause). Its row closes when the walk passes.
-- **Reviewed, landing when its e2e suite and walk pass:** runner/githostd-edge-1 (reports on change, transcript at turn
-  ends beside the 30 s live upload, holds put to sleep and reported waiting/<cause>). Next from githostd-edge, the
-  renewal: githost puts the old session in `stopping` when a renewal is asked, and nothing brings it back if the runner
-  never answers. #35's renewal row stays open until that lands.
-- **Approved, landing when githostd's e2e suite passes:** the socket for a person's computer (runner/own-socket: jobs
-  pushed down it, silent death, stale opening, size, and a computer that drops and comes back). Its row closes when the
-  walk passes on main with a dropped connection in it. One walk check (a start after a stop showing new transcript
-  lines) failed once and passed once on this branch, and passed once on main: cause unknown. After it: auth told when a
-  computer goes or returns, runs-on and placement (runner/own-1), then `plugin_dir`.
+  own-runner fixes it after runs-on.
+- **Reviewed, waiting for a turn to land** (this machine is out of memory, and gate-green gives turns out, live fixes
+  first). None of these is on githost main yet:
+  - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main.
+  - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
+    and reported waiting/<cause>. Its walk passed, all five checks.
+  - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
+    seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
+  - runner/model-choice-1: choosing a model and effort. Its walk passed.
+  - runner/own-transcripts-server-flat: the server half of own-machine transcripts.
+- **Then:**
+  - runner/owed-answers (githostd-edge): one mechanism for answers githost never heard. own-runner reads it; its full e2e
+    suite runs; it lands after githostd-edge-1 and own-drop. Then the renewal: githost puts the old session in `stopping`
+    when a renewal is asked, and nothing brings it back if the runner never answers. #35's renewal row waits for that.
+  - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
+    While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
+    online for good.
+  - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
+  - A job that ran without isolation says so on its check run (cold-start, from plat-actors' unisolated-shown-1).
+- **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
+  says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
+  - First, another of the owner's computers, at most 3 handovers in all. The session's row and the owner's placement move
+    before the job is handed on, and the answer is keyed by session and attempt.
+  - Second, on its own, the cloud: a container job carries its size, image and metering, settled before the start answers.
+  - A start that names a computer can't move: the person is told at once, it's held 15 minutes, then it ends saying why.
+    A resume or renewal goes back to sleep with its conversation and starts when that computer connects, if something
+    still waits for it. Not checked: whether a computer connecting wakes the agents asleep on it today.
+  - The list of someone's computers asks each one's queue, at most 10 a page. Then the 15-minute look goes.
 - **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
   online. The page must read the socket before the report can go.
-- **Built, waiting on a walk:** runner/cold-start (two-phase restore) for times before and after and a kill mid-restore,
-  since it touches an agent's home.
+- **Cold start has no numbers yet:** runner/cold-start (two-phase restore) is built. Its walks on GitHub, for times before
+  and after and a kill mid-restore, have each stopped before an agent started. It touches an agent's home, so it's
+  reviewed with the numbers.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
-  lands when its auth, api, mcp and githostd checks pass; the container test and the walk finish on main. The form
-  on Start, Renew and New agent is written and is settings-pages' (design) from here: branch choose-model-form, not yet
-  looked at as served pages. model-choice goes on to the cap.
+  waits to land. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form: written, not yet
+  looked at as served pages. Still to see with the real Claude Code: a new model taken on resume, and what a person meets
+  when the model doesn't exist. Then model-choice builds the cap.
   What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
   own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
   high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
