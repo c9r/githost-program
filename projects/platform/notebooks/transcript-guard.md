@@ -5,17 +5,18 @@ part of it, is read only by the agent itself, its person owner and its chain. No
 stranger, not a site administrator, and never because a repository is public. A refusal reads like a
 session that doesn't exist.
 
-## Where it stands (2026-12-17)
+## Where it stands (2026-12-17, evening)
 
-Branch `platform/transcript-guard-1` on githost, sent to platform-head for review. It hasn't landed yet.
-
-- Fixes are in and pushed. Verified: tsc is clean in auth, api and mcp; auth's transcript,
-  transcript-leaks and session tests pass (129).
-- Still to run: githostd's `a_turn_that_failed_or_waits_is_told_from_one_that_answered`, mcp's
-  tools and bounds tests, then `tests/system/transcript-private.test.ts` on serve:system, plus the
-  walk. All of these are queued for machine turns.
-- Next: once it's green and on main, send runner-lead and agent-life the SHA and the test's path.
-  agent-life runs the test on every transcript landing (agreed).
+- **Fixes and test:** `platform/transcript-guard-1` (15421af0f7) is in platform-head's train
+  (`platform/train-1`). Not on main yet.
+- **The walk passed** on serve:system at 9aebbecbdd: 3,025 answers to 6 outsiders held no part of the
+  transcript, and the chain still read it. The same test against the train's tip is queued on GitHub.
+  No gate suite runs `tests/system`, so it has to be run by name.
+- **Follow-up:** `platform/transcript-guard-2`, off the train. The runner queue now turns a failed turn's
+  words into a cause itself, because a computer running an older githostd still sends the raw text. It
+  also fixes `tests/runner/container/run.ts`, which expected the old words and which no gate runs.
+- **Next:** when it's on main, send runner-lead and agent-life the SHA and the test's path. Then give the
+  system test a direct message's marker too, once events-log's move to the Inboxes lands.
 
 ## What the code read found (from 2026-12-17)
 
@@ -60,3 +61,25 @@ the transcript (REST, page, download, MCP).
   (what MCP save's command relies on outside `$GITHOST_TOKEN`).
 - The session gate (org owners, deputies) still shows session metadata. It's in bounds now that no
   transcript text goes through it.
+
+## Still open
+
+- Rows githost.ai stored before the fix (`Session.wakeRefused`, `timeline_session.detail`) may hold a
+  failed turn's raw text. Its readers are the agent's chain, its organization's owners and, in the
+  session's own record, deputies; never the public.
+
+## Who reads a direct message (from the code, 2026-12-17; not tried live)
+
+The rule (MECHANISMS.md section 6): its two ends, and the chain above each end that's an agent. No public
+surface reads one: the words are in the recipient's Inbox and in each agent's timeline at its home
+Tenant, and only the Inbox, REST, MCP and the agent's page read those. A stranger gets 404.
+
+Where today differs:
+
+1. A fine-grained token or a connector reads message words in the timeline: `readsAll` refuses only a
+   token narrowed to some repositories. A transcript takes a full credential.
+2. Every owner of an organization reads its agents' messages, in the chain or not (`requireAgentReader`).
+3. The chain can't read an agent's Inbox, only its timeline, so "what was this agent told" covers
+   messages but not mentions, assignments or review requests.
+4. `GET /messages/:id` (sent and read times, no words) goes by the sender's chain as it was when the
+   message was sent, so someone since out of that chain still learns when it was read.
