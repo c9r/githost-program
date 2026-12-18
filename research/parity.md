@@ -4,7 +4,7 @@
 
 **Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
 record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 474 rows in all. Every gap
-has an owner below, tagged lost or new. What's gone or going, why, and who decided
+has an owner below, tagged lost or new. What's gone or going, and why,
 is in `research/parity/removals.md`. One row has landed (branches #34); none is re-checked by the audit yet. **Next:** as owners report landings,
 re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
 are. Area workers were retired as their files completed; the shared local instance (port 8811) is parity-record's.
