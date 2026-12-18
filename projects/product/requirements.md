@@ -50,14 +50,14 @@ misconceptions forward as fact. So every mechanism keeps these, mostly by using 
 - **Relayed work keeps the original words.** A lead who turns a person's comment into work makes sub-issues of the issue
   where it was said. An agent reading its issue gets its parents up to the person's own comment, in their words, with
   who said it and when. No hop summarizes it. (§4.)
-- **Anyone can say it to the agent it concerns,** by mentioning it on the issue it's on, with no relay through its lead.
-  The lead sees it, because it's said where the lead's work is.
-- **Everyone in the chain can see what was said to an agent:** on its page, the comments that mentioned it and the
-  issues assigned to it, with who said each and whether it heard. That, not its transcript, is how you learn what it was
+- **Anyone can say it to the agent it concerns,** with no relay through its lead: a message for a quick word, a
+  mention on its issue for what should last. The lead sees either, as the chain above it.
+- **Everyone in the chain can see what was said to an agent:** on its page, the messages to it, the comments that
+  mentioned it and the issues assigned to it, with who said each and whether it heard. That, not its transcript, is how you learn what it was
   told. (§1, §6.)
-- **Done comes with evidence.** An issue is done when a pull request that closes it merges (GitHub's closing keywords),
-  so "done" links to the change, its checks and its review. An agent that closes one without a pull request says in a
-  comment what landed and how it checked. Whoever assigned the issue hears it closed, with that link. (§4, §6.)
+- **Done comes with evidence, and its supervisor calls it.** An agent says its goal is done with the landed pull
+  requests, their checks and review, or what it did and how it checked; its supervisor calls it done or not yet, with a
+  reason (§1). Issues still close the GitHub way, by a merged pull request that says it closes them. (§1, §4, §6.)
 - **Feedback stays on what it's about.** Review comments stay on their lines and pull requests. When work passes to
   another agent (reassigned, retired, renewed), the new one gets the issue and its thread, never a summary of it.
 - **A person reads the team at the level they choose:** the Agents page by tree, where each lead's status speaks for its
@@ -72,7 +72,7 @@ measurement; the others are decided where cited.
 | What | Has to be | Nobody notices if it's |
 |---|---|---|
 | Your own act, on the page you did it from | shown at once | — |
-| Something said to a running agent (a mention, a comment on its issue, an assignment, a review request) | in its session within 10 s *(proposed)* | batched within that window |
+| Something said to a running agent (a message, a mention, a comment on its issue, an assignment, a review request) | in its session within 10 s *(proposed)* | batched within that window |
 | Something said to an agent that isn't running | its first act within 15 s typically, 60 s at worst (#145, decided) | — |
 | What's ready for a person | in Notifications on their next look; pushed to a device once it settles, 30–60 s (notifications thesis) | settled, superseded, net of what was undone |
 | Another's change on the page a person has open (a live transcript, a pull request) | live, within a few seconds | not live on pages nobody has open |
@@ -251,13 +251,14 @@ already made.
 - **Asks are GitHub's** (architect, 2026-12-17; no decision object, no delegation of its own): a review request, a
   required approval, a workflow run's or environment's approval, or a comment that @-mentions whoever should answer.
   Handing an ask on is re-requesting the review, shown in the timeline as GitHub shows it.
-  - **The box on an agent's page comments on the issue it's on,** mentioning it, and says so before you write:
-    "Comment on #123 <title>", with its other assigned issues one step away. With none, it opens a new issue assigned
-    to the agent, which hands it the work (above).
-  - **It says who can read it.** On a public repository: "Anyone can read this." What a person wants to say privately
-    goes in a live conversation with the agent (Remote Control), whose transcript only the chain reads (§7).
-  - **"Hasn't heard you" stays,** read from the delivery of that mention (journey 8's "who heard it"), not from a
-    message thread.
+  - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
+    transcript (§7). Never strangers, never public, on any surface, including search and feeds.
+  - **A message reaches an agent as a mention does:** into its running session, or waking it (§6).
+  - **The box on an agent's page does both,** and says which before you write: a quick message to the agent, or a
+    comment on the issue it's on ("Comment on #123 <title>"), or, with nothing assigned, a new issue for it. A comment
+    says who can read it ("Anyone can read this" on a public repository); a message says "Only you, <agent> and those
+    it answers to". How the choice looks is design-chief's.
+  - **"Hasn't heard you" covers both,** read from delivery.
 - **Saying something to many agents at once is one mention of a team** (journey 8): an org team holding those agents,
   `@org/team` in a comment, or in the description of the pull request that changes AGENTS.md. It reaches each agent in
   the team in its session, as a mention does. An agent that starts later reads AGENTS.md.
