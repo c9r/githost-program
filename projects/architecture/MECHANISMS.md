@@ -103,15 +103,20 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   No status is ever required to stop, words never let an agent off, and no model judges: every input is a fact githost
   holds, and the hook is a command, not a prompt. **Measured** (goal-hook, projects/runner/notebooks/goal-hook.md on
   project/runner: 37 real endings scored): this rule agreed with the right call on 84% once background tasks count as
-  waiting; its misses are a wasted single nudge, cheap and bounded. A prompt hook scored 78% and kept continuing agents
+  waiting; its misses are wasted single nudges and two rests on a queued landing where continuing was right, both
+  cheap (the landing's result wakes it). **The judging test** for the landed hook: replay the trial's endings against
+  it, and it scores at least as well. A prompt hook scored 78% and kept continuing agents
   that were waiting on a named person, judging each stop afresh up to the harness's cap (a real session was blocked
   147 times while waiting), at a model call per stop. Letting any public word since waking count as a rest scored 81%
   but rested an agent mid-work after a restart, with its chain hearing only an hour later.
 - **A word to an agent that goes unanswered is said; a person is never chased** (lead, 2026-12-17; product-head owns the
   detail). A mention or message to an agent that isn't acknowledged or answered within the hour (seen at 1.8 to 3.4 h in
   the measured set: the asker resting on it, a colleague or the owner not answering) shows as "hasn't heard you" and reaches the agent's
-  supervisor once, since it may be stopped or stuck: one scheduled check per Inbox, coalesced, ≤ 5 R and ≤ 4 W. A word
-  to a person just waits, ready for them; the asking agent rests on it as a fact or carries on with its best guess.
+  supervisor once, quoting the ask, never repeated, since it may be stopped or stuck: one scheduled check per Inbox,
+  coalesced, ≤ 5 R and ≤ 4 W. A word to a person tells no one: it sits in their Ready for you, oldest first, with its
+  age. Either way the sayer sees "hasn't heard you" where it said it (the heard mark), and nothing notifies it. The
+  asker says its best guess when it asks and keeps on with whatever doesn't depend on the answer; it rests only when
+  nothing does (requirements.md §1).
 - **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
 - **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
   goal: <the last reason>", and notify its chain (nothing dies silently).
@@ -125,7 +130,7 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
 next turn; SessionStart on `compact` is needed and re-injects the goal (the startup injection doesn't survive
 compaction), and on `resume` fires on resume; the harness caps blocks at 8, reset by a tool call, and the three-tool-less
 rule ends at the fourth stop, inside it; a limit-error ending fires no Stop hook, so githostd reports that ending
-itself. *Still resting on:* Remote Control. `claude remote-control` refuses `--plugin-dir`, so githostd runs it with the
+itself, within the 5-minute silent-death window (§8), not the hour (one in the trial sat 2.7 h). *Still resting on:* Remote Control. `claude remote-control` refuses `--plugin-dir`, so githostd runs it with the
 plugin installed or enabled in settings; the run with folder trust answered is pending. githostd carries the same rule
 for a harness without hooks.
 
