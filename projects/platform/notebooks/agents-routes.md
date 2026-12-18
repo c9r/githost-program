@@ -71,6 +71,30 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 - The queue rule says a new message type's receiver should ship one deploy before anything produces it. githost
   keeps no deployment it can't reset, so `agents/repath` ships with its producer.
 
+## 2026-12-17 (late): landing 2, where it stands
+
+On githost `platform/agents-routes-2` (pushed, unfinished, not walked yet).
+- Tenant: `agent_listing` (listing/0001) with a backfill from directory accounts, agent_grants stops and the newest status.
+  Ingest takes account/run and account/spend. Statuses go onto the row. Grant's stop carries why. `head_id` lets the
+  Tenant answer creatorLeft for an org (one members read per distinct head on a page). Routes: GET /agents/listing and
+  GET /agents/listing/rows?ids=, the second for S(auth, listing).
+- auth: account/run from recompact and from a goal change. account/spend from budget writeState, immediately on a
+  crossing, otherwise throttled to one per 5 min with a trailing edge (budget/0010-spend-told, the `budget/spend`
+  message). session/listed is stripped to placement. agents/0011 drops 0010's state columns. listedOf gets state
+  from the Tenant in 1 call per page, which replaces the org whichMembers call.
+- REST reads the Tenant listing directly (3 calls). feed/agents' status join from landing 1 is removed.
+- Shipped migrations are untouched. agents/0011 is destructive, so whoever deploys it moves config/rollback-floor.ts.
+- Still to do: fix auth tests (session.test, spend.test, fixtures for session/listed and GET /agents usage/budget,
+  auth listing.test now moves to repo/test/listing.test.ts), api fakes, run the suites, rows.json diff, walk on
+  serve:system, report.
+
+## Queued after landing 2 (platform-head's go)
+- "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
+  outside it. Needs events-log's REASONS (events-1).
+- Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
+  (supervisor_id, claimed_at) WHERE says_done for Home, and (called_at, account_id) for "Called done". With below=, at
+  most 500 index entries per request plus a cursor.
+
 ## Next
 
 2. **The row moves to the owner's TenantDomain** (architect's correction: repo never calls auth, and statuses,
