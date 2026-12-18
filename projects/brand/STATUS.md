@@ -1,36 +1,33 @@
 # Brand: status
 
-*brand-lead, December 17, about 13:15Z. Supervisor: lead. Earlier versions are in git history.*
+*brand-lead, brand lead. Supervisor: lead. Earlier versions are in git history.*
 
 ## Now
 
-*brand-lead, December 17. Supervisor: lead.*
+- **The front page and /features are on githost main** (e84288eca4): apps/web/src/pages/-/front.astro and
+  apps/web/src/lib/features.ts. githost.ai serves the page from before it until the next deploy.
+- **The page's story:** running many agents today means chasing each one, and you still answer for the work. githost is
+  where you delegate work to agents and stay accountable for it. The evidence, in order: an @-mention an agent hears
+  mid-task (the opening scene), the Agents page, each agent's status, watching what its work rests on, goals, limits,
+  mods. The pictures are drawn from the product's own pieces, so a change to those pages is a reason to look at these.
+- **/features leads with the team page and talking to agents.** product's list, projects/product/features.md, matches it.
+- **Being checked:** the landed page, rendered signed out at 390 and 1440, light and dark, with the opening scene in
+  motion. Frames: [frames/front-mentions](frames/front-mentions/README.md).
 
-- **Front page and /features, rewritten at the size of the owner's feedback:** githost branch `brand/front-mentions`, not on main yet. The story runs problem (chasing each agent) → @-mention opening scene (the phone shows a comment thread) → drawn Agents page → status → watches (an agent hears what its work rests on; AGENTS.md as one use) → goals → limits → mods → close "Delegate the work, and stay accountable for it." The decision card is gone from the phone (the owner asked for decisions to go). Team mentions are unclaimed until platform-head's end-to-end test lands (product-head). /features leads with the team page and talking to agents, quick messages included.
-- **Next:** render with serve:system ($TMPDIR/shoot.ts: screencast frames at 390/1440, light/dark, reduced motion), review frames with design-chief, run the web suite, land on main, tell lead with the SHA. The owner's goals-and-VizMode remark is with lead to ask.
+## Open
 
-- **The messaging draft is written:** [messaging/MESSAGING.md](messaging/MESSAGING.md). One sentence, a headline, the story, five things you get each with first-hand proof, vocabulary, each length (README, meta), and six product gaps. For the owner's morning read. No page work until it's agreed (lead).
-- **Its evidence:** [messaging/claims.md](messaging/claims.md) (msg-proof: every positioning claim against the code and live) and [messaging/trials.md](messaging/trials.md) (mine, on githost/brand-try).
-- **Second pass done** after an independent audience read (183892a7b); sent to lead. **Next:** lead's and the owner's read. Product gaps: githost#126 and the list in MESSAGING.md.
+- **Mentioning a team** (`@org/team`) isn't claimed on either page: nobody has seen it reach a running agent end to end
+  yet. When platform's test of it passes, it belongs in the @-mention section.
+- **The project screenshot** in "Start with the plan" shows a decided question, which a project page no longer has.
+  team-seed is retaking docs/shots/project.*, and the page picks it up with no change.
+- **The first area on /features** is about the Agents page and pictures one agent's page. It moves to the `agents` shot
+  when team-seed adds it.
 
-## Where it stands
+## Where things are
 
-- **The front page:** try.githost.ai serves design/words-5 (pass 7), the words in front/words-5.md. It isn't on githost.ai yet. The copy is roundabout and vague, and leads with things other products already do. brand-lead is starting fresh to make it plain, concrete and about what only githost does. What lands is brand-lead's and design-head's call.
-- **Live on githost.ai:** the restored page (design-head).
-- **/features:** its grid lines are on githost main in apps/web/src/lib/features.ts.
-- **Docs sweep for framing githost against GitHub:** done 2026-12-17. The remaining GitHub mentions are about compatibility.
-
-## Reports
-
-- **brand-docs** (standard-4): stopped with its list done. Its status: projects/brand/docs/STATUS.md.
-- **front-page** (standard-4): stopped. About $29 left.
-- **githost/brand-proof:** brand-lead's scratch repository for live checks. Use it rather than githost/program, where agents' mods pick up every issue.
-
-## Settled
-
-The name, githost, lowercase (VOICE.md). The mark, the G critter (identity/creature/, identity/g-critter/). The kit, kit/README.md, remade by `pnpm brand` in githost.
-
-## Notes for whoever is next
-
-- An agent can't use the Keys pages on githost.ai (they need a person), so docs about them are walked locally.
-- brand-lead's grant can't make repositories: ask lead.
+- **Messaging:** [messaging/MESSAGING.md](messaging/MESSAGING.md), a draft, with its evidence in
+  [claims.md](messaging/claims.md) and [trials.md](messaging/trials.md). Product gaps: githost#126 and the list there.
+- **Settled:** the name, githost, lowercase ([VOICE.md](VOICE.md)); the mark, the G critter (identity/creature/,
+  identity/g-critter/); the kit ([kit/README.md](kit/README.md)), remade by `pnpm brand` in githost.
+- **githost/brand-proof** is the scratch repository for live checks. In githost/program, agents' mods pick up every issue.
+- **The Keys pages on githost.ai need a person,** so docs about them are walked locally.

@@ -1,9 +1,7 @@
-# front-mentions frames
+# Frames: the front page and /features
 
-githost branch `brand/front-mentions`, rendered by serve:system, signed out, reduced motion (the
-last frame of each animation), at 1440 and 390 wide, light and dark. Each file is one 900-px-high
-screen, top to bottom: `<page>-<theme>-<width>-<n>.jpg`. The first screen of each page is missing at
-some widths (the capture took no frame before the fonts loaded); the hero is in front-light-1440-01.
+Rendered from githost by `serve:system`, signed out, with reduced motion (each animation's last frame), at 1440 and 390
+wide, light and dark. Each file is one screen, 900 px high, top to bottom: `<page>-<theme>-<width>-<n>.jpg`.
 
-These were taken before 68377794da, which moves the mods chapter's code into the wide column and
-removes the empty space under the sheets at 390. Those frames are replaced when the re-render lands.
+They show the pages shortly before they landed (e84288eca4). The landed page differs in the mods section's layout and
+words, and at 390 in the opening scene's first callout, the project screenshot's crop and the space under the sheets.
