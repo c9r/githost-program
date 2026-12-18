@@ -33,8 +33,9 @@ question (how the Workers and objects are built).
   keep the design current as they find what it missed.
 
 **Waiting on.**
-- goal-hook: the end-of-turn hook under githostd's own `--bg` launch. It works in both Remote Control modes. Whether a
-  nudge gets work going is measured once the hook has landed.
+- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going.
+  goal-hook: the same hook under githostd's own `--bg` launch.
+- platform-head: who builds Home's six reads (MECHANISMS.md, "Home").
 - access-set: three points of §2's cap by the person at the root of an agent's path (an organization's agent, a role
   its person doesn't hold, no added subrequest).
 - access-set: a role in one repository overriding "all of <owner>'s" there, and its copy to agents made later (§2).

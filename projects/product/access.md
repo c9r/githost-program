@@ -45,8 +45,10 @@ repositories included, but stays out of billing. Without this, its person would 
 other repository, and add each new one by hand from then on, which is far more work and quietly leaves the agent out of
 whatever is made next. It isn't another control: it's a role in one repository, chosen in the same place as any other,
 and "no access" is one of the choices. Removing an agent from a repository it reaches through "all" does the same, so a
-person never has to know which way it got in. An agent it made can't be given that repository either, by "never more than
-it has". A public repository can still be read, as anyone can read it. The agent's page says it in the same sentence:
+person never has to know which way it got in. It can't give that repository to an agent it makes either, by "never more
+than it has", and those it made before lose it too. A person can still give one of them the
+repository by name. A public repository can still be read, as anyone can read it. The agent's page says it in the same
+sentence:
 "Works in all of acme's repositories (write), except acme/billing."
 
 **Taking it away** is GitHub's act: remove the collaborator or the team, or lower the role. It also takes the same access
