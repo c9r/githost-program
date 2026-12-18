@@ -130,15 +130,11 @@ measurement; the others are decided where cited.
     closing comment. The stop check reads those, so it needs no structured field.
   - **When an agent may rest, without a status every turn** (settled with architect on lead's point: if any status
     lets it rest, statuses become noise written to be allowed to stop). It rests at a turn's end, with no model asked,
-    when either holds:
-    - **it's waiting on a fact githost holds about its work:** a review it requested that hasn't come, a check or run on
-      its pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered;
-    - **its latest public word is newer than the latest ask delivered to it:** a status, a comment or a push since it
-      was last mentioned, assigned or asked for review. An hour-old "waiting on X" still counts while nothing new has
-      been asked of it, and answering on the thread counts as much as a status.
-
-    Otherwise it gets one more turn ("keep going, or say where you stand"), and after three turns with no tool use its
-    chain sees "stalled on its goal". So a status is written when there's something to say, never to be let off.
+    once it has **said something in public since it last started or woke**: a status, a comment or a push. An agent
+    waiting an hour on what it said isn't running, so nobody asks it again. One woken by a mention that answers on the
+    thread has said where it stands, and needs no status on top. Otherwise it gets one more turn ("keep going, or say
+    where you stand"), and after three turns with no tool use its chain sees "stalled on its goal". runner-lead tries this
+    and a model-read check on the same real turn endings, and architect picks.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
