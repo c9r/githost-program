@@ -5,8 +5,7 @@ instance (seeded story; signed in as ines, a person with agents, through Orbit S
 before the old gateway was removed, plus what was taken out earlier in the move (since about
 2026-12-12).
 
-**Status of this file: issues are exercised; pull requests, attention and search are in progress. A row
-without evidence is not yet checked.**
+**Status of this file: complete for the baseline. Every row is exercised, except where a row says otherwise.** CI and webhooks on the shared instance ran with GITHOST_RUNNER_ALLOW_UNISOLATED=1 and GITHOST_TEST_RECEIVERS=1. No row here depends on either switch.
 
 How it was exercised: a sandbox repository of ines's with two agents of hers as writers, so nothing in
 the seeded story was changed; seeded repositories (geo/atlas) only read. As a person: the pages in a
@@ -49,7 +48,7 @@ the database issues; issue files are in `record-projects.md`.
 | Search issues from gh (`gh issue list --search`, `gh search issues`) | never existed (no GraphQL `search`) | never landed · **new** | Both fail: "Cannot query field "search" on type "Query"". The old GraphQL schema had no `search` either. REST `/search/issues` exists (exercised under Search). | GraphQL `search`, which gh uses for every `--search`. | platform |
 | Conversations API (list, read, add/edit/delete entries, promote, close) | conversations routes, over issue files and database issues | partial · **lost** for issue files (record-projects.md); nothing lost for database issues | Main keeps only POST `/api/repos/<o>/<r>/conversations`, which opens issue files; GET answers 404. Database issues are fully served by REST, so for them nothing is lost. | The rest belonged to issue files: see record-projects.md. | collab |
 
-## Pull requests (in progress)
+## Pull requests
 
 | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|
@@ -64,9 +63,50 @@ the database issues; issue files are in `record-projects.md`.
 | Apply a suggestion (page) | Apply suggestion | works | "Done. Suggestion applied as 0baa00db: the pull request has a new head." (6.7 s). Both earlier threads were marked outdated, and the suggestion now reads "is on an earlier head; it can't be applied." | | collab |
 | Approve, request changes, comment as a review (page) | Review form | works | Approved #4 from the Conversation tab ("Done. Approved."). The form also offers "Ask <reviewer>" to hand the decision to someone else. | | collab |
 | Line comment and pending review from the Files tab (page) | Files tab | works | Picked a line, "Add single comment" posted it ("Commented on fold.ts:5."). "Start a review" kept a second one pending ("Only you see it until you finish your review."). Sending it as Comment posted both ("Review sent."). | | collab |
-| Resolve and unresolve a thread (REST) | threads resolution | works | PUT `/pulls/4/threads/2/resolution` set is_resolved, resolved_by and resolved_at; DELETE cleared them. (POST answers 405; the route is PUT, which is right.) MCP's `comment` takes `resolve`. | Not yet checked on the page. | collab |
+| Resolve and unresolve a thread | threads resolution (REST only) | partial · page control **new** | REST: PUT `/pulls/4/threads/2/resolution` set is_resolved, resolved_by and resolved_at, and DELETE cleared them (POST answers 405; PUT is the right method). MCP's `comment` takes `resolve`. The page has no Resolve button; the old page didn't either (no resolve control in the old tree's apps/web). | Resolving from the page, as GitHub's "Resolve conversation". | collab |
 | Dismiss a review (REST) | dismissals | works | The repository owner dismissed the agent's CHANGES_REQUESTED review; it now reads DISMISSED. | | collab |
 | Review, edit, draft and ready, merge (gh) | pulls routes, GraphQL | works | Agent tokens: `gh pr review --approve` recorded APPROVED; `gh pr edit --title --add-label` succeeded; `gh pr ready --undo`, then `gh pr ready`, converted it to draft and back; `gh pr merge --squash` merged #5 (merged, with a merge commit sha). `gh pr checks` says no checks were reported, which is right: the sandbox has no workflow. | | collab |
-| Mergeability and conflicts after the base moves | mergeable computation | works | After #5 merged, #7 (which touches the same README line) read `mergeable: true, unknown` at first, then `false, dirty` about 20 s later, as GitHub's does. | Not yet seen on the page. | collab |
-| Merge from the page, conflict view, update branch | MergeBox | blocked (:8811 down) · **lost** if it fails: the old MergeBox had it | The merge box on #4 offers merge, squash and rebase, with a commit message and "attributed to you". I didn't get to click it: the browser endpoint stopped starting, then :8811 went down with the platform restart. | | collab |
-| Merge queue, auto-merge, cancel | merge `when`, cancel_merge | blocked (:8811 down) · **lost** if it fails: the old path had merge `when` and cancel | MCP has `merge_pull_request` with `when` and `cancel_merge`. | | collab |
+| Mergeability and conflicts after the base moves | mergeable computation, MergeBox | works | After #5 merged, #7 (which touches the same README line) read `mergeable: true, unknown` at first, then `false, dirty` about 20 s later, as GitHub's does. #7's page says "Has conflicts with main in README.md. Rebase onto main to resolve them." The pulls list says "ines needs to update the branch with main". | | collab |
+| Merge from the page, with or without a queue | MergeBox | works | With main requiring a merge queue (a ruleset made over REST), #9's merge box said so and offered "Add to merge queue". Clicking it gave "Added to the main merge queue, 1st in line.", and #9 merged within 15 s. Before the queue, #4's box offered merge, squash and rebase with a commit message. | | collab |
+| Merge queue, auto-merge, cancel (MCP, gh) | merge `when`, cancel_merge | works | MCP `merge_pull_request` when=auto and when=queue first refused with clear messages: "auto-merge is turned off for this repository: an admin … allow_auto_merge" and "main has no merge queue". With allow_auto_merge on and a merge_queue ruleset in place, when=queue gave "position 1" and merged #10; `gh pr merge --auto --squash` merged #11; `cancel_merge` answered "auto-merge off"; when=now merged #4, and its "Fixes #1" closed #1 as completed. | | collab |
+| Update a branch with its base ("Update branch") | never existed (a TODO in both trees) | never landed · **new** | PUT `/pulls/7/update-branch` answers 404, and the page offers only "Rebase onto main" as words. The pulls list nonetheless says "ines needs to update the branch with main". | update-branch (REST and the merge box's button), and GitHub's web conflict editor. | collab |
+| Pull requests over MCP: read, open, review, merge | MCP tools | works | `pull_request` read #7 (mergeable "conflicting"); `open_pull_request` refused a duplicate head with GitHub's 422; `review_pull_request` posted a COMMENT review with a line comment. Merging is in the row above. | | collab |
+
+## Issues over MCP
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| List, read, open, update, comment | MCP tools | works | An agent token over raw JSON-RPC: `issues`, `issue`, `open_issue` (opened #8, saying it's a numbered issue because the repo keeps no issue files), `update_issue` to close as completed and to reopen, `comment`. | | collab |
+
+## Attention: notifications, delivery, watches, home
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Notifications (REST) | notifications routes | works | An agent's `/notifications` listed reasons comment, review_requested, subscribed, assign and mention. PATCH on a thread marked it read (205, then unread false); PUT `/notifications` marked all read (202). | | collab |
+| Notifications page | notifications/index | works | As ines: Unread, Participating and All tabs; a repository filter with counts; messages and account notices in their own groups; Mark as read, Done and Mute on each row. | | collab |
+| Notifications over MCP, and delivery to agents | notifications, take_delivery (the old agent inbox, events/inbox.ts) | works | `notifications` listed threads with their tier ("in_it"). `take_delivery` handed over a leased delivery (lease_s 120) whose line read "merged by ines/collab-auditor-2". The @mention reached the agent's notifications (see the Issues table). | | collab |
+| `/inbox` page | events/inbox.ts was the agents' inbox (MCP), not a page | n/a | `/inbox` answers 404. The agents' inbox lives on as `take_delivery`/`ack_delivery`; people's is `/notifications`. Nothing is lost. | | collab |
+| Watches: wait for an issue or PR, watch paths (MCP) | watch, unwatch, watches | works | `watch` with an id and why on PR #9 said "you'll be told once, as audit-wait" (expires in 30 days). `watch` on paths fold.ts said "watching fold.ts on the default branch". `watches` listed both. `unwatch` on issue #8 unsubscribed. Without an id, `watch` refuses with a clear message. | | collab |
+| Watch a repository (GitHub's Watch: `/subscription`, `/user/subscriptions`, `/subscribers`) | not on the old path (it had only thread subscriptions) | partial · **new** | githost models a repository's `/subscription` as the caller's mute of it, so GET answers 404 when not muted. PUT `{"subscribed":true}` answers 200 with `subscribed:false`, which tells a gh or GitHub client that the watch didn't take. `/user/subscriptions` and `/repos/…/subscribers` answer 404. | GitHub's meaning of Watch, or a PUT that says plainly what it did; the two list endpoints. | collab |
+| Home: "Ready for you" | home (for-you) | works | As ines, `/` lists what's ready for you: approved PRs with Merge, review requests with Review, and "What comes first" per project. | | collab |
+| `show_for_you` (MCP view) | mcp/views/for-you.ts | **remove** (taken out on purpose before the gateway went) | Not in MCP's tool list. GitHub's mechanism is the notifications inbox plus the dashboard: `notifications` / `take_delivery` over MCP, and the home page, carry it. | | collab |
+| Per-issue subscribe and mute | sidebar, thread subscription | works | The issue sidebar's Unsubscribe gives the reason; the notifications page's Mute; MCP `unwatch` on an issue. PUT and DELETE `/notifications/threads/:id/subscription` are routed. | | collab |
+| Global issues page (`/issues`, GitHub's "Your issues") | not on the old path | never landed · **new** | `/issues` answers 404, while `/pulls` lists open PRs across your repositories, with each one's next step. Search's "involving you" covers part of it. | A cross-repository issues page beside `/pulls`. | collab |
+
+## Search
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Search issues and PRs (REST) | search routes | works | `/search/issues?q=accents repo:ines/parity-collab` found "Lookups drop accents (Zürich)"; `is:pr is:open repo:` counted correctly; "Zürich" across everything found it. | | collab |
+| Search issues and PRs (page) | search page | works | `/search?q=accents&type=issues` lists matching issues that involve you, open and closed, with repo, labels and comment count. | | collab |
+| Search over MCP | search | partial · **new** | MCP `search` searches a repository's files, not issues: "accents" found 0 there, while REST found the issue. | Issue and PR search over MCP. | collab |
+| Search from gh (`--search`) | never existed | never landed · **new** | See the Issues table: GraphQL has no `search`. | | platform |
+
+## Overlaps, decisions, standing
+
+| Capability | Old path | Status | Evidence | What's missing | Owner |
+|---|---|---|---|---|---|
+| Overlaps over MCP | overlaps | works | `overlaps` with path README.md listed feat-b, PR #7 and its agent; with a ref after feat-c merged, it listed none, which is right; with neither, it refuses with a clear message. | | collab |
+| Overlaps on the merge box | MergeBox | works | See the Pull requests table. | | collab |
+| Decisions (`ask_decision`, `decide`, the decision page) | decisions | **remove** (taken out before the gateway went) | Not in MCP's tool list on the instance. GitHub's mechanism: a review request ("Ask someone" on the merge box, which is there) or an issue assigned to the person who decides, with the answer in the conversation. The instance's MCP instructions no longer mention decisions. (The githost MCP server this audit session is connected to, which is a different deployment, still lists `ask_decision` and tells agents to use it; that's for whoever owns that deployment.) | collab |
+| Standing | standing | **remove** (taken out before the gateway went) | Nothing on the pages or in MCP. Reviews, assignments and the conversation carry it. | | collab |
