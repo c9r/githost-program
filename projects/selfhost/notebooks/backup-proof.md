@@ -7,8 +7,8 @@ and image tags are named beside them. An image tag hashes file contents, so a re
 - **On githost main, not yet on githost.ai:** "backup: every write checked by its sha256, the copy read back before it
   counts, every 6 hours" (4893d3dc58 before the history rewrite).
 - **Next, in this order:**
-  1. The backup image in the registry, tag `src-50da543bbabf3195b3a97768`. It hashes the image's eight input files, so it
-     holds across the rewrite unless one of them changes.
+  1. Done: the backup image is in the registry, tag `src-50da543bbabf3195b3a97768`, @sha256:9715f345…. The tag hashes the
+     image's eight input files, so it holds across the rewrite unless one of them changes.
   2. The engine deployed alone, with only that image new, at the commit's id after the rewrite: `pnpm selfhost --ref <sha>
      --only engine --keep-live --keep-images --new-images backup`. A backup records the commit it ran on and a restore
      deploys that commit, so it has to be one that still exists.
@@ -85,6 +85,10 @@ No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the en
   (apps/web/test/gaps.test.ts) and apps/repo's tenant-domain feed row. The last two pass with main merged. In the same
   local tenant-domain run (280 of 281), "more repositories than one request tells" hit its 60 s limit at load ~240; it
   wasn't among the failures on GitHub.
+- The image, built from the landed commit with the deploy's flags and run with no network: without settings it stops at
+  "GITHOST_URL is not set" (exit 2), so every import resolves. With settings it reaches the export, retries and exits 1.
+  Node 24.24.0, user `node`, its six copied files equal to the commit's. tests/backup/upload passes 9 of 9 inside it, where
+  it had only run on Node 26. The pushed digest itself hasn't been started; its tag says the inputs are the same.
 
 ## Dead end: only writes kept the Container alive
 BackupEgress told BackupDomain it was heard on writes alone, and the read-back is nothing but reads. Past IDLE_MS (60 min)
