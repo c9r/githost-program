@@ -1,7 +1,8 @@
 # inbox-page: Notifications (J5), parity row #21
 
 *2026-12-18.* On githost main since 77c435aeb0, with the rest of design's merged branches. **Nobody has used it on a
-running githost yet**, so row #21 isn't done. One follow-up, New message, is on `feat/new-message-agent-box`.
+running githost yet**, so row #21 isn't done. Two follow-ups are on branches: New message
+(`feat/new-message-agent-box`) and failed reads (`fix/failed-read-says-so`).
 
 ## What it does
 
@@ -21,13 +22,22 @@ running githost yet**, so row #21 isn't done. One follow-up, New message, is on 
 3. **Retiring an agent ends the review requests it made** on its own pull requests.
 4. **New message** (not on main yet): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
    page. With no agent named, the page is a message box.
+5. **A read that fails says so** (not on main yet; from `proposal/plat-walkfix/6`): `CouldntRead.astro`, "Couldn't
+   read <what> just now." with Reload, where a section would otherwise look empty. The file is the same as the one on
+   `proposal/home-feed/1`, so either can land first. It's used on the agent page. Notifications says when the
+   reader's access holds some back, and no longer says "You're caught up" when a page held only hidden threads and
+   older ones remain.
 
 ## Checked, and not
 
 - On main: every change of this work is there after the merge, compared line by line. Types, the Astro check, the parity
   rows and `merge-queue.test.ts` (retire's hand-back) pass.
-- Not yet: the web suite on the merged commit (design-chief is running it), and the page in a browser. The unit test's
-  mock has few threads, so expect the look to turn things up.
+- New message: types, the Astro check, lint and the parity rows pass. `pnpm test:web` on it failed three checks, none
+  naming Notifications: the reviewers sidebar (pull 8), deleting a Project (`/pt-tools`), and the subrequest check's
+  list of unrequested pages (`users/[user]/projects/[n]/copy.astro`). Whether main fails them too isn't checked.
+- Failed reads: nothing has been run on it, not even the types. The agent page's two lines have a test; the two new
+  Notifications lines have none, because the mock's Inbox never holds anything back or has a second page.
+- Not yet: any of it in a browser. The unit test's mock has few threads, so expect the look to turn things up.
 
 ## Decided, and why
 
@@ -44,6 +54,7 @@ running githost yet**, so row #21 isn't done. One follow-up, New message, is on 
 
 ## Next
 
+- Run the checks on both follow-ups, then land them.
 - Use the page on the demo, fix what's wrong, then send parity-audit row #21 with the SHA and shots.
 - `notifications/[id].astro`: "<person> via <token name>" through `Who` once `platform/parity-10` is on main.
 - The decision line leaves `lib/ready.ts` once `platform/decisions-out` is on main.
