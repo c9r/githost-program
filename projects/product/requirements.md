@@ -358,6 +358,20 @@ own or another's run; a program's workflows.
   transcripts too. Kept in cold storage it costs no rows, so this costs only storage. A workflow job's raw log keeps
   GitHub's 90 days; nobody asks why a CI run printed what it did.
 
+- **A transcript from someone's own computer is uploaded only with them knowing what and choosing** (lead and
+  agent-programs, 2026-12-17; runner-lead owns how). Nothing uploads before the transcript guard and its test are live.
+  - **Only an agent's sessions.** The ones running as a githost agent, never the person's other Claude Code sessions on
+    the same machine.
+  - **Said once, plainly, when an agent first connects from a machine,** in the plugin and on the agent's page: what goes
+    up (the conversation, including what the agent read and what its commands printed), who can read it (the person and
+    the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like the commits it
+    explains, until they delete it), and how to keep it on the machine instead.
+  - **One choice per agent, on by default:** "Keep its transcripts on githost" or "only on its machine". On is the
+    default because every act links to its session and that promise needs the transcript. Off is honored without
+    friction, and the links then say "kept on its machine".
+  - **Secrets are scrubbed on the machine before anything leaves,** always: githost's token formats, known key patterns,
+    held-back stand-ins and the values of secrets githost gave the agent. It isn't a setting.
+  - **A person can delete any session's transcript for good,** from the session page, and it's gone from every surface.
 **Nobody notices:** a transcript of a session nobody is watching being written at turn ends rather than every few
 seconds, provided it's saved whole when the session sleeps or ends; live streaming only for sessions someone has open.
 
