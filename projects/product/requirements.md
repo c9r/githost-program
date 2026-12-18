@@ -128,13 +128,19 @@ measurement; the others are decided where cited.
     says so in its status ("waiting on platform-head's review of #12") and ends its turn; delivery wakes it when that
     arrives. Nothing new to learn: the status is the agent's own words, and done is the landed pull request or the
     closing comment. The stop check reads those, so it needs no structured field.
-  - **When an agent may rest, without a status every turn** (settled with architect on lead's point: if any status
-    lets it rest, statuses become noise written to be allowed to stop). It rests at a turn's end, with no model asked,
-    once it has **said something in public since it last started or woke**: a status, a comment or a push. An agent
-    waiting an hour on what it said isn't running, so nobody asks it again. One woken by a mention that answers on the
-    thread has said where it stands, and needs no status on top. Otherwise it gets one more turn ("keep going, or say
-    where you stand"), and after three turns with no tool use its chain sees "stalled on its goal". runner-lead tries this
-    and a model-read check on the same real turn endings, and architect picks.
+  - **When an agent may rest, with no model asked and no status toll** (settled with architect and lead; lead's case:
+    "working on the parser", then it stops and nobody asks it anything, which must not rest silently for good):
+    - **It rests quietly when it's waiting on a fact githost holds:** a review it requested that hasn't come, a check or
+      run on its pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered. A
+      goal that never finishes rests between events. Waiting on a person means asking them where githost can see it, a
+      mention or a review request, which is how it should ask anyway.
+    - **With its goal unmet and nothing pending, it gets one more turn,** whatever it just said: "keep going, or ask
+      whoever you're waiting on". If it stops again with nothing pending, it rests, and its chain sees "idle on its
+      goal, nothing pending", said once, not repeated.
+    - **After three turns with no tool use** its chain sees "stalled on its goal".
+
+    No status is ever required to stop, so statuses stay what the agent has to say. runner-lead runs this and a model-read
+    check on the same real turn endings, lead's case included, and architect picks.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
