@@ -1,18 +1,24 @@
 # api-green: api/2's red in merge queue, protection, collab, ci, path grants, releases
 
-**Where it stands (2026-12-17, evening, Pacific):**
+**Where it stands (2026-12-18, afternoon, Pacific):**
 - api-green-1 is on githost main (releases' `changes`, the path-grants test).
-- api-green-3 (58d92dd2d3, which holds all of api-green-2) is in platform/train-1, not on main yet.
-  It brings two migrations: merge 0007 (`owners_asked`) and ci 0032 (reporter login).
-  **Unproven:** its later fixes (merge queue test, a team member's approval as code owner, the
-  protection url and hint, the concurrency spelling) pass their unit tests, and no api suite has run
-  on them.
-- platform/update-branch (78f83f6f51, main plus api-green-3 plus this) adds `PUT pulls/:n/update-branch`
-  and `gh pr update-branch`. Not landed: its checks wait for a turn on the machine.
+- platform/train-1 held the rest and never reached main, so it lands by itself:
+  **platform/api-green-5** (0ba3565325) is api-green-2 and -3, the export line for `owners_asked`, and
+  the test data they need, replayed on main fda2bceae0. It brings two migrations, both only adding:
+  merge 0004 (`owners_asked`) and ci 0030 (reporter login).
+- **platform/update-branch-2** (694a573ca3) is that plus `PUT pulls/:n/update-branch` and
+  `gh pr update-branch`. Its suites are running on GitHub's machines, and they're the first api
+  `collab` and `ci` runs on the later fixes.
 
-**Next:** the turn's results (the repo, api and rest tests, types, lint, real gh, then api `collab` and
-`ci`, which are the missing proof above); land; walk code owners and update-branch; then the four MCP
-rows from parity-audit.
+**Next:** read that run, land, walk code owners and update-branch, then the four MCP rows from
+parity-audit.
+
+**Two mistakes worth knowing:**
+- A new table must be named in apps/repo/src/export/export-tables.ts. `owners_asked` wasn't, and an
+  unclassified table stops every export and restore. floor-queue found it; run export.test.ts and
+  export-keys.test.ts with any new table.
+- Replaying commits that touch tests/parity can bring back an old copy of someone else's row (A-484,
+  since declined). Start those two files from main's and run scripts/parity-repoint.ts again.
 
 **Not permissive:** the queue's landing read against the merge box's gates: nothing lands that the box
 would stop.
