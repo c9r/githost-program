@@ -42,8 +42,9 @@ costs, and a new key for downloading backups.
 - **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
   transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
   repository's visibility. A system test holds it (platform-head).
-- **Decisions and Standing are removed:** neither was a feature worth having (decisions-out). An open question is a message, a
-  comment, an issue, a mention or a review request.
+- **Decisions and Standing are removed.** Asking someone something is ordinary conversation, and a message, a comment or
+  a review request already carries the question and its answer where the work is; a separate object split it in two
+  (decisions-out). Standing was a second page for the order of work, which the Project already holds.
 - **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
   issues are better for what should last and be seen. It's a preference, and nothing enforces it.
 - **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
