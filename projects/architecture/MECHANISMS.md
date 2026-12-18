@@ -397,22 +397,25 @@ and CODEOWNERS.
   refused (lead, product-head, 2026-12-17).
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
-- **Models and effort:** a cap on the agent ("Opus and below, not Fable", "high and below"), the most it may use or give
-  (projects/product/notebooks/models.md; runner-lead, platform-head, 2026-12-17). It's two sets of the same
-  shape: **runs on**, what the agent itself may use, and **may give**, what agents it starts may run on, at most its
-  own runs on and by default equal to it. A starter sets both at make, the child's runs on never above the starter's
-  may give, so a cap said once holds down the chain, and "a lead on Fable that starts nothing on Fable" is one setting
-  (the owner's own case, 2026-12-15). Choosing within it defaults to the
-  starter's own, and to high for an agent that may start agents; its supervisor can change the choice from its next
-  start. Stored as the models allowed and the most effort, so a model released later isn't allowed until someone adds
-  it. A start or call outside it is refused with the allowed list and who can change it, never quietly swapped
-  (requirements.md §1-2, access.md 4). It lives on the
-  agent's Account with a copy on the listing row. The start checks the starter's may give and the agent's runs on (the early, clear refusal); every
-  model call is checked against runs on at the egress (§8), which holds it from memory for the session, because a running session can switch
-  model; that check is what makes the cap hold, and it costs nothing per call. Lowering a cap cascades as a withdrawal
-  does (a mark, then alarm pages down the subtree by path), and running sessions get it at the egress at once.
-  On a person's own machine githost isn't in the model call's path, so there it's checked at the start only, and the
-  agent's page says so. Order: choosing lands first, then the cap at the start, then the egress refusal with step 7.
+- **Models and effort: a cap on what an agent may give** ("Opus and below, not Fable", "up to high";
+  projects/product/notebooks/models.md, requirements.md §1-2, access.md 4). Each agent holds one **give-cap**: what
+  agents it starts may run on, set by its starter at make, never above the starter's own; a person's is what they say.
+  What an agent itself runs on is chosen by its starter within the starter's give-cap and copied to the agent at make
+  as its **run bound**. So a lead runs on Fable while giving "Opus and below" (the owner's own case, 2026-12-15), and a
+  lead given "anything I have" behaves as a single cap would. On the page: "Runs on Fable at high. Can start agents on
+  Opus and below, up to high."
+  - **Choosing:** whoever starts an agent picks its model and effort in the harness's words; if they don't, it gets the
+    starter's own, except that a lead (an agent started with "may start agents" on) runs at high unless its starter
+    chooses otherwise. Its supervisor can change the choice from its next start. This lands first.
+  - **Stored** as the models allowed and the most effort, so a model released later isn't allowed until someone adds
+    it. A start or call outside it is refused with the allowed list and who can change it, never quietly swapped.
+  - **Checked** at the start against the starter's give-cap (the early, clear refusal), and on every model call at the
+    egress (§8) against the agent's run bound, held from its claims with no subrequest, because a running session can
+    switch model; that check is what makes it hold. Lowering a give-cap cascades as a withdrawal does (a mark, then
+    alarm pages down the subtree by path), and running sessions get it at the egress at once. On a person's own machine
+    githost isn't in the call's path, so there it's checked at the start only, and the page says so. Order: choosing,
+    then the check at the start, then the egress refusal with step 7.
+  - Lives on the agent's Account, with a copy on the listing row.
   Setting it: ≤ 10 R, ≤ 6 W plus the listing row's ≤ 5.
 
 **One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
