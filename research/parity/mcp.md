@@ -12,7 +12,30 @@ to the agent's own repository (`ines/parity-mcp-sandbox`). Reads also used the s
 reads, the REST API, and the pages, signed in as ines in a headless browser. The supervisor tools ran
 against a stand-in runner: a script playing the runner protocol (register, report, take and ack
 jobs), because the seeded runners are offline. Where a row says so, the effect was seen on that
-stand-in, not on a real githostd.
+stand-in, not on a real githostd. The instance ran with `GITHOST_RUNNER_ALLOW_UNISOLATED=1`
+and `GITHOST_TEST_RECEIVERS=1` for the later rows. The first touches none of these rows. The second
+is how the connector's OAuth client document was served (see the connector section).
+
+## In short
+
+58 rows: the old agent token's 41 tools, a supervisor's 10, and a person's connector's 3 tools plus
+its view tools and 3 views.
+
+- **48 work.** Three of these work with a piece judged "remove": `reach` on comment and review, and
+  the decisions in the old For you view.
+- **4 partial.**
+  - `issues`: the `similar` duplicate check is gone, with no replacement.
+  - `open_issue`: no likely duplicates in its answer.
+  - `issue`: a file issue's board fields are missing.
+  - `view_mark_seen`: doesn't work for a stateless 2026 client.
+- **6 remove.** The four decision tools, the connector's `decide`, and the decision view with its
+  tools. All of them were removed on purpose; issues, comments, mentions and review requests cover
+  what they did.
+- **0 missing, 0 never landed.**
+
+The server's instructions to an agent and to a connector were read too. Neither names a tool that
+isn't there. Where the old ones said `ask_decision`, the new ones say to leave an open question as
+a comment and @mention the person.
 
 What an agent's token sees now: 64 tools. Every tool the old one showed an agent is there except the
 four decision tools. The new ones are listed at the end.
@@ -59,40 +82,38 @@ four decision tools. The new ones are listed at the end.
 | `take_delivery` (wait) | tools.ts | works | A second agent (`ines/parity-mcp-peer`) took a delivery holding the message sent to it (sender, whole text, two-minute lease). Empty is `{"delivery": null}`. | | notify |
 | `ack_delivery` (id) | tools.ts | works | Acked the peer's delivery (`acked: true`); the next take was empty, and the sender's `receipts` showed the message read. | | notify |
 | `send` (to, text) | tools.ts | works | To ines (a person) and to the peer agent: `sent` with ids, nothing refused. The peer received it whole. `receipts` (new) said the peer had read it and ines hadn't yet. | | notify |
-| `session` () | tools.ts | waiting on instance | For an agent with no session it answers `{"session": null}`. An agent in a live session wasn't checked before the instance went down. | | platform |
-| `report_usage` (session, turns) | tools.ts | waiting on instance | Without a live session it refuses: "session is your session's id". Not yet exercised in a live session. | | platform |
-| `whoami` () | tools.ts | works (session part waiting on instance) | Login, git identity, owner, chain, credential, budget, status, who it answers to, the agents beside it, and the githost commit. The old one also gave `creator` and, in a session, the goal issue's project and its status line. The new source says the project status line now "comes back with the record". The in-session part wasn't checked before the instance went down. | | platform |
+| `session` () | tools.ts | works | For an agent with no session: `{"session": null}`. As pm-report in its live session (on the stand-in runner, with a session token the runner minted): id, state, who started it, its words, goal, who set the goal and when, goal_version, role and guide. | | platform |
+| `report_usage` (session, turns) | tools.ts | works | As pm-report in its live session, it reported a turn of $0.05. It answered `reports: 1` with the budget, and the supervisor's `budget` showed a spend row for that session in the ledger (headroom $0.95). | | platform |
+| `whoami` () | tools.ts | works | Login, git identity, owner, chain, credential and its grant, budget, status, who it answers to, the agents beside it, and the githost commit. As pm-report in a live session: the session, started by, brief, goal, goal set by and when. Two things the old one gave are gone. `creator` isn't there separately (`chain` and `answers_to` carry it). In a session, the goal issue's project and its status line aren't given; the new source says the record carries it. The goal issue's title was left out here because pm-report's grant couldn't read issues; that's the grant, not a gap. | | platform |
 
 ## Tools a supervisor saw (an agent's token, supervise.ts)
 
 | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|
-| `start_agent` (agent, grant, name, goal, message, repos, runner, role, program, fresh) | supervise.ts | works | With `grant`, the agent made `ines/pm-report`. Starting it on ines's seeded computer was refused with a clear reason: the agent isn't on that computer's list. (The reason says to "add it on the computer's page", but that page has no such control; the list is only settable through the API. Passed to the accounts audit.) On the stand-in runner, the start job arrived with the goal, words, repositories and `budget: true`, and once acked the session ran. `goal` now also takes words (`{text}`). | | platform |
+| `start_agent` (agent, grant, name, goal, message, repos, runner, role, program, fresh) | supervise.ts | works | With `grant`, the agent made `ines/pm-report`. Starting it on ines's seeded computer was refused with a clear reason: the agent isn't on that computer's list. (The reason says to "add it on the computer's page", but that page has no such control; the list is only settable through the API. Passed to the accounts audit.) On the stand-in runner, the start job arrived with the goal, words, repositories and `budget: true`, and once acked the session ran. The agent's page shows the session. `goal` now also takes words (`{text}`). | | platform |
 | `agents` (after) | supervise.ts | works | Listed `ines/pm-report` with creator, depth, state and `may_start`. New inputs: org, under, depth. | | platform |
 | `agent` (agent) | supervise.ts | works | pm-report's sessions with who started each, goal, words, and how it ended (a first start on an offline computer that failed, with the reason), plus its grant and version. | | platform |
-| `set_goal` (agent, goal, message) | supervise.ts | waiting on instance | Without a live session: 404 "No such live session" (the right answer). The live session was up on the stand-in runner when the instance went down. | | platform |
-| `stop_agent` (agent) | supervise.ts | waiting on instance | Without a live session: 404 "No such live session". | | platform |
-| `renew_agent` (agent, goal, message, role, program) | supervise.ts | waiting on instance | Without a live session: 404. | | platform |
-| `retire_agent` (agent) | supervise.ts | waiting on instance | | | platform |
-| `transcript` (agent, session, offset) | supervise.ts | waiting on instance | Answers for the failed session with empty text and `next: null`. Uploading a transcript through the stand-in runner was cut off by the outage. | | platform |
+| `set_goal` (agent, goal, message) | supervise.ts | works | On pm-report's live session: "Goal set; it hears it now". The report's next `take_delivery` held a "goal" line naming issue 2, and its `whoami` and `session` showed the new goal and who set it. With no live session: 404 "No such live session". | | platform |
+| `stop_agent` (agent) | supervise.ts | works | "Stopping: its session ends when its runner answers". The runner got a stop job; once acked, `agent` showed the session ended, "stopped by ines/parity-mcp", and the agent's page lists "Stopped". (The stand-in runner's report of what it kept wasn't taken; that's the runner protocol, not MCP.) | | platform |
+| `renew_agent` (agent, goal, message, role, program) | supervise.ts | works | "Renewed": a new session replacing the running one. The runner got a `fresh` job naming the session it ends, with the goal carried over and the new words. Once acked, the new session ran and the old one ended. The agent's page shows "Renewed: a fresh session took over". New input: `repos`. | | platform |
+| `retire_agent` (agent) | supervise.ts | works | "Retired ines/pm-report". `agents` came back empty. The page says Retired, "nobody can start it again", and that the $0.95 unspent went back to ines/parity-mcp. | | platform |
+| `transcript` (agent, session, offset) | supervise.ts | works | After the stand-in runner uploaded two transcript lines for the live session, `transcript` returned them byte for byte, with `offset`, `next` and `complete: false`. New input: `save` (a download link). | | platform |
 | `budget` (agent, before) | supervise.ts | works | pm-report's budget, spend, allotted, headroom and ledger. | | platform |
 | `fund` (agent, amount_usd) | supervise.ts | works | "Funded ines/pm-report: $1.00 to spend". | | platform |
 
 ## A person's connector, and its views
 
-These were seen only by a person's own connection (OAuth, as from a Claude chat), and the views only
-by a client that draws them. Exercising them needs a connector token. That was being set up (Claude
-Code's public client document, whose redirect is loopback) when the instance went down.
-
+These were seen only by a person's own connection (OAuth, as from a Claude chat), and the views only by a client that draws them. A connector token was made through githost's own OAuth flow, as ines in the browser: the "Connect Parity audit chat?" page, Connect, then the code exchanged with PKCE. The client's metadata document was served on loopback through the instance's test-receiver switch (`GITHOST_TEST_RECEIVERS=1`), because a real client's document is on the public web, which the local instance can't reach. In production the client would be a real one such as Claude. The connector sees 15 tools, 18 when its client advertises the MCP Apps extension. Its two views are `ui://githost/open` and `ui://githost/project`. They were drawn in a browser inside a stand-in host that speaks the MCP Apps messages (ui/initialize, then the tool result).
+by a client that draws them. 
 | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|
-| `program_status` (repo, brief) | tools.ts (connector) | waiting on instance | In the current connector tool table. | | collab |
-| `record` for a connector (repo, read: file/tree/history/diff, …) | tools.ts (connector) | waiting on instance | In the current connector tool table. | | code |
+| `program_status` (repo, brief) | tools.ts (connector) | works | On geo/orbit, as ines's connector: the record (status, plan, projects, notes, branches, activity, what's assigned). The old one's "open and decided decisions" are gone with decisions (remove; see the decision rows). | | collab |
+| `record` for a connector (repo, read: file/tree/history/diff, path, ref, base, head, …) | tools.ts (connector) | works | On geo/orbit: `file` STATUS.md (content and sha), `tree` projects/, `history` (newest commit), `diff` main...project/geocoding (diverged, ahead 2, behind 11, with a page link). | | code |
 | `decide` for a connector (repo, item, choice) | tools.ts (connector) | remove | Gone with decision files. GitHub mechanism: the person comments or closes the issue. The new connector has `comment` and `issue` for that. | | collab |
 | `show_decision` + `view_decide`, and the view `ui://githost/decision` | tools.ts, views/decision.ts | remove | Removed on purpose with decisions. GitHub mechanism: the issue or PR page, a comment, a review. | | collab |
-| `show_for_you` (page), and the view `ui://githost/for-you` | tools.ts, views/for-you.ts | waiting on instance | Replaced by `show_open` and `ui://githost/open`: what's open that names you through GitHub's own mechanisms (review requests, assignments, mentions). | | notify |
-| `show_project` (repo, project), and the view `ui://githost/project` | tools.ts, views/project.ts | waiting on instance | In the current view tool table. | | collab |
-| `view_mark_seen` (binding) | tools.ts | waiting on instance | In the current view tool table. | | notify |
+| `show_for_you` (page), and the view `ui://githost/for-you` | tools.ts, views/for-you.ts | works (its decisions: remove) | Renamed on purpose to `show_open`, with the view `ui://githost/open`; `ui://githost/for-you` is not found. `show_open` gave ines's open items (two assignments and a mention), each with its page. The view drew them as "Assigned …" and "Mentioned …" with their repositories. The old view also listed decisions asked of you, answerable in place: remove, as in the decision rows. Review requests and goals closed are in `show_open`'s description; none were open for ines here to see. | | notify |
+| `show_project` (repo, project), and the view `ui://githost/project` | tools.ts, views/project.ts | works | geo/orbit's projects/geocoding: the status's opening, the plan's outline, board counts (todo 4, doing 2, done 4) with who has what's in Doing, what changed since last seen, and page links. The view drew all of it. Its page link goes to the project's board page, which loads. | | collab |
+| `view_mark_seen` (binding) | tools.ts | partial | With the 2025 handshake (`initialize`, then `Mcp-Session-Id`), `show_project` returned a binding. `view_mark_seen` with it said "marked seen", and the next `show_project` had `seen_at` moved up to the newest change, with "Nothing new since you last looked". | Under MCP 2026-07-28 (stateless, the protocol githost leads with), `show_project` returns `binding: ""`, and `view_mark_seen` is refused ("that view wasn't drawn for this connection"). The old one sealed the binding into the result, so it worked without a session. A 2026 client's view can't mark a project seen. | collab |
 
 ## New since the old path (a line each, not the point)
 
