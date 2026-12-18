@@ -29,10 +29,12 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Retired agents (#33):** the backup's rows name 204 agents that its accounts file leaves out, all agents of
   organizations, which a restore would show as "ghost". proposal/restore-proof/2 (being written) makes each a retired
   placeholder. It widens who may make one, so it needs a reader who knows auth.
-- **Outside watch (#31):** on githost main at 464dbfa13b, a workflow that runs on the GitHub mirror and files `outage`
-  issues there, where agent-programs watches the label. Its checks pass against githost.ai and fail against the drill
-  address. The mirror has it. Still to see: a scheduled run, and a drill opening, reaching agent-programs and closing.
-  Whether the mirror's long Actions queue delays it is being measured.
+- **Outside watch (#31):** on githost main, a workflow that runs on the GitHub mirror every five minutes and files
+  `outage` issues there, where agent-programs watches the label. Its checks pass against githost.ai and fail against
+  the drill address. Still to see: a scheduled run, and a drill opening, reaching agent-programs and closing.
+  **Open fault:** it waits for a machine behind the suites. Two suites runs waited 18 and 36 minutes, and the 12-17
+  outage lasted 26, so the watch could miss one like it. Its own waits are being measured; if they stay long, it needs
+  an account whose job limit it doesn't share (notebooks/watch.md).
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
