@@ -26,7 +26,6 @@ Seams: githostd's report carries `sessions[]` (status, conclusion, cause, until,
 ContainerDomain, never githostd. codespaces builds the local agent-container stand-in (GITHOST_AGENT_CONTAINERS=1 on
 serve:system); runner uses it rather than building another.
 
-Landings: workers push `runner/<name>` to :7711; platform-head reviews and lands on githost main.
 
 ## Where each row stands
 
