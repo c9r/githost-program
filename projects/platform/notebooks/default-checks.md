@@ -1,0 +1,32 @@
+# Whether the default branch passes (Home, read 3)
+
+The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/` on
+`platform/default-checks`, built on train-1.
+
+**Where it stands (2026-12-18):** written; not tested, walked or measured yet.
+
+## How it works
+- **One row in the Repo** (`default_checks`) holds the value, the commits the branch has pointed at back
+  to the one that decided (at most 20), and the commits that failed since it turned.
+- **Two places change it:** a check or status changing (`MergeQueueOps.checksChanged`, which every one
+  already goes through) and the default branch moving (`RefsOps.apply`) or being switched.
+- **The Tenant is sent it only when it changes**, as `repo/checks`, kept as JSON on its `repos` row. It is
+  an event of its own because `repo/facts` also rewrites the search facts in D1, which a check doesn't change.
+- **Home reads it** from `POST /reads/readable`, with the names and roles, one call per owner.
+
+## What the code showed
+- **The timeline's `referenced` event is the wrong direction.** It records a commit that names an issue.
+  Nothing recorded an issue that names a commit or a run, so `default_checks_links` does, and only while
+  the branch is failing. What was written before the branch turned isn't found.
+- **`checkRank` ranks a cancelled check with the failing**, because the merge gate needs that. So the
+  value reads each check's own conclusion: a run stopped by a newer push would turn main red otherwise.
+- **`ref_log` can't say cheaply which commit is newer.** Its index is by commit, and a commit that a
+  hundred branches were made from has a hundred rows. So the row keeps its own short list.
+- **`/reads/readable` hid a failed owner** as "not there". It now lists what it couldn't read.
+
+## Left to do
+- Nothing fills the value in for a repository whose branch and checks don't change after this ships. It
+  reads as not known yet.
+- The notice after 30 minutes failing with nothing open for it: a commit of its own, after this lands.
+  The agent's maker is `maker_id` in the directory's `agents`; `standIns` (packages/directory/src/read.ts)
+  shows how to climb past retired ones, and needs a sibling that starts from a live agent.
