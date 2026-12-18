@@ -5,9 +5,14 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Where it stands
 
-- Branch `runner/githostd-edge-1` on githost (:7711). Unit tests pass (105). Not yet walked against serve:system.
-- Next: walk it on serve:system with githostd native and the fake `claude` (crates/githostd/tests/fake-claude.ts,
-  extended with budget/limit turns), measure rows per use, then ask platform-head to land.
+- Branch `runner/githostd-edge-1` on githost (:7711). Unit tests pass (105). The walk is written:
+  tests/runner/githostd-edge.ts (counting serve:system, githostd native, the fake `claude` with new `busyLines` and
+  `answer` script fields). It checks turn-end transcript upload, an idle runner writing 0 rows, the budget hold,
+  and an unanswered renewal leaving the old session running, and prints rows per use. Not yet run: the machine's
+  serve queue held it (14th in line) on 2026-12-17.
+- Next: run the walk, record its rows table here, then land with codespaces' `platform/codespaces-2` (the job's
+  `idle_timeout_minutes`, 0 for a client githost can't hear). Until that lands a Remote Control session still sleeps
+  at the default, as on main.
 
 ## Decisions
 
@@ -24,7 +29,10 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   computer in touch only if it reported within 5 min, until own-runner's socket carries liveness. Drop the keepalive
   then (tell agent-life).
 - **Transcripts** upload when the harness says the session isn't busy and the file stopped growing (a turn ended), and
-  whole at sleep/end. The 30-s mid-turn upload is gone. Same PUT ?offset=N; 409 recovery unchanged.
+  whole at sleep/end. Mid-turn every 30 s *only while someone watches*: githost answers `watched: [session ids]` on
+  the report and the transcript PUT (agent-life builds it, from the run page's open sockets, in memory). Absent, every
+  session counts as watched (today's behavior). I'd first dropped the mid-turn upload outright. runner-lead objected that a
+  person watching a long turn would see nothing, and that held. Same PUT ?offset=N; 409 recovery unchanged.
 - **Renewal**: budget, capacity and disk are checked before the old session ends, so the common refusals leave it
   running (`ended: null`); a start that fails after the end still says `ended` (runner-reliable/renewal's fix).
   Server side (only `renewed` once the new one runs) is agent-life's.
