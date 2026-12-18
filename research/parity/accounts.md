@@ -81,3 +81,34 @@ Owners are directories under `projects/` in the program repo.
 | Your deleted repositories | settings/repositories | works (by the org page) | Lists a deleted repo with Restore… and Delete for good…; the same controls exercised on the org's page work. | | platform |
 | Connected apps | settings/connections | TODO | Page shows the MCP address and "Nothing is connected yet". | | platform |
 | Instance sign-in settings (name, join policy, invites) | settings/instance/sign-in | TODO | Page offers all of them; links exercised above. | | platform |
+
+## Agents: managing them as a person and as an agent
+
+The demo's runners can't run a session of an agent with a budget: every start here ends at once with
+"its runner couldn't count what it spends… Set `plugin_dir` in the runner's config.json". So the
+start is exercised up to the runner, and the controls that need a live session (goal, renew, stop of a
+session, wake, transcript with content) are checked for presence on the seeded live session
+(ines/builder-7) without changing it.
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Who am I, as an agent | MCP whoami (GET /api/me) | works | My agent's whoami: login, git identity, owner, chain, credential, budget, the agents beside it. | | platform |
+| Make and start an agent (agent, MCP) | MCP start_agent (create, then start a session) | works up to the runner | start_agent with a grant made ines/pa-child ("made": true). Starting it on build box was refused: "build box is ines's computer, whose list doesn't have ines/parity-accounts on it. Ask ines to add… on build box's page". After allowing it by REST, the start was accepted ("starting… runs when its runner takes it") and the runner failed it (above). Naming the runner by name ("studio") is refused: "no such runner"; only its id works. | **new**: start_agent's `runner` takes only an id, though people know runners by name | platform |
+| Allow an agent on a person's computer | (landed 2026-12-15 as an API: PUT /user/runners/{id}/allowed/{login}) | partial | The refusal tells the agent to have its owner add it "on build box's page". /settings/runners/{id} has capacity, sessions, jobs and Remove runner, and no list of allowed agents or control to add one. The REST PUT added my agent (answered registered_by and allowed). Reported by parity-mcp, confirmed on the page. | **lost** (built in the API, never carried to the page): the allowed-agents list and its add/remove controls on a runner's page | design |
+| Your agents (MCP) | MCP agents | works | Lists ines/pa-child nested under my agent with state and may_start. | | platform |
+| One agent and its sessions (MCP) | MCP agent | works | Shows state, sessions with started_by, runner, goal, and why each ended. | | platform |
+| Budget and funding (MCP) | MCP budget, fund | works | budget: null, nothing spent. fund $2: "Funded ines/pa-child: $2.00 to spend"; budget then $2 with a ledger. | | platform |
+| Set a goal (MCP) | MCP set_goal (PATCH session) | works as designed; not exercised live | On an agent with no live session: "No such live session". No live session of my own could be made here. | | platform |
+| Read a transcript (MCP) | MCP transcript | works (empty) | Returned the failed session's transcript: empty text, as it never ran. | | platform |
+| Agents page (yours at work) | agents/index | works | Header: working, not running, stopped, today's landed/ready/going wrong, spend. Items: mentions and review requests for you, "scout: its budget is spent… Fund", "planner: couldn't start", failing checks, conflicts, merges. | | design |
+| Agents page for an org | agents/index?org= | TODO | | | design |
+| Every agent on the instance (admin) | agents/index?all=1 | works | /agents?everyone=1 lists every agent with its owner, state and repositories. (/agents/everyone directly is a 404; the query rewrites to it.) | | design |
+| Who started whom | agents/tree | works | Nested list (pa-child under parity-accounts), states, spend, last status. | | design |
+| Stopped agents, restart | agents/stopped | TODO (listing works) | Lists agents not running, each with Restart. | | design |
+| Agent page: message it | agents/[name], message | works | Send: "Sent to pa-child." | | design |
+| Agent page: start a session | agents/[name], start (goal, message, where, amount) | works up to the runner | Start form offers githost (with a Claude key) and each runner. Posting with "most it may spend" $1 redisplayed the form (it can't be less than the budget left, $3); with $3: "Started. ines/pa-child starts when its computer next takes work"; the runner then failed it (above). | | design |
+| Agent page: fund | agents/[name], fund | works | Fund $1: "Funded $1.00"; budget $3. | | design |
+| Agent page: stop (suspend) | agents/[name], stop | TODO | The old page's "stop" ended a session; now Stop… asks why and suspends the agent. | | design |
+| Agent page: change goal, renew, wake, keep going until | agents/[name] and session page | TODO | On builder-7's live session the page offers Renew… (confirm). | | design |
+| Agent page: "Start it again" after a stop | agents/[name], again | TODO | | | design |
+| Agent page: revoke and restore | agents/[name] revoke; settings/agents Restore… | TODO | | | design |
