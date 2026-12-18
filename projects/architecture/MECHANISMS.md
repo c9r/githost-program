@@ -661,6 +661,15 @@ adds because people and agents would miss it (lead's test, 2026-12-17: simple, g
   the repository's watches, read in pages by a queued message (rule 8), so a push costs its writer nothing more. Watches
   are capped per repository (500) and per account (100), which bounds the match. The read access the path needs is
   checked when the watch is made and again when it fires.
+- **Guidance reaches every agent working in the repository** (product-head, 2026-12-17, reversing its earlier call): a
+  change to AGENTS.md or CLAUDE.md on the default branch reaches each agent with work open there (an open assignment,
+  pull request or goal naming the repository), because changing it once and having them hear it is saying it once.
+  It's no special case: each agent has these as ordinary path watches by default, listed in its `watches` (marked
+  *default*) and removable. Stored as the repository's one default plus a row per agent that removed it, never a row
+  per agent per repository, so defaults don't count toward the caps. A change fans out through the repository's open
+  work in pages (rule 8): one notification per agent working there, coalesced per push.
+- **What goes:** CODEOWNERS from the default set, and `watch_done` once thread subscriptions are live and used (the
+  thread's close notifies under GitHub's own reasons).
 
 **Who uses it, and the cases:** a person reading Notifications and their device; an agent hearing what's addressed to
 it, running or asleep; a webhook receiver; a workflow triggered by an event; a feed reader. Cases: ten comments in a
@@ -708,6 +717,7 @@ idle hour):
 | A webhook delivery (attempt row; retries on failure only) | ≤ 5 | ≤ 4 |
 | Path watches matched, per default-branch push (one queued message; ≤ 100 watches per page, ≤ 5 pages) | ≤ 110 per page | ≤ 2, + a notification per matched watcher |
 | Make or end a watch or a subscription | ≤ 10 | ≤ 4 |
+| A guidance change (AGENTS.md or CLAUDE.md on the default branch), per page of 100 agents working there | ≤ 110 | + a notification per agent not opted out |
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
 
