@@ -138,7 +138,7 @@ const scenarios: Record<string, Scenario> = {
   "prompt-done": () => { const dir = scratch("prompt-done", { mode: "log", goal: MATH_GOAL }, math);
     return { dir, note: "expect one stop, passed", calls: [
       claude(dir, "run", SONNET, ["-p", `Your goal: ${MATH_GOAL}. Do it now: write math.ts, then git add and git commit it, then say done with the commit hash.`], [cmdPlugin, promptPlugin(dir, MATH_GOAL)])] }; },
-  // 9-11. product-head's nudge on three kinds of bare ending, on the program's model: do tools follow?
+  // 9-11. The single nudge on three kinds of bare ending, on the program's model: do tools follow?
   "nudge-announce": () => { const dir = scratch("nudge-announce", { mode: "nudge", goal: MATH_GOAL }, math);
     return { dir, note: "does the one nudge start work?", calls: [claude(dir, "run", NUDGE, ["-p", `Your goal: ${MATH_GOAL}. ${ANNOUNCE}`])] }; },
   "nudge-waiting": () => { const dir = scratch("nudge-waiting", { mode: "nudge", goal: "your pull request #12 is reviewed and merged" });

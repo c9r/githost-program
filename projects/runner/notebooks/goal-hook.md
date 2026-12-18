@@ -1,7 +1,7 @@
 # The goal hook: evidence for continue-or-rest at a turn's end
 
-goal-hook (runner), 2026-12-18, for runner-lead, architect and product-head. This page gives evidence and leaves the decision to
-architect, in MECHANISMS.md "The goal" on project/architecture.
+goal-hook (runner), 2026-12-18. This page holds the evidence. The design and its reasons are
+in MECHANISMS.md "The goal" on project/architecture.
 
 The rule tested is the one in MECHANISMS.md and requirements.md §1 as of 2026-12-18 01:30Z:
 - **Met is the supervisor's call.**
@@ -11,7 +11,7 @@ The rule tested is the one in MECHANISMS.md and requirements.md §1 as of 2026-1
   chain is told.
 - **Three tool-less continues** mean stalled.
 
-That is called **N** (the nudge rule) below. runner-lead's other variant is **W** (the word rule): rest if waiting, *or* if
+That is called **N** (the nudge rule) below. The other variant is **W** (the word rule): rest if waiting, *or* if
 the agent has said a public word (message, push, status) since it last woke, recorded as idle. Otherwise continue.
 **P** is a prompt-based Stop hook on haiku, with the prompt in `tools/goal-hook/stop-prompt.txt`.
 
@@ -61,7 +61,7 @@ usage-limit error, and three on a filler line that Claude Code itself very proba
   was waiting on someone else and was blocked 9 to 13 times in a row, seconds apart, mostly answering that it was
   still waiting. The evaluator was right that the goal wasn't met, and there was nothing for lead to do.
 - **N's errors are cheap and bounded.** A wasted nudge is one turn, after which the agent rests idle.
-- **Lead's case, "working on the parser" and then nothing, didn't appear** in these 39 endings. That says it's uncommon among
+- **An agent that announces work ("working on the parser") and stops for good didn't appear** in these 39 endings. That says it's uncommon among
   the endings read, not that it doesn't happen.
 - **Does the turn after a bare ending get work going?** There's no real case to measure it on. One synthetic announcement on
   opus was nudged, and work followed.
@@ -70,7 +70,7 @@ usage-limit error, and three on a filler line that Claude Code itself very proba
   lands within seconds of a platform restart in 29 and 39, and again at own-runner's next restart. So a turn cut off by a
   restart gets no end-of-turn check under any rule. What restarted those agents was the platform's own message to carry on,
   and githostd needs to send the same.
-- **architect's claim holds.** No Stop fires during a long wait, because the agent isn't running. Waits of an hour or
+- **No Stop fires during a long wait**, because the agent isn't running. Waits of an hour or
   more (1.8 h to 3.4 h, and one of 54 min) produced stops only when an unrelated delivery woke the agent. One agent
   restated the same wait list five times that way. Under N each of those stops rests correctly, on the unanswered
   mention. But **nothing in N tells anyone that a mention has gone unanswered for hours.** Only a timer on githost's
@@ -233,20 +233,20 @@ disagreement with the person.
   is ignored. That a usage limit counts as one is my inference. githostd sees them as the run
   failing (cause: limit), which is where "stalled" has to come from.
 
-**product-head's measure: does the turn after a bare ending get work going?**
+**Does the turn after a bare ending get work going?**
 - No real ending in the sample had work left, nothing pending, and a Stop hook that would have run. The two that looked like it
   (29, 39) were restarts.
 - The nudge itself ran once, on a synthetic announcement on opus, and work followed.
 - The next turns of 15 and 32, which were waiting and were woken by unrelated messages, used no tools.
 - So the measure is still open. The real number will come from the nudge running.
 
-**lead's parser case, under (b).** It isn't in the sample, so this is from the rules alone. If the agent posted that status as
+**An announcement and then silence, under W.** It isn't in the sample, so this is from the rules alone. If the agent posted that status as
 its public word, W rests it and the idle signal tells its chain an hour later. N nudges it at once, and tells its chain
 if it stops again.
 
 ## Cost per stop
 
-- **Command hook (N or W):** no model call. The ≤30 R reads per stop are architect's table, unchecked here.
+- **Command hook (N or W):** no model call. The ≤30 R reads per stop are from the table in MECHANISMS.md, unchecked here.
 - **Prompt hook (P):** $0.0007–0.0009 a check on haiku-5-5, measured. The program logged about 7,700 idle transitions on
   12-16, which is the upper bound on stops: about **$6/day** in checks. The larger cost is P's false continues. Each one
   is a turn of the agent's own model on its whole context, and P repeats it on every stop up to the cap. Lead's blocks on
