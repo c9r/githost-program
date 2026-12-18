@@ -76,11 +76,13 @@ for a clean account of who did what, turns it off. It costs one field.
 **And on what models and effort** (the owner, 2026-12-15, asked again 2026-12-17; notebooks/models.md). Whoever starts
 an agent chooses its model and its effort, and an unchosen one takes its starter's. The same control can carry a limit:
 a list of models ("Opus and below, not Fable") and a highest effort per harness ("up to high, not extra high"). The limit
-covers everyone the agent starts and everyone they start, each can narrow it and none can widen it, and it doesn't bind
-the agent holding it, so a lead on Fable can be kept from starting others on Fable. A model released later isn't on a
+is a cap on the agent itself (platform-head, 2026-12-17): the most it may run on or give. Its starter sets it at make, at
+most the starter's own, so it covers the agent, everyone it starts and everyone they start; each can narrow it and none
+can widen it. One cap rather than a separate one for what it starts: a lead that should think hard but hand cheap work
+to cheaper models does that by choosing, and "not Fable anywhere under me" is the case a person actually states. A model released later isn't on a
 list until someone adds it. A start outside the list is refused with the list and who can change it; githost never
-quietly picks another. **Default:** no limit, so most people never see it; it sits under "May start agents", not as a
-seventh control. **The case:** "nobody here uses Fable", said once and holding all the way down, which a budget can't
+quietly picks another. **Default:** no limit, so most people never see it; it reads as one sentence beside "May start agents" ("Runs on
+Opus and below, at up to high"), not as a seventh control. **The case:** "nobody here uses Fable", said once and holding all the way down, which a budget can't
 say: a budget limits how much, not on what.
 
 ### 5. Which secrets it may use

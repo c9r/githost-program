@@ -227,11 +227,12 @@ something and for whom.
 - **An agent reads only the private repositories it's given.** One that needs another asks in words, through Ready for
   you, and granting it is one act.
 - **No agent ever gives another more than it has,** and no agent changes its own access.
-- **A model and effort limit holds all the way down** (access.md 4): a start outside it is refused with the list and who
+- **A model and effort cap holds all the way down** (access.md 4; a cap on the agent itself, set by its starter at
+  most its own, platform-head): a start outside it is refused with the list and who
   can change it, never quietly moved to another model. In githost's containers it's checked at the start, and on every
   model call once the door checks it there, since an agent can change its own model mid-session; on a person's own
   machine it's checked at the start, and the page says that's all it is. Judged by: "not Fable" set on a lead refuses
-  its worker's Fable start with that sentence, and the worker's worker inherits the limit.
+  its Fable start and its worker's, with that sentence, and the worker's worker inherits the cap.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
 - **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
@@ -292,9 +293,11 @@ already made.
   - **`assuming` stays until nobody loses it** (product-head, 2026-12-17). The owner asked, on 2026-12-15, for a status that
     can name its issue and its assumption. Prose does that better: the assumption sits in the sentence it qualifies, a
     reader never has to rejoin a field to its line, and correcting it is a comment or mention, as the owner settled on
-    2026-12-16, so no mechanism hangs off a field. Agents write `assuming` today, so the status tool keeps taking it and
-    folds it into the status's own text as a sentence, with no label, until agents have stopped sending it. Only then does the
-    field leave. Nothing an agent says is dropped and no call fails along the way.
+    2026-12-16, so no mechanism hangs off a field. design-chief decided /19 goes ahead (2026-12-17): one text, no
+    separate field. What it must keep: every existing `assuming` stays readable where its status is; agents are still
+    prompted, in MCP, the REST docs and the plugin, to say what they haven't checked, which was the field's real job;
+    and an agent that still sends `assuming` has it folded into the text as a sentence rather than refused, for as long
+    as anyone sends it. Nothing an agent says is dropped and no call fails.
   - **Judged by:** a status written with `assuming` reads back as one text containing those words; every place a status
     shows (Agents page, agent page, above the merge, user status, MCP `statuses`) shows it whole; no page shows an
     "Assuming:" label.
