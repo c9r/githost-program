@@ -21,16 +21,28 @@ record. Where a number is estimated rather than measured, it says so.*
   spans carrying rows. Over an agent's and a repository's creation, the meter counted 59,060 rows read and 4,157
   written; workerd's spans say 59,078 and 4,172. Cloudflare dropped those spans on 12-15, so they disappear on the
   next workerd upgrade. That's why the counter lives in the app.
-- **Gate: `rows` suite in `gate:quick`** (`tests/system/rows.test.ts`, about 70 s). It runs two agents' everyday
-  round: push, fetch, ls-remote, whoami, record, read_file, issues, issue, open_issue, comment, notifications, and
-  take_delivery. The round runs on a fresh repository, and again after 24 pushes, 24 issues and 24 comments. Two
-  holds:
-  - *Rows mustn't grow with history.* A grown use may exceed its fresh rows by at most 5% plus 30 rows. Growth
-    already on main is listed in `rows.json` `grows`, each entry with the statement that grew. A failure names the
-    statements that grew.
-  - *Rows mustn't grow with a change.* Each use is held to `rows.json` within 10% plus 10 rows; queued messages get
-    50% plus 20, because a coalescing message does whatever work has gathered. A change that adds rows fails until
-    `ROWS_UPDATE=1` records the new number, so the increase shows in the diff.
+- **The check every change gets: a list that only shrinks** (`proposal/row-meter/6`, landing after /2). Each Worker's
+  unit tests hold its Durable Object routes and queued message types to its `test/rows-undeclared.json`, the ones
+  that declare no `rows` yet. One that isn't listed and declares none fails; a listed one that now declares them, or
+  is gone, fails until its line is deleted. It needs no serve and nothing to reach the route. On 12-17 the lists hold
+  719 of 775 routes and 125 message types.
+- **The measured check: the `rows` suite** (`tests/system/rows.test.ts`; ceilings in `proposal/row-meter/2`). It runs
+  a round of what agents and their runners do (`rows-world.ts`), on a fresh repository and again after 24 pushes, 24
+  issues and 24 comments. It runs on main with the nightly `--all`, and no landing waits for it; run it on a branch
+  when rows are the risk. Two holds:
+  - *Within its ceiling.* A route declares `rows` beside `subrequests`, a message type in its policy, and a class its
+    own floor (`OBJECT_ROWS`). A use over its ceiling, or reached with none, fails. First uses count too.
+  - *Not with history.* A grown use may exceed its fresh rows by at most 5% plus 30 rows. Growth already on main is in
+    `rows.json`'s `grows`, with reasons. Each run prints what it skipped, and says when an entry can be deleted.
+- **Green means "held for what the round reached".** The suite prints how many routes declare rows, per class.
+- **What a separate walk found that three green suite runs hadn't** (12-17: a counting serve used with plain git clone
+  and push, an MCP read and a REST read):
+  - `EngineDomain POST /receive-pack` wrote 1 row against a ceiling of 0. `send()` writes the repository's size when a
+    push grows it, or the Container's key on an early call; which of the two it was isn't settled. The suite had
+    thrown its warm-up round away, so a one-time write could hide there. It now holds that round to the ceilings.
+  - `TenantDomain message views/agent-reach` had no ceiling, and the round never ran it. It counts up to 50 agents a
+    message and reads each one's grants, so its reads follow how much each agent can reach.
+  - The lesson: a check that only judges what it reaches needs a second one that reaches nothing. Hence the list.
 - **What it can't see yet.** Statements a streamed response body runs after its handler returns. A constructor's
   statements before the isolate's first metered entry. Statements outside any meter are reported as an `outside`
   invocation, so they don't hide.
@@ -174,6 +186,5 @@ steps 4 (events and delivery) and 5 (an agent's life).
   appended. Both are assumed above.
 - Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
-- `send` between acceptance agents answers "no such account". Only agents a person made can send, so the gate's
-  round has no `send` yet. Adding the runner-backed agents to `rows.test.ts` would hold these routes too.
-- Ceilings in routes.ts (architect's shape), from these numbers.
+- How many routes the other system suites reach. Their serves count already, so their traces can go through
+  `findCeilings`; that's the next way to widen what's measured, after ceilings for the costliest routes above.
