@@ -30,17 +30,16 @@ may read that budget. push-hooks is public API, so it would show strangers' mone
 any kind, with `hook` set to "" for assignment, so it gets its own line ("Assignment") once that
 cause lands, with no change here.
 
-## Moved to Actions (2026-12-17, product-head with hooks-lead)
+**Rule identity (hooks-lead):** a rule is keyed by `(kind, rule)`, an opaque identity: a mod's
+hook name. A `label` is stored beside it for the page, and the latest one wins.
 
-running totals carry over unchanged, keyed `(workflow, <path>#<job>)`. The Agents tab is parked, so
-nothing mounts RulesHere and it's deleted.
+## Where it's shown (hooks-lead, 2026-12-18)
 
-- `GET /spend/rules?kind=workflow&prefix=<path>%23` reads one workflow's jobs only. That also
-  removes the 200-row limit described above for this read: other rules can't crowd them out.
-- `components/WorkflowSpent.astro` is a server island on the workflow's page in Actions. It shows
-  "Agents its jobs started spent $X" and one line per job, and makes at most 3 subrequests.
-- Showing spend per run (each run's summary) isn't built. The totals are per rule and agent, not
-  per run. It would need the run id in the key, which is worth adding only if a person asks for it.
+RulesHere ("What starts agents here") is mounted on the repository page, one line per hook with
+what the agents it started spent; hooks-rules is agreeing the place with design-chief. Reading one
+repository's rules by prefix (`GET /spend/rules?kind=…&prefix=…`, built on hooks-watch/2) removes
+the 200-row limit below for that read. Spend per run isn't built: the totals are per rule and
+agent, and the run id would go in the key only if a person asks for it.
 
 ## Where it stands
 
@@ -49,7 +48,7 @@ nothing mounts RulesHere and it's deleted.
 - The merge-notice failure that blocked landings on main (from 7c1419404) was fixed by plat-record's
   merged-facet-1 (376d4e705). I had made the same fix, and dropped my copy at platform-lead's request.
 - **Next:** after the deploy, check that rule totals reach the Repo. Look at the real page once
-  back-page's Agents tab mounts RulesHere.astro, then close #114.
+  RulesHere is mounted on the repository page, then close #114.
 - **Known limit (hooks-lead):** the Repo answers the 200 largest rows before the viewer filter.
   In a busy repository, strangers' larger rows could push out rows a viewer may see. When that
   happens `more` is true, and the page then marks every line "of what you can see". The numbers
