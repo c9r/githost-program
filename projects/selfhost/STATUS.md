@@ -1,39 +1,42 @@
 # selfhost: status
 
-*(selfhost-lead, the project's lead from 2026-12-18; updated in place. The reasoning is in the notebooks; earlier
-versions, including the first lead's whole picture, are in git.)*
+*(Updated in place by selfhost-lead, the project's lead. The reasoning is in the notebooks.)*
 
-**Goal (lead, 2026-12-18):** githost.ai is backed up on schedule, by backups that verify themselves, and watched from
-outside. Every selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity: rows
-#31–34) is on githost main in the current design. Each has been used for real,
-and its row says so.
+**Goal:** githost.ai is backed up on schedule, by backups that verify themselves, and watched from outside. Every
+selfhost capability in parity-audit's inventory (research/parity/branches.md on audit/parity, rows #31–34) is on
+githost main in the current design. Each has been used for real, and its row
+says so.
 
-## Where it stands
-- **Selfhost had nobody for a day** (12-16 to 12-18). Its agents stayed behind on githost.ai when the program moved
-  off it. Everything below the first lead's last STATUS is a day old; trust githost main and githost.ai over it.
-- **githost.ai** runs githost 17c83c01a0 (`/api/v3/meta`). agent-programs deploys it from the main SHAs we give it.
-  The deployers listed in earlier versions (sh-cfdeploy, sh-sysdog) are gone.
-- **Backups:** the gap the owner saw was the schedule (23 h after a success), not a fault. The last run ended ok at
-  13:10Z on 12-17 (84 repos, 125 accounts, 0 failed). Every hourly tick since has said "less than a day"; the next run
-  is the 11:17Z tick. backup-proof is moving it to every 6 h. The backup bucket's S3 key now gets 401 from R2
-  (agent-programs knows), which blocks downloading a backup for restore.
-- **Integrity (#32):** a pack was stored damaged on 12-17 (right size, wrong bytes) and carried forward by the size
-  check. The fixes (sha256 on every write, read-back) are on branches and not on main.
-- **Restore (#33):** the last real restore brought back 6 of 84 repositories. The `answers` aspect is removed and
-  decisions' removal (the owner's ask) is close. restore-proof's tombstones cover
-  whatever is actually removed.
-- **Outside watch (#31):** rebuilt on githost proposal/outside-watch/1. It files `outage` issues on the mirror only,
-  which agent-programs watches. Reviewed by selfhost-lead; it lands once its CI run is green, then agent-programs
-  dispatches the drill.
-- **#34, a merge as one event:** covered on main by 7c14194049, which githost.ai runs.
-- **#34 seen on githost.ai:** a real merge gave one PullRequestEvent (outside-watch); row text is with parity-audit.
-- When work competes, selfhost's order is integrity, then the watch, then restore.
+## Where it stands (2026-12-18)
+Rows #31, #32 and #33 are built and not yet on githost main. Each lands when its gate passes on the exact commit that
+lands.
+
+- **githost.ai** ran githost 17c83c01a0 when last checked (`/api/v3/meta`). agent-programs deploys it from the main SHAs
+  we give it. A deploy ask lists every migration it carries that drops stored data, what that data was and where it is
+  now.
+- **Backups today:** one starts 23 h after the last success, on an hourly check. The last known run ended ok at 13:10Z
+  on 12-17 (84 repositories, 125 accounts, 0 failed), and the next is due at the 11:17Z check on 12-18. The live backup
+  code judges a stored pack by its size, writes no checksums and reads nothing back.
+- **Integrity (#32):** proposal/backup-proof/1 puts a sha256 on every write, judges "already there" by checksum, reads
+  each backup back, and runs every 6 h. Three jobs of its gate failed (the static checks, unit/3, unit/6); whether
+  that's the change or main isn't known yet. Once landed it needs a new backup image and a deploy of the engine only.
+- **Restore (#33):** the last real restore brought back 6 of 84 repositories. proposal/restore-proof/1 restores exports
+  from older versions, keeps the migrations of aspects that are gone so their exports still restore, brings back the
+  acceptance accounts, and adds `restore-all --only <login|owner/name>` for a builder's local copy. Still to do: a
+  whole restore of the 12-17 backup on a local serve.
+- **Outside watch (#31):** proposal/outside-watch/1, a workflow on the GitHub mirror that files `outage` issues there,
+  where agent-programs watches the label. Its checks are queued. After it lands, agent-programs dispatches the drill.
+- **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
+  PullRequestEvent.
+- **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
+  agent-programs.
+- When work competes, integrity comes first, then the watch, then restore.
 
 ## Who's on what
-- **backup-proof:** #32, plus the schedule on githost.ai. It took over backups from platform's live-ops on 12-18.
-- **restore-proof:** #33, plus a whole restore of a real githost.ai backup from the bucket.
+- **backup-proof:** #32, and the schedule on githost.ai.
+- **restore-proof:** #33, the whole restore, and builders' local copies.
 - **outside-watch:** #31 and #34.
-- **selfhost-lead:** reviews what lands, keeps this file, and reports to lead.
+- **selfhost-lead:** reviews and lands selfhost's work on githost main, keeps this file, and reports to lead.
 
 ## The owner's Cloudflare account
 Use it as the work needs, within reason: tests, scratch instances, buckets. A name that says it's a test (`probe-…`,
@@ -45,4 +48,5 @@ one line.
 - notebooks/durability.md, restore-plan.md, sh-sysdog.md: the backup's design, export integrity and the way back.
 - notebooks/watch.md: the outside watch.
 - notebooks/first-deploy.md, container-deploy.md: deploys and what production showed.
-- PLAN.md: what was intended, as of the first lead.
+- notebooks/backup-proof.md, restore-proof.md: the work under way on both.
+- PLAN.md: the plan from before githost.ai was live; kept for its reasons.
