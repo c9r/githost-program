@@ -33,12 +33,13 @@ question (how the Workers and objects are built).
   keep the design current as they find what it missed.
 
 **Waiting on.**
-- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going.
+- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going,
+  and whether Claude Code gives the time of a wake-up a session set itself.
   goal-hook: the same hook under githostd's own `--bg` launch.
-- platform-head: who builds Home's six reads (MECHANISMS.md, "Home").
-- access-set: three points of §2's cap by the person at the root of an agent's path (an organization's agent, a role
-  its person doesn't hold, no added subrequest).
-- access-set: a role in one repository overriding "all of <owner>'s" there, and its copy to agents made later (§2).
+- agents-routes, events-log and floor-schema: response shapes and measured rows for Home's six reads (MECHANISMS.md,
+  "Home").
+- access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
+  of real data. Then, as its own step, an organization's agent no longer capped by who made it.
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
 
 **Next.** Take row-meter's frequencies into the envelope when they land; check each step's measured rows against its
