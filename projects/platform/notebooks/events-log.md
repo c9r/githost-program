@@ -136,7 +136,9 @@ replication and words tests, the rows suite on the merged commit, and the walk. 
    recipient, carries the message, raises the cap to 20 and writes the heard mark on the sender's copy.
    Readers: the two ends, and the chain above each end that's an agent, as it stands when they ask; full credentials
    only; the same 404 for anyone else. Each copy holds the whole message, so a read checks one Inbox's account and
-   its chain, through auth's requireReader. transcript-guard adds a message to transcript-private.test.ts.
+   its chain: the caller's own Inbox, or for an agent's copy the chain as its home Tenant has it now (ChainSql in the
+   Inbox is the chain as the agent's credential last said it, and can lag). Not auth's requireReader, which refuses
+   anyone who isn't an agent. transcript-guard adds a message to transcript-private.test.ts.
 3. **Path watches' match,** paged off the push's event (≤100 watches a page, ≤5 pages), with
    `GET notifications/threads/:id/subscription`. decisions-out keeps the rows and caps.
 4. **Repository watching's fan-out.** parity-land builds `repo_subscriptions (account_id PRIMARY KEY, at)` and the REST;
