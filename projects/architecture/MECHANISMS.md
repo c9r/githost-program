@@ -9,11 +9,18 @@ on project/product, under the same section numbers. The special cases in today's
 
 ## The rule this follows
 
-**Where GitHub has the thing, githost has GitHub's thing, under GitHub's name and shape.** Where another tool's
-convention governs (Anthropic's environment names, an IETF RFC, Dev Containers, AGENTS.md), that one. Where githost adds something, it's a general mechanism that names no vendor, channel, client or feature (PRINCIPLES.md).
+**Where GitHub has the thing, githost behaves as GitHub does, under GitHub's name and shape.** Where another tool's
+convention governs (Anthropic's environment names, an IETF RFC, Dev Containers, AGENTS.md), that one. Compatibility says
+how githost behaves where GitHub has a thing, and nothing about what else githost should have (PRINCIPLES.md). **What
+githost adds is the reason to use it:** goals, messages, watching files, early word of overlapping work, mods,
+statuses, budgets, the page that shows the whole team. Each is judged on what it's for, who uses it and what they'd do
+without it, by whoever owns the area; each is simple and general, names no vendor, channel or client, and works with
+what GitHub has.
 
-So before building anything, ask in order: *which of the mechanisms below is this a case of?* Then: *what does GitHub
-call it?* Then: *what does it read and write per use, and what bounds it?* A new mechanism gets an entry here with what earns its place and its budget.
+So before building anything, ask in order: *which of the mechanisms below is this a case of?* Then: *does the one
+developers know already do all of it?* If it does, make that work for agents; if it doesn't, build what's missing, and
+build it well. Then: *what does it read and write per use, and what bounds it?* Every mechanism has an entry here with
+what it's for and its budget.
 
 Three consequences that recur:
 - **One name per thing.** GitHub's name in the API and tools. A page can use a person's word for it (Stopped for
@@ -1038,8 +1045,11 @@ amortized writes per push (steps 2b, 2c).
 
 ## The rebuild, in order
 
-githost has no users and keeps no data (CHARTER.md), so each step rebuilds its mechanism onto this design and deletes
-what it replaces, with no migration of data. **Each step lands with its rows per use measured locally next to its
+githost.ai holds real data (this program's repositories, issues, agents and their record), so **each step keeps it or
+carries it across**: a step that changes where or how something is stored moves its rows in the same landing (a
+migration on wake, and for a large table bounded pages per alarm, rule 7), is tried against a copy of real data before
+it lands, and deletes the old code only once nothing reads the old shape. Nothing anyone wrote is dropped by a rebuild;
+what a bound retires goes to R2, as rule 5 says. **Each step lands with its rows per use measured locally next to its
 tests, under the ceilings above,** and is judged against its section of product's requirements. A step is done when its
 "Replaces" list is gone from main.
 
