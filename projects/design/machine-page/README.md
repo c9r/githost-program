@@ -14,9 +14,16 @@ Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
 - test:system: the reclaim tests (kept tips), which also failed in two other runs of the same hour (50198562102,
   50198451792). Not traced to a cause, and not run on main alone.
 
-**Next:** on team-seed's shared instance (:8823, once it's on 3e70a2d37c or later), run a githostd door and
-`tools/door-proxy.ts` in front of it, shoot with `tools/look.ts` at 390 and 1440, light and dark, fix forward what
-looking finds, then send design-chief and parity-audit the SHA and shots.
+**Two defects found by reading, fixed on githost `proposal/machine-page/3` (on design's train), not on main yet:**
+- *An agent on someone's own computer.* The agent page offered its codespace, and the codespace page told the agent's
+  owner it wasn't theirs to open, because the runner's queue answers 404 for a computer. The queue now answers auth
+  409 `own-computer`, the page says the files are on that computer, and the button is left out where the owner's
+  runner list names the runner (the list holds computers only, so a container is never in it).
+- *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer has, and nothing on main
+  read its `?draft=`. WriteBox takes an optional `draft` (agent-page agreed), and the link is `?draft=…#write`.
+
+**Next:** look at the page signed in, with both fixes, at 390 and 1440, light and dark; fix forward what looking
+finds; land once WriteBox is on main; then send design-chief and parity-audit the SHA and shots.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
@@ -54,7 +61,8 @@ looking finds, then send design-chief and parity-audit the SHA and shots.
 No Container runs locally, so nothing reaches a door through the real chain. `tools/door-proxy.ts` serves a local
 githost and answers `/-/machine/*` from a real githostd door on a real folder (githost's
 `crates/githostd/examples/door.rs`). The page, the island, the files, the log and the shell are all real; only
-auth's decision and the relay between are skipped. `REFUSE=403:machine-login-person-only` and the like show the
+auth's decision and the relay between are skipped. The seeded team runs on a computer ("studio"), so no agent there
+has a codespace until its session's runner, in a copy of the seeded state, is an id the owner's list doesn't hold. `REFUSE=403:machine-login-person-only` and the like show the
 refusals.
 
 ## What it rests on that I haven't checked
