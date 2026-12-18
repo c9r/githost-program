@@ -4,7 +4,12 @@
 
 ## Where it stands
 
-Built on githost branch `runner/own-transcripts-1` (pushed to :7711), not yet used for real, not landed:
+Built, not landed, and not yet used for real: no upload has been made and no rows measured. Branches on githost:
+- `runner/own-transcripts-server` (auth and mcp, main merged in): in review with runner-lead and agent-life.
+- `runner/own-transcripts-links` (on top of it): an agent's acts name its machine session.
+- `runner/own-transcripts-1`: the plugin and the web's answer, on an older copy of the server part.
+
+What each part does:
 - **auth:** the machine aspect (`MachineAnswer` at the person, `SessionMachine` at the agent), the self-started
   run (`POST /session/machine`, `/session/machine/end`, agent-life's shape), the agent as a second transcript
   appender for its own machine session, refused `not-chosen` until the person's answer is `githost`; the
@@ -12,13 +17,14 @@ Built on githost branch `runner/own-transcripts-1` (pushed to :7711), not yet us
   RunnerQueue for a machine session. Workerd tests in `apps/auth/test/workerd/machine.test.ts`.
 - **mcp:** hidden tools `begin_session`, `append_transcript`, `end_session`.
 - **plugin:** begin at start, ship at each turn end, catch up at the next start, scrub on the machine.
-  Tests in `plugins/githost/test/transcript.test.ts` (91 plugin tests pass).
+  Tests in `plugins/githost/test/transcript.test.ts`.
 
 **Order of landing:** server and mcp, then the plugin, then the web's answer. Nothing can upload without the answer,
 so the web part (the only way to give it) waits for transcript-guard to be live on githost.ai.
 
-Next: (1) the person's side on the web: "Transcripts from <machine>" in Ready for you, and session links reading
-"kept on its machine" (design-chief's words); (2) used for real: a real Claude Code session with the plugin
+Next: (1) on the web, "Transcripts from <machine>" in Ready for you is built with placeholder words (design-chief
+has the final ones); still to build: a run's page saying why it has no transcript ("kept on its machine"), the choice
+per agent, and deleting a transcript for good; (2) used for real: a real Claude Code session with the plugin
 against a locally served githost, rows measured; (3) review: runner-lead (server), hooks-lead (plugin).
 
 Seams agreed (2026-12-17): agent-life (build the run in its aspect to its shape; it reviews), hooks-lead (shape OK;
@@ -58,8 +64,8 @@ upload; the plugin uploads nothing for it, so there's never two writers.
 1. **A run for a self-started session** (agent-life's aspect, to agree): when the plugin starts and the agent has no
    runner-started session live, it calls a hidden `begin_session {native_id, machine: {id, name}}`. githost records a
    session for the agent, its runner being the machine, started "on <machine>" by hand, idempotent on `native_id`
-   (a resumed Claude session is the same run). Its answer includes the machine's transcript answer. Acts then link to
-   it as to any session. Ends: `session.end` best effort, else silence (agent-life's call).
+   (a resumed Claude session is the same run). Its answer includes the machine's transcript answer. Acts link to it
+   only once the agent's seal names it (see Decisions). Ends: `session.end` best effort, else silence (agent-life's call).
 2. **The machine's answer** (product-head's §7): a machine is a stable id the plugin keeps in `$.store` (shared by the
    sessions of one Claude config) plus its host name. The first `begin_session` from a machine the agent's person
    owner hasn't answered for puts "Transcripts from <machine>" in their Ready for you (design-chief draws it). Answer
@@ -98,14 +104,25 @@ searching the line boundary).
 - **Offsets are githost's bytes, not the file's.** Scrubbing changes lengths (the engine's `[REDACTED]`), so the
   plugin keeps (file offset, githost offset) per session; scrubbing is deterministic, so a lost map is found again
   by scrubbing from the start.
-- **The answer is enforced by githost,** cached on each machine session and refreshed whenever the plugin begins
-  a session; a new answer reaches the agent's earlier sessions on that machine, so what waited goes up once the
-  person says yes. A machine session's transcript stays open until the plugin closes it (a runner's closes a day
+- **The answer is enforced by githost, asked of the person's own object at every check and append** (1 call). A copy
+  at the agent's object, refreshed as a session began, was the first design, and it left a hole: after a person turned
+  a machine off, pieces were still taken until the agent's next start. Asking each time also asks a new owner afresh,
+  and opens what waited as soon as they say yes. The copy stays only to say where a transcript is kept. A machine session's transcript stays open until the plugin closes it (a runner's closes a day
   after its session ends), so waiting doesn't lose it.
+- **An agent's acts name its machine session through the seal.** A push, a ref change or an acknowledged delivery takes
+  its session from the caller's claims, and an agent's lasting token named none, so beginning a run alone linked
+  nothing. The token's seal now names the session running on a person's machine (one indexed read at verify). It's for
+  the record only: what a session's own token may not do (make or end tokens) still goes by the credential, so the
+  lasting token keeps what it could do. The agent has one live session, so work done elsewhere on the same token while
+  it runs is linked to it too.
 - **No goal carried into a machine session:** it was started by its person by hand; carrying an old run's goal
   into the system prompt would change what the agent does unasked.
 
 ## Gaps, said as gaps
+
+- **A site administrator can read any transcript,** besides the agent, its owner and its chain (auth's `requireReader`,
+  there before this). The question a person is asked has to say so, or it has to change.
+- The names of a JSON line's keys aren't scrubbed, only its string values.
 
 - **Unchecked: what `dataRules` reads where an agent signs in with an API key.** Absent holds the upload, since what
   leaves a machine can't be called back. If it's always absent there, such an agent's transcript never goes up, and
@@ -127,4 +144,6 @@ searching the line boundary).
 
 - 2026-12-17: server, mcp and plugin built on runner/own-transcripts-1; tests pass (auth workerd machine,
   transcript, client; mcp tools and docs; plugin 91).
+- 2026-12-17: the server part split out and sent for review; the append asks the person each time; acts linked through
+  the seal, on a branch of its own.
 - 2026-12-17: brief received. Usage may be scarce until Dec 19; steps kept small and recorded.
