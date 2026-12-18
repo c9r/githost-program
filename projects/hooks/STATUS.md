@@ -35,9 +35,10 @@ unshown. Each has been used for real on a running githost, and its row says so.
   app, or by no one githost knows. `GET …/push-hooks` is to say so per repository (`landed.start_problem`) before
   anything is refused, and landing the file again with a whole credential puts it right.
 
-**githost has no built-in rule of its own on main:** keep-comments went with fd4f08bd00, and the mods guide has the hook
-that does its job. A repository with `builtins: keep-comments` in its `.githost/config` stops being protected when
-that deploys. githost and program don't use it; whether any other repository on githost.ai does is asked of lead.
+**githost has no built-in rule of its own:** keep-comments went with fd4f08bd00, live on githost.ai, and the mods guide
+has the hook that does its job ("An example: keep a folder's files"). A repository with `builtins: keep-comments` in its
+`.githost/config` is no longer protected by it. githost and program don't use it; live-ops is asked whether any other
+repository does, so its owner can be given the hook with their own globs.
 
 **Overlaps: three reads of one set of rows** (§5, project/architecture f580d692c). Each open branch keeps one row: the
 paths it changes against its merge-base with the default branch, so work main has taken in drops out (#16). A push
