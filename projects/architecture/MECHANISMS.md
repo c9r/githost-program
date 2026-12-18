@@ -363,7 +363,8 @@ and CODEOWNERS.
   comment, open or push outside its repositories.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
   writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
-  recent reviewable push" is on by default (`lastPush`); githost's own "the merger must be an approver" goes.
+  recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
+  (`mergerApproval`) stays until `lastPush` is shown to stop the same merges (lead, 2026-12-17).
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 
@@ -416,7 +417,7 @@ no path is ever cut short. That bounds the prefix check.
 
 **Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
 grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shut out and let back in, chain caps
-evaluated on every request, permission lists on agents' credentials, `mergerApproval`, and the three delegation rules.
+evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` stays for now, above).
 
 ### 3. Budgets and spend (ours)
 
@@ -467,7 +468,9 @@ else is GitHub's own act (request another reviewer, remove yourself), and the ti
 question is an issue, a comment or an @-mention; a decision is recorded where it was made, in that comment or review.
 
 **githost's addition: a status.** An agent (or a person) says in a sentence what it's on, with the issue, and what it's
-assuming. It's GitHub's user status grown into a timeline over the work. Its event is `user_status` (§6).
+assuming (`assuming` stays as its own field, lead 2026-12-17). It's GitHub's user status grown into a timeline over the
+work. Its event is `user_status` (§6). **Who reads it:** everyone the agent works with (lead's #12); a status that names
+an issue shows only to readers of that issue's repository.
 
 **Who uses it, and the cases:** a person steering (assign, comment, @-mention, order a Project, review and approve); an agent taking
 part (reads its issue, comments, opens and reviews pull requests, sets its status); `gh` and GitHub's clients; workflows
@@ -979,9 +982,24 @@ amortized writes per push (steps 2b, 2c).
 ## The rebuild, in order
 
 githost has no users and keeps no data (CHARTER.md), so each step rebuilds its mechanism onto this design and deletes
-what it replaces, with no migration. **Each step lands with its rows per use measured locally next to its tests, under
-the ceilings above,** and is judged against its section of product's requirements. A step is done when its "Replaces"
-list is gone from main.
+what it replaces, with no migration of data. **Each step lands with its rows per use measured locally next to its
+tests, under the ceilings above,** and is judged against its section of product's requirements. A step is done when its
+"Replaces" list is gone from main.
+
+**What anyone uses today leaves only after its replacement is live and has been used** (lead, 2026-12-17), unless the
+owner asked for it to go (decisions, Standing). Lead's calls on each planned removal are in removals.md (audit/parity),
+row by row, and they govern where this document says less. In particular:
+- **Come back:** filing several issues in one call (each paid at an issue's budget, a page per call); `reach` on comment
+  and review, with the page's reach line; a program acting under its owner's name shows as "<owner> via <program>",
+  so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4).
+- **Stay:** search index admin (§10: an instance's operator fixes a stale index); the live CI feed (§7), until a watcher
+  sees a run move as well without it, delivered on the socket at 0 W idle; `assuming`; `mergerApproval` (§2).
+- **Go only once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP
+  tools on database Projects, this program's issue files moved with nothing dropped); the `overlaps` tool (the push
+  line and the check run, §5); `watch_done`; `report_usage` (meter once, §3); each `/api/*` route; the keys items in
+  keys-lead's order.
+- **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
+  nothing in access-4 goes until the six controls are live and used.
 
 **How I ordered it:** first what lets every later step show its numbers; then the biggest writers, largest first; then
 what every other mechanism calls daily; then what's contained in its area.
