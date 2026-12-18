@@ -12,8 +12,8 @@
 // cuts it into machines. The plan is read from your checkout, so commit first.
 //
 // THE LINE. GitHub runs about 20 machines for all of us, in the order asked, and can't put one run
-// ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, when no run
-// there is still waiting for its first machine. Agents named in <cache>/away-first (one a line) go
+// ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, while at most
+// AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
 // straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
 // longer than LONGEST; after that GitHub's own order decides.
 // - A run replaces your own older one, waiting or running, for the same git branch when it runs every
@@ -145,6 +145,8 @@ const BEAT = 5_000;
 const STALE = 240_000;
 const KEPT = 3_600_000;
 const LONGEST = 45 * 60_000;
+/** How many runs may wait at GitHub: enough that a machine coming free always has work, few enough that one that skips the line starts soon. */
+const AHEAD = 2;
 const cache = process.env.CARGO_HOME === undefined ? stop("CARGO_HOME isn't set, so the shared cache can't be found") : join(process.env.CARGO_HOME, "..");
 const LINE = join(cache, "away-line");
 mkdirSync(LINE, { recursive: true });
@@ -259,11 +261,11 @@ async function inLine(): Promise<void> {
     if (ahead === 0) {
       // Only the first in line asks GitHub, so the line costs one question at a time however long it is.
       const r = run("gh", ["api", `repos/${REPO}/actions/workflows/suites.yml/runs?status=queued&per_page=1`, "--jq", ".total_count"]);
-      if (r.ok && r.out === "0") return;
-      if (said !== 0) console.error(`away: next to go, once GitHub's queue is empty (${r.ok ? r.out : "?"} there)`);
+      if (r.ok && Number(r.out) <= AHEAD) return;
+      if (said !== 0) console.error(`away: next to go, once at most ${String(AHEAD)} wait at GitHub (${r.ok ? r.out : "?"} now)`);
     } else if (ahead !== said) console.error(`away: number ${String(ahead + 1)} in line`);
     said = ahead;
-    await wait(ahead === 0 ? 20_000 : 5_000);
+    await wait(ahead === 0 ? 8_000 : 4_000);
   }
 }
 function replaced(): never {
