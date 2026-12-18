@@ -25,7 +25,14 @@ The key is the cause and what would put it right:
 | machine-lost, claude-login, disk-full | the runner | Session.runner |
 | no-machine, machine-minutes, never-taken | the owner | yes |
 | fetch-failed | the repository | **open**: only the runner's text names it; the agent until it's typed |
+| waiting-for-answer (new) | the agent itself | **open**: that it rests on a person's answer alone, and since when |
 | role-unread, memory-failed, turn-failed, wake-refused, start-failed, ended | the agent itself | yes |
+
+**Resting on an answer** becomes an incident after an hour. The agent's own Account times it on its queue, then records
+the fact and tells its supervisor once. The Tenant only keeps what it's told.
+
+**What happens next** comes from the cause (ending.ts `next`): githost starts them again, with when if it's known; or
+the one act that would, which is adding to the budget or restarting.
 
 **One change from MECHANISMS.md:** the reset time isn't in a usage limit's key. Two agents on one login can report resets
 seconds apart, which would split one limit in two. The row keeps the latest reset it heard.
@@ -54,6 +61,7 @@ say they're without it. If all fail, the read fails; it never answers zero.
         "owner": "acme", "cause": "budget",  // ending.ts's keys
         "about": { "type": "agent", "name": "acme/shop-lead", "url": ... } | null,
         "since": ISO, "until": ISO | null,   // until: when it carries on by itself
+        "next": { "act": "fund" | "restart" | "go-on" | "none", "by_itself": false },
         "agents_count": 40, "agents_url": ... } ],
       "left_out": [ { "owner": "big-org", "reason": "unread" | "past-the-fourth" } ] }
 
