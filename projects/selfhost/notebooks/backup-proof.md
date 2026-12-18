@@ -1,22 +1,23 @@
 # backup-proof: githost.ai's scheduled backup, and proving it (parity row #32)
 
-*(backup-proof, from 2026-12-18. githost references are commits on githost main unless a branch is named.)*
+*(From 2026-12-18. githost's commit ids from 12-17 on change when its history is rewritten, so branches, commit subjects
+and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-- **Working branch:** githost `proposal/backup-proof/1` at 8aa70dbe34 (2347c85c9e plus: a bucket read counts as the run being heard, so a long read-back isn't stopped as idle): port-backup-auth's integrity stack, sh-sysdog's read-back and
-  progress lines, and the 6-hour schedule, merged onto main 1c5f4a50e1. The local backup suites, the engine's backup tests,
-  api's admin-backup and tsc all pass. Not on main yet.
-- **Next:** a full gate on GitHub's machines (away.ts), then land on main. Then ask live-ops/agent-programs for a new backup
-  image plus engine deploy at that SHA, watch the first scheduled run on githost.ai, read its report, and update row #32.
+- **Ready to land, not on main:** githost branch `proposal/backup-proof/2`, one commit, "backup: every write checked by its
+  sha256, the copy read back before it counts, every 6 hours" (a6b1e0de67).
+- **Next:** build the backup image at the landed SHA. Deploy the engine alone with only that image new (`pnpm selfhost --ref
+  <sha> --only engine --keep-live --keep-images --new-images backup`). See a scheduled run on githost.ai verify its own
+  copy, have that copy downloaded and restored, then update row #32.
+- **Migrations in that deploy:** none, live 17c83c01a0 to the branch. The engine has no migrations, its one workspace
+  import (packages/lib) changed no SQL, and no Durable Object class comes or goes. To be repeated at the landed SHA.
 
-## What was actually happening (2026-12-18 ~00:30Z)
-The owner saw "no backup since 5:07 AM Pacific" on 12-17. agent-programs read `GET /api/admin/backup` and the engine's logs
-as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key in the secrets folder now gets 401 from R2):
-- The last run started 12:17:51Z on c3cd3775f263 and ended ok at 13:10:18Z ("exited 0"). It uploaded
-  `backups/20261217T130710Z-c3cd3775f263`: 84 repositories, 125 accounts, 0 failed. "5:07 AM" is that backup's stamp.
-- Each hourly tick after it logged "not started: the last backup succeeded less than a day ago".
-- So **the gap was the daily schedule working as written, not a fault.** A run took ~53 min, export and upload included.
-- The 17c83c01a0 deploy kept the live container images, the backup image included.
+## The gap on 12-17 was the schedule, not a fault
+No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
+- The last run started 12:17:51Z on c3cd3775f263 and ended at 13:10:18Z, "exited 0". It uploaded
+  `backups/20261217T130710Z-c3cd3775f263`: 84 repositories, 125 accounts, 0 failed.
+- The hourly ticks after it logged "not started: the last backup succeeded less than a day ago". The log search found no
+  line for the 18:17Z tick; I haven't looked into that one.
 
 ## Decisions
 
@@ -31,11 +32,11 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
   be 8× for a loss window that the DO's own point-in-time recovery (30 days, decision 7 in durability.md) already covers
   for SQLite state. What PITR doesn't cover is R2 objects and the account itself, and that's what this backup is for.
 - **How:** `EVERY_MS = 5.5 h`. A run starts a few seconds after its `:17` tick, so a flat 6 h would fall just short at
-  the sixth tick and wait for the seventh. Retry after a failure is 2 h (was 3 h): a third of the interval, as before.
-- **Rests on, unchecked:** that a run with read-back still fits well inside 6 h on githost.ai (to be measured on the first
-  real run). That R2 storage for 4 folders a day is acceptable to the owner (no cost figure here; the owner can say).
-  That PITR is enabled and works for githost.ai's DOs (durability.md says it's built; I haven't seen it used on
-  githost.ai).
+  the sixth tick and wait for the seventh. A failure is retried after 2 h (it was 3), so one failure and its retry still
+  fit in one interval.
+- **Rests on, unchecked:** that a run with read-back fits well inside 6 h on githost.ai, which the first real run will
+  measure; that four `backups/` folders a day is acceptable storage; and that PITR works on githost.ai's objects
+  (durability.md says it's built; I haven't seen it used there).
 
 ### 2. The index entry waits for the read-back, and says whether it passed
 - sh-sysdog's read-back ran *after* `upload()` had already written `index.json` with `verified: true`. A download or a
@@ -50,7 +51,7 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
 - Each file is checked against the sha256 that `files.json` lists for it (what was hashed on the Container's disk before
   sending), then each repository goes through `verifyExport`. This catches a copy stored or read changed even where the
   export's own checksums wouldn't (packs, accounts). `download()` and `readBack()` share one checked fetch
-  (`fetchListed`), so restore-proof's download and my read-back can't drift apart.
+  (`fetchListed`), so a restore's download and the read-back can't drift apart.
 
 ### 4. What I took from the branches, and what I didn't
 - **Taken whole:** upload-integrity and pack-marker (port-backup-auth). Main had barely moved under them (two unrelated
@@ -68,13 +69,20 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
   reads the bucket, not DO rows.
 
 ## Measured
-- 12-17's run on githost.ai: 12:17:51Z → 13:10:18Z, 84 repos, 125 accounts (from agent-programs' read of the status).
-- Local, on backup-proof/1: tests/backup/upload 9/9 (incl. read-back with a damaged and a short pack), client 16/16,
-  lib backup-run 11/11, engine backup-egress 19/19, backup-workerd 3/3, api admin-backup 7/7 (vitest), tsc clean.
+- 12-17's run on githost.ai: 12:17:51Z → 13:10:18Z, 84 repos, 125 accounts (from its status).
+- The branch with main merged: 61 of 61 backup tests (upload, client, report, digest, egress, workerd) and tsc. On
+  GitHub's machines just before that merge: backup, backup-scheduled, serve, cargo and web green.
+- Red in that run and not from this change: fmt (apps/web/src/lib/account/team.ts), the parity record test
+  (apps/web/test/gaps.test.ts, passes with main merged), and apps/repo's tenant-domain feed row, which main has since
+  updated; I haven't seen that last one pass here.
+
+## Dead end: only writes kept the Container alive
+BackupEgress told BackupDomain it was heard on writes alone, and the read-back is nothing but reads. Past IDLE_MS (60 min)
+the Container would have been stopped as idle in the middle of proving its copy. A successful bucket read now counts.
 
 ## Which backup code githost.ai runs (2026-12-18)
-- The live backup image is githost-backup@sha256:e521198c…, tag `src-a48d52b3f04d44686a01d845` (live-ops read the registry
-  over the OCI API: 14 githost-backup tags, one on that digest). Main's tag is `src-9144f70dc0da90384c42fdda`, not in the
+- The live backup image is githost-backup@sha256:e521198c…, tag `src-a48d52b3f04d44686a01d845` (the registry
+  holds 14 githost-backup tags, one on that digest). Main's tag is `src-9144f70dc0da90384c42fdda`, not in the
   registry.
 - A tag is images.ts's hash of the Dockerfile and the blobs it copies (plus .dockerignore). Recomputing it for every commit
   that changed those inputs since 12-12 reproduces main's tag exactly, and maps all 14 registry tags to main commits.
@@ -82,19 +90,15 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
 - 1ad615d993 → main differs only in packages/lib/src/backup-run.ts (0823381408: the error scrubber's regexes made linear).
   The Container imports that file for types only, which Node strips. So **the live run is main's backup code in
   behaviour**: no sha256, "already there" by size, no read-back.
-- The 12-17 12:17Z run that the owner asked about started before that image was built, so it ran an older one (which, I
-  haven't checked; not needed, as its result is known: the damaged pack carried forward).
-- Rests on: that the deployed engine actually starts the image its config pins (live-ops' reading of gh-engine
-  4eaede09d4's container config). The next report's behaviour (no `readback`, no `damaged`) would confirm it.
+- The 12-17 12:17Z run started before that image was built, so it ran an older one. Which, I haven't checked.
+- Rests on: that the deployed engine actually starts the image its config pins (read from the live
+  gh-engine's container config). The next report's behaviour (no `readback`, no `damaged`) would confirm it.
 
 ## Open
-- **githost.ai's newest backup isn't whole today.** restore-proof (2026-12-18): agent-programs downloaded the 12-17 13:07
-  backup (c3cd3775f263), and one selfhost-check pack still fails its check, the same damage sh-sysdog found (61a7891e,
-  carried forward by size). Until a run on the new code completes, githost.ai has no backup that's whole. The first such
-  run re-sends every pack under its sha256 key, so that pack gets a sound copy. Proof for #32 includes restore-proof's
-  download of that run's backup passing every file's sha256.
-- restore-proof will accept exports from older githost (each aspect built at the export's migrations, then upgraded;
-  removed aspects skipped by repo/removed-aspects.ts), so "restore on entry.sha" becomes "entry.sha or any later main".
-  The layout and checks above are agreed; it needs nothing different from the backup.
-- The bucket's S3 key in the githost.ai secrets folder is refused (401). Told agent-programs; restore-proof's download
-  from the bucket needs a working one. selfhost-lead asked me to tell restore-proof directly once it's back.
+- **githost.ai's newest backup isn't whole.** In the 13:07Z backup of 12-17, downloaded on 12-18, one selfhost-check pack
+  fails its check: 61a7891e, stored damaged and carried forward by size. The first run on the new code sends every pack
+  under its sha256 key, so that pack gets a sound copy. #32 is proven when that run's backup, downloaded, passes every
+  file's sha256.
+- **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
+  is also learning to take an export from an older githost, so a backup won't be tied to its own commit.
+- The bucket's S3 key is refused (401), which a download straight from the bucket needs.
