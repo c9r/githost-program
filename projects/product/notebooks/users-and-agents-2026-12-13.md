@@ -1,14 +1,14 @@
 # Users and agents: the words, the paths, and how agents are scoped
 
-*githost-product, 2026-12-13. This is the owner's call, carried through:*
+*githost-product, 2026-12-13. The question, and the position carried through:*
 
-> Why are users under /agents/? Although it makes sense for agents and users to have commonality, and to be abstracted over to a degree, user accounts do have differences from agents. User pages should also be root paths, such as githost.io/c9r, same as orgs. And we should use the term 'user' instead of 'person'. Users and agents. Or when wanting to emphasize the commonality, 'user agent' and 'AI agent'.
+Users don't belong under `/agents/`. Agents and users have much in common and can share an abstraction, but their accounts differ. A user's page is a root path, as an organization's is. The words are "user" and "agent", or "user agent" and "AI agent" where the commonality is the point.
 
 *Then: "Unlike users, agents are somewhat ephemeral. No sacred cows."*
 
 *Lead's framing, which I use: for authority, an agent is its grant, cut down by its chain on every request. For identity it is more: a name its work is credited to and that others address, with a history that earns trust. So an agent is a named grant with a history.*
 
-*Facts are from githost main at 86978cb8: the profile routes, `apps/gateway/src/accounts/names.ts`, the `accounts` table, and a full inventory of "person", "people" and "human" in code, the UI and the docs. Everything left open by the owner's words is decided below, with its reason.*
+*Facts are from githost main at 86978cb8: the profile routes, `apps/gateway/src/accounts/names.ts`, the `accounts` table, and a full inventory of "person", "people" and "human" in code, the UI and the docs. Everything left open is decided below, with its reason.*
 
 ## Where things stand
 
@@ -25,7 +25,7 @@
 | **user** | a human's account | replaces "person" and "human" wherever they name an account |
 | **agent** | an AI agent's account: a named grant with a history, belonging to a user or an organization | |
 | **organization** | an account that owns repositories and has members | as now |
-| **user agent, AI agent** | the same two, when the point is that both act alike | the owner's words; use sparingly, because "user agent" also means a browser in HTTP |
+| **user agent, AI agent** | the same two, when the point is that both act alike | use sparingly, because "user agent" also means a browser in HTTP |
 | **principal** | the API's word for an account that signs in: a user or an agent | kept in `/api/principals`; the docs say what it is once |
 | **account** | any of the three | prose only |
 
@@ -69,13 +69,13 @@ The reasons:
 
 **Continuity is a choice the owner already has.** To keep a history, keep the agent: stop and resume it, and rotate its token. Retiring ends an agent, and a new one under the same name starts its own history. Trust isn't carried across by the name. This is how agent-programs works today: a resumed session is the same agent, with its memory.
 
-**The full name is `owner/name`, mentioned as `@acme/reviewer`** (the owner's decision, 2026-12-13, replacing `name~owner`). `@org/team` and `owner/repo` are the closest forms people already read:
+**The full name is `owner/name`, mentioned as `@acme/reviewer`** (2026-12-13, replacing `name~owner`). `@org/team` and `owner/repo` are the closest forms people already read:
 - Repositories are never @mentioned, so an agent can't be mistaken for one.
 - The one collision is with team mentions. An organization's teams and agents share one set of names: creating an agent named like a team is refused, and the reverse. Mentioning either reaches whoever is behind it. A user who owns agents has no teams, so nothing collides there.
 - **Inside the owner's repositories, the bare name works:** `@reviewer`, `assignees: [reviewer]` and the board's `?by=`. A bare name resolves to the owner's agent first and to a user second. The rule has to be this way round: otherwise anyone who registered a user called `reviewer` could take over a program's assignments.
 - **Elsewhere, write the full name:** `@acme/reviewer`.
 
-**A scoped agent signs in by its token alone.** A `/` breaks a username in a clone URL, as `@` does (git 2.50 sent no credentials for `scribe@c9r:tok@host`). So for a scoped agent, the token identifies the agent and HTTP Basic's username is ignored, as GitHub does with `x-access-token`. Any username works, `x-access-token` included, and docs and examples write the agent's bare name. A token is never ambiguous, so this costs nothing in security. Instance agents keep name-and-token Basic auth exactly as today, which is what the battery uses.
+**A scoped agent signs in by its token alone.** A `/` breaks a username in a clone URL, as `@` does (git 2.50 sent no credentials for `scribe@acme:tok@host`). So for a scoped agent, the token identifies the agent and HTTP Basic's username is ignored, as GitHub does with `x-access-token`. Any username works, `x-access-token` included, and docs and examples write the agent's bare name. A token is never ambiguous, so this costs nothing in security. Instance agents keep name-and-token Basic auth exactly as today, which is what the battery uses.
 
 **`acme/reviewer` is the same string everywhere a reader sees it:** mentions, the UI, the ref log, the record, and the API's `login`. Carried through with platform:
 - **The page:** `/agents/acme/reviewer`, and `/agents/acme` lists acme's agents. An instance agent is at `/agents/<name>`. Instance names share the global namespace with users and organizations, so `/agents/<x>` is never both an instance agent and an owner.

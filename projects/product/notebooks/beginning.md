@@ -22,7 +22,7 @@ What follows jumps from one sentence to a charter. "Is any of it wrong?" catches
   Step 3 below is then short: the lead reads it and says what it still takes to be a guess.
 - **The box on githost is the second way in,** for someone who has done their thinking, with or without an AI, and pastes or writes it. It should take a page as happily as a sentence. If all it gets is a spark, the page
   can say that talking it over with Claude first makes a better start, and let her go on anyway.
-- **From the box to a chat and back** (the owner's idea, through lead). She types her spark on githost and gets a chat that's already briefed. She talks it through there, and the charter comes back.
+- **From the box to a chat and back**. She types her spark on githost and gets a chat that's already briefed. She talks it through there, and the charter comes back.
   - **What always works:** a brief she can copy into whatever she talks to, and a box that takes the charter back as a page of text. That isn't tied to Claude.
   - **What's nicer where it works:** a button that opens Claude with the brief filled in, for her to send. Anthropic documents that for the desktop app (lead had it read; nobody has tried a link). On the web and on a phone it isn't documented.
   - **What's nicest:** with githost connected, Claude brings the charter back itself. She has to connect it in Claude; no link was found that does.
@@ -33,7 +33,7 @@ What follows jumps from one sentence to a charter. "Is any of it wrong?" catches
 
 ## Templates, and how little to build
 
-The owner was thinking aloud (through lead): perhaps templates for a charter, to pick and switch between; principles have turned out to matter, but a field for them may not be right. **The plainest point was a caution: don't overstructure it, because that defeats the flexibility of AI.**
+Perhaps templates for a charter, to pick and switch between; principles have turned out to matter, but a field for them may not be right. **The plainest point is a caution: don't overstructure it, because that defeats the flexibility of AI.**
 
 lead's view: a template would shape the conversation and not the document. Picking "a website" or "something for my family" changes what Claude is briefed to ask, and the charter takes whatever shape the thinking took.
 
@@ -148,7 +148,7 @@ there somebody else did; and there the line touched money. I don't know which of
 
 **What this rests on:** two cases, one model, three runs a side. These agents hadn't our charter, and could see this project's goal, which is about guesses.
 
-**"The owner, 2026-12-14" in our own charter** (design-head asked whether it helps): I can't measure it. What we have is lead's finding that the mark makes a line heavier, even when the owner was thinking aloud. So a name and a date aren't enough. A line
+**A name and a date beside a line in our own charter** (design-head asked whether it helps): I can't measure it. What we have is lead's finding that the mark makes a line heavier, even when it was only an idea. So a name and a date aren't enough. A line
 also has to say how firmly it was said, or quote it.
 
 ## What our own charter shows
@@ -157,7 +157,7 @@ It began with 856 words on December 9 and has 1,954 now, after more than 35 chan
 
 - **What lasted:** that deciding what to build is the program's, and the limits that came with a reason.
 - **What went stale:** how it's checked, what may be deployed, which tools are missing, a version number. All of it was about how things stood that week.
-- **What was added and kept:** mostly the owner putting something right, with the case behind it. "Say what you're assuming, and carry on" is one.
+- **What was added and kept:** mostly corrections, with the case behind each. "Say what you're assuming, and carry on" is one.
 - **What went wrong:** corrections got firmer each time somebody else wrote them down, and remarks about one page became rules for every page (brand-lead, lead).
 
 So when she puts something right:

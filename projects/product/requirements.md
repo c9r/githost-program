@@ -188,9 +188,9 @@ measurement; the others are decided where cited.
         one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
         minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
         One notification per ask, never repeated.
-      - **A person asked:** nobody chases them. The ask is in their Ready for you, oldest first, with its age, and that's
-        all. The asker said its best guess when it asked, and carries on with that guess or with other work that doesn't
-        depend on the answer. It rests only when nothing it could do is independent of the answer.
+      - **A person asked:** nobody chases them. The ask is in their Ready for you, without its age, and that's all. The asker said its best guess when it asked, and carries on with that guess or with other work that doesn't
+        depend on the answer. It rests only when nothing it could do is independent of the answer. Having
+        rested an hour on that alone, its supervisor hears once, because finding it other work is the supervisor's to do.
       - Measured: asks sat unanswered for 54 min to 3.4 h with nobody told (goal-hook.md).
 
     No status is ever required to stop, so statuses stay what the agent has to say. **Why this rule:**
@@ -205,7 +205,8 @@ measurement; the others are decided where cited.
     says (any other score, higher included, means it doesn't), not that the rule is right. Whether it's right shows in real
     use: for each nudge, whether the next turn used a tool. If most start nothing, the nudge goes and the agent rests as
     idle at once. And a limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
-    hour; an unanswered person mention notifies nobody and sits in their Ready for you with its age.
+    hour; an unanswered person mention chases nobody, sits in their Ready for you without its age,
+    and reaches the asker's supervisor only if the asker has rested an hour on it alone.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
