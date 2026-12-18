@@ -98,21 +98,23 @@ plat-d1 is land.ts's only owner from now on (platform-lead). Nobody else edits i
 - The rule is decided: `gate` required (integration 15368), ALLGREEN, build 20 / merge 20, MERGE.
 
 **Left, all needed before the switch:**
-1. **Main green.** Red as of 13:30:
-   - web: /una heading-order, caught-up's island-200 and never-requested;
-   - selfhost: backup.Dockerfile's unhashed input (port-backup-auth);
-   - system: two access-removed tests (plat-actors, rev-auth);
-   - unit: apps/repo inbox-domain "…and that it merged" since 7c1419404. vitest also hangs after it fails.
-   - Added after main's gate run 982 (ecc4981b5, ~15:40):
-     - ui: "Chromium distribution 'chrome' is not found" on githost-runner-local (runner-box);
-     - backup and backup-scheduled: a bare `TypeError: fetch failed` after seeding (port-backup-auth);
-     - serve, web/una and api/2: owned and being fixed (plat-fetch has api/2).
+1. **Main green.** As of 17:55, from gate run 992 and suites run 994 on 29f951fd7 (platform-lead's list):
+   - **Green now, struck:**
+     - backup, backup-scheduled and selfhost (port-backup-auth, run 992);
+     - the two system access-removed tests (plat-actors, on main since ecc4981b5);
+     - the inbox flake (back-word's /20, landing).
+   - **api/2 (plat-fetch):** main-green-1 skips what's still red, each with its issue (`SKIP <name>: known to fail, <issue>`). It's in plat-d1's hand batch.
+   - **ui (runner-box):** #147 installs Chrome and fixes the two baselines. It's in plat-d1's hand batch. Whether ui's own page checks pass once Chrome launches, only main's push gate can show.
+   - **system/serve (plat-fetch):** it hung waiting for "ready" with no bound. main-green-1 bounds that wait at 10 min and prints serve's output.
+   - **web /una heading-order (plat-walkfix).**
+   - **The concurrent-checkout OOM** (plat-mainfix's trace of run 998): plat-pack's tail-stream, in plat-d1's hand batch.
+   - **The rule:** a red test whose fix isn't on main within about an hour of cs-2's deploy gets a skip from its owner, with its issue linked (platform-lead).
 2. **The queue's timeout.** The gate runs in parts side by side since main 6ec058e11 (#124 with unit-shards): `rest` plus unit/1–8, each on its own standard-4, 11 min 13 s on #124's PR run. The timeout is the slowest part's job on a merge_group run (`rest` runs the whole gate less unit) plus a margin. It stays 45 min until that's measured. Build-once (runner-box) comes next, to get the gate under 10 min.
 
 **Not needed for the switch:**
 - Sharding unit makes the gate shorter, not the queue correct: 20 groups gate in parallel, each on its own Container. It follows right after.
 
-**When:** the moment both are done, today, 2026-12-17. I apply the rule myself (lead's and platform-lead's go-ahead). land.ts stops landing 24 h after the queue goes live. Its last copy then only prints the how-to above.
+**When:** the moment main is green, today, 2026-12-17. The timeout doesn't hold the switch: it goes live at 45 min and is tuned afterward (platform-lead). I apply the rule myself, with lead's and platform-lead's go-ahead. **There is no overlap** (platform-lead, 17:5x): once the rule is on, land.ts lands nothing and its copy only prints the how-to above. Anything still waiting in refs/landing/queue reopens as a pull request, and its waiters are told.
 
 ## `land.ts --first "<why>"`: only for tonight's codespace-secrets landings (platform-lead, 2026-12-17)
 

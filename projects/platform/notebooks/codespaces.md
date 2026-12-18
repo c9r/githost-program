@@ -575,3 +575,38 @@ worst case is 5 minutes. This is on proposal/plat-codespaces/1. It isn't yet tes
   - journey 1 walked as the owner would;
   - `GH_HOST=githost.ai gh codespace ssh` and `cp -e`;
   - a person dropped from the chain mid-session, to see the socket close (rev-auth's ask).
+
+## Two special cases architect flagged (2026-12-17)
+
+- **`x-githost-by` beside the seals.** It should become the claims' actor (`act`, RFC 8693 §4.1) on the service seal, in plat-fetch's reshaping of claims.ts (with `crit`). When that lands, the three call sites (auth's RunnerQueueClient.machine, repo's ports, the engine's `machine()`) read `act` instead, and the header goes. I've asked plat-fetch.
+- **`ght1.` tunnel tokens: settled, a token of its own is the convention (architect).** GitHub's own codespace connection hands gh a Dev Tunnels access token (`connectAccessToken` in the tunnel properties), Microsoft's format, not a GitHub token; so a tunnel token of its own follows GitHub, it isn't a special case. The reasoning below was the first pass. As I see it, these are the reasons, unless cs-rest knows better:
+  - (a) A fine-grained token is a stored principal. rev-auth's condition is that the tunnel credential is never a principal anything else is done as. It's accepted on one route, for one agent, for one person's gate.
+  - (b) gh re-reads the codespace on every connect, so a token is minted per connect. Stored tokens would mean a row per `ssh`, and revocation to manage. A 2-minute stateless token needs neither.
+  - (c) gh sends it as `Authorization: Tunnel <token>` to the Dev Tunnels API, not as a GitHub token, so GitHub's outside shape doesn't constrain what it is inside.
+
+  cs-rest (2026-12-17): (a), (b) and (c) hold. Two more, from building it:
+  - (d) A fine-grained token can't say what this one says. Its permissions are per repository and per
+    resource kind; "this agent's machine, for this person, to open its relay" is neither. And as a principal it
+    would pass `requireMachineOpener` as the person on every machine route, not just the tunnel's.
+  - (e) Cost: a fine-grained token at api means the caller step (limiter, auth verify: CALLER_CALLS) before
+    every management call. A `ght1.` token is verified in the Account that has to be asked anyway (the machine
+    rule), so the check costs no extra call.
+
+  One caveat for merging with claims: `ght1.` is signed over its own context string ("githost tunnel token
+  v1\n" + payload) precisely so that no seal verifier accepts one and no seal verifies as one. A merged
+  format needs to keep that domain separation, as a distinct `typ` or context, or a leaked tunnel token
+  becomes a seal candidate.
+
+  If those hold, the general mechanism is "a short-lived, stateless capability signed by auth for one route and one subject". That's what a narrowed service claim already is, except that claims are githost-internal, 60-second and not bearer-safe outside. Merging the two belongs with `act`.
+
+## One start path (architect, 2026-12-17)
+
+The `open` job is the real thing: a **codespace start** (§8), which boots and restores. An agent's start is a codespace start that **carries a run** (§7), and harness, model and effort are properties of that run. No run means a plain codespace start, not `harness: null`. This lands after cs-2 and the switch, through the queue, the next time the job shape changes. runner-cloud has been told, since githostd parses that shape.
+
+`act` on service claims (my change) covers service claims only. plat-mainfix's `credential.via` and `credential.viaApp` on principal seals stay where they are until seals move to `act`. I suggested one shape for both: `act: {sub, name?, app?}`.
+
+runner-cloud agreed. The engine and queue half of the job shape is mine and gets written first. githostd's parser is runner-tunnel's, as part of step 2 (projects/runner/plans/agent-life.md). The idle timeout (#145) and `size` belong to the codespace start, not the run.
+
+## Landed (2026-12-17)
+
+githost main 6cdc83225: journey 1 (`/2` with `/1` in it, the secrets gate), keys-store's cs-1-start and keys-login's cs-2-start. plat-d1 landed them by hand in one batch. Next: sh-cfdeploy deploys, then I walk it on githost.ai. Queued behind it: cs-rest/1 and /2, plat-codespaces/3 and /4, and machines/1 and /2.
