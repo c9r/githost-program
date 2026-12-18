@@ -68,9 +68,8 @@ account is a site administrator's. Nothing here may bill an API key.
 
 1. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --user`, value on stdin. `GET /user/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN`
    says `agents: all` and `held_back` to api.anthropic.com.
-2. Start an agent with `"runner": "githost"`. It starts, and answers a message. (Through the
-   API this needs `fix/start-on-githost`. Don't start it from the agent's page: until /4, the page's form asks someone
-   with no old key to paste an API key, though their secret is enough. Without the fix, step 3 is the start to use.)
+2. Start an agent with `"runner": "githost"`. It starts, and answers a message. Start it from the agent's
+   page (needs `fix/start-form-secret`), then once through the API (needs `fix/start-on-githost`).
 3. Start another with `runner` left out. It starts in its own container.
 4. In the first agent's session, print its environment: the value isn't in it.
 5. `PUT …/CLAUDE_CODE_OAUTH_TOKEN/agents` with only the second agent. The first agent's next model call is refused,
@@ -95,8 +94,10 @@ account is a site administrator's. Nothing here may bill an API key.
 
 - The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
   account object takes it. `fix/start-on-githost` accepts it, with a test not run yet.
-- Until /4, the agent page's start form doesn't know about the secret: with no old key saved, it asks for an API key.
-  /3 alone lets the API start on a secret, not the page.
+- On main the agent page's start form knows only the old Claude key, so it asks someone whose credential is the secret to
+  paste an API key. `fix/start-form-secret` (on /3) has the form ask auth what the start asks (`GET /claude?agent=`) and
+  take no key itself. It came out of /4 because /4 waits for /3's walk, and people start agents from that page. Its links
+  go to secrets-pages/1's pages, so that lands first. Not typechecked or tested yet.
 
 - CLAUDE_LOGIN has no reader in main's code. If gh-engine still has it as a Worker secret, it can be deleted.
 - `claude/0004-no-login` is destructive: the rollback floor moves to its commit once it has held.
