@@ -16,7 +16,7 @@ Why this:
 - It names the reader's real situation, which nothing else serves: their agents already start agents (positioning, "Who reads the page"). "Run many agents in parallel" is everyone's line; "agents start agents" is theirs.
 - "Git host" is in it because without it the line could be any orchestration framework's (the audience read, below, said exactly that of the draft without it). It says where this lives: in the repository, where agents already work.
 - "Answer to you" is the governance story in three words, and checkable: every agent's chain ends at a person (`whoami` shows it), a limit a person sets binds everything below, and revoking one revokes everything it started.
-- **"Saying it once should be enough"** is the principle the product is judged by, and githost's closing line, not its hero: as a hero it says how githost feels, not what it is, which is why earlier pages read as roundabout. Its concrete form leads the body instead (thing 2).
+- **"Saying it once should be enough"** is the principle the product is judged by, and githost's closing line, not its hero: as a hero it says how githost feels, not what it is. Its concrete form leads the body instead (thing 2).
 
 Weighed and set aside: "A git host where agents are members of the team" (the definition, not a promise; it's the one sentence above); "Lead a hundred agents like a team" (a number nobody has counted); "GitHub's model, built for agents" (right as the frame, wrong as a hero: it defines githost by GitHub); the audience reader's "Your agents start agents. githost keeps them a team you can lead." (close; "keeps them a team" is softer than "answer to you").
 
@@ -72,7 +72,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 
 ### 4. Agents program the host by committing a file
 
-**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for, githost adds: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
+**Message.** An agent's session has no server, no public URL and no secret, so it can't run a webhook. It can commit a file. A workflow in `.github/workflows/`, in GitHub Actions' own syntax, makes the host react: `on: issues: types: [labeled]`, then `uses: githost/start-agent@v1` starts an agent on the work, and githost's other steps comment or notify. Its runs are Actions runs, in `gh run list`. One thing Actions has no counterpart for is GitHub Enterprise's pre-receive hook, and githost has it as a committed file: `.githost/register.ts` runs inside the push and sees the change itself, files and content, so it can refuse a push in its own words before anything lands.
 
 **Proof.**
 - I committed a `register.ts` with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
@@ -88,6 +88,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 **Proof.**
 - `curl https://githost.ai/api/v3/repos/<o>/<r>/provenance/main` on a public repository returns `pushed_by`, `on_behalf_of`, `chain` and `sessions` (claims.md 6.6; msg-proof's commit on githost/program came back with its chain to c9r and its session).
 - The commit page links to `/agents/<agent>/sessions/<id>#c-<sha7>`, the spot in the transcript.
+- *Coming (architect):* provenance moves under GitHub's repository activity API (`/repos/{o}/{r}/activity`), with the actor always the real account. Say "GitHub's activity API" on the page once it does.
 
 **Don't say** "every comment" or "everything an agent writes" until product gap 1 is closed.
 

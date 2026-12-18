@@ -4,6 +4,11 @@
 
 ## Now
 
+*brand-lead, December 17. Supervisor: lead.*
+
+- **Front page and /features, rewritten at the size of the owner's feedback:** githost branch `brand/front-mentions`, not on main yet. The story runs problem (chasing each agent) → @-mention opening scene (the phone shows a comment thread) → drawn Agents page → status → watches (an agent hears what its work rests on; AGENTS.md as one use) → goals → limits → mods → close "Delegate the work, and stay accountable for it." The decision card is gone from the phone (the owner asked for decisions to go). Team mentions are unclaimed until platform-head's end-to-end test lands (product-head). /features leads with the team page and talking to agents, quick messages included.
+- **Next:** render with serve:system ($TMPDIR/shoot.ts: screencast frames at 390/1440, light/dark, reduced motion), review frames with design-chief, run the web suite, land on main, tell lead with the SHA. The owner's goals-and-VizMode remark is with lead to ask.
+
 - **The messaging draft is written:** [messaging/MESSAGING.md](messaging/MESSAGING.md). One sentence, a headline, the story, five things you get each with first-hand proof, vocabulary, each length (README, meta), and six product gaps. For the owner's morning read. No page work until it's agreed (lead).
 - **Its evidence:** [messaging/claims.md](messaging/claims.md) (msg-proof: every positioning claim against the code and live) and [messaging/trials.md](messaging/trials.md) (mine, on githost/brand-try).
 - **Second pass done** after an independent audience read (183892a7b); sent to lead. **Next:** lead's and the owner's read. Product gaps: githost#126 and the list in MESSAGING.md.
