@@ -8,7 +8,7 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- `platform/wiki-1` is at 2139e164a4, with main merged in. Not landed. Left to do: its suites on GitHub's
+- `platform/wiki-1` is at 3917c59524, with main merged in. Not landed. Left to do: its suites on GitHub's
   machines (typecheck, lint, cargo, rows, the API suite's mcp shard, the changed packages' unit tests), and
   the walk on a running githost (MCP save, merge and refusal, `wiki_pages`, git clone and push, has_wiki off
   and on over REST).
@@ -54,7 +54,7 @@ and nothing per request that grows with history.
 **Changed:**
 - **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
   nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
-- **0004-wiki.sql turns `hasWiki` on for repositories stored before wikis.** They were stored with it off by
+- **0003-wiki.sql turns `hasWiki` on for repositories stored before wikis.** They were stored with it off by
   default, when it did nothing, and off now means no wiki at all. githost.ai holds people's repositories, so
   without the step none of them could have a wiki. It updates rows and drops no table or column.
 - **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
