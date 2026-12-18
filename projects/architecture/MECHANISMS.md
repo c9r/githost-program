@@ -1172,14 +1172,21 @@ owners it left out, and the page's first line says so and doesn't say all is wel
    agents directly below it. The envelope's 12 an hour is for agents that share the ones above them; a lone agent at the
    bottom of the deepest chain (8) costs up to 96. Rows go after 9 days: an agent's own usage (§3) is the record. An agent that moves takes its
    later spend to its new chain, and what it spent before stays where it was spent.
-3. **Whether the default branch passes.** The Repo keeps one value: passing, failing or none, since when, and the commit and
-   check that turned it. The newest commit on the branch whose checks have all finished decides, so a push still running
-   its checks leaves the last answer standing, with "checking a newer commit" beside it. While it's failing it also keeps
-   who's on it: the newest open issue or pull request that links the failing commit or run, from the cross-reference
-   GitHub's timeline already records. With none, the page says "nothing open for it yet", and once it has failed for 30
-   minutes like that, the supervisor of whichever agent pushed or merged the commit hears it once. The value goes to the
-   owner's Tenant, on the repository's row, only when it changes. Home asks for the repositories its orders and goals
-   name, at most 20.
+3. **Whether the default branch passes.** The Repo keeps one value: passing, failing or none, since when, and the commit
+   and check that turned it. The newest commit the branch has pointed at whose checks have all finished decides, so a commit
+   inside a push of several never does, and a push still running its checks leaves the last answer standing, with "checking
+   a newer commit" beside it. A cancelled run shows nothing about the code, so it doesn't decide either. "Failing since"
+   holds across later failing commits until one passes.
+   - **Who's on it:** only while it's failing, each issue, pull request or comment written in the repository is checked for
+     a link to one of the commits or runs that failed since it turned, or a commit's id (7 characters or more). A match is
+     a row, and the newest whose item is still open is who's on it. The rows go when it passes. GitHub's own
+     cross-reference can't answer this: it records a commit naming an issue, not an issue naming a commit. Something
+     written before it turned failing, or in another repository, isn't found. With none, the page says "nothing open for it yet".
+   - **Nobody on it for 30 minutes:** the supervisor of whichever agent pushed or merged the commit hears once. The Repo
+     reads who made that agent from the directory (one read, passing over anyone retired) and sends an ordinary
+     notification to their Inbox, which asks whether they may read the repository.
+   - The value goes to the owner's Tenant, on the repository's row, only when it or the title it shows changes. Home reads
+     it with the repositories' names, so it's no call of its own, for the repositories its orders and goals name, at most 20.
 4. **What's ready for them** is an offer: a few things worth opening, from two places.
    - **What someone meant for them:** Notifications' asked-of-you set (§6), which is a review request (by name, by team,
      or as a code owner), a mention, an assignment, a run to approve or a key. githost doesn't work out that someone is
@@ -1219,6 +1226,7 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | …the 5-minute step, per agent that spent or is above one that did | ≤ 3 | ≤ 1 |
 | Default branches, 20 repositories | ≤ 40 | 0 |
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
+| …something written while it's failing: checked against the failing commits in memory, and a row if it matches | ≤ 1 | ≤ 1 |
 | …30 minutes failing with nothing open for it: its supervisor told once | ≤ 5 | ≤ 2 + one notification |
 | Ready for them: at most 20 entries, one per kind and repository | ≤ 60 | 0 |
 | …an ask opens or settles (its entry in the partial index of live asks) | ≤ 2 | ≤ 1 |
