@@ -71,7 +71,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - Home's subrequests: about 17 at most (2 shell + 3 review-index reads + events + marker + auth tree +
   sources + up to 3 owners' words + 2 projectsOf + 2 orders + people + repos; first run's 1 only when
   there are no agents). The feed's older page gives way. Measured only by the mock so far.
-- The trial PRs on the owner's Home (githost/beat-*) are by githost's agents, so the rule keeps them;
+- Pull requests in trial repositories are by agents the viewer answers for, so the rule keeps them;
   only archiving drops them. `archived` isn't on the review index: floor-schema's platform/archived-reviews adds it and
   leaves archived repositories out of every list that spans repositories, so Home needs no change.
 - Org agents' stuck state comes only from the Tenant's moment (auth's tree is read for the viewer's
