@@ -33,6 +33,14 @@ Nothing landed yet this session.
 | #28 Push protection in GitHub's shape; `security_and_analysis` | push-scan working |
 | keys capabilities on main not in branches.md (saved keys pages, key asks, Claude key) | parity-accounts adds them to accounts.md as "remove". A remove closes only once what covers it is on main and used, so saved keys and the Claude key go after held-back secrets and the pages land; KeyAsk can go now |
 
+## Decided this session
+
+- KeyAsk and auth's old ClaudeLogin store go now. The owner's REMOTE_CONTROL_CREDENTIALS_JSON is already a user secret on
+  githost.ai (agent-programs). A live Remote Control walk waits for
+  agent-programs to replace it.
+- ClaudeKey, saved keys and gifts go after the pages and held-back secrets land and are used (parity-audit's rule).
+- Settings › Mirror goes with saved keys (agreed with platform-head), once a workflow pushing with an Actions secret
+  has been walked. If Actions can't, Mirror stays and platform-head is told.
+
 ## Waiting on
 
-Nothing outside keys yet.
