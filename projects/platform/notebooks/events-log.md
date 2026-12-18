@@ -26,7 +26,7 @@ slots' `kindOf`/`rank` and notify's told list read it. Changed on purpose: `key_
 `key_ask`, `invitation`, `budget` rank with the asks; `ci_activity`, `subscribed`, `manual`, `account` have a rank.
 Left: the plugin's `TIER_OF` (hooks' code; the server sends `tier`, so it's only a fallback) and MCP's label map
 (a label, not a property). `account` is ready for you (events-2): an agent stopped or failed, a plan notice and a
-database near its cap are each the person's to act on (agreed with inbox-page).
+database near its cap are each the person's to act on.
 
 ## Piece 2: the stream (design)
 
@@ -92,7 +92,7 @@ base main 518b90dcc9 against events-2 (main merged in). Rows written per use, ba
 Every other use is within a few rows read. Main's committed rows.json is stale (its record/compute
 reads 7 written, a fresh base run 24), so compare fresh base runs, not the committed file.
 
-githost.ai holds people's data again (platform-head, 2026-12-17), so a shipped migration is never
+githost.ai holds people's data, so a shipped migration is never
 edited and nothing may be dropped with its contents. replication's 0003 (unshipped, on events-2) no
 longer just drops `replication_out`: each destination's unacked items become `stream_held` rows,
 the destination is marked behind, and code migration replication/4 queues its retry once. The
@@ -105,38 +105,42 @@ senders' handling of it (auth stream-ops, replication-ops) are dead and can go i
 reclaim's "reported but not yet swapped" passed twice on the base and failed twice on events-2
 locally. The likely cause is the fan-out arming the alarm mid-test. Rerunning it on away.
 
-## 2026-12-18: where it stands (usage may stop us)
+## 2026-12-18: where it stands
 
-platform/events-2 is pushed at cee2d33db6, all of it: the log as the one outbox with sends computed at
-write time, one coalesced fan-out, per-destination cursors only for destinations behind, `account` →
-ready_for_you, and replication 0003 carrying the old outbox's unacked items over. `message` stays in
-REASONS: direct messages are kept (lead, from the owner). On away, the typecheck, replication.test
-and words.test pass, and the rows numbers are in the table above. Blocking review: reclaim.test's
-"counts a job reported but not yet swapped as running" fails on events-2 and passes on main. The job
-is already `swapped` right after its report, so something events-2 queues wakes the alarm, which
-drains the swap. A queue dump on both, from throwaway commits 51b6038f0b (main) and 89ba1f52cf
-(events-2), was running on away. Next: fix that, walk on serve:system (a comment reaches the
-Tenant's feed and the watcher's Notifications), and send to platform-head. After events-1 lands:
-webhook events for label, milestone, member and branch_protection_rule from the log's kinds
-(webhooks.ts), and a design for an actor index behind /users/{u}/events and /orgs/{o}/events.
+**events-1** (152001193e, the reasons table) lands with platform/train-1. No migration.
 
-### Later the same day: the train, and who builds what
+**events-2** (platform/events-2, ea2f6f19e3) merges cleanly with the train. Before it lands: typecheck, the reclaim,
+replication and words tests, the rows suite on the merged commit, and the walk. All but rows are queued as one turn.
 
-- **events-1** (152001193e) lands with platform/train-1, whose gate covers it. It owes a walk: an agent's key ask
-  shows as `ready_for_you` in the person's notifications, a comment on their issue as `in_it`. Scripted, waiting for
-  a turn on this machine.
-- **events-2** merges with train-1 without conflicts. Reclaim still holds it. The first queue dumps printed nothing,
-  so they say nothing about main or events-2; corrected ones run in the same turn. Suspected, not shown: the report's
-  swap is due at once on main too, and `scheduleNextAlarm` arms the alarm for now, so the test may have raced the
-  alarm all along. Its walk is agreed (a serve turn), because 0003 moves unacked items on live data.
-- **Messages** (§6): events-log keeps them (both ends' Inboxes, 90 days then R2, a `send` use in rows; then the Tenant
-  timeline goes, with a line to lead when decided). delivery wakes, carries, caps at 20 and writes the heard mark.
-  transcript-guard checks who can read one.
-- **Repository watching:** parity-land builds `repo_subscriptions (account_id PRIMARY KEY, at)` in the Repo and the
-  REST; events-log pages it in the fan-out, 100 at a time by key, as `subscribed`. The Repo is the authority because
-  recipients are worked out in the write's transaction. An issue_subscriptions row with `subscribed` 0 wins. Read
-  access isn't the fan-out's to check: the Inbox's settle asks the Tenant for the reader's role on a repository that
-  isn't public, and holds or drops the line without one (slots-ops.ts).
-- **Path watches:** decisions-out keeps the rows and caps; events-log replaces the matcher with a paged one (≤100 a
-  page, ≤5 pages).
-- Order after events-2: webhooks, messages' storage, the watch match (with row 78), /users/{u}/events.
+- **Reclaim's "reported but not yet swapped" raced the alarm.** A report queues its swap due at once, and the queue
+  dump on events-2 showed the Repo's alarm already draining when the report came, so the swap ran before the test
+  looked. Swapping promptly is right. The test now records the report and takes the swap off the queue in one
+  synchronous step. Why main usually won isn't shown: probably because main's delivery waits on a call there, where
+  the fan-out only holds items for a destination it knows is behind.
+- **An upgraded repository would have stalled.** Main queues a `replication/deliver` per pending delivery, and events-2
+  has no receiver for it. A queued type without a receiver throws, which holds its lane with backoff, and the fan-out
+  and retries share that lane. Migration replication/4 now deletes them; what they were for is carried over as held.
+  Every test started from a fresh object, so none saw it. replication.test has one that starts from the old tables.
+- **The walk is an upgrade:** the train's code killed (SIGKILL) during a burst of comments, then events-2 on the same
+  storage: nothing lost, nothing twice, nothing left held.
+
+**Next, in order, and what's settled about each:**
+
+1. **Webhook events** for label, milestone, member and branch_protection_rule, mapped from the log's kinds in
+   github-shapes' webhooks.ts. The log has `protection.*` already; the other three aren't recorded yet.
+2. **Messages' storage** (MECHANISMS.md §6). A copy in both ends' Inboxes, 90 days in rows and then R2, and a `send`
+   use in rows. People and agents use `send` for quick questions and coordination, so it stays throughout: the Tenant
+   timeline's copy goes only once the Inbox copy serves what the agent page reads from it. delivery wakes the
+   recipient, carries the message, raises the cap to 20 and writes the heard mark on the sender's copy.
+   Readers: the two ends, and the chain above each end that's an agent, as it stands when they ask; full credentials
+   only; the same 404 for anyone else. Each copy holds the whole message, so a read checks one Inbox's account and
+   its chain, through auth's requireReader. transcript-guard adds a message to transcript-private.test.ts.
+3. **Path watches' match,** paged off the push's event (≤100 watches a page, ≤5 pages), with
+   `GET notifications/threads/:id/subscription`. decisions-out keeps the rows and caps.
+4. **Repository watching's fan-out.** parity-land builds `repo_subscriptions (account_id PRIMARY KEY, at)` and the REST;
+   the fan-out pages it 100 at a time by key, as `subscribed`. The Repo holds it, not the Inbox, because recipients are
+   worked out in the write's transaction. An issue_subscriptions row with `subscribed` 0 wins. The fan-out doesn't check
+   read access: the Inbox's settle asks the Tenant for the reader's role on a repository that isn't public, and holds
+   or drops the line without one (slots-ops.ts).
+5. **/users/{u}/events and /orgs/{o}/events.** The log is per repository, so these need an index by actor whose reads
+   stay bounded. The design comes first.
