@@ -16,9 +16,24 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   - budget hold: asleep with no failure, but githostd didn't record the cause;
   - renewal: githost moves the old session to `stopping` when the renewal is asked, and nothing brings it back if the
     runner never answers. `runner-reliable/renewal`'s auth and RunnerQueue half does. That's the next landing.
-- Next: run it, put its table here, then land with codespaces' `platform/codespaces-2`, which sets the job's
-  `idle_timeout_minutes` (0 under Remote Control). It merges clean with this branch and the field matches. Until it
-  lands, a Remote Control session still sleeps at the default, as on main.
+- **Second walk (2026-12-18, the same): four of five passed.** The budget hold, the limit hold with its wake at the
+  reset, and the unanswered renewal (with the fake runner's answer held back) did what they should. Idle for 30 s: 0
+  reports, 1 row written, from `jobs/take` (`asked_at`). The fifth, the transcript at a turn's end, was the check's
+  mistake: a page of a transcript holds one stored part, and it read only the page at 0, so it saw the first upload
+  and never the second. It now follows `Link` to the last page, and an e2e test covers the same turn. A third walk
+  is what decides the landing.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | idle runner, 30 s | 3 | 723 | 1 |
+  | wake, a turn stopped at the budget, asleep | 53 | 20,416 | 151 |
+  | wake, a turn ended on a limit, asleep | 65 | 26,589 | 186 |
+  | renewal answered: old ended, new running | 49 | 23,927 | 226 |
+
+  A transcript upload writes 3 rows (`POST /transcripts/:session`), over the ceiling of 2. Main hasn't been measured the
+  same way, so there's no "before" for any of these.
+- Until `platform/codespaces-2` lands (it sets `idle_timeout_minutes`, 0 under Remote Control), a Remote Control session
+  still sleeps at the default, as on main. The two merge clean and the field matches.
 - `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
 
 ## Decisions
@@ -56,10 +71,24 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Next landings
 
-1. `runner-reliable/renewal`'s server half (above).
+1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/githostd-edge-1`). githostd
+   sent the answer to a job once. Lost, the job went unanswered, and after 20 min githost counts it as never done. It's
+   now kept in state.json and given again before any more work is asked for; githost refusing it settles it.
+   The renewal's server half has to come with this or after it. Alone, it would make a lost answer worse: githost
+   would mark the new session ended and the old one running, and the next report would stop the new one.
+   Not covered: a container that renewed, ended, and can't boot again before githost gives up. own-runner's socket
+   has to give what's owed before it takes jobs, too.
+   Then `runner/renewal-unanswered`, the server half of `runner-reliable/renewal`: the old session goes back to running
+   when the runner never answers.
 2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
    session whose container ended, and tells it so (boot/cut-ops.ts), but it goes by the state `running`, so an agent
    that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
+
+## Carrying the branches over a history rewrite
+
+Each branch's own commits start after its base on main: `runner/githostd-edge-1` and `runner/owed-answers` after
+ac02cbff4b ("Merge platform/gate-green-10: unit's reach follows the package dependencies"), `runner/renewal-unanswered`
+after 4893d3dc58. `runner/owed-answers` holds the edge branch's two commits and one of its own. None has a merge in it.
 
 ## Open
 

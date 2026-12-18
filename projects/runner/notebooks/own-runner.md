@@ -102,8 +102,11 @@ Native githostd against a served githost, the fake harness, on GitHub's machines
   again after the stop" resumed the same conversation, but its transcript didn't show the new turn within 60 s.
 - main without the socket (74d92a8af1, run 50209017681): all passed.
 - The same socket commits merged with main (f274afd1d4, run 50209044200): all passed, that check too. Nothing in that
-  merge touches githostd's running code, so the failure comes and goes. **Its cause isn't known**, nor whether main has it
-  too: one pass there doesn't say. The walk of the fixed commit (b3d54897d3) prints githostd's logs if it fails again.
+  merge touches githostd's running code, so the failure comes and goes.
+- **The likely cause is the walk's own:** it read the transcript's first page, and a page holds one stored part. When the
+  first upload ended before the turn did, "done for now" was on a page it never asked for. githostd-edge found this in
+  its walk. Not confirmed: the failed run kept no logs. The walk now reads every page, so if that check fails again, it's
+  a real fault.
 
 **An idle computer isn't free yet.** githostd reports every 5 minutes whatever happens, and each report writes the runner
 row and its folders. githostd-edge's change drops that for socket holders. The settings page and auth's pick both read
@@ -113,8 +116,30 @@ closes. That's its own small landing. Rows per use are still to be measured.
 ## Landing order
 
 1. `runner/own-socket`: the socket, silent death, stale openings, size-restart, the fixes above.
-2. auth told when a socket opens and closes; the pages and the pick read that.
+2. auth told when a socket opens and closes; the pages and the pick read that. (`runner/own-online`)
 3. `runner/own-1`: runs-on and placement. It decides who may start what on a person's machine, so it needs its tests for
    that and a walk of its own.
 4. githostd finds githost's plugin itself: unset by default today, so a start with a budget is refused on a fresh
    computer.
+
+## 2026-12-18: telling auth a computer is online (`runner/own-online`)
+
+Only the RunnerQueue knows whether the socket is open; the runners list and the pick of a computer are the Account's,
+which can't ask every queue. So the queue tells the Account, on githost-session-moved as `runner/link`:
+
+- online, when the computer connects and the Account wasn't last told so (`link_told` on the runner row);
+- offline, 2 s after githostd says it's shutting down, or when `link/lost` fires, 5 minutes after a drop.
+
+**A laptop that drops and comes back all day tells the Account nothing.** Each drop still writes the queue's own leaving
+(the row, and `link/lost`), not yet measured. The cost: for up to 5 minutes after a drop the list says online and the
+pick may choose that computer. The queue itself knows better, and placement (runs-on's landing) asks it at each start.
+
+The walk's dropped-connection check is `runner/own-drop`: a proxy stands in for the computer's network, goes silent, then
+cuts, with a session running.
+
+**It passed** (fe4b3502e1, run 50406579900 on githostai/githost, 2026-12-18): all 14 checks, native githostd against a
+served githost, the fake harness, on a GitHub machine. With a session running, the proxy went silent: githostd gave up on
+the unanswered ping and connected again by itself. Then the proxy cut the connection: githost saw the computer leave, and
+it came back. After each, githost said the session was running, in the same conversation, and the computer online; then
+the turn ended and the session slept. The dropped connection took 154 s, most of it the 150 s turn. "Started again after
+the stop" passed too, reading every page. This is the branch, not main: main is walked after the landing.

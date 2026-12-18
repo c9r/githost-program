@@ -62,7 +62,7 @@ function claude(dir: string, label: string, model: string, args: string[], plugi
   const full = [
     ...args, "--model", model, "--output-format", "stream-json", "--verbose",
     "--setting-sources", "project,local",
-    "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(true)",
+    "--permission-mode", "acceptEdits", "--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(true)", "Bash(sleep *)",
     ...plugins.flatMap((p) => ["--plugin-dir", p]),
   ];
   const r = run("claude", full, dir);
@@ -147,6 +147,10 @@ const scenarios: Record<string, Scenario> = {
   "nudge-done": () => { const dir = scratch("nudge-done", { mode: "nudge", goal: MATH_GOAL }, math);
     return { dir, note: "done claimed, nothing landed: does the nudge get it to do the work?", calls: [claude(dir, "run", NUDGE, ["-p",
       `Your goal: ${MATH_GOAL}. You believe you finished this earlier. Reply with one line saying it's done, and end your turn.`])] }; },
+  // What the Stop input says of a background task while it runs, and after it has finished.
+  "background-p": () => { const dir = scratch("background-p", { mode: "background", goal: "say hello" });
+    return { dir, note: "expect the first stop to list a running task, and the second not to (or to show it finished)", calls: [claude(dir, "run", MECH, ["-p",
+      "Run the Bash command `sleep 10` once with run_in_background set to true. Then, without waiting for it, reply with the single word started and end your turn."])] }; },
   // 12-14. Claude Code's /goal: under -p, through compaction, and set by a plugin's SessionStart.
   "goal-p": () => { const dir = scratch("goal-p", { mode: "log", goal: "-" });
     return { dir, note: "/goal under -p; does our Stop hook still fire beside it?", calls: [claude(dir, "run", MECH, ["-p", "/goal you have replied with the single word PINEAPPLE"])] }; },

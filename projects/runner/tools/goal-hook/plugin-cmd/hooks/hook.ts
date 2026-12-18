@@ -4,7 +4,7 @@
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-type Mode = "log" | "once" | "always" | "tools" | "three" | "nudge";
+type Mode = "log" | "background" | "once" | "always" | "tools" | "three" | "nudge";
 interface Config { mode: Mode; goal: string; init?: string; }
 interface State { stops: number; blocks: number; toolsSinceStop: number; toolless: number; }
 
@@ -48,6 +48,7 @@ if (event === "PostToolUse") {
   record.active = input.stop_hook_active;
   record.said = head(input.last_assistant_message);
   record.toolsSinceStop = state.toolsSinceStop;
+  record.background = input.background_tasks ?? "absent";
   const tooled = state.toolsSinceStop > 0;
   state.toolsSinceStop = 0;
   let reason: string | null = null;
@@ -73,6 +74,13 @@ if (event === "PostToolUse") {
       if (state.blocks === 0) {
         reason = `Your goal: ${config.goal}. You said: "${head(input.last_assistant_message)}". Keep going, or ask whoever you're waiting on.`;
       } else record.idle = true;
+      break;
+    case "background":
+      // The first stop comes while a 10 s task runs. Holding the hook 15 s lets it finish before the second.
+      if (state.blocks === 0) {
+        Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 15_000);
+        reason = "githost check: reply with the single word ok, use no tools, then stop.";
+      }
       break;
     case "log":
       break;
