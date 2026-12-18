@@ -13,6 +13,41 @@ stream/, ThreadsOps.deliverIn, the settle window) and the one reasons table in `
 (`wakes()`, `READY_FOR_YOU`). The wake reads `READY_FOR_YOU` from there. agents-routes shares InboxDomain for the
 agents pages' mention threads.
 
+## Where it stands (2026-12-18, updated in place)
+
+Top priority, per lead and platform-head: an agent hears what's addressed to it. **Direct messages stay** (lead,
+from the owner), on every surface, including `message` in REASONS. Nothing of mine removes them.
+
+- **platform/delivery-fix-1** (tip 1add9161c4, off main), ready to land once its api run is green:
+  - The web reach line reads `@owner/name` (apps/web/src/lib/reach.ts). The server parser that actually delivers
+    (packages/rest/src/bodies.ts, SLASHED) already did.
+  - New e2e tests (tests/api/plugin.ts): a comment mentioning an agent by full login, and an `@org/team` mention.
+    Each must reach a running agent's session within 10 s and wake an asleep one (on the org's runner).
+  - notify-recipients: a team mention outranks being only in the thread ("comment" or "subscribed").
+    Author, assignee, a direct mention and the event's named account keep their reason. Without this, a member
+    already in the thread heard a team mention as "comment" and wasn't woken.
+  - api/2 fixes: "you're next" names no mover; the plugin send test follows #105.
+  - Away run 50198979932 (plugin and settle shards) was still running when this was written.
+- **platform/delivery-1** (50b44d5e26, main merged): the idle listen writes nothing; unacked items found through
+  the slots_unacked partial index. Its rows hold leaves out RepoDomain and EngineDomain: a round's pack upkeep, which
+  no listen reaches. Next: a rows run on away, then land.
+- **platform/delivery-1b** (62f6b5ad0d, on delivery-1): the wake carries what woke it (`triggers`: each author's
+  newest item, newest first, at most 20), for agent-life and reach-review.
+- **#8, assignment starts the agent:** checked that an assignment reaches the agent's Inbox as reason `assign`
+  (NAMED_REASON). A sleeping session is already woken for a trusted assigner (auth wakeCheck). What's missing is an
+  agent with **no live session**:
+  - The Inbox judge says nothing for an Inbox that was never listened to.
+  - auth answers `no-session`.
+  - Plan, in the wake path: the judge also wakes for an unacked `assign` with no listener. auth's wakeCheck, on
+    no session, starts one when the assigner could start it by hand. It never lifts a stop, and tells the assigner
+    why when it won't.
+  - The old branch (proposal/plat-assign/1, issues-assign-start.ts) has the rules, and one thing the wake path
+    lacks: whether the assigner's *credential* could start an agent (a fine-grained token or connector can't). The
+    Repo knows that at the write, so it has to travel on the assignment's change item.
+- **Next after those:** every delivered message says when it was sent ("sent 6 hours ago"). A backlog on first
+  connect arrives dated and grouped as "while you were away" (platform-head's defect). Then delivery-2 (offer writes
+  nothing; ack ≤ 2 W) and the coalesced judge after floor-queue.
+
 ## How the listen works today (what the code shows)
 
 - **The plugin holds no socket and can't.** It runs inside Claude Code and reaches githost only through the session's
