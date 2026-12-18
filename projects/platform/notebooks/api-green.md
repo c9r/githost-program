@@ -2,16 +2,19 @@
 
 **Where it stands (2026-12-18, afternoon, Pacific):**
 - api-green-1 is on githost main (releases' `changes`, the path-grants test).
-- platform/train-1 held the rest and never reached main, so it lands by itself:
-  **platform/api-green-5** (0ba3565325) is api-green-2 and -3, the export line for `owners_asked`, and
-  the test data they need, replayed on main fda2bceae0. It brings two migrations, both only adding:
-  merge 0004 (`owners_asked`) and ci 0030 (reporter login).
-- **platform/update-branch-2** (694a573ca3) is that plus `PUT pulls/:n/update-branch` and
-  `gh pr update-branch`. Its suites are running on GitHub's machines, and they're the first api
-  `collab` and `ci` runs on the later fixes.
+- **The train (platform/train-1) carries the rest** and platform-head lands it: api-green-2 and -3, the
+  export line for `owners_asked`, and the test data they need. Compared with platform/api-green-5 (the
+  same work replayed alone on main) file by file, nothing of it is missing. It brings two migrations,
+  both only adding: merge 0004 (`owners_asked`) and ci 0030. Both applied to an in-memory copy of main's
+  ci and merge tables with made-up rows, leaving those rows unchanged; githost.ai's own data wasn't
+  tried.
+- **pull-update-branch** (one commit on the train) is `PUT pulls/:n/update-branch` and
+  `gh pr update-branch`. Types, the parity record and formatting pass; its tests and real gh are
+  running. It lands straight after the train.
 
-**Next:** read that run, land, walk code owners and update-branch, then the four MCP rows from
-parity-audit.
+**Next:** land pull-update-branch, run api `collab` and `ci` on main once the train is there (they
+haven't run on the later fixes), walk code owners and update-branch, then the four MCP rows from
+parity-audit (MECHANISMS.md and bounds.md are in projects/architecture on `main`).
 
 **Two mistakes worth knowing:**
 - A new table must be named in apps/repo/src/export/export-tables.ts. `owners_asked` wasn't, and an
