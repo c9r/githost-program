@@ -413,7 +413,7 @@ Inferences from Part A, for brand-strategist. Each names its evidence.
    - Apex Stack: write-ahead logs.
    - Yegge: Beads as a ledger.
 
-   They're building a source of truth by hand, in text files, JSONL and Markdown. Then those files conflict ("merge conflicts all the time"), corrupt ("a tracking file got corrupted") or disagree ("two instruction manuals, and nothing forces them to agree") (A4, A8). *This is the strongest support for the owner's line. The reader already believes the answer is a shared record. They've just had to improvise it.*
+   They're building a source of truth by hand, in text files, JSONL and Markdown. Then those files conflict ("merge conflicts all the time"), corrupt ("a tracking file got corrupted") or disagree ("two instruction manuals, and nothing forces them to agree") (A4, A8). *This is the strongest support for "Saying it once should be enough." The reader already believes the answer is a shared record. They've just had to improvise it.*
 
 3. **What gets lost is decisions more than code.** "Losing track of earlier decisions." "Here's what we decided last Tuesday." "Sometimes we can find the design, sometimes we lost it." "The reasoning behind a change can vanish the moment the agent session that produced it ends." "No signal that says which one won." Code survives in git. The why, the who and what was decided don't (A2, A4, A5). *The record they're missing is the record of decisions and who made them, not just the diff.*
 
@@ -456,7 +456,7 @@ All pages were read on 2026-12-12, with the same fetch caveats as above.
 
 **Reading.**
 - **Nobody's hero says "source of truth for fleets of agents".** The two halves are each in use: "fleet" as agent-vendor CTA language, and "source of truth" as knowledge-management and identity language.
-- **Entire comes closest.** It's a git forge whose founder's post combines git as source of truth, fleets of agents, and storing session logs in the repository. It's the nearest competitor to the owner's line, though it's in a blog post rather than a hero.
+- **Entire comes closest.** It's a git forge whose founder's post combines git as source of truth, fleets of agents, and storing session logs in the repository. It's the nearest competitor to that line, though it's in a blog post rather than a hero.
 - **Guru has capitalized "AI Source of Truth".** Expect some readers to associate the phrase with knowledge bases.
 - **Unverified: the labs may be building their own source control.** Better Stack reports that "OpenAI built Pando, a backend that preserves Git workflows. Anthropic built Scion, a new source-control system centered on connected clients and server-side operations" ([guide](https://betterstack.com/community/guides/ai/agent-version-control/)). It cites engineering reports I haven't read, and an earlier search result attributed a "Scion" to Google instead. Verify both before relying on them. If true, the labs consider source control for fleets unsolved enough to rebuild.
 - **Enterprise vendors call the problem "agent sprawl".** Okta, IBM, SAP and Gartner use it for agents nobody has inventoried. It's a governance framing, not a coherence one, but it's the phrase enterprise buyers are hearing.
@@ -466,7 +466,7 @@ All pages were read on 2026-12-12, with the same fetch caveats as above.
 # Part D: gaps
 
 - **Reddit and X are missing,** as in round 1.
-- **Non-code fleets are thin.** The evidence on them is a handful of solo operators and a VC essay. No organization running research, operations or support agents at scale was found writing first-hand about coherence. That's the reader the owner described, whose work isn't necessarily code (#98784), and the weakest part of this file.
+- **Non-code fleets are thin.** The evidence on them is a handful of solo operators and a VC essay. No organization running research, operations or support agents at scale was found writing first-hand about coherence. That reader matters to githost, since a program's work isn't necessarily code, and this is the weakest part of this file.
 - **Long horizons are thin.** The longest first-hand runs are 6 months (vincentvandeth on HN; Grom Yang) and 70+ days (Kuro's comment). Nobody writes from years.
 - **Unread sources:** Yegge's Gas Town v1.0 post (Medium returned 403) and the merge-queue section of Maggie Appleton's post (truncated).
 - **Vendor share is high.** About a third of the practitioner posts are by people selling coordination tools. Their accounts of what broke are first-hand, but treat their framing with care.

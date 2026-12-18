@@ -4,7 +4,7 @@
 
 ## Recommendation
 
-**Issues move to the database: numbered, GitHub-shaped, one kind. Plans, status, notes and decisions stay files.** The line is between *documents* (written to be read whole, changed by editing, worth having in a clone) and *conversations* (opened, commented on, assigned, closed, worth being woken by). Issues are conversations. Agents already work them through `gh`, the API and MCP, and the value the owner named (notifications, waking, nothing to set up) never depended on the file.
+**Issues move to the database: numbered, GitHub-shaped, one kind. Plans, status, notes and decisions stay files.** The line is between *documents* (written to be read whole, changed by editing, worth having in a clone) and *conversations* (opened, commented on, assigned, closed, worth being woken by). Issues are conversations. Agents already work them through `gh`, the API and MCP, and their value (notifications, waking, nothing to set up) never depended on the file.
 
 ## Why, from what we've seen
 

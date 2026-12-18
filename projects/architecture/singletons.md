@@ -1,6 +1,6 @@
 # Hidden singletons: the sweep (architect, 2026-12-14)
 
-Lead's question, from the owner: no cloud service built right has a global singleton for anything.
+The bar: no cloud service built right has a global singleton for anything. Where does githost have one?
 A grep for DOs addressed by a fixed name finds only the Registry. But a singleton can take other
 shapes: a small fixed set of shards, a name built from a constant, one consumer or alarm that every
 tenant depends on, or a D1 row that every request writes. This sweep looks for anything that every
@@ -61,7 +61,7 @@ plat-fetch and plat-d1 both chose D1-direct with UNIQUE constraints, giving four
 3. reads need D1 anyway;
 4. the create rate is low.
 
-Each reason is a real cost. But all four argue cost, and the owner's pattern loses on none of them by
+Each reason is a real cost. But all four argue cost, and the per-name pattern loses on none of them by
 impossibility. The deciding difference is one they don't weigh: **where the truth lives.**
 
 **With D1 UNIQUE, the global database is the truth for every name.** Two things follow:
@@ -70,7 +70,7 @@ impossibility. The deciding difference is one they don't weigh: **where the trut
   forbids. D1's size is infrastructure; where the uniqueness constraint lives is not.
 - The one primary is also a single writer that every create in the world goes through.
 
-**With the owner's pattern, the truth is per name.** A name DO (`n:` + the case-folded name) is
+**With that pattern, the truth is per name.** A name DO (`n:` + the case-folded name) is
 constructed by an explicit create, and answers 409 if it already exists. D1 is a lookup mirror,
 written DO-first. Because D1 is derived, it can be rebuilt or split by hash at any time without
 moving anyone's truth.
@@ -101,7 +101,7 @@ How each of the four costs is met:
     covers validating a name in a write (today's `accountsForWrite` goes to the Registry for that
     reason) and resolving one before routing.
 
-**My judgment: the owner's pattern.**
+**My judgment: the per-name pattern.**
 - Per-name DOs are the uniqueness point for top-level names: people, orgs and repositories.
 - D1 is a derived mirror, written by the owner DO.
 - plat-d1's in-parent uniqueness for agents is the same pattern one level down, and stays.
@@ -143,7 +143,7 @@ The second part is the guarantee; the first only makes it rarely tested. Both ar
 
 ## §3. Arming at the tail (lead's point 3)
 
-The owner's rule: in a `finally`, at the end of every fetch and every alarm, arm the alarm from the
+The rule: in a `finally`, at the end of every fetch and every alarm, arm the alarm from the
 queue's state. Fire now, at the next scheduled time, or delete it.
 
 Under that rule a wake-up is derived and never remembered, so it can't be lost. The lost wake-ups

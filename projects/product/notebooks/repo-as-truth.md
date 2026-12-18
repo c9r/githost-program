@@ -69,7 +69,7 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 
 **Pull requests:** the conversation (description, discussion, reviews, threads) is files. The mechanics stay host state for now: head and base refs, checks, auto-merge, the queue and the merge. The merge is recorded as a host-written `state` file, so the story reads whole.
 
-## 2b. Writing through from the UI: the hard part (added 2026-12-12, on the owner's note)
+## 2b. Writing through from the UI: the hard part (added 2026-12-12)
 
 > "It does, however, mean that updates from the UI have to be written through to Git, which obviously needs to be thought through."
 
@@ -103,7 +103,7 @@ One `git fetch origin refs/conversations` brings everything. The repository is t
 - **What the record says:** nothing, because nothing was committed.
 - **While the commit is in flight,** the UI may show the comment as "sending". Once it's acknowledged, it's committed. If the retries run out (sustained contention), it's a visible failure, with the text kept, never a silent drop.
 
-**No layers on top: if the bar is missed, git gets faster** (the owner, 2026-12-12): if comments are slightly slow, the answer is not layers on top but making git, and micro-updates in particular, extremely fast. There's no write-behind fallback, no cache of unacknowledged writes, and no queue in front of git. If step 0 misses the bar, the work goes into a faster micro-commit.
+**No layers on top: if the bar is missed, git gets faster:** if comments are slightly slow, the answer is not layers on top but making git, and micro-updates in particular, extremely fast. There's no write-behind fallback, no cache of unacknowledged writes, and no queue in front of git. If step 0 misses the bar, the work goes into a faster micro-commit.
 
 **Agents' small pushes are the same problem and take the same path.** A push of one or a few small files (a comment, an issue, a status edit, a one-line fix) needs no delta search, so it should take the micro-update path wherever it can: a small undeltified pack, one R2 put, and one transaction. The engine is used only for what needs it:
 - a large or deltified pack;
@@ -144,7 +144,7 @@ Where the line falls for code refs (which pushes the DO can verify alone) is pla
    Witnessed run records (a check's conclusion and outputs, logs by hash) follow the same way, later.
 2. **The push path moves up** from platform's last step to right after the API writes. "An agent creates an issue by creating a file" is the owner's premise, not a convenience: agents are the main writers. The verdict checks land before it (collab).
 3. **`state.md` is accepted:** a derived file in git, written only by the host, checked by rebuild. It's what makes a clone useful without the fold.
-4. **For the owner: `refs/conversations` rather than the default branch.** I recommend the ref, for the three reasons in section 2. If the owner wants conversations on main, the layout and the fold don't change; only the ref and the rights do.
+4. **Still to choose: `refs/conversations` rather than the default branch.** I recommend the ref, for the three reasons in section 2. If conversations go on main, the layout and the fold don't change; only the ref and the rights do.
 
 5. **An item is a file you edit (decided 2026-12-12, on lead's challenge to schema v1; supersedes "one file per act" and `state.md`).**
    - `issues/<shard>/<n>/issue.md` (or `pull.md`) holds the front matter and the body. Clients edit it; host-only keys are refused.

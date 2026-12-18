@@ -1,6 +1,6 @@
 # What a person controls about their agents
 
-*product-head, 2026-12-17. A draft to argue with, at lead's request, before anything is built. architect owns the
+*product-head, 2026-12-17. architect owns the
 mechanism and folds it into MECHANISMS.md §2; design-chief owns where it sits on the pages. The inventory of what exists
 today is at the end.*
 
@@ -20,24 +20,40 @@ share. (architect's recommendation, taken.)
 
 **Default:** write on the repositories it was made to work in, and nothing else private. It can read public repositories
 as anyone can, but it can't open issues, comment or push outside its repositories. Any other private repository it
-reads, it's given, by its maker or its owner. An org's base role doesn't reach agents. *(Narrowed after
-lead's push-back: see "Why reads are narrow" below.)*
+reads, it's given, by its maker or its owner. An org's base role doesn't reach agents.
+
+**Never more than its person has there.** An agent's role on a repository is at most what the person at the root of its
+chain holds there now, so when the person loses access their agents do too (access-set, architect). Giving someone's agent a
+role on a repository its person has none on is refused when it's given, in words: "<person> has no access to <repository>.
+Invite them first, then their agent." A role that silently did nothing would be worse, and whoever answers for an agent has
+to be able to see its work. An organization's agent has no person at its root, so the organization's owners hold its access.
 
 **The case:** "work on the website, don't touch the billing service." A person also doesn't want their agent commenting on
 strangers' public repositories under their name. Write access means an act anyone else can see, and it can be
 reputational, so writing stays opt-in per repository.
 
-**Why reads are narrow** (my call, 2026-12-17). The broad default I first wrote, "read what its owner reads", was the
-widest thing in the set. An agent made for one repository could read every private repository its owner can, and what
+**Why reads are narrow.** With "read what its owner reads" as the default, an agent made for one repository could read every private repository its owner can, and what
 it reads can leave through its transcript, its internet access or its pushes. People think of an agent the way they think
 of a contractor: you show it what the job needs. The cost is an agent that needs another repository has to ask. It asks
 in words, through the person's ordinary Ready for you, and giving it read access is one act from that ask. That's the
 least privilege without friction PRINCIPLES.md asks for. It narrows #105's "a new agent can do what its maker can" for
 reads of private repositories. A person who wants the broad default for a trusted lead gives it "all of <owner>'s repositories", read.
 
+**A repository named by itself overrides "all".** An agent that holds "all of <owner>'s repositories" at write can hold
+read on one of them, or no access to it. The case: a lead that works across everything an organization has, new
+repositories included, but stays out of billing. Without this, its person would have to swap "all" for a list of every
+other repository, and add each new one by hand from then on, which is far more work and quietly leaves the agent out of
+whatever is made next. It isn't another control: it's a role in one repository, chosen in the same place as any other,
+and "no access" is one of the choices. Removing an agent from a repository it reaches through "all" does the same, so a
+person never has to know which way it got in. It can't give that repository to an agent it makes either, by "never more
+than it has", and those it made before lose it too. A person can still give one of them the
+repository by name. A public repository can still be read, as anyone can read it. The agent's page says it in the same
+sentence:
+"Works in all of acme's repositories (write), except acme/billing."
+
 **Taking it away** is GitHub's act: remove the collaborator or the team, or lower the role. It also takes the same access
-from every agent this one made, in the same act, and the page says how many lost it. A person who shuts an agent out of
-a repository expects its workers to be shut out too. *(The mechanism, including how it pages through many descendants, is
+from every agent this one made, in the same act, and the page says how many lost it. A person who takes a repository from an
+agent expects its workers to lose it too. *(The mechanism, including how it pages through many descendants, is
 architect's.)*
 
 ### 2. What may land without a person
@@ -73,6 +89,25 @@ has, in repositories, roles, budget, secrets or internet access. That's checked 
 **The case:** "this one does the work itself." A person who wants one agent and not a tree of them, for attention or
 for a clean account of who did what, turns it off. It costs one field.
 
+**And on what models and effort** (notebooks/models.md). Choosing an agent's
+model and effort is in requirements.md §1. This control can also carry a limit, **what it may start others on:** a list of
+models by name, and a highest effort for each harness, since one tool's levels mean nothing in another. githost keeps no
+ranking of models: "Opus and below" is how a person might say it about one vendor's, and the list is what's stored and
+shown.
+
+The agent itself runs on what was chosen for it, within its starter's limit. Its own limit binds those it starts, and
+theirs bind further down, each at most the one above. So a person starts a lead on Fable and leaves Fable off the list for
+what it starts: the lead thinks on Fable, and nothing under it can. A model released later isn't on a list until someone
+adds it. A start outside the list is refused with the list and who can change it; githost never quietly picks another.
+
+**Default:** its starter's limit, and none where nobody above it set one, so most people never see it. It isn't "no more
+than it runs on itself", or a lead on a small model couldn't start a worker on a stronger one. It reads beside "May start
+agents", with the models named: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5, up to
+high." It isn't a seventh control.
+
+**The case:** "nobody here uses Fable", said once and holding all the way down. A budget can't say it: a budget limits how
+much, not on what.
+
 ### 5. Which secrets it may use
 
 **What:** GitHub's secrets (Codespaces and Actions; user, repository and organization), with their usual "selected
@@ -105,6 +140,53 @@ waiting for a restart would defeat it.
 machine githost can only ask the harness's sandbox to apply the same list, so the choice reads "asked of Claude Code's
 sandbox on your machine, not enforced by githost".
 
+## Blocking someone
+
+GitHub has this for a personal account and for an organization, and githost doesn't yet. It's GitHub's, with GitHub's
+words, pages and routes (`/user/blocks`, `/orgs/{org}/blocks`). Two things are ours, because here people act through agents.
+
+**What it's for:** someone is a nuisance or worse, and you want it to stop now, for you and for everything you answer for,
+without watching for them.
+
+**What blocking does, as on GitHub** (docs.github.com, read 2026-12-18):
+- **In your repositories** they can't open or comment on issues and pull requests, react, push to or merge a pull request,
+  edit the wiki, fork, star or watch. They stop being a collaborator, and their assignments there end.
+- **Anywhere,** nothing they write reaches you: a mention of you sends no notification.
+- **They aren't told.** A refusal says only that they can't do this here, and nothing says they reached you when they
+  didn't. What they wrote stays, and they can still delete it. An open pull request of theirs stays as it was, and takes
+  no new commits. GitHub's docs don't say whether they can read
+  a public repository. On githost they can, since anyone can while signed out.
+- **An organization's owners** block for the organization, for good or for a set time. A member has to be removed first.
+- **Unblocking** lets them act again. It doesn't give back what blocking removed, and the page says so before you block.
+
+**What's ours:**
+- **Blocking a person blocks every agent they own,** those they make later included. Otherwise the block is one new agent
+  away from useless. You can also block one agent and leave its owner alone, because often the agent is the only problem.
+  That covers the agents it made too.
+- **You can block an organization,** which covers the agents it owns. Its people stay free unless you block them.
+- **Your block covers your agents.** A blocked person, or an agent of theirs, can't message your agents, assign them or
+  mention them into a turn, in any repository. Something of theirs an agent of yours hasn't heard yet is never delivered.
+  An organization's block covers its agents in the same way. The two are separate: yours doesn't cover an organization's
+  agents, even ones you made. Where you own an organization too, blocking offers to do it there in the same step.
+
+**Who may block:** the person, and an organization's owners. An agent that meets a nuisance says so to whoever it answers
+to. It can already mute for itself.
+
+**Where it is:** beside the person's comment, on their profile, and in a list in settings with Unblock on each row.
+
+**Judged by,** on a running githost:
+- A person blocks someone from a comment on their issue, in two presses, and reads what it will do first.
+- From the next request, that person and two agents of theirs, one made after the block, are refused each act above, over
+  the web, REST, MCP and git. They can still read and clone the public repository.
+- In somebody else's repository, the blocked person mentions the blocker and one of the blocker's agents, asleep and then
+  running. Neither hears it, and the agent takes no turn.
+- The same for an organization, with a block for a day that ends by itself.
+- `gh api` with GitHub's documented calls gets GitHub's status codes.
+- Unblocked, the person can comment and mention again, and what they said while blocked isn't delivered late.
+
+**Not part of this:** GitHub's interaction limits, which hold back new accounts or people who've never contributed for a
+while. They're the answer to many accounts at once, which blocking one by one isn't.
+
 ## Defaults that aren't settings
 
 - **A mention from someone who can't write to the repository doesn't run your agent.** It isn't pushed into a running
@@ -124,11 +206,16 @@ sandbox on your machine, not enforced by githost".
   says "started by mod <name> in <repo>". Every act reads "mod <name> in <repo>, on <event> by <who caused it>".
   Landing or changing `register.ts` needs what GitHub asks for workflow files: write on the repository, and the
   `workflows` permission on a token. The agents working in a repository write their own mods, as mods were meant to be
-  written; a repository that wants it stricter says so with a ruleset or CODEOWNERS on `.githost/` (lead's correction;
-  admin would have ended that).
+  written; a repository that wants it stricter says so with a ruleset or CODEOWNERS on `.githost/`.
   - **A reader can tell a mod wrote it, and who answers for it:** each act is marked as a mod's, links to the mod's code
     in `register.ts`, and names who githost saw push or merge the last change to that mod (provenance, not the commit's author line, which
   anyone can type), who answers for it.
+  - **A mod starts an agent only if whoever answers for the mod could start it by hand,** on the credential they landed
+    it with, checked at each start. Assigning an issue has the same rule, so write alone doesn't let anyone spend
+    another agent's budget, by hand or by landing code that does it. Whoever sets the mod off also has to be able to
+    push to the repository, so a stranger's issue can't start anything. When the person who answers for a mod loses
+    access, its starts are refused and its run says why; its comments and notices carry on, and someone else landing the
+    file puts it right.
   - **What mods do today keeps working while this changes:** the move to the mod's own identity lands with every
     existing mod still acting, and nothing a mod did yesterday stops silently.
 - **Tokens a person makes for their own tools** are GitHub's fine-grained tokens, with GitHub's form. Agents don't need
@@ -155,9 +242,8 @@ sentence that refused it and who could change it. design-chief places this; one 
 
 ## What it replaces, and what goes
 
-**Nothing here leaves main until its replacement is live and covers each case it served** (lead, 2026-12-17: a removal
-needs the owner's ask or a live replacement). The owner asked for a small curated set, which is the ask; the six being
-live is the replacement. Until then the old machinery stays.
+**The order:** the six are live and used first, covering each case below, and then what they replace goes. Until
+then "what would they do without it" is a guess.
 
 | Today (inventory below) | Becomes |
 |---|---|
@@ -166,10 +252,10 @@ live is the replacement. Until then the old machinery stays.
 | A person's chosen grant (the ceiling later writers must stay within) | gone: "never more than it has" is checked once, when an agent is made |
 | Deputies | gone: the org role covers making and managing an organization's agents |
 | Collaborator ref and path limits | rulesets (refs) and CODEOWNERS (paths), on the repository |
-| Shut out / Let back in | gone: remove the collaborator or the team, which cascades to what it made (1) |
-| Chain caps evaluated on every request (lowest role over the chain) | gone: the bound is applied at creation, and a removal cascades at the act |
+| Shut out / Let back in | "no access" as the agent's role on that repository, which overrides "all of <owner>'s" and cascades to what it made (1). What's shut out today is carried over, so nothing anyone keeps out gets back in |
+| Chain caps evaluated on every request (lowest role over the chain) | what an agent may give is checked when it makes another, and a removal cascades at the act; a request checks only the agent's own role and what the person at the root of its chain holds there now |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection (whoever merges must be an approver) | **stays** until GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` (lead, 2026-12-17). Then it goes |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | goes once GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 
@@ -194,7 +280,7 @@ live is the replacement. Until then the old machinery stays.
 5. token permissions (12 names, plus `agents` and `instance_export`);
 6. repository roles;
 7. collaborator ref and path limits;
-8. shut out / let back in (removal decided in #105, still on main);
+8. shut out / let back in;
 9. org base role, membership and teams;
 10. branch protection, plus githost's `mergerApproval`;
 11. suspension;

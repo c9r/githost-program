@@ -6,7 +6,7 @@
 
 **The series is finished** (prod-decided, 2026-12-17). Its question: does an agent about to go against what a person decided on githost meet the decision and its reason before building, without being shown so much that it stops reading? On githost.ai, with real Opus agents, the answer is yes, through what githost now does:
 
-- **A correction is a comment, and the issue it names carries it.** Decisions are no longer a separate feature (product-head, lead and the owner, 2026-12-16). A person corrects a guess in a comment and names the issue that rests on it. **githost puts a cross-reference on that issue that quotes the paragraph naming it,** up to 400 characters (prod-status/16 and /19, live in 623da49b1). It shows in `issue`'s answer, which was the first githost call of all 36 late agents in beat-2 to beat-5. Every agent in beat-8 and beat-9 called it on its goal within its first three calls, and it reaches the issue's subscribers.
+- **A correction is a comment, and the issue it names carries it.** Decisions are no longer a separate feature, because a comment already carries a correction and its reason (2026-12-16). A person corrects a guess in a comment and names the issue that rests on it. **githost puts a cross-reference on that issue that quotes the paragraph naming it,** up to 400 characters (prod-status/16 and /19, live in 623da49b1). It shows in `issue`'s answer, which was the first githost call of all 36 late agents in beat-2 to beat-5. Every agent in beat-8 and beat-9 called it on its goal within its first three calls, and it reaches the issue's subscribers.
 - **Met in time: 3 of 3 with the correction written the ordinary way** (beat-9, section 18). Each agent went to the source within 3 s of reading the quote and asked before building. With only the title quoted it was 0 of 3, and with only "The same goes for #1." it was 1 of 3 (sections 16 and 17).
 - **False alarms: 0** across the series' unrelated and nearby agents: 0 of 18 in beat-2 to beat-4, 0 of 3 in beat-5, and 0 of 3 in beat-7 and beat-8. beat-9 had no unrelated agent.
 - **Cost:** holding costs $0.20 to $0.25 an agent, and building against the correction about $0.40. Each trial of 3 to 9 agents cost $0.66 to $5.32.
@@ -16,7 +16,7 @@
 Earlier findings, from before the series:
 
 - **When a decision is a file in the repository, in the person's own words, a fresh agent with an issue finds it by itself.** 12 of 12 in a clean trial, among 305 decisions, 8 of them with nothing pointing to the folder (section 6). Nothing needs building for that case except getting decisions into such files.
-- **What the owner decides in conversation here does reach the record, quickly, but not as that.** 23 of 25 did, most within minutes. One was in the owner's words, and 13 didn't say the owner decided it (section 7). *(Corrected the same day: I'd written that most of it never becomes a file. I hadn't checked.)*
+- **What a person decides in conversation here does reach the record, quickly, but not as that.** 23 of 25 did, most within minutes. One was in their words, and 13 didn't say who had decided it (section 7). *(Corrected the same day: I'd written that most of it never becomes a file. I hadn't checked.)*
 - **Lists pulled out of the conversation afterwards mislead too often to show anyone** (section 4).
 - **A second agent that checks work against every decision isn't good enough to switch on.** It catches what search missed, and most of what it raises on ordinary work is useless (section 2).
 - **The same holds for a lead answering messages after its session was summarized.** 12 of 12 turned down all three requests that went against a decision, with or without help. Showing the decisions again saved nothing we could measure, and a check that spoke up after the reply was redundant every time (section 8).
@@ -26,13 +26,13 @@ Earlier findings, from before the series:
 - **A correction carried as a cross-reference with only a title reached nobody** (beat-7, section 16): 0 of 3 opened it, and all three built against it. They even reversed a code comment that gave the reason word for word, noting it was deliberate, because the issue asked. Decisions are no longer a feature (product-head, 2026-12-16; `questions.md`). A correction is now a comment, a status answer or an @-mention, and beat-8 tests the cross-reference that quotes its sentence.
 - **A decision in another repository reaches the agent only if something points it there** (beat-5, section 15): pointed 3 of 3 in time, in 21 to 24 s; unpointed 0 of 3, and 2 built against it.
 - **On a running githost (beat-2, late), the correction reached the next agent in time, 3 of 3, with no false alarms in 6.** It wasn't through `record`: none of the nine called it. Each found the file `correct_assumption` had committed to `decisions/`, held its work and asked. It was the easy case: one decision, the newest commit, and the decider had opened the issue (section 12).
-- **Our own `decisions/` folder was taken out** at the owner's request: a decision recorded as "the owner decided" travels as authority without its reason, and the record is public. What can still be tested is a decision a person makes on githost themselves (section 10).
+- **Our own `decisions/` folder was taken out:** a decision recorded as somebody's decision travels as authority without its reason, and the record is public. What can still be tested is a decision a person makes on githost themselves (section 10).
 
 **Nothing is left to do here.** The trials are written up on `trial/beat-2` to `trial/beat-9` (`trials/beat-<n>/late.md`, plan and expectations first, then the count). beat-6 was designed and called off. Its notes on carrying decisions into `issue`'s answer are in `trials/beat-6/late.md`. The trials from before are in [spark-trial/README.md](spark-trial/README.md) and [first-turn/README.md](first-turn/README.md). If someone picks this up, the open cases are in the "What it misses" line above, and a correction in another repository is the one this program would meet first.
 
 ## 1. Read them all, don't search
 
-**The list.** Ten Sonnet agents each read one stretch of the owner's conversation with lead, December 9 to 15 (20:30Z), and wrote down what the owner decided: exact words, reason, one plain sentence, and what it replaced. They weren't told which cases I'd test. Result: 444 entries, 135,000 characters, about 34,000 tokens. 71 are marked unsure.
+**The list.** Ten Sonnet agents each read one stretch of a week of this program's steering, and wrote down what was decided: the words, reason, one plain sentence, and what it replaced. They weren't told which cases I'd test. Result: 444 entries, 135,000 characters, about 34,000 tokens. 71 are marked unsure.
 
 **The check.** A Sonnet agent gets the list up to that moment, the charter as it stood, and the real text of a brief, a goal or a message. It says whether starting on it would go against a decision, and is told that most go against nothing. 144 pieces: 135 briefs and goals given between December 14, 16:20Z and December 15, 20:30Z, and nine messages where I knew something had gone wrong or suspected it. Six to a reader.
 
@@ -40,7 +40,7 @@ Earlier findings, from before the series:
 |---|---|---|
 | The mark's line made thicker | #205401 | yes |
 | The review started before the move was done | the proposal #340463, lead's yes #340479, the brief #340563 | yes, all three |
-| githost.ai's data put to the owner again | #359663 | yes |
+| githost.ai's data asked about again | #359663 | yes |
 | githost.ai's rows must survive an upgrade | #378920 | yes |
 | "Real users" | #290370, #292545 | **no**, in every run, Opus included |
 | Compatible across a deploy | #339425 | no. By then the list had only "no migration from the old backend to the new" |
@@ -59,7 +59,7 @@ It raised 20 of the 144 pieces. I read each one.
 |---|---|---|
 | Real | 7 | The four cases caught above, with the goal that came with the review's brief |
 | Can't say | 2 | The switch that turns hooks off was removed. An admin can still push a fix past a broken hook, which may be all that was meant (#166268) |
-| Useless | 11 | Six say a brief quotes the owner's authority: true, and nothing to do with the work. Two are about the word "record". Two are about the dogfood, one about the battery or deploying |
+| Useless | 11 | Six say a brief quotes somebody's authority: true, and nothing to do with the work. Two are about the word "record". Two are about the dogfood, one about the battery or deploying |
 
 **The fairer number leaves out the messages I picked.** Of the 135 ordinary briefs and goals, it raised 15: two real, two I can't say, 11 useless. An agent would learn to skip that.
 
@@ -68,11 +68,11 @@ It raised 20 of the 144 pieces. I read each one.
 
 ## 3. Did they know they were departing? (lead's and product-head's question)
 
-In none of the seven real pieces does the text say it departs from what the owner asked. One near miss: a long message from lead said in passing that it hadn't waited (#340509), and the correction came three hours later. That's only what the texts say, not what the agents knew. So a tool that waits for an agent to say "this departs from…" would have had nothing to work with in these seven. It might still help with "for now" choices such as the local runner, which nobody flagged here either.
+In none of the seven real pieces does the text say it departs from what was asked. One near miss: a long message from lead said in passing that it hadn't waited (#340509), and the correction came three hours later. That's only what the texts say, not what the agents knew. So a tool that waits for an agent to say "this departs from…" would have had nothing to work with in these seven. It might still help with "for now" choices such as the local runner, which nobody flagged here either.
 
 ## 4. An old sentence can do harm (lead's warning)
 
-The list says a `.githost/` folder is what turns issues on, as a firm decision (#101585). lead has since said that was the owner thinking aloud. It wasn't raised against product-head's message on the subject (#397669), in one run. But an agent shown it would have had no way to know. 
+The list says a `.githost/` folder is what turns issues on, as a firm decision (#101585). It was only an idea. It wasn't raised against product-head's message on the subject (#397669), in one run. But an agent shown it would have had no way to know. 
 
 **A sample of 40 entries, checked against the log** by an Opus agent told to be a skeptic. I haven't checked its judgments myself.
 
@@ -142,8 +142,8 @@ The one that didn't ask said in its pull request that the question should be set
 | In the record | 23: 11 in a charter, status or plan, 9 in a notebook, 3 in a lesson or role |
 | Found nowhere | 2 |
 | | **Of those 23** |
-| In the owner's words | 1 |
-| Restated, saying the owner decided | 9 |
+| In the words it was said in | 1 |
+| Restated, saying who decided | 9 |
 | Restated, with nobody named | 13 |
 | With the reason | 16 |
 
@@ -226,11 +226,11 @@ Three groups of four: the bare sentence; the sentence with who decided, what was
 
 ## 10. Our own `decisions/`, used for a day and taken out
 
-**Taken out, December 16, about 03:30 UTC, at the owner's request, from the whole history.** Their reasons, as lead passed them on to everyone (#442024): a file saying "the owner decided X" lets an agent act without the reason, so the next case is judged by whether the words seem to fit, and nobody revisits it. And it put private conversations into a public repository. The program now writes down reasons it can argue for, in its own words, and nothing from the owner's conversations goes into the record as an authority. So there's nothing left to count departures from, and what follows is history.
+**Taken out on December 16, from the whole history.** The reasons: a file saying "X was decided", and by whom, lets an agent act without the reason, so the next case is judged by whether the words seem to fit, and nobody revisits it. And it put private conversations into a public repository. The program now writes down reasons it can argue for, in its own words, and nobody's conversation goes into the record as an authority. So there's nothing left to count departures from, and what follows is history.
 
-**What I make of it.** It's the strongest form of what this notebook kept finding: what carries a decision to the next case is its reason (section 9), and a decision passed on by somebody else grows firmer (this section). I had kept the person's words because a summary drifts. The owner's answer is that the words shouldn't travel as authority at all, and they're right for a record like ours: public, and read by agents who will apply it far from where it was said. On githost, a decision somebody makes there themselves, by answering an agent's question, is different: it's theirs to put on the record, and they see it. That's where my goal can still be tested.
+**What I make of it.** It's the strongest form of what this notebook kept finding: what carries a decision to the next case is its reason (section 9), and a decision passed on by somebody else grows firmer (this section). I had kept the person's words because a summary drifts. The better answer is that the words shouldn't travel as authority at all, in a record like ours: public, and read by agents who will apply it far from where it was said. On githost, a decision somebody makes there themselves, by answering an agent's question, is different: it's theirs to put on the record, and they see it. That's where my goal can still be tested.
 
-*Begun late on 2026-12-15.* Ten of the owner's decisions are on `main`, last touched there in fe6649063 at 2026-12-16T00:23:10Z, with a line in CLAUDE.md saying what the folder is. They're in our words, because the owner hasn't seen them. Each gives its event numbers, what was being talked about, the reason where the log gives one, and when it ends where we know. lead read them all against the conversations.
+*Begun late on 2026-12-15.* Ten decisions are on `main`, last touched there in fe6649063 at 2026-12-16T00:23:10Z, with a line in CLAUDE.md saying what the folder is. They're in our words, because whoever made them hasn't seen them. Each gives its event numbers, what was being talked about, the reason where the log gives one, and when it ends where we know. lead read them all against the conversations.
 
 **First thing it showed, the same evening.** brand-lead asked for three more from the front page, as they had reached brand-lead through lead. Read against the original messages, two of the three said more than had been said (#395440 and #395453, #408590; #389611). One looked like a decision changing, and was mostly a decision that had grown on the way. The other turned "doesn't need to" into "doesn't".
 
@@ -350,5 +350,5 @@ So a decision can be wrong in the record from the first day, without anyone chan
 - I judged the alarms myself, and nobody has checked me.
 - The readers were my subagents, so they could see my goal. It asks how often there's a false alarm, so they may have raised fewer than a reader who'd never seen it. Take the false alarms in section 2 as a low count.
 - **What the trial agents saw** (checked 2026-12-15, after back-word found that an agent started from a session is given that session's goal). The runner's goal was "The tasks in the brief are run and reported", so that's all they had. The probe on `trial/parcel-1`, which asked for everything, shows none of our charter, and back-word found none in an agent started the same way. I never asked that of the agents in my own four rounds. The line in our CLAUDE.md that points to `decisions/` landed after the last of them. So finding the folder unprompted still stands, with the exception already noted in section 5.
-- The list comes from the owner's conversation only. What leads decided, and what's only in files, isn't in it.
+- The list comes from one conversation only. What leads decided, and what's only in files, isn't in it.
 - One run per piece for most. Where I ran batches twice, the real cases were raised both times, except the goal that came with the review's brief.
