@@ -1,6 +1,6 @@
 // Walk the secrets Settings pages (parity row #5) in a real browser on a running githost, as each kind of
 // person: ines, at her own level (Codespaces); olga, owner of the org lumen (Codespaces and Actions); remy,
-// an admin of ines/orbit who doesn't own it (Actions and Codespaces). Each one adds a secret, refuses a bad one
+// an admin of ines/orbit who doesn't own it (Actions and Codespaces). Each adds a secret, refuses a bad one
 // (the value is asked for again), updates it (new value and a selection), and deletes it. An agent's prefill
 // link is followed, and saving from it replies on the issue. Every request the browser sends, and every answer,
 // is searched for the made-up values: a value must leave the browser sealed. Screenshots per step,
@@ -30,7 +30,7 @@ const idp = await claimIdp(BASE, ["ada", "ines", "olga", "remy"]);
 console.log("starting serve:system on", PORT);
 const child = spawn("pnpm", ["serve:system"], {
   cwd: ROOT,
-  env: { ...process.env, ...idp.env, PORT: String(PORT), ADMIN_CLAIM: CLAIM, ACCEPTANCE_TOKEN: "walk" },
+  env: { ...process.env, ...idp.env, GITHOST_RUNNER_ALLOW_UNISOLATED: "1", GITHOST_RUNNER_NETWORK: "1", PORT: String(PORT), ADMIN_CLAIM: CLAIM, ACCEPTANCE_TOKEN: "walk" },
   stdio: ["ignore", "pipe", "pipe"],
   detached: true,
 });
@@ -125,15 +125,24 @@ async function walk(who: string, session: string, width: number, scheme: "light"
   );
   p.on("pageerror", (e) => note(`pageerror ${e.message}`));
   const shot = async (name: string) => {
-    await p.waitForLoadState("networkidle").catch(() => {});
+    await p.evaluate(() => document.fonts.ready.then(() => undefined));
+    // The whole page in one frame: the window as tall as the page while it's taken.
+    const tall = await p.evaluate(() => document.documentElement.scrollHeight);
+    await p.setViewportSize({ width, height: Math.max(width < 600 ? 844 : 900, tall) });
     const c = await ctx.newCDPSession(p);
     const got = new Promise<string>((ok) => c.once("Page.screencastFrame", (e) => ok(e.data)));
     await c.send("Page.startScreencast", { format: "png" });
     writeFileSync(join(SHOTS, `${who}-${name}-${tag}.png`), Buffer.from(await got, "base64"));
     await c.send("Page.stopScreencast");
+    await p.setViewportSize({ width, height: width < 600 ? 844 : 900 });
     await c.detach();
     const over = await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     if (over > 0) note(`     ${who} ${name} ${tag}: ${over}px wider than the window`);
+  };
+  /** The form, once the island that seals the value runs: what's typed before then is never sent. */
+  const form = async (path: string) => {
+    await p.goto(BASE + path);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
   };
   const flash = async () => (await p.locator(".flash").first().textContent().catch(() => ""))?.replace(/\s+/g, " ").trim() ?? "";
 
@@ -153,11 +162,11 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     await p.goto(BASE + list);
     await shot(`${slug}-01-empty`);
     // New, refused: a name GitHub's rule refuses, with a value: the value is asked for again.
-    await p.goto(BASE + newPath);
+    await form(newPath);
     await p.fill("#secret-name", "1_BAD");
     await p.fill("#secret-value", bad);
-    await p.click('button[value="save"]');
-    await p.waitForLoadState("load");
+    await Promise.all([p.waitForNavigation(), p.click('button[value="save"]')]);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
     const valueWhy = (await p.locator("#secret-value-why").textContent().catch(() => "")) ?? "";
     expect(/again/i.test(valueWhy) && (await p.inputValue("#secret-value")) === "", `${label}: refused name, value asked again ("${valueWhy.trim()}")`);
     await shot(`${slug}-02-refused`);
@@ -166,11 +175,12 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     await p.fill("#secret-value", v1);
     if (page.level === "organization") await p.check('input[name="visibility"][value="selected"]');
     if (page.level !== "repository") await p.locator('input[name="repo"]').first().check();
-    if (page.level === "user") {
+    // githost's own fields, where the API keeps them (secrets-page.ts GITHOST_FIELDS).
+    if ((await p.locator('input[name="agents"]').count()) > 0) {
       await p.check('input[name="agents"][value="selected"]');
-      await p.locator('input[name="agent"]').first().check().catch(() => {});
+      await p.locator('input[name="agent"]').first().check();
     }
-    if (kind === "codespaces") {
+    if ((await p.locator('input[name="held"]').count()) > 0) {
       await p.check('input[name="held"][value="1"]');
       await p.fill("#secret-hosts", "api.cloudflare.com");
     }
@@ -180,7 +190,9 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     expect((await flash()).includes(`${name} added`), `${label}: added (${await flash()})`);
     await shot(`${slug}-04-added`);
     // Update: a new value and another selection.
-    await p.goto(BASE + editPath);
+    const kept = await api<{ total_count: number }>("GET", `${apiOf(page.path)}/${name}/repositories`, session).catch(() => undefined);
+    if (page.level !== "repository") expect(kept?.total_count === 1, `${label}: the API has it for one selected repository (${kept?.total_count})`);
+    await form(editPath);
     await shot(`${slug}-05-update`);
     await p.fill("#secret-value", v2);
     if (page.level !== "repository") {
@@ -202,6 +214,15 @@ async function walk(who: string, session: string, width: number, scheme: "light"
   await ctx.close();
 }
 
+/** The REST base a page's secrets are at. */
+function apiOf(path: string): string {
+  if (path === "/settings/codespaces") return "/api/v3/user/codespaces/secrets";
+  const org = /^\/orgs\/([^/]+)\/settings\/secrets\/(\w+)$/.exec(path);
+  if (org !== null) return `/api/v3/orgs/${org[1]}/${org[2]}/secrets`;
+  const repo = /^\/([^/]+\/[^/]+)\/settings\/secrets\/(\w+)$/.exec(path)!;
+  return `/api/v3/repos/${repo[1]}/${repo[2]}/secrets`;
+}
+
 // API checks between steps would race the walk; the walk's flashes come from the API's own answers.
 const sizes: [number, "light" | "dark"][] = [
   [1440, "light"],
@@ -209,6 +230,15 @@ const sizes: [number, "light" | "dark"][] = [
   [390, "light"],
   [390, "dark"],
 ];
+/** The window in one screencast frame, which doesn't hold the display awake as a screenshot does. */
+async function frameOf(ctx: import("playwright-core").BrowserContext, p: import("playwright-core").Page, name: string) {
+  const c = await ctx.newCDPSession(p);
+  const got = new Promise<string>((ok) => c.once("Page.screencastFrame", (e) => ok(e.data)));
+  await c.send("Page.startScreencast", { format: "png" });
+  writeFileSync(join(SHOTS, `${name}.png`), Buffer.from(await got, "base64"));
+  await c.send("Page.stopScreencast");
+  await c.detach();
+}
 for (const [w, s] of sizes) {
   await walk("ines", ines.session, w, s, [{ path: "/settings/codespaces", level: "user" }]);
   await walk("olga", olga.session, w, s, [
@@ -228,9 +258,12 @@ for (const [w, s] of sizes) {
   const p = await ctx.newPage();
   const link = `/settings/codespaces/secrets/new?name=CLOUDFLARE_API_TOKEN&held=1&hosts=api.cloudflare.com&repo=ines/orbit&thread=ines/orbit%23${issue.number}`;
   await p.goto(BASE + link);
-  const prefilled = (await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && (await p.isChecked('input[name="held"][value="1"]'));
-  expect(prefilled, "prefill link fills the name and held back");
-  writeFileSync(join(SHOTS, "ines-ask-link-1440-light.png"), await p.screenshot({ fullPage: true }));
+  await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+  const held = p.locator('input[name="held"][value="1"]');
+  const heldSaid = (await held.count()) > 0 ? await held.isChecked() : (await p.getByText("can’t be held back here yet").count()) > 0;
+  const picked = await p.locator('input[name="repo"]:checked').count();
+  expect((await p.inputValue("#secret-name")) === "CLOUDFLARE_API_TOKEN" && heldSaid && picked === 1, `prefill link fills the name and the repository (${picked}), and held back is chosen or said to be missing (${heldSaid})`);
+  await frameOf(ctx, p, "ines-ask-link-1440-light");
   await p.fill("#secret-value", "made-up-asked-" + randomBytes(4).toString("hex"));
   await p.click('button[value="save"]');
   await p.waitForURL((u) => u.pathname === "/settings/codespaces");
@@ -238,6 +271,60 @@ for (const [w, s] of sizes) {
   expect(f.includes("Replied on"), `saved from the link, replied (${f.trim()})`);
   const comments = await api<{ body: string; user: { login: string } }[]>("GET", `/api/v3/repos/ines/orbit/issues/${issue.number}/comments`, ines.token);
   expect(comments.some((c) => c.body.includes("CLOUDFLARE_API_TOKEN") && c.user.login === "ines"), `the issue has ines's reply: ${JSON.stringify(comments.map((c) => c.body))}`);
+  await ctx.close();
+}
+
+// An organization's Actions secret, set on its page for lumen/site alone, reaches that repository's jobs and
+// no other's, masked; then the repository's own of the same name, set on its page, wins. A hash says which.
+{
+  const { createHash } = await import("node:crypto");
+  const sha = (x: string) => createHash("sha256").update(x).digest("hex");
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addCookies([{ name: "githost_session", value: olga.session, url: BASE, httpOnly: true }]);
+  const p = await ctx.newPage();
+  const set = async (list: string, value: string, repo?: string) => {
+    await p.goto(`${BASE}${list}/new`);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+    await p.fill("#secret-name", "GREETING");
+    await p.fill("#secret-value", value);
+    if (repo !== undefined) {
+      await p.check('input[name="visibility"][value="selected"]');
+      await p.locator(".secret-picks label", { hasText: repo }).locator("input").check();
+    }
+    await p.click('button[value="save"]');
+    await p.waitForURL((u) => u.pathname === list);
+  };
+  let runs = 0;
+  const job = async (repo: string): Promise<string> => {
+    const file = `.github/workflows/greeting-${++runs}.yml`;
+    const yml = `name: greeting-${runs}\non: push\njobs:\n  say:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          GREETING: \${{ secrets.GREETING }}\n        run: |\n          echo "it says [$GREETING]"\n          node -e 'console.log("hash " + require("crypto").createHash("sha256").update(process.env.GREETING).digest("hex"))'\n`;
+    const made = await api<{ commit: { sha: string } }>("PUT", `/api/v3/repos/${repo}/contents/${file}`, olga.token, { message: `greeting ${runs}`, content: Buffer.from(yml).toString("base64") });
+    for (let i = 0; i < 180; i++) {
+      const { workflow_runs } = await api<{ workflow_runs: { id: number; path: string; status: string }[] }>("GET", `/api/v3/repos/${repo}/actions/runs?head_sha=${made.commit.sha}`, olga.token);
+      const run = workflow_runs.find((r) => r.path.startsWith(file));
+      if (run?.status === "completed") {
+        const { jobs } = await api<{ jobs: { id: number; conclusion: string }[] }>("GET", `/api/v3/repos/${repo}/actions/runs/${run.id}/jobs`, olga.token);
+        const r = await fetch(`${BASE}/api/v3/repos/${repo}/actions/jobs/${jobs[0]!.id}/logs`, { headers: { authorization: `Bearer ${olga.token}` } });
+        const log = await r.text();
+        writeFileSync(join(SHOTS, `job-${runs}.log`), `${repo} ${jobs[0]!.conclusion}\n${log}`);
+        return log;
+      }
+      await new Promise((ok) => setTimeout(ok, 1000));
+    }
+    throw new Error(`no finished run for ${file} in ${repo}`);
+  };
+  const orgValue = "made-up-org-" + randomBytes(8).toString("hex");
+  const repoValue = "made-up-repo-" + randomBytes(8).toString("hex");
+  await set("/orgs/lumen/settings/secrets/actions", orgValue, "lumen/site");
+  const one = await job("lumen/site");
+  expect(one.includes(`hash ${sha(orgValue)}`), "a job in the selected repository gets the organization's secret");
+  expect(one.includes("it says [***]") && !one.includes(orgValue), "its log masks it");
+  const other = await job("lumen/docs");
+  expect(other.includes(`hash ${sha("")}`), "a job in a repository that isn't selected gets nothing");
+  await set("/lumen/site/settings/secrets/actions", repoValue);
+  const two = await job("lumen/site");
+  expect(two.includes(`hash ${sha(repoValue)}`), "the repository's own secret of the same name wins");
+  expect(!two.includes(repoValue) && !two.includes(orgValue), "its log shows neither value");
   await ctx.close();
 }
 
