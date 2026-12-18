@@ -438,3 +438,39 @@ and pre-receive. What the rebuild builds on:
   repository page beside each hook.
 - **Rows a mod writes are marked as a mod's,** so they set off no other reaction (the loop rule).
 - **Landing a mod needs write,** plus a workflows-like permission on a token.
+
+### The order (hooks-rules)
+
+1. **Provenance on every act** (githost `hooks/rules-2`, d08715710f, sent to hooks-lead to land). A
+   mod's comment opens `mod <name> in <repo>, on <event> by <who>`, the name linked to
+   `.githost/register.ts` at the version that ran, then whoever githost saw push or merge that
+   version (the ref log's lander, never a commit's author line) as who answers for it. Notices carry
+   the same line as plain text. It reads the repository's name and page from the `repository` of the
+   body the hooks were given, so it needs no extra call. A schedule says "on its daily schedule".
+   Measured: repo's record-writes, pushhooks-schedule, pushhooks-shape and inbox-domain suites pass
+   (181). tests/api/pushhooks.ts is updated to match and not yet run against a serve.
+   - Proposed to comment-author (waiting on an answer): an issue file comment's commit is attributed to whoever githost saw
+     push it. For a mod that's the hook's writer today and the mods bot after the switch, and the
+     mod line in the body says the rest.
+2. **"Starts agents here" with spend this week**: rule-spend.md has the placement (design-chief) and
+   the per-(hook, day) key.
+3. **The switch to the mods identity.** Each repository gets its own mods bot, as a workflow has
+   `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
+   never gets admin or secrets, and never makes agents. It starts an existing agent that has access
+   to the repository, on that agent's budget, with the 10-an-hour limit and the loop rule kept.
+   First a listing, per repository, of what a mod does today that the bot would refuse. hooks-lead sees
+   it, and the owners of githost/program and githost/githost are told, before the switch lands.
+4. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
+   one registration row (an event no hook matches writes nothing), one run row per hook that ran,
+   the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
+   measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
+   per-branch rows.
+
+### Dead end, kept as a record (hooks-rules)
+
+githost `hooks/rules-1` (6413940ac4) built `githost/comment` and `githost/start-agent` as a job's
+own API calls made inline in CI. It doesn't land: githost builds no workflow steps of its own (§7),
+and a workflow that wants an agent assigns it an issue with its `GITHUB_TOKEN`. What it showed, if
+it's ever wanted: a job token can already comment through the issue routes (`actingWithJob`), so a
+step made through those routes with the job's claims gets `permissions:` and assignability checks
+for free.
