@@ -35,9 +35,6 @@ Nothing landed yet this session.
 
 ## Decided this session
 
-- **Removals wait on lead** (lead, 2026-12-17 night): nothing people or agents use leaves main unless the owner asked
-  for it to go or something live already does all of it. keys' list, with the case for each, went to lead and
-  parity-audit. Additions go ahead.
   - The old ClaudeLogin store: the owner asked, and the replacement is live (REMOTE_CONTROL_CREDENTIALS_JSON on
     githost.ai, so a live Remote Control walk waits for agent-programs).
   - ClaudeKey, saved keys and gifts: the owner asked; they wait for the pages and held-back secrets to land and be used.
