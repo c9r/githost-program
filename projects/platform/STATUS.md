@@ -13,8 +13,7 @@ http://127.0.0.1:7711/git/githost.git; push and fetch by that URL (clones whose 
 Platform's order, first to last (program main STATUS.md):
 1. **Bugs live on githost.ai, and transcript privacy.** Agents' session transcripts are never publicly readable, on any
    surface; only the agent itself, its owner and the chain above it (requirements.md §7; MECHANISMS.md §5, §7). A
-   refusal reads as a missing session. transcript-guard (three fixes plus a marker test); api-green's code owners
-   failing closed on githost.ai.
+   refusal reads as a missing session.
 2. **What the migration lost:** the wiki (wiki-platform), the Project page (projects-api), then the rest of
    parity-audit's lost rows.
 3. **Mentions reaching agents:** the owner/name mention, team mentions waking members, assignment starting an agent
@@ -71,8 +70,7 @@ An agent's turn ends by asking githost whether it's waiting on something. hooks-
 most); agent-life owns the goal record, the claim and the counts, on platform/agent-life-3.
 
 ## Order when work competes
-Bugs live on githost.ai and transcript
-privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
+Bugs live on githost.ai and transcript privacy, then what the migration lost (wiki-platform, projects-api's
 Project page), then mentions reaching agents (delivery), then the rest. See "What leaves main" above.
 Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,
 /agents, Home and the call write); the carry-on-or-rest part waits on runner-lead's tests.
@@ -81,27 +79,17 @@ Model and effort: runner's (runner-lead, model-choice). The choice goes on the a
 `agent_listing`; the limit is on what an agent may give (MECHANISMS.md §2).
 
 ## Main's gate
-14 of 15 machines green on 45b6615937 (gate-green, run 50201391942); api/1 and api/2 still running there. Known red is
-api/2's: api-green (ci, merge-queue stalls, a bypasser wrongly blocked, code owners failing closed; fixes on
-api-green-3), agent-life (retire), delivery (send, settle), events-log (required_check_source). None lets a merge or
-push through. The bottleneck is GitHub's queue: about 50 runs waiting, 40 finishing an hour (evening of 12-17).
+A pull request runs what its change reaches, the merge queue runs typecheck, lint and format, and main runs every suite
+and lists the commits since its last green run (gate-green, 378f37b453). GitHub runs 8 of our jobs at once
+(notebooks/gate-green.md).
 
 ## githost.ai
-Runs 4eaede09d4. Deploys go one head at a time from whoever walked it (live-ops) to agent-programs, with every drop
-listed. Next: comment attribution (comment-author; also carries the profile 404 fix and the new front page), then the
-agents-list retell, then transcript-guard. agents-routes' landing 1 (518b90dcc9), live in 4eaede09d4, dropped the owner's
-copy of each agent's last reported run, spend, goal and stop; the source is each agent's own Account, and until the
-retell lands idle agents show those as unknown.
+Runs fda2bceae0, which is also the rollback floor. Deploys go one head at a time from whoever walked it to
+agent-programs, with every drop listed. Until the agents-list retell lands, idle agents show their last run, spend, goal
+and stop as unknown.
 
 After the train is on main, a deploy of main fills in which repositories are archived, 4 repositories an alarm for each
 Tenant, starting at its first request. That first Home load can still show archived repositories' pull requests.
-
-## Toward green, done
-Landed toward green: macOS Rust builds c8c7d66ef8; gate-green-1 e2ccc22caa; machine-wide turns d9ae0379f7 and the
-nesting fix bfcdcf7f04; gate-green-7 cad3305a55; gate-green-8 a4ef8e7dda. Full gates run on GitHub's machines with
-project/platform's tools/away.ts --gate. Remaining: api/2 areas (api-green; agent-life retire; delivery; events-log
-witnessed), test:system's `rows` span (row-meter/5), an intermittent web "not caught up" feed wait (gate-green),
-design's ui (ui-green).
 
 ## How work lands
 Workers push `platform/<name>` branches to :7711; platform-head reviews and lands on main, and tells lead each SHA with
