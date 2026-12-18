@@ -420,8 +420,10 @@ is shown as failed within 5 minutes, and its person hears it.
   agent and codespace they allow uses it, with no second ask.
 - **They can see in one place where each credential is used and by whom, and take it back there.** Taking it back stops
   its use at once, and each agent that relied on it says so ("its Claude key was removed by you, just now").
-- **An agent that needs a credential it doesn't have asks in words,** through the ordinary Ready for you. The person adds
-  it in GitHub's secrets place, and the agent goes on without being restarted by hand.
+- **An agent that needs a credential it doesn't have asks in words,** as any ask: a message, or a comment mentioning
+  whoever may set it (the refusal names who). Its words carry one link that opens GitHub's secret form prefilled (name,
+  level, repository, held back, hosts). Setting the secret from that link replies on the same thread, so the agent goes
+  on without being restarted by hand. No key-ask object of its own (settled with keys-lead).
 - **A secret's value is never shown again after it's given,** to anyone, anywhere; a held-back one never enters the
   machine at all.
 - **It's GitHub's:** a Codespaces or Actions secret, under the name the tool that reads it expects.
