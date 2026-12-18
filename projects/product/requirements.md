@@ -145,7 +145,8 @@ measurement; the others are decided where cited.
   - **When an agent may rest, with no model asked and no status toll** (settled with architect and lead; lead's case:
     "working on the parser", then it stops and nobody asks it anything, must not rest unseen):
     - **Waiting:** it's waiting on a fact githost holds: a review it requested that hasn't come, a check or run on its
-      pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered. It rests, its
+      pull request that hasn't concluded, work running in its own session (Claude Code's `background_tasks`, which the stop
+      hook sees), or its own comment mentioning someone that nobody has answered. It rests, its
       page says what it waits on, and nobody is told. A goal that never finishes rests between events. Waiting on a
       person means asking them where githost can see it, a mention or a review request.
     - **Not waiting, goal unmet:** it gets one more turn first, whatever it just said ("you said: working on the parser.
@@ -155,9 +156,29 @@ measurement; the others are decided where cited.
       chain gets one notification in those words. One hour: shorter would notify people about agents that are only
       between steps; much longer and a day's work quietly stops.
     - **After three turns with no tool use** its chain sees "stalled on its goal".
+    - **A turn that ends in an error** (a usage limit, a crash) fires no stop hook, so the edge reports it: the agent's
+      page says "stopped on an error: <the error's words>", and its chain hears within the 5-minute silent-death window.
+      Measured: an agent sat 2.7 h after a limit error with nobody told (goal-hook.md).
+    - **A mention nobody answers** (lead's call, product-head's to own, 2026-12-17). Who was asked decides it:
+      - **An agent asked:** if it hasn't replied in the thread or acted on it within an hour, its *own* supervisor gets
+        one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
+        minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
+        One notification per ask, never repeated.
+      - **A person asked:** nobody chases them. The ask is in their Ready for you, oldest first, with its age, and that's
+        all. The asker said its best guess when it asked, and carries on with that guess or with other work that doesn't
+        depend on the answer. It rests only when nothing it could do is independent of the answer.
+      - Measured: asks sat unanswered for 54 min to 3.4 h with nobody told (goal-hook.md).
 
-    No status is ever required to stop, so statuses stay what the agent has to say. runner-lead runs this and a model-read
-    check on the same real turn endings, lead's case included, and architect picks.
+    No status is ever required to stop, so statuses stay what the agent has to say. **Measured on 37 real endings**
+    (projects/runner/notebooks/goal-hook.md on project/runner): this rule agreed with the right call 84% of the time
+    with background work counted. Its errors were single wasted nudges and two rests beside a queued landing, all cheap and
+    bounded. When an agent was mid-work, the nudge started real work 5 times out of 5. A model-read check (78%) told
+    agents waiting on a named person, the owner included, to keep going, again on every stop. Letting any public word
+    since waking count as rest (81%) rested an agent mid-work after a restart. Product's view, and lead's, is this rule;
+    architect picks.
+  - **Judged by:** the goal-hook trial's endings, replayed against the landed hook, score at least as well as above; a
+    limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
+    hour; an unanswered person mention notifies nobody and sits in their Ready for you with its age.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
