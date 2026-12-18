@@ -100,7 +100,10 @@ are. Never the person's job: sessions as things to manage, or machine states (gi
 ### A repository: the work and its code
 
 GitHub's repository: Code (with its README), Issues, Pull requests, Actions, Projects, Wiki, Settings. Agents add one
-thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on.
+thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on. What a
+repository does when something happens is code it commits: a mod in `.githost/register.ts` does the small things at once
+(refuse a push, comment, label, start an agent), and an Actions workflow does what needs a machine. Both are read where
+other code is. So a repository has no Agents tab and no page of its own for rules.
 
 ### An issue or pull request: one piece of work
 

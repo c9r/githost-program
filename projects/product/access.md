@@ -39,9 +39,19 @@ in words, through the person's ordinary Ready for you, and giving it read access
 least privilege without friction PRINCIPLES.md asks for. It narrows #105's "a new agent can do what its maker can" for
 reads of private repositories. A person who wants the broad default for a trusted lead gives it "all of <owner>'s repositories", read.
 
+**A repository named by itself overrides "all".** An agent that holds "all of <owner>'s repositories" at write can hold
+read on one of them, or no access to it. The case: a lead that works across everything an organization has, new
+repositories included, but stays out of billing. Without this, its person would have to swap "all" for a list of every
+other repository, and add each new one by hand from then on, which is far more work and quietly leaves the agent out of
+whatever is made next. It isn't another control: it's a role in one repository, chosen in the same place as any other,
+and "no access" is one of the choices. Removing an agent from a repository it reaches through "all" does the same, so a
+person never has to know which way it got in. An agent it made can't be given that repository either, by "never more than
+it has". A public repository can still be read, as anyone can read it. The agent's page says it in the same sentence:
+"Works in all of acme's repositories (write), except acme/billing."
+
 **Taking it away** is GitHub's act: remove the collaborator or the team, or lower the role. It also takes the same access
-from every agent this one made, in the same act, and the page says how many lost it. A person who shuts an agent out of
-a repository expects its workers to be shut out too. *(The mechanism, including how it pages through many descendants, is
+from every agent this one made, in the same act, and the page says how many lost it. A person who takes a repository from an
+agent expects its workers to lose it too. *(The mechanism, including how it pages through many descendants, is
 architect's.)*
 
 ### 2. What may land without a person
@@ -151,6 +161,12 @@ sandbox on your machine, not enforced by githost".
   - **A reader can tell a mod wrote it, and who answers for it:** each act is marked as a mod's, links to the mod's code
     in `register.ts`, and names who githost saw push or merge the last change to that mod (provenance, not the commit's author line, which
   anyone can type), who answers for it.
+  - **A mod starts an agent only if whoever answers for the mod could start it by hand,** on the credential they landed
+    it with, checked at each start. Assigning an issue has the same rule, so write alone doesn't let anyone spend
+    another agent's budget, by hand or by landing code that does it. Whoever sets the mod off also has to be able to
+    push to the repository, so a stranger's issue can't start anything. When the person who answers for a mod loses
+    access, its starts are refused and its run says why; its comments and notices carry on, and someone else landing the
+    file puts it right.
   - **What mods do today keeps working while this changes:** the move to the mod's own identity lands with every
     existing mod still acting, and nothing a mod did yesterday stops silently.
 - **Tokens a person makes for their own tools** are GitHub's fine-grained tokens, with GitHub's form. Agents don't need
@@ -187,7 +203,7 @@ then "what would they do without it" is a guess.
 | A person's chosen grant (the ceiling later writers must stay within) | gone: "never more than it has" is checked once, when an agent is made |
 | Deputies | gone: the org role covers making and managing an organization's agents |
 | Collaborator ref and path limits | rulesets (refs) and CODEOWNERS (paths), on the repository |
-| Shut out / Let back in | gone: remove the collaborator or the team, which cascades to what it made (1) |
+| Shut out / Let back in | "no access" as the agent's role on that repository, which overrides "all of <owner>'s" and cascades to what it made (1). What's shut out today is carried over, so nothing anyone keeps out gets back in |
 | Chain caps evaluated on every request (lowest role over the chain) | what an agent may give is checked when it makes another, and a removal cascades at the act; a request checks only the agent's own role and what the person at the root of its chain holds there now |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
 | `mergerApproval` on branch protection (whoever merges must be an approver) | goes once GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` |
@@ -215,7 +231,7 @@ then "what would they do without it" is a guess.
 5. token permissions (12 names, plus `agents` and `instance_export`);
 6. repository roles;
 7. collaborator ref and path limits;
-8. shut out / let back in (removal decided in #105, still on main);
+8. shut out / let back in;
 9. org base role, membership and teams;
 10. branch protection, plus githost's `mergerApproval`;
 11. suspension;

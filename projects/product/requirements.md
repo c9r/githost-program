@@ -466,7 +466,7 @@ own or another's run; a program's workflows.
   a push with the reason on `remote:` lines, comment, label, notify, start an agent. **A workflow** (GitHub's Actions)
   does work that needs a machine: build, test, deploy. A comment or a label
   shouldn't cost a machine run, with its minutes and its start time, so mods do all of these. A mod acts under its own identity
-  with the repository's grant (access.md).
+  with the repository's grant, and starts an agent only if whoever answers for the mod could start it by hand (access.md).
 - **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
   good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
   later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
