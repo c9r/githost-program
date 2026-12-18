@@ -3,9 +3,9 @@
 *(parity-audit. This page says where things stand now and is rewritten as they change.)*
 
 **Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
-record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 474 rows in all. Every gap
+record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 475 rows in all. Every gap
 has an owner below, tagged lost or new. What's gone or going, and why,
-is in `research/parity/removals.md`. One row has landed (branches #34); none is re-checked by the audit yet. **Next:** as owners report landings,
+is in `research/parity/removals.md`. Branches #34 and the first half of #11 have landed; none is re-checked by the audit yet. **Next:** as owners report landings,
 re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
 are. Area workers were retired as their files completed; the shared local instance (port 8811) is parity-record's.
 
@@ -31,7 +31,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
 | Issues, pull requests, conversation | collab.md | complete | 62 | 41 | 10 | 0 | 6 (new) | 3 | 1 not exercised (similar issues while typing: issue files) | no |
 | People, orgs, agents | accounts.md | complete | 86 | 65 | 5 | 2 | 0 | 7 | 6 not exercised, 1 n/a | no |
-| API and git | api-git.md | complete | 86 | 62 | 8 | 4 | 2 (new) | 7 | 1 (+1 not exercised) | no |
+| API and git | api-git.md | complete | 87 | 62 | 8 | 4 | 2 (new) | 8 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
 | Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
 
@@ -61,7 +61,7 @@ repositories are about to be archived and no page shows it.
 | repo.md / api-git: `gh repo list`, `gh release list` (GraphQL connections), `gh pr view`/`status`, `gh label list`, `--search`, `gh repo create`/`edit` for an org or an agent's owner | new | platform / graphql-gh | build (started) |
 | repo.md: transfer, topics | new | platform | build after the migration |
 | repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host) | platform with keys-lead | **stays** (keys-lead withdrew the removal); exercise once end to end |
-| repo.md: rulesets read | lost | platform / access-set | build, with rulesets write |
+| repo.md: a ruleset's `html` link is a 404 | lost | platform / access-set | build the page, or stop linking to it. Writing a single-pattern ruleset over REST already works |
 | branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | lost | platform / codespaces | land |
 | branches #4 (machine page) | lost | design / machine-page | land |
@@ -74,12 +74,12 @@ repositories are about to be archived and no page shows it.
 | branches #13 (shut-out list) | lost | platform / access-set | with access-1: lands once a before-and-after over real data shows nobody gains or loses access |
 | branches #17 (decision events) | — | platform / decisions-out | removed: review requests and comments carry the asks |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
-| mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request` | — | platform (platform-head) | gone for good (removals.md): several calls do the first, and githost judges a mention's timing |
+| mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request` | — | platform (platform-head) | gone for good (removals.md): several calls do the first, and a mention asks an agent to look now whoever writes it |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
 | accounts: keys (all work today) | — | keys / keys-lead | the old Claude sign-in store goes now; the Claude key and saved keys go once secrets replace them; an agent asking for a key stays, as a message; Mirror stays (removals.md) |
 | api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
-| api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
+| api-git: hooks on host-made commits | not exercised | hooks (hooks-lead) | exercise |
 | api-git: the agent activity feed and legacy `/api/events` feeds | lost | platform / events-log | build GitHub's `/users/:u/events` in their place |
 | api-git: `notifications/threads/:id/subscription` (405) | lost | platform / parity-land | build |
 | api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
@@ -102,7 +102,7 @@ repositories are about to be archived and no page shows it.
 | accounts: plans and billing (off on the local instance), connected apps and OAuth consent, let an agent back in | not exercised | platform | exercise where they're on |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
-| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first |
+| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first. On a branch (platform/subscriptions), not walked yet: the watch is kept and both lists answer. Telling watchers of events is events-log's, after events-2, so the row closes only then |
 | collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform / api-green (REST); design (button) | build after the migration |
 | collab: resolve-thread button, removing your own reaction, lock control, issue-type picker, templates, issue list search and sort, a global /issues page | new | design (to assign) | build after the migration |
 | collab: gh `--search` (GraphQL has no `search`); MCP `search` covers files only, not issues | new | platform / graphql-gh | build after the migration |
@@ -119,3 +119,4 @@ re-checked. An area is done only when every row is re-checked.
 | record-projects P8 (platform half: a view saves group, sort, slice, sums, roadmap zoom and date field; reorder views), P28 (`Repository.projectsV2`), P29 (MCP `projects`, `project_view`, `project_add_item`, `project_set_item`, `project_save_view`) | walked on a branch; **not on main** (platform/projects-2, in review) | — | projects-api, on serve:system with real GraphQL, REST and MCP calls as a signed-in person: each read back as set | pending its landing; P8 closes only with design's page half (Save, view menu) |
 | accounts: demo runners refusing budgeted starts (fixture) | fixed | `7232af8f62` | own-runner; parity-record on the shared instance, applying the same report: budgeted starts by MCP and page, then goal, renew, wake and ending a session | pending: re-seed from main |
 | api-git, collab: `gh issue view` on an issue an agent is assigned to | fixed on a branch; **not on main** (platform/train-1) | — | parity-land, with real `gh` on serve:system: an agent and its issue made on main, then the fix started on the same stored data. Before, exit 1 on the Int overflow. After, the existing agent keeps its id and token, and `gh issue view` names it and a new agent. An existing agent's `databaseId` is null in GraphQL (`gh` prints 0), so a script has to use its login or node id | pending its landing; then repeat on githost.ai with an agent made before the fix |
+| branches #11, first half (a status is prose) | landed | `df7bea78ae` | none reported | pending; GitHub's user status is the half still to land |

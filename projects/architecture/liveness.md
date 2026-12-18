@@ -233,7 +233,7 @@ of calls. None polls across agents.
 **The notice.** It's sent on each change of the fact: reachable → unreachable, a new cause, and back.
 - To whoever made the agent and, for `not-taking`, the senders of the waiting messages who are in its chain, its owner
   or an agent of its owner (rev-auth passed this line). At most 5, from the Account, 1 call each.
-- Reason **`unreachable`**, tier ready for you ("a failure in what you answer for"). There's one thread per agent,
+- Reason **`unreachable`**, shown with what's gone wrong ("a failure in what you answer for"), never as something asked of someone. There's one thread per agent,
   `/agents/<login>#reach`, whose facet is the cause and since.
   - Unreachable: "githost/sh-cfdeploy can't be reached: what's sent to it has waited 5 minutes untaken, though its session
     is running (one long command, or stuck)."

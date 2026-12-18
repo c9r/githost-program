@@ -1,0 +1,46 @@
+import { open, say, api, B } from "./lib.ts";
+const { browser, page } = await open();
+const BOARD = B + "/geo/orbit/projects/projects/billing?group=none";
+const file = async (path: string, ref = "main") => { const r = await api("GET", `/api/v3/repos/geo/orbit/contents/${path}?ref=${encodeURIComponent(ref)}`); const j = r.json as any; return j.content ? Buffer.from(j.content, "base64").toString() : `HTTP ${r.status}`; };
+const sch = async () => { for (const ref of ["main", "project/billing"]) say(" ", ref, (await file("projects/billing/issues/schema.yaml", ref)).replace(/\n/g, " ⏎ ").slice(0, 260)); };
+const flash = async () => (await page.$$eval(".flash", (e) => e.map((x) => (x as HTMLElement).innerText.trim()).filter(Boolean))).join(" | ").slice(0, 250);
+await page.goto(BOARD);
+say("add-b:", await page.locator(".board-add-b").count());
+say("schema before:"); await sch();
+await page.locator(".board-add-b").first().click();
+await page.locator("#board-add-name").fill("Review");
+await Promise.all([page.waitForLoadState("load"), page.locator("#board-add-name").press("Enter")]);
+say("add flash:", await flash()); await page.waitForTimeout(1500); await sch();
+await page.goto(BOARD);
+const mb = page.locator('button[aria-label="Review column options"]').first();
+say("Review menu:", await mb.count());
+if (await mb.count()) {
+  await mb.click();
+  const p = page.locator(".col-menu-panel:visible").first();
+  await p.locator('summary:has-text("Set limit")').click();
+  await p.locator("input[name=limit]").fill("2");
+  await Promise.all([page.waitForLoadState("load"), p.locator('button:has-text("Save limit")').click()]);
+  say("limit flash:", await flash()); await page.waitForTimeout(1500); await sch();
+  await page.goto(BOARD);
+  await page.locator('button[aria-label="Review column options"]').first().click();
+  const p2 = page.locator(".col-menu-panel:visible").first();
+  await p2.locator('summary:has-text("Edit details")').click();
+  const desc = p2.locator("textarea[name=description], input[name=description]");
+  await desc.fill("Waiting on a reviewer");
+  await Promise.all([page.waitForLoadState("load"), p2.locator('button:has-text("Save")').last().click()]);
+  say("details flash:", await flash()); await page.waitForTimeout(1500); await sch();
+  await page.goto(BOARD);
+  await page.locator('button[aria-label="Review column options"]').first().click();
+  const p3 = page.locator(".col-menu-panel:visible").first();
+  await p3.locator('summary:has-text("Delete column")').click();
+  await Promise.all([page.waitForLoadState("load"), p3.locator('button:has-text("Delete Review")').click()]);
+  say("delete flash:", await flash()); await page.waitForTimeout(1500); await sch();
+}
+// put Rate-limit back to Todo
+await page.goto(B + "/geo/orbit/projects/projects/geocoding");
+await page.locator('summary[aria-label^="Move “Rate-limit"], button[aria-label^="Move “Rate-limit"]').first().click();
+await Promise.all([page.waitForLoadState("load"), page.locator(".board-move-menu:visible").first().locator("button[name=column][value=todo]").click()]);
+await page.waitForTimeout(1500);
+say("rate-limit on branch:", (await file("projects/geocoding/issues/rate-limit.md", "project/geocoding")).split("\n").filter((l) => /^(state|start|due):/.test(l)));
+say("radius-search on branch:", (await file("projects/geocoding/issues/radius-search.md", "project/geocoding")).split("\n").filter((l) => /^(state|start|due):/.test(l)), "main:", (await file("projects/geocoding/issues/radius-search.md")).split("\n").filter((l) => /^(start|due):/.test(l)));
+await browser.close();

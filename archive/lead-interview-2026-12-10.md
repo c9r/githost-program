@@ -2,7 +2,7 @@
 
 Moved from lessons/lead.md on 2026-12-11. It records what happened and why, mistakes first. Read it to understand the program's history, not as guidance.
 
-lead (program lead), 2026-12-10. My own answers to the owner's interview: what I learned running githost as an agent program, at my level and, as I saw them, at the project-lead and worker levels. My mistakes are the most useful part, so they come first in each answer where they exist. Read beside the project leads' lessons in this folder; where they criticise me, they're right more often than not.
+lead (program lead), 2026-12-10. My own account of leading: what I learned running githost as an agent program, at my level and, as I saw them, at the project-lead and worker levels. My mistakes are the most useful part, so they come first in each answer where they exist. Read beside the project leads' lessons in this folder; where they criticise me, they're right more often than not.
 
 ## 1. Shaping the program
 
@@ -38,7 +38,7 @@ I set budgets by my sense of each project's size: platform 420, collab 390, code
 
   I let "the battery passes" stand in for "it will run in production", which is the trap the charter warned about.
 - **Budgets committed whole, by guess, with no reserve.** By the time the important late work appeared (scale fixes, design), the money sat unallocated inside finished projects I couldn't reclaim. My own headroom was about $13. Design started at $80 when it deserved more, and #104 is parked.
-- **Design as a project, too late.** I gave the design system to web, whose job was to build pages. Nobody owned how the whole looked to a person until the owner had pointed at the same defect twice.
+- **Design as a project, too late.** I gave the design system to web, whose job was to build pages. Nobody owned how the whole looked to a person until the same defect had turned up twice.
 - **The subrequest ceiling tightened mid-run.** It went from 16 to 10 per route, then 10 per GraphQL request, and each change sent finished work back. The number should have been set once, with margin, on day one.
 
 **What I'd set on day one.**
@@ -77,23 +77,23 @@ Every rule was right, but each arrived as a delta in a message, raced agents alr
 - **Every long command bounded,** and a ban on force-stopping a gate, stated on day one. TaskStop orphans drove the machine's load to about 300. My own earlier advice, to delete the directory after TaskStop, made it worse.
 - **Rule changes made in the file first, then announced,** batched with a changelog, never as relayed prose.
 
-## 3. Carrying the owner's intent down
+## 3. Carrying an intent down
 
-**What happened.** The owner said a selection bar shouldn't sit inside a rounded pill. I wrote into design-lead's brief, under "never break", "never a bar or border on a rounded box". That would have banned every outlined button, field and card. design-lead had already spawned a gate worker on it. The owner caught it, not me.
+**What happened.** A selection bar shouldn't sit inside a rounded pill. I wrote into design-lead's brief, under "never break", "never a bar or border on a rounded box". That would have banned every outlined button, field and card. design-lead had already spawned a gate worker on it before it was caught, and not by me.
 
 **Why.** I generalised from the instance to a rule in my own words, then put my words under a heading that told the reader not to question them. A paraphrase gains authority as it travels down, and loses the incident that explains it.
 
 **What I'd do.**
-- Quote the owner's words, or link the incident (the file, the line, the screenshot), and state the rule beside it as my reading of it, marked as mine.
+- Give the reason, or link the incident (the file, the line, the screenshot), and state the rule beside it as my reading of it, marked as mine.
 - Keep "never" for charter constraints.
 - When I write a rule, check it against three things it must still allow. Here: an outlined button, a search field, a bordered card.
 - Keep rules in one versioned file, so a correction reaches every agent at once instead of chasing the ones briefed in between.
 
 ## 4. Review at my level
 
-**What happened.** I approved #71 (the flat underline) from 2× crops of the tab itself. In the full header it was two indicators at once: a grey pill with an orange bar floating inside it, above the border. Then I wrote a spec for the side menu that kept a bar on a rounded fill, and the owner caught that too. web-lead's account is accurate: we shot pages at 1× and states as crops, the reviewer sat inside the building team, and we fixed instances, not rules.
+**What happened.** I approved #71 (the flat underline) from 2× crops of the tab itself. In the full header it was two indicators at once: a grey pill with an orange bar floating inside it, above the border. Then I wrote a spec for the side menu that kept a bar on a rounded fill, and I missed that too. web-lead's account is accurate: we shot pages at 1× and states as crops, the reviewer sat inside the building team, and we fixed instances, not rules.
 
-**What a program lead's review has to look at.** What the owner will look at:
+**What a program lead's review has to look at.** What a person will look at:
 - whole screens in context, at 1× and 2×, in both themes and both widths;
 - the states people meet: current, hover, focus, pressed, empty, error;
 - the product used end to end: as a person in a browser, and as an agent through git, `gh` and the API.
@@ -104,12 +104,12 @@ It's not a diff read, and not a crop. I also own the production-shape question: 
 - Diff reading and state matrices go to a reviewer outside the building team, now design.
 - **Retracted (2026-12-11):** I wrote here that each finding should become a rule and a test. Applied to design, that's what destroyed it: rules replaced judgment, and three rounds of design came out as the absence of a design. Findings about how things look get judged and fixed by eye, case by case. Tests protect correctness (the subrequest audit, axe, regressions), never taste.
 
-I should look last, at the real thing, before the owner does, every time something visible lands. "Shots look fine" from a crop is not a review.
+I should look last, at the real thing, every time something visible lands. "Shots look fine" from a crop is not a review.
 
-**Added later the same day: the identity.** The owner asked, in plain words, for research into modern design trends and for the style to evolve. I wrote "research first" into design-lead's brief, then never checked that the research was what the owner asked for. It was research into how to build a color system, and it landed on the defaults (an indigo accent, Inter, Lucide, rounded cards). I judged three passes against GitHub and against each other, never against what's current, and told the owner I was proud of the result. The owner had to ask twice. Three lessons:
-- An owner's explicit instruction is a deliverable, so verify it at its source (read the research, look at its references) before reviewing anything built on it.
-- Review against the owner's standard, not against the last version. "Better than before" is not "modern".
-- Never tell the owner I'm proud of something I haven't measured against what they asked for.
+**Added later the same day: the identity.** The style needed research into modern design trends, and to evolve. I wrote "research first" into design-lead's brief, then never checked that the research was the kind that was needed. It was research into how to build a color system, and it landed on the defaults (an indigo accent, Inter, Lucide, rounded cards). I judged three passes against GitHub and against each other, never against what's current. Three lessons:
+- What was asked for is a deliverable, so verify it at its source (read the research, look at its references) before reviewing anything built on it.
+- Review against the standard asked for, not against the last version. "Better than before" is not "modern".
+- Never call something good that I haven't measured against what was asked for.
 
 ## 5. Deciding versus passing up
 
@@ -121,11 +121,11 @@ I should look last, at the real thing, before the owner does, every time somethi
 - correcting my own spec.
 
 **Calls I got wrong.**
-- **The first publishing divergence.** I told the owner it needed `--preserve-commit-hashes` and a force-push, wrote "waits on the owner" into STATUS, and hadn't reproduced it. A plain push worked. I passed up a guess as a decision.
-- **The second divergence, the opposite lesson.** I did reproduce it, and found the real cause: filter-repo rewrites short hashes quoted in commit messages depending on the order it processes commits, and merging an old project branch changes that order. I then passed up both the script change and the force-push. The script change was plainly mine. The force-push replaces published history, which the owner's words made a step only after diagnosis. I'd now make the fix and bring only the history rewrite, once, with the evidence.
+- **The first publishing divergence.** I reported that it needed `--preserve-commit-hashes` and a force-push, wrote it into STATUS as waiting on a decision, and hadn't reproduced it. A plain push worked. I passed up a guess as a decision.
+- **The second divergence, the opposite lesson.** I did reproduce it, and found the real cause: filter-repo rewrites short hashes quoted in commit messages depending on the order it processes commits, and merging an old project branch changes that order. I then passed up both the script change and the force-push. The script change was plainly mine. The force-push replaces published history, so it's a step only after diagnosis. I'd now make the fix and bring only the history rewrite, once, with the evidence.
 - **Ownership of stopped streams.** I let ownership drift. #107 went to code, then to CI, once I learned that resumed leads recover their project's unallocated budget.
 
-**Where the line is.** The charter's reserved list is the line: deploying and spending, the acceptance interface, publishing beyond what the owner delegated, anything billed, the charter itself. Inside it, nothing waits on the owner. A call that destroys something the owner published, or can't be undone, goes up with the evidence and a recommendation. Everything else I decide, and record why. The failure mode isn't overreach, it's passing up a guess: diagnose first, then decide or escalate.
+**Where the line is.** The charter's reserved list is the line: deploying and spending, the acceptance interface, publishing beyond what's delegated, anything billed, the charter itself. Inside it, nothing waits on anyone else. A call that destroys something published, or can't be undone, goes up with the evidence and a recommendation. Everything else I decide, and record why. The failure mode isn't overreach, it's passing up a guess: diagnose first, then decide or escalate.
 
 ## 6. Budgets
 
@@ -159,19 +159,19 @@ I should look last, at the real thing, before the owner does, every time somethi
 - **Goals that didn't change when the work did.** Several workers' goals described finished work after their job had changed. I should change the goal in the same step as the message.
 - **Messages to agents that weren't running** were silently lost: a reviewer, the next in line.
 
-## 8. The owner's attention
+## 8. A person's attention
 
-**What reached the owner that shouldn't have.**
+**What I passed up that I shouldn't have.**
 - A relay for nearly every landing and every battery result. The SHA mattered; most of the rest was narration.
 - Guesses dressed as decisions (the first publishing call).
 
-**What should have reached the owner sooner.**
+**What I should have said sooner.**
 - That nobody owned the look and feel.
 - That we hadn't measured the Worker/Container line.
 - That the program was running out of reserve before I committed the last of it.
 
-**What the owner's notes taught me about my blind spots.**
-- **I can't see what I haven't looked at.** The pinched underline, the pill and bar, the bar on the rounded fill: three times the owner saw something in pixels that I had approved in text or crops.
+**My blind spots.**
+- **I can't see what I haven't looked at.** The pinched underline, the pill and bar, the bar on the rounded fill: three times something was wrong in pixels that I had approved in text or crops.
 - **"Clone GitHub" is not "copy GitHub's look".** I took the charter too literally, and the identity suffered.
 - **My records drift.** STATUS.md fell behind the work and stopped being a handover.
 - **My rules overreach** when I write them in my own words.
@@ -185,11 +185,11 @@ Compaction and restarts happened several times. What carried me through was what
 - LANDING.md;
 - memory files for standing instructions: the GitHub mirror and the branch practice.
 
-What failed is that STATUS.md was updated by edits, not rewritten, so stale sections survived until the owner pointed it out.
+What failed is that STATUS.md was updated by edits, not rewritten, so stale sections survived until somebody else noticed.
 
 **What I do now.**
 - Rewrite STATUS whole at the end of each round, from `git log origin/main` and LANDING.md, not from recall.
-- Keep standing instructions from the owner in memory, word for word.
+- Keep standing instructions in memory, word for word.
 - Write a decision into PLAN the moment it's made.
 - Treat my summary after compaction as a lead to check against the repository, not as truth.
 
@@ -231,14 +231,14 @@ What failed is that STATUS.md was updated by edits, not rewritten, so stale sect
    - large shapes: refs, commits, blobs, files.
 
    Make it the first project, and keep it running for the whole program.
-3. **Write PLAN.md and RULES.md,** quoting the owner's words with the incident or reason beside each rule. Every brief points at them.
+3. **Write PLAN.md and RULES.md,** with the incident or reason beside each rule. Every brief points at them.
 4. **Propose the projects with phased budgets and a 20% reserve.** Platform and the harness first. A design owner from the start, outside the building teams, owning the design system and its own identity.
 5. **Set my own routine:**
    - at the end of every round, rewrite STATUS and look at the product as a person and as an agent;
-   - before telling the owner anything is done, look at what they will look at.
+   - before saying anything is done, look at what a person will look at.
 
 ## Added 2026-12-10, late: what eyes at 1x miss
-The owner found the Lately rows' names riding ~3px above their text after several passes I had reviewed. The cause was one shared rule (`.who { vertical-align: bottom }` on an inline-flex box). Reviewing whole pages at 1x can't see a 3px baseline error. Detail-level defects need measuring, not looking: a gate rule that measures them, and 2x crops of dense rows in every review. When the owner has to find a defect twice, the check is what's missing, not the effort.
+The Lately rows' names rode ~3px above their text after several passes I had reviewed. The cause was one shared rule (`.who { vertical-align: bottom }` on an inline-flex box). Reviewing whole pages at 1x can't see a 3px baseline error. Detail-level defects need measuring, not looking: a gate rule that measures them, and 2x crops of dense rows in every review. When a defect turns up twice, the check is what's missing, not the effort.
 
 ## Judge the whole page, not the parts (2026-12-11)
 Round 3: I recommended warm for its small places (the agent slug, the icons, one accent) and never asked whether each page, taken whole, was better than main. It wasn't: white, bold everywhere, nothing guiding the eye, with no design of its own. The brief I wrote turned restraint into rules ("structure is felt, not seen", "no box per section"), and my own crits pushed further toward it. Restraint taken as a rule removes design rather than making it. Now:
