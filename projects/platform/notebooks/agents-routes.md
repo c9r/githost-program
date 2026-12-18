@@ -74,21 +74,16 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 
 ## 2026-12-17 (night): the retell, then landing 2
 
-**The retell** (githost `platform/agents-routes-3` @ 4bd0259cc8; its session tests and walk are still to
-finish, not landed). Landing 1's
-session/0012 dropped SessionListed on githost.ai, so an agent that hasn't pushed since has empty listing columns.
-Every dropped field is a copy of the agent's own Account state (read in the code; the live data wasn't checked).
-The owner's list claims the agents on its page that never told their row (OwnedAgent.retoldAt, at most hourly each)
-and queues `agents/retell`, 8 calls a message.
-An agent with no session or budget also has generation 0, so it's asked too.
+**The retell** (githost `agents-retell` @ 09aa185fff) doesn't land by itself. Landing 1's session/0012 dropped
+SessionListed, so an agent that hasn't pushed since has empty listing columns. Landing 2 carries the retell's
+migration (agents/0012) and replaces its ask-on-view with one ask of every agent, so one walk covers both.
 
-**Landing 2** (`platform/agents-routes-2` @ f252d16b6f; it typechecks; its suites and walk are still to
-finish). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
+**Landing 2** (githost `agents-listing-in-tenant`; its suites passed at fedf535e34, the walk is still to run). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
 - The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
   `listing/fill` message. On githost.ai the most one owner has is 349 of 374 agents, counting the retired
   (read 2026-12-17), so the first page covers everyone there. A fact about an agent still to come fills its row first. Until the last page, agents
   still to come are missing from the list and creators' counts are short; the last page recounts.
-- Run and spend aren't in the Tenant, so the owner's object asks each agent once (agents/0012, `agents/retell`,
+- Run and spend aren't in the Tenant, so the owner's object asks each agent once (agents/0013, `agents/retell`,
   at the owner's next wake). It replaces the retell landing's ask-on-view. A stopped agent re-sends its grant at the
   same version, because the Tenant never kept why it was stopped.
 - A fill in SQL alone was dropped: its count of who made how many was a scan per agent, quadratic in the team, and
@@ -98,9 +93,28 @@ finish). The row moves to the Tenant (`agent_listing`), and agents that exist al
 - The OwnedAgent listing columns stay. Dropping them is a later landing.
 - The row has model, effort and caps (`account/model`, recorded by model-choice).
 
+- Spend is told from the ledger: `budget/told` (budget-told-ops.ts) records account/spend at once when money moves
+  or runs out, and spend alone at most every 5 minutes, the last of a burst included.
+- A restored agent's row stayed revoked: a restore arrives as a grant, not as its own fact. The row now follows
+  the grant, as the directory does.
+
 **Checked in code.** The Tenant's Worker deploys before auth's (selfhost-system.ts deployOrder: each Worker after those it
 binds, and auth binds the Tenant). An older Tenant would refuse account/run and account/spend, and the asking
 happens once.
+
+## 2026-12-18: Home's reads 1 and 2
+
+githost `home-stops-spend`, on top of landing 2. Built and typechecked; its suites and walk are still to run.
+Shapes and reasons: home-stops-spend.md. What building it settled:
+- **What stopped an agent** is decided at its own Account (session-ops.ts stoppedOf) and said on account/run when it
+  changes. A budget above it is known spent there only by what it refused: the agent's last turn, or a wake
+  (SessionState.heldAt). So an agent asleep with nothing waiting isn't counted until something tries to wake it.
+- **An agent someone also stopped or revoked** keeps its cause on the row and leaves the count while that stands.
+- **Spend has no baseline.** `own` starts at zero in auth when it begins keeping it, so nothing earlier is in it.
+  Dropping the first value heard would have lost every new agent's first burst.
+- **A spend charged above whose answer was lost** is counted once in `own`, when its retry is answered.
+- **Leads are 16 an owner**, not 20, to stay under 200 rows read.
+- `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
 
 ## Queued after landing 2
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404

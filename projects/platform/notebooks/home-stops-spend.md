@@ -1,6 +1,6 @@
 # Home: what stopped, by cause, and spend
 
-*agents-routes, 2026-12-17. A proposal: nothing here is built. The purpose is projects/product/home.md (project/product);
+*agents-routes, 2026-12-18. Built on githost `home-stops-spend`, not landed. The purpose is projects/product/home.md (project/product);
 the design is MECHANISMS.md "Home", reads 1 and 2 (project/architecture).*
 
 ## Where it lives: the owner's Tenant
@@ -21,11 +21,11 @@ The key is the cause and what would put it right:
 | Cause | `about` | What auth has today |
 |---|---|---|
 | budget | the agent whose budget ran out; where it spent its own, whoever funds it | the creator |
-| claude-limit | the Claude login | **open**: the session has its runner and the runner's owner, not which login |
+| claude-limit | the Claude login | no session names its login: the owner for githost's containers, the person it answers to under Remote Control, the runner for someone's own machine |
 | machine-lost, claude-login, disk-full | the runner | Session.runner |
 | no-machine, machine-minutes, never-taken | the owner | yes |
-| fetch-failed | the repository | **open**: only the runner's text names it; the agent until it's typed |
-| waiting-for-answer (new) | the agent itself | **open**: that it rests on a person's answer alone, and since when |
+| fetch-failed | the repository | the agent, until agent-life's run carries `about` |
+| waiting-for-answer (new) | the agent itself | agent-life's, with the run transitions: not built |
 | role-unread, memory-failed, turn-failed, wake-refused, start-failed, ended | the agent itself | yes |
 
 **Resting on an answer** becomes an incident after an hour. The agent's own Account times it on its queue, then records
@@ -43,7 +43,7 @@ seconds apart, which would split one limit in two. The row keeps the latest rese
   what the agent itself spent, kept beside `spent` in auth.
 - The Tenant takes `own` minus what it last heard, and every 5 minutes one step adds the changes to the quarter hours of
   each agent, those above it, and the owner's whole team: once per row, however many below it spent.
-- The first `own` heard is a baseline and counts as nothing spent, so past spend never shows as today's. Until a row has
+- `own` starts at zero when auth begins keeping it, so past spend never shows as today's, and a new agent's first spend counts. Until a row has
   seven days, the answer says since when.
 - **All of it is an estimate today.** githost bills nobody for model spend (auth's budget.ts: notional USD at list
   prices). So `basis` is "estimate" throughout, and a second amount comes with the first thing that's billed.
@@ -59,11 +59,11 @@ say they're without it. If all fail, the read fails; it never answers zero.
     { "as_of": ISO, "incidents_count": 2, "agents_count": 41,
       "incidents": [ {                       // at most 20, most agents first
         "owner": "acme", "cause": "budget",  // ending.ts's keys
-        "about": { "type": "agent", "name": "acme/shop-lead", "url": ... } | null,
+        "about": { "type": "Bot" | "User" | "machine", "login": "acme/shop-lead" | null, "id", "html_url" },
         "since": ISO, "until": ISO | null,   // until: when it carries on by itself
-        "next": { "act": "fund" | "restart" | "go-on" | "none", "by_itself": false },
+        "next": { "act": "fund" | "restart" | "wait", "by_itself": false },
         "agents_count": 40, "agents_url": ... } ],
-      "left_out": [ { "owner": "big-org", "reason": "unread" | "past-the-fourth" } ] }
+      "left_out": [ { "owner": "big-org", "reason": "unread" | "past-the-last" } ] }
 
 `GET /api/v3/user/home/spend?time_zone=America/New_York`
 
@@ -71,7 +71,7 @@ say they're without it. If all fail, the read fails; it never answers zero.
       "today_usd": 31.2, "days": [ { "date": "2026-12-17", "usd": 31.2 } ],   // the reader's days, at most 8
       "left_usd": 68.8 | null, "runs_out_at": ISO | null, "unlimited_agents_count": 3,
       "leads": [ { "agent": {...}, "today_usd": ..., "days": [...], "left_usd": ... } ],   // at most 20
-      "left_out": [...] }
+      "filling": [owner], "left_out": [...] }          // filling: an owner whose counts are still short
 
 Who's on an incident isn't in the first read: "what the agents are already doing about it" is an issue or a pull request
 that links the cause, which no record joins yet.
