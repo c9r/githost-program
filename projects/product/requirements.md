@@ -198,9 +198,10 @@ measurement; the others are decided where cited.
     told agents that were waiting on someone to keep going, on every stop. **The rule is
     provisional** until nudges in real use show whether they start work: the one run of it so far is synthetic.
     - **A turn cut off by a restart gets no end-of-turn check,** so the edge itself tells the agent to carry on.
-  - **Judged by:** the goal-hook trial's endings, replayed against the landed hook, match the right call at least 82% of the time; in real use, the turns after a nudge are counted as work or no
-    work, and a nudge that mostly starts none is dropped; a
-    limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
+  - **Judged by:** replaying goal-hook.md's 34 endings gives exactly 28 right, which shows the hook does what the rule
+    says (any other score, higher included, means it doesn't), not that the rule is right. Whether it's right shows in real
+    use: for each nudge, whether the next turn used a tool. If most start nothing, the nudge goes and the agent rests as
+    idle at once. And a limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
     hour; an unanswered person mention notifies nobody and sits in their Ready for you with its age.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
