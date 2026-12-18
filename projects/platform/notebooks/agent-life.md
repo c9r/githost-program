@@ -9,12 +9,16 @@ measured, and what was decided. Newest first within each part.*
 
 - **agent-life-1** (runner report 0 W): in platform/train-1, which isn't on main yet. Not walked on a page: a runner's
   "last seen" and disk after the change still need a look on a served githost.
-- **fix-retire-hand-back**: the retire fixes alone, on main. Types, lint, format and rest's suite pass. Its retire shard
-  and notification tests are queued on GitHub. It lands when they pass. No migration, nothing stored dropped.
+- **fix-retire-hand-back**: the retire fixes alone, on main. Landing. Its notification tests pass, and the retire shard's walk
+  shows the creator hearing of each item with the right reason. No migration, nothing stored dropped.
+- **The retire notice was never built.** The shard's one red case waits for it: "<agent> was retired: N open items were
+  handed to you". The hand-back's answer has `handed` and `unreached`, and auth keeps only the first. It's a change of
+  its own, after the landing; docs/api/accounts.md says it isn't sent yet.
 - **agent-goal**: the goal record at the agent's Account (apps/auth/src/goal), its REST routes, client, docs and a `goal`
-  shard that walks it. Types, lint and format pass. Its shard and auth's and api's suites are queued on GitHub. One
-  migration, two new tables, nothing dropped. Not in it: the `account/goal` fact.
-- **agent-goal-rest**, cut from agent-goal: `POST /goal/turn` and `POST /goal/rest` (below), written, tests being run.
+  shard that walks it. Auth's suite passes. The walk found the REST paths answering 404 ("goal" was missing from
+  service.ts UNDER_USER), fixed since. One migration, two new tables, nothing dropped. Not in it: the `account/goal` fact.
+- **agent-goal-rest**, cut from agent-goal: `POST /goal/turn` and `POST /goal/rest` (below), written; the goal walk and the tests
+  it touches are queued on GitHub.
 - **Next, in order:** land those; the `account/goal` fact; run transitions; the transcript append's third row; parity
   rows #9, #18 and #19.
 
@@ -22,9 +26,9 @@ measured, and what was decided. Newest first within each part.*
 
 Only the agent itself may say either.
 - `POST /goal/turn {nudged: {usedTool} | null}` answers `{goal: {sentence, issue, version, state} | null}`. A plain turn
-  writes no row. A nudge is counted on the live session's row, and an idle goal goes back to working.
-- `POST /goal/rest {version, as, on, personOnly, wakeAt}` (wakeAt in ms) answers 204. The rest is one JSON column on the
-  live session's row (`Session.rest`), since nothing queries inside it. Said again unchanged it writes nothing, so its
+  writes no row. A nudge is counted for the live session (GoalRest), and an idle goal goes back to working.
+- `POST /goal/rest {version, as, on, personOnly, wakeAt}` (wakeAt in ms) answers 204. The rest is one JSON column in
+  the goal aspect's GoalRest, a row for each session, since nothing queries inside it. Said again unchanged it writes nothing, so its
   `at` is when it began. Idle and stalled move a working goal to idle and tell whoever set it. Another version of the
   goal changes nothing.
 - **wakeAt** isn't `waitsUntil`: ending.ts reads any `waitsUntil` as a Claude usage limit. It queues `session/rested`,
