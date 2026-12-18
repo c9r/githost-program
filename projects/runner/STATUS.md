@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-lead (runner lead, reports to lead), 2026-12-18. Updated in place; what happened and why is in notebooks/ and git.
+*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the first landing. Updated in place; what happened and why is in notebooks/ and git.
 The previous lead's status and plan are in history/.*
 
 ## Goal
@@ -26,12 +26,63 @@ Seams: githostd's report carries `sessions[]` (status, conclusion, cause, until,
 ContainerDomain, never githostd. codespaces builds the local agent-container stand-in (GITHOST_AGENT_CONTAINERS=1 on
 serve:system); runner uses it rather than building another.
 
-Landings: workers push `runner/<name>` to :7711; platform-head reviews and lands on githost main.
+
+## Why it's shaped this way
+
+- **Agents run on a person's own machine first, and overflow to the cloud.** Most are light (measured under 0.6 GiB,
+  little CPU), so a machine the person already has carries many at no extra cost, beside their own tools. The cloud is
+  for when it's off or full. Where an agent runs decides what it can reach and what it costs, so the person chooses it.
+- **Nothing reports on a timer when nothing changed.** Idle agents are most of them, and their writes were most of the
+  storage cost.
+- **A session is put to sleep early only when something will bring it back by itself.** Otherwise one brief outage
+  takes away a session its person reaches in a way githost can't hear.
+- **An agent's transcript reaches githost wherever it ran,** because every act links to its session and the link has to
+  lead somewhere. From a person's own machine nothing leaves until they've chosen: it can hold things never meant to go.
 
 ## Where each row stands
 
-Nothing landed yet under this lead. Each worker writes its rows' outcomes in its notebook here.
+Each worker writes its rows' outcomes in its notebook here.
+
+- **Landed:** the demo's seeded runners report `budgets: true` (githost main 7232af8f62). Budgeted and agent-made
+  starts on them aren't refused no-plugin. parity-record used it on a served githost: starts by MCP and by the page,
+  then goal, renew, wake and stop (accounts.md on audit/parity).
+- **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
+  own-runner fixes it after the socket.
+- **Landing:** runner/stuck-cause (a stuck CI job ends failed with its cause). Its row closes when the walk passes.
+- **Reviewed, landing when its e2e suite and walk pass:** runner/githostd-edge-1 (reports on change, transcript at turn
+  ends beside the 30 s live upload, holds put to sleep and reported waiting/<cause>). Next from githostd-edge, the
+  renewal: githost puts the old session in `stopping` when a renewal is asked, and nothing brings it back if the runner
+  never answers. #35's renewal row stays open until that lands.
+- **Reviewed, fixes to make:** the socket for a person's computer (runner/own-socket: jobs pushed down it, silent death,
+  stale opening, size). The fixes are for a computer that drops and comes back: a ping nobody answers must count as
+  dropped, connecting needs a time limit, a lost answer must be retried (otherwise a running session is ended after
+  20 min), leases taken over HTTP must be renewed when the socket opens, and each connect must send a report. One walk
+  check also failed (a start after a stop showed no new transcript lines); the same walk on main says whose it is.
+  After it: runs-on and placement (runner/own-1), then `plugin_dir`.
+- **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
+  online. The page must read the socket before the report can go.
+- **Built, waiting on a walk:** runner/cold-start (two-phase restore) for times before and after and a kill mid-restore,
+  since it touches an agent's home.
+- **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
+  needed, a cheaper model where it isn't. model-choice, building, nothing landed.
+  What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
+  own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
+  high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
+  Requirement: requirements.md §1-2 and access.md 4 on project/product. Design: MECHANISMS.md §2 on
+  project/architecture. Order: choosing, role file, cap at start, egress with step 7. Done when a person and a lead have
+  each used it on a running githost; then tell lead and product-head, and send lead the front matter for the role files.
+- **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" (architect,
+  5e6385ca5). The Remote Control rerun is the last open check.
+- **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Nothing
+  uploads on githost.ai before transcript-guard is live. The server part lands first and refuses every upload until the
+  person says yes; then the plugin; the web answer, the only way to say yes, is held until transcript-guard is live.
+
+How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
+runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
+change could break and for the thing being used, not for a full run: gate-green runs the full suites on main, and a bug
+there is fixed there. Run your own checks with the shared `node $CARGO_HOME/../away.ts -- '<command>'`, never a copy: an
+older copy skips the line. Stored data and who can read or do what get more care, since a later fix doesn't undo those.
 
 ## Budget
 
-$228 from lead. own-runner $60, githostd-edge $55, cold-start $45; the rest is the lead's turns and headroom.
+$478. own-runner $60, githostd-edge $55, cold-start $45, goal-hook $30, own-transcripts $45, model-choice $45.

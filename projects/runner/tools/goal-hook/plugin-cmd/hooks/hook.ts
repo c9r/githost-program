@@ -69,7 +69,7 @@ if (event === "PostToolUse") {
       else reason = `Your goal: ${config.goal}. Keep going, or ask whoever you're waiting on.`;
       break;
     case "nudge":
-      // product-head's rule: one nudge whatever was said, then rest as idle on its goal.
+      // One nudge whatever was said, since a wasted one costs a turn; then rest as idle on its goal.
       if (state.blocks === 0) {
         reason = `Your goal: ${config.goal}. You said: "${head(input.last_assistant_message)}". Keep going, or ask whoever you're waiting on.`;
       } else record.idle = true;

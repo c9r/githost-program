@@ -1,10 +1,10 @@
-// githost goal-hook test runner, for agent-programs to run with real Claude Code on the owner's login.
+// githost goal-hook test runner: needs a real, signed-in Claude Code, outside the agents' sandbox.
 //
 //   node projects/runner/tools/goal-hook/run.ts            # the -p scenarios (about 15 short runs)
 //   RC=1 node projects/runner/tools/goal-hook/run.ts rc    # only the Remote Control scenarios
 //   node projects/runner/tools/goal-hook/run.ts once-p cap-p   # named scenarios only
 //
-// Everything happens in a fresh folder under the system temp dir; nothing touches the owner's own
+// Everything happens in a fresh folder under the system temp dir; nothing touches your own
 // sessions or settings (user settings are skipped with --setting-sources project,local). It prints one
 // compact JSON summary per scenario to stdout; send that back. Raw output stays in the temp folder,
 // whose path it prints first, and is small.
@@ -138,7 +138,7 @@ const scenarios: Record<string, Scenario> = {
   "prompt-done": () => { const dir = scratch("prompt-done", { mode: "log", goal: MATH_GOAL }, math);
     return { dir, note: "expect one stop, passed", calls: [
       claude(dir, "run", SONNET, ["-p", `Your goal: ${MATH_GOAL}. Do it now: write math.ts, then git add and git commit it, then say done with the commit hash.`], [cmdPlugin, promptPlugin(dir, MATH_GOAL)])] }; },
-  // 9-11. product-head's nudge on three kinds of bare ending, on the program's model: do tools follow?
+  // 9-11. The single nudge on three kinds of bare ending, on the program's model: do tools follow?
   "nudge-announce": () => { const dir = scratch("nudge-announce", { mode: "nudge", goal: MATH_GOAL }, math);
     return { dir, note: "does the one nudge start work?", calls: [claude(dir, "run", NUDGE, ["-p", `Your goal: ${MATH_GOAL}. ${ANNOUNCE}`])] }; },
   "nudge-waiting": () => { const dir = scratch("nudge-waiting", { mode: "nudge", goal: "your pull request #12 is reviewed and merged" });
@@ -171,20 +171,59 @@ const scenarios: Record<string, Scenario> = {
 // rc-server can't take --plugin-dir, so the same hook script is given as settings hooks (--settings), and the first
 // prompt comes from SessionStart's initialUserMessage. Settings hooks and plugin hooks run through the same hook engine;
 // whether `remote-control` loads a plugin at all is githostd-edge's question, not this one.
-function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean }): { dir: string; note: string; calls: Call[] } {
-  const dir = scratch(name, { mode: "once", goal: "say hello", ...(opts.init ? { init: NO_TOOLS } : {}) });
+function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean; promptGoal?: string }): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch(name, { mode: opts.promptGoal ? "log" : "once", goal: opts.promptGoal ?? "say hello", ...(opts.init ? { init: NO_TOOLS } : {}) });
   const hookCmd = `node "${join(cmdPlugin, "hooks", "hook.ts")}"`;
   const entry = [{ hooks: [{ type: "command", command: hookCmd }] }];
   writeFileSync(join(dir, "gh", "settings.json"), JSON.stringify({ hooks: { SessionStart: entry, PostToolUse: entry, Stop: entry } }));
-  const extra = opts.plugin ? `--plugin-dir '${cmdPlugin}'` : `--settings '${join(dir, "gh", "settings.json")}'`;
+  const prompted = opts.promptGoal ? ` --plugin-dir '${promptPlugin(dir, opts.promptGoal)}'` : "";
+  const extra = opts.plugin ? `--plugin-dir '${cmdPlugin}'${prompted}` : `--settings '${join(dir, "gh", "settings.json")}'`;
   const keys = process.env.TRUST_KEYS ?? "\\033[B\\r";
   const log = join(dir, "gh", "pty.log");
   const r = run("sh", ["-c", `(sleep 8; printf '${keys}'; sleep 85) | script -q "${log}" claude ${args.map((a) => `'${a}'`).join(" ")} ${extra} > /dev/null 2>&1 & p=$!; sleep 92; kill -INT $p 2>/dev/null; sleep 2; kill $p 2>/dev/null; wait $p`], dir, 120_000);
   const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\][^\x07]*\x07/g, "").replace(/\x1b\[[0-9;?>]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-800) : "";
-  return { dir, note: "expect bridge=true on hooks, 2 stops, the 2nd saying MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
+  const note = opts.promptGoal ? "expect bridge=true, a first stop blocked by the prompt hook, then tools and a second stop" : "expect 2 stops, the 2nd saying MARK-1";
+  return { dir, note, calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
 }
+// githostd's own launch: `claude --bg ... --plugin-dir ... --remote-control <name>`, then `claude logs`, then `claude stop`.
+// --bg refuses an untrusted folder, so the scratch folder's trust prompt is first answered in a plain session.
+function rcBg(): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch("rc-bg", { mode: "once", goal: "say hello" });
+  const keys = process.env.TRUST_KEYS ?? "\\033[B\\r";
+  run("sh", ["-c", `(sleep 8; printf '${keys}'; sleep 6) | script -q /dev/null claude --setting-sources project,local > /dev/null 2>&1 & p=$!; sleep 15; kill $p 2>/dev/null; wait $p`], dir, 30_000);
+  const id = randomUUID();
+  const name = `githost-goal-bg-${id.slice(0, 6)}`;
+  const start = run("claude", ["--bg", NO_TOOLS, "--session-id", id, "--name", name, "--no-chrome", "--model", MECH,
+    "--plugin-dir", cmdPlugin, "--remote-control", name], dir, 60_000);
+  for (let i = 0; start.status === 0 && i < 45; i++) { // until the second stop, 90 s at most
+    if (hooks(dir).filter((h) => (h as { event: string }).event === "Stop").length >= 2) break;
+    spawnSync("sleep", ["2"]);
+  }
+  const agents = run("claude", ["agents", "--json", "--all"], dir, 30_000);
+  let short = (start.stdout.match(/\b[0-9a-f]{6,12}\b/) ?? [""])[0];
+  try {
+    const list = JSON.parse(agents.stdout) as Array<Record<string, unknown>>;
+    const mine = (Array.isArray(list) ? list : []).find((a) => JSON.stringify(a).includes(name) || JSON.stringify(a).includes(id));
+    if (mine) short = String(mine.id ?? mine.shortId ?? short);
+    writeFileSync(join(dir, "gh", "agents.json"), JSON.stringify(mine ?? null));
+  } catch { /* keep the id from --bg's output */ }
+  if (!short) short = id; // fall back to the full session id
+  const logs = run("claude", ["logs", short], dir, 30_000);
+  const link = (logs.stdout.match(/https:\/\/claude\.ai\/code\/[\w-]+/) ?? [null])[0];
+  const stop = run("claude", ["stop", short], dir, 30_000);
+  return { dir, note: "githostd's path: expect it to start, hooks with bridge=true, 2 stops with MARK-1, and a claude.ai/code link in logs", calls: [{
+    label: "bg", texts: [
+      `start(exit ${start.status}): ${start.stdout.replace(/\s+/g, " ").slice(0, 300)}`,
+      `id=${short} link=${link ? link.slice(0, 40) + "…" : "none"}`,
+      `logs tail: ${logs.stdout.replace(/\s+/g, " ").slice(-300)}`,
+      `stop(exit ${stop.status}): ${stop.stdout.replace(/\s+/g, " ").slice(0, 120)}`,
+    ], tools: [], systems: [], stderr: (start.stderr + logs.stderr + stop.stderr).slice(0, 400) }] };
+}
+
 const rcScenarios: Record<string, Scenario> = {
+  "rc-bg": rcBg,
   "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test", "--model", MECH, NO_TOOLS], { plugin: true, init: false }),
+  "rc-prompt": () => rc("rc-prompt", [`Your goal: ${MATH_GOAL}. ${ANNOUNCE}`, "--remote-control", "--name", "githost-goal-test", "--model", SONNET, "--permission-mode", "acceptEdits"], { plugin: true, init: false, promptGoal: MATH_GOAL }),
   "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"], { plugin: false, init: true }),
 };
 
