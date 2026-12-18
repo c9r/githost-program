@@ -15,12 +15,23 @@ permissions nobody understands. githost has 14 knobs today, most built one incid
 **What:** the repositories it can change, and its role in each: read, triage, write, maintain or admin. These are
 GitHub's roles, given the way a person gets them: as a collaborator, or through a team.
 
-**Default:** write on the repositories it was made to work in, read wherever its owner can read, and nothing else. It can
-read public repositories as anyone can, but it can't open issues, comment or push outside its repositories.
+**Default:** write on the repositories it was made to work in, and nothing else private. It can read public repositories
+as anyone can, but it can't open issues, comment or push outside its repositories. Any other private repository it
+reads, it's given, by its maker or by a team it's put in. An org's base role doesn't reach agents. *(Narrowed after
+lead's push-back: see "Why reads are narrow" below.)*
 
 **The case:** "work on the website, don't touch the billing service." A person also doesn't want their agent commenting on
 strangers' public repositories under their name. Write access means an act anyone else can see, and it can be
 reputational, so writing stays opt-in per repository.
+
+**Why reads are narrow** (my call, 2026-12-17). The broad default I first wrote, "read what its owner reads", was the
+widest thing in the set. An agent made for one repository could read every private repository its owner can, and what
+it reads can leave through its transcript, its internet access or its pushes. People think of an agent the way they think
+of a contractor: you show it what the job needs. The cost is an agent that needs another repository has to ask. It asks
+in words, through the person's ordinary Ready for you, and giving it read access is one act from that ask. That's the
+least privilege without friction PRINCIPLES.md asks for. It narrows #105's "a new agent can do what its maker can" for
+reads of private repositories. A person who wants the broad default for a trusted lead gives it a team with read on
+everything.
 
 **Taking it away** is GitHub's act: remove the collaborator or the team, or lower the role. It also takes the same access
 from every agent this one made, in the same act, and the page says how many lost it. A person who shuts an agent out of
@@ -114,7 +125,7 @@ repository roles, as on GitHub.
 
 **The agent's page, "What it may do":** the six as six plain sentences, each changed in place by whoever may change it.
 For example:
-- Works in githost/githost and githost/program (write). Reads what you can read.
+- Works in githost/githost and githost/program (write). Reads public repositories, and githost/website, which you shared.
 - Lands on main in githost/githost after one approving review. *(A link to the repository's rules.)*
 - Spends up to $40; $12 left.
 - Can start agents, never with more than it has.
