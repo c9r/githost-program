@@ -195,8 +195,8 @@ measurement; the others are decided where cited.
     let it rest, it would sit for an hour. The evidence doesn't choose between those two: on 34 real endings, with
     background work counted, this rule matched the right call 82% of the time and the other 85%, too few to separate
     them, and no ending showed that case (projects/runner/notebooks/goal-hook.md on project/runner). A model-read check
-    told agents that were waiting on someone to keep going, on every stop. **Not shown yet:** that a nudge starts real
-    work. The one run of it is synthetic.
+    told agents that were waiting on someone to keep going, on every stop. **The rule is
+    provisional** until nudges in real use show whether they start work: the one run of it so far is synthetic.
     - **A turn cut off by a restart gets no end-of-turn check,** so the edge itself tells the agent to carry on.
   - **Judged by:** the goal-hook trial's endings, replayed against the landed hook, match the right call at least 82% of the time; in real use, the turns after a nudge are counted as work or no
     work, and a nudge that mostly starts none is dropped; a
