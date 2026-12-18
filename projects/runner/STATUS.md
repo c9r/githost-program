@@ -79,7 +79,9 @@ Each worker writes its rows' outcomes in its notebook here.
 
 How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
 runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
-change could break and for the thing being used, not for a full run: a bug on main is fixed in minutes.
+change could break and for the thing being used, not for a full run: gate-green runs the full suites on main, and a bug
+there is fixed there. Run your own checks with the shared `node $CARGO_HOME/../away.ts -- '<command>'`, never a copy: an
+older copy skips the line. Stored data and who can read or do what get more care, since a later fix doesn't undo those.
 
 ## Budget
 
