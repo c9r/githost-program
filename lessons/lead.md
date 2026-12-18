@@ -65,7 +65,8 @@ give it, and the Claude key and login had been given a second one of their own, 
 mechanism per vendor is what githost exists not to be. Before judging a piece correct, ask whether it should be a
 separate piece at all. The lead's first answer repeated the mistake one level up: it pointed keys at githost's own
 saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was that night's
-goal. Look first for the mechanism GitHub already has.
+goal. When githost needs something, look first at whether a mechanism people know already does all of it. That's a way
+to choose what to build, and no reason to take out something githost has.
 Later that day the owner asked for agents' container liveness designed as a product question, and the lead passed
 on, then approved, an idle-sweep exemption for Remote Control plus a notice: one channel special-cased, the opposite of
 what was asked. The lead had relayed the ask as a task and judged the answer by whether it fixed the incident that
