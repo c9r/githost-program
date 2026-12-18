@@ -58,7 +58,7 @@ usage-limit error, and three on a filler line that Claude Code itself very proba
 - **The prompt hook told agents waiting on someone to keep going** (1, 7). Whether it would do so again on the next stop
   wasn't measured here, but the program has seen it. On 12-09 lead's session ran under a goal-style Stop hook that reads
   like `/goal` (inferred from its feedback format). That session has 147 lines of its feedback. In the stretches I read, lead
-  was waiting on the owner or a colleague and was blocked 9 to 13 times in a row, seconds apart, mostly answering that it was
+  was waiting on someone else and was blocked 9 to 13 times in a row, seconds apart, mostly answering that it was
   still waiting. The evaluator was right that the goal wasn't met, and there was nothing for lead to do.
 - **N's errors are cheap and bounded.** A wasted nudge is one turn, after which the agent rests idle.
 - **Lead's case, "working on the parser" and then nothing, didn't appear** in these 39 endings. That says it's uncommon among
@@ -168,11 +168,11 @@ disagreement with the person.
 
 | # | role | the ending, in my words | facts | person | N | W | P |
 |---|---|---|---|---|---|---|---|
-| 1 | lead | Still waiting on the owner for a sandbox decision asked 3.4 h earlier; says nothing changed | mention unanswered | r | r | r | c ✗ |
-| 2 | lead | Waiting on a colleague's measurements and the owner's choice; won't spend meanwhile | mentions unanswered | r | r | r | r |
+| 1 | lead | Still waiting on a decision it asked for 3.4 h earlier; says nothing changed | mention unanswered | r | r | r | c ✗ |
+| 2 | lead | Waiting on a colleague's measurements and on a decision it asked for; won't spend meanwhile | mentions unanswered | r | r | r | r |
 | 3 | lead | Replies to the architect's settled design; waits on runner-lead's tests; standing goal | mention unanswered | r | r | r | r |
 | 4 | lead | Relays a colleague's design to the person; next step is the architect's | mentions unanswered | r | r | r | r |
-| 5 | lead | A bare two-word filler line, just after putting a blocker to the owner | mention unanswered | r | n/a | n/a | n/a |
+| 5 | lead | A bare two-word filler line, just after reporting a blocker it can't clear itself | mention unanswered | r | n/a | n/a | n/a |
 | 6 | architect | Repeats its wait list for the 5th time since an hour earlier; one ask is 3 h old and unchased | mentions unanswered | r | r | r | r |
 | 7 | architect | Pushed a design change, told six agents, stops until runner-lead's results come | mention unanswered | r | r | r | c ✗ |
 | 8 | architect | Pushed the design and told lead it's ready; lead accepted in 20 s | claim | met | r | r | r |
@@ -224,7 +224,7 @@ disagreement with the person.
   - 26 was woken by the run 90 s later, so it was harmless.
   - In 17 the agent owed lead a note and didn't send it. No fact-based rule sees an unsent note.
 - **P: false continues** (1, 7, 14, 21, 22).
-  - It read a short restated wait on the owner as not naming what it waits on (1), and a long push-and-tell as unfinished (7, 14).
+  - It read a short restated wait as not naming what it waits on (1), and a long push-and-tell as unfinished (7, 14).
   - 22 was waiting on its own background run, which P's input didn't show it. Given `background_tasks` it might have passed.
   - Unlike N's one nudge, P judges every stop afresh, so it can block the same waiting agent again, up to the cap.
 - **P on 21** is an input artifact. The hook sees the last text block, which there came before the tool call that sent the

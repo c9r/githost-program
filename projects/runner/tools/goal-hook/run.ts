@@ -1,10 +1,10 @@
-// githost goal-hook test runner, for agent-programs to run with real Claude Code on the owner's login.
+// githost goal-hook test runner: needs a real, signed-in Claude Code, outside the agents' sandbox.
 //
 //   node projects/runner/tools/goal-hook/run.ts            # the -p scenarios (about 15 short runs)
 //   RC=1 node projects/runner/tools/goal-hook/run.ts rc    # only the Remote Control scenarios
 //   node projects/runner/tools/goal-hook/run.ts once-p cap-p   # named scenarios only
 //
-// Everything happens in a fresh folder under the system temp dir; nothing touches the owner's own
+// Everything happens in a fresh folder under the system temp dir; nothing touches your own
 // sessions or settings (user settings are skipped with --setting-sources project,local). It prints one
 // compact JSON summary per scenario to stdout; send that back. Raw output stays in the temp folder,
 // whose path it prints first, and is small.
