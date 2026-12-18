@@ -10,8 +10,7 @@ over piece by piece onto main, judging each against today's design:
 
 - **Taken as built:** the phone Code menu, wrapped diff lines keeping their indent, branch
   search ("Search branches..."), canceled checks counted in the roll-up (gray stop where
-  only canceled checks fail), why a run was canceled (ci migration now **32**: main took 31
-  for job-size), the Releases empty state, the code-box fade and tag chips, and the Overview
+  only canceled checks fail), why a run was canceled (ci migration 0030-cancel-why), the Releases empty state, the code-box fade and tag chips, and the Overview
   and /repos rework (main's /repos already sorted by push; kept main's wording there).
 - **Dropped:** the commit page's weight work (DiffTable, deferred loads). Main has its own
   folding and "Load diff" now. The OnIt rework is the issue page's, which is work-pages',
@@ -30,11 +29,13 @@ over piece by piece onto main, judging each against today's design:
   the filter there is owed: when Repository.refs lands, it takes `query` and the page can
   read it.
 
-**Where it stands (2026-12-18).** The stack is githost proposal/repo-pages/24 at 9b5887711c, and
-goes to main with design's other finished branches through githost's project/design. Not on main yet,
-and the pages haven't been looked at on a running githost yet.
+**Where it stands (2026-12-18).** The stack is githost proposal/repo-pages/24 at 54f28d1ce0, rebased
+on main fda2bceae0. Not on main yet, and the pages haven't been looked at on a running githost yet.
+It lands on its own: it merges with main cleanly, where project/design (which carries the same
+content) has four conflicts in other pages' files.
 
-- Checked on that tip: typecheck, oxlint, web's ui, gaps and budget tests, repo's ci tests.
+- Running on GitHub for that tip: unit, types, fmt, lint, cargo, web, ui and backup (the migration
+  adds columns to ci_runs, so export and restore are in).
 - The first full run (628c0ed690) was red in five suites. Four reds were this stack's and are fixed:
   the status line's byline skip (per line, and a wrapped paragraph too), the ci roll-up test's
   `canceled: 0`, the web mock's `canceled: null` (Actions answered 500 without it, which also failed
