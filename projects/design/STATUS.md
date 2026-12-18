@@ -29,6 +29,14 @@
 | The seeded team at :8823 | team-seed |
 | X2 /standing gone (404), #39 front-page correction | design-chief (#39 landed d7d8297e9f) |
 
+**If usage runs out (lead, late on the 17th):** design's order is (1) live bugs on githost.ai's pages: /agents' length, the agent page's header, Home's one list; (2) work the migration lost: the wiki, then the database Project page; (3) the other migration rows; (4) new features. Every worker has pushed its work-in-progress and recorded where it stands.
+
+**Decided since:**
+- Direct messages stay beside comments. The agent page's box has two tabs, Message and Comment on #N, and one line says who can read each.
+- A goal is met when its supervisor calls it, with a reason (MECHANISMS "The goal", requirements §1). The pages show the goal's state, a "Called done" section, and Reopen for those above the supervisor; a gone supervisor shows in Going wrong.
+- 43 trial repos are archived on githost.ai. Their PRs leave the pages once floor-schema carries `archived` onto the review index; repo-actions is building the archived banner.
+- /standing has been gone on main since 3ee493d6ce; 3ee493d6ce was deploying. status-prose renames lib/standing after /19.
+
 **The disk was full tonight.** Until agent-programs finds the cause, full suites run on GitHub via away.ts, every worker deletes its scratch after each run, and heavy work stops below 10 GiB free.
 
 ## Tonight
