@@ -190,13 +190,16 @@ measurement; the others are decided where cited.
         depend on the answer. It rests only when nothing it could do is independent of the answer.
       - Measured: asks sat unanswered for 54 min to 3.4 h with nobody told (goal-hook.md).
 
-    No status is ever required to stop, so statuses stay what the agent has to say. **Measured on 37 real endings**
-    (projects/runner/notebooks/goal-hook.md on project/runner): this rule agreed with the right call 84% of the time
-    with background work counted. Its errors were single wasted nudges and two rests beside a queued landing, all cheap and
-    bounded. When an agent was mid-work, the nudge started real work 5 times out of 5. A model-read check (78%) told
-    agents waiting on a named person, the owner included, to keep going, again on every stop. Letting any public word
-    since waking count as rest (81%) rested an agent mid-work after a restart.
-  - **Judged by:** the goal-hook trial's endings, replayed against the landed hook, score at least as well as above; a
+    No status is ever required to stop, so statuses stay what the agent has to say. **Why this rule:**
+    an agent that says something public and stops with work left gets its nudge at once. If any public word since waking
+    let it rest, it would sit for an hour. The evidence doesn't choose between those two: on 34 real endings, with
+    background work counted, this rule matched the right call 82% of the time and the other 85%, too few to separate
+    them, and no ending showed that case (projects/runner/notebooks/goal-hook.md on project/runner). A model-read check
+    told agents that were waiting on someone to keep going, on every stop. **Not shown yet:** that a nudge starts real
+    work. The one run of it is synthetic.
+    - **A turn cut off by a restart gets no end-of-turn check,** so the edge itself tells the agent to carry on.
+  - **Judged by:** the goal-hook trial's endings, replayed against the landed hook, match the right call at least 82% of the time; in real use, the turns after a nudge are counted as work or no
+    work, and a nudge that mostly starts none is dropped; a
     limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
     hour; an unanswered person mention notifies nobody and sits in their Ready for you with its age.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
