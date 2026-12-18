@@ -100,8 +100,10 @@ Native githostd against a served githost, the fake harness, on GitHub's machines
 - The socket's commits before those fixes (76fea4fe4c, run 50205076915): 12 of 13 checks passed, among them a start taken
   down the socket with no HTTP take (`asked_at` null), and githostd killed and seen gone in 0.5 s. One failed: "started
   again after the stop" resumed the same conversation, but its transcript didn't show the new turn within 60 s.
-- main without the socket (74d92a8af1, run 50209017681): all passed. So the failure is the socket's, or comes and goes.
-  **Open:** the walk of the branch merged with main, printing githostd's logs, is running.
+- main without the socket (74d92a8af1, run 50209017681): all passed.
+- The same socket commits merged with main (f274afd1d4, run 50209044200): all passed, that check too. Nothing in that
+  merge touches githostd's running code, so the failure comes and goes. **Its cause isn't known**, nor whether main has it
+  too: one pass there doesn't say. The walk of the fixed commit (b3d54897d3) prints githostd's logs if it fails again.
 
 **An idle computer isn't free yet.** githostd reports every 5 minutes whatever happens, and each report writes the runner
 row and its folders. githostd-edge's change drops that for socket holders. The settings page and auth's pick both read
