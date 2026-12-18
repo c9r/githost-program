@@ -17,10 +17,10 @@ and partial copy, is dropped (session migration 0012). agents migration 0010 add
 - the run's compact state, the goal, the stop (at, by, rank, why), usage and budget, pushed by the agent on change
   (session/listed, generation-gated, as before). The push now carries the stop, and StopOps puts, lifts, restores
   and retires all relist.
-- `changedAt`: moves when run, stop, spent budget or readiness change, **never on spend alone** (architect), so
-  spend touches no index.
+- `changedAt`: moves when run, stop, spent budget or readiness change, **never on spend alone**: a
+  working agent spends every few seconds, and this way a spend tick touches no index.
 - `ready` (API `ready_for_you`): a stop stands or the budget is spent, the causes the owner can undo. Notifications
-  will derive "asked of you" from the same causes (architect's rule (b)).
+  will derive "asked of you" from the same causes, so the two never disagree.
 
 Indexes: path, (changedAt, accountId) and (changedAt, accountId) WHERE ready = 1, each partial over live, made rows.
 
@@ -52,14 +52,15 @@ Indexes: path, (changedAt, accountId) and (changedAt, accountId) WHERE ready = 1
 
 That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 
-**The line drawn with team-pages, agent-page and architect.**
+**What's in the row, and what isn't.**
 - The status is joined at the REST route through the Tenant call it already made, so the page costs no extra
   subrequest. It moves into the row in landing 2, through the event fan-out.
 - Subtree counts and subtree spend aren't in the row: a rollup on every push writes once per ancestor (rule 8). The
   page sums what it shows and says so.
 - "Spend today" waits on step 7's hourly usage rows. Until then the row has the total spent and what's left.
 - "Since you looked" for the list is a cookie in the client. A per-view write would break rule 3.
-- An agent's own page reads its own object for the header, not the row (architect).
+- An agent's own page reads its own object for the header, not the row: the object decides, and the row
+  is a copy that can lag it.
 
 **Assumed, not checked.**
 - The name-order list (`listAgents` with `skip`) still pages by OFFSET for GitHub's `page=N`. The new sorts page by
@@ -73,17 +74,19 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 
 ## 2026-12-17 (night): the retell, then landing 2
 
-**The retell** (githost `platform/agents-routes-3` @ 344f4f62b1; gate and walk running, not landed). Landing 1's
+**The retell** (githost `platform/agents-routes-3` @ 4bd0259cc8; its session tests and walk are still to
+finish, not landed). Landing 1's
 session/0012 dropped SessionListed on githost.ai, so an agent that hasn't pushed since has empty listing columns.
 Every dropped field is a copy of the agent's own Account state (read in the code; the live data wasn't checked).
 The owner's list claims the agents on its page that never told their row (OwnedAgent.retoldAt, at most hourly each)
 and queues `agents/retell`, 8 calls a message.
 An agent with no session or budget also has generation 0, so it's asked too.
 
-**Landing 2** (`platform/agents-routes-2` @ a1303394be; it typechecks; its suites, gate and walk have not finished). The row moves to the
-Tenant (`agent_listing`), and agents that exist already are carried:
+**Landing 2** (`platform/agents-routes-2` @ f252d16b6f; it typechecks; its suites and walk are still to
+finish). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
 - The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
-  `listing/fill` message. A fact about an agent still to come fills its row first. Until the last page, agents
+  `listing/fill` message. On githost.ai the most one owner has is 349 of 374 agents, counting the retired
+  (read 2026-12-17), so the first page covers everyone there. A fact about an agent still to come fills its row first. Until the last page, agents
   still to come are missing from the list and creators' counts are short; the last page recounts.
 - Run and spend aren't in the Tenant, so the owner's object asks each agent once (agents/0012, `agents/retell`,
   at the owner's next wake). It replaces the retell landing's ask-on-view. A stopped agent re-sends its grant at the
@@ -99,7 +102,7 @@ Tenant (`agent_listing`), and agents that exist already are carried:
 binds, and auth binds the Tenant). An older Tenant would refuse account/run and account/spend, and the asking
 happens once.
 
-## Queued after landing 2 (platform-head's go)
+## Queued after landing 2
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
   outside it. Needs events-log's REASONS (events-1).
 - Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
@@ -108,14 +111,14 @@ happens once.
 
 ## Next
 
-2. **The row moves to the owner's TenantDomain** (architect's correction: repo never calls auth, and statuses,
+2. **The row moves to the owner's TenantDomain** (repo never calls auth, and statuses,
    landings and feed items already arrive at the Tenant). Plan: the Tenant's ingest keeps `agent_listing` from the
    account stream facts it already gets (created, chain for the path, grant's stop, session moments for the run),
    plus a new account/spend fact (at most every 5 min and on crossings), its own statuses, and the landings from
-   the event fan-out. The Account's listing columns and session/listed go in the same landing. working/idle isn't
+   the event fan-out. The Account's listing columns go in a landing after it, once nothing reads them. working/idle isn't
    kept (31 flips an hour).
 3. ~~Mentions by author with heard~~: dropped. Heard is already on each comment (issues' mention_heard, delivery),
-   and design reads that plus auth's unheard (design-chief, platform-head).
+   and design reads that plus auth's unheard.
 4. The owner's agent feed (received_events, with an actor= filter on its second index) and the reader's cursor.
-   Open items (PRs and issues with checks) sit beside it, fed by the same stream (architect's point 3).
+   Open items (PRs and issues with checks) sit beside it, fed by the same stream.
 5. "Asked of you" = Notifications filtered by the reasons table's column, with actor= done at the route.
