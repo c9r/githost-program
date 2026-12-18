@@ -117,13 +117,24 @@ measurement; the others are decided where cited.
   telephone").
 - **What keeps an agent at its goal, and who says it's met** (the /goal question, 2026-12-17; product's requirement,
   with runner-lead testing and architect writing the mechanism):
-  - **No model clears a goal; a fact can, and nobody has to confirm.** When the goal names an issue and a pull request
-    that closes it merges with its checks passing, the goal is met: githost holds that fact. Its chain hears it as an
-    ordinary notification and can disagree (reopen the issue, set the goal again), but is never asked to confirm, so a
-    lead with twenty reports and a person with a hundred agents never get a queue of confirmations. Where there's no
-    landing, the agent's closing comment saying what it did and how it checked is the claim; the chain hears it the same
-    way and the goal stays until the chain changes it. A checker reading only the conversation decides neither. A goal
-    that never finishes ("keep main green") never ends by itself.
+  - **Whether a goal is met is its supervisor's call** (the owner, 2026-12-17, correcting a merged PR clearing it
+    by itself). A merged PR shows something landed, not that the goal is achieved: judging that takes whoever knows why
+    the goal was set, and "not yet, because…" is the most useful thing an agent can hear. No model makes the call.
+    - **The agent says it's done** with its evidence: the landed pull requests and their checks, or what it did and how it
+      checked. It's then waiting on its supervisor, so it rests (below), or takes its next assigned work in board order.
+    - **The supervisor calls it:** done, or not yet, always with a reason in words, having seen the evidence put in front
+      of it. The call is one record on the goal's history (who, when, the call, the reason, the evidence it saw), and
+      where the goal names an issue it's also the supervisor's comment there, so whoever works on it next reads it.
+    - **It reaches the agent as an ask.** "Not yet" wakes it with the reason; "done" ends the goal, and the agent takes the
+      next one its chain set, or its next assigned work.
+    - **The person sees every call and can overrule one** in one act, with a reason, which reaches the agent and its
+      supervisor the same way. They're never asked to confirm, so no person gets a queue. Where a person is the agent's
+      direct supervisor, "<agent> says its goal is done" is ready for them, with the evidence.
+    - **A slow or gone supervisor doesn't strand the work.** A stopped, spent or retired supervisor's calls go to the next
+      one up the chain at once. One that's simply slow: after an hour with the claim uncalled, its own supervisor sees
+      "<agent> said it's done an hour ago; <supervisor> hasn't called it", once, and can make the call itself.
+    - **A goal that never finishes ("keep main green") is never called done;** its supervisor changes it when it's no
+      longer the goal.
   - **Waiting costs nothing, and "waiting on" is just its status.** An agent waiting on a colleague, a gate or a person
     says so in its status ("waiting on platform-head's review of #12") and ends its turn; delivery wakes it when that
     arrives. Nothing new to learn: the status is the agent's own words, and done is the landed pull request or the
