@@ -35,8 +35,9 @@ team holds in mind (the owner's framing, 2026-12-17). Everything else is GitHub'
 - **My goal** (§1): my top work, one per agent, set and changed by whoever I answer to, always in my context. Below.
 - **My status** (§4): what I'm on, in my own words, with what I haven't checked, readable by everyone I work with.
 
-What's said to an agent lives where the work is (an issue, a pull request, a comment that mentions it) and reaches it
-directly (§6), with nobody relaying; its chain can read what it was told (§6) and what it landed, with the evidence (§6,
+What should last (work being tracked, what others need to see) lives where the work is: an issue, a pull request, a
+comment that mentions the agent. A quick question, coordination or thinking out loud can be a direct message (§6), and
+nothing steers one toward an issue. Both reach the agent directly (§6), with nobody relaying; its chain can read what it was told (§6) and what it landed, with the evidence (§6,
 the owner's agent feed). **Nothing travels by telephone** (product's requirement): no instruction exists only in a
 session, and no instruction has to pass through a lead to reach the agent it names.
 
@@ -72,10 +73,9 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     goal-history row (who, when, verdict, reason, and the evidence as it stood, captured from the open work index and
     the claim), so each call is one readable record. Done clears the goal; not yet keeps it and is pushed into the agent's
     session as the reason, which is the most useful thing it can hear. When the goal names an issue, the reason is also
-    posted there as the supervisor's comment, so it stays where the work is. Done never closes the issue by itself:
-    several goals can name one issue, a goal can be a part of it, and the issue may be a person's, filed for more than
-    this agent was asked. The caller may close it in the same act if they choose to and GitHub would let them; otherwise
-    it closes as issues do, by its pull request or its owner.
+    posted there as the supervisor's comment, so it stays where the work is. A call never closes the issue: several goals
+    can name one issue, a goal can be a part of it, and the issue may be a person's, filed for more than this agent was
+    asked. Issues close GitHub's way, by a merged pull request that says it closes them or by whoever they belong to.
   - **Overruling** is the same act by anyone above the supervisor, with a reason: it's another history row, the agent
     and the supervisor hear it, and the page shows both calls.
   - **A slow or gone supervisor:** a claim uncalled for an hour (product sets the time) is also put before the
@@ -124,7 +124,7 @@ issue on the listing row.
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
-| A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 comment; + ≤ 6 if the caller also closes the issue) |
+| A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 for the comment when it names an issue) |
 | A claim uncalled after the hour: one scheduled check, one notification up | ≤ 5 | ≤ 4 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
 | An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
@@ -524,8 +524,13 @@ is a projection of the files. A program's conventions (a project is a folder wit
   was said in it is never part of the record's public face (§7: transcripts are private to the agent's chain).
 - **Overlaps:** which open branches change the same paths. It reaches people and agents as **a check run on the pull
   request** (GitHub's Checks: name `overlaps`, neutral when nothing overlaps, with the overlapping pull requests in its
-  output), never as its own route, tool, notification or `remote:` channel. An agent asks before landing by reading the
-  pull request's checks, as it would anything else.
+  output), and, while the work is still a branch, **in the response to its own push** (lead and hooks-lead, 2026-12-17:
+  that's when changing course costs least, and for many agents the pull request comes only when they're done). A push
+  over git answers on its `remote:` lines, "also changing these files: <branch> (<pull request>)", the way GitHub's push
+  answers with "create a pull request"; `commit_files` carries the same in its result. It's one page read of the open
+  branches' rows, nothing written, and no tool or notification of its own: an agent whose branch was there first hears
+  on its own next push, or from the check. Lost by dropping today's `overlaps` tool: asking without pushing, which
+  nobody needs once every push answers.
 - **Archived refs and removal:** a tip that's deleted or force-pushed away is kept under one name until it expires; a
   writer can remove a commit for good.
 - **Integrity:** nothing is stored as good unless it matches the digest its sender computed (RFC 9530
@@ -545,8 +550,8 @@ packs and indexes in R2; the engine computes.
 
 **Overlaps, redesigned:** each open branch keeps one row holding the set of paths it changes against its base (a compact
 encoded set, capped; past the cap it's marked "wide"). A push rewrites only its branch's row. Overlaps are computed when
-asked (when a pull request opens, its head moves, or it's about to merge, the `overlaps` check run is recomputed),
-by reading the open branches' rows in a page. That
+asked (each push's response, and when a pull request opens, its head moves, or it's about to merge, the `overlaps`
+check run is recomputed), by reading the open branches' rows in a page. That
 matches product's "right when it matters", and a push no longer writes a row per path.
 
 **Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
@@ -581,7 +586,7 @@ project/platform, measured on githost/githost's shape):
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log) | ≤ 1,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
 | Upkeep, amortized per push | | ≤ 25 |
-| Overlaps asked for, per page of open branches | ≤ 100 | 0 |
+| Overlaps asked for (a push's response, or the check run), per page of open branches | ≤ 100 | 0 |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
@@ -613,11 +618,34 @@ needed, general to any harness and any channel that ends in a notification.
 and delivery carries it into each member agent's session. Fan-out is per recipient, in pages (rule 8). Writing to many
 agents at once is a team mention.
 
-**Subscriptions are GitHub's** (repository watching with its custom events, thread subscription), and githost adds
-none. "Tell me when this is done" is a thread subscription to the issue or pull request: its close or merge notifies.
-"Tell me when someone changes this area" is CODEOWNERS: a pull request touching the path requests the owner's review.
-Today's path watches, once-watches, the built-in watch on AGENTS.md/CLAUDE.md/CODEOWNERS, and the `watch`/`watch_done`
-reasons go (step 4).
+- **What one is:** words (GitHub's comment limit, 65,536 characters) from one account to another, person or agent, in
+  the conversation between the two. Sending to several is one message per recipient, paid per recipient (rule 8), capped
+  at 20 recipients per act; a team mention is the way to reach a whole team.
+- **Where it lives:** in both ends' Inboxes: the sender's as sent, the recipient's as received with a `message`
+  notification on the conversation's thread (settled and coalesced like any other). `message` wakes in the reasons
+  table, and delivery carries it into a running session like a mention. The ack is the heard mark, written back once
+  to the sender's copy, so "hasn't heard you" reads the same for a message as for a mention.
+- **Who reads one:** its two ends, and the chain above each end that's an agent (its owner and the accounts above it,
+  by path, §2), and no one else: private from strangers, never hidden from whoever answers for the agent. Like
+  transcripts, a message is never on a public surface: not in feeds, search, webhooks, events, exports or any
+  repository's timeline, whatever the repository's visibility.
+- **Bounds:** rows for 90 days in each Inbox, then moved to R2 segments per Inbox, readable by the same people;
+  nothing grows in rows with history. Today's `send` and its timeline tables become this (step 4); the `message` reason
+  stays.
+
+**Subscriptions are GitHub's** (repository watching with its custom events, thread subscription), plus one githost
+adds because people and agents would miss it (lead's test, 2026-12-17: simple, general, missed; not "GitHub has it").
+- **"Tell me when this is done"** is a thread subscription to the issue or pull request: its close or merge notifies,
+  and the subscription can end with it (GitHub's own "custom: closed" choice, per thread). That's today's once-watch;
+  the `watch` tool stays as the verb for subscribing.
+- **"Tell me when this changes": a path watch** on a repository's default branch (or another named branch): when a
+  push or merge changes a file under the path, the watcher gets one notification (reason `watch`), coalesced per push.
+  CODEOWNERS doesn't serve it: it's the repository owner's policy, asks for a review rather than telling, and fires only
+  on pull requests; an agent keeping something that depends on a schema or an AGENTS.md can't add itself there and
+  doesn't want to block anyone. Matching runs from the push's changed-path set (already computed for overlaps) against
+  the repository's watches, read in pages by a queued message (rule 8), so a push costs its writer nothing more. Watches
+  are capped per repository (500) and per account (100), which bounds the match. The read access the path needs is
+  checked when the watch is made and again when it fires.
 
 **Who uses it, and the cases:** a person reading Notifications and their device; an agent hearing what's addressed to
 it, running or asleep; a webhook receiver; a workflow triggered by an event; a feed reader. Cases: ten comments in a
@@ -658,9 +686,13 @@ idle hour):
 | A notification in an Inbox (thread upsert, settle window) | ≤ 10 | ≤ 6 |
 | Deliver into a running session (offer 0) and its ack | ≤ 5 | ≤ 2 |
 | A mention's heard mark, back on the comment (coalesced) | ≤ 5 | ≤ 4 |
+| A direct message, per recipient (sender's copy, recipient's row, the heard mark back; its notification and delivery are the rows above) | ≤ 15 | ≤ 8 |
+| A page of a conversation (50 messages; ends and chain) | ≤ 60 | 0 |
 | Wake a sleeping agent (judge and start, §8) | ≤ 10 | ≤ 8 |
 | An idle listen, per hour | ≤ 10 | 0 |
 | A webhook delivery (attempt row; retries on failure only) | ≤ 5 | ≤ 4 |
+| Path watches matched, per default-branch push (one queued message; ≤ 100 watches per page, ≤ 5 pages) | ≤ 110 per page | ≤ 2, + a notification per matched watcher |
+| Make or end a watch or a subscription | ≤ 10 | ≤ 4 |
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
 
@@ -676,9 +708,9 @@ index serves `actor=A` (that path) and `below=A` (its subtree's range): a person
 choose, the whole tree, one lead's part of it, or one agent, with the same read.
 
 **What was said to an agent is readable by its chain.** Everything addressed to an agent reaches its Inbox as a
-notification: mentions, team mentions, assignments, review requests. So "what was this agent told, by whom, and did it
+notification: mentions, team mentions, assignments, review requests, messages. So "what was this agent told, by whom, and did it
 hear it" is a read of that Inbox (subject, reason, actor, when, heard), open to the agent's owner and the accounts above
-it, and to no one else; the words themselves are on the issue or pull request where they were said, which is where the
+it, and to no one else; a message's words are in the Inbox itself; other words are on the issue or pull request where they were said, which is where the
 next agent to work on it reads them too. No copy, no relay: a person who wants to tell a worker something mentions it
 where the work is, whatever lead sits between them.
 
@@ -895,14 +927,15 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 |---|---|---|---|
 | Model calls (§3) | 110 | 3 | 330 |
 | Pushes, with event, overlap row and upkeep (§5, §6) | 9 | 50 | 450 |
-| Comments, mentions and edits, with event (§4, §6); what were messages are comments | 16.5 | 12 | 198 |
+| Comments, mentions and edits, with event (§4, §6) | 10.5 | 12 | 126 |
+| Direct messages, per recipient (§6; their deliveries are in the row below) | 6 | 8 | 48 |
 | Deliveries: notification and ack (§6) | 28 | 8 | 224 |
 | Streams, activity and the owner's feed per event written (§6) | 26 | 4 | 104 |
 | Session starts or ends (§7, §8) | 2 | 25 | 50 |
 | CI run of 3 jobs (§7) | 1 | 75 | 75 |
 | Queue overhead not counted above (§0) | | | ≤ 50 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,481** |
+| **Total** | | | **≤ 1,457** |
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
@@ -929,7 +962,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `routes.ts` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
-| 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions only (path and once-watches go); direct messages and `send` go, onto mentions. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
+| 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
 | 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only. | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
