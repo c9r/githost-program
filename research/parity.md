@@ -24,7 +24,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
 | Issues, pull requests, conversation | collab.md | in progress | | | | | | | | no |
 | People, orgs, agents | accounts.md | in progress | | | | | | | | no |
-| API and git | api-git.md | first pass | ~60 | ~35 | 6 | 4 | | 6 | 12 | no |
+| API and git | api-git.md | complete | 86 | 62 | 8 | 4 | 2 (new) | 7 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
 | Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
 
@@ -66,6 +66,15 @@ repositories are about to be archived and no page shows it.
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
 | accounts: keys (repo Settings › Keys, key asks, the runners page's Claude key) | — | keys / keys-lead | proposed removed, covered by Codespaces/Actions secrets and secret scanning (§9); closes only once those are on main and re-checked |
+| api-git: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform (to assign) | fix |
+| api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered; keep-comments builtin and hooks on host-made commits not exercised | lost | hooks / platform (to assign) | build |
+| api-git: the agent activity feed (what one agent did across repositories), legacy `/api/events` feeds, `notifications/threads/:id/subscription` | lost | notify / platform (to assign) | build in GitHub's shapes (`/users/:u/events`) or remove, naming what covers it |
+| api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (to assign) | build |
+| api-git: search `user:`/`org:` qualifiers (gh `--owner`), search index admin | lost | search / platform (to assign) | build |
+| api-git: CI live feed `actions/events` | lost | ci / platform (to assign) | build or remove |
+| api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
+| api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform (to assign) | fix |
+| api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
 | accounts: Teams, People, Add team | to tag | design / settings-pages | build |
 | collab: Issues empty state | to tag | design / work-pages | build |
 
