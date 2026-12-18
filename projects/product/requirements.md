@@ -350,8 +350,13 @@ own or another's run; a program's workflows.
 - **What started it and how it ended are said in words:** "assigned <issue> by <person>", "started by rule staleStatus in
   githost/program"; ended: done, stopped by you, out of budget, failed and why, never raw harness text.
 - **A failure reaches whoever answers for it,** and one cause that ended many runs is one line.
-- **What a program does when something happens is a workflow it writes,** as GitHub's are, and a push refusal says why,
-  naming the rule, on `remote:` lines.
+- **What a program does when something happens is code it commits, with nothing to register** (PRINCIPLES.md, "The
+  program writes its own workflows"). Two kinds, by whether it needs a machine (runners.md: "if it needs a machine, it
+  isn't a mod"): **a mod** (`.githost/register.ts`) decides and does the small things itself, inline and at once: refuse
+  a push with the reason on `remote:` lines, comment, label, notify, start an agent. **A workflow** (GitHub's Actions)
+  does work that needs a machine: build, test, deploy. Cutting mods to push refusal alone would make every small
+  reaction a machine run, with its minutes and its start time, for a comment. *(Under review by lead, hooks-lead and
+  architect, 2026-12-17; this is product's view.)*
 - **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
   good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
   later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read

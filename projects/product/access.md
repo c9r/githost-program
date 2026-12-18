@@ -139,6 +139,10 @@ sentence that refused it and who could change it. design-chief places this; one 
 
 ## What it replaces, and what goes
 
+**Nothing here leaves main until its replacement is live and covers each case it served** (lead, 2026-12-17: a removal
+needs the owner's ask or a live replacement). The owner asked for a small curated set, which is the ask; the six being
+live is the replacement. Until then the old machinery stays.
+
 | Today (inventory below) | Becomes |
 |---|---|
 | Agent grant (`AgentsGrant`: scopes, repos, refs, paths, expiry, `make_repositories`) | 1, through roles and teams; refs and paths become rulesets and CODEOWNERS (2); expiry goes, since agents are stopped or retired; making repositories is part of the role |
