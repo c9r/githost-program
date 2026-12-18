@@ -1186,6 +1186,9 @@ owners it left out, and the page's first line says so and doesn't say all is wel
    - **Nobody on it for 30 minutes:** the supervisor of whichever agent pushed or merged the commit hears once. The Repo
      reads who made that agent from the directory (one read, passing over anyone retired) and sends an ordinary
      notification to their Inbox, which asks whether they may read the repository.
+   - **A quiet repository has an answer too.** When this ships, each repository works its value out once from the checks it
+     already holds at its default branch's newest commit, in the Tenant's paged pass over its repositories. Otherwise a
+     branch that failed before then, and has had no push since, would show as not known.
    - The value goes to the owner's Tenant, on the repository's row, only when it or the title it shows changes. Home reads
      it with the repositories' names, so it's no call of its own, for the repositories its orders and goals name, at most 20.
 4. **What's ready for them** is an offer: a few things worth opening, from two places.
