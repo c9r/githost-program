@@ -16,7 +16,7 @@ stand-in, not on a real githostd. The instance ran with `GITHOST_RUNNER_ALLOW_UN
 and `GITHOST_TEST_RECEIVERS=1` for the later rows. The first touches none of these rows. The second
 is how the connector's OAuth client document was served (see the connector section).
 
-Status key: **works**, **partial**, **missing**, **never landed**, and **removed** (gone, because the owner asked for it to go, or because something live, named in the row, does everything it did).
+Status key: **works**, **partial**, **missing**, **never landed**, and **removed** (gone for a reason stated on the merits in removals.md or the row: what it was for, who used it, why githost is better without it, and what does the job now).
 
 ## In short
 
@@ -31,8 +31,7 @@ its view tools and 3 views.
   - `issue`: a file issue's board fields are missing.
   - `view_mark_seen`: doesn't work for a stateless 2026 client.
 - **6 removed.** The four decision tools, the connector's `decide`, and the decision view with its
-  tools, all gone because the owner asked for decisions to go; issues, comments, mentions and review
-  requests carry the asks.
+  tools, all gone because issues, comments, mentions and review requests carry the asks.
 - **0 missing, 0 never landed.**
 
 The server's instructions to an agent and to a connector were read too. Neither names a tool that
@@ -72,10 +71,10 @@ four decision tools. The new ones are listed at the end.
 | `edit_comment` (repo, subject, entry, markdown) | tools.ts | works | Now takes `comment` (its id) instead of subject + entry. Edited the comment on #3; `issue` showed the new text. | | collab |
 | `delete_comment` (repo, subject, entry) | tools.ts | works | Now takes `comment`. Deleted the comment on #3; `issue`'s timeline and the page both show 0 comments. | | collab |
 | `promote` (repo, subject, item, title, markdown) | tools.ts | works | On numbered issue #2, "Split this item out" became issue #4 and the item reads "Split this item out (#4)". On file issue #3, the item became `split-the-file-item.md` (#5), whose page shows "Part of Third issue". Still takes the old `subject` (`"2"`, `issue:2` or `file:<path>`) where the other issue tools now take `number`: an inconsistency an agent trips on (`number` is refused). | | collab |
-| `decision` (repo, path) | tools.ts | removed (the owner asked) | Not listed. Removed on Dec 16 with the decision files and pages. Asking and correcting now go through issues, comments, mentions and statuses: an issue, with the person assigned or mentioned, or a review request. | | collab |
-| `ask_decision` (repo, path, title, question, options, recommend, for, means, message) | tools.ts | removed (the owner asked) | Not listed, as above. Instead: open an issue assigned to the person, or mention them. | | collab |
-| `decide` (repo, id, paths, ref): the person's answer on a decision | tools.ts | removed (the owner asked) | Not listed. Instead: the person's comment, or closing the issue. | | collab |
-| `record_reported_decision` | tools.ts | removed (the owner asked) | Not listed. Instead: a comment saying what was decided, by whoever heard it. | | collab |
+| `decision` (repo, path) | tools.ts | removed (a review request, an assigned issue or a mention carries the ask) | Not listed. Removed on Dec 16 with the decision files and pages. Asking and correcting now go through issues, comments, mentions and statuses: an issue, with the person assigned or mentioned, or a review request. | | collab |
+| `ask_decision` (repo, path, title, question, options, recommend, for, means, message) | tools.ts | removed (a review request, an assigned issue or a mention carries the ask) | Not listed, as above. Instead: open an issue assigned to the person, or mention them. | | collab |
+| `decide` (repo, id, paths, ref): the person's answer on a decision | tools.ts | removed (a review request, an assigned issue or a mention carries the ask) | Not listed. Instead: the person's comment, or closing the issue. | | collab |
+| `record_reported_decision` | tools.ts | removed (a review request, an assigned issue or a mention carries the ask) | Not listed. Instead: a comment saying what was decided, by whoever heard it. | | collab |
 | `watch` (repo, id, paths, ref) | tools.ts | works | Path watch `status-watch` on STATUS.md and `projects/alpha/`. When ines changed STATUS.md through the API and pushed a change to `projects/alpha/STATUS.md` over git, one "watch" notification came, naming the watch, the before...after range and both paths. It came about a minute after the change. New modes: subscribe to an issue or PR, or be told once when an issue/PR closes, a commit's builds finish or a run ends. | | notify |
 | `unwatch` (repo, id) | tools.ts | works | Removed `status-watch`; `watches` came back empty. | | notify |
 | `watches` (page) | tools.ts | works | Listed the path watch with its globs. With `repo`, it also lists the issues and PRs the agent is subscribed to and why (author, etc.). | | notify |
@@ -111,8 +110,8 @@ by a client that draws them.
 |---|---|---|---|---|---|
 | `program_status` (repo, brief) | tools.ts (connector) | works | On geo/orbit, as ines's connector: the record (status, plan, projects, notes, branches, activity, what's assigned). The old one's "open and decided decisions" are gone with decisions (see the decision rows). | | collab |
 | `record` for a connector (repo, read: file/tree/history/diff, path, ref, base, head, …) | tools.ts (connector) | works | On geo/orbit: `file` STATUS.md (content and sha), `tree` projects/, `history` (newest commit), `diff` main...project/geocoding (diverged, ahead 2, behind 11, with a page link). | | code |
-| `decide` for a connector (repo, item, choice) | tools.ts (connector) | removed (the owner asked) | Gone with decisions. Instead: the person comments or closes the issue. The new connector has `comment` and `issue` for that. | | collab |
-| `show_decision` + `view_decide`, and the view `ui://githost/decision` | tools.ts, views/decision.ts | removed (the owner asked) | Gone with decisions. Instead: the issue or PR page, a comment, a review. | | collab |
+| `decide` for a connector (repo, item, choice) | tools.ts (connector) | removed (a review request, an assigned issue or a mention carries the ask) | Gone with decisions. Instead: the person comments or closes the issue. The new connector has `comment` and `issue` for that. | | collab |
+| `show_decision` + `view_decide`, and the view `ui://githost/decision` | tools.ts, views/decision.ts | removed (a review request, an assigned issue or a mention carries the ask) | Gone with decisions. Instead: the issue or PR page, a comment, a review. | | collab |
 | `show_for_you` (page), and the view `ui://githost/for-you` | tools.ts, views/for-you.ts | works (its decisions removed with decisions) | Renamed on purpose to `show_open`, with the view `ui://githost/open`; `ui://githost/for-you` is not found. `show_open` gave ines's open items (two assignments and a mention), each with its page. The view drew them as "Assigned …" and "Mentioned …" with their repositories. The old view also listed decisions asked of you, answerable in place: remove, as in the decision rows. Review requests and goals closed are in `show_open`'s description; none were open for ines here to see. | | notify |
 | `show_project` (repo, project), and the view `ui://githost/project` | tools.ts, views/project.ts | works | geo/orbit's projects/geocoding: the status's opening, the plan's outline, board counts (todo 4, doing 2, done 4) with who has what's in Doing, what changed since last seen, and page links. The view drew all of it. Its page link goes to the project's board page, which loads. | | collab |
 | `view_mark_seen` (binding) | tools.ts | partial | With the 2025 handshake (`initialize`, then `Mcp-Session-Id`), `show_project` returned a binding. `view_mark_seen` with it said "marked seen", and the next `show_project` had `seen_at` moved up to the newest change, with "Nothing new since you last looked". | Under MCP 2026-07-28 (stateless, the protocol githost leads with), `show_project` returns `binding: ""`, and `view_mark_seen` is refused ("that view wasn't drawn for this connection"). The old one sealed the binding into the result, so it worked without a session. A 2026 client's view can't mark a project seen. | collab |

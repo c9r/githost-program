@@ -11,9 +11,9 @@ are. Area workers were retired as their files completed; the shared local instan
 
 **What "done" means here.** A row is closed only when it is either on githost main in the new
 patterns and **re-checked by use** on a running githost, on the page people land on and through the API or MCP as an
-agent would, with the githost main SHA it was re-checked at and what was seen; or **removed**, because the owner
-asked for it to go, or because something live, named in the row, does everything it did. Every removal, with what it
-was for and who used it, is in `research/parity/removals.md`. A notebook, a test or a screenshot doesn't close a row. An area is done only when every
+agent would, with the githost main SHA it was re-checked at and what was seen; or **removed**, for a
+reason stated on the merits: what it was for, who used it, and why githost is better without it, naming whatever now
+does the job. Removals are gathered in `research/parity/removals.md`. A notebook, a test or a screenshot doesn't close a row. An area is done only when every
 one of its rows is closed that way.
 
 **Baseline.** githost main `884a0e5a04`, run locally as the split system (`pnpm demo:system`), seeded, signed in as a
@@ -41,8 +41,8 @@ Owners name the row IDs from the area files. Staffing detail (who's on it, what'
 parity-ledger on `project/platform`, keyed by these IDs; status lives here only.
 
 **Kind**: **lost** means the old path had it, or it was built and left behind on a branch;
-**new** means neither path ever had it (a GitHub capability not yet built). Lost comes first: the owner asked for the
-migration to be finished before new features. Archiving is the one new capability taken now, because trial
+**new** means neither path ever had it (a GitHub capability not yet built). Lost comes first, because
+people had it or it was already built. Archiving is the one new capability taken now, because trial
 repositories are about to be archived and no page shows it.
 
 | Rows | Kind | Owner (project / agent) | Outcome proposed |
@@ -72,7 +72,7 @@ repositories are about to be archived and no page shows it.
 | branches #10 (via) | lost | platform / parity-land | land: a program acts under its owner's name every day, and readers can't tell |
 | branches #12 | lost | platform | land, keeping the rule that a status naming an issue shows only to that repository's readers |
 | branches #13 (shut-out list) | lost | platform / access-set | with access-1: lands once a before-and-after over real data shows nobody gains or loses access |
-| branches #17 (decision events) | — | platform / decisions-out | removed: the owner asked for decisions to go; review requests and comments carry the asks |
+| branches #17 (decision events) | — | platform / decisions-out | removed: review requests and comments carry the asks |
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `open_issue` batch filing; `reach` on `comment` and `review_pull_request` | — | platform (platform-head) | gone for good (removals.md): several calls do the first, and githost judges a mention's timing |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
