@@ -210,3 +210,19 @@ team-seed's instance at 390 and 1440, light and dark, and fix on main what that 
 - **An open question:** a reader can answer a request here with a comment review, but Approve and
   Request changes need write. GitHub lets readers approve, and counts only writers' approvals toward
   a required review. Allowing that here means checking what the merge gate counts first.
+
+### Waiting for tests (2026-12-18)
+
+Both branches are on githost, formatted and lint-clean. They wait for room on GitHub's machines, the
+first one first. Nobody has looked at any of it in a browser.
+
+- **fix/review-asks-readers**, on main: the review rule above; the issue page reads who can be assigned
+  beside the conversation (from plat-git/issue-parallel), asked only for someone whose role may assign,
+  so an issue makes the same calls; each agent's status on an issue is one line that opens (from
+  repo-pages/ci-cancel), with plain words in the line and the links in what it opens.
+- **feat/update-branch-button**, on api-green's pull-update-branch, to land right behind it. The button
+  is on the merge box's "Behind" row, which shows where the base requires branches to be up to date. It
+  isn't offered for a fork's head, a protected head branch or a conflict. `viewerCanPushRef` is cautious:
+  someone a protection rule does let push to that branch doesn't see the button either.
+- **To try in a browser:** Reviewers in the sidebar and the review form's "Request a review" on one page;
+  the status lines at 390; Update branch, Rebase instead, and each refusal.
