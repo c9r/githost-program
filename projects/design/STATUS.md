@@ -41,6 +41,16 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 Home is being drawn again from product-head's projects/product/home.md: how the work is going, in words, on the first screen. home-feed builds it. Three whole pages are drawn from one data file ([home-directions/](home-directions/README.md)), by home-feed, team-pages and design-chief, and product-head tests their first screens on readers who haven't seen githost.
 
+## Landing next, in this order
+
+1. Choosing an agent's model and effort (settings-pages), after runner's half.
+2. The wiki (wiki-pages), after platform's half.
+3. Update branch, with its button in the merge box (work-pages), with platform's train.
+4. Deployments and environments (projects-list for the pages, parity-land for the rest).
+5. A repository's Agents tab (machine-page), and changing files in the browser (repo-actions).
+
+Main isn't ready to deploy: the front page's three changed pictures need approval, and its migrations wait for platform's check against the live databases.
+
 ## What the pages are built around
 
 - **/agents and the agent page answer what a person accountable for agents asks:** what's ready for me, what's going wrong, what landed and what it cost, then the team. The bar is in [notebooks/agents-pages.md](notebooks/agents-pages.md).
