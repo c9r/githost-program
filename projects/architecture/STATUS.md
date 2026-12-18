@@ -10,13 +10,14 @@ question (how the Workers and objects are built).
 
 **Where it stands.**
 - **`MECHANISMS.md`: the design, with cost.** The rule; "What it costs, by construction" (eight storage rules and the
-  envelope: ≤ 1,000 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
+  envelope: ≤ 1,500 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
   floor (§0) and ten mechanisms, each with who uses it, its cases, where it lives, its budget per use, its bounds, and
   what it replaces; the envelope summed; the rebuild in twelve steps with owners; departures; what it rests on.
 - **`GAP.md`:** every special case the survey found, by mechanism, with plan and owner. Its rows fall under the rebuild
   steps by mechanism.
 - `liveness.md`: codespace liveness (#145), the worked case for §8.
 - `PLAN.md`: why the order is what it is now.
+- `measured.md`: rows per use as step 1's counter measures them, beside the budgets, with the step that closes each gap.
 - `bounds.md`: every table today's code leaves unbounded or rewrites on a timer, and the step that bounds it.
 - `survey/`: the inventory GAP.md rests on.
 
@@ -28,5 +29,9 @@ question (how the Workers and objects are built).
   agent-hour, which replace the envelope's assumed load.
 - **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep. Asked to check it against rule 7.
 
-**Next.** Take
-row-meter's frequencies when they land; tell lead the design is ready to build from.
+**Accepted** by lead as the program's basis (8e163b8ac). platform-head leads platform and is starting step 3 beside
+steps 1 and 2. My part now: argue each step's design with whoever builds it, and keep this design current as they find
+what it missed.
+
+**Next.** Take row-meter's frequencies into the envelope when they land; check pack-upkeep's design against rule 7; review
+step 3's design with platform-head.
