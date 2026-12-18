@@ -4,22 +4,22 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-- **On githost main, not yet on githost.ai:** "backup: every write checked by its sha256, the copy read back before it
-  counts, every 6 hours" (4893d3dc58 before the history rewrite).
-- **Next, in this order:**
-  1. Done: the backup image is in the registry, tag `src-50da543bbabf3195b3a97768`, @sha256:9715f345…. The tag hashes the
-     image's eight input files, so it holds across the rewrite unless one of them changes.
-  2. The engine deployed alone, with only that image new, at the commit's id after the rewrite: `pnpm selfhost --ref <sha>
-     --only engine --keep-live --keep-images --new-images backup`. A backup records the commit it ran on and a restore
-     deploys that commit, so it has to be one that still exists.
-  3. A run's report read: checksums, what was already there, the read-back, how long it took, and the engine's CPU time
-     hashing the largest pack. Then a second run seen starting on the 6-hour schedule.
-  4. That backup downloaded and restored, then row #32.
+- **On githost.ai since 2026-12-18, its runs not yet read:** "backup: every write checked by its sha256, the copy read back
+  before it counts, every 6 hours" (4893d3dc58). githost.ai's meta gives fda2bceae0, which contains it. gh-engine pins
+  githost-backup@sha256:859f832a…, tag `src-ee793b133fcfe3b836f4027e`, the one images.ts computes at fda2bceae0. It differs
+  from the image tested below only in restore code in scripts/backup.ts.
+- **When the image changed:** the 13:22Z deploy on 12-18 (tagged cf6e22d31165). The one at 12:38Z (e681380be3fd) still
+  pinned the old image. Whether that engine already had the new code, and whether a backup ran in those 45 minutes, isn't
+  known yet.
+- **Commits a backup could name that aren't there:** neither of those two is on any branch of githost's remote. A backup
+  records the engine's commit, so one taken under either tag names a commit that can't be fetched.
+- **Next:**
+  1. Read the runs since that deploy: checksums, what was already there, the read-back, how long it took, and the engine's
+     CPU time hashing the largest pack; and two runs 6 hours apart on the schedule.
+  2. One of those backups downloaded and restored, then row #32.
 - **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
   them; a new Container gets no sha256 from an old engine's HEAD and stops. Either way the backup fails and says so. One
   deploy does both, since the engine starts the image its own Worker version pins. It goes out while no backup is running.
-- **Migrations in that deploy:** none, live 17c83c01a0 to 4893d3dc58. The engine has no migrations, its one workspace
-  import (packages/lib) changed no SQL, and no Durable Object class comes or goes. To be repeated at the new id.
 
 ## The gap on 12-17 was the schedule, not a fault
 No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
