@@ -254,3 +254,8 @@ Order: 2b, commit-cold, tail-stream, prewarm, crypto, 2c.
 
 Unchecked: none of them has been built against today's main, and "merges cleanly" is git's word, not the tests'. What
 prewarming saves is only the time between a push's discovery and its POST; measure it before keeping it.
+
+Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
+again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
+work). prewarm: measure, and delete /warm if it doesn't help. The changelog is corrected on docs/push-cold-start: discovery
+prewarmed up to v0.9.0, and stopped when apps/gateway went.
