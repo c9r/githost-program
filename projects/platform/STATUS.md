@@ -10,7 +10,7 @@ projects/architecture/MECHANISMS.md on project/architecture ("The rebuild, in or
 each step is judged against projects/product/requirements.md on project/product. githost main is served at
 http://127.0.0.1:7711/git/githost.git; push and fetch by that URL (clones whose origin is :7800 are stale).
 
-Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
+Platform's order, first to last (program main STATUS.md):
 1. **Bugs live on githost.ai, and transcript privacy.** Agents' session transcripts are never publicly readable, on any
    surface; only the agent itself, its owner and the chain above it (requirements.md §7; MECHANISMS.md §5, §7). A
    refusal reads as a missing session. transcript-guard (three fixes plus a marker test); api-green's code owners
@@ -26,7 +26,7 @@ Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
 platform-head in a line. Stored data is the careful part: a migration that drops or deletes says what the rows held and
 where they are now (floor-schema builds the check), and githost.ai deploys list every drop.
 - Going: decisions, once a review can be handed on through `requested_reviewers` (work-pages; decisions-out for MCP).
-- Not built, though once used: batch `issues` (several calls in one turn do it), the `reach` parameter on comments and
+- Not built: batch `issues` (several calls in one turn do it), the `reach` parameter on comments and
   reviews (delivery judges; the page's line saying who hears stays), the live CI feed (nothing calls it; the run's page
   has to move by itself, repo-actions checking).
 - Going after its replacement is live and used: the file board, the overlaps tool, `watch_done`, `report_usage`, `/api/*`.
@@ -45,7 +45,7 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
 | 7, 9, 11, 12 | — | in order |
 
 ## Parity rows (platform's)
-Ledger: parity-ledger.md. Lost (built, then left behind) comes before new (no path ever had it), per lead.
+Ledger: parity-ledger.md. Lost (built, then left behind) comes before new (no path ever had it).
 graphql-gh (new worker): gh's GraphQL gaps (repo list, release, label, pr view/status, --search, repo create/edit for an
 org or an agent's owner). parity-land: agent databaseId Int overflow (agent-ids-int; parity-audit's gravest), then the
 gh issue edit label+assignee compare-and-set race. events-log: webhook label/milestone/member/branch_protection_rule
@@ -60,7 +60,7 @@ agent. Unstaffed still: account and org rows, admin memberships, thread subscrip
 with events-log, agent-life and delivery.
 
 ## Order when work competes
-Usage was a false alarm (lead). Order when things compete: bugs live on githost.ai and transcript
+Bugs live on githost.ai and transcript
 privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
 Project page), then mentions reaching agents (delivery), then the rest. See "What leaves main" above.
 Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,

@@ -130,7 +130,7 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | #13 Access by role, the shut-out list goes | with access-1: removing the agent's collaborator row cascades to the agents it made; lands only with a before-and-after over real data | access-set (move from parity-land) | — |
 | #17 Decision events and `handed_from` | decision events go with decisions (the owner asked); `handed_from` stays on REST's timeline | decisions-out; agent-life (`handed_from`) | decisions-out; agent-life-retire |
 | #18 Smaller agent-lifecycle fixes (fund form, ending words, `budget_exceeded_error`) | land | agent-life | — |
-| #19 Stalled agent noticed | **build**: noticing a stalled agent is part of the goal design (lead); not a codespace's state alone | agent-life (with codespaces, runner-lead) | — |
+| #19 Stalled agent noticed | **build**: noticing a stalled agent is part of the goal design; not a codespace's state alone | agent-life (with codespaces, runner-lead) | — |
 | #20 Home feed rework (platform's data half) | build: "ready for you" and stuck agents from the reasons table (MECHANISMS §1, §6); the page is design's home-feed | events-log | events-2 |
 | #21 Notifications redesign (plat-record half) | land platform's half: account notices first, caught-up mark; the page is design's inbox-page | events-log | events-2 ("account notices are ready for you") |
 | #25 /agents refinements (platform's half: an org agent reading colleagues, failed read said) | build the reads the agents pages ask for | agents-routes | — (agents-routes-1 landed) |
@@ -254,17 +254,17 @@ is live and used.
   invite, team member remove, delete team, deleted repositories, repo invitations, team CRUD, legacy session/admin):
   parity-audit exercises; whoever owns accounts fixes. No platform worker holds accounts outside §2.
 - **Admin on another account's org memberships** (step 12, the instance).
-- **Search's `user:`/`org:` qualifiers, `similar` issues, search index admin's removal** (search is dormant).
+- **Search's `user:`/`org:` qualifiers, `similar` issues** (search is dormant).
 - **Issues' `active_lock_reason` and issue templates; `promote` taking `number`; `pull_request` saying auto-merge is on**
   (collab is dormant).
-- **`actions/events`' removal** (ci is dormant; agent-life nearest), **`report_usage`'s removal and plan admission at push**
+- **`report_usage`'s removal and plan admission at push**
   (step 7, budgets), **legacy code reads** (step 11), **#11 user status** (agents-routes nearest), **connector
   `program_status` and `record`**.
 
 ## Notes for platform-head
 
 - **#13 belongs to access-set, not parity-land.** Shut-out and "let back in" change with access-1, which lands only once a
-  before-and-after over real data shows nobody gains or loses access (lead).
+  before-and-after over real data shows nobody gains or loses access.
 - **Rulesets' write API is on access-set's path,** after §2. Ref and path limits stay until their replacement is live
   and used.
 - **decisions-out's queue:** decisions only. Path watches, `set_goal` and the `goal` reason stay; `watch_done` goes after
