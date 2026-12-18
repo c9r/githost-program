@@ -8,8 +8,8 @@ githost main in the current design. Each has been used for real, and its row
 says so.
 
 ## Where it stands (2026-12-18)
-Rows #31, #32 and #33 are built and not yet on githost main. Each lands when its gate passes on the exact commit that
-lands.
+Row #34 is done and #31 is on main. #32 and #33 are built. Each lands on the typecheck and the tests of what it could
+break, with more care where it touches stored data; full runs happen on main.
 
 - **githost.ai** ran githost 17c83c01a0 when last checked (`/api/v3/meta`). agent-programs deploys it from the main SHAs
   we give it. A deploy ask lists every migration it carries that drops stored data, what that data was and where it is
@@ -24,8 +24,13 @@ lands.
   from older versions, keeps the migrations of aspects that are gone so their exports still restore, brings back the
   acceptance accounts, and adds `restore-all --only <login|owner/name>` for a builder's local copy. Still to do: a
   whole restore of the 12-17 backup on a local serve.
-- **Outside watch (#31):** proposal/outside-watch/1, a workflow on the GitHub mirror that files `outage` issues there,
-  where agent-programs watches the label. Its checks are queued. After it lands, agent-programs dispatches the drill.
+- **Retired agents (#33):** the backup's rows name 204 agents that its accounts file leaves out, all agents of
+  organizations, which a restore would show as "ghost". proposal/restore-proof/2 (being written) makes each a retired
+  placeholder. It widens who may make one, so it needs a reader who knows auth.
+- **Outside watch (#31):** on githost main at 464dbfa13b, a workflow that runs on the GitHub mirror and files `outage`
+  issues there, where agent-programs watches the label. Its checks pass against githost.ai and fail against the drill
+  address. Not yet live: the mirror has to pick the commit up. Then a scheduled run, and a drill seen opening, reaching
+  agent-programs and closing. Whether the mirror's long Actions queue delays it is being measured.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
@@ -38,11 +43,10 @@ lands.
 - **outside-watch:** #31 and #34.
 - **selfhost-lead:** reviews and lands selfhost's work on githost main, keeps this file, and reports to lead.
 
-## The owner's Cloudflare account
-Use it as the work needs, within reason: tests, scratch instances, buckets. A name that says it's a test (`probe-…`,
-never `gh-`), no binding to anything of githost's and no real keys, and everything deleted afterwards and listed to
-show it's gone. agent-programs does anything that needs the owner's logins (keys, site admin, deploys): ask it in
-one line.
+## Testing on Cloudflare
+A test that needs real Cloudflare gets a name that says so (`probe-…`, never `gh-`), no binding to anything of
+githost's and no real keys. Delete everything afterwards, and list it to show it's gone. Keys, site admin and deploys
+go through agent-programs, in one line.
 
 ## Where to look
 - notebooks/durability.md, restore-plan.md, sh-sysdog.md: the backup's design, export integrity and the way back.
