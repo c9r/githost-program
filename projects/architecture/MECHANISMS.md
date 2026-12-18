@@ -109,8 +109,8 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
       too; the hour's word to its supervisor catches one that stopped with work left.
     - **A wake-up it set itself** is given to githost with the rest, as the time of the earliest one. The machine may be
       asleep by then, so githost starts the agent at that time if its session isn't running. It has a field of its own:
-      the session's `waitsUntil` means a usage limit and would show as one. A wake-up whose time the harness doesn't give
-      isn't something to rest on.
+      the session's `waitsUntil` means a usage limit and would show as one. Claude Code gives a schedule
+      and no time, so the plugin works the next time out; one it can't work out isn't something to rest on.
   - otherwise, the goal unmet and nothing pending → **one more turn, whatever it said:** "Your goal: …. Keep going, or
     ask whoever you're waiting on";
   - it stops again with nothing pending → it rests, recorded as **idle on its goal, nothing pending** on the listing row
@@ -531,8 +531,13 @@ end. Two checks read it, each where the answer is already being worked out:
   starts it.
 - **If the Tenant can't answer,** the write is refused as any is without a role, and the line waits and is asked about again.
 
+**Whom a block names:** a person, an agent or an organization. An organization's covers the agents it owns, by its id, and
+leaves its people free, which the page says before the press. A person's block covers their own agents; an organization's
+covers its own. They're separate rows, so for someone who also owns an organization, blocking offers to do it there in
+the same step: one more call, to that organization's Tenant, for each one they tick.
+
 **What the act of blocking takes away** goes by the cascade above: one mark, "everything here withdrawn below path P",
-where P is the person's id, which every one of their agents' paths starts with. Roles stop at once, and their rows,
+where P is the person's or organization's id, which every one of their agents' paths starts with. Roles stop at once, and their rows,
 invitations, stars, watches and open assignments here go in pages. Blocking one agent does the same from its own path, so it covers the
 agents it made and leaves its owner alone. A pull request already open from their fork stays, but takes no new commits.
 
