@@ -3,16 +3,20 @@
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
 ## Where it stands (2026-12-18, early UTC)
-- **Row #31, the watch:** on githost main ("watch: githost.ai checked from GitHub every five minutes…"). Not yet seen
-  running on the mirror. A follow-up is on `proposal/outside-watch/2`: a drill's closing comment said githost.ai had
-  been down, three lint errors, and the docs on waiting for a machine.
+- **Row #31, the watch:** on githost main and on the mirror: "watch: githost.ai checked from GitHub every five
+  minutes…" and its follow-up, "watch: a drill's closing says it was a drill…". **Not working yet:** at 02:40Z GitHub
+  showed no runs of it, scheduled or manual, about 20 minutes after the workflow reached the mirror.
 - **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
   3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
   `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** land the follow-up, before any drill, since a drill's comments are public. Then see a scheduled run
-  pass on the mirror, a drill's issue open, reach agent-programs and be closed by the next scheduled run
-  (`gh workflow run watch -R c9r/githost -f drill=true`), and measure how late the schedule runs. Then row #31's text
-  to parity-audit, which writes the parity files.
+- **Next (watch):** see a first scheduled run; if none comes within about an hour, find out why GitHub isn't starting
+  it. Then a drill: its issue opens, reaches agent-programs by the route it will really use, and the next scheduled
+  run closes it (`gh workflow run watch -R c9r/githost -f drill=true`). Row #31 is done only when that has been seen
+  and the watch's waits are short enough to catch an outage of 26 minutes. Its text goes to parity-audit, which writes
+  the parity files.
+- **Open: how agent-programs notices the issue.** The login the program's agents share ran out of GitHub API calls at
+  about 02:40Z. An `outage` label read through it would go unread in such an hour. The public page
+  github.com/c9r/githost/issues?q=label:outage+is:open needs no login and answered while the API refused.
 - **Open fault: the watch can wait a long time for a machine.** See "Waiting for a machine" below.
 
 ## Why it exists
@@ -84,3 +88,11 @@ holds a machine and loops would also avoid the wait, but it would hold one all d
 ordinary run closed it, and the one after did nothing. It showed the closing comment claiming an outage, which the unit
 tests had passed over. Typecheck and type-aware lint of just these two files run in seconds in a scratch folder with
 the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need for GitHub's queue.
+
+## Following the watch without spending the shared API calls (2026-12-18)
+- The public page github.com/c9r/githost/actions/workflows/watch.yml says "This workflow has no runs yet" or lists the
+  runs, with no login. `gh run list -w watch.yml`, read now and then, gives each run's times.
+- Treat a refused call as unknown: a polling check of mine took GitHub's 403 body for a list of issues and reported a
+  drill that hadn't happened.
+- The suites' queue on the mirror fell from 52 runs to 1 between about 02:08 and 02:38Z, once away.ts sent a run only
+  while 2 or fewer were waiting. gate-green can reserve machines if the watch's own runs wait more than about 5 minutes.
