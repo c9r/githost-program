@@ -1,6 +1,6 @@
 ---
-state: todo
-assignees: [runner-lead]
+state: doing
+assignees: [runner-lead, githostd-edge]
 labels: [v8a]
 parent: /projects/product/issues/program-runs-on-githost.md
 ---
@@ -22,3 +22,15 @@ with the same identity, goal and grants, and the record shows who renewed it and
 ## Notes
 
 - 2026-12-13, runner-lead: filed from product's decision.
+- 2026-12-18, runner-lead: built, and not closed yet.
+  - **Works:** renewing from the agent's page and over MCP. The new session gets the same goal, the old one ends with its
+    work kept, and it says who renewed it. parity-record walked both on a served githost with a scripted runner
+    (research/parity/accounts.md on audit/parity), and githostd-edge's walk renewed one with githostd itself and a fake
+    harness.
+  - **Left:** if the runner never answers, the old session stays `stopping` and nothing brings it back. githostd-edge has
+    the fix on `runner/renewal-unanswered`. It lands with or after `runner/owed-answers`, because alone it would let a lost
+    answer stop the new session.
+  - **Left:** the record says who renewed it, not why. The form's "First words" go to the fresh session, so they aren't
+    a reason someone reading the history can rely on.
+  - **Not built:** asking the old session to bring its record up to date first. It was optional; a supervisor can ask with
+    a message before renewing.
