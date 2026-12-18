@@ -151,7 +151,7 @@ waiting for that clone. Estimate: a cold start drops to about 15 s, launch inclu
    A snapshot (`snapshotContainer`, runner-kit's branch) is the other way to make a restore cheap: one restore of the whole
    rootfs instead of a file walk. Measure both against the breakdown and keep the faster.
 4. **The same link across a cold start.** `~/.claude/jobs` is already in the saved home, and githostd's wake already tries
-   `claude respawn` first. Whether respawn succeeds in a new container is unmeasured: the lead's link after c9r's wake today
+   `claude respawn` first. Whether respawn succeeds in a new container is unmeasured: a Remote Control link's behavior after a wake
    would say. I'll test it with a Remote Control session put through a Shutdown, and fix what fails.
 5. **The lease is the person's, and one person's agents reached from the app don't take it from each other.** Today the
    store gives the login to one container at a time (claude_login.rs: a 5-minute lease, renewed every minute). A second
@@ -182,7 +182,7 @@ Sequenced, from the mechanism's side:
 7. **The API reports the agent's machine as a codespace** (states, `idle_timeout_minutes`) under GitHub's shapes, where
    cs-rest is already building Codespaces' REST.
 
-### Across sessions (runner-cloud, from c9r's #145 comment 395)
+### Across sessions (runner-cloud, #145)
 
 A Remote Control link belongs to a Claude conversation. A resumed conversation reconnects to it (Claude Code's docs;
 githostd's wake uses `claude respawn`).
@@ -233,7 +233,7 @@ of calls. None polls across agents.
 **The notice.** It's sent on each change of the fact: reachable → unreachable, a new cause, and back.
 - To whoever made the agent and, for `not-taking`, the senders of the waiting messages who are in its chain, its owner
   or an agent of its owner (rev-auth passed this line). At most 5, from the Account, 1 call each.
-- Reason **`unreachable`**, tier ready for you ("a failure in what you answer for"). There's one thread per agent,
+- Reason **`unreachable`**, shown with what's gone wrong ("a failure in what you answer for"), never as something asked of someone. There's one thread per agent,
   `/agents/<login>#reach`, whose facet is the cause and since.
   - Unreachable: "githost/sh-cfdeploy can't be reached: what's sent to it has waited 5 minutes untaken, though its session
     is running (one long command, or stuck)."

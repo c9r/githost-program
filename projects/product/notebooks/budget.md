@@ -228,8 +228,8 @@ still hold.
   - The agent page's Budget card follows the money rule.
   - The parity anchors in tests/parity move with budget-ops.ts lines. gaps.test.ts catches that, so
     re-point them in any change that moves those lines.
-- **No early stop: githost#14** (`proposal/prod-budget/9`), up for review. The owner's call (through lead
-  and product-head, 15:3xZ):
+- **No early stop: githost#14** (`proposal/prod-budget/9`), up for review. (The reason for
+  choosing this over stopping a little early isn't written down here.)
   - The plugin lets any request go, the main conversation's or a helper's, while anything is left, and
     none once it's spent. The last request, and any already out beside it, can take it a little over.
     Whoever wants a margin sets a lower budget.

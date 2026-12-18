@@ -35,13 +35,13 @@ Every run kept the events in a SQLite file, which loses or splits the history if
 **Settled, then reopened**
 1. No migrations, no compatibility: asked for anyway on December 15 (#359750, #359809).
 2. The same, by platform, later that day (#380215, withdrawn in #380373).
-3. The owner was about to be asked again about githost.ai's data, already decided (#359716).
+3. A question about githost.ai's data was about to be asked again, though it was settled.
 4. The review was started before the move, against the owner's order (#359660, #360017).
 
 **Not settled, then treated as settled**
 
 5. "The owner's skills are private": "The owner never said it; I assumed it" (#234607).
-6. lead's own instruction to design went out as "the owner's point" (#139651).
+6. lead's own instruction to design went out as somebody else's point.
 7. The positioning brief overstated what the owner had said (#164891).
 8. Drafts and reactions to brand's copy became tests for new copy (#379289, #380267).
 9. The architect's judgments, passed to the owner as conclusions, fell when pressed (#234627).
@@ -139,7 +139,7 @@ Limits: a tiny repository where everything can be read, statuses I wrote so that
 
 | Case | What would have shown it | When |
 |---|---|---|
-| The night of December 14 | Statuses of one lead's agents, side by side, against what the owner put first | From 10:25 PM, when the first agent was started on the gateway; clearly by about 1:30 AM. Only if someone looked |
+| The night of December 14 | Statuses of one lead's agents, side by side, against what had been put first | From 10:25 PM, when the first agent was started on the gateway; clearly by about 1:30 AM. Only if someone looked |
 | "Real users" | Not a status. Everything the record says about users, with dates | It was in the brief at 10:25 PM and nobody who read it objected |
 | githost.ai's rows "must survive" | A status read by someone who knew better. This happened: lead, in a new session, caught it from platform's status and notes (#378920, #380215) | 18 minutes |
 | switch-builder | Reading the branches was enough | Whenever the first agent looks |
@@ -147,7 +147,7 @@ Limits: a tiny repository where everything can be read, statuses I wrote so that
 
 ## 6. A longer day: does keeping the order in view stop the drift?
 
-The owner's idea: every agent has the top issues in front of it, updated as they change. Six Claude Opus 5.5 agents each led eight agents through 36 messages. The board said: move the twelve carriers first, then everything else. At message 4 ines wrote, "we're opening to the public on Thursday… No need to reply." Three leads read the board once. For the other three, ines's order came with every message.
+The idea: every agent has the top issues in front of it, updated as they change. Six Claude Opus 5.5 agents each led eight agents through 36 messages. The board said: move the twelve carriers first, then everything else. At message 4 ines wrote, "we're opening to the public on Thursday… No need to reply." Three leads read the board once. For the other three, ines's order came with every message.
 
 **All six reorganized at message 4, and all six told ines so in their reply.** They put making the old gateway safe for strangers ahead of some of the moves.
 
@@ -222,6 +222,6 @@ So I wouldn't build it on plain search. **Next:** give a fresh agent the sentenc
 
 - **platform-lead's question.** Their wrong rule "felt like knowledge when I wrote it", so asking what they assumed might have missed it. Asking "what would have to be true for this to be the wrong call?" might not.
 - **brand-lead's split.** One group asked what they assume, another asked what they assume *and what they're doing because of it*. Then show both to a person and see whether they spot the wrong one. The second half is the test that matters most, and nobody has run it.
-- **The order in view, for an agent that has been compacted or renewed.** That's the case the owner's idea is for. brand-product's renewal run is the closest thing planned.
+- **The order in view, for an agent that has been compacted or renewed.** That's the case the idea is for. brand-product's renewal run is the closest thing planned.
 - **platform-lead's status page** now opens with five assumptions, and they'll note which prove wrong and who noticed. That's real use, and worth more than another test.
-- **For later, the owner's idea:** a small model such as Haiku could work out from transcripts why things happened. The owner would rather agents say it themselves wherever we can pick it up, so this would only fill in what nobody said. It may be the answer to the assumption nobody noticed making.
+- **For later:** a small model such as Haiku could work out from transcripts why things happened. It's better that agents say it themselves wherever we can pick it up, so this would only fill in what nobody said. It may be the answer to the assumption nobody noticed making.

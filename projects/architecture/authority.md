@@ -114,7 +114,7 @@ What RPC gives, and whether it wins:
 - **Raw speed** (no Request or Response objects, no JSON). It hasn't been measured. It would need a
   measured hot path to count.
 
-**Judgment: DOs speak HTTP, through typed clients: the owner's pattern.**
+**Judgment: DOs speak HTTP, through typed clients: the backend skills' pattern.**
 - I keep RPC nowhere by default.
 - If a measured hot path shows the HTTP envelope costs something real, that path may use RPC, with
   the numbers recorded.
@@ -143,7 +143,7 @@ type Access =
 
 **Where the credential is verified:**
 - **The Account Domain** owns token hashes, so it verifies a raw token itself (`Authorization:
-  Bearer`). This is the owner's pattern exactly.
+  Bearer`). This is the backend skills' pattern exactly.
 - **Other Domains** would need a call to Account per request to verify a raw token, and more than
   one when a request touches several Domains. So the Account Domain answers a verification with a
   **sealed credential**:

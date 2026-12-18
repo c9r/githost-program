@@ -44,7 +44,7 @@ fixed once pushed, and githost.ai keeps the objects of refs under `refs/landing/
 Draft. lead announces it program-wide once the switch is made, and land.ts retires on a date given then.
 
 **Landing a change, once main has its queue:**
-1. Push your branch to githost/githost as usual: `proposal/<you>/<n>`.
+1. Push your branch to githost/githost, named for the change, such as `fix/142-login-redirect`.
 2. Open a pull request into `main`: the MCP tool `open_pull_request` (repo `githost/githost`, head your
    branch, base `main`), or `gh pr create`. Say in a line what it does, and who reviewed it.
 3. Its quick gate runs on the pull request (`gate` on `pull_request`: tsc and unit). The queue won't take

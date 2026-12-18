@@ -2,7 +2,7 @@
 
 Read on githost main (`144923edf`) by a reader agent and checked in summary. Paths are relative to
 `apps/gateway/src`. "Core" means the Repo, Account, Registry, Tenant, Inbox, RunnerQueue, Runner and
-Engine DOs, the modules they run, and the queue consumers. This is the owner's reason api and mcp are
+Engine DOs, the modules they run, and the queue consumers. This is the reason api and mcp are
 their own Workers: the port separates every item below.
 
 ## What to separate, ranked
@@ -44,7 +44,7 @@ their own Workers: the port separates every item below.
    - **Where:** 26 tools call `/api/v3/*` and 28 call web `/api/*` in-process (`mcp/tools.ts`,
      `mcp/supervise.ts`), then parse v3 JSON and Link headers (`:322`, `:1227`, `:3590`).
    - **Clean:** there is no MCP protocol in core. The session is sealed, not stored.
-   - **To decide:** mcp is rewritten against RepoService's typed clients (the owner's direction: MCP
+   - **To decide:** mcp is rewritten against RepoService's typed clients (MCP
      doesn't go through the API). Until it is, the mcp Worker depends on api.
 5. **Notification `subject.url` is a v3 API path, and the Inbox's thread key.**
    - **Written at:** `repo.ts:1636-1642,7212`, `repo/decisions.ts:679`, `search/involve.ts:67`,
