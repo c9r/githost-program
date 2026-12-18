@@ -82,8 +82,8 @@ own limit binds only those it starts, and theirs bind further down, each at most
 on Fable with "Opus and below" for what it starts: the lead thinks on Fable, its workers can't, and their workers can't
 either. Leaving it unset means "no more than I run on myself". A model released later isn't on a
 list until someone adds it. A start outside the list is refused with the list and who can change it; githost never
-quietly picks another. **Default:** no limit, so most people never see it; it reads as one sentence beside "May start agents" ("Starts agents on
-Opus and below, at up to high"), not as a seventh control. **The case:** "nobody here uses Fable", said once and holding all the way down, which a budget can't
+quietly picks another. **Default:** no limit, so most people never see it; it reads beside "May start agents" as "Runs on Fable at high. Can start
+agents on Opus and below, up to high." (runner-lead), not as a seventh control. **The case:** "nobody here uses Fable", said once and holding all the way down, which a budget can't
 say: a budget limits how much, not on what.
 
 ### 5. Which secrets it may use
