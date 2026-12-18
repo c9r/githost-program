@@ -9,22 +9,33 @@ measured, and what was decided. Newest first within each part.*
 
 - **agent-life-1** (runner report 0 W): in platform/train-1, which isn't on main yet. Not walked on a page: a runner's
   "last seen" and disk after the change still need a look on a served githost.
-- **agent-life-retire-2** (272c538950): the retire fixes alone, on main's tip. It replaces agent-life-retire, which had
-  the train merged in and would have landed it too. Types, lint, format and rest's suite pass. Its retire shard and
-  notification tests are queued on GitHub. It lands when they pass. No migration, nothing stored dropped.
-- **agent-life-3**: the goal record at the agent's Account (apps/auth/src/goal), its REST routes, client, docs and a
-  `goal` shard that walks it. Types and lint pass; tests are still being run, and the shard hasn't run at all. It was
-  cut from the train, so it has to move onto main alone, like retire. Not in it yet: the `account/goal` fact.
-- **Next, in order:** land both; then `/goal/turn` and `/goal/rest`; the `account/goal` fact; run transitions; the
-  transcript append's third row; parity rows #9, #18 and #19.
+- **fix-retire-hand-back**: the retire fixes alone, on main. Types, lint, format and rest's suite pass. Its retire shard
+  and notification tests are queued on GitHub. It lands when they pass. No migration, nothing stored dropped.
+- **agent-goal**: the goal record at the agent's Account (apps/auth/src/goal), its REST routes, client, docs and a `goal`
+  shard that walks it. Types, lint and format pass. Its shard and auth's and api's suites are queued on GitHub. One
+  migration, two new tables, nothing dropped. Not in it: the `account/goal` fact.
+- **agent-goal-rest**, cut from agent-goal: `POST /goal/turn` and `POST /goal/rest` (below), written, tests being run.
+- **Next, in order:** land those; the `account/goal` fact; run transitions; the transcript append's third row; parity
+  rows #9, #18 and #19.
+
+## A turn's end, at the agent's Account
+
+Only the agent itself may say either.
+- `POST /goal/turn {nudged: {usedTool} | null}` answers `{goal: {sentence, issue, version, state} | null}`. A plain turn
+  writes no row. A nudge is counted on the live session's row, and an idle goal goes back to working.
+- `POST /goal/rest {version, as, on, personOnly, wakeAt}` (wakeAt in ms) answers 204. The rest is one JSON column on the
+  live session's row (`Session.rest`), since nothing queries inside it. Said again unchanged it writes nothing, so its
+  `at` is when it began. Idle and stalled move a working goal to idle and tell whoever set it. Another version of the
+  goal changes nothing.
+- **wakeAt** isn't `waitsUntil`: ending.ts reads any `waitsUntil` as a Claude usage limit. It queues `session/rested`,
+  whose message id the rest keeps, so a newer rest deletes it. It wakes only an asleep session; a running one still has
+  the harness's timer. A spent budget drops the wake, because funding the agent wakes it. On a usage limit, the limit's
+  reset wakes it.
+- **Assumed, not checked:** an idle agent that takes another turn and stops again is worth telling the setter about
+  again. If two agents end up answering each other's notices, that's the place to look.
 
 ## Promised to others, not built
 
-- **hooks-goal**, at the agent's Account: `POST /goal/turn {nudged?}` gives {sentence, version, state} and counts nudges
-  on the live session's row. `POST /goal/rest {version, as, on, person_only, wake_at}`: idle or stalled moves the goal's
-  state and tells whoever set it once; waiting keeps what it rests on. An older version is ignored.
-- **wake_at** gets a column of its own: ending.ts reads any `waitsUntil` as a Claude usage limit. The wake goes through the
-  same check as any other, so a spent budget or a usage limit still holds it.
 - **agents-routes**, with the run transitions: an optional `about: {kind, id}` on a run (the repository of a failed fetch,
   once githostd sends it as a field), and the cause waiting-for-answer, after an hour resting on a person alone, with
   one message to the supervisor.
