@@ -182,3 +182,52 @@ Checked, on GitHub's machines:
 The flood test in the same file ("goes ahead of a flood") failed now and then for another reason: the object's own alarm
 took the reclaim message while the test was driving the queue by hand. The test now deletes that alarm first, and passed
 20 times out of 20.
+
+Landed on githost main as 0990915469 (platform-head, 2026-12-18), as one commit.
+
+## Step 2b: the roots log (2026-12-18, not landed yet)
+
+Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
+what changed.
+
+- **The log.** Triggers on every table that holds a root (refs, kept_tips, pulls, merge_queue_entries, decisions,
+  releases, made_objects, commit_removals) write each changed id to `pack_roots_changed`. They're triggers so that no
+  write path can leave one out. A migration that rebuilds one of these tables drops its triggers: roots-log.test.ts
+  fails if a root table has none.
+- **The fold.** A job about to start folds the log into `pack_roots`, 512 changes a page, and deletes what it folded.
+  That's the prune: the log holds only what changed since the last job.
+- **The swap** asks the log whether a root moved, instead of comparing every root.
+- **The engine** gets the last full list in R2 plus the changes since. A new full list is stored once the changes pass
+  an eighth of the roots (at least 512, at most 4,096).
+- **The first sync** walks the roots there already are, with a cursor, at most 4,096 a step.
+
+Measured with the same simulated hour as 2a (148 pushes):
+
+| | 2a | 2b | 2b, a quarter of the roots |
+|---|---|---|---|
+| Rows read an hour | 2,364,552 | 70,267 | 70,262 |
+| Rows written an hour | 3,749 | 4,417 | 4,417 |
+| Read per rewrite (swapped / refused) | 53,441 / 44,306 | 1,653 / 1,220 | 1,655 / 1,220 |
+| Read per scan | not noted | 1,412 | 1,406 |
+
+Reads no longer grow with the roots. A push writes 17 rows in the harness, about 4.3 of them the log's. (An earlier
+figure, 1,194 rows read a push against 514 on the smaller repository, was the harness updating pulls without their index.)
+
+First sync of 20,000 roots: steps of 4,096 roots read about 24,600 rows and write about 12,300. The last step read
+161,838 and wrote 30,884, because it also stores the first full list. 200,000 roots took 2 alarms in one run and 4 in
+another: an alarm runs as many steps as it has room for, so it isn't one page an alarm.
+
+What went wrong on the way, worth knowing for any trigger:
+
+- **`rowsWritten` counts what triggers write.** `expireKept` used it as the number of kept tips deleted. With the log,
+  a pass of 500 read as 1,000, not a full page, so an ask to remove 1,201 tips stopped with 701 left. refs.test.ts caught
+  it. It now counts the rows returned. The other uses on these tables only ask whether it's above zero.
+- A step bounded by pages (8) rather than rows needed two steps for an empty repository, since there are 14 root
+  queries.
+- A rewrite already running when 2b deploys has no log of the pushes since its start, so with no base the swap takes
+  the roots as moved.
+
+Open:
+
+- Storing a full list reads every root in one alarm, for one R2 put.
+- Not tried on a copy of real data yet, and not walked.
