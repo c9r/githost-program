@@ -39,7 +39,8 @@ Each worker writes its rows' outcomes in its notebook here.
 - **In review soon:** runner/own-1 (socket push, silent death, stale opening, size) and runner/githostd-edge-1
   (reports on change, transcript at turn ends kept beside the 30 s live upload, holds put to sleep and reported
   waiting/<cause>). Each waits on a walk against serve:system.
-- **Model and effort (first among new work; asked for by the owner 2026-12-15):** model-choice, building, nothing landed.
+- **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
+  needed, a cheaper model where it isn't. model-choice, building, nothing landed.
   What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
   own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
   high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
@@ -56,4 +57,4 @@ runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go 
 
 ## Budget
 
-$478 from lead ($228, then $250). own-runner $60, githostd-edge $55, cold-start $45, goal-hook $30, own-transcripts $45, model-choice $45.
+$478. own-runner $60, githostd-edge $55, cold-start $45, goal-hook $30, own-transcripts $45, model-choice $45.
