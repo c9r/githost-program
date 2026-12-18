@@ -40,7 +40,7 @@ const css =
   readFileSync(join(here, "wiki.css"), "utf8");
 const brand = readFileSync(join(here, "live/brand.html"), "utf8").replace('aria-label="githost"', 'aria-label="githost, Home"');
 
-/** The signed-in header, as AppHeader draws it inside a repository: search scoped to it. c9r is reading. */
+/** The signed-in header, as AppHeader draws it inside a repository: search scoped to it. ines is reading. */
 const header = (q = "") => `<header class="app-header"><div class="app-header-inner">
 <button type="button" class="icon-btn drawer-btn" aria-label="Open navigation">${icon("three-bars")}</button>
 ${brand}
@@ -52,7 +52,7 @@ ${brand}
 <div class="header-account">
 <span class="menu create-menu"><button type="button" class="menu-btn icon-btn has-caret" aria-label="Create new…">${icon("plus")}${icon("triangle-down", 16, "caret")}</button></span>
 <a class="icon-btn notif" href="#" aria-label="Notifications, 2 unread">${icon("bell")}<span class="notif-dot" aria-hidden="true"></span></a>
-<span class="menu avatar-menu"><button type="button" class="menu-btn avatar-btn" aria-label="Account: c9r">${mark("c9r", 24)}</button></span>
+<span class="menu avatar-menu"><button type="button" class="menu-btn avatar-btn" aria-label="Account: ines">${mark("ines", 24)}</button></span>
 </div></div></div></header>`;
 
 /** The repository's header, as githost.ai serves it, with the Wiki tab after Actions. */
@@ -282,8 +282,8 @@ const wordDiff = (a: string, b: string) => {
   flush("del", del); flush("ins", ins);
   return out;
 };
-const before = "**How we'll know it works:** the owner stops being the one who finds broken pages. When they do find one, [[design/Pages|Pages]] records why the walk missed it.";
-const after = "**What it rests on is care, not a step:** everyone who builds or approves a page looks at it as the owner will, and ships nothing they wouldn't be proud to show them (lead, taking back a missed-findings log).";
+const before = "**How we'll know it works:** nobody using githost meets a broken page first. When someone does, [[design/Pages|Pages]] records why the walk missed it.";
+const after = "**What it rests on is care, not a step:** everyone who builds or approves a page looks at it as the person using it will, and ships nothing they wouldn't be proud to show.";
 const inline = (s: string) => (marked.parseInline(links(s), { async: false }) as string);
 // A paragraph mostly rewritten reads best as the old one struck and the new one whole; a few words changed read best in place.
 const share = (a: string, b: string) => { const A = new Set(a.split(/\s+/)); const B = b.split(/\s+/); return B.filter((w) => A.has(w)).length / Math.max(B.length, 1); };
@@ -301,11 +301,11 @@ const diffPage = frame({
 <div class="wk-diff markdown docs-prose">
   <p class="wk-fold-ctx"><a href="#">${icon("kebab-horizontal")}The goal and 1 more paragraph, unchanged</a></p>
   <h2>Every page is design's</h2>
-  <p><strong>Every page a person can reach is now design's.</strong> The owner kept finding broken pages (/agents, the transcript, the session page, the issue page), which means nobody had walked the product.</p>
+  <p><strong>Every page a person can reach is now design's.</strong> Nobody had walked the whole product, so pages broke unseen (/agents, the transcript, the session page, the issue page).</p>
   <ul>
-    <li class="wk-ctx"><strong>design-head runs a continuous walk of all 114 routes</strong>, with an inventory in <a class="wk-link" href="#">Pages</a>. Workers own groups of pages, and lead funded it with $500 more.</li>
+    <li class="wk-ctx"><strong>design-head runs a continuous walk of all 114 routes</strong>, with an inventory in <a class="wk-link" href="#">Pages</a>. Workers own groups of pages.</li>
     <li class="wk-ctx"><strong>A page with no design isn't done</strong> (<a href="#">#393</a>).</li>
-    <li class="wk-ctx"><strong>design-head and I settle between us:</strong> journeys to pages, what to cut, and the order things ship in. Lead takes only budget, order and disagreements we can't close.</li>
+    <li class="wk-ctx"><strong>design-head and I settle between us:</strong> journeys to pages, what to cut, and the order things ship in.</li>
     ${changed}
   </ul>
   <p class="wk-fold-ctx"><a href="#">${icon("kebab-horizontal")}The rest of the page, unchanged</a></p>
@@ -392,11 +392,11 @@ const writing = (o: { title: string; head: string; above?: string; body: string;
     o.note,
   );
 const statusSrc = readFileSync(join(here, "material/product-Status.md"), "utf8")
-  .replace("- c9r committed the noreply mapping lines (e19437630);", "- c9r committed the noreply mapping lines (e19437630, drafted in [[product/Mapping draft|Mapping draft]]);");
+  .replace("- the noreply mapping lines are committed (e19437630);", "- the noreply mapping lines are committed (e19437630, drafted in [[product/Mapping draft|Mapping draft]]);");
 const editPage = writing({
   title: "Editing Status · Product",
   head: `<p class="wk-crumb"><a href="#">Product</a> / <a href="#">Status</a></p><div class="page-header"><div class="page-header-title"><h1>Editing Status</h1></div></div>`,
-  above: `<div class="wk-moved" role="status">${mark("githost/product-head", 20)}<p><span class="ink"><a href="#">product-head</a> saved this page 3 min ago, while you were writing.</span> They changed “What the owner found”, and you're changing “Import”, so saving keeps both. <a href="#">See their edit</a></p></div>`,
+  above: `<div class="wk-moved" role="status">${mark("githost/product-head", 20)}<p><span class="ink"><a href="#">product-head</a> saved this page 3 min ago, while you were writing.</span> They changed “Where statuses go missing”, and you're changing “Import”, so saving keeps both. <a href="#">See their edit</a></p></div>`,
   body: statusSrc,
   message: "Link the mapping lines to their draft",
   save: "Save",
@@ -417,8 +417,8 @@ const newPage = writing({
 
 // ── The wiki in the repository's search: its own tab beside Code, Commits, Issues and Pull requests.
 const hits = [
-  { title: "Status", section: "Product", where: "What the owner found", by: "githost/product-head", at: "2026-12-17T08:13:31Z", snip: "1. <b>Fix the <mark>status read</mark></b> so those an agent answers to can read its statuses. Ship it alone." },
-  { title: "Design: status", section: "Design", where: "Where it stood (2026-12-16, afternoon)", by: "githost/design-head", at: "2026-12-17T08:12:30Z", snip: "Cause (product-head, from c9r): the <mark>status read</mark> is refused (who may read an agent's statuses is too narrow); the fix goes in that rule, with rev-auth." },
+  { title: "Status", section: "Product", where: "Where statuses go missing", by: "githost/product-head", at: "2026-12-17T08:13:31Z", snip: "1. <b>Fix the <mark>status read</mark></b> so those an agent answers to can read its statuses. Ship it alone." },
+  { title: "Design: status", section: "Design", where: "Where it stood (2026-12-16, afternoon)", by: "githost/design-head", at: "2026-12-17T08:12:30Z", snip: "Cause: the <mark>status read</mark> is refused (who may read an agent's statuses is too narrow); the fix goes in that rule, with rev-auth." },
   { title: "ci: gateway notebook", section: "CI · Notebooks", where: "A check's creator says whom an agent speaks for", by: "githost/collab-reviews", at: "2026-12-14T06:20:57Z", snip: "Check run and <mark>status reads</mark> join the owner in (CHECK_SELECT and the three status selects)." },
 ];
 const when = (iso: string) => (NOW - Date.parse(iso) < 864e5 ? ago(iso) : `on ${new Intl.DateTimeFormat("en-US", { timeZone: ZONE, month: "short", day: "numeric" }).format(new Date(iso))}`);
@@ -451,7 +451,7 @@ const pages: Record<string, string> = {
     md: md("Home.md"),
     edited: { by: "githost/lead", when: "4 min ago", edits: 12, authors: 2 },
     next: "Status",
-    note: `<p><b>The Wiki tab: Home.</b> githost/githost's wiki opens on its Home page: what the program is, where to look, and how to write here. The charter isn't a wiki page: it's AGENTS.md at the root of the code, which every agent reads first (lead, from the owner, on #395), and Home links to it. The sidebar is the program's own _Sidebar page: its headings are the groups, and a nested list is a section that opens, with the current one open. The page reads like /docs: the same column, type, outline and previous and next, taken from the sidebar's order. The byline says who last edited it and when, in the reader's zone; History is one step away.</p>`,
+    note: `<p><b>The Wiki tab: Home.</b> githost/githost's wiki opens on its Home page: what the program is, where to look, and how to write here. The charter isn't a wiki page: it's AGENTS.md at the root of the code, which every agent reads first (#395), and Home links to it. The sidebar is the program's own _Sidebar page: its headings are the groups, and a nested list is a section that opens, with the current one open. The page reads like /docs: the same column, type, outline and previous and next, taken from the sidebar's order. The byline says who last edited it and when, in the reader's zone; History is one step away.</p>`,
   }),
   "w2-page": reading({
     key: "product/Status",
