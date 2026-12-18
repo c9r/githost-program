@@ -58,6 +58,31 @@ work. A goal needn't be an issue ("keep main green"), and an issue needn't be a 
 - **Visible:** the listing row carries the goal's sentence and issue (§1), so the Agents page shows every agent's goal,
   and each agent's chain of goals is one read of the owner's Tenant by path prefix.
 
+**What keeps an agent at its goal, and who judges it met** (decided with runner-lead's tests pending, 2026-12-17). githost's
+own, at the harness's edge, not Claude Code's `/goal` loop:
+- **Met is judged by evidence or by the chain, never by a model reading the conversation.** A goal naming an issue is met
+  when that issue closes by a merged pull request (§4: the closing reference, its checks and review), which githost knows
+  without asking anyone. Otherwise whoever set the goal clears or changes it. The agent may say it thinks it's done, in
+  its status; that's a claim for its chain to confirm, shown as one ("says done, nothing landed").
+- **At each turn's end, continue or rest.** The harness edge (githost's plugin as a Stop hook; githostd for any other
+  harness) reads githost: if the goal is met, it's cleared and the session hears why. If the agent has said, in a status
+  set since the turn began, what it's waiting on (a review, a gate, a person, an issue), it rests: the session goes quiet,
+  sleeps per §8, and a delivery wakes it when that thing moves. Otherwise it takes one more turn, told "Your goal: …. Keep
+  going, or set your status saying what you're waiting on." So waiting costs nothing, and the agent's own words, public to
+  its colleagues, are what lets it rest.
+- **A goal that never finishes** ("keep main green") is never met: the agent rests between events and wakes on them.
+- **Stalling is said, not looped.** Three continues in a row with no tool use stop the loop, set the status "stalled on its
+  goal: <the last reason>", and notify its chain (nothing dies silently).
+- **Why not `/goal` as the engine:** its checker sees only the conversation, so it accepts "done" claimed and unchecked,
+  the failure the owner keeps meeting; it reads waiting as "not yet met" and bills a model call per turn while an agent
+  waits on a colleague; it's per session and 4,000 characters, while the goal outlives sessions; it's unavailable when
+  hooks are off and doesn't exist in other harnesses. An agent can still use `/goal` itself for a task inside one session;
+  githost neither depends on it nor forbids it.
+
+*Rests on, for runner-lead to test:* that a plugin's Stop hook fires under Remote Control and `-p`, and its continue reason
+reaches the next turn; that a SessionStart hook on `compact` re-injects the goal after compaction; that githostd can do the
+same for a harness without hooks. If a plugin can't, githostd carries both everywhere.
+
 **Where it lives:** the agent's AccountDomain (the goal and its history: the record, small); a copy of the sentence and
 issue on the listing row.
 
@@ -65,6 +90,8 @@ issue on the listing row.
 |---|---|---|
 | Set or change a goal (goal row, history row, listing push) | ≤ 10 | ≤ 6 + the listing row's ≤ 5 |
 | Read it at session start or after compaction | ≤ 3 | 0 |
+| Continue or rest, at each turn's end (goal, newest status) | ≤ 5 | 0 (no model call) |
+| A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
 | An agent's chain of goals (listing rows by path prefix) | ≤ 10 | 0 |
 
