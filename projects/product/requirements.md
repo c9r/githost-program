@@ -362,13 +362,17 @@ own or another's run; a program's workflows.
   agent-programs, 2026-12-17; runner-lead owns how). Nothing uploads before the transcript guard and its test are live.
   - **Only an agent's sessions.** The ones running as a githost agent, never the person's other Claude Code sessions on
     the same machine.
-  - **Said once, plainly, when an agent first connects from a machine,** in the plugin and on the agent's page: what goes
-    up (the conversation, including what the agent read and what its commands printed), who can read it (the person and
-    the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like the commits it
-    explains, until they delete it), and how to keep it on the machine instead.
-  - **One choice per agent, on by default:** "Keep its transcripts on githost" or "only on its machine". On is the
-    default because every act links to its session and that promise needs the transcript. Off is honored without
-    friction, and the links then say "kept on its machine".
+  - **Nothing uploads until the person has seen it and chosen** (lead: an agent often first connects headless, or
+    started by another agent, with nobody watching, so a message printed in a terminal doesn't count). The first time
+    any of a person's agents connects from a machine, "Transcripts from <machine>" is ready for them on githost, saying
+    plainly what goes up (the conversation, including what the agent read and what its commands printed), who can read
+    it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
+    the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
+    Until they answer, transcripts stay on the machine and the agent's links say "on its machine, waiting for you to
+    choose"; nothing is lost, and the upload of what's waiting starts only once they say yes.
+  - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
+    page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
+    its session and that promise needs the transcript; "only on the machine" is honored without friction.
   - **Secrets are scrubbed on the machine before anything leaves,** always: githost's token formats, known key patterns,
     held-back stand-ins and the values of secrets githost gave the agent. It isn't a setting.
   - **A person can delete any session's transcript for good,** from the session page, and it's gone from every surface.
