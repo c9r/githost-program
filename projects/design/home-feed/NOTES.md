@@ -9,12 +9,14 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
   out of the feeds; the repo route for which Projects issues are on; Home on the one list
   (lib/ready.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
-- The two repo tests (replication, projects-domain) pass on GitHub, from before the last rebase. The
-  first typecheck found four errors, all in home/read.ts: an array of reads widened UNREAD's unique symbol
-  to `symbol`, so `=== UNREAD` didn't narrow; the array's type is written out now. Parity rows A-253 and
-  A-566 (who may read decisions over REST) cited Home's own filter; they cite packages/rest's
-  decisions.ts, which enforces it. Running on GitHub: the full typecheck with the Astro pages, lint, the
-  web unit tests and test:web. `astro check` doesn't run on TypeScript 7; `pnpm typecheck` covers the pages.
+- On the branch as rebased on 2026-12-18, the small unit tests and the parity record pass here. The full
+  typecheck with the Astro pages, lint, the web unit tests, the two repo tests (replication,
+  projects-domain) and test:web are in line at GitHub. `astro check` doesn't run on TypeScript 7;
+  `pnpm typecheck` covers the pages.
+- **This is a step, not the Home that projects/product/home.md describes.** It still differs: "Show all N"
+  gives a count and the order is by age, where home.md wants neither; "since" moves only on "I'm caught
+  up"; there's no first line on how the work is going, and no going wrong, results or cost. Those need the
+  reads agents-routes, events-log and floor-schema are building. The count goes first, as it needs none.
 - **Next:** fix what that run finds, land on main, send team-pages the SHA (they switch /agents to
   readyList and take "Ask to rebase" on Going wrong's conflict rows), then look at Home on team-seed's
   :8823 at 390 and 1440, light and dark. Sign in there with `node scripts/demo-signin.ts
