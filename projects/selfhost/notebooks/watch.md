@@ -1,52 +1,54 @@
 # The watch: seeing githost.ai down from outside it
 
-*(sh-watch; a notebook, newest last. Where it stands is at the top.)*
+*(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
-## Where it stands (2026-12-17)
-- Built and tested on branch `proposal/sh-watch/1` of githost/githost: `.github/workflows/watch.yml`,
-  `scripts/watch/watch.ts` (+ test, 14 passing), `docs/selfhost/watch.md`. Not on main yet, not live.
-- Live means: on main, so on the mirror github.com/c9r/githost, where the schedule runs.
-- Not yet: the drill end to end (needs someone signed in to github.com to dispatch it), the instance-side
-  token (`GITHOST_WATCH_TOKEN`), the routing to whoever can act (agent-programs' answer, via lead).
+## Where it stands (2026-12-18, early UTC)
+- **Row #31, the watch:** rebuilt for today's design on githost branch `proposal/outside-watch/1`
+  (`.github/workflows/watch.yml`, `scripts/watch/watch.ts` + test, `docs/selfhost/watch.md`). Not on main yet.
+  Next: tsc/fmt/lint on GitHub (away.ts), review and land, see it on the mirror's schedule, then the drill,
+  dispatched by agent-programs.
+- **Row #34, one event per merge:** main already covers it, by `7c14194049` (12-17), and githost.ai runs a version
+  that includes it (meta said 3ee493d6ce at 01:2xZ). Not yet seen with a real merge on githost.ai: waiting on
+  agent-programs for a githost.ai identity that can merge in a scratch repo (or for it to make the merge).
 
 ## Why it exists
-17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it saw. An instance that refuses everything can't tell anyone,
-and every agent here talks only through it.
+17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
+everything can't tell anyone.
 
-## Decisions
-- **Where it runs: GitHub Actions on the public mirror.** It must share nothing with the Cloudflare account
-  (the outage was account-wide), so a Worker cron on the same account is out. A
-  third-party monitor or another account is a reserved call (outside the owner's accounts, or billed). The
-  mirror is the owner's own, public (Actions free), issues on, and gets main as it moves (checked: same tip as
-  main at 18:03Z). GitHub's own answer to this is a status page plus alerting; an issue per incident is the
-  GitHub-native shape of that (Upptime's pattern), and Pages can come later.
-- **What counts as down:** four checks, all must pass, each failure retried twice 45 s apart. `/api/v3/meta`
-  alone wouldn't have caught today (it touches no DO, I believe: unverified), so a public repository read
-  (`/api/v3/repos/githost/githost`) and git's `info/refs` are in. A 200 that isn't the expected body fails
-  (a parked domain or an error page).
-- **The record:** one issue labeled `outage` on the mirror per outage, closed with the window. Public without
-  sign-in: the status page until Pages. On githost/program too (selfhost-lead's ask: agents find it in the
-  record), opened as soon as the instance's API answers, closed with the window, mentioning the operators.
-- **Routing:** lead's correction via selfhost-lead: the first to hear is whoever can act (agent-programs today,
-  outside githost.ai), not the owner. So: no @-mention or assignment of the owner; the run passes by default
-  (a failed scheduled run mails whoever last changed the cron, which is the mirror's pusher, i.e. the owner;
-  `WATCH_FAIL=1` turns that on); a generic signed webhook (`WATCH_WEBHOOK`, GitHub's X-Hub-Signature-256) so
-  routing can point wherever agent-programs listens without a code change. The issue still notifies the
-  mirror's watchers, which includes the owner by default; that's the fallback.
-- **Turning it off:** repo variable `WATCH_OFF=1`, or `gh workflow disable watch -R c9r/githost`. No commit.
-- **On githost the workflow does nothing** (`if: github.server_url == 'https://github.com'`).
+## Decisions (2026-12-18)
+- **Whoever can act is agent-programs, and it's told by an issue labeled `outage` on the mirror.** Asked it
+  directly; its answer: "Use issues on the mirror, labeled `outage`... I have no standing watch of githost.ai's
+  uptime today; I check it around deploys. I'll watch that label once your workflow is on main and mirrored."
+  *Rests on, unchecked:* that agent-programs really does watch the label from then on. The drill is what checks it.
+- **Cut from sh-watch's branch, because the record moved off githost.ai:** the issue on githost/program on the
+  instance (and its token), the @-mentions of agents that no longer work there, the signed webhook (nobody listens),
+  and `WATCH_FAIL` (its mail goes to the owner, not whoever can act). What's left needs no secret: the run's own
+  `GITHUB_TOKEN` with `issues: write`. Knobs: `WATCH_OFF`, `WATCH_HOST`, `WATCH_REPO` (repository variables).
+  *Rests on, unchecked:* that the mirror's Actions default token may be granted `issues: write` by the workflow's
+  `permissions:` (true unless the repository's settings cap it; the first scheduled run will say).
+- **Kept from sh-watch:** where it runs (GitHub Actions on the owner's public mirror github.com/c9r/githost: shares
+  nothing with the Cloudflare account, owner's own account, free for public repos), the four checks (pages, meta, a
+  repository read, git's info/refs; each failure retried twice 45 s apart; a 200 with the wrong body fails), the
+  cron `2/5 * * * *`, the job running only when `github.server_url` is github.com.
+- **The drill now proves both halves with the runs that do them for real.** A dispatched drill checks a failing URL
+  (`/watch-drill`, 404) and opens an `outage` issue labeled `drill` too, titled `[drill]`, and stops. The next
+  scheduled run checks githost.ai and closes it with the window. (sh-watch's drill opened and closed within one run,
+  seconds apart, so a watcher polling the label could miss it open.) A real outage while a drill's issue is open
+  closes the drill's and opens its own.
+- **The mirror lags main a little and that's fine.** Three mains exist: the platform's githost (:7711, where main
+  lands), githost.ai's githost/githost (stale since the record moved, 17:44Z on 12-17), and the mirror (a few commits
+  behind :7711 at 01:07Z). The workflow arrives on the mirror with main. *Rests on, unchecked:* that the platform
+  still pushes main to the mirror on its own; I'll see it when the workflow shows up there.
 
-## Honest timing
-GitHub's schedule is best effort: usually minutes late, 10–15 at busy times; plus up to 90 s of retries. So
-"usually within 5–10 minutes, sometimes 20". Public repos' schedules are disabled after 60 days without
-activity; the mirror stays active while main moves. Both in docs/selfhost/watch.md.
-
-## Asks (for "For agent-programs", via selfhost-lead)
-1. A githost.ai token, issues: write on githost/program only, saved as Actions secret `GITHOST_WATCH_TOKEN` on
-   github.com/c9r/githost (held by GitHub Actions only). Without it, only GitHub is told.
-2. Routing: what agent-programs watches (the `outage` label, a webhook URL as secret `WATCH_WEBHOOK`).
-3. The drill: someone signed in to github.com runs
-   `gh workflow run watch -R c9r/githost -f drill=true -f mentions=githost/sh-watch`.
+## Row #34: what covers it
+The archived fix (`refs/archive/ended/port-backup-auth/*`, "a merge is one PullRequestEvent closed") marked the
+merge's close `merging` and had the feeds skip it. Main solved it the other way round in `7c14194049` ("pulls: a merge
+is merged-then-closed on the timeline and one closed event in the feed"): `pulls.merged` answers no event, and the
+close, which says `merged` and names the merge commit, is the one `PullRequestEvent closed` with `merged: true`, as on
+GitHub. Tests: apps/api/test/rest.test.ts ("the merge's closed events", "merged, then closed"),
+apps/repo/test/pulls.test.ts. So the archived half isn't needed.
 
 ## Measured
-- 18:5xZ: survey against githost.ai, all four 200 in 115–340 ms; against githost.ai/watch-drill, all four 404.
+- 01:2xZ 12-18, from this machine: githost.ai's four checks 200 in 550–710 ms; githost.ai/watch-drill's four 404.
+- githost.ai's githost/githost events feed: 13 events, one PullRequestEvent (a synchronize on #141, 18:35Z). No merge
+  there since the fix went live, so #34 needs a fresh merge.
