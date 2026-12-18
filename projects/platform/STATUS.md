@@ -21,6 +21,14 @@ Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
    (delivery); messages dated on delivery.
 4. Then the agents pages' needs (agents-routes, agent-life's goal), main's gate, the rebuild steps.
 
+**What leaves main** is judged by whoever owns the area: what it's for, who uses it, what they'd do without it. When
+something people or agents use is going, its owner tells lead and platform-head in a line when deciding, not for
+approval. Lead's views with reasons are in research/parity/removals.md ("Lead's calls") and in parity-ledger.md:
+decisions and Standing go (the owner asked); messages, goals, path watches, overlap warnings, Mirror, the search-index
+admin, the live CI feed, `assuming`, `mergerApproval` and the forks pack ledger stay; batch issues, `reach`, #10 and #12
+come back; the file board, the overlaps tool, `watch_done`, `report_usage` and `/api/*` go only after their replacement
+is live and used; access-1 needs a before-and-after over real data showing nobody's access changes.
+
 ## Where each step stands
 
 | Step | Who | State |
