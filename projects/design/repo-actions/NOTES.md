@@ -4,7 +4,7 @@ What a person does to a repository from its pages.
 
 ## An Actions run's page moves while it's open
 
-githost branch `repo-actions/run-live`. While a run is queued or running, its open page asks for itself
+githost branch `feat/run-page-live`, one commit, ready to land on main. While a run is queued or running, its open page asks for itself
 every 5 seconds and writes what changed into its `data-live-part`s (apps/web/src/lib/live-page.ts).
 - **The page's own render, not a JSON route:** one shape to keep, and each ask is within the page's
   subrequest ceiling (8). Signed-out readers get the 5-second cached copy.
@@ -13,15 +13,17 @@ every 5 seconds and writes what changed into its `data-live-part`s (apps/web/src
   submitted Re-run as the run ended.
 - A hidden tab doesn't ask; a refusal or a lost connection waits 30 seconds.
 - The Actions list still doesn't move by itself.
-- Checked so far: unit tests (apps/web/test/live-page.test.ts), types, lint, and the web suites (before it was
-  put on top of repo-pages' Canceled row, which is inside the part that updates). Not yet watched in a browser.
+- Checked: unit tests (apps/web/test/live-page.test.ts), types, astro-check and lint, on main at 526a29b490.
+  On GitHub's machines, before that rebase: web unit tests pass, and test:web passes every Actions check. Its
+  three failures were on main already (Reviewers; a person's Project after delete, and that Project's pages never requested).
+  **Not yet watched in a browser.**
 - **Watching a run locally:** the real runner sandboxes each job and can't do that inside an agent's own sandbox,
   so jobs never start. Start serve with RUNNER_URL and RUNNER_SECRET from tests/web/fake-runner.ts and play
   each job by posting to /api/runner/ci/jobs/<repo>/<job>, as tests/web/run.ts does.
 
 ## Archiving
 
-Branch `repo-actions/archive` on githost. What it does:
+On githost main since 77c435aeb0. **Not yet used in a browser** (390 and 1440, light and dark). What it does:
 - **Label** beside the name: "Public archive" / "Private archive" (attention color), as GitHub.
 - **Banner** on every page of an archived repository, the first thing in `.page` (Layout.astro):
   "This repository has been archived by the owner. It is now read-only." GitHub dates it ("on Dec 17, 2026");
