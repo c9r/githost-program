@@ -1049,7 +1049,7 @@ and calls.
 | Set or delete a secret | ≤ 10 | ≤ 4 |
 | Resolve a machine's secrets at start | ≤ 50 (GitHub caps a level at 100) | 0 |
 | Egress swap on a request (cache hit) | 0 | 0 |
-| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate; R not yet measured) | ≤ 3 | 0 |
+| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 20, of which the keys object ≤ 3; not yet measured | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 
