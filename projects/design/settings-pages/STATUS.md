@@ -5,7 +5,7 @@ research/parity/accounts.md. Earlier notebook: projects/design/notebooks/setting
 
 ## Where it stands
 
-Nothing is on githost main yet. Four branches, in landing order:
+Nothing is on githost main yet. Five branches, in landing order:
 
 | Branch | What it does | Checked |
 |---|---|---|
@@ -13,6 +13,7 @@ Nothing is on githost main yet. Four branches, in landing order:
 | proposal/settings-pages/audit (f72249c746) | the audit log, with parity-land's naming at the source | web and repo typecheck, lint, the page's and the Tenant's audit tests |
 | proposal/settings-pages/2 (acaeb24cf6) | an agent's settings without Tokens and Where agents run | web typecheck, lint, the three page tests it touches |
 | proposal/settings-pages/3 (a0361ed2ef) | a computer's page says who can start agents on it, and adds or removes them | web typecheck, lint, the runners page test; seen on the unit-test mocks at 1440, and at 390 light |
+| choose-model-form (01b3370020) | model and effort on Start, Renew and New agent; lands after runner/model-choice-1 and offered-models | web and auth typecheck, lint, the form's unit tests, auth's model tests; not yet looked at |
 
 proposal/settings-pages/audit-train1 (0dceb7ed28) is the audit log already merged with
 platform/train-1, for whichever train lands second.
@@ -50,15 +51,19 @@ to design and the rows to parity-audit.
 - **Only whoever registered a computer is offered Add;** an organization's owner is offered Remove, as
   auth allows. Someone is taken off by id, so a renamed or retired account still comes off. An
   organization's login is refused by the page, since auth would store it and it starts nothing.
+- **The model form says what applies in one line, and Change opens it.** A field left alone posts
+  nothing, so the agent goes on following its role or creator. "No choice" takes a choice back; a start
+  carries it as null, so it costs no extra call. The list is a suggestion, so a model can be typed.
+- **"As its creator's" is all the form says for an agent another agent made that has never run.** The
+  value would take a call to its creator's Account.
 - **Nested teams are missing.** The Tenant keeps a parent only for imported teams and can't set one.
 
 ## To build
 
-1. Model and effort on the New agent form, and wherever else the web starts an agent: requirements.md
-   §1-2 and access.md 4 on project/product. An agent gets what its starter chose, else its role
-   file's, else what its starter runs on; the form shows which when nobody chooses. An unset limit is
-   the starter's limit. No start carries either yet:
-   githostd takes both from its own config. platform-head is asked who builds that.
+1. The model form imports its list from @githost/lib/agent-model once offered-models lands, and drops
+   its own copy in apps/web/src/lib/runs-on.ts.
+2. What a person reads when the model they typed doesn't exist: model-choice is finding out what Claude
+   Code does with one.
 
 ## Worth knowing
 
@@ -66,3 +71,5 @@ to design and the rows to parity-audit.
   a conflict. Typecheck after every merge.
 - Making a team records its name in the audit log and no entry. An entry comes from a member or grant.
 - Run away.ts from `$CARGO_HOME/../away.ts`, and never with `&`: it outlives its command.
+- A screencast of a still page may send no frame, or one drawn mid-resize. Take the last frame once they
+  stop, and check its own pixel size before keeping it.
