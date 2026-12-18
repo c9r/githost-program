@@ -17,6 +17,7 @@ requirements.md on project/product.*
 | #12, #13 | access-set's, by agreement (the access set, §2); lead wants #12 back, access-set builds it. | — | handed over |
 | gh issue edit race | Edits of one issue file in a repository run one after another (in-memory chain), so gh's concurrent label and assignee mutations both land; no retry, no extra subrequest. | platform/issue-edit-race @ 3d76c4b4e7 | in train-1; tests pass; that the test fails without the fix is queued here; not walked with gh |
 | open_issue batch `issues` | Not landing (lead, product-head): an agent can make several calls, and commit_files takes a set of issue files in one commit. The branch stays, unlanded. | platform/open-issues-batch @ c392dafe41 | dropped |
+| Docs, "Coming from GitHub" (ledger: Git data API writes) | The page said branches and commits over REST, writing a ruleset and changing a pull request's base would fail; main does all three. Corrected from the routes and API docs, not by calling them. | platform/docs-from-github @ 793681a22a (on train-1) | ready for the next train; docs tests pass |
 | Repository subscriptions | `PUT …/subscription {subscribed: true}` answered false and kept nothing. Now kept in the Repo (repo_subscriptions, keyed by account for events-log's paging), copied to the watcher's Inbox on its stream; /subscribers and /user/subscriptions list it. Ignoring stays the Inbox's mute and stops watching. Calls go check, Inbox, then Repo, so a refusal changes nothing. **Watching notifies nobody** until events-log's fan-out (after events-2); docs say so. | platform/subscriptions @ 03e7fdf78e (on train-1) | suites queued at GitHub; rest and shapes pass here |
 
 ## Next
@@ -27,7 +28,6 @@ requirements.md on project/product.*
    which the list hides because the directory no longer has it.
 3. Walks owed: #29's routes, the edit race with a real `gh issue edit`, #10's pages, #7, #30 (needs a runner).
 4. agent-ids on githost.ai after the deploy; send parity-audit train-1's main SHA.
-5. Git data API docs (ledger row 219).
 
 ## What didn't work
 
