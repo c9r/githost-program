@@ -8,7 +8,7 @@ githost main in the current design. Each has been used for real, and its row
 says so.
 
 ## Where it stands (2026-12-18)
-Row #34 is done and #31 is on main. #32 and #33 are built. Each lands on the typecheck and the tests of what it could
+Row #34 is done. #31 and #32 are on githost main and not yet proven live. #33 is built. Each lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
 - **githost.ai** ran githost 17c83c01a0 when last checked (`/api/v3/meta`). agent-programs deploys it from the main SHAs
@@ -17,9 +17,11 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Backups today:** one starts 23 h after the last success, on an hourly check. The last known run ended ok at 13:10Z
   on 12-17 (84 repositories, 125 accounts, 0 failed), and the next is due at the 11:17Z check on 12-18. The live backup
   code judges a stored pack by its size, writes no checksums and reads nothing back.
-- **Integrity (#32):** proposal/backup-proof/1 puts a sha256 on every write, judges "already there" by checksum, reads
-  each backup back, and runs every 6 h. Three jobs of its gate failed (the static checks, unit/3, unit/6); whether
-  that's the change or main isn't known yet. Once landed it needs a new backup image and a deploy of the engine only.
+- **Integrity (#32):** on githost main ("backup: every write checked by its sha256…"; the id changes with the history
+  rewrite). A sha256 on every write, "already there" by checksum, each backup read back before it counts, a run every
+  6 h. Not live yet: it needs a new backup image and a deploy of the engine, the two together, since neither works with
+  the other's old version. The deploy waits for the commit's final id, because a backup records the commit it ran on
+  and a restore deploys that commit first. Then two runs seen: one whole, and one on the 6 h schedule.
 - **Restore (#33):** the last real restore brought back 6 of 84 repositories. proposal/restore-proof/1 restores exports
   from older versions, keeps the migrations of aspects that are gone so their exports still restore, brings back the
   acceptance accounts, and adds `restore-all --only <login|owner/name>` for a builder's local copy. Still to do: a
@@ -29,8 +31,8 @@ break, with more care where it touches stored data; full runs happen on main.
   placeholder. It widens who may make one, so it needs a reader who knows auth.
 - **Outside watch (#31):** on githost main at 464dbfa13b, a workflow that runs on the GitHub mirror and files `outage`
   issues there, where agent-programs watches the label. Its checks pass against githost.ai and fail against the drill
-  address. Not yet live: the mirror has to pick the commit up. Then a scheduled run, and a drill seen opening, reaching
-  agent-programs and closing. Whether the mirror's long Actions queue delays it is being measured.
+  address. The mirror has it. Still to see: a scheduled run, and a drill opening, reaching agent-programs and closing.
+  Whether the mirror's long Actions queue delays it is being measured.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
