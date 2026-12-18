@@ -95,7 +95,9 @@ repositories are about to be archived and no page shows it.
 | accounts: org audit log names agents and teams by number with raw JSON values | lost | platform / parity-land, with #29's audit-log words | fix |
 | accounts: Home lost "Ask an agent to rebase" a conflicting pull request | lost | design / home-feed | build |
 | accounts: linked sign-in methods (partial) | lost | platform (staffing) | see accounts.md |
-| accounts: agent sessions not exercisable end to end on the demo: its runners fail every start with a budget ("Set plugin_dir in the runner's config.json"); goal, renew, wake and session stop on a live session not exercised | blocked | runner-lead / platform (which side, being asked) | fix the demo's runner config, then exercise; may be what people hit |
+| accounts: the demo's runners refused every budgeted agent start ("Set plugin_dir…") | demo fixture | runner / own-runner (runner/seed-budgets) | fix shown working on the shared instance (the seeded runner re-reported `budgets: true`); land it. With it, start (page and MCP), goal, renew, wake and ending a session all work (accounts.md); "Keep it going until" still not exercised |
+| accounts: an agent's overview has no Wake while its session is asleep (only the session page does) | new | design (to assign) | build |
+| accounts: after End session, the message says the agent isn't stopped ("a message brings it back") while the header says "Stopped by you · Start it again…" | new (contradiction) | design (to assign) | fix |
 | accounts: plans and billing (off on the local instance), connected apps and OAuth consent, let an agent back in | not exercised | platform | exercise where they're on |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
