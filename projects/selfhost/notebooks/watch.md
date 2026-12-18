@@ -3,20 +3,19 @@
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
 ## Where it stands (2026-12-18, early UTC)
-- **Row #31, the watch:** on githost main and on the mirror: "watch: githost.ai checked from GitHub every five
-  minutes…" and its follow-up, "watch: a drill's closing says it was a drill…". **Not working yet:** at 02:40Z GitHub
-  showed no runs of it, scheduled or manual, about 20 minutes after the workflow reached the mirror.
+- **Row #31, the watch:** on githost main and running on the mirror, now github.com/githostai/githost. Its checks work;
+  **its clock doesn't**: GitHub made 3 runs of the five-minute schedule in 20 hours, so an outage could go unseen for
+  5 to 7 hours. A new clock is on githost branch `proposal/outside-watch/3`, not landed yet.
 - **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
   3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
   `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** see a first scheduled run; if none comes within about an hour, find out why GitHub isn't starting
-  it. Then a drill: its issue opens, reaches agent-programs by the route it will really use, and the next scheduled
-  run closes it (`gh workflow run watch -R c9r/githost -f drill=true`). Row #31 is done only when that has been seen
-  and the watch's waits are short enough to catch an outage of 26 minutes. Its text goes to parity-audit, which writes
-  the parity files.
+- **Next (watch):** the environment `watch-clock` created on the mirror (wait timer 5; agent-programs), then the branch
+  landed, then the chain seen to hold and its gaps timed. Then a drill: its issue opens, reaches agent-programs by the
+  route it will really use, and the chain's next run closes it. Row #31 is done only when that has been seen and the
+  gaps are short enough to catch an outage of 26 minutes. Its text goes to parity-audit, which writes the parity files.
 - **Open: how agent-programs notices the issue.** The login the program's agents share ran out of GitHub API calls at
   about 02:40Z. An `outage` label read through it would go unread in such an hour. The public page
-  github.com/c9r/githost/issues?q=label:outage+is:open needs no login and answered while the API refused.
+  github.com/githostai/githost/issues?q=label:outage+is:open needs no login and answered while the API refused.
 - **Open fault: the watch can wait a long time for a machine.** See "Waiting for a machine" below.
 
 ## Why it exists
@@ -96,3 +95,18 @@ the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need fo
   drill that hadn't happened.
 - The suites' queue on the mirror fell from 52 runs to 1 between about 02:08 and 02:38Z, once away.ts sent a run only
   while 2 or fewer were waiting. gate-green can reserve machines if the watch's own runs wait more than about 5 minutes.
+
+## The clock: GitHub's schedule doesn't keep time (2026-12-18)
+- **Measured:** scheduled runs at 08:30, 15:15 and 19:50Z on 12-18, and no others in the 20 hours since the workflow
+  reached the mirror. Each job started 6 to 22 s after its run was created and took about 10 s, all green. So the wait
+  for a machine (above) isn't the fault; the runs were never made. GitHub's docs: a schedule "can be delayed", and
+  under enough load "some queued jobs may be dropped".
+- **Chosen: each run starts the next.** A second job waits 5 minutes in the environment `watch-clock` and dispatches
+  the workflow with the run's own token, which GitHub's docs say always creates a run. Guards: it refuses when the wait
+  didn't happen, so it can't spin, and leaves it to a newer run when there is one, so there's one chain.
+- **Against the others:** a job that loops holds a machine all day. A Worker cron shares the instance's Cloudflare account.
+  A timer on someone's computer stops when the computer does; it's the fallback if the chain doesn't hold.
+- **Weak spot:** if a run fails to start the next after 5 tries, only the schedule restarts the chain, hours later.
+- *Rests on, unchecked until it runs live:* that the wait timer applies with `deployment: false` (used so the
+  repository's page doesn't gain a deployment every five minutes), that waiting holds no machine (the docs say only
+  that it isn't billed), and that a waiting run counts as in progress for concurrency (if not, the second guard covers it).
