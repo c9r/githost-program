@@ -21,7 +21,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | Area | File | Exercised | Rows | Works | Partial | Missing | Never landed | Remove | Blocked | Done |
 |---|---|---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | first pass | | | | | | | | no |
-| Repositories | repo.md | in progress | | | | | | | | no |
+| Repositories | repo.md | complete | 80 | 64 | 4 | 0 | 10 | 2 | 0 | no |
 | Issues, pull requests, conversation | collab.md | in progress | | | | | | | | no |
 | People, orgs, agents | accounts.md | in progress | | | | | | | | no |
 | API and git | api-git.md | first pass | ~60 | ~35 | 6 | 4 | | 6 | 12 | no |
@@ -43,6 +43,9 @@ parity-ledger on `project/platform`, keyed by these IDs; status lives here only.
 | record-projects X2 (Standing) | design | removed: the Project's own order |
 | record-projects R1–R19 (file board) | design | removed **only after** the P rows named as their equivalents are re-checked working |
 | repo.md: edit/create file, new/delete branch, releases | design / repo-actions | build |
+| repo.md: fork page and Fork button, rename from the page, archive shown on the page and in Settings | design (to assign) | build |
+| repo.md: `gh repo list`, `gh release list` (GraphQL connections), `gh repo create`/`edit` for an org or an agent's owner, transfer, topics, Settings › Mirror | platform (to assign) | build |
+| repo.md: rulesets read | code (no lead; lead routes) | build |
 | branches #1 (wiki) | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | platform / codespaces | land |
 | branches #4 (machine page) | design / machine-page | land |
