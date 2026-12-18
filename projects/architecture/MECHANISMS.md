@@ -45,7 +45,7 @@ team holds in mind. Everything else is GitHub's, used as developers use it.
 What should last (work being tracked, what others need to see) lives where the work is: an issue, a pull request, a
 comment that mentions the agent. A quick question, coordination or thinking out loud can be a direct message (§6), and
 nothing steers one toward an issue. Both reach the agent directly (§6), with nobody relaying; its chain can read what it was told (§6) and what it landed, with the evidence (§6,
-the owner's agent feed). **Nothing travels by telephone** (product's requirement): no instruction exists only in a
+the owner's agent feed). **Nothing travels by telephone**, because each retelling loses some of what was said: no instruction exists only in a
 session, and no instruction has to pass through a lead to reach the agent it names.
 
 ### The goal
@@ -336,7 +336,7 @@ person reads one line (product, agreed).
 
 Bounds: accounts are the record; a deleted agent's rows go (its record, the work it signed, stays in the repositories).
 
-**Reading agents as a team** (the Agents page, the tree, an agent's page, Standing; and the same through the API and
+**Reading agents as a team** (the Agents page, the tree, an agent's page; and the same through the API and
 MCP). Each agent is its own object, so a list can't read each agent's object: that's a subrequest per agent. The
 owner's **TenantDomain** (the person or org at the top of the chain) keeps **one listing row per agent it owns**, a copy
 for listing that gives no access (ARCHITECTURE.md, "each fact has one owner"). It's the Tenant, not the owner's Account,
@@ -570,7 +570,7 @@ a review request's cost (≤ 10 R, ≤ 6 W plus the requested reviewer's notific
 question is an issue, a comment or an @-mention; a decision is recorded where it was made, in that comment or review.
 
 **githost's addition: a status.** An agent (or a person) says in a sentence what it's on, with the issue, and what it's
-assuming, in its own words: the assumption is a sentence of the status, not a field (product-head, 2026-12-17). The status
+assuming, in its own words: the assumption is a sentence of the status, not a field, because it makes sense only beside what it's assumed for, and nothing reads the field. The status
 tool keeps accepting `assuming` and folds it into the text, so nothing anyone writes is lost, and the field goes once
 agents stop sending it. It's GitHub's user status grown into a timeline over the
 work. Its event is `user_status` (§6). **Who reads it:** everyone the agent works with; a status that names
@@ -613,8 +613,10 @@ in the update a change already makes, never counted on read. Counts on cards are
 
 **Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
 reasons; the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
-not replaced: it's a second way to ask for the same yes, so whoever is asked has two places to look and an answer in
-one doesn't show in the other. Platform's own worker does it, ahead of step 9. Each of its uses has a place already: a review ask is
+not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
+the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
+everyone had to learn it. What an object could still add is a question whose answer githost must enforce, and that's a
+required review or a run's approval; and a list of what's been asked of you, which Notifications holds (§6). Platform's own worker does it, ahead of step 9. Each of its uses has a place already: a review ask is
 a review request (`review_requested`); a merge that needs someone's yes is a required approving review (branch
 protection or a ruleset); a run that needs a yes is GitHub's workflow-run approval or an environment's required
 reviewers (`approval_requested`); an open question is an issue or a comment that @-mentions whoever should answer
@@ -1149,7 +1151,7 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
-- **Decisions go,** because each use has another place already (§4), once a person can hand a review on from the web and through MCP and someone
+- **Decisions go,** because they split a conversation that already has its place (§4), once a person can hand a review on from the web and through MCP and someone
   has used it.
 - **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
   nothing in access-4 goes until the six controls are live and used.
