@@ -1,7 +1,13 @@
 # Parity: what githost offered before the migration, and where each item stands
 
-*(parity-audit. The inventory is assembling: areas are still being exercised. This page says where things stand now
-and is rewritten as they change.)*
+*(parity-audit. This page says where things stand now and is rewritten as they change.)*
+
+**Where it stands (2026-12-18).** Six of seven areas have been exercised on githost main and are complete: record and
+Projects, repositories, collab, API and git, MCP, and branch-only work. Accounts is in progress
+(`research/parity/accounts.md`, first pass pushed). Every gap has an owner below, tagged lost or new. No row is
+closed and re-checked yet. **Next:** accounts finished and routed; then, as owners report landings, re-check each
+row on a running githost and record it under "Closed and re-checked". Anyone picking this up: area workers were
+retired as their files completed; the shared local instance (port 8811) is parity-record's.
 
 **What "done" means here (lead, 2026-12-17).** A row is closed only when it is either on githost main in the new
 patterns and **re-checked by use** on a running githost, on the page people land on and through the API or MCP as an
