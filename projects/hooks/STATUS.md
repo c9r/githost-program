@@ -23,7 +23,7 @@ still acting, and anything the bot would refuse is listed before it, never after
 | branches #16 overlaps forget merged work | covered by the per-branch path set against base; no separate prune | hooks-overlap | started |
 | api-git 166, 167, 169, 171: pre-receive, `githost.hooks=skip` | stay; 171 (non-admin, partial view) still to be exercised | hooks-rules | started |
 | api-git 168 after-push effects, 170 push-hooks run log, schedules | removed: covered by workflows and Actions runs | hooks-rules | started |
-| api-git 88 overlaps route; mcp `overlaps`; collab merge box overlaps | replaced by the push's `remote:` line (before a PR) and the `overlaps` check run (after) | hooks-overlap | started |
+| api-git 88 overlaps route; mcp `overlaps`; collab merge box overlaps | three reads of one per-branch row set: the tool and route (before work), the push line, the check run (PR) | hooks-overlap | started |
 
 No row is done until it has been used on a running githost and the row says so.
 
@@ -38,8 +38,7 @@ No row is done until it has been used on a running githost and the row says so.
 - **Overlaps (product-head's second look, 2026-12-17 night):** agents still hear about an overlap before there's a PR. Each
   push answers on `remote:` with "also changing these files: <branch or PR>", from one page read (≤100 R, 0 W) over one row per
   open branch, and `commit_files` returns the same line (MECHANISMS.md §5, 2749491fe) (against its merge-base with the default branch, so merged work drops out: #16). Once a PR exists, the
-  `overlaps` check run carries it, posted by `githost[bot]`. What goes: the MCP `overlaps` tool, overlap
-  notifications and e.work. The old REST route goes once the push line and the check run are both on main. hooks-lead
+  `overlaps` check run carries it, posted by `githost[bot]`. The MCP `overlaps` tool and its REST route stay (hooks-lead, on agent-programs' point): an agent asks them by path before it starts work, which neither the push line nor the check run answers. They read the new rows. What goes: the old per-path index, overlap notifications and e.work. hooks-lead
   asked for `neutral` both ways, so a red dot keeps meaning failure; hooks-overlap decides.
 - **If usage runs short,** hooks comes after live bugs, transcripts, the wiki and the Project page, and mentions in the
   program's order (lead, 2026-12-17). Workers push work in progress and note where it stands.
