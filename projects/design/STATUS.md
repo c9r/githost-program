@@ -11,7 +11,7 @@
 | Rows | Worker |
 |---|---|
 | /agents, /agents/tree, the "Hasn't heard you" state, #25 refinements | team-pages |
-| An agent's page; the write box that replaces DMs (comment on the agent's issue/PR, or "Open an issue for <agent>"); "What it may do" (product-head's access.md, with access-set) | agent-page |
+| An agent's page; the write box (Message, or Comment on its goal's issue / "Open an issue for <agent>"); "What it may do" (product-head's access.md, with access-set) | agent-page |
 | Database Project page: views, layouts, group/sort/slice, fields, sums, items, archive (P6–P19, P21, P23); then the file-backed board's web side goes (R rows marked removed) | views-work |
 | Project settings, workflows, insights, templates, draft issues (P20, P24–P27) | project-tools |
 | Projects lists for orgs and users, and the repository's Projects tab (P1–P3) | projects-list |
