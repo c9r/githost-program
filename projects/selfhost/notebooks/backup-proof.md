@@ -73,8 +73,9 @@ No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the en
 - The branch with main merged: 61 of 61 backup tests (upload, client, report, digest, egress, workerd) and tsc. On
   GitHub's machines just before that merge: backup, backup-scheduled, serve, cargo and web green.
 - Red in that run and not from this change: fmt (apps/web/src/lib/account/team.ts), the parity record test
-  (apps/web/test/gaps.test.ts, passes with main merged), and apps/repo's tenant-domain feed row, which main has since
-  updated; I haven't seen that last one pass here.
+  (apps/web/test/gaps.test.ts) and apps/repo's tenant-domain feed row. The last two pass with main merged. In the same
+  local tenant-domain run (280 of 281), "more repositories than one request tells" hit its 60 s limit at load ~240; it
+  wasn't among the failures on GitHub.
 
 ## Dead end: only writes kept the Container alive
 BackupEgress told BackupDomain it was heard on writes alone, and the read-back is nothing but reads. Past IDLE_MS (60 min)
