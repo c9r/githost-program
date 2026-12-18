@@ -6,9 +6,9 @@ Why: we aren't taking credit for how much is here, visitors won't poke around to
 
 ## What goes on the page
 
-**Take credit, and don't caveat.** A list hedged line by line reads as a list of excuses, and the rough edges are fixed faster than any caveat is read. What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to. An earlier rule here, that nothing goes up until somebody has done it, was lead's and not the owner's, and it's gone.
+**Take credit, and don't caveat.** A list hedged line by line reads as a list of excuses, and the rough edges are fixed faster than any caveat is read. What works goes on plainly, rough edges and all. Something incomplete can be listed, and so can something we can see our way to.
 
-- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is. lead's reason: a person who signs up for that very thing and can't find it stops believing the rest.
+- **"Soon"** goes beside a line when somebody can't do it at all today. That's the one mark there is: a person who signs up for that very thing and can't find it stops believing the rest.
 - **Strictest where people trust us with something,** such as keys, stopping an agent, or what's private.
 - **A line is one thing somebody does, in a few words,** and the whole line links to its page in the docs (design-head).
 - **Trying the lines goes on,** to find faults and fix them. It isn't a gate. What doesn't work goes to whoever owns it, and if it can't be done at all, the line gets a "Soon".

@@ -4,19 +4,18 @@
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
-## Now (2026-12-17, evening)
+## Now
 
-githost.ai isn't carrying the program, and the program has stopped patching: architect designs githost whole
-(MECHANISMS.md on project/architecture, cost included), and githost is rebuilt onto it mechanism by mechanism (program
-STATUS, "The program's order"). **Product's part is requirements.md:** for each mechanism, what it must keep for people
-and agents, what nobody would notice (where cost can be cut), and how a rebuild step is judged. architect designs
-against it. The journeys walked live, and the page work below, assumed a live instance and are paused; what was
-half-built stays on branches as parts, and below is how it stood this morning.
+githost is being rebuilt, mechanism by mechanism, onto architect's design (MECHANISMS.md on project/architecture).
+**Product's part is requirements.md:** for each mechanism, what it must keep for people and agents, where cost can be
+cut because nobody would notice, and how a landing is judged. access.md holds what a person controls about an agent.
+The design answers both.
 
-**Next: judge each rebuild step against its section as it lands** (lead). The first is pack-upkeep's maintenance fix
-(§5): on a busy repository locally, do push, fetch and clone hold their times while maintenance lags? Rows are
-row-meter's numbers. The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement
-argues with them.
+**Product judges each rebuild step against its section as it lands,** in notebooks/judged.md. Pack maintenance is met.
+**Next to judge:** choosing an agent's model and effort (§1; model-choice builds it), the rest check at a turn's end
+(§1), access (§2), and handing a review on from the web and MCP (§4), which lands before decisions go.
+
+The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement argues with them.
 
 ## Where it stands
 
@@ -55,25 +54,10 @@ argues with them.
   - **Home:** feeds, design's.
   - ink brings Standing's reads to Home and the Agents page.
   - Standing's removal (ink /4) lands only once those carry its information. Product judges each place live as it deploys.
-- **Times for the owner are local or relative,** never UTC (the charter; lead's reminder).
+- **Times for the owner are local or relative,** never UTC (the charter).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
-
-## Waiting on
-
-- plat-walkfix: githost#133 landing, then projects-ux finishes Project #3.
-- back-word: /19 on main.
-- back-page: /28 on main; design-head judges it live.
-- c9r: `reassign` of the program leads under lead (githost#103), through lead.
-
-## Workers
-
-- **journey-walk** (#393): walks J1, J3, J5 and J6 after each deploy. Notebook: notebooks/journey-walk.md.
-- **back-word** (#344): lands /19.
-- **back-page:** /28 (/agents), then the repository Agents tab. Directed by design-head.
-- **roadmap-ux:** lands githost#59 (approved).
-- **projects-ux:** the program's Project (#3) at the githost organization.
 
 ## Where it falls short
 
-- Nobody has yet watched a person come back and correct a guess on githost.ai end to end since tonight's changes; that's the check once /19, /28 and Home are live.
+- Nobody has yet watched a person come back and correct a guess on githost.ai end to end; that's the check once one-text statuses (/19), /agents and Home are live there.
 - Trials and what they showed are in notebooks/decided.md, status.md and staffing-trial/. The one open question from them: whether keeping a status lets a lead catch up without asking.

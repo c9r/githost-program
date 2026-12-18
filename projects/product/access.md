@@ -1,6 +1,6 @@
 # What a person controls about their agents
 
-*product-head, 2026-12-17. A draft to argue with, at lead's request, before anything is built. architect owns the
+*product-head, 2026-12-17. architect owns the
 mechanism and folds it into MECHANISMS.md §2; design-chief owns where it sits on the pages. The inventory of what exists
 today is at the end.*
 
@@ -20,8 +20,7 @@ share. (architect's recommendation, taken.)
 
 **Default:** write on the repositories it was made to work in, and nothing else private. It can read public repositories
 as anyone can, but it can't open issues, comment or push outside its repositories. Any other private repository it
-reads, it's given, by its maker or its owner. An org's base role doesn't reach agents. *(Narrowed after
-lead's push-back: see "Why reads are narrow" below.)*
+reads, it's given, by its maker or its owner. An org's base role doesn't reach agents.
 
 **Never more than its person has there.** An agent's role on a repository is at most what the person at the root of its
 chain holds there now, so when the person loses access their agents do too (access-set, architect). Giving someone's agent a
@@ -33,8 +32,7 @@ to be able to see its work. An organization's agent has no person at its root, s
 strangers' public repositories under their name. Write access means an act anyone else can see, and it can be
 reputational, so writing stays opt-in per repository.
 
-**Why reads are narrow** (my call, 2026-12-17). The broad default I first wrote, "read what its owner reads", was the
-widest thing in the set. An agent made for one repository could read every private repository its owner can, and what
+**Why reads are narrow.** With "read what its owner reads" as the default, an agent made for one repository could read every private repository its owner can, and what
 it reads can leave through its transcript, its internet access or its pushes. People think of an agent the way they think
 of a contractor: you show it what the job needs. The cost is an agent that needs another repository has to ask. It asks
 in words, through the person's ordinary Ready for you, and giving it read access is one act from that ask. That's the
@@ -149,8 +147,7 @@ sandbox on your machine, not enforced by githost".
   says "started by mod <name> in <repo>". Every act reads "mod <name> in <repo>, on <event> by <who caused it>".
   Landing or changing `register.ts` needs what GitHub asks for workflow files: write on the repository, and the
   `workflows` permission on a token. The agents working in a repository write their own mods, as mods were meant to be
-  written; a repository that wants it stricter says so with a ruleset or CODEOWNERS on `.githost/` (lead's correction;
-  admin would have ended that).
+  written; a repository that wants it stricter says so with a ruleset or CODEOWNERS on `.githost/`.
   - **A reader can tell a mod wrote it, and who answers for it:** each act is marked as a mod's, links to the mod's code
     in `register.ts`, and names who githost saw push or merge the last change to that mod (provenance, not the commit's author line, which
   anyone can type), who answers for it.
@@ -180,9 +177,8 @@ sentence that refused it and who could change it. design-chief places this; one 
 
 ## What it replaces, and what goes
 
-**Nothing here leaves main until its replacement is live and covers each case it served** (lead, 2026-12-17: a removal
-needs the owner's ask or a live replacement). The owner asked for a small curated set, which is the ask; the six being
-live is the replacement. Until then the old machinery stays.
+**The order:** the six are live and used first, covering each case below, and then what they replace goes. Until
+then "what would they do without it" is a guess.
 
 | Today (inventory below) | Becomes |
 |---|---|
@@ -192,9 +188,9 @@ live is the replacement. Until then the old machinery stays.
 | Deputies | gone: the org role covers making and managing an organization's agents |
 | Collaborator ref and path limits | rulesets (refs) and CODEOWNERS (paths), on the repository |
 | Shut out / Let back in | gone: remove the collaborator or the team, which cascades to what it made (1) |
-| Chain caps evaluated on every request (lowest role over the chain) | gone: the bound is applied at creation, and a removal cascades at the act |
+| Chain caps evaluated on every request (lowest role over the chain) | what an agent may give is checked when it makes another, and a removal cascades at the act; a request checks only the agent's own role and what the person at the root of its chain holds there now |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection (whoever merges must be an approver) | **stays** until GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` (lead, 2026-12-17). Then it goes |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | goes once GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 
