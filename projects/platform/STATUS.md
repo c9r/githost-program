@@ -10,14 +10,22 @@ projects/architecture/MECHANISMS.md on project/architecture ("The rebuild, in or
 each step is judged against projects/product/requirements.md on project/product. githost main is served at
 http://127.0.0.1:7711/git/githost.git; push and fetch by that URL (clones whose origin is :7800 are stale).
 
-Lead's order for platform, first to last:
-1. **Owner's hard requirement: agents' session transcripts are never publicly readable**, on any surface, whatever the
-   repository's visibility; only the agent's owner and the chain above it (requirements.md "Every mechanism" and §7;
-   MECHANISMS.md §5 and §7). A session link answers 404 outside the chain, as for one that doesn't exist.
-   transcript-guard verifies every surface and lands a marker-based system test.
-3. **The agents pages' needs** (design-chief's): agents-routes.
-4. **Main's gate green** before non-page platform landings (fixes toward green land at once).
-5. **The rebuild steps**, and **parity-audit's never-landed rows** (outcomes recorded by parity-audit, not by us).
+Lead's order for platform, first to last (program main STATUS.md 790a12d7f):
+1. **Bugs live on githost.ai, and transcript privacy.** Agents' session transcripts are never publicly readable, on any
+   surface; only the agent itself, its owner and the chain above it (requirements.md §7; MECHANISMS.md §5, §7). A
+   refusal reads as a missing session. transcript-guard (three fixes plus a marker test); api-green's code owners
+   failing closed on githost.ai.
+2. **What the migration lost:** the wiki (wiki-platform), the Project page (projects-api), then the rest of
+   parity-audit's lost rows.
+3. **Mentions reaching agents:** the owner/name mention, team mentions waking members, assignment starting an agent
+   (delivery); messages dated on delivery.
+4. Then the agents pages' needs (agents-routes, agent-life's goal), main's gate, the rebuild steps.
+
+**What leaves main:** only what the owner asked to go (decisions, Standing), or what something live already does
+entirely. Whether GitHub has a thing is not the test. Direct messages, goals (with the `goal` reason), path watches
+and early overlap warnings stay (MECHANISMS.md 9bbdcfbcf). Every other removal (watch_done, the built-in watch,
+actions/events, search-index admin, the file-board backend, access-1's inheritance change, the timeline copy of
+messages) is held until lead has read parity-audit's list.
 
 ## Where each step stands
 
@@ -36,19 +44,20 @@ graphql-gh (new worker): gh's GraphQL gaps (repo list, release, label, pr view/s
 org or an agent's owner). parity-land: agent databaseId Int overflow (agent-ids-int; parity-audit's gravest), then the
 gh issue edit label+assignee compare-and-set race. events-log: webhook label/milestone/member/branch_protection_rule
 events, and /users/{u}/events in place of the agent activity feed. access-set: rulesets read and write.
-Mirror: removed with keys by keys-lead's secrets-fold, once a workflow
-pushing with an Actions secret is walked. agents-routes: "Said to it", the chain-only read of what was addressed to an
+decisions-out: decisions' removal (the owner asked). Mirror stays (keys-lead
+withdrew). parity-land after its two: repository Watch and subscriptions (wrong answer first). api-green: update-branch.
+Messages to §6: events-log (both ends' Inboxes, 90 days then R2), delivery (wake, carry, 20 recipients),
+transcript-guard (who may read). Path watches' match: events-log. agents-routes: "Said to it", the chain-only read of what was addressed to an
 agent. Unstaffed still: account and org rows, admin memberships, thread subscription, search user:/org:.
 #1 wiki-platform (with design's wiki-pages; platform half first); #2–3 codespaces (devcontainer reader first); #7, #10,
 #12, #13, #29, #30 parity-land; #17 was landed as docs at fa42aff0ba, now superseded by decisions' removal; #8 delivery
 (assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
 with events-log, agent-life and delivery.
 
-## If usage runs short (lead, Dec 18)
-Order: bugs live on githost.ai and transcript
+## Order when work competes
+Usage was a false alarm (lead). Order when things compete: bugs live on githost.ai and transcript
 privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
-Project page), then mentions reaching agents (delivery), then the rest. `send` stays (lead's correction); watches and
-the goal reason are held until architect and product-head decide; decisions' removal finishes (decisions-out).
+Project page), then mentions reaching agents (delivery), then the rest. See "What leaves main" above.
 Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,
 /agents, Home and the call write); the carry-on-or-rest part waits on runner-lead's tests.
 Migration numbers in flight: directory 0013 (wiki-1 and agent-ids-int), issues 0024 (issue-counts and decisions-out);
