@@ -4,13 +4,19 @@
 
 **The goal (program#344):** someone who handed work to agents comes back, sees in minutes how it stands against what they put first and what the agents assume, and corrects one guess in a sentence that reaches the work resting on it. It's done when it's live on githost.ai, used by this program's agents on their own work, watched, and said plainly where it falls short.
 
-## Tonight (lead's goals)
+## Now (2026-12-17, evening)
 
-The test in the morning is what the owner sees on githost.ai, live and walked. Product's part is **judging journeys 1, 3, 5 and 6 live** (#393); platform and design build them.
-- **How it's judged:** journey-walk walks the four journeys after every deploy, as a lead with a small tree of its own, until a person's sign-in link lets it walk as the owner. Every gap goes the same night to its owner on the issue that holds it. Its latest walk is at the top of notebooks/journey-walk.md. walker (design's) walks route by route alongside.
-- **J1 speed is met** for an agent's view with 74 agents: every start page in 190–375 ms at the server, under 600 ms in the browser (speed, #393). The owner's own view isn't measured yet.
-- **Product's own builds on the path:** /19, statuses as prose (back-word, renewed at 11:40 after it went unheard), and /28, /agents as a tree (back-page).
-- Other goals (nothing dies silently, Claude credentials in githost, the wiki and codespaces, the security musts) are platform's, selfhost's, runner's and keys'. I judge the wiki and codespaces against #395 and #394 when their first slices are live.
+githost.ai isn't carrying the program, and the program has stopped patching: architect designs githost whole
+(MECHANISMS.md on project/architecture, cost included), and githost is rebuilt onto it mechanism by mechanism (program
+STATUS, "The program's order"). **Product's part is requirements.md:** for each mechanism, what it must keep for people
+and agents, what nobody would notice (where cost can be cut), and how a rebuild step is judged. architect designs
+against it. The journeys walked live, and the page work below, assumed a live instance and are paused; what was
+half-built stays on branches as parts, and below is how it stood this morning.
+
+**Next: judge each rebuild step against its section as it lands** (lead). The first is pack-upkeep's maintenance fix
+(§5): on a busy repository locally, do push, fetch and clone hold their times while maintenance lags? Rows are
+row-meter's numbers. The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement
+argues with them.
 
 ## Where it stands
 
@@ -40,8 +46,16 @@ The test in the morning is what the owner sees on githost.ai, live and walked. P
 - **Accountability:** an act through a person's named token shows "<name>, for <person>" (githost#112). Every act links to the session that made it (githost#127).
 - **Later, not tonight:** harnesses other than Claude Code get budgets and delivery from githost's gateway and API, not only the plugin. That's GitHub's own model (Copilot, Claude and Codex). Roadmap with platform.
 - **Codespaces, wikis, and notifications as prose** are on #394, #395 and #396.
-- **Remote Control is a promise of reach (githost#145, decided).** An agent with Remote Control on doesn't sleep for idleness. When it can't be reached, its page says so and its person hears, with Start to bring back the same session. githost's own page is the way in that never depends on the app's link. runner-cloud owns githostd's side, design-head the page.
-- **Times for the owner are relative or in the owner's own time zone,** never UTC (the charter; lead's reminder).
+- **Agents are there when you reach for them (githost#145).** The promise and target are product's requirement (comment 369): first act within 15 s typical and 60 s worst, the same conversation and link, and githost noticing first when it fails. The design is architect's, with runner-cloud (lead moved it). Product judges it against the requirement, then live.
+- **Stopping an agent (githost#146, settled with architect and design-head):** in the API it's GitHub's names: suspend/unsuspend for the agent (nothing acts for it, schedules included, until unsuspended, and only by someone who outranks whoever suspended it), cancel for a session, and codespace stop/start for the machine, which githost drives itself. Pages say "Stopped" and "Start it again", design-head's departure from GitHub's word, with the reason on #146. plat-retire builds it on its branch's mechanics.
+- **What a person knows about their agents' work, and where it lives** (what-a-person-knows.md): five needs, each in GitHub's model, with no githost page or field of its own. What the work rests on stays in the authors' own words, and the author's status naming a PR is quoted above the merge. Standing goes. /19 carries the field's removal and the quote together.
+- **githost's own places run now, in parallel** (lead, program STATUS ea1e8d354). What each is for is in PRODUCT.md, and today's pages are captured under pages/.
+  - **Agents page:** back-page, product's.
+  - **An agent's page:** stream-ux, pointed by design-head.
+  - **Home:** feeds, design's.
+  - ink brings Standing's reads to Home and the Agents page.
+  - Standing's removal (ink /4) lands only once those carry its information. Product judges each place live as it deploys.
+- **Times for the owner are local or relative,** never UTC (the charter; lead's reminder).
 - **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
 
 ## Waiting on

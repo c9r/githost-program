@@ -99,18 +99,33 @@ page, noted for its owner.
 **The 10–18 s in #392 was the measurement,** not the pages: the timing waited for network idle,
 which never comes while Activity's 25 s long poll is open.
 
-**Not yet measured: the owner's own view.** The timing line logs c9r's pages the next time they
-browse (the line is `{"timing":"page", …}`, under `source` in Workers Logs; sh-sysdog filters on
-`source.timing == "page"`). It holds logins and call paths, so it's for operators only.
+**The owner's own view** (sh-sysdog, Workers Logs, 12:17–17:45Z: c9r's own pages, signed in,
+`doneMs`; posted on #393 as comment 586). The filter key is `timing`, not `source.timing`. The lines
+hold logins and call paths, so they're for operators only, and only per-page numbers go anywhere public.
+
+| route | n | median doneMs | max |
+|---|---|---|---|
+| `/` | 14 | 499 | 895 |
+| `/[owner]/[repo]/standing` | 13 | 419 | 710 |
+| `/agents` | 15 | 210 | **2051** |
+| `/agents/[...name]` | 41 | 268 | 952 |
+
+Every median is under a second, and so is every view but one: a single /agents view took 2,051 ms.
+I asked sh-sysdog for that view's per-call breakdown. Separately, 28 of c9r's views rendered the
+500 page, all in the minute 13:39Z, during the deploys; sh-sysdog is pulling their routes for
+platform-lead.
 
 **Changes for headroom (plat-git):**
 - The unread dot's count is capped at 100 through a partial index (`threads_unread`), where it
   used to count every unread thread: proposal/plat-git/unread-index.
 - Home's feed makes at most one more merged read, for exactly the room left, where it used to
-  page serially up to 5 times: proposal/plat-git/home-feed-one, with a merged events page now up
-  to 400 deep.
+  page serially up to 5 times, with a merged events page now up to 400 deep. Landed 85c5e67ad
+  (main ecc4981b5). The unread cap landed 5f1d52dab (main 03ee86605).
 - The agent page reads auth once (`GET /page`: account, tree, sessions, budget, tokens) instead of
-  five times, going from 18 subrequests to 14 at worst: proposal/plat-git/agent-page-one.
+  five times, going from 18 subrequests to 14 at worst: proposal/plat-git/agent-page-one. **Held,
+  not landing:** a page-shaped route is what UiApi replaces, so the agent page becomes UiApi's
+  first page instead (plat-fetch, with plat-git reviewing the page side; architect and platform-lead,
+  2026-12-17).
 - Nothing links to a bare `/standing` (speed's 404 was a hand-typed URL).
 
 ## A cold commit page (plat-walkfix, walker): 9.5 s, fixed by range

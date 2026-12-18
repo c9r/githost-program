@@ -3,6 +3,12 @@
 //
 //   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] -- '<command>' ['<command>' ...]
 //   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] --all        (every suite below)
+//   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] --gate [-- --all | -- --only a,b]
+//
+// --gate runs githost's gate (scripts/gate.ts) there instead of here: the suites your change reaches,
+// as `gate.ts --plan` cuts them into machines (unit in its parts, short suites together). That's how a
+// full gate runs now: this machine is shared by ~30 agents, and a full gate here loads it for an hour.
+// The plan is read from your checkout, so commit first. `-- --all` for every suite.
 //
 // - Run it in your githost clone, with what you want to test committed. No turn, and no local push needed.
 // - It puts the commit on a branch of the public mirror (try/<you>-<commit>), starts
@@ -61,8 +67,27 @@ const github = (...args: string[]): { ok: boolean; out: string } =>
 const argv = process.argv.slice(2);
 const dashes = argv.indexOf("--");
 const options = dashes < 0 ? argv : argv.slice(0, dashes);
-const commands = options.includes("--all") ? ALL : dashes < 0 ? [] : argv.slice(dashes + 1);
-if (commands.length === 0) stop("usage: away.ts [--ref <commit>] -- '<command>' ...   |   away.ts [--ref <commit>] --all");
+/** --gate: githost's own gate, as its `--plan` cuts it into machines, for what this commit reaches. */
+function gatePlan(gateArgs: readonly string[]): string[] {
+  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan", ...gateArgs], { encoding: "utf8" });
+  const last = r.stdout.trim().split("\n").pop() ?? "";
+  if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed (a githost clone from 12-17 on has it):\n${r.stderr}${r.stdout}`);
+  console.error(r.stdout.trim().split("\n").slice(0, -1).join("\n"));
+  return JSON.parse(last) as string[];
+}
+const commands = options.includes("--gate")
+  ? gatePlan(dashes < 0 ? [] : argv.slice(dashes + 1))
+  : options.includes("--all")
+    ? ALL
+    : dashes < 0
+      ? []
+      : argv.slice(dashes + 1);
+if (options.includes("--gate") && commands.length === 0) {
+  console.log("away: the change reaches no suite beyond what the plan leaves out; nothing to run");
+  process.exit(0);
+}
+if (commands.length === 0)
+  stop("usage: away.ts [--ref <commit>] -- '<command>' ...   |   away.ts [--ref <commit>] --all   |   away.ts [--ref <commit>] --gate [-- <gate.ts args>]");
 const refAt = options.indexOf("--ref");
 const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
 if (refAt < 0 && must("git", "status", "--porcelain") !== "")
