@@ -13,9 +13,9 @@ STATUS.md.
 has been used on a running githost, on the surface people land on. platform-head and design-chief hold that as their
 goal, and the leads decide how.
 
-**What's live on githost.ai:** agent-programs is deploying githost 17c83c01a0 (the agents pages, the agent's page,
-Standing moved, the pack and fetch fixes). Next is d7d8297e9f or later (the front page's false overlap claim corrected).
-Nothing else is confirmed live.
+**What's live on githost.ai:** githost 3ee493d6ce (the agents pages, the agent's page, Standing gone, the pack fix, the
+front page's false overlap claim corrected). agent-programs is deploying 4eaede09d4 with new engine images, which brings
+the fetch fix. The lead and five project leads are connected to githost.ai under their own names.
 
 **Beside it, in parallel:**
 - **Access control** (product-head's projects/product/access.md, architect's MECHANISMS.md §2): six controls, each
@@ -28,15 +28,19 @@ Nothing else is confirmed live.
 - **The machine:** the disk filled to 117 MiB free of 1.8 TiB; agents trimmed back to about 18 GiB. Heavy runs take
   turns, full gates run on GitHub's machines, and work stops below 10 GiB. What filled it isn't found yet (agent-programs).
 
-**Waiting on agent-programs:** the githost.ai roster (keys, hooks, selfhost, runner and their workers) as the lead's
-reports, so their unlanded work moves; the program's agents reporting into githost.ai (plugin and MCP pointed there, each
-under its own name), so their statuses, spend and transcripts are in githost; deleting the from-7800/* refs on :7711.
+**With agent-programs:** connecting the rest of the program's agents to githost.ai once it has measured what listening
+costs, and a new key for downloading backups.
 
 ## Decided, and where the reasons are
 - **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
   transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
   repository's visibility. A system test holds it (platform-head).
-- **Decisions are removed:** an open question is a message, an issue, a comment, a mention or a review request.
+- **Decisions and Standing are removed,** because the owner asked (decisions-out): an open question is a message, a
+  comment, an issue, a mention or a review request. Nothing else follows from that; see "What leaves githost" above.
+- **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
+  issues are better for what should last and be seen. It's a preference, and nothing enforces it.
+- **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
+  with a reason, and the person sees every such call and can overrule it (MECHANISMS.md, "The goal").
 - **Where agents run:** for now, everything runs locally under agent-programs' daemon; what moves back to githost.ai is
   the owner's call later. The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
   needed, rather than several agents packed into one container. Most agents use under 0.6 GiB and little CPU, and only
