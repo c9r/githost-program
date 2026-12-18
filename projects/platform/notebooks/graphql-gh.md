@@ -60,10 +60,35 @@ the next query gets captured too), then validated against the schema with githos
 
 Every new field is one source of a fixed cost, so each request stays a fixed number of subrequests.
 
-## Next: pr status and GraphQL search
+State: pushed as `platform/graphql-gh-1` and merged into platform/train-1. **No test, walk or row count has an
+answer yet.** The unit suites wait for a turn on this machine; the real-gh walk of repo and pr waits in GitHub's queue, on
+the train's commit. The walk also records the new operations into tests/gh/catalog.json, and until that's committed
+the `gh` suite is red on this branch by design. `fmt:check` was red on three files and is fixed on the branch: format
+before handing a branch over, the gate checks it first.
 
-`pr status` asks, for up to 10 pulls in each of three lists (the branch's, `search(author:@me)`,
-`search(review-requested:@me)`), mergeStateStatus, autoMergeRequest, head checks' counts, reviewDecision and
-latestReviews. Each is a per-pull read today, and the planner refuses per-object reads under a list. It needs one
-batched Repo read for the listed pulls, and `Query.search(type: ISSUE)` over one `repo:` (the planner already opens
-it). Same search serves `gh issue list --search` and `gh pr list --search`.
+## Landing 2: pr status and GraphQL search (branch platform/graphql-gh-2, 2026-12-18)
+
+Written, not yet typechecked or run.
+
+`gh pr status` asks, for up to 10 pulls in each of three lists (the branch's, `search(author:)`,
+`search(review-requested:)`), what used to be a read a pull, which the planner refuses under a list. The request's
+bound was 10: 3 for the caller, 2 to open the repository, so 5 for everything else. What fits:
+
+- **A list answers its pulls' status itself.** `GET /pulls?status=true` (at most 30 a page): the gate's state, what the
+  reviews come to, the base's rule, auto-merge, check counts, each reviewer's standing review. All rows in the Repo.
+- **A request's searches run together** (`GraphqlData.searches`): one merged-reviews read each, then one
+  `GET /pulls?numbers=`, one `GET /issues?numbers=` (only for the kinds asked) and one names batch, however many
+  searches. The logins they name resolve in the batch that opens the repositories, at no cost.
+- **mergeStateStatus and reviewDecision come with the pull's view.** `mergeStateStatus` was a call of its own
+  (the merge box) and `reviewDecision` was always null. The view now carries `standing`, judged with no one's
+  bypass, as GitHub's is; pull-scoped blockers alone decide it, so it needs no Tenant call.
+
+That plans at 11, so GRAPHQL_SUBREQUESTS goes 10 to 11: still a constant, with nothing that grows behind it.
+
+Decisions, and what they rest on:
+- A search names exactly one `repo:`. gh always does; results across repositories would be a Repo call each.
+- A qualifier we can't apply is refused by name, as REST's search does, `sort:` included. If people use
+  `--search "sort:..."` much, that's the next thing to add.
+- Only a first page counts matches, so a search's cursor carries the total: gh overwrites its total with each page's.
+- A list gives check counts, never each check: `gh pr list --json statusCheckRollup` stays refused, and says why.
+- reviewDecision is null where the rule requires no review. From memory of GitHub's behavior, not checked.
