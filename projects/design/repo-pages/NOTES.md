@@ -48,71 +48,29 @@ What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's mer
 for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
 in").
 
-## Plan on the program's map (repo-pages, 2026-12-17 evening)
+## What's planned on these pages, and why (repo-pages, 2026-12-18)
 
-The order from design-head: land what's queued (repo-pages/three: batches 2 and 3, the commit page's
-diff weight, the removal trail), then hold new features. My pages are the repository Overview, the code
-views, the commit page, Actions and the ref log. Below, the ones that show a second mechanism beside
-GitHub's, or read data no route serves, each with its move. I'm checking these with architect; the
-move happens when platform's mechanism lands, not before.
+My pages are the repository Overview, the code views (tree, blob, blame, commits, commit, compare,
+branches, tags, releases, search), Actions and the ref log.
 
-**Pages that show a second mechanism**
-1. **Ref log → GitHub's repository activity** (MECHANISMS §5 "provenance served as activity",
-   architecture PLAN 9). The ref log page and the Overview's "Recent activity" become GitHub's
-   Activity view, over `GET /repos/{o}/{r}/activity`. That means GitHub's `activity_type` (push,
-   force_push, branch_creation, branch_deletion, pr_merge, merge_queue_merge) and its `ref`/`actor`
-   filters, plus githost's provenance (for whom, which run) as extra fields. Today the Overview
-   filters out bookkeeping refs on the page (`workRef`). Under the move that's a query on the route,
-   so an agent reads the same list. The ref log's reason for each update comes from the one reasons
-   table, never from words of the page's own.
-2. **Kept tips and `ended/…` branches** (surfaces.md, "two names for one thing"). The ref log's
-   "kept" rows and its restore show archived refs. Whatever architect settles (one name, GitHub's
-   nearest shape) is what the page says. Until then the page doesn't add a third word.
-3. **Remove a commit for good** (`log/removals`). This is an addition; GitHub's answer is support
-   plus `git filter-repo`. If it stays, it needs an entry in MECHANISMS with what earns it. On pages
-   it moves out of Code › Ref log into Settings, beside the other destructive acts, where GitHub
-   puts what an admin does to a repository. Today's trail (Ref log › Remove a commit) only explains
-   the lit tab in the meantime.
-4. **The Overview's record cards**: status, projects, a folder's board. The record is a projection
-   of files (§5), so the status and project cards stay as views of files. The folder board on the
-   Overview is a duplicate of Projects. When feeds' and ink's moves to Projects' ranks land, the
-   Overview shows the linked Project's view, or nothing, in place of the folder board.
-5. **The run page's cancel reason** (asked by / replaced by a newer run / its merge group went)
-   is a vocabulary. It goes into the reasons table, with GitHub's wording where GitHub has one,
-   rather than staying as CI's own enum.
-
-**Pages that read what no route serves.** Every page of mine reads Repo through `locals.services`,
-as 112 of 141 pages do (surfaces.md). Two of my recent additions widen that gap and need REST
-counterparts before I'd build anything like them again:
-- the branch name filter (`q` on code's branches): GitHub's UI has it, but REST `GET /branches`
-  doesn't;
-- commits without merges (`noMerges` on code's log): GitHub's REST has no such parameter either.
-
-The move is to serve both on the REST routes as githost extensions in GitHub's conventions, so an
-agent can ask the same question. Then the pages read those routes once architect says how a page
-calls a route today. Until then, nothing new reads Repo directly.
-
-**Architect's answers (2026-12-17 evening):**
-- Activity: yes. Provenance goes in extra fields; restore, removal and kept-tip expiry become extra
-  `activity_type` values, each documented as ours.
-- Kept tips and `ended/…` take one name, "archived refs", as the API already says. I'll decide
-  the words with whoever owns archived refs.
-- Removals: an addition that earns a MECHANISMS §5 entry (architect adds it). The page moves to
-  Settings.
-- Filters: serve GitHub's own and don't invent any.
-  - Branch name: GraphQL `refs(query:)` for a substring, as today's `q` is; REST `git/matching-refs`
-    for a prefix.
-  - Commits without merges: commit search's `merge:false`.
-  - An extension only where none of these fits, named as one.
-
-**Held:** new features on these pages. What remains from walker's list is fixes to what's built,
-like the program Overview's byline (done in three) and the phone tab strip (batch 2).
-
-What this rests on, unchecked:
-- that GitHub's activity API covers what the ref log shows today. Restores, removals and kept-tip
-  expiry may have no `activity_type`; they'd be githost's additions on it;
-- that removals moving to Settings is the right home. I haven't checked whether GitHub now
-  offers a self-serve "remove sensitive data" page.
+- **Ref log and the Overview's Recent activity read the activity route** (architecture PLAN 9):
+  `GET /repos/{o}/{r}/activity` with `activity_type` and `ref`/`actor` filters, plus who it was for
+  and which run. Restores, removals and kept-tip expiry are activity types of their own. Why: an
+  agent and a person then read the same list, and leaving out bookkeeping refs becomes a query on
+  the route, not a filter only the page has (`workRef` today).
+- **Kept tips and `ended/…` branches are one thing, "archived refs"**, as the API already says. The
+  page uses that word and no other.
+- **Removing a commit for good** stays, and moves from Code › Ref log to Settings, beside the other
+  acts an admin takes on a repository, since it's destructive and admin-only.
+- **The Overview's record cards** (status, projects) are views of the repository's files, and stay.
+  Where the Overview shows a folder's board and the repository also links a Project, it shows the
+  Project's view instead, so there's one board to keep.
+- **The run page's cancel reason** (asked by / replaced by a newer run / its merge group went) is
+  worded from the one reasons table, so every page says it the same way.
+- **What a page asks of Repo, an agent can ask too.** The branch name filter and commits without
+  merges read Repo directly today. They should also be served where agents read: branch names
+  through GraphQL `refs(query:)` (substring) and REST `git/matching-refs` (prefix), commits without
+  merges through commit search's `merge:false`. GraphQL has no `refs` yet, so that part is owed.
 
 ## What each page is for, and what changed
 
