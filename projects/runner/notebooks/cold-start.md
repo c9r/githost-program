@@ -6,15 +6,39 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | githost `runner/stuck-cause`: runner + repo + page + REST built; repo CI tests 260/260, runner unit tests pass; walk `tests/system/stuck-job.test.ts` running on away.ts | walk result, then review by runner-lead and land |
-| #6 cold start | githost `runner/cold-start`: two-phase restore (what a turn needs, then clones whole, renamed into place; 8 packs at once); githostd lib 101/101; walk `tests/system/walk-cold-start.ts` (on codespaces' stand-in, branch `runner/cold-start-walk`) running on away.ts, baseline and change | numbers, then the row: snapshots removed (they cover devcontainer setup, not the home) or not |
+| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; being landed | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
+| api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
+| #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. `tests/system/walk-cold-start.ts` running on away.ts, before and after the change | Time to first act before and after, and nothing missing after a kill mid-restore; then review and land |
+
+## 2026-12-18: the stuck job, walked
+
+`tests/system/stuck-job.test.ts`, STUCK_SECS=75 (production's is 20 minutes), on one GitHub machine: the real runner behind a
+proxy that stops the checkout's pack after its first bytes.
+
+- Ended **failed 83.0 s after it stalled**, `cause: machine-stuck`, its running step failed. The job's page and its check run both say:
+  "The runner's own work made no progress for 82 seconds during step 2 (Run actions/checkout@v4), so the job ended failed.
+  Re-run it to try again."
+- Cost while nothing changes: in 40 s, 1 report said again, **0 rows written**, 2,258 read. That isn't "free": `heard()` writes
+  `ci_job_plans.seen_at` too, at most once a minute when this was measured, and the 40 s fell inside that minute.
+  `runner/pulse-more` makes it once in 5 minutes. The limit it serves is 15 minutes, so a job is still allowed 10 of silence.
+- The 2,258 rows read by one unchanged report look like a lot. Not looked into yet.
+- `docker pull` and `docker build` beat the pulse already (they run through the step's output loop). What didn't: downloading,
+  zipping and unpacking caches and artifacts, and writing out a checkout's files. `runner/pulse-more` covers these.
+
+## 2026-12-18: what the cold-start walk got wrong at first
+
+- It read only the container's stdout, and githostd's record is on stderr.
+- The fake harness exits without `CLAUDE_CONFIG_DIR`, and mounted as `/usr/local/bin/claude` it has no extension to say it's
+  TypeScript. The walk now writes it out as plain JavaScript.
+- githost wakes only an agent that has taken a delivery, so the fake's script has to be there from its first turn.
 
 ## 2026-12-18: snapshots, what they'd cover
 
 - proposal/runner-kit/codespace-snapshot snapshots the container's filesystem once devcontainer.json is applied up to
   updateContent, and the next start restores it instead of the image. githostd then *empties the home* and puts the
   agent's memory back from R2 as at any start. So it shortens devcontainer setup (features, onCreate), not the home's
-  restore, which liveness.md's measurements put at almost all of a cold start (wake 1: ~38 s before githostd was up).
+  restore, which is probably most of a cold start: wake 1 spent ~38 s before githostd was up, the restore among it. Inferred; the
+  restore itself wasn't timed there.
 - The home's restore is what the two-phase restore attacks. Whether snapshots stay is a separate question (devcontainer
   prebuilds), decided by what a repository's setup costs, not by #6's promise.
 
@@ -35,7 +59,7 @@
 - runner-reliable/stuck (never landed) took "stuck" as "no report of the runner's own for 20 min". Its own notebook named the
   gap: a long checkout or cache counts as stuck. Here the runner's work beats a `Pulse` instead: the job thread at each turn
   of its loops, and a checkout's pack on every read that brings bytes. Silence past `GITHOST_RUNNER_STUCK_SECS` (default
-  20 min) ends the job: failed, its running step failed, an annotation saying so, and `cause: "runner-stuck"` on the report.
+  20 min) ends the job: failed, its running step failed, an annotation saying so, and `cause: "machine-stuck"` on the report.
 - The 30 s heartbeat no longer comes from the job thread: the Reports thread says the last report again, and §7 wants
   githost to write nothing for one that changes nothing (today `updateJob` rewrites `ci_checks` and `ci_check_latest` on
   every report: 2 W every 30 s per running job).
