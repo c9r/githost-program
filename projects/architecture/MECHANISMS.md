@@ -117,9 +117,13 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
   (projects/runner/notebooks/goal-hook.md on project/runner) don't contain the case, and on the rest the two rules come
   out about even (82% agreement with a person's reading for the nudge, 85% for the other, both counting background tasks
   as waiting). Most of the nudge's misses were agents waiting on something they hadn't asked for where githost sees it.
-  **What would change it:** whether a nudge gets work going has no real measurement yet, so the landed hook records each
-  nudge and whether the turn after it used a tool. If few do, the other rule is better. The same endings are also
-  replayed against the landed hook.
+  **What would change it:** whether a nudge gets work going has no real measurement yet, so the rule is provisional until
+  the landed hook has counted it. When the turn after a nudge ends, the hook asks continue-or-rest again as it always
+  does, and says with the question whether that turn used a tool. The answer adds to two columns on the session's row in
+  the agent's Account, `nudges` and `nudges_worked`, and the session API shows them: one row written per nudge, none on
+  any other stop, nothing kept per nudge. If most nudges start nothing, the nudge goes and the agent rests as idle
+  straight away. **A test that the hook is built to this rule:** the 34 scored endings replayed against it give exactly
+  28 matches with background tasks counted; any other score means it differs from the rule.
 
   **Why no model judges:** a prompt hook did no better (79%, though it wasn't shown background tasks), told agents that
   were waiting on someone to continue, and judges each stop afresh, so it can repeat that up to the harness's cap, each
@@ -160,6 +164,7 @@ issue on the listing row.
 | Read it at session start or after compaction | ≤ 3 | 0 |
 | Continue or rest, at each turn's end (goal; the open work index's pending reviews and checks for its pull requests; its unanswered mentions, from its own mention rows) | ≤ 30 | 0 (no model call) |
 | A rest recorded on the listing row (waiting, or idle on its goal) | ≤ 3 | ≤ 1 |
+| A nudge's outcome, counted on the session's row when the turn after it ends | ≤ 1 | ≤ 1 |
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
