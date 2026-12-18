@@ -6,14 +6,20 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 
 ## Where it stands (2026-12-18)
 
-One commit on main fda2bceae0: branch coalesce-actor-queue, 7958542a77, not landed. Done: the
-coalesced queue, the in-between-time audit and its two fixes, actor 0003 carrying waiting rows over,
-the walk (below). Every package's whole `typecheck` script, lint, format and the parity citations pass.
+Branch coalesce-actor-queue, ea677dd85a: one commit, ready, not landed. It carries a migration older
+code can't read past, so it lands after the urgent fixes ahead of it have deployed, and they don't
+have to ship with it. The deploy that applies actor/0003 moves config/rollback-floor.ts once it holds.
 
-Left before it lands: the test files that use the queue and the row counts, on GitHub; and the
-migration tried on a copy of a seeded instance's stored data (main's code seeds, this code serves the
-copy; scripts on this repository's branch floor-queue/trial). The deploy that applies 0003 moves
-config/rollback-floor.ts once it holds, since code from before it can't read the queue's table.
+The migration, tried on GitHub's machines: fda2bceae0 seeded an instance, and this code served a copy
+of its data. 191 waiting messages in 45 objects, 0 wrong. With the new code serving, 10 objects
+migrated: 124 of their messages still wait, 4 had run, none early or overdue. A push to an existing
+repository, an issue and a comment then worked.
+
+Rows per use (read / written), both sides measured on main 77c435aeb0: a push's commit 1349/54 to
+1246/47, opening an issue 662/29 to 626/27, a comment 696/33 to 654/30, a repository's alarm 624/4 to
+576/1. Uses that grow with history: 13 to 3, all three the issue row's own reads. record/compute
+wrote 16 a message before and 22 after: a pass does what has gathered since the last, so probably
+timing, not shown. Left: the typecheck again on the landing commit.
 
 What checking it missed at first, so the next change to lib's queue doesn't:
 - `tsc -p .` covers only a package's main project. Its `typecheck` script covers the tests' too.
