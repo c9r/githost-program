@@ -14,11 +14,8 @@ an API half from platform.
 **Outcomes:**
 - **done:** parity-audit's evidence shows it working on main (exercised, not read). Nothing to staff, unless noted.
 - **build / land:** what's missing; *land* where a branch already holds it.
-- **removed → X:** *(re-judged 2026-12-18, program STATUS 790a12d7f)* proposed for removal, X being what would cover
-  it. GitHub lacking a thing is not a reason. A row leaves main only if the owner asked (decisions, Standing) or
-  something live already does everything it did, and lead has read parity-audit's list of removals. Until then every
-  such row other than decisions and Standing is **held**: it stays on main and keeps working. Rows below that say
-  "removed" are proposals awaiting that read.
+- **goes → X:** the row's owner judged it can go, X being what does everything it did. It leaves main only once X is
+  live and has been used. Decisions and Standing go because the owner asked.
 - **verify:** the row hasn't been exercised yet (TODO, blocked or "waiting on instance"). parity-audit exercises it; the
   named owner fixes it if it fails.
 
@@ -51,10 +48,10 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | Orgs › Org audit log | build: subjects by login and values in words, not ids and JSON (GitHub's audit log shape); the page is design's settings-pages (#22) | parity-land (with its #29 audit-log work) | — |
 | Orgs › Org deleted repositories | verify | unstaffed | — |
 | Access › Give a user or agent a role | done; rebuilt by §2 (collaborator rows with path) | access-set | — |
-| Access › Limit a writer to refs and folders | **held** (proposed removal, for lead's read) → rulesets and CODEOWNERS (§2 "Replaces": collaborator ref and path limits) | access-set | — |
+| Access › Limit a writer to refs and folders | stays until rulesets and CODEOWNERS are live and used for the same limits (access-4) | access-set | — |
 | Access › Invite a person to a repository | done (its ref limit goes as above) | access-set | — |
 | Access › Accept / decline a repo invitation | verify | unstaffed | — |
-| Access › Change / remove role; cancel invite; let back in | verify; "let back in" is **held** (proposed removal, for lead's read) → removing or re-adding the collaborator (§2: no shut-out list) | access-set | — |
+| Access › Change / remove role; cancel invite; let back in | verify; "let back in" stays until access-1 lands with a before-and-after over real data showing nobody's access changes | access-set | — |
 
 ## api-git.md
 
@@ -64,19 +61,20 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | REST › Contents, readme, files, blame, tarball (code) | done | — | — |
 | REST › Commits, compare, branches, tags, refs (code) | done | — | — |
 | REST › Issues, comments, labels… (collab) | done | — | — |
-| REST › Issue page feeds | **held** (proposed removal, for lead's read) → `issues/:n`, `timeline`, Projects; already gone | — | — |
+| REST › Issue page feeds | fine as they are (the page reads `issues/:n`, `timeline`, Projects) | — | — |
 | REST › Pull requests… merge queue (collab) | done | — | — |
-| REST › Pull request page feeds | **held** (proposed removal, for lead's read) → `pulls/:n`, `reviews`, threads; already gone | — | — |
-| REST › Conversations (8 routes) | **held** (proposed removal, for lead's read) → issues and comments; already gone (POST into issue files goes with step 9) | projects-api (step 9's issue files into issues) | — |
-| REST › Board columns | **held** (proposed removal, for lead's read) → a Projects single-select field's options; already gone | — | — |
+| REST › Pull request page feeds | fine as they are (the page reads `pulls/:n`, `reviews`, threads) | — | — |
+| REST › Conversations (8 routes) | stay as they are; existing threads still read | projects-api (step 9's issue files into issues) | — |
+| REST › Board columns | goes → a Projects single-select field's options, once database Projects are live and used | — | — |
 | REST › Branch protection, rules, rulesets (code) | done; ruleset writes are a gap, see repo.md › Rulesets read | access-set | — |
 | REST › Collaborators, permission, invitations, teams | done; rebuilt by §2 | access-set | — |
 | REST › Forks: list, create (code) | done | — | — |
-| REST › `GET forks/network` | **held** (proposed removal, for lead's read) → `GET /repos/:o/:r/forks`; already gone | — | — |
+| REST › `GET forks/network` | gone; `GET /repos/:o/:r/forks` does what it did (verify) | — | — |
 | REST › Releases and assets (code) | done | — | api-green-2 (release edit, landed in part) |
 | REST › Notifications (notify) | done | — | — |
 | REST › `GET notifications/threads/:id/subscription` | build: GitHub's read of a thread subscription | events-log | — |
-| REST › Watches, subscription, mutes, notices, marks | **stays** (lead, MECHANISMS 9bbdcfbcf): path watches stay, events-log builds the paged match on push; only `watch_done` and the built-in AGENTS.md/CLAUDE.md/CODEOWNERS watch are proposed to go, held for lead's read | decisions-out (trim to rows and caps, held); events-log (match) | — |
+| REST › Watches, subscription, mutes, notices, marks | **stays**: path watches, with events-log building the paged match on push (MECHANISMS 9bbdcfbcf); `watch_done` goes once thread subscriptions are live and used | events-log (match); parity-land (subscriptions) | — |
+| REST › `GET actions/events` | **build** (stays: a person watching a run needs to see it move): the live CI feed, in the new patterns | api-green (ci) | — |
 | REST › Merge queue read, merge-upstream, archived refs, overlaps, provenance, push-hooks, decisions | done for merge queue, archived refs, push-hooks; decisions removed (below); overlaps become a check run in step 9 (hooks); provenance becomes activity in step 9 | decisions-out (decisions); step 9 unstaffed on platform | decisions-out |
 | REST › Decisions (`/decisions`, `user/decisions`) | removed (the owner asked) → review requests, assignment and mentions | decisions-out | decisions-out |
 | REST › Orgs: teams CRUD | verify | unstaffed | — |
@@ -86,13 +84,14 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | REST › Agents: `/user/agents`, sessions, budget, reach, retire, adopt, messages | done; `/users/:login/messages` **stays**: direct messages are their own mechanism again (MECHANISMS §6 2749491fe): both ends' Inboxes, 90 days then R2, ≤20 recipients | events-log (storage), delivery (wake, carry), transcript-guard (readers); agent-life (retire) | agent-life-retire |
 | REST › Push devices, plan, sessions usage | done | — | — |
 | REST › Search (`user:`/`org:` qualifier refused) | build: the `user:`/`org:` qualifiers `gh --owner` sends | unstaffed (search is dormant) | — |
+| REST › Search index admin | **stays**: an operator needs a way to fix a stale index; verify it works on main | parity-land (verify) | — |
 | REST › Admin: plan, notification-stats, rate_limit | done | — | — |
 | REST › `GET /rate_limit` | done | — | — |
 | Legacy › `/api/repos/:repo/…` issues and pulls (moved) | done (moved to v3) | — | — |
-| Legacy › Code reads for pages | **held** (proposed removal, for lead's read) → v3 contents, commits, trees, blame, archives (step 11, One API); pages' needs are design's | unstaffed (step 11) | — |
-| Legacy › Record: `record`, `board`, `projects`… | **held** (proposed removal, for lead's read) → files through contents, Projects v2 API, issues (step 9; the file board is going) | projects-api | — |
-| Legacy › Grants, protected patterns, repo teams | **held** (proposed removal, for lead's read) → v3 collaborators, rulesets and branch protection, team repos | access-set | — |
-| Legacy › `/api/agents…`, `/api/agents/:login/activity`, `/api/pulls`, `/api/repos` | **held** (proposed removal, for lead's read) → `/user/agents`, `/user/repos`; the agent activity feed → `GET /users/:u/events` (build, below) | agents-routes (listing); events-log (activity) | — |
+| Legacy › Code reads for pages | goes → v3 contents, commits, trees, blame, archives, route by route once each is live and used (step 11) | unstaffed (step 11) | — |
+| Legacy › Record: `record`, `board`, `projects`… | goes → contents, the Projects v2 API and issues, only once every P row is re-checked, the MCP tools work on database Projects and this program's own issue files have moved with nothing dropped | projects-api | — |
+| Legacy › Grants, protected patterns, repo teams | stays until the six curated settings are live and used (access-4); access-1 lands only with a before-and-after over real data showing nobody's access changes | access-set | — |
+| Legacy › `/api/agents…`, `/api/agents/:login/activity`, `/api/pulls`, `/api/repos` | goes → `/user/agents`, `/user/repos`, `GET /users/:u/events`, each once its replacement is live and used | agents-routes (listing); events-log (activity) | — |
 | Legacy › Session, sign-in, admin, instance, export/import | verify (left out of the walk on purpose) | unstaffed | — |
 | GraphQL › `viewer`, `repository`, `node` | done | — | — |
 | GraphQL › Issues through gh: view (agent `databaseId` overflows `Int`) | build: an agent's `databaseId` must fit GraphQL `Int` (2^31), as GitHub's ids do; the id scheme is §1's | unstaffed (agents-routes nearest: it owns the listing row and ids) | — |
@@ -105,10 +104,10 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | Git › Discovery, v0/v2, clone, fetch, shallow, deepen-not, partial, push, size limit, ref checks (code) | done | — | — |
 | Git › `refs/for/*` pull requests, push options; `session=`, `githost.hooks=` (collab) | done | — | — |
 | Git › Branch protection at push (code) | done | — | — |
-| Git › Path grants and per-ref grants at push | **held** (proposed removal, for lead's read) → rulesets and CODEOWNERS (§2) | access-set | — |
+| Git › Path grants and per-ref grants at push | stays until rulesets and CODEOWNERS are live and used for the same limits (access-4) | access-set | — |
 | Git › Storage-over-plan and plan admission at push | verify (plans off on the instance) | unstaffed (budgets are step 7) | — |
 | Webhooks › Repository events `GET /repos/:o/:r/events` (notify) | done | — | — |
-| Webhooks › Legacy feeds `/api/events`, repo events, agent activity | **held** (proposed removal, for lead's read) → `GET /repos/:o/:r/events` and `GET /users/:u/events`; the agent activity feed is the build below | events-log | — |
+| Webhooks › Legacy feeds `/api/events`, repo events, agent activity | goes → `GET /repos/:o/:r/events` and `GET /users/:u/events`, once live and used | events-log | — |
 | Webhooks › `/users/:u/events`, `/orgs/:o/events`, `/feeds` | build: GitHub's user and org event feeds (an agent's activity is its user feed) | events-log | — |
 | CI › Push and dispatch start runs (ci) | done | — | — |
 | CI › Jobs run on the runner | verify (blocked by the audit's sandbox; runner's) | — (runner) | — |
@@ -124,12 +123,12 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | #3 devcontainer.json read by the server | land | codespaces | codespaces-1 (reader merged in) |
 | #7 Deployments and environments | land (step 12 also names Deployments) | parity-land | — |
 | #8 Assigning an issue starts the agent | land: assignment wakes in delivery's judge | delivery | delivery-1b (wake triggers, related) |
-| #9 Stop means the agent / GitHub's suspension | land (b): `PUT/DELETE /users/:agent/suspended`, a canceled run; (a) proposed for removal, **held** | agent-life | — |
+| #9 Stop means the agent / GitHub's suspension | land (b): `PUT/DELETE /users/:agent/suspended`, a canceled run; stopping an agent and ending one session both stay possible | agent-life | — |
 | #10 Acting through a program (`performed_via_github_app`) | land | parity-land | — |
-| #11 Statuses as prose; `User.status`, `changeUserStatus` | land platform's half (plat-userstatus): `assuming`/`answers` **held** (proposed removal, for lead's read) → GitHub's user status (githost#118); pages are design's back-word | unstaffed (agents-routes nearest: it serves status to the agents pages) | — |
-| #12 Statuses readable by everyone the agent works with | **held** (proposed removal, for lead's read) → GitHub's user-status visibility (with #11); keep main's rule that a status naming an issue shows only to its repository's readers | parity-land (confirm and close) | — |
-| #13 Access by role, the shut-out list goes | **held** (proposed removal, for lead's read) → §2: no shut-out list; access is collaborator rows and their cascade. Assigned to parity-land, but §2's "Replaces" puts it inside access-set's work | access-set (move from parity-land) | — |
-| #17 Decision events and `handed_from` | **held** (proposed removal, for lead's read) → review requests (step 9 delegation); `handed_from` stays on REST's timeline | decisions-out; agent-life (`handed_from`) | decisions-out; agent-life-retire |
+| #11 Statuses as prose; `User.status`, `changeUserStatus` | land platform's half (plat-userstatus); `assuming` **stays** (lead); pages are design's | agents-routes | — |
+| #12 Statuses readable by everyone the agent works with | **comes back** (lead): readable by everyone the agent works with; one naming an issue shows only to its repository's readers | access-set | — |
+| #13 Access by role, the shut-out list goes | with access-1: removing the agent's collaborator row cascades to the agents it made; lands only with a before-and-after over real data | access-set (move from parity-land) | — |
+| #17 Decision events and `handed_from` | decision events go with decisions (the owner asked); `handed_from` stays on REST's timeline | decisions-out; agent-life (`handed_from`) | decisions-out; agent-life-retire |
 | #18 Smaller agent-lifecycle fixes (fund form, ending words, `budget_exceeded_error`) | land | agent-life | — |
 | #19 Stalled agent noticed | **build**: noticing a stalled agent is part of the goal design (lead); not a codespace's state alone | agent-life (with codespaces, runner-lead) | — |
 | #20 Home feed rework (platform's data half) | build: "ready for you" and stuck agents from the reasons table (MECHANISMS §1, §6); the page is design's home-feed | events-log | events-2 |
@@ -147,7 +146,7 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | Issues › Lock and unlock (`active_lock_reason` null) | build: return `active_lock_reason` (the page control is design's) | unstaffed (collab dormant) | — |
 | Issues › Issue templates | build: read `.github/ISSUE_TEMPLATE` (forms and markdown) for the new-issue page | unstaffed (collab dormant; design for the form) | — |
 | Issues › Search from gh (GraphQL `search`) | build: see api-git › GraphQL › gh commands | unstaffed | — |
-| Issues › Conversations API | **held** (proposed removal, for lead's read) → issues and comments (as in api-git) | projects-api (step 9) | — |
+| Issues › Conversations API | stays as it is | projects-api (step 9) | — |
 | Pull requests › Open from compare, open (REST, gh), overlaps on the merge box | done (overlaps move to a check run in step 9, hooks) | — | — |
 
 Page-side collab rows (reactions toggle, lock control, type picker, list search and sort, empty-state hint, mention reach
@@ -162,20 +161,20 @@ line, silent failures) are design's and not staffed here.
 | `read_file`, `list_tree`, `log`, `compare`, `search`, `commit_files` | done | — | — |
 | `overlaps` | done; becomes the `overlaps` check run in step 9 (hooks) | — (hooks) | — |
 | `pull_request`, `pull_files`, `open_pull_request`, `update_pull_request`, `merge_pull_request`, `cancel_merge` | done; `pull_request` not saying auto-merge is on → verify against the old tool | unstaffed | — |
-| `review_pull_request` › `reach` | **lost** (already refused, not settled): `reach` on review_pull_request. On lead's list | unstaffed (delivery nearest) | — |
+| `review_pull_request` › `reach` | **comes back** (lead), with the page's reach line | delivery | — |
 | `issues` › `similar` | build: likely-duplicate search before filing, as GitHub's new-issue form shows (search is dormant) | unstaffed | — |
-| `issue` › a file issue's board fields | **held** (proposed removal, for lead's read) → Project fields when issue files become issues (step 9) | projects-api | — |
-| `open_issue` › batch `issues` | **lost**: batch `issues` was refused by the tool before it was judged; something people used, now missing. On lead's list; restore unless lead decides otherwise | unstaffed (parity-land nearest) | — |
-| `comment` › `reach` | **lost** (already refused, not settled): `reach` on comment. On lead's list | unstaffed (delivery nearest) | — |
+| `issue` › a file issue's board fields | goes → Project fields, once issue files have moved to issues with nothing dropped (step 9) | projects-api | — |
+| `open_issue` › batch `issues` | **comes back** (lead) | parity-land | — |
+| `comment` › `reach` | **comes back** (lead) | delivery | — |
 | `edit_comment`, `delete_comment` | done | — | — |
 | `promote` | done; build: take `number` like the other issue tools | unstaffed | — |
 | `decision`, `ask_decision`, `decide`, `record_reported_decision` | removed (the owner asked) → an issue assigned to the person, a mention, a review request, a comment; tools gone, the rest of the mechanism going | decisions-out | decisions-out |
-| `watch`, `unwatch`, `watches` | **stays**: `watch`/`unwatch`/`watches` for path watches (MECHANISMS 9bbdcfbcf); `watch_done` proposed to go, held | decisions-out; events-log | — |
+| `watch`, `unwatch`, `watches` | **stays**: `watch`/`unwatch`/`watches` for path watches (MECHANISMS 9bbdcfbcf); `watch_done` goes once thread subscriptions are live and used | decisions-out; events-log | — |
 | `notifications`, `read_notification` | done | — | — |
 | `take_delivery`, `ack_delivery` | land delivery's rebuild: socket and a long-poll writing nothing (§6); the tools carry mentions and messages (§6) | delivery | delivery-1, delivery-1b |
 | `send` | **stays** (§6): messages reach the agent like a mention; brought to §6's bounds | events-log, delivery, transcript-guard | — |
 | `session` | verify | agent-life | agent-life-2 |
-| `report_usage` | **held** (proposed removal, for lead's read) → metering once at the egress (step 7, §3); runner removes the plugin's call | unstaffed (step 7) | — |
+| `report_usage` | goes → metering once at the egress (step 7, §3), once that is live and used | unstaffed (step 7) | — |
 | `whoami` | verify (in-session part) | agent-life | — |
 | `start_agent`, `agents`, `agent`, `budget`, `fund` | done | — | — |
 | `set_goal` | **stays**: goals are their own mechanism (MECHANISMS "The goal"); the `goal` reason stays as how a goal reaches the agent | agent-life (goal, history, claim, calls); agents-routes (row) | — |
@@ -192,7 +191,7 @@ line, silent failures) are design's and not staffed here.
 
 | Row | Outcome | Owner | In flight |
 |---|---|---|---|
-| R20 The record through the API | **held** (proposed removal, for lead's read) → contents API for status and plans, Projects v2 API for the board, issues for issue files (step 9; the file board is going) | projects-api | — |
+| R20 The record through the API | goes → contents, the Projects v2 API and issues, on the same terms as the file-backed record above | projects-api | — |
 | R21 The record through MCP | rebuild onto Projects v2 (see mcp.md `record`…; P29) | projects-api | — |
 | P7 (API half) Duplicate and reorder a view | build: duplicate and reorder in the Projects API (design's views-work builds the menu) | projects-api | — |
 | P8 Save a view's changes (platform's half) | build: views stored whole (group, sort, column field, zoom, date fields) through `updateProjectV2View` | projects-api | — |
@@ -224,12 +223,10 @@ line, silent failures) are design's and not staffed here.
 
 159 lines; a line that groups several "done" rows counts once.
 
-**By outcome** (as made; re-judged 2026-12-18): of the 33 once marked removed, 4 go because the owner asked
-(decisions), 6 stay or are rebuilt (path watches, messages, goals, stalled-agent noticing), 3 are lost tools to
-restore pending lead (batch issues, `reach` ×2), and the rest are held proposals on parity-audit's list for lead.
-"Already gone" rows are on that list too, with what people used them for.
+**By outcome:** see each row; decisions go because the owner asked, and anything else goes only once what replaces it
+is live and used.
 
-**By proposed owner** (a line naming two workers counts for each; done lines and already-gone removals left out):
+**By proposed owner** (a line naming two workers counts for each; done lines left out):
 
 | Owner | Lines |
 |---|---|
@@ -266,7 +263,7 @@ restore pending lead (batch issues, `reach` ×2), and the rest are held proposal
 
 ## Notes for platform-head
 
-- **#13 belongs to access-set, not parity-land.** Shut-out and "let back in" are held: access-1 lands only once a
+- **#13 belongs to access-set, not parity-land.** Shut-out and "let back in" change with access-1, which lands only once a
   before-and-after over real data shows nobody gains or loses access (lead).
 - **Rulesets' write API is on access-set's path,** after §2. Ref and path limits stay until their replacement is live
   and used.
