@@ -290,7 +290,7 @@ row names the owner); revoke while a session runs (next request); a deploy with 
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 16 levels) | ≤ 25 | 0 |
+| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 8 levels) | ≤ 15 | 0 |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Make an agent: the "never more than it has" check | ≤ 50 | (in §1's make) |
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
@@ -298,7 +298,10 @@ row names the owner); revoke while a session runs (next request); a deploy with 
 | Mint or revoke a token | ≤ 5 | ≤ 4 |
 
 No credential use writes (no "last used" row per request); last use, where shown, is recorded at most once an hour.
-A path's depth is capped at 16 (a deeper make is refused in a sentence), which bounds the prefix check.
+A path is one shared encoding (`packages/lib` `creator-path.ts`: owner first, then the chain root first, then the agent,
+each a fixed-width hex id, so string order is chain order and a subtree is one range). Its depth cap is the seal's
+chain cap, `MAX_CLAIMS_CHAIN` (8 today), one constant for both, and making a deeper agent is refused in a sentence, so
+no path is ever cut short. That bounds the prefix check.
 
 **Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
 grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shut out and let back in, chain caps
