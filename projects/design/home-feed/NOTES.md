@@ -52,7 +52,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Empty lists say why:** Ready for you ("No pull request waits on your review or merge, nothing
   mentions you, and none of your agents is stuck. Drafts, conflicts and failing required checks are
   their authors' to see to."); What comes first (no agent named an issue / named issues on no Project).
-- **Decisions dropped** (lead via design-chief: not a githost mechanism). Home's decision cards and
+- **Decisions dropped** (lead's call, via design-chief). Home's decision cards and
   reads are gone; `readableRepos`/`decisionHref` stay exported only for at-work.ts until decisions-out
   removes them.
 - **Skipped from feeds/unread:** heard.ts (a repository's statuses for agents the Tenant didn't answer):
