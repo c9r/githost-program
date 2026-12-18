@@ -11,12 +11,13 @@ unshown. Each has been used for real on a running githost, and its row says so.
 
 ## What hooks is building, and why
 
-**Mods stay whole.** Every event, schedules, effects (comment, notify, start an agent) and pre-receive. A mod is code a
-repository commits that decides and does small things at once, with no machine: comment, label, notify, start an agent
-on an event, refuse a push. It reads the change itself (files, old and new text). Work that needs a machine is an
-Actions workflow; githost builds no workflow steps of its own, and a workflow that wants an agent working assigns it an
-issue. Rebuild step 10 is mods rebuilt onto the backend patterns, with rows per use (MECHANISMS.md §7 on
-project/architecture).
+**What mods are, judged on what they're for** (hooks-lead, 2026-12-18): a repository's own agents deciding what happens
+there by committing code, with no server.
+- Kept, because each does a job people and agents use: every event, schedules, effects (comment, notify, start an
+  agent), pre-receive, reading the change itself, and `e.work`. Work that needs a machine is an Actions workflow, and
+  githost builds no workflow steps of its own.
+- Revisit when assignment starts agents (#8): a mod's start-the-assignee may become just "assign it".
+- Rebuild step 10 is mods rebuilt onto the backend patterns, with rows per use (MECHANISMS.md §7 on project/architecture).
 
 **A mod's identity** (§7; product-head's access.md on project/product):
 - the repository's own mods bot, with what register.ts declares, at most write on that repository, never admin,
@@ -35,8 +36,8 @@ rewrites only its branch's row. Three reads, one page each (≤100 R, 0 W):
 - on a pull request: the `overlaps` check run, by githost[bot], neutral either way with the overlaps in its title, so a
   red dot keeps meaning failure.
 
-A mod's `e.work` reads the same rows. The old per-path index (a row per path per push) and overlap notifications go:
-nobody asks them anything, and the push line carries what the notifications did.
+A mod's `e.work` reads the same rows. The per-branch rows replace the old per-path index (a row per path per push) and
+overlap notifications. Before those go, rows are backfilled for every open branch and all three reads work on them.
 
 ## Row by row
 
