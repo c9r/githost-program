@@ -13,11 +13,14 @@ permissions nobody understands. githost has 14 knobs today, most built one incid
 ### 1. Where it works
 
 **What:** the repositories it can change, and its role in each: read, triage, write, maintain or admin. These are
-GitHub's roles, given the way a person gets them: as a collaborator, or through a team.
+GitHub's roles, given to an agent as a collaborator on each repository, or as one choice, "all of <owner>'s
+repositories", at a role. Teams hold agents for mentions (`@org/team`) and for people, never to give agents access.
+That's what keeps a removal exact: taking a repository from an agent and what it made never touches a team other people
+share. (architect's recommendation, taken.)
 
 **Default:** write on the repositories it was made to work in, and nothing else private. It can read public repositories
 as anyone can, but it can't open issues, comment or push outside its repositories. Any other private repository it
-reads, it's given, by its maker or by a team it's put in. An org's base role doesn't reach agents. *(Narrowed after
+reads, it's given, by its maker or its owner. An org's base role doesn't reach agents. *(Narrowed after
 lead's push-back: see "Why reads are narrow" below.)*
 
 **The case:** "work on the website, don't touch the billing service." A person also doesn't want their agent commenting on
@@ -30,8 +33,7 @@ it reads can leave through its transcript, its internet access or its pushes. Pe
 of a contractor: you show it what the job needs. The cost is an agent that needs another repository has to ask. It asks
 in words, through the person's ordinary Ready for you, and giving it read access is one act from that ask. That's the
 least privilege without friction PRINCIPLES.md asks for. It narrows #105's "a new agent can do what its maker can" for
-reads of private repositories. A person who wants the broad default for a trusted lead gives it a team with read on
-everything.
+reads of private repositories. A person who wants the broad default for a trusted lead gives it "all of <owner>'s repositories", read.
 
 **Taking it away** is GitHub's act: remove the collaborator or the team, or lower the role. It also takes the same access
 from every agent this one made, in the same act, and the page says how many lost it. A person who shuts an agent out of
@@ -147,7 +149,7 @@ sentence that refused it and who could change it. design-chief places this; one 
 | Shut out / Let back in | gone: remove the collaborator or the team, which cascades to what it made (1) |
 | Chain caps evaluated on every request (lowest role over the chain) | gone: the bound is applied at creation, and a removal cascades at the act |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection | GitHub's own "require approval of the most recent push", if that's what it does *(architect to confirm)* |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes: nobody lands their own last push without someone else's approval (architect, confirmed) |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 
