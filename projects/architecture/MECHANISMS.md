@@ -397,31 +397,47 @@ and CODEOWNERS.
   refused (lead, product-head, 2026-12-17).
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
-- **Models and effort: a cap on what an agent may give** ("Opus and below, not Fable", "up to high";
-  projects/product/notebooks/models.md, requirements.md §1-2, access.md 4). Each agent holds one **give-cap**: what
-  agents it starts may run on, set by its starter at make, never above the starter's own; a person's is what they say.
-  What an agent itself runs on is chosen by its starter within the starter's give-cap and copied to the agent at make
-  as its **run bound**. So a lead runs on Fable while giving "Opus and below" (the owner's own case, 2026-12-15), and a
-  lead given "anything I have" behaves as a single cap would. On the page: "Runs on Fable at high. Can start agents on
-  Opus and below, up to high."
-  - **Choosing:** whoever starts an agent picks its model and effort in the harness's words; if they don't, it gets the
-    starter's own, except that a lead (an agent started with "may start agents" on) runs at high unless its starter
-    chooses otherwise. Its supervisor can change the choice from its next start. This lands first.
-  - **Stored** as the models allowed and the most effort, so a model released later isn't allowed until someone adds
-    it. A start or call outside it is refused with the allowed list and who can change it, never quietly swapped.
-  - **Checked** at the start against the starter's give-cap (the early, clear refusal), and on every model call at the
-    egress (§8) against the agent's run bound, held from its claims with no subrequest, because a running session can
-    switch model; that check is what makes it hold. Lowering a give-cap cascades as a withdrawal does (a mark, then
-    alarm pages down the subtree by path), and running sessions get it at the egress at once. On a person's own machine
-    githost isn't in the call's path, so there it's checked at the start only, and the page says so. Order: choosing,
-    then the check at the start, then the egress refusal with step 7.
-  - Lives on the agent's Account, with a copy on the listing row.
-  Setting it: ≤ 10 R, ≤ 6 W plus the listing row's ≤ 5.
+- **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
+  access.md 4). Each agent holds one **give-cap**: what agents it starts may run on. Its starter sets it at make, never
+  above the starter's own, and unset means the starter's; a person's is what they say. The give-cap an agent was started
+  under is copied to it at make as its **run bound**, which holds what the agent itself runs on. So a lead can run on
+  Fable and start nothing on Fable (the owner's own case, 2026-12-15), and a lead on a small model can start a stronger
+  worker. The page names the models: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5,
+  up to high."
+  - **Stored** as the models allowed by name, and the most effort for each harness, since one harness's levels mean
+    nothing in another. githost ranks no models, so one released later isn't allowed until someone adds it.
+  - **Choosing,** first found wins: what the starter chose; else `model` and `effort` in the front matter of the role's
+    file (`roles/<role>.md` in the program's repository), in the harness's words; else what the starter runs on. githost
+    has no default of its own for leads: how hard a program's leads think is the program's to say, once, in its role
+    file. A supervisor can change the choice from the agent's next start.
+  - **The role file costs no extra read:** the start's preparation already reads it, before the runner's job is queued
+    (`session/prepare`), and takes the front matter out of the guide the agent gets. Only there, not in the request,
+    because reading it can wake the program's engine. So a starter's own choice outside the cap is refused in the
+    start's answer, and a role file's ends the start as failed, naming the file, as an unreadable role does today.
+  - **Checked** against the starter's give-cap at the start, and at the egress (§8) on every model call against the run
+    bound in the agent's resolved statement, with no subrequest per call, because a running session can switch model. A
+    refusal names the models allowed and who can change them; githost never swaps in another. On a person's own machine
+    the calls don't pass through githost, so it's checked at the start only, and the page says so.
+  - **Lowering a give-cap** leaves the holder's own model alone: that was chosen under its starter's. Below it, alarm
+    pages go down the subtree in path order, parents first, narrowing each agent's give-cap and its run bound, so an
+    agent made meanwhile is either made under the new cap or still ahead of the page. A running session meets the new
+    bound once its page has run and its statement is resolved again (at most 60 s).
+  - **Order:** choosing, then the check at the start, then the egress refusal with step 7. It lives on the agent's
+    Account, with a copy on the listing row. Setting it: ≤ 10 R, ≤ 6 W plus the listing row's ≤ 5; lowering it, per agent
+    below, once: ≤ 5 R, ≤ 4 W plus the listing row's ≤ 5.
 
 **One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
 roles, budget, secrets, internet access, may-start) must be within what it holds. It's checked once, at that act,
-never re-derived per request: there's no chain walk on a request, no chosen ceiling, no deputy, no shut-out list, no
+never re-derived per request but for the one cap below: there's no chain walk on a request, no chosen ceiling, no deputy, no shut-out list, no
 permission list on an agent's credential.
+
+**One cap is read on each request: the person it answers to.** An agent's role in a repository is at most what the
+person at the root of its path holds there now (access-set, 2026-12-17). A person's reach can end with no row of their
+agents' touched (they leave the organization, come off a team, the base role drops), and a cascade from each of those
+would write more and could miss one. It's one more rank read of one account, whatever the depth; agents in between cap
+nothing. If the person gets their role back, so do their agents. An organization's agent has the organization at its
+root, so no person caps it: its maker leaving doesn't stop it, and the organization's owners hold its access. Giving a
+person's agent a role its person doesn't hold there is refused when it's given, never stored as a row that does nothing.
 
 **Taking access away cascades in the same act.** Removing a repository (or lowering a role) from an agent removes it from
 every agent it made, at once. Each agent has a **path** (its owner's id, then its creator chain), the same path the
@@ -452,7 +468,7 @@ row names the owner); revoke while a session runs (next request); a deploy with 
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 8 levels) | ≤ 15 | 0 |
+| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Make an agent: the "never more than it has" check | ≤ 50 | (in §1's make) |
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
