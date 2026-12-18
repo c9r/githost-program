@@ -177,10 +177,10 @@ list, a global /issues page, and Update branch on a pull request.
 
 ### Reviewers, and one stack (2026-12-17, later)
 
-**Where it stands:** the work pages and the Reviewers control are on githost main (77c435aeb0), with
-every line checked after the merges. Types, lint and format pass there; the web suite hasn't passed on
-that commit yet. Nobody has used the Reviewers control in a browser. Next: use these pages signed in
-on team-seed's instance at 390 and 1440, light and dark, and fix on main what that shows.
+**Where it stands:** the work pages and the Reviewers control are on githost main. The Reviewers web
+check passes on main (8dfccb3464); the whole web suite hasn't been run on that commit. Nobody has used
+the Reviewers control in a browser. Next: land the rule below, then use these pages signed in on
+team-seed's instance at 390 and 1440, light and dark, and fix on main what that shows.
 
 - **Reviewers:** Request, Withdraw and Request again in the pull request's sidebar, over
   `requested_reviewers`, for the author or whoever may triage. Teams aren't offered yet: the form
@@ -193,3 +193,20 @@ on team-seed's instance at 390 and 1440, light and dark, and fix on main what th
   1c5f4a50e1 failed the same ones. Check again on the new base before landing.
 - **A trap:** rebasing conflicts on the parity citations' line numbers. Skip that commit and run
   `node scripts/parity-repoint.ts` again.
+
+### Who can be asked for a review (2026-12-18)
+
+- **The rule was too narrow.** `requested_reviewers` used the assignee rule (someone who writes, or an
+  organization member who reads), so an outside collaborator with read was refused. GitHub's guides
+  ("Requesting a pull request review", "About pull request reviews") say a review can be requested
+  from "a person or team with read access". Its REST page's "anyone with write access" reads
+  as either who asks or who is asked; the guides put write or triage on the asking.
+- **Now:** anyone given a role in the repository, read included, through POST /reach/roles with
+  `people` and `granted`. A public repository's openness gives no role, so nobody can ask a stranger.
+  Assignees are unchanged. Parity rows A-25 and A-397 say so. The two repo test files, types and the
+  web check passed on GitHub (run 50411521432). Committed, not yet on main.
+- **Still missing:** the sidebar's list is the assignable one, so it doesn't offer an outside
+  collaborator who only reads. The API takes them. The list needs its own question to the Tenant.
+- **An open question:** a reader can answer a request here with a comment review, but Approve and
+  Request changes need write. GitHub lets readers approve, and counts only writers' approvals toward
+  a required review. Allowing that here means checking what the merge gate counts first.
