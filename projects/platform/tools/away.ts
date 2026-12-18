@@ -16,6 +16,9 @@
 // AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
 // straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
 // longer than LONGEST; after that GitHub's own order decides.
+// - We all ask GitHub as one account, 5,000 questions an hour, so everyone reads one shared answer
+//   (<cache>/away-runs.json), asked again by whoever first needs it newer. Don't poll beside it: `gh run
+//   watch` asks every 3 s, and a few of those leave none of us able to start or read a run.
 // - A run replaces your own older one, waiting or running, for the same git branch when it runs every
 //   command that one did. It takes over that one's place if it was still waiting. Never anyone else's,
 //   and never one it can't tell: those it lists, for you to cancel. --keep leaves yours alone.
@@ -38,7 +41,7 @@
 //
 // platform-lead, 2026-12-15.
 import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, readdirSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -151,6 +154,50 @@ const cache = process.env.CARGO_HOME === undefined ? stop("CARGO_HOME isn't set,
 const LINE = join(cache, "away-line");
 mkdirSync(LINE, { recursive: true });
 
+const RUNS = join(cache, "away-runs.json");
+/** The latest runs as GitHub last gave them, no older than `age`; undefined while it won't say. */
+function runs(age: number): Run[] | undefined {
+  const read = (): { at: number; until?: number; runs: Run[] } => {
+    try {
+      return JSON.parse(readFileSync(RUNS, "utf8")) as { at: number; until?: number; runs: Run[] };
+    } catch {
+      return { at: 0, runs: [] };
+    }
+  };
+  const had = read();
+  if (Date.now() - had.at <= age) return had.runs;
+  // Out of questions until then (or, after any other refusal, for a few seconds).
+  if ((had.until ?? 0) > Date.now()) return undefined;
+  const lock = `${RUNS}.lock`;
+  try {
+    mkdirSync(lock);
+  } catch {
+    // Someone is asking now; one that died asking is cleared.
+    if (Date.now() - (statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) > STALE) rmSync(lock, { recursive: true, force: true });
+    return undefined;
+  }
+  try {
+    const at = Date.now();
+    const r = run("gh", ["api", "-i", `repos/${REPO}/actions/workflows/suites.yml/runs?per_page=100`, "--jq", "[.workflow_runs[]|{id,display_title,html_url,status,created_at}]"]);
+    const reset = /^x-ratelimit-remaining: 0\r?$/im.test(r.out) ? Number(/^x-ratelimit-reset: (\d+)/im.exec(r.out)?.[1] ?? 0) * 1000 : 0;
+    const now = r.ok ? { at, runs: JSON.parse(r.out.slice(r.out.lastIndexOf("\n[") + 1)) as Run[] } : { ...had, until: Math.max(reset, at + 10_000) };
+    if (!r.ok && reset > 0) console.error(`away: our GitHub account has no questions left until ${new Date(reset).toLocaleTimeString()}`);
+    writeFileSync(`${RUNS}.${String(process.pid)}`, JSON.stringify(now));
+    renameSync(`${RUNS}.${String(process.pid)}`, RUNS);
+    return r.ok ? now.runs : undefined;
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+/** The same, waited for: someone else may be asking, or GitHub refusing. */
+async function runsNow(age: number): Promise<Run[]> {
+  for (;;) {
+    const r = runs(age);
+    if (r !== undefined) return r;
+    await wait(2_000);
+  }
+}
+
 interface Ask {
   file: string;
   at: number;
@@ -197,9 +244,7 @@ let follow: Run | undefined;
 
 // What I already have going: follow it, replace it, or say it's there.
 if (!keep && who !== "unknown") {
-  const r = run("gh", ["api", `repos/${REPO}/actions/workflows/suites.yml/runs?per_page=100`, "--jq", '[.workflow_runs[]|select(.status!="completed")|{id,display_title,html_url,status,created_at}]']);
-  if (!r.ok) console.error("away: GitHub didn't say what you have going, so nothing of yours is replaced");
-  for (const old of r.ok ? (JSON.parse(r.out) as Run[]) : []) {
+  for (const old of (await runsNow(15_000)).filter((x) => x.status !== "completed")) {
     const named = /^(\S+): ([0-9a-f]{10}) (\S+)(?: (.+))?$/.exec(old.display_title);
     if (named === null || named[1] !== who) continue;
     const [, , oldSha, oldStamp, oldWork] = named as unknown as [string, string, string, string, string | undefined];
@@ -260,9 +305,9 @@ async function inLine(): Promise<void> {
     if (Date.now() - asked > LONGEST) return;
     if (ahead === 0) {
       // Only the first in line asks GitHub, so the line costs one question at a time however long it is.
-      const r = run("gh", ["api", `repos/${REPO}/actions/workflows/suites.yml/runs?status=queued&per_page=1`, "--jq", ".total_count"]);
-      if (r.ok && Number(r.out) <= AHEAD) return;
-      if (said !== 0) console.error(`away: next to go, once at most ${String(AHEAD)} wait at GitHub (${r.ok ? r.out : "?"} now)`);
+      const waiting = runs(8_000)?.filter((x) => x.status === "queued").length;
+      if (waiting !== undefined && waiting <= AHEAD) return;
+      if (said !== 0) console.error(`away: next to go, once at most ${String(AHEAD)} wait at GitHub (${String(waiting ?? "?")} now)`);
     } else if (ahead !== said) console.error(`away: number ${String(ahead + 1)} in line`);
     said = ahead;
     await wait(ahead === 0 ? 8_000 : 4_000);
@@ -293,8 +338,7 @@ while (follow === undefined) {
 async function ours(): Promise<Run> {
   for (let i = 0; i < 30; i++) {
     await wait(4_000);
-    const r = run("gh", ["api", `repos/${REPO}/actions/workflows/suites.yml/runs?per_page=50`, "--jq", ".workflow_runs"]);
-    const found = r.ok ? (JSON.parse(r.out) as Run[]).find((x) => x.display_title === title) : undefined;
+    const found = (await runsNow(3_000)).find((x) => x.display_title === title);
     if (found !== undefined) return found;
   }
   return stop("GitHub never listed the run");
@@ -314,10 +358,21 @@ console.log(`away: ${follow === undefined ? "" : "follows the run you already ha
 const told = new Set<number>();
 let failed = 0;
 let cancelled = 0;
-for (;;) {
+for (let looked = 0; ; ) {
+  // Its jobs are a question of its own, so they're asked when it ends, and now and then for an early red.
+  const mineNow = (await runsNow(30_000)).find((x) => x.id === started.id)?.status;
+  if (mineNow !== "completed" && (mineNow === "queued" || Date.now() - looked < 180_000)) {
+    await wait(10_000);
+    continue;
+  }
+  looked = Date.now();
   const r = run("gh", ["api", `repos/${REPO}/actions/runs/${String(started.id)}/jobs?per_page=100`, "--jq", ".jobs"]);
   // A refused or dropped answer is asked again: the run goes on without us.
-  const jobs = r.ok ? (JSON.parse(r.out) as Job[]) : [];
+  if (!r.ok) {
+    await wait(60_000);
+    continue;
+  }
+  const jobs = JSON.parse(r.out) as Job[];
   for (const job of jobs) {
     if (job.status !== "completed" || told.has(job.id)) continue;
     told.add(job.id);
@@ -336,8 +391,7 @@ for (;;) {
     console.log(`${job.conclusion === "success" ? "ok  " : "FAIL"} ${String(took).padStart(4)} s  ${job.name}${log === "" ? "" : `  ${log}`}`);
   }
   if (jobs.length > 0 && told.size >= jobs.length) break;
-  // One question each time, from everyone who waits: rarely while it's only in line.
-  await wait(jobs.some((job) => job.status !== "queued") ? 40_000 : 90_000);
+  await wait(10_000);
 }
 if (cancelled > 0) {
   console.log(`away: ${String(cancelled)} of ${String(told.size)} were cancelled on GitHub (by a newer run of yours, or by hand), ${String(failed)} failed`);
