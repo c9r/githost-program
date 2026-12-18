@@ -14,6 +14,9 @@ Built on githost branch `runner/own-transcripts-1` (pushed to :7711), not yet us
 - **plugin:** begin at start, ship at each turn end, catch up at the next start, scrub on the machine.
   Tests in `plugins/githost/test/transcript.test.ts` (91 plugin tests pass).
 
+**Order of landing:** server and mcp, then the plugin, then the web's answer. Nothing can upload without the answer,
+so the web part (the only way to give it) waits for transcript-guard to be live on githost.ai.
+
 Next: (1) the person's side on the web: "Transcripts from <machine>" in Ready for you, and session links reading
 "kept on its machine" (design-chief's words); (2) used for real: a real Claude Code session with the plugin
 against a locally served githost, rows measured; (3) review: runner-lead (server), hooks-lead (plugin).
@@ -75,10 +78,11 @@ upload; the plugin uploads nothing for it, so there's never two writers.
    (deterministic) to find where githost's `have` falls.
 5. **Cadence:** `turn.complete` (main conversation; the existing hook, shared with delivery's) uploads what's new in
    the background, registered with `waitUntil`. `session.start` uploads what earlier sessions on the machine left,
-   including what waited for the person's answer, once it's `githost`. `dataRules` naming anything holds uploads.
+   including what waited for the person's answer, once it's `githost`. Any data rule, or not knowing whether one applies
+   (`dataRules` absent), holds uploads; they go once it reads `[]`.
 
 **Assumed, unchecked:** that our program's agents (agent-programs) run as plugin-connected agents with no runner, which
-is the owner's question; that Ready for you has an owner who can take an item kind (I'll find out); that subagent
+is what this has to cover; that Ready for you has an owner who can take an item kind (I'll find out); that subagent
 transcripts (separate files) can wait for a second pass; that Claude Code's `redact` is stable enough to be
 deterministic between versions (if not, a lost offset map means re-upload refused by 409 → rescan from `have` by
 searching the line boundary).
@@ -102,6 +106,10 @@ searching the line boundary).
   into the system prompt would change what the agent does unasked.
 
 ## Gaps, said as gaps
+
+- **Unchecked: what `dataRules` reads where an agent signs in with an API key.** Absent holds the upload, since what
+  leaves a machine can't be called back. If it's always absent there, such an agent's transcript never goes up, and
+  the real run has to show which it is.
 
 - A line whose scrubbed text is over 1 MiB (an image, a huge tool output) goes up as a note; its content stays on
   the machine. Splitting a line across pieces is possible (githost doesn't care about lines) and is the next step
