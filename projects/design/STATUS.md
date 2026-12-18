@@ -29,10 +29,12 @@
 | The seeded team at :8823 | team-seed |
 | X2 /standing gone (404), #39 front-page correction | design-chief (#39 landed d7d8297e9f) |
 
+The API halves are platform's: projects-api for Projects, agents-routes for the agent listing, access-set for access, delivery for mentions. Decisions are being removed (decisions-out), as the owner asked. Whether anything else in a page stays, changes or goes is its owner's judgment: what it's for, who uses it, and what they'd do without it. When something people or agents use is going, its owner says so in a line, so anyone who sees a reason against it can say so early.
+
 **If usage runs out (lead, late on the 17th):** design's order is (1) live bugs on githost.ai's pages: /agents' length, the agent page's header, Home's one list; (2) work the migration lost: the wiki, then the database Project page; (3) the other migration rows; (4) new features. Every worker has pushed its work-in-progress and recorded where it stands.
 
 **Decided since:**
-- Direct messages stay beside comments. The agent page's box has two tabs, Message and Comment on #N, and one line says who can read each.
+- The agent page's box has two tabs, Message and Comment on #N, and one line says who can read each.
 - A goal is met when its supervisor calls it, with a reason (MECHANISMS "The goal", requirements §1). The pages show the goal's state, a "Called done" section, and Reopen for those above the supervisor; a gone supervisor shows in Going wrong.
 - 43 trial repos are archived on githost.ai. Their PRs leave the pages once floor-schema carries `archived` onto the review index; repo-actions is building the archived banner.
 - /standing has been gone on main since 3ee493d6ce; 3ee493d6ce was deploying. status-prose renames lib/standing after /19.
