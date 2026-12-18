@@ -1,10 +1,23 @@
 # repo-actions: notes
 
-*Started 2026-12-17, design-chief's worker.* What a person does to a repository from its pages.
+What a person does to a repository from its pages.
 
-## Now: archiving (design-chief's first priority, before the parked rows)
+## An Actions run's page moves while it's open
 
-Branch `repo-actions/archive` on githost (not landed yet). What it does:
+githost branch `repo-actions/run-live`. While a run is queued or running, its open page asks for itself
+every 5 seconds and writes what changed into its `data-live-part`s (apps/web/src/lib/live-page.ts).
+- **The page's own render, not a JSON route:** one shape to keep, and each ask is within the page's
+  subrequest ceiling (8). Signed-out readers get the 5-second cached copy.
+- **Nodes are kept, controls are replaced.** Elements stay in place so focus and scroll do too. A form with
+  another `data-live-key` is replaced whole: edited in place, a click meant for Cancel could have
+  submitted Re-run as the run ended.
+- A hidden tab doesn't ask; a refusal or a lost connection waits 30 seconds.
+- The Actions list still doesn't move by itself.
+- Checked so far: unit tests (apps/web/test/live-page.test.ts), types, lint. Not yet watched on a real run.
+
+## Archiving
+
+Branch `repo-actions/archive` on githost. What it does:
 - **Label** beside the name: "Public archive" / "Private archive" (attention color), as GitHub.
 - **Banner** on every page of an archived repository, the first thing in `.page` (Layout.astro):
   "This repository has been archived by the owner. It is now read-only." GitHub dates it ("on Dec 17, 2026");
@@ -19,7 +32,7 @@ Branch `repo-actions/archive` on githost (not landed yet). What it does:
   One RepoClient.edit with `settings: { archived }`; no new subrequest on any page.
 - tests/web/run.ts: "Danger zone: an admin archives a repository…" (ada/shelf).
 
-## Parked (new features, after the migration)
+## Next: writing from the pages
 
 On githost branch `repo-actions/1` (written and type-checked; not served or tested yet):
 - edit.astro (pencil; `?new=1` creates), upload.astro, components/repo/{FileEditor,CommitBox,AddFileMenu}.astro,
@@ -31,7 +44,3 @@ On githost branch `repo-actions/1` (written and type-checked; not served or test
 - Still to do: the branch picker's "Create branch: x from y", budget ceilings for edit/upload, web suite
   checks, releases (draft, edit, delete). repo-pages changes branches.astro (search form `.br-filter`):
   put New branch beside it when rebasing.
-
-## How I'm checking
-
-Local serves queue on the machine's turn system (24th in line on 2026-12-17); suites run via away.ts --all.
