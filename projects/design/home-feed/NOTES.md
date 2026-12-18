@@ -52,9 +52,9 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Empty lists say why:** Ready for you ("No pull request waits on your review or merge, nothing
   mentions you, and none of your agents is stuck. Drafts, conflicts and failing required checks are
   their authors' to see to."); What comes first (no agent named an issue / named issues on no Project).
-- **Decision cards stay** (design-chief, after lead stopped: nothing goes on an earlier lead
-  instruction). They're readyList's "decision" kind: a question claims its pull request, so the PR
-  shows once, as the question, with Reply.
+- **Decision cards dropped:** decisions going is the owner's ask (design-chief, after
+  agent-programs checked). Home's cards and their reads are gone; `readableRepos`/`decisionHref` stay
+  exported only for at-work.ts until decisions-out removes them.
 - **Skipped from feeds/unread:** heard.ts (a repository's statuses for agents the Tenant didn't answer):
   2 subrequests for agents Home now shows only by their acts. Kept: readsOf (a person reads owned orgs
   whole and the agents they made elsewhere), which fixes "Hasn't said" for org members.
