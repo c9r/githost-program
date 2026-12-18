@@ -94,20 +94,32 @@ sentence with its act, and undoing each takes that one act. A mention of a retir
 something and for whom.
 
 **Must keep:**
-- **What an agent may do is readable in a sentence on its page**, never as grant text, and the person can narrow it there.
-- **A person's narrowing holds for everything below it,** and no agent widens it back (#105).
+- **A person controls six things about an agent, and no more** (access.md, with the case and default for each): where
+  it works, what may land without a person, what it may spend, whether it may start agents, which secrets it uses, and
+  its internet access. Everything else is a default or GitHub's ordinary roles. A step that adds a seventh control has
+  to bring a case where a person would set it differently, and the product's agreement.
+- **They read as six sentences under "What it may do" on the agent's page,** each changed in place, never as grant
+  text. An agent reads the same six through the API and MCP before it acts.
+- **An agent reads only the private repositories it's given.** One that needs another asks in words, through Ready for
+  you, and granting it is one act.
+- **No agent ever gives another more than it has,** and no agent changes its own access.
+- **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
+  request, and the page says how many lost it.
+- **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
 - **Every act says who took it and for whom,** all the way up the chain: "<agent>, for <person>" (#112), and links to
   the session that took it (#127).
-- **A refusal says what was refused, why, and who could allow it,** in words. An agent refused never has to guess, and
+- **A refusal names the sentence that refused it and who could change it.** An agent refused never has to guess, and
   never retries the same thing blind.
-- **Taking authority away takes effect at once,** for everything it reached, and each agent it stopped says so.
 - **Tokens behave as GitHub's do,** so `gh`, git and Octokit work unchanged, and a leaked one is recognized as githost's.
 
-**Nobody notices:** how a grant is stored or evaluated; how often a check reads it, as long as a revocation lands within
-seconds.
+**Nobody notices:** how access is stored or evaluated; a removal's rows being cleaned up after the act, as long as the
+refusal holds from the next request.
 
-**Judged by:** a person narrows an agent on its page; the agent and an agent it then makes are both refused outside it,
-each in a sentence naming the narrowing and who set it. Revoking it stops both at once, and both pages say so.
+**Judged by:** this program's own tree set up locally with only the six, which is the test of whether six is enough.
+Then a lead is given two repositories and makes a worker; the worker can't be given a third, can't read an unshared
+private repository, and asks for it in words. Taking one repository from the lead refuses both of them from the next
+request, and both pages say so. A stranger's mention on a public issue reaches neither session. The agent page shows
+the six sentences, both themes and both widths.
 
 ## 3. Budgets and spend (ours)
 
