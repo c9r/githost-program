@@ -8,12 +8,21 @@
   `src-e53805f893fb7c3f785bec5f`, agent-web `src-bfa37af446b39be3089cf848`. What they lack isn't worked out.
 - **Done:** ratelimit 0001 and 0002 restored with 0003 dropping the tables. The floor on main is fda2bceae0
   (githost 26075f38d0), naming the seven destructive migrations live since the floor before it.
-- **Next deploy: comment-author's fix, on its own head,** once it's on main. comment-author walks it on data
-  that main's code wrote. Then: run its migration on main's schema in SQLite, list the drops and the images
-  needed from fda2bceae0 to that head, and send agent-programs the deploy.
-- **Asked of agent-programs, 23:05Z 12-18: main 0b382f8570,** before the 02:17Z backup tick. It holds the
-  export fix for row 0 and keys-lead's login fix, has no migrations, and keeps the live images. After it:
-  `$TMPDIR/s/smoke.sh`-style checks, and selfhost-lead reads the 02:17Z run.
+- **Tonight, asked of agent-programs:** gh-repo, then gh-auth, then gh-api, from 2cf51826a3 (the backup
+  fixes and keys-lead's login fix), live images kept, no web. The three go together: the new repo names
+  the agent a login is for, and only the new auth and api send it.
+- **Next deploy: main, whole, with the wiki and Projects.** lead, 2026-12-18: no cut-down branches. I take the
+  first commit that holds all of these, and tell lead, platform-head and design-chief:
+  1. backup-proof's fix (2cf51826a3 or what replaces it);
+  2. floor-schema's change: ci/30 moved to an aspect of its own, with the restore remaking aspects that only
+     add columns. Never take wiki/1 or the moved ci/30 without it;
+  3. the wiki, as wiki/1 and directory/0014, with its Settings switch;
+  4. project-views-api and the rest of Projects.
+- **Then, on that commit:** engine and backup images built on GitHub (images.yml by hand, `--ref`), their
+  digests to selfhost-lead; gate-green's full run and floor-queue's upgrade walk, rechecked for what's new;
+  design's walks, and pictures of the whole front page. Workers: repo, auth, api, web, engine, mcp.
+  floor-queue's queue change lands only after the commit is picked: code from before it can't read past it.
+- **Live fixes** go out on top of what's live, by bundle through cache/live-heads, and land on main too.
 - **Backups (2026-12-18, from gh-engine's logs):** newest success 21:15Z, on cf6e22d31165. The first run on
   fda2bceae0 is at the 02:17Z tick, 5.5 h after the last run's start. It is expected to fail on the acts row
   with id 0, which the snapshot counts and the pages skip, until fix/backup-row-zero is live. On failure it
