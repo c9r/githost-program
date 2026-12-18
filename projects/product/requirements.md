@@ -128,9 +128,17 @@ measurement; the others are decided where cited.
     says so in its status ("waiting on platform-head's review of #12") and ends its turn; delivery wakes it when that
     arrives. Nothing new to learn: the status is the agent's own words, and done is the landed pull request or the
     closing comment. The stop check reads those, so it needs no structured field.
-  - **No silent idling.** An agent that stops with its goal unmet, nothing named that it's waiting on, and no claim of
-    done is asked once to carry on or say which. If it still stops, its page and its chain see "stopped without saying
-    what it's waiting on". A person notices an agent that just stops; they don't notice one that waits well.
+  - **When an agent may rest, without a status every turn** (settled with architect on lead's point: if any status
+    lets it rest, statuses become noise written to be allowed to stop). It rests at a turn's end, with no model asked,
+    when either holds:
+    - **it's waiting on a fact githost holds about its work:** a review it requested that hasn't come, a check or run on
+      its pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered;
+    - **its latest public word is newer than the latest ask delivered to it:** a status, a comment or a push since it
+      was last mentioned, assigned or asked for review. An hour-old "waiting on X" still counts while nothing new has
+      been asked of it, and answering on the thread counts as much as a status.
+
+    Otherwise it gets one more turn ("keep going, or say where you stand"), and after three turns with no tool use its
+    chain sees "stalled on its goal". So a status is written when there's something to say, never to be let off.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
