@@ -4,8 +4,21 @@
 
 ## Where it stands
 
-- githost branch `proposal/team-pages/1` (two commits on main of the evening of 2026-12-17): /agents rebuilt, /agents/tree on the same rows. ui tests (mock) pass; tsc, astro check, oxlint, oxfmt clean. The web suite (tests/web) and the look with a real team both wait on the engine binary, which another checkout was building for over an hour (bin cache lock); team-seed's seed (`proposal/team-seed/1`, `pnpm demo:team`) waits on the same.
-- tree-view owns the tree component (AgentTreeList, redrawn per design-chief's mock/agent-tree.html) and takes TeamTree's props and `TeamNode` shape; it replaces TeamTree on both pages after mine lands.
+*2026-12-18*
+- **On githost main:** a0dd6ac8f4 (the pages), 640fdae805 (first-visit "Today"), 8d3b175337 (run.ts requests /agents/everyone), 11fddc2458 (hasn't heard you as attention; real stops only; quoted mentions; Fund $N / Transcript / Start…; over-budget wording), cf10d9646b (no decisions), 1c5f4a50e1 (a recorded stop from auth's listing row).
+- **Pushed, not landed:** `proposal/team-pages/2` = e4ae5576f2 + 2951cc08a3 (fmt). It caps each list at 5 with Show all; the team column shows only the busy agents plus "And N not running"; adds /agents?under=<agent> and "Its team" on tree rows; "Last said N ago" for agents not working; signed out redirects to sign-in; a failed PR read says so. It's in away.ts (web unit + astro check + test:web). If that passes apart from the known parity-anchor red, land it. It fixes design-chief's live length bugs on githost.ai.
+- **Next, in order:**
+  1. Look at it on team-seed's :8823 (latest main, seeded team plus a ~90-idle tail asked for), signed in, at 390/1440, light/dark; shots go under projects/design/team-pages/.
+  2. Switch Ready for you to home-feed's lib/ready.ts `readyList` when it lands, narrowed to the team, headed "Ready for you from these agents · N of your M". Stuck agents move there from Going wrong.
+  3. "Called done" section from the listing row's `last_call`. The shape is agreed by agent-life and agents-routes (account/goal fact; GET /user/agents?sort=called&since&below); nothing is built yet.
+  4. Archived repos left out once platform carries `archived` on the review index (home-feed's `archivedOut`).
+  5. Landed's merged / on main / deployed after Deployments #148.
+- **Parity row #25 (judged):**
+  - landed: sign-in redirect; failed-read note.
+  - holds already: an org agent reads colleagues.
+  - dropped: repository Agents tab (repo issues/PRs/board already say it; the subtree view covers a lead's team).
+  - folded into ready.ts: Review required / readyFor.
+  - waits on platform: archived.
 
 ## What /agents is
 
