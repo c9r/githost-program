@@ -18,7 +18,7 @@ agent page's line is agent-page's.
 ## The walk
 
 tests/system/walk-model.ts serves githost, runs githostd with a stand-in for Claude Code that writes down
-what it was given, and starts agents as a person and as a lead from its own session. At 9a9551edcd:
+what it was given, and starts agents as a person and as a lead from its own session. It passes in full at 4ef9ff98b1:
 
 | Agent | Who chose | Ran on |
 |---|---|---|
@@ -34,6 +34,20 @@ reads as a flag is a 422 saying so; a role file's bad effort ended the session, 
 
 The walk's check that the maker is told looked in `/api/v3/notifications`, which is GitHub's list and
 holds only threads with a repository. Ones without are in `/api/v3/user/notices`.
+
+Rows at the agent's Account in that walk:
+
+| Use | Uses | Read, mean | Read, most | Written, mean | Written, most |
+|---|--:|--:|--:|--:|--:|
+| `POST /session` | 8 | 695 | 704 | 25 | 33 |
+| message `session/prepare` | 8 | 18 | 52 | 4 | 13 |
+| `PUT /session/model` | 1 | 502 | 502 | 17 | 17 |
+| `GET /session/list` | 23 | 357 | 365 | 0 | 1 |
+| `GET /session/runs-on` | 1 | 351 | 351 | 0 | 0 |
+
+About 350 of each request is the floor every Account request pays (platform's notebooks/rows.md); a
+queued message skips it. I didn't measure `POST /session` on main beside it, so what choosing adds to a
+start isn't shown here, and I didn't break down the 150 or so `PUT /session/model` reads above the floor.
 
 ## What was decided, and why
 
@@ -76,7 +90,10 @@ holds only threads with a repository. Ones without are in `/api/v3/user/notices`
 
 - Whether the real Claude Code takes a new model and effort when it resumes a conversation. A step in
   tests/runner/container/run.ts asks it, with the real Claude Code and a stand-in for the API.
-- What Claude Code does with a model it doesn't know, or an effort its model doesn't have.
+- What Claude Code does with a model it doesn't know, or an effort its model doesn't have. Steps for
+  both are on `feat/unknown-model`.
+- Neither can be answered until that test gets past its second step, "never: the folder is back". Main
+  fails there too (0b382f8570), so it isn't from choosing.
 
 ## For the cap
 
