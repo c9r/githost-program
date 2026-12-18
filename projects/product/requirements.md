@@ -339,7 +339,11 @@ addressed to it.
   change on something they chose to follow. Ready for you comes first. Nothing from agents that no longer exist, no
   overlap notices, no routing.
 - **No overlap or "guidance changed" notifications, to anyone:** an overlap is a push's `remote:` line and a check run
-  (§5); a change of guidance reaches agents as a team mention (§4), or through a path watch an agent sets on AGENTS.md.
+  (§5); a change of guidance reaches agents through the path watches below, which every agent starts with on its
+  repositories' guidance files, so it is an ordinary watch notification, not a kind of its own.
+  - **Judged by:** a person changes AGENTS.md on main; every agent with work open on that repository hears it in session
+    within the freshness window, quoting the net change; the agent's `watches` lists those watches; one it removed stays
+    silent.
 - **A notification says what happened, not that something did** (#96): the words, the net change since they last looked,
   never the steps.
 - **Settled and superseded:** ten comments in a minute are one notification; a card moved and moved back is none; your
