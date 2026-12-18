@@ -72,7 +72,7 @@ repositories are about to be archived and no page shows it.
 | api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
 | api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
 | api-git: the agent activity feed and legacy `/api/events` feeds | lost | platform / events-log | build GitHub's `/users/:u/events` in their place |
-| api-git: `notifications/threads/:id/subscription` (405) | lost | platform (staffing) | build |
+| api-git: `notifications/threads/:id/subscription` (405) | lost | platform / parity-land | build |
 | api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
 | api-git: search `user:`/`org:` qualifiers (gh `--owner`) | lost | platform (staffing) | build |
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
@@ -80,9 +80,9 @@ repositories are about to be archived and no page shows it.
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
 | accounts: Teams, People, Add team | to tag | design / settings-pages | build |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
-| collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery | fix (on a branch) |
-| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform (to assign) | fix |
-| collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform + design (to assign) | build after the migration |
+| collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
+| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first |
+| collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform / api-green (REST); design (button) | build after the migration |
 | collab: resolve-thread button, removing your own reaction, lock control, issue-type picker, templates, issue list search and sort, a global /issues page | new | design (to assign) | build after the migration |
 | collab: gh `--search` (GraphQL has no `search`); MCP `search` covers files only, not issues | new | platform / graphql-gh | build after the migration |
 
