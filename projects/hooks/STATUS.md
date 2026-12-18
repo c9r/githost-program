@@ -28,8 +28,8 @@ No row is done until it has been used on a running githost and the row says so.
 - **Start-agent waits on #8** (assignment starts an agent, delivery's, not on main). It's built against
   `issues.assigned` and used for real once #8 lands.
 - **Overlaps (product-head's second look, 2026-12-17 night):** agents still hear about an overlap before there's a PR. Each
-  push answers on `remote:` with "also changing these files: <branch or PR>", from one page read over one row per
-  open branch (against its merge-base with the default branch, so merged work drops out: #16). Once a PR exists, the
+  push answers on `remote:` with "also changing these files: <branch or PR>", from one page read (≤100 R, 0 W) over one row per
+  open branch, and `commit_files` returns the same line (MECHANISMS.md §5, 2749491fe) (against its merge-base with the default branch, so merged work drops out: #16). Once a PR exists, the
   `overlaps` check run carries it, posted by `githost[bot]`. What goes: the MCP `overlaps` tool, overlap
   notifications and e.work. The old REST route goes once the push line and the check run are both on main. hooks-lead
   asked for `neutral` both ways, so a red dot keeps meaning failure; hooks-overlap decides.
@@ -46,6 +46,11 @@ No row is done until it has been used on a running githost and the row says so.
 The old team (hooks-lead, hooks-build, hooks-watch, hooks-overlap, hooks-inbox) were left behind on githost.ai on
 December 16. Their branches on githost (proposal/hooks-build/24, hooks-watch/2, hooks-overlap/1) are material to judge
 against today's design. They aren't a queue.
+
+## Coming to hooks for review
+- **The plugin's transcript upload** (runner's own-transcripts): how a plugin-connected agent's transcript reaches
+  githost. It comes to hooks-lead for the seam and to land, and nothing uploads on githost.ai before transcript-guard's
+  fixes are live there.
 
 ## Not hooks' now
 - The plugin's receiving side (step 4) is with platform's delivery worker while hooks has had nobody. I'll take it back
