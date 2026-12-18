@@ -4,12 +4,40 @@
 
 ## How I walk
 
+**Scope, from design-head (2026-12-17 evening).** Three lookers now split PAGES.md:
+- **look-agents:** Home and its lists, Notifications, agents and their pages and sessions, people and orgs, personal settings.
+- **look-repo:** repository pages, code, Actions, work, Projects, wiki, codespaces, deployments, Standing.
+- **walker:**
+  - the shell (header, tabs, drawer, footer, frame) on every page;
+  - the door and the error pages;
+  - the public pages;
+  - repository and org settings, and keys;
+  - githost/owner-view's frames after each deploy.
+
+Every pass adds a tablet width (WebKit, 1000 px, dark), and at every width checks that `scrollWidth` is no wider than the viewport. Each page is also checked on returning from another tab (`WALK_TABRETURN=1`: open a second tab, bring the page back, and read scrollX, visualViewport.offsetLeft and scrollWidth), for door's sideways shift on a tablet.
+- **A page with its own version of a shared part is a flaw** (breadcrumbs, page header, empty state, box, state label, menu, a hand-styled button). Those go to `system`, copying the page's builder. walk.ts records each page's breadcrumb element and the h1's wrapper, so a pass can list the variants.
+
+
 - **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`; the first came at 09ceeb762f91). I watch that repository, so a new set wakes me. A finding that depends on who's looking says whose view it's from.
 - **Where:** WebKit 390×844 dark (the owner's main size, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
 - **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
+
+## 2026-12-17, deployed 29f951fd7ad1 (seventh walk, and the owner's frames)
+
+The owner's frames were shot at 15:35 UTC. All 42 are 200 as c9r. The frames of the deploy before, ecc4981b593a, are in owner-view too: all 200, and not read separately. My walk covered all 106 routes at 390 and 1440, as walker. It had to be restarted, because a session renew wiped `walk/node_modules` mid-walk.
+
+**Fixed live:** no route answers a refusal with a 500 any more. /settings/runners, /githost/githost/settings/actions and /orgs/githost/agents each give a 403 "Not yours to see… Whoever made you can give you more." That's plat-walkfix/2's one mapping in the web middleware. Every other status is the same as at 62d37cdd. The commit page loaded in 2.9 s at 390 and 1.5 s at 1440 in this walk.
+
+**The owner's view:**
+- lead's agent page now has "Talk live" and the note box under the On card. The header plumbing is still there ("for c9r, with githost", "On its runner", tokens).
+- lead's session page is now 104,900 px at 390 (79,400 at 62d37cdd). It grows with every delivery, as sent to transcript.
+- Home still opens with the 30 trial PRs.
+- /agents, /agents/tree, /agents/stopped, /settings/agents and project-1 are byte-identical to 62d37cdd's.
+
+**From design-head:** what the owner or c9r reads gives times in the reader's zone or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
 
 ## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
 
