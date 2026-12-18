@@ -397,6 +397,14 @@ and CODEOWNERS.
   refused (lead, product-head, 2026-12-17).
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
+- **Models and effort:** a cap on the agent ("Opus and below, not Fable", "high and below"), the most it may use or give
+  (projects/product/notebooks/models.md; runner-lead, platform-head, 2026-12-17). Its starter sets it at make, never above
+  its own, so a cap said once holds down the chain; choosing within it defaults to the starter's own. It lives on the
+  agent's Account with a copy on the listing row. It's checked at the start (the early, clear refusal) and on every
+  model call at the egress (§8), which holds it from memory for the session, because a running session can switch
+  model; that check is what makes the cap hold, and it costs nothing per call. Lowering a cap cascades as a withdrawal
+  does (a mark, then alarm pages down the subtree by path), and running sessions get it at the egress at once.
+  Setting it: ≤ 10 R, ≤ 6 W plus the listing row's ≤ 5.
 
 **One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
 roles, budget, secrets, internet access, may-start) must be within what it holds. It's checked once, at that act,
