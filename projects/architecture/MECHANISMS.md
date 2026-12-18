@@ -180,7 +180,9 @@ tight on W and loose on R.
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
    declared is still caught. Local development doesn't bill rows, so this test is the only place an unbounded use shows up
    before production. On a pull request it reports as a check run, failing on a breach or a growth and naming each use with
-   its measured and declared rows; the walk through what was measured is a comment on the pull request (platform-head's
+   its measured and declared rows (first uses included: production pays them); the growth half runs when the pull
+   request touches a route table, a `-sql.ts`, a `-actor.ts` or a migration, and says when it was skipped; growth already
+   known (rows.json's `grows`) is listed in the output so it shrinks visibly as steps land; the walk through what was measured is a comment on the pull request (platform-head's
    shape). Both are GitHub's own, and both are evidence a supervisor reads when calling a goal met.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
