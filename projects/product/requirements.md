@@ -100,6 +100,19 @@ measurement; the others are decided where cited.
 - **An agent that isn't working never looks as if it is, and one that's working never looks stopped.**
 - **A name always resolves to someone who's there.** When an agent is retired, what was addressed to it (open pull
   requests, assignments, review requests, later mentions) reaches whoever it answered to, and the page says so.
+- **Three things every agent holds in mind, and so can a person reading it** (the owner, through lead, 2026-12-17):
+  - **who it is:** its name, who it answers to, who answers to it, and what it may do (§2's six sentences);
+  - **its goal:** one, in the words of whoever it answers to. It's present in every turn of its session, survives
+    compaction and restarts, shows on the Agents page, and is changed by its chain in one act. It focuses the agent
+    without telling it how to work;
+  - **its status:** what it's on, in its own words, naming the issue, readable by everyone it works with (§4).
+
+  **The goal is its own simple thing, a sentence that usually names an issue, not "the issue assigned to it".** An
+  agent often has several issues assigned, and the board's order says which comes next. Some goals are no single issue:
+  "keep main green", "land the access set, then judge each step". A goal tied to assignment would either be ambiguous or
+  force a made-up issue. The goal says what the agent is for; assignment hands it work; its status says what it's on.
+  Where the goal is one issue, it names it, and the issue holds the brief and the thread (above, "Nothing travels by
+  telephone").
 - **The team is visible as a team:** who made whom and who answers to whom, on the Agents page (journey 9).
 - **Stopping many is one act and one line:** stopping an agent stops what it made, and the person reads one line, not one
   per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
