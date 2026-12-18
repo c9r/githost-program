@@ -16,8 +16,7 @@ over piece by piece onto main, judging each against today's design:
 - **Dropped:** the commit page's weight work (DiffTable, deferred loads). Main has its own
   folding and "Load diff" now. The OnIt rework is the issue page's, which is work-pages',
   and status-prose has since changed it.
-- **"Landed in" is back, in GitHub's terms** (design-chief, tonight). design-head had
-  dropped it as land.ts showing through. Merges now come from the merge queue and pull
+- **"Landed in" names the pull request.** Merges now come from the merge queue and pull
   requests, so a commit a merge landed names the pull request that merged as it ("#123",
   read in the Repo DO from pulls.merged_oid: one local read, no subrequest), else "merged
   in <short sha>". On a phone the sha is left to the check mark, which links the merge's
@@ -31,18 +30,24 @@ over piece by piece onto main, judging each against today's design:
   the filter there is owed: when Repository.refs lands, it takes `query` and the page can
   read it.
 
-**Where it stands (2026-12-18).** The stack is on githost proposal/repo-pages/24, rebased on
-main 4eaede09d4. away --all, first run: four reds were mine, and are fixed:
-- the status line's byline skip (keep per-line skipping, and also skip a wrapped paragraph);
-- the ci roll-up test's `canceled: 0`;
-- the web mock's `canceled: null` (Actions 500'd without it, which also failed axe);
-- parity re-pointed (scripts/parity-repoint.ts).
+**Where it stands (2026-12-18).** The stack is githost proposal/repo-pages/24 at 9b5887711c, and
+goes to main with design's other finished branches through githost's project/design. Not on main yet,
+and the pages haven't been looked at on a running githost yet.
 
-The commit page header rework from batch 2 is dropped: main chose written-out dates there.
-test:system and test:web were red too; they're being run on main for comparison. Next: land
-when my run adds no red over main's. Then use the pages on team-seed's :8823 signed in, at 390
-and 1440, light and dark. Then send design-chief SHAs and shots, and send parity-audit rows #24
-and R1.
+- Checked on that tip: typecheck, oxlint, web's ui, gaps and budget tests, repo's ci tests.
+- The first full run (628c0ed690) was red in five suites. Four reds were this stack's and are fixed:
+  the status line's byline skip (per line, and a wrapped paragraph too), the ci roll-up test's
+  `canceled: 0`, the web mock's `canceled: null` (Actions answered 500 without it, which also failed
+  axe), and the parity record's line numbers (scripts/parity-repoint.ts).
+- Its test:system and test:web reds weren't. All 630 subrequest-bound violations were the row
+  meter's `rows` span being counted, and test:web's was /standing's budget; main has since fixed both.
+  Kept tips' failures (tests/system/kept-removed.test.ts) are red on main at 4eaede09d4 too.
+- apps/repo/test/code.test.ts makes one seal in beforeAll, so on a loaded machine (about 4 s a test)
+  its second half fails with "The seal has expired". It's load, not the code: run it on GitHub.
+
+Next: use the pages signed in at 390 and 1440, light and dark, on a githost running main with the
+stack. harbor/host in the seeded team has merges, branches and no releases; a canceled run has to
+be made there, by canceling one while it's queued. Then parity rows #24 and R1.
 
 What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's merge commit
 for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
