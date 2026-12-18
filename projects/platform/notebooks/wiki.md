@@ -8,28 +8,22 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- **2026-12-18:** `platform/wiki-1` is at 1d28cf1bb5 on :7711. It has main merged in, has_wiki
-  enforced, the data step kept (githost.ai holds data), parity anchors re-pointed, and the directory
-  migration renumbered to 0014 (parity-land's agent-ids-int takes 0013 and lands first). Not landed.
-  Tests passed so far: repo (192), mcp, merge3, the API suite's two wiki checks, gaps.
-  Next, in order:
-  1. Full gate (`away.ts --gate`).
-  2. rows.json for the three wiki routes. Run on GitHub's machines with ROWS_UPDATE=1; the log
-     prints the diff. Their growth is the actor_queue scans every RepoDomain route already records.
-     packs/swap now has swaps in the measurement: the wiki round pushes a second repository. A
-     swap's reads are bounded by the pack list, so it gets a reason, not a fix.
-  3. The walk on serve:system with wiki-pages/2 on top (local branch walk/wiki). The script is in
-     tmp/walk/walk.ts: MCP save, merge and refusal, wiki_pages, git clone and push, has_wiki off
-     over REST.
-  4. Send platform-head the SHA, walk and rows. Tell live-ops on landing: a new engine image.
-  5. Send parity-audit row 1 (my half).
+- `platform/wiki-1` is at 2139e164a4, with main merged in. Not landed. Left to do: its suites on GitHub's
+  machines (typecheck, lint, cargo, rows, the API suite's mcp shard, the changed packages' unit tests), and
+  the walk on a running githost (MCP save, merge and refusal, `wiki_pages`, git clone and push, has_wiki off
+  and on over REST).
+- At landing: the directory migration takes main's next number (0013 today; the runner refuses a gap), in
+  the file's name, schema.ts and apps/repo/test/directory.ts. The deploy needs a new engine image (merge3).
+- Both migrations were tried on a filled copy of main's schema (SQLite, made-up rows, 2026-12-18).
+  - Directory: rows and repository counts unchanged, with an `x.wiki` already there; a wiki isn't counted.
+  - Repo: hasWiki ends on, every other setting kept.
 - Seam with wiki-pages, settled (copied to design-chief and platform-head):
   - Reads go through the code client on `owner/x.wiki`; a 404 means no wiki yet.
   - The index is `pages()`; writes are `make()` + `savePage()` from `@githost/repo/wiki-client`.
   - Name rules come from `@githost/repo/wiki-links`.
   - Landing order: platform, then wiki/1, then wiki/2.
-- Names are GitHub's flat names (#395 comment 557, after the path thread on project/architecture). wiki-links.ts
-  keeps plat-wiki/2's rules.
+- A page is found by its name wherever its file is, so links to it hold when the file moves between folders,
+  and a wiki written for GitHub reads the same here. The rules are in wiki-links.ts.
 
 ## From plat-wiki, still true
 
@@ -39,7 +33,7 @@ and nothing per request that grows with history.
   - rev-eng's must on merge3: the client's `base` is listed in `readable.ids`, so a save can't read
     arbitrary blobs.
 - A first `git push` doesn't make a wiki. GitHub makes one from its first page.
-- `wiki_of` stays wiki-specific (architect: only GitHub's wiki follows its parent's access).
+- `wiki_of` stays wiki-specific: a wiki is the only kind of repository whose access is another's.
 - The draft carries no conflict markers. The editor reopens on `draft` with base = `current.blob`.
 
 ## Judged against MECHANISMS.md: kept, changed, why
@@ -60,11 +54,9 @@ and nothing per request that grows with history.
 **Changed:**
 - **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
   nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
-- **The data step stays** (0004-wiki.sql turns `hasWiki` on for repositories stored before wikis). I took it
-  out while githost kept no data, and put it back once githost.ai held people's repositories again (lead,
-  2026-12-17 evening). Every repository already stored had has_wiki off by default, not by choice, and
-  with has_wiki enforced, off means no wiki at all. The step is not destructive: it updates rows and
-  drops no table or column.
+- **0004-wiki.sql turns `hasWiki` on for repositories stored before wikis.** They were stored with it off by
+  default, when it did nothing, and off now means no wiki at all. githost.ai holds people's repositories, so
+  without the step none of them could have a wiki. It updates rows and drops no table or column.
 - **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
   - the sync carries `hasWiki` and the wiki keeps it in its own `settings.hasWiki`;
   - can() answers not found to everyone while it's off, and `make` refuses with 403;
@@ -81,7 +73,20 @@ and nothing per request that grows with history.
 
 ## Rows per use
 
-(Filled in from the rows run: pending a turn.)
+Measured by tests/system/rows.test.ts on a GitHub machine, 2026-12-18. Growth is after 24 more pushes,
+issues, comments and wiki saves.
+
+| Use | Read | Written | Growth, read |
+|---|--:|--:|--:|
+| Save a page, `POST /wiki/pages` | 832 | 44 | +237 to +364 (two runs) |
+| The index, `GET /wiki/pages` | 680 | 1 | +138 to +151 |
+| Make the wiki, `POST /wiki` | 635 | 0 | +114 to +117 |
+
+- Most of the growth is the RepoDomain queue scans every route there pays (the next alarm, coalescing,
+  claimed rows). They follow the messages pending, not the wiki's history.
+- A save also reads the pack list, one row a pack, as every push does. Repacking keeps it short.
+- packs/swap reads 105 (28 before): the wiki round pushes a second repository, so swaps now land inside
+  the measurement.
 
 ## Known gaps, not in this landing
 
