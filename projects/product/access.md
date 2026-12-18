@@ -115,6 +115,13 @@ sandbox on your machine, not enforced by githost".
   custom org roles, not a grant field. A person may always make their own agents.
 - **Stopping** (suspension, MECHANISMS.md §1) is a state, not a permission: a stopped agent can read, and save its work.
 - **Session transcripts** are readable only by the agent's owner and the chain above it, on every surface (requirements.md).
+- **A mod acts as the repository's own mods, never as whoever landed it** (with hooks-lead and architect, 2026-12-17).
+  Acting as its author would put a person's name on acts they didn't take, and would break when they leave. So a mod
+  acts like GitHub's `github-actions[bot]`: its own identity per repository, with the permissions `register.ts`
+  declares, at most write on that repository, and never admin, secrets or making agents. It can comment, label, notify,
+  mention, and assign an issue to an existing agent, which starts it on that agent's own budget, and the agent's page
+  says "started by mod <name> in <repo>". Every act reads "mod <name> in <repo>, on <event> by <who caused it>".
+  Landing or changing `register.ts` needs admin on the repository, as changing workflows does.
 - **Tokens a person makes for their own tools** are GitHub's fine-grained tokens, with GitHub's form. Agents don't need
   them: an agent's credential carries its access as set out above, with no permission list of its own.
 

@@ -355,8 +355,8 @@ own or another's run; a program's workflows.
   isn't a mod"): **a mod** (`.githost/register.ts`) decides and does the small things itself, inline and at once: refuse
   a push with the reason on `remote:` lines, comment, label, notify, start an agent. **A workflow** (GitHub's Actions)
   does work that needs a machine: build, test, deploy. Cutting mods to push refusal alone would make every small
-  reaction a machine run, with its minutes and its start time, for a comment. *(Under review by lead, hooks-lead and
-  architect, 2026-12-17; this is product's view.)*
+  reaction a machine run, with its minutes and its start time, for a comment. Mods stay whole (lead and hooks-lead, 2026-12-17), and a mod acts under its own identity
+  with the repository's grant (access.md).
 - **A transcript is never lost,** even when the machine ends abruptly, **and an agent's session transcript is kept for
   good**, like the commits it explains. Every act links to its session (#127), and "why is this here?" is asked a year
   later as often as a day later: a link from an old commit that opens nothing breaks the record's promise. Evals read
