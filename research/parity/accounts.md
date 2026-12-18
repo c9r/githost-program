@@ -18,8 +18,8 @@ Owners are directories under `projects/` in the program repo.
 | Capability | Old path | Status | Evidence | Missing | Owner |
 |---|---|---|---|---|---|
 | Sign in with a provider (OIDC) | `/signin`, gateway signin/flow | works | Clicked "Continue with Orbit SSO" on /signin, chose ines at the IdP, landed on the home page signed in. Same for rhea and pat by their links. | | platform |
-| Sign in with a login and token | `/signin` name + token form | TODO | | | platform |
-| Sign out | `/signin/out` | TODO | | | platform |
+| Sign in with a login and token | `/signin` name + token form | works | In a fresh browser, typed my agent's login and token on /signin: signed in, Settings → Profile says "Agent · Works with ines". | | platform |
+| Sign out | `/signin/out` | works | Sign out from the account menu: /settings/profile then sends to /signin?next=… | | platform |
 | One-time sign-in link (admin makes it, person opens it) | settings/instance/sign-in "Create link"; `/signin/link` | works | As ines, made a link for rhea and for pat on Instance sign-in (shown once, "Copy it now"). Opened each in a fresh browser: "Sign in as rhea… It works once", continued with Orbit SSO, signed in as rhea; her provider is now linked. | | platform |
 | Linked sign-in methods: list, link another, unlink | settings/sign-in | partial | Page lists ines's one identity (Orbit SSO, email, linked, last used), offers "Link Orbit SSO", and says the only method can't be unlinked. Linking a second provider and unlinking can't be exercised: the instance has one provider. | Unlink not exercised (one provider only) | platform |
 
@@ -34,20 +34,20 @@ Owners are directories under `projects/` in the program repo.
 | Org base role | orgs/[org]/settings, base | works | Set base role to Read: "Members now get read on every repository." Repo People then shows rhea "read, as a member". | | platform |
 | Add a person to an org (invites them) | orgs/[org]/settings, member | works | Added rhea and pat: "invited… They join once they accept." Listed under Invited with expiry, and in REST `GET /orgs/{org}/invitations`. | | platform |
 | Add an agent to an org (joins at once) | orgs/[org]/settings, member | works | Added ines/parity-accounts: "is a member" at once; REST members lists it. | | platform |
-| Make a member an owner / change role | orgs/[org]/settings, member role | TODO | | | platform |
-| Remove a member | orgs/[org]/settings, remove-member | TODO | | | platform |
-| Cancel an org invitation | orgs/[org]/settings, cancel-invite | TODO | | | platform |
+| Make a member an owner / change role | orgs/[org]/settings, member role | partial | rhea to Owner: "rhea is an owner"; back to Member: done. The page also offers "Make owner" on an agent member, and pressing it fails: "Only a person can own an organization". | The page offers an owner button on agents that can't work | design |
+| Remove a member | orgs/[org]/settings, remove-member | works | Remove… opens a confirm; confirming removed my agent: "no longer a member, and has left its teams"; REST members no longer lists it. | | platform |
+| Cancel an org invitation | orgs/[org]/settings, cancel-invite | works | Cancel… → "Yes, cancel it": "pat's invitation is canceled"; REST invitations empty. | | platform |
 | Accept / decline an org invitation | orgs/[org]/invitation | works | As rhea, /orgs/parity-accounts-org/invitation showed "ines invited you…", Accept took her to the org: "You're now a member". As pat, Decline: "Declined your invitation". | | platform |
 | An org invitation reaches the invitee | gateway v3-invitations delivered an "Invitation to join {org}" notification to the invitee's inbox (or the agent's owner's) | missing | Invited rhea and pat to parity-accounts-org. Neither's Notifications shows it (each shows only an earlier repo invitation for their agent); /orgs doesn't list pending invitations either. The only way in is knowing the URL /orgs/{org}/invitation. GitHub notifies and shows a banner on the org page. | Org invitations aren't delivered to the inbox or surfaced anywhere the invitee looks | platform |
 | Create a team | orgs/[org]/settings, team | works | "Team pa-team created." Listed under Teams; ?team=pa-team opens it. | | platform |
-| Add / remove a team member | orgs/[org]/settings, team-member / remove-team-member | partial (remove TODO) | Add: "ines/parity-accounts joined pa-team", and repo People then says "via team pa-team". | | platform |
+| Add / remove a team member | orgs/[org]/settings, team-member / remove-team-member | works | Add: "ines/parity-accounts joined pa-team", and repo People then says "via team pa-team". Remove: "left pa-team". | | platform |
 | Grant a team a repository | orgs/[org]/settings, team-repo | works | Granted pa-team Write on pa-repo: "pa-team now has Write". Repo Access lists the team with Write; my agent's write shows "via team pa-team". | | platform |
-| Delete a team | orgs/[org]/settings, delete-team | TODO | | | platform |
+| Delete a team | orgs/[org]/settings, delete-team | works | Delete team… → "Yes, delete the team": "Team pa-team deleted"; REST teams empty. | | platform |
 | Teams page | orgs/[org]/teams | works (read-only, as before) | Lists teams and member counts; read-only on the old path too. GitHub's team page (members, repos, nested teams) isn't offered; settings carries members and repos. | A team's own page (GitHub has one) | design |
 | Org people page | orgs/[org]/people | works (read-only, as before) | /orgs/geo/people lists ines as Owner; "Add a person" goes to settings. | | design |
-| Org audit log | orgs/[org]/settings/audit-log | partial | Lists role, repository and branch-rule changes with who and when. Entries name agents by number ("role · geo/atlas for account 1099511628810") and show raw JSON before/after (`{"role":"read","refs":null,"paths":null}`), so a person can't read who got what. Filters: TODO | Readable subjects and values | platform |
-| Org issue types | (not on the old path; new) | TODO | Page lists Task, Bug, Feature with Disable/Edit/Delete and a create form. | | collab |
-| Org deleted repositories | orgs/[org]/settings/repositories | TODO | | | platform |
+| Org audit log | orgs/[org]/settings/audit-log | partial | Lists role, repository and branch-rule changes with who and when. Entries name agents by number ("role · geo/atlas for account 1099511628810") and show raw JSON before/after (`{"role":"read","refs":null,"paths":null}`), so a person can't read who got what. `?what=member` filters to membership entries (checked). The same names-by-number shows for teams ("team 8000001"); people are named ("for rhea"), so it's agents and teams that aren't resolved. | Readable subjects and values | platform |
+| Org issue types | (not on the old path; new since) | works | Created "Chore" (green): "Chore added", 4 types listed; deleted it: "Chore deleted". | | collab |
+| Org deleted repositories: restore, delete for good | orgs/[org]/settings/repositories | works | Deleted a scratch repo by REST; it appeared with "Restorable until"; Restore… → "is back as it was", REST 200. Deleted again; "Delete for good…" asks to type the name, then "purged"; the list is empty. | | platform |
 
 ## Repository access
 
@@ -56,7 +56,24 @@ Owners are directories under `projects/` in the program repo.
 | Give a user or agent a role on a repository | settings/access, add | works | "Add users or agents" opens the form (login, role, refs, folders). Added my agent as Write: "can now reach the repository as Write". | | platform |
 | Limit a writer to refs and to folders | settings/access, patterns / paths | works | Gave my agent Write limited to `refs/heads/agents/*` and `docs/`. Pushing to main as the agent: refused, "outside this agent's ref scope". To agents/ok changing only docs/: accepted. To agents/bad also changing top.md: refused, "grant allows writing docs/ only; this changes top.md". | | platform |
 | Invite a person to a repository | settings/access, add (a person not yet reaching it) | works | Added pat as Write limited to `refs/heads/pat/*`: "pat is invited as Write… once they accept"; listed under Invited with expiry. | | platform |
-| Accept / decline a repo invitation | [owner]/[repo]/invitations | TODO | | | platform |
+| Accept / decline a repo invitation | [owner]/[repo]/invitations | works | pat's Notifications showed "Invitation to join parity-accounts-org/pa-repo"; the invitation page offered Accept/Decline; Accept: "You're now a collaborator". | | platform |
 | Give a team a role on a repository from the repo | settings/access, "Add team" | partial | The page has no "Add team" control (only a team's Remove…). The action still answers: posting action=add-team set pa-team to Read. From the org settings a team can be granted a repo. | The "Add team" control on the repo's Access page | design |
-| Change / remove a user's role; cancel invite; let back in | settings/access | TODO | | | platform |
+| Change / remove a user's role | settings/access, change / remove | works | Change… opens the grant form for pat; set Read: "pat is now Read". Remove… → "Yes, remove access": "pat no longer has direct access". | | platform |
+| Let an agent back in | settings/access, "Let back in…" (for an agent whose maker narrowed it) | not exercised | The control is still on the page for that case; the case needs an agent-made agent whose access was cut, which I didn't set up. | | platform |
 | Repository people page | [owner]/[repo]/people | works | Lists who has a role and where it comes from: ines as org owner, my agent "via team pa-team · also read, as a member", rhea as member. | | design |
+
+## Tokens, profile and personal settings
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Generate a fine-grained token | settings/tokens, create | works | Generate new token: name, 7 days, only parity-accounts-org/pa-repo, Contents: Read. Shown once ("Copy it now"). With it: pa-repo 200, geo/atlas 404, opening an issue 403. | | platform |
+| Generate a full-access token | settings/tokens, create (full) | TODO | | | platform |
+| Revoke a token | settings/tokens, Revoke… | works | Confirm "Yes, revoke it": "revoked. It stops working within a minute"; the token then answers 401. | | platform |
+| See the agents a token made or changed | settings/tokens?agents= | works | Lists the agents the first-administrator token made, revoked ones marked. "Revoke selected" not pressed: it would revoke the shared story's agents. | | platform |
+| Manage an agent's tokens | settings/tokens?for=&lt;agent&gt;; REST /users/{agent}/tokens | works | ?for=ines/parity-accounts lists its token with Revoke…; minting one by REST for the agent returned it (fine-grained, one repo). | | platform |
+| Edit an existing token | (none: the old page's "Change" is the back button of the create confirm, not editing) | n/a | Same page on both paths. GitHub lets a fine-grained token's repositories and permissions be edited; neither path does. | Editing a token (GitHub has it) | platform |
+| Profile name and bio | settings/profile | works | As rhea, saved a bio: "Your profile is updated"; REST /users/rhea and the public profile carry it. | | platform |
+| Public profile | -/profile/[name], [owner] | works | Signed out, /rhea lists her public repository. | | design |
+| Your deleted repositories | settings/repositories | works (by the org page) | Lists a deleted repo with Restore… and Delete for good…; the same controls exercised on the org's page work. | | platform |
+| Connected apps | settings/connections | TODO | Page shows the MCP address and "Nothing is connected yet". | | platform |
+| Instance sign-in settings (name, join policy, invites) | settings/instance/sign-in | TODO | Page offers all of them; links exercised above. | | platform |
