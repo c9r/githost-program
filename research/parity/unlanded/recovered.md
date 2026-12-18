@@ -7,15 +7,15 @@ none was run. Those worth having now have a branch, named here, so their owners 
 
 | Branch | What it does, and what main has | Fits main | Sent to |
 |---|---|---|---|
-| `fix/markdown-end-margin` | A comment or message ends at its text. On main the rule that removes the last block's margin comes before the one that sets it, with the same weight, so every Markdown body ends with 16px of empty space | yes | design-chief |
-| `feat/session-page-folds` | A session's page folds long messages, and folds a run of what the agent heard into one row with a count, so its own words and acts are what you read. Main shows every one in full. Holds the margin fix too | yes | design-chief |
-| `feat/transcript-adapters` | Transcripts are read by an adapter chosen by the session's harness. Main reads Claude Code's only, which is the only harness it runs, so this is worth having when a second one comes. On top of the branch above | yes | design-chief, to judge |
-| `feat/repository-activity-page` | The ref log becomes the repository's Activity page at `/<owner>/<repo>/activity`, GitHub's name and address, with branches and tags by default. Main has the page as the ref log at `/log`, and Activity only over REST | conflicts in 8 files | design-chief |
-| `feat/deployments-whole-commit-id` | The last piece of Deployments (branches.md 7): a self-hosted deploy is recorded under its whole commit id, which GitHub's Deployments filter by. Main has no Deployments | conflicts in 1 file | platform-head, with branches.md 7 |
-| `fix/selfhost-ref-stop` | Stopping `pnpm selfhost --ref` stops the deploy it started. Nothing on main passes the signal on | yes | selfhost-lead |
-| `fix/selfhost-only-step-name` | With `--only`, the build step names the one Worker it builds. Main says "Build every Worker" | yes | selfhost-lead |
+| `fix/markdown-end-margin` | A comment or message ends at its text. On main the rule that removes the last block's margin comes before the one that sets it, with the same weight, so every Markdown body ends with 16px of empty space | yes | to land: ui-green, first of these, looking at a comment, a message, an issue body and a docs page before and after |
+| `feat/session-page-folds` | A session's page folds long messages, and folds a run of what the agent heard into one row with a count, so its own words and acts are what you read. Main shows every one in full. Holds the margin fix too | yes | to land: agent-page, after the grant page |
+| `feat/transcript-adapters` | Transcripts are read by an adapter chosen by the session's harness. Main reads Claude Code's only, which is the only harness it runs, so this is worth having when a second one comes. On top of the branch above | yes | not now: githost runs one harness, so nobody gains anything by it yet. The branch stays, and is worth landing with a second harness |
+| `feat/repository-activity-page` | The ref log becomes the repository's Activity page at `/<owner>/<repo>/activity`, GitHub's name and address, with branches and tags by default. Main has the page as the ref log at `/log`, and Activity only over REST | conflicts in 8 files | to land: repo-pages |
+| `feat/deployments-whole-commit-id` | The last piece of Deployments (branches.md 7): a self-hosted deploy is recorded under its whole commit id, which GitHub's Deployments filter by. Main has no Deployments | conflicts in 1 file | parity-land, with branches.md 7; it replaces proposal/plat-deployments/1 and /2 |
+| `fix/selfhost-ref-stop` | Stopping `pnpm selfhost --ref` stops the deploy it started. Nothing on main passes the signal on | yes | to land: selfhost-lead, once a `--ref` deploy that asks a question in the terminal is shown not to hang, since the run it hands over to has a process group of its own |
+| `fix/selfhost-only-step-name` | With `--only`, the build step names the one Worker it builds. Main says "Build every Worker" | yes | to land: selfhost-lead, with the branch above |
 | `feat/codespace-tunnel-trial` | A way to try `gh codespace ssh` and `cp` against githostd on one machine, with the tunnel it needs (branches.md 2) | yes | keys-lead, with branches.md 2 |
-| `docs/status-words` | The docs and README say what a status is instead of "where the work stands", and say what a grant allows now. Main still has the old words in several places | conflicts in 2 files | brand-lead |
+| `docs/status-words` | The docs and README say what a status is instead of "where the work stands", and say what a grant allows now. Main still has the old words in several places | yes, rebuilt | to land: brand-lead, who rebuilt it on main as `3d40f6b7e7`, which replaces `c22c47d574` |
 
 ## On main
 
