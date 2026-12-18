@@ -5,8 +5,8 @@
 ## Where it stands
 
 *2026-12-18*
-- **On githost main**, newest 1c5f4a50e1: the two pages; a stop reads with who and why, from auth's listing row; "hasn't heard you" is attention and only real stops count as stopped; mentions are quoted; Going wrong's buttons name their act.
-- **On githost project/design, not on main yet** (`proposal/team-pages/2`, 9bfc830862):
+- **On githost main**, newest f68abfb9ed: the two pages; a stop reads with who and why, from auth's listing row; "hasn't heard you" is attention and only real stops count as stopped; mentions are quoted; Going wrong's buttons name their act.
+- **Also on main, since 77c435aeb0:**
   - each list shows its newest five, with Show all N;
   - the team column shows who has something going on, under those that started them, and counts the rest, so a hundred idle agents read in a few lines;
   - /agents?under=<agent> is the same page for one agent's team, linked from tree rows as "Its team";
@@ -14,11 +14,12 @@
   - signed out, both pages go to sign-in and back;
   - a failed pull request read says so on the page;
   - "Ask to rebase" on a conflicting pull request comments on it, mentioning the agent.
-- **Checked:** the web suite passes on all of that but "Ask to rebase", whose test is `proposal/team-pages/3`: the form posts and comes back, and the test as it stands now hasn't passed yet. Nobody has used these on a running githost. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
+- **Checked:** the web suite passed on all of that before the merge, and both pages' ui tests pass on f68abfb9ed, "Ask to rebase" included: the form posts its comment and comes back to /agents saying so. Nobody has used these on a running githost yet. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
 - **Wrong on main:** /agents lists a stop someone chose ("mara stopped it") under Going wrong, since 1c5f4a50e1. It's a state, not a fault (home.md), and leaves with step 2 below.
+- **A direction for Home** is drawn in projects/design/home-directions/team-pages/: a sentence that answers "can I leave it?", then what's wrong with who's on it and the one act beside it, and the Project and spend at the side. It's a drawing to be judged, not a build.
 - **Next, in order:**
   1. Use both pages signed in on the seeded team with its ~90 idle agents, at 390 and 1440, light and dark. Shots go under projects/design/team-pages/.
-  2. Once lib/ready.ts and lib/account/stuck.ts are on main, the same rules as Home (projects/product/home.md), so the two pages can't disagree:
+  2. Once lib/ready-list.ts and lib/account/stuck.ts are on main, the same rules as Home (projects/product/home.md), so the two pages can't disagree:
      - what's gone wrong comes first, one line per cause from `stuckGroups`, absent when there's nothing;
      - Ready for you is `readyList` narrowed to the team, with no count, because a count of what's offered reads as a debt;
      - an agent's own work to fix (failing required checks, changes requested, conflicts) follows in its own part: it's neither stuck nor the person's to do.
@@ -29,7 +30,7 @@
   - in: sign-in when signed out; a failed read says so.
   - already so: an organization's agent reads its colleagues, where auth lets it.
   - left out: an Agents tab on each repository. Its issues, pull requests and board say who works on what there, and /agents?under= shows one lead's team.
-  - in lib/ready.ts: Review required, and one rule for what's ready.
+  - in lib/ready-list.ts: Review required, and one rule for what's ready.
   - open: archived repositories, as above.
 
 ## What /agents is
