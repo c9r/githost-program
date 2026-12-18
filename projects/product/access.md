@@ -23,6 +23,12 @@ as anyone can, but it can't open issues, comment or push outside its repositorie
 reads, it's given, by its maker or its owner. An org's base role doesn't reach agents. *(Narrowed after
 lead's push-back: see "Why reads are narrow" below.)*
 
+**Never more than its person has there.** An agent's role on a repository is at most what the person at the root of its
+chain holds there now, so when the person loses access their agents do too (access-set, architect). Giving someone's agent a
+role on a repository its person has none on is refused when it's given, in words: "<person> has no access to <repository>.
+Invite them first, then their agent." A role that silently did nothing would be worse, and whoever answers for an agent has
+to be able to see its work. An organization's agent has no person at its root, so the organization's owners hold its access.
+
 **The case:** "work on the website, don't touch the billing service." A person also doesn't want their agent commenting on
 strangers' public repositories under their name. Write access means an act anyone else can see, and it can be
 reputational, so writing stays opt-in per repository.

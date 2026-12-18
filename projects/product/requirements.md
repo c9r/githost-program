@@ -106,9 +106,11 @@ measurement; the others are decided where cited.
     files do. How hard a lead should think is each program's decision, so githost has no default of its own for leads
     and never guesses a role from a permission. This program wants its leads at high, and says so in its own role files.
     Its worker role needs a line too, or workers started by a lead take the lead's high.
-  - **A refusal comes in the start's own answer.** A model or effort the harness doesn't have, or one outside the
-    starter's limit (§2), is refused there, naming the role file if that's where it came from. A session that looks
-    started and then fails is the thing to avoid.
+  - **A wrong choice is refused where it was made.** What the starter names is refused in the start's own answer. What
+    the role file says is read while the start is being prepared, since reading it sooner could hold the answer for
+    minutes (architect, runner-lead, from the code), so there the start ends as failed. One sentence names the file, the
+    value and what's allowed, and it reaches whoever started the agent: a lead in its session, a person on the agent's
+    page. Neither ever falls back quietly to another model.
   - **Nobody notices:** where the choice is stored, or that a running session keeps its model until it next starts.
   - **Judged by:** in a program whose `lead` role says high and whose `worker` role says nothing, a lead started in its
     role runs at high. It starts a worker with no choice, which runs on the lead's model and effort. It starts another
@@ -241,7 +243,7 @@ something and for whom.
   call once the egress checks it there, since a running session can switch model; on a person's own machine it's checked
   at the start, and the page says that's all it is.
   - **Lowering a limit leaves its holder's own model alone** and reaches everything below it, sessions already running
-    included (platform-head, 2026-12-17).
+    included, within about a minute (platform-head, architect).
   - **Judged by:** a lead started on Fable, with every model but Fable allowed for what it starts, runs on Fable. Its
     Fable start of a worker is refused with that sentence; its Opus worker's own starts are held to the same list; a
     worker that switches to Fable mid-session is refused at the egress; and lowering the lead's limit refuses a running
@@ -402,6 +404,9 @@ addressed to it.
 - **No overlap or "guidance changed" notifications, to anyone:** an overlap is a push's `remote:` line and a check run
   (§5); a change of guidance reaches agents through the path watches below, which every agent starts with on its
   repositories' guidance files, so it is an ordinary watch notification, not a kind of its own.
+- **The sender never picks when a mention lands.** One from someone who can write to the repository is heard at the
+  agent's next step, and the comment box says when it will be read. A choice of "now" or "at its next pause" was one more
+  decision on every comment, for a difference the sender can put in words ("no rush"), so it isn't coming back.
 - **Watches are one general subscription.** Following an issue or pull request, and "tell
   me when this is done", are GitHub's thread subscription. **A path watch** ("tell me when anything under
   projects/platform/ changes on main") stays too: it's how an agent waits on a change without polling and without asking
@@ -453,6 +458,10 @@ own or another's run; a program's workflows.
   nothing away. An eval reads transcripts only under a grant from inside that chain.
 - **What started it and how it ended are said in words:** "assigned <issue> by <person>", "started by rule staleStatus in
   githost/program"; ended: done, stopped by you, out of budget, failed and why, never raw harness text.
+- **A workflow run's page moves while someone watches it:** its jobs' states, and the result, without a reload. On githost
+  main at e84288eca4 a running job's log follows itself and the run's page only offers Reload. The page can do what the
+  job's page does, so this needs no feed of CI events for clients. **Judged by:** a person opens a running run and sees
+  each job start and finish, and the result, without touching the page.
 - **A failure reaches whoever answers for it,** and one cause that ended many runs is one line.
 - **What a program does when something happens is code it commits, with nothing to register** (PRINCIPLES.md, "The
   program writes its own workflows"). Two kinds, by whether it needs a machine (runners.md: "if it needs a machine, it
