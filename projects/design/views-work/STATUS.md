@@ -2,24 +2,29 @@
 
 *views-work, 2026-12-17. Owner of a Project's views pages (`/orgs/:org/projects/:n/views/:v`, `/users/…`), under design-chief.*
 
-**Goal:** on githost main, a Project's views work end to end for a person: roadmap-ux/5 landed; New view, Save
-changes, Save changes to new view, Duplicate, Rename and Delete write through the database-backed Projects model and
-show on reload; board, table and roadmap looked at whole at 390 and 1440, light and dark.
+**Goal:** the database Project page (an organization's and a person's) does everything GitHub Projects does, and then
+the file-backed repository board's web side can go. This folder covers views, layouts, group/sort/slice, fields, sums,
+editing and adding items, and archive; project-tools has settings, workflows, insights, copying and drafts.
 
-**Where it stands (2026-12-18, paused for the usage limit):** five increments, each a githost branch on the one
-before, none on main yet:
-- `proposal/views-work/1`: roadmap-ux/5, plus New view (Table/Board/Roadmap) and the view menu (Layout, Save changes,
-  Save changes to new view, Discard, Rename/Duplicate/Delete view), all through the Domain's createView/patchView/deleteView.
-- `/2`: Group by, Sort by, Column by in the view menu (`sort=none` clears a saved sort).
-- `/3`: the table's "+" field picker (`fields=` in the address; saved with the view).
-- `/4`: every custom field (text, number, date, iteration) editable in table cells.
-- `/5`: Add item takes `owner/repo#12` or an issue's/PR's address.
-away.ts --all on /1 (with main of that hour): 5 of 8 green. The 3 red are main's own (test:system subrequest bounds,
-web gaps.test parity anchors), except repo shard 2 (inbox-domain, tenant-domain), which is being compared on /1 vs
-plain main (1c5f4a50e1). **Next:** if shard 2 fails the same on main, land /1 with land.ts, then /2…/5 in order;
-then shots (tools/seed-project.ts + tools/shots.ts on a demo:team serve; never yet served: the machine's queue and
-two platform restarts killed it), then archive (needs projects-api's is:archived), the header "⋯" (project-tools'
-routes), reorder views (projects-api's ViewPatch.after), then removing the file-backed board's web side.
+**Where it stands (2026-12-18):** five increments are in design's landing branch (githost `project/design`), not yet on
+main, and **not yet seen in a browser**:
+1. New view (Table, Board, Roadmap) and the view menu: Layout, Save changes, Save changes to new view, Discard changes,
+   Rename, Duplicate and Delete view. With it, an empty roadmap says why and gives the one step.
+2. Group by, Sort by and Column by in the view menu (`sort=none` in the address clears a saved sort).
+3. The table's "+" shows and hides fields (`fields=` in the address, saved with the view).
+4. Text, number, date and iteration cells are edited in place, as a single select's are.
+5. Add item takes `owner/repo#12` or an issue's or pull request's address, else makes a draft.
+
+**Checked:** unit tests for the forms and the address; types of web and its .astro pages (0 errors); roadmap-ux/5's
+own test. Repo's tenant-domain "counts the owner's agents' events" fails on plain main (1c5f4a50e1) as well.
+
+**Next:** use every action signed in on the shared seeded githost at 390 and 1440, light and dark (tools/shots.ts), and
+send parity-audit each P row with its SHA and shots. Then: the header's "⋯" to project-tools' pages; moving a view left
+and right (projects-api's `ViewPatch.after`); archive and the archived list (projects-api's `is:archived`); slice by;
+field sums; GitHub's `#` picker in Add item.
+
+**The file-backed board** stays until the P rows are re-checked, MCP works on database Projects, and this program's own
+issue files have moved. Its rows R3–R19 need their database equivalents named to parity-audit.
 
 **Why the owner saw no roadmap or New view on githost.ai (parity row #38):** the route, not the deploy. On main,
 "+ New view" exists only in `record/ViewTabs.astro` (the file-backed repo board). The org Project page rendered a
@@ -28,8 +33,7 @@ as one or with `?layout=roadmap` typed in.
 
 **Decided:** words are GitHub's (agreed with work-pages): Projects, views, Table/Board/Roadmap, New view, Save
 changes, Save changes to new view, Discard changes, Rename view, Duplicate view, Delete view; a new view is "View
-<n>". Once this lands, the file-backed repo board's views go with no redirect (design-chief agreed), and RecordHome's
-"Open the board" becomes a link to the repo's Projects tab.
+<n>".
 
 **Not done:** reordering views (the Project's ViewPatch has no position). GitHub drags tabs to reorder them.
 
