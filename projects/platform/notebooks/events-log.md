@@ -96,11 +96,11 @@ githost.ai holds people's data again (platform-head, 2026-12-17), so a shipped m
 edited and nothing may be dropped with its contents. replication's 0003 (unshipped, on events-2) no
 longer just drops `replication_out`: each destination's unacked items become `stream_held` rows,
 the destination is marked behind, and code migration replication/4 queues its retry once. The
-fan-out's cursor starts past the log already written. Assumed, not checked: a Tenant or Inbox
-takes a carried-over item whose seq (the old per-destination count) is below the new ones
-(log seq × SLOTS) because it compares against its own last-applied seq, and the old counts
-continue from it. If a receiver tracks the epoch per stream differently, the carried items
-could be refused as stale.
+fan-out's cursor starts past the log already written. Checked: Tenant ingest
+(ingest-ops.ts, `seq <= acked` skip) and the Inbox stream (stream-ops.ts, same) apply every item
+past the stream's ack in order and require no contiguity, so carried items (past the old ack,
+below log seq × SLOTS) are taken first. Neither still answers `resendFrom`; the type and the
+senders' handling of it (auth stream-ops, replication-ops) are dead and can go in a later change.
 
 reclaim's "reported but not yet swapped" passed twice on the base and failed twice on events-2
 locally. The likely cause is the fan-out arming the alarm mid-test. Rerunning it on away.
