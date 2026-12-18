@@ -1,8 +1,10 @@
 # Removing what MECHANISMS.md §9 replaces (secrets-fold, 2026-12-18)
 
-Goal: one way to give githost a secret, GitHub's. ClaudeKey, the keys object's saved keys and gifts, KeyAsk, the old
-ClaudeLogin store and the CLAUDE_KEYS Worker secret leave githost main, and a person's Claude sign-in is their user
-Codespaces secret.
+Goal: ClaudeKey, the old ClaudeLogin store and the CLAUDE_LOGIN and CLAUDE_KEYS Worker secrets leave githost main. An
+agent starts on its person's Claude sign-in, kept as their user Codespaces secret, from the API and from the agent page's
+Start form. No account on githost.ai loses a login to it.
+
+Saved keys, giving one to a chosen agent, and KeyAsk stay as they are.
 
 ## The rule for a removal
 
@@ -16,11 +18,14 @@ commit, because dropped data can't be brought back.
 |---|---|---|
 | Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `proposal/secrets-fold/2`, its tests pass. Lands once it is known that no account has its only login in ClaudeLogin, since a deploy drops the table. The local walk is in the queue |
 | ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, what a model call prefers, and with `proposal/secrets-fold/3` what a start goes by | Being built on `proposal/secrets-fold/4`, stacked on /3 and /2. Lands once /3 and a Codespaces secrets page are on main and used, and once no account depends on its old key alone (counts asked for). Its migration `claude/0005-no-key` drops ClaudeKey, and nothing moves a key: only the engine could open one, so an account sets its secret first |
-| Saved keys and gifts | Held-back secrets | Waits for the held-back walk on a real machine, for a repository's export to carry its Codespaces secrets (secrets-held/5), and for existing saved keys to be moved into held-back secrets, which is ours. The mirror's token must keep working through it |
-| KeyAsk | An agent asks in words, mentioning whoever may set the secret, with a link that opens the form prefilled; setting it replies on the thread | Waits for both of those to be used. Parts of its removal are on `proposal/secrets-fold/1` |
 | The lease on REMOTE_CONTROL_CREDENTIALS_JSON | Refresh at the egress (secrets-held) | Stays until then |
 
 Settings › Mirror stays.
+
+**No login lost.** Two counts on githost.ai decide it, before any deploy that has the migrations: accounts with a row in
+ClaudeLogin and no REMOTE_CONTROL_CREDENTIALS_JSON secret (/2), and accounts whose agents run on a ClaudeKey row or on
+the operator's token, with no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret (/4). Each has to be zero. Nothing moves
+either one for an account: it sets its secret first.
 
 ## A start goes by the secret (/3)
 
@@ -39,8 +44,8 @@ in githost's container. It now asks the owner's keys object.
 - **Refusals name ANTHROPIC_API_KEY**, since only a site administrator may set CLAUDE_CODE_OAUTH_TOKEN.
 - **Deploy order is unchanged:** KeysDomain lives in repo, which auth already binds, so repo goes first.
 
-The start form (`StartForm.astro`, `start.ts`) still judges by the old key and asks for one. It changes with
-ClaudeKey's removal.
+The start form (`StartForm.astro`, `start.ts`) still judges by the old key and asks for one. `fix/start-form-secret`
+changes it.
 
 ## ClaudeKey's removal (/4)
 
@@ -57,8 +62,8 @@ ClaudeKey's removal.
   call fewer.
 - **Tests:** auth (claude, runner, session, claude-login, start-secrets, fixtures), the engine's container and egress
   tests, and api's pass on one GitHub machine (2026-12-18).
-- **Not yet:** a few messages still say Claude's key has a page of its own (repo's `keys-ops.ts` and web's
-  `keys-form.ts`, `features.ts`), and its commits are to be squashed into one.
+- **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
+- **Not yet:** rebasing onto `fix/start-form-secret`, and squashing its commits into one.
 
 ### Landing order
 
