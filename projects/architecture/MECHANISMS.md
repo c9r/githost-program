@@ -1020,8 +1020,10 @@ limits, its login) maps into conclusions and messages at the harness's edge, in 
 visibility, a transcript, or any part of one (a session page's body, a quoted turn, a live chunk, a title drawn from
 it, an excerpt in a feed item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. Someone who joins the chain by **adopting**
 the agent (auth's `PUT /creator`: a person, or an owner of its organization, becomes its creator) reads what's from
-then on, and none of what came before: owning the organization isn't having been in those conversations. It's one time on
-the agent's tree row, which the chain check already reads. So an organization's agent whose maker left is read by
+then on, and none of what came before: owning the organization isn't having been in those conversations. Both checks
+compare it: auth's for a transcript, against the session's start, so a session that ran across the adoption stays
+unread; and the Tenant's for a message, against the message's time, with the adoption's time sent beside the chain in
+`account/chain`. One column in each place, no read added. So an organization's agent whose maker left is read by
 nobody new until an owner adopts it, which is an act on its record. Its old maker stops reading when it moves, and is told. That
 holds on every surface: pages, REST, GraphQL, MCP, the plugin, raw and R2 URLs (served only through a route that checks,
 never a public bucket URL), exports, backups served to others, feeds, webhooks and search (transcripts are never
