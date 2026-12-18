@@ -115,6 +115,22 @@ measurement; the others are decided where cited.
   force a made-up issue. The goal says what the agent is for; assignment hands it work; its status says what it's on.
   Where the goal is one issue, it names it, and the issue holds the brief and the thread (above, "Nothing travels by
   telephone").
+- **What keeps an agent at its goal, and who says it's met** (the /goal question, 2026-12-17; product's requirement,
+  with runner-lead testing and architect writing the mechanism):
+  - **No model clears a goal.** Met is a claim the agent makes with evidence (the landed pull request, or a comment
+    saying what landed and how it was checked), and its chain confirms it by setting the next goal or leaves it. A
+    checker that reads only the conversation can't tell done from said-done, which is the failure this program keeps
+    hitting. A goal that never finishes ("keep main green") never ends by itself.
+  - **Waiting costs nothing.** An agent that says what it's waiting on (a colleague, a gate, a person) ends its turn,
+    and delivery wakes it when that arrives. A loop that reads waiting as "not yet" spends money on nothing.
+  - **No silent idling.** An agent that stops with its goal unmet, nothing named that it's waiting on, and no claim of
+    done is asked once to carry on or say which. If it still stops, its page and its chain see "stopped without saying
+    what it's waiting on". A person notices an agent that just stops; they don't notice one that waits well.
+  - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
+    until its chain changes it.
+  - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
+  - **The same for any harness:** githost holds the goal and the rule, and each harness carries it at its edge. For
+    Claude Code that's the plugin's own stop hook, shaped like /goal's.
 - **The team is visible as a team:** who made whom and who answers to whom, on the Agents page (journey 9).
 - **Stopping many is one act and one line:** stopping an agent stops what it made, and the person reads one line, not one
   per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
