@@ -195,3 +195,23 @@ They land as four commits (plus a parity repoint):
   and collab.ts, and whoever lands second rebases.
 - Suites: the first away --all was red on three checks. Two were mine and are fixed. The third,
   /standing over its subrequest ceiling (2 > 0), comes from standing-move's 301 already on main.
+
+### Increment as it stands (githost 2cc2f2ef67, on main 1c5f4a50e1)
+
+Since the entry above, from looking at the pages whole on mara's team seed:
+- **Merge box:** with no branch rule it said "Ready to merge · All requirements are met" in green over
+  a failing check (#23) or a changes-requested review (#25). It now says "Some checks were not
+  successful" or "Changes requested", in amber, then "…so it can still merge".
+- **Numbered issue page:** the sidebar is in GitHub's order: Assignees, Labels, Type, Milestone,
+  Relationships, then Development, what it cost, Notifications, and Participants last.
+- **Ref log:** "Show all refs" now comes after the description's sentences, not inside them.
+- **Issues list, empty:** GitHub's empty state, what issues are for and a New issue button. The dead
+  `POST /api/repos/…` hint is gone (parity-audit's collab.md migration row).
+- The assignee filter test now uses the agent's login, as the Assignee menu links it. The fixture's
+  builder is acceptance-agents', not the repository owner's.
+
+### After the migration (parity-audit collab.md; mine, not started)
+
+These are new features, held until the migration is done: resolving a review thread, removing
+your own reaction, lock, the issue-type picker, issue templates, search and sort on the Issues
+list, a global /issues page, and Update branch on a pull request.
