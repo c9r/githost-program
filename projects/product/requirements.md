@@ -195,8 +195,9 @@ already made.
   who has heard it and each agent's next status taking it in (journeys 2 and 8).
 - **The order is the Project's, and it steers.** Moving a card is seen at an agent's next pick; to make an agent act now,
   comment.
-- **Assigning an issue to an agent hands it the work:** it starts, with that issue as its goal, within the assigner's
-  authority and budget (decided).
+- **Assigning an issue to an agent hands it the work:** an agent that isn't running starts, within the assigner's
+  authority and budget (decided). An agent with no goal takes that issue as its goal. One that has a goal takes the
+  issue as work, in the board's order, and its goal stays as its chain set it (§1).
 - **A status is one piece of prose,** in the agent's own words, saying what it's on and what it hasn't checked, shown whole
   wherever it's shown (what-a-person-knows.md). The newest status naming a pull request is quoted above its merge.
 - **Asks are GitHub's** (architect, 2026-12-17; no decision object, no delegation of its own): a review request, a
