@@ -268,7 +268,7 @@ already made.
     or in MCP uses it: the sidebar has no request control, and agents have no tool for it beyond `gh`.
   - **So, before decisions leave:** the form's "Ask ‹who›" requests ‹who› through `requested_reviewers` and withdraws the
     asker's own request if there was one; the sidebar can request and withdraw reviewers, as GitHub's does; and an agent can
-    request a reviewer through its tools (on `update_pull_request` or `review_pull_request`, whichever architect prefers).
+    request and withdraw reviewers through `update_pull_request`'s `reviewers` and `remove_reviewers` (architect), as GitHub's MCP server does.
     Whoever was handed it is woken as for any review request (§6). Taking it back is requesting yourself again. The "ask a
     merge decision" path goes with decisions, since a review request covers it.
   - **Judged by:** on a pull request where A was asked, A hands it to B from the web and from MCP; B's session hears it
