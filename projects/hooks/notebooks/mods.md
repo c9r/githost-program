@@ -441,7 +441,7 @@ and pre-receive. What the rebuild builds on:
 
 ### The order (hooks-rules)
 
-1. **Provenance on every act** (githost `hooks/rules-2`, d08715710f, sent to hooks-lead to land). A
+1. **Provenance on every act** (githost `hooks/rules-2`, d08715710f). A
    mod's comment opens `mod <name> in <repo>, on <event> by <who>`, the name linked to
    `.githost/register.ts` at the version that ran, then whoever githost saw push or merge that
    version (the ref log's lander, never a commit's author line) as who answers for it. Notices carry
@@ -452,17 +452,17 @@ and pre-receive. What the rebuild builds on:
    - Agreed with comment-author: an issue file comment's commit is credited to whoever githost saw
      push it (commit_pushes). For a mod that's the hook's writer today and the mods bot after the switch, and the
      mod line in the body says the rest.
-2. **"Starts agents here" with spend this week** (githost `hooks/rules-3`, reviewed by hooks-lead,
-   lands once it's been used on a demo with shots): rule-spend.md has the placement (design-chief) and
+2. **"Starts agents here" with spend this week** (githost `hooks/rules-3`, lands
+   once it's been used on a demo, with shots): rule-spend.md has the placement (design-chief) and
    the per-(day, hook, agent) rows, fed with what the running total grew by.
 3. **The switch to the mods identity.** Each repository gets its own mods bot, as a workflow has
    `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
    never gets admin or secrets, and never makes agents. It starts an existing agent that has access
    to the repository, on that agent's budget, with the 10-an-hour limit and the loop rule kept.
-   First a listing, per repository, of what a mod does today that the bot would refuse. hooks-lead sees
-   it, and the owners of githost/program and githost/githost are told, before the switch lands. The landing record of who
+   First a listing, per repository, of what a mod does today that the bot would refuse, so its owner
+   hears before the switch lands rather than from a mod that stopped acting. The landing record of who
    pushed or merged register.ts stays, because the "answers for it" line reads it. The bot's commits
-   record the bot in commit_pushes as write.by (comment-author).
+   record the bot in commit_pushes as write.by (an issue file's comment is credited from that row).
    One of the switch's real uses on serve:system: someone without write proposes
    a register.ts change from a fork pull request, and someone with write merges it. Before the
    merge, nothing from the PR's register.ts runs, whether the event fires on the PR or on the fork.
