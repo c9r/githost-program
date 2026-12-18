@@ -77,7 +77,7 @@ has, in repositories, roles, budget, secrets or internet access. That's checked 
 **The case:** "this one does the work itself." A person who wants one agent and not a tree of them, for attention or
 for a clean account of who did what, turns it off. It costs one field.
 
-**And on what models and effort** (the owner, 2026-12-15 and 2026-12-17; notebooks/models.md). Choosing an agent's
+**And on what models and effort** (notebooks/models.md). Choosing an agent's
 model and effort is in requirements.md §1. This control can also carry a limit, **what it may start others on:** a list of
 models by name, and a highest effort for each harness, since one tool's levels mean nothing in another. githost keeps no
 ranking of models: "Opus and below" is how a person might say it about one vendor's, and the list is what's stored and

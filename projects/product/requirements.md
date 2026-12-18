@@ -28,7 +28,7 @@ Each section says:
   Notifications) answers within a second at the server for a program of 30 agents, and stays within it at 100. No page's
   cost grows with history: it shows the newest, and older is one step away.
 - **Times are the reader's:** in their zone, or relative.
-- **An agent's session transcript is never publicly readable** (the owner, 2026-12-17; hard). Whatever the
+- **An agent's session transcript is never publicly readable** (hard). Whatever the
   repository's visibility, only the agent's owner and the chain above it read a transcript, or any part of one (a
   session page's body, a quoted turn, an excerpt in a search result or a notification). That holds on every surface:
   signed out, signed in as a stranger, through the web, REST, GraphQL, MCP, the plugin, raw or storage URLs, exports,
@@ -37,7 +37,7 @@ Each section says:
 
 ### Nothing travels by telephone
 
-*Why githost exists (the owner).* In this program, everything a person says travels
+*Why githost exists.* In this program, everything a person says travels
 owner → lead → lead → worker, and each hop loses the reason or the size: a remark becomes a law, or it vanishes. "Done"
 comes back as a claim nobody checked. Agents can't see what a colleague was told, and their summaries carry their
 misconceptions forward as fact. So every mechanism keeps these, mostly by using GitHub's own well:
@@ -93,10 +93,10 @@ measurement; the others are decided where cited.
 **Must keep:**
 - **An agent is somebody.** It has a name, a maker, and a page that says in plain words what it's on (its status), who
   it answers to, what it has spent, and whether it's running, asleep, stopped or failed.
-- **Whoever starts an agent chooses its model and its effort** (the owner asked on 2026-12-15 and 2026-12-17;
-  notebooks/models.md). On githost main at e84288eca4 every container agent runs on one model at medium, set in
-  githostd's config. Both are in the harness's own words, so the same choice works for any harness that has them (the
-  owner, 2026-12-16). The agent's page and the API say which model and effort it runs on and where each came from, and
+- **Whoever starts an agent chooses its model and its effort** (notebooks/models.md), so it can match the agent to
+  the work: hard work gets hard thinking, and simple work on a cheaper model stretches a budget. On githost main at e84288eca4 every container agent runs on one model at medium, set in
+  githostd's config. Both are in the harness's own words, so the same choice works for any harness that has
+  them. The agent's page and the API say which model and effort it runs on and where each came from, and
   its supervisor can change either; the change holds from its next session start, and the page says so.
   - **What an agent gets:** what its starter chose; else what its role says; else what its starter runs on. A person has
     no model of their own, so when they choose nothing the New agent form shows what githost will use before they start it.
@@ -124,7 +124,7 @@ measurement; the others are decided where cited.
 - **An agent that isn't working never looks as if it is, and one that's working never looks stopped.**
 - **A name always resolves to someone who's there.** When an agent is retired, what was addressed to it (open pull
   requests, assignments, review requests, later mentions) reaches whoever it answered to, and the page says so.
-- **Three things every agent holds in mind, and so can a person reading it** (the owner):
+- **Three things every agent holds in mind, and so can a person reading it:**
   - **who it is:** its name, who it answers to, who answers to it, and what it may do (§2's six sentences);
   - **its goal:** one, in the words of whoever it answers to. It's present in every turn of its session, survives
     compaction and restarts, shows on the Agents page, and is changed by its chain in one act. It focuses the agent
@@ -139,7 +139,7 @@ measurement; the others are decided where cited.
   telephone").
 - **What keeps an agent at its goal, and who says it's met** (the /goal question, 2026-12-17; product's requirement,
   with runner-lead testing and architect writing the mechanism):
-  - **Whether a goal is met is its supervisor's call** (the owner). A merged PR shows something landed, not that the goal is achieved: judging that takes whoever knows why
+  - **Whether a goal is met is its supervisor's call.** A merged PR shows something landed, not that the goal is achieved: judging that takes whoever knows why
     the goal was set, and "not yet, because…" is the most useful thing an agent can hear. No model makes the call.
     - **The agent says it's done** with its evidence: the landed pull requests and their checks, or what it did and how it
       checked. It's then waiting on its supervisor, so it rests (below), or takes its next assigned work in board order.
@@ -410,7 +410,7 @@ addressed to it.
   a colleague to tell it, which are the two costs this design removes elsewhere. CODEOWNERS doesn't do it: it asks for a
   review on pull requests, not a word on a push. A path watch is a fact an agent can rest on (§1). Changes it watches
   arrive settled and net, like any notification. **Watching any file or folder and hearing it in session is one of the
-  most distinctive things githost does** (the owner), so it's shown as that, never through one example.
+  most distinctive things githost does,** so it's shown as that, never through one example.
   - **Guidance changes reach every agent with work open.**
     Changing AGENTS.md once and having every agent on that repository hear is "saying it once", used today; a team
     mention instead would make the person say it twice. It stops being a special case: an agent starts with path watches
@@ -447,7 +447,7 @@ own or another's run; a program's workflows.
 - **A session reads as a conversation,** live while someone watches it, and whole afterwards (J3, J6). A person can read
   what an agent did and why, an agent can read the same through the API, and both link from every act the session made,
   for readers in the agent's chain.
-- **A transcript is private to the agent's owner and the chain above it, always** (the owner's hard requirement).
+- **A transcript is private to the agent's owner and the chain above it, always**.
   Public repositories and a public record don't make it public. Someone outside the chain who follows a session link
   from a public commit or comment learns that the act came from a session and whose agent took it, never what was said
   in it: no body, no turn, no excerpt, no title drawn from it, on any surface, including search, feeds, notifications,
@@ -540,7 +540,7 @@ is shown as failed within 5 minutes, and its person hears it.
 
 **Nobody notices:** how the egress looks up a held-back secret, as long as a revocation applies within seconds.
 
-**Judged by:** the owner adds a key once, three of their agents use it, they remove it, and all three say so and stop
+**Judged by:** a person adds a key once, three of their agents use it, they remove it, and all three say so and stop
 asking for anything else.
 
 ## 10. The instance

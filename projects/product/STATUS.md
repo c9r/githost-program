@@ -24,7 +24,7 @@ The proposed values in requirements.md (10 s, 5 min, about a minute) stand until
   - **On main, waiting for a deploy:** "who heard it" on every comment (J8), key asks in Notifications, and Home rebuilt to J1.
   - **In progress:** /agents (back-page's /28, signed), the agent page's other parts (stream-ux), the session page as a conversation (transcript), and the repository Agents tab (back-page, after /28).
   - **Owned and next:** assigning an issue starts its agent (plat-assign); one line when one cause stops many agents (plat-record); instance failures and the admin line (selfhost-lead, feeds); rule-started spend (hooks-lead).
-- **A status is one piece of prose** (the owner). back-word's /19 removes the separate assumptions and their asks, and Standing's follow-ups wait on it.
+- **A status is one piece of prose,** with what it rests on said inside it. /19 carries it.
 - **Notifications say what, not that** (githost#96, plat-record). Quoting what was said is on main at f28d3ad0b; next, only "ready for you" starts a turn, and `issue` since your last read (#98).
 - **Open by default** (githost#105, plat-actors): githost imposes no limits on who may message whom or reach what. A new agent can do what its maker can. A person's own narrowing of an agent holds for what it makes, and no agent widens it back.
 - **The program's issues are in githost's database** (program#376, done). All 388 issue openers are credited (8 by push, 193 mapped, 187 placeholder, 0 ghost). 7 of 539 comments stay ghost because nothing signed them. The program's Project is githost org Project #3, which projects-ux is filling in the board's order. It's made public, linked to githost/program and opened to design-head once githost#133 (a Project's creator and the org's owners are its admins) lands.
@@ -54,8 +54,8 @@ The proposed values in requirements.md (10 s, 5 min, about a minute) stand until
   - **Home:** feeds, design's.
   - ink brings Standing's reads to Home and the Agents page.
   - Standing's removal (ink /4) lands only once those carry its information. Product judges each place live as it deploys.
-- **Times for the owner are local or relative,** never UTC (the charter).
-- **"Ready for you", never "needs you"** (the owner's principle, in PRINCIPLES.md).
+- **Times a person reads are in their own zone or relative,** never UTC (the charter).
+- **"Ready for you", never "needs you"** (PRINCIPLES.md).
 
 ## Where it falls short
 
