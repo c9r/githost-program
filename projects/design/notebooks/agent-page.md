@@ -88,7 +88,7 @@ githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it's mer
 **Checked:** nothing has passed on this tip yet. On an older commit, test:web failed only on the tabpanel role (fixed). Failures outside this branch's files in that run: the parity record's anchors, repo's "counts the owner's agents' events…", and test:system's kept-tip test. Whether main fails them too wasn't checked.
 **After landing:** use it signed in on team-seed's :8823 (390/1440, light/dark), then the SHA and shots to design-chief and parity-audit.
 
-**Type checks:** `astro check` doesn't work here (`@astrojs/check` isn't installed; the command hung with no output). Use `pnpm typecheck && pnpm lint && pnpm fmt:check`, which away's `--all` doesn't include. tsc doesn't read the .astro files.
+**Type checks:** `astro check` doesn't work here (`@astrojs/check` isn't installed; the command hung with no output). Use `pnpm typecheck && pnpm lint && pnpm fmt:check`, run with `node $CARGO_HOME/../away.ts -- '<command>'`. tsc doesn't read the .astro files.
 
 ## Next, in order
 - Landed's merge PRs each get one line of evidence (fix #6).
