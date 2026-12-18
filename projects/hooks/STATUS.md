@@ -7,6 +7,13 @@ account is there too, and its notebooks stay as material.)*
 #14–16, and hooks rows elsewhere) is on githost main in the current design.
 Nothing on main is built but unshown. Each has been used for real on a running githost, and its row says so.
 
+**A mod's identity (product-head's access.md, being settled):** the repository's own mods bot, at most write on that
+repository, never admin, secrets or making agents. Mods on main already can't make agents: they start an existing one on
+its own budget, so nothing is lost. Each act says it's a mod's, links to the mod's code and names who answers for it.
+The switch lands with every existing mod still acting. hooks-lead asked for two changes: landing a mod needs write (plus a
+workflows-like token permission), as on GitHub, not admin; and the person answering for a mod is who githost saw push or
+merge it, not a commit's author line.
+
 ## Outcomes, row by row (hooks-lead's decisions; sent to architect for what I'm missing)
 
 | Row | Outcome | Who | State |
