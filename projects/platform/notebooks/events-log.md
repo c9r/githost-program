@@ -119,3 +119,24 @@ drains the swap. A queue dump on both, from throwaway commits 51b6038f0b (main) 
 Tenant's feed and the watcher's Notifications), and send to platform-head. After events-1 lands:
 webhook events for label, milestone, member and branch_protection_rule from the log's kinds
 (webhooks.ts), and a design for an actor index behind /users/{u}/events and /orgs/{o}/events.
+
+### Later the same day: the train, and who builds what
+
+- **events-1** (152001193e) lands with platform/train-1, whose gate covers it. It owes a walk: an agent's key ask
+  shows as `ready_for_you` in the person's notifications, a comment on their issue as `in_it`. Scripted, waiting for
+  a turn on this machine.
+- **events-2** merges with train-1 without conflicts. Reclaim still holds it. The first queue dumps printed nothing,
+  so they say nothing about main or events-2; corrected ones run in the same turn. Suspected, not shown: the report's
+  swap is due at once on main too, and `scheduleNextAlarm` arms the alarm for now, so the test may have raced the
+  alarm all along. Its walk is agreed (a serve turn), because 0003 moves unacked items on live data.
+- **Messages** (§6): events-log keeps them (both ends' Inboxes, 90 days then R2, a `send` use in rows; then the Tenant
+  timeline goes, with a line to lead when decided). delivery wakes, carries, caps at 20 and writes the heard mark.
+  transcript-guard checks who can read one.
+- **Repository watching:** parity-land builds `repo_subscriptions (account_id PRIMARY KEY, at)` in the Repo and the
+  REST; events-log pages it in the fan-out, 100 at a time by key, as `subscribed`. The Repo is the authority because
+  recipients are worked out in the write's transaction. An issue_subscriptions row with `subscribed` 0 wins. Read
+  access isn't the fan-out's to check: the Inbox's settle asks the Tenant for the reader's role on a repository that
+  isn't public, and holds or drops the line without one (slots-ops.ts).
+- **Path watches:** decisions-out keeps the rows and caps; events-log replaces the matcher with a paged one (≤100 a
+  page, ≤5 pages).
+- Order after events-2: webhooks, messages' storage, the watch match (with row 78), /users/{u}/events.
