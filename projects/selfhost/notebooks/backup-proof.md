@@ -13,6 +13,13 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   known yet.
 - **Commits a backup could name that aren't there:** neither of those two is on any branch of githost's remote. A backup
   records the engine's commit, so one taken under either tag names a commit that can't be fetched.
+- **Runs read so far (from gh-engine's log, 12-18):** 14:17Z → 15:21Z and 20:17Z → 21:15Z succeeded, both on
+  cf6e22d31165; their reports (checksums, read-back) are not read yet. The 12:17Z run failed at 12:40Z, its cause not in the
+  log line.
+- **The next run will fail unless a fix goes out first:** githost.ai has run fda2bceae0 since 22:13Z, and the first backup
+  on it is due at the 02:17Z tick. On that code a repository's export counts the `acts` row with id 0 but never serves it
+  (see "Row zero" below), so every repository fails the count check. The fix is secrets-held's fix/backup-row-zero, in
+  gh-repo. The 21:15Z backup stays the newest good one until the fix is live.
 - **Next:**
   1. Read the runs since that deploy: checksums, what was already there, the read-back, how long it took, and the engine's
      CPU time hashing the largest pack; and two runs 6 hours apart on the schedule.
@@ -107,6 +114,20 @@ the Container would have been stopped as idle in the middle of proving its copy.
 - The 12-17 12:17Z run started before that image was built, so it ran an older one. Which, I haven't checked.
 - Rests on: that the deployed engine actually starts the image its config pins (read from the live
   gh-engine's container config). The next report's behaviour (no `readback`, no `damaged`) would confirm it.
+
+## Row zero: an export counts a row it never serves (2026-12-18)
+- The acts migration (apps/repo/migrations/acts/0001-acts.sql) inserts a row with id 0 into every repository. The export's
+  snapshot counts every row (`COUNT(*)`), but pages serve only `rowid > after`, and the client starts at `after=0`. So
+  row 0 is counted and never served, and scripts/backup.ts throws "table acts: N-1 rows read, the snapshot has N".
+  `people` had the same fault on 12-17 for ids at or below 0, and the export already leaves those out.
+- **Reproduced on main (fda2bceae0):** one new repository in apps/repo's test pool, exported, every table's first page
+  read. `acts` holds only id 0 and is counted 1, served 0. Every other table matched. A throwaway test file, deleted after.
+- Only the rowid branch of `selectPage` is affected. The "copied" branch reads a CREATE TABLE AS copy, whose rowids start
+  at 1.
+- **Doesn't fit yet:** the 12-17 run (0 failed) and the 14:17Z and 20:17Z runs on 12-18 succeeded. At c3cd3775f263 (the
+  12-17 run's commit) the acts migration, export-sql.ts and export-http.ts have the same blob ids as on main. Either the live
+  gh-repo was older than the commit a backup names, or the live Repos don't hold row 0. A count of acts rows with id 0 in the
+  12-17 copy decides it, and restore-proof has been asked for it.
 
 ## Open
 - **githost.ai's newest backup isn't whole.** In the 13:07Z backup of 12-17, downloaded on 12-18, one selfhost-check pack
