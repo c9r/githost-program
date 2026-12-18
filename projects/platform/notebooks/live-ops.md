@@ -19,8 +19,10 @@
   send agent-programs the head with `--keep-images` (nothing in the image inputs changed after
   4eaede09d4). The floor moves to 4eaede09d4 in the same change, naming both destructive migrations live since
   ab9c958a33: auth ratelimit/0003 and auth session/0012 (which drops SessionListed; shipped, never to be edited).
-- **Images to build when asked:** wiki-1's, when it lands. The backup image after backup-proof's
-  change lands, when backup-proof asks, built once at that main SHA.
+- **Backup image: pushed** for main 4893d3dc58, `src-50da543bbabf3195b3a97768` @sha256:9715f3454d5d…,
+  read back from the registry; the container itself wasn't run. Its deploy needs `--new-images backup`
+  beside `--keep-images`. backup-proof and selfhost-lead own the deploy.
+- **Still to build when it lands:** wiki-1's images.
 - **Backups:** went to selfhost-lead. I found nothing on them before the handoff.
 
 ## What I found, and why
