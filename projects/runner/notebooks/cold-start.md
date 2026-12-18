@@ -10,6 +10,17 @@
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
 | #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. `tests/system/walk-cold-start.ts` running on away.ts, before and after the change | Time to first act before and after, and nothing missing after a kill mid-restore; then review and land |
 
+## Carrying the branches over a rewrite of githost's history
+
+Each with `git rebase --onto origin/main <base> <branch>`, then `git log origin/main..<branch>` to see only its own commits.
+
+| Branch | What's its own | Base on the old main |
+|---|---|---|
+| `runner/stuck-cause` | the stuck job's end, cause, page and walk (has merges of main) | faed1e75d0 |
+| `runner/pulse-more` | on top of `runner/stuck-cause` as reviewed: the last three commits (the pulse and 5 minutes, and two to the walk) | 1c5f4a50e1 |
+| `runner/cold-start` | the two-phase restore, 2 commits, no merges | 7232af8f62 |
+| `runner/cold-start-walk`, `-walk-b` | only `tests/system/walk-cold-start.ts`; the rest is the agent-container stand-in and merges | take the file, not the branch |
+
 ## 2026-12-18: the stuck job, walked
 
 `tests/system/stuck-job.test.ts`, STUCK_SECS=75 (production's is 20 minutes), on one GitHub machine: the real runner behind a
