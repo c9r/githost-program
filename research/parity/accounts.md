@@ -12,8 +12,7 @@ the way an agent works. The old path is the tree before the old gateway went (`f
 gateway routes, its pages, and the MCP tools it served.
 
 Status: **works** (did it, it held), **partial** (some of it), **missing** (the old path had it, main
-doesn't), **never landed**, **not exercised** (couldn't be, and why). TODO marks rows not yet
-exercised in this pass.
+doesn't), **never landed**, **not exercised** (couldn't be, and why).
 
 Every gap (partial, missing) is tagged in its Missing column with a kind: **lost** (the old path had it,
 or it was built and left behind) or **new** (neither path had it; a GitHub feature not yet built). Lost
