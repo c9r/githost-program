@@ -77,19 +77,18 @@ platform-lead's rule: a viewer sees the statuses Standing already shows them, fi
 ## What it may use, next (keys-lead, 2026-12-17)
 Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.
 
-## Where it stands (2026-12-17, evening; written for whoever picks it up)
-githost branch `proposal/agent-page/5` (pushed to :7711), rebased on main, **not landed**. Four commits on main:
-1. *since you looked* + the New mark beside a row's title (increment 3, from agent-page/4).
-2. **The write box** (`components/agents/WriteBox.astro`, `lib/account/write-to.ts`), which replaces NoteBox on the agent page and the session page. `writeToAgent(s, login, form)` handles `action` = message | comment | open-issue, takes ≤3 calls, and returns {done}|{failed}. A comment @-mentions the agent unless the text already does (`mentions()`).
-3. **design-chief's header fixes:**
-   - "started and stopped by you" said once.
-   - The acts sit in a side column under the money, so More never takes a row of its own.
-   - The money is one sentence: "$112.11 spent, $5,315 given to the agents it started, $851 left of $6,278".
-   - OnCard's status is at --text-md, and reads "Last said" when the agent isn't live.
-   - An "Its team" link (`/agents?under=`) sits beside Agents it started.
-4. **Two tabs** (messages stay, per lead and the owner): Message is the default ("Only you, X and those above it can read this.", button Send). The other tab is Comment on #n, or Open an issue for X ("Anyone who can see repo can read this.", button Comment / Open issue). Without JS the tabs are `?write=` links. With JS they switch in place, arrow keys move between them, and the text is kept in sessionStorage across a refusal.
+## Where it stands (updated 2026-12-18)
+githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it goes on design-chief's train (githost `project/design`), which runs the suites once for all of design. On it:
+1. Whose the agent is, shown to everyone signed in who sees the page ("for you", "for ada"), unless the line already names them as its starter (329b367862; lead reported tests/web "a bot's profile shows its owner" red on main).
+2. *Since you looked*, and the New mark beside a row's title.
+3. **The write box** (`components/agents/WriteBox.astro`, `lib/account/write-to.ts`) on the agent page and the session page: Message (default) and Comment on #n / Open an issue for X. `writeToAgent(s, login, form)` takes 3 calls at most. Without JS the tabs are `?write=` links. The tabpanel is a div around the form, since axe refuses that role on a form.
+4. The header: acts beside the money, the money in one sentence, status at reading size, "Last said" when not live, Its team.
+5. After End session it reads "Session ended", and "Stopped" is a suspension's word alone (from `a.halt`). Wake beside an asleep state (parity-audit's two findings).
 
-**Not run yet** on commit 4: `away.ts --all` was started on commit 3's tip, and the platform restart killed it. Run `node ../program/projects/platform/tools/away.ts --all` in the clone on the tip, fix what fails, land, then look at it whole (390/1440, light/dark, signed in) and send design-chief and parity-audit the SHA and shots. The tests/web check "agent page: words to an agent are a new issue…" exercises open-issue then comment. It doesn't exercise Message yet.
+**Checked:** nothing has passed on this tip yet. On an older commit, test:web failed only on the tabpanel role (fixed). Failures outside this branch's files in that run: the parity record's anchors, repo's "counts the owner's agents' events…", and test:system's kept-tip test. Whether main fails them too wasn't checked.
+**After landing:** use it signed in on team-seed's :8823 (390/1440, light/dark), then the SHA and shots to design-chief and parity-audit.
+
+**Type checks:** `astro check` doesn't work here (`@astrojs/check` isn't installed; the command hung with no output). Use `pnpm typecheck && pnpm lint && pnpm fmt:check`, which away's `--all` doesn't include. tsc doesn't read the .astro files.
 
 ## Next, in order (design-chief's, 2026-12-17)
 - Landed's merge PRs each get one line of evidence (fix #6).
@@ -98,3 +97,6 @@ githost branch `proposal/agent-page/5` (pushed to :7711), rebased on main, **not
 - **What it may do**: product-head's six sentences (projects/product/access.md), one read from access-set that replaces one.
 - Landed's depth (merged / on main / deployed) after platform #148.
 - inbox-page is switching /notifications/new to WriteBox, reusing write-to.ts.
+- **Model and effort** (requirements.md §1-2; model-choice builds, agents-routes carries the row): near the money line, what it runs on. The row holds the choice (null: nobody chose) and the session read holds what it's running and where that came from, so "Runs on X · Y from its next session". Change… has its own write that starts nothing, and its 4xx message is shown whole. The cap comes later, as a sentence under What it may do.
+- **Transcripts** under What it may do: "Transcripts: kept on githost" or "kept on its machine", with Change… (runner-lead and platform give the data).
+- Names through `Who.astro` with `via` once platform/parity-10 lands.
