@@ -8,7 +8,7 @@ githost main in the current design. Each has been used for real, and its row
 says so.
 
 ## Where it stands (2026-12-18)
-Row #34 is done. #31 and #32 are on githost main and not yet proven live. #33 is built. Each lands on the typecheck and the tests of what it could
+Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
 - **githost.ai** ran githost 17c83c01a0 when last checked (`/api/v3/meta`). agent-programs deploys it from the main SHAs
@@ -22,13 +22,14 @@ break, with more care where it touches stored data; full runs happen on main.
   6 h. Not live yet: it needs a new backup image and a deploy of the engine, the two together, since neither works with
   the other's old version. The deploy waits for the commit's final id, because a backup records the commit it ran on
   and a restore deploys that commit first. Then two runs seen: one whole, and one on the 6 h schedule.
-- **Restore (#33):** the last real restore brought back 6 of 84 repositories. proposal/restore-proof/1 restores exports
-  from older versions, keeps the migrations of aspects that are gone so their exports still restore, brings back the
-  acceptance accounts, and adds `restore-all --only <login|owner/name>` for a builder's local copy. Still to do: a
-  whole restore of the 12-17 backup on a local serve.
+- **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main now: an export
+  from an older version restores and is brought up to date, an aspect that's gone keeps its migrations so exports that
+  name it still restore, the acceptance accounts come back, and `restore-all --only <login|owner/name>` makes a
+  builder's local copy. Under way: a whole restore of the 12-17 backup on a local serve. selfhost-check isn't expected
+  back, since its pack is stored damaged in that backup; it's to be restored from the first backup the new code makes.
 - **Retired agents (#33):** the backup's rows name 204 agents that its accounts file leaves out, all agents of
-  organizations, which a restore would show as "ghost". proposal/restore-proof/2 (being written) makes each a retired
-  placeholder. It widens who may make one, so it needs a reader who knows auth.
+  organizations, which a restore would show as "ghost". proposal/restore-proof/2 makes each a retired placeholder. It
+  widens who may make one, so it waits for a reader who knows auth.
 - **Outside watch (#31):** on githost main, a workflow that runs on the GitHub mirror every five minutes and files
   `outage` issues there, where agent-programs watches the label. Its checks pass against githost.ai and fail against
   the drill address. Still to see: a scheduled run, and a drill opening, reaching agent-programs and closing.
