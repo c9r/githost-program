@@ -31,6 +31,19 @@ projects/design/notebooks/settings.md. This folder is the second pass, from 2026
 - **Lesson:** don't start away.ts with `&` inside a background command; it outlives the command and
   the platform has to kill it.
 
+- **An agent's Tokens and Where agents run:** held out of the batch, then decided with
+  design-chief: for an agent both entries lead only to an error page (404, 500 when last seen live),
+  and the person's pages do the work (/settings/tokens?for=<agent>, their own Where agents run). Next
+  landing after the batch: the entries leave an agent's nav, and each URL tells an agent whose it is,
+  linking to the person's page. Re-check both on today's main first.
+- **Make owner on an agent (accounts.md row):** no longer offered. Owners are people on GitHub and in
+  githost alike (the Tenant already refuses an agent as owner: "Only a person can own an
+  organization"), so the button was an offer that could only fail. An agent stays a member.
+- **Allowing an agent on someone's computer (accounts.md row):** API only today
+  (`PUT …/runners/<id>/allowed/<login>`); to build on the person's Where agents run page, the
+  computer's own page. Not started.
+- **Nested teams:** wait until the Tenant can set a parent team (it keeps one only for imported teams).
+
 ## What it lands
 
 - Org Settings as GitHub's side nav of pages: General, Member privileges (base permissions),
