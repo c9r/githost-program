@@ -10,6 +10,20 @@
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
 | #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. `tests/system/walk-cold-start.ts` running on away.ts, before and after the change | Time to first act before and after, and nothing missing after a kill mid-restore; then review and land |
 
+## 2026-12-18, later: what each piece waits for
+
+- **`runner/stuck-cause`** isn't on main. It needs one `land.ts` run, held while this machine is overloaded. Merged with main, its
+  migration is ci **31** (main's 30 records why a run was canceled). CI tests after the merge: 101 of 102; the other timed out at
+  60 s under a load above 200 and passed alone. It also carries a clippy fix for `crates/engine/src/evict.rs` on macOS.
+- **`runner/pulse-more`**: runner tests pass (33 lib, 13 e2e, 4 ignored) and 78 CI tests. Its stuck-job walk hasn't finished here: the
+  serve never came up under the load. It still has the migration as 30, so it moves onto main once `runner/stuck-cause` lands.
+- **Cold-start walks: no numbers yet.** Each failure so far was the walk or its stand-in, not the restore. Pushing 300 MB at once
+  (a push is at most 100 MB); a goal with a repository has to name an issue or a file; the first baseline branch was on a
+  snapshot whose auth read a column it didn't have; the Docker stand-in deleted its own scratch folder at startup, so no
+  container started (fix committed, not yet run).
+- The baseline is now the same tree as the "after" side with main's `crates/githostd`, so the two differ only in the restore.
+- A lesson: one clone can't hold a running check and a branch switch. Build the other side with a temporary index instead.
+
 ## Carrying the branches over a rewrite of githost's history
 
 Each with `git rebase --onto origin/main <base> <branch>`, then `git log origin/main..<branch>` to see only its own commits.
