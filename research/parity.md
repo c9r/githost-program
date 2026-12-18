@@ -61,7 +61,7 @@ repositories are about to be archived and no page shows it.
 | repo.md / api-git: `gh repo list`, `gh release list` (GraphQL connections), `gh pr view`/`status`, `gh label list`, `--search`, `gh repo create`/`edit` for an org or an agent's owner | new | platform / graphql-gh | build (started) |
 | repo.md: transfer, topics | new | platform | build after the migration |
 | repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host) | platform with keys-lead | **stays** (keys-lead withdrew the removal); exercise once end to end |
-| repo.md: rulesets read | lost | platform / access-set | build, with rulesets write |
+| repo.md: a ruleset's `html` link is a 404 | lost | platform / access-set | build the page, or stop linking to it. Writing a single-pattern ruleset over REST already works |
 | branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | lost | platform / codespaces | land |
 | branches #4 (machine page) | lost | design / machine-page | land |
@@ -102,7 +102,7 @@ repositories are about to be archived and no page shows it.
 | accounts: plans and billing (off on the local instance), connected apps and OAuth consent, let an agent back in | not exercised | platform | exercise where they're on |
 | collab: the empty issue list's hint names the dead route `/api/repos/…/issues` | lost | design / work-pages | fix |
 | collab: the @mention reach line under a comment box never shows for agent logins (delivery works) | lost | platform / delivery (delivery-fix-1) | fix (landing) |
-| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first |
+| collab: repo Watch: `PUT /subscription {subscribed:true}` answers 200 with `subscribed:false`; `/user/subscriptions` and `/subscribers` 404 | new (wrong answer, not a loss) | platform / parity-land, with the thread subscription | fix, wrong answer first. On a branch (platform/subscriptions), not walked yet: the watch is kept and both lists answer. Telling watchers of events is events-log's, after events-2, so the row closes only then |
 | collab: update-branch (REST 404, no button, though the pulls list says the branch needs updating) | new, implied by the page | platform / api-green (REST); design (button) | build after the migration |
 | collab: resolve-thread button, removing your own reaction, lock control, issue-type picker, templates, issue list search and sort, a global /issues page | new | design (to assign) | build after the migration |
 | collab: gh `--search` (GraphQL has no `search`); MCP `search` covers files only, not issues | new | platform / graphql-gh | build after the migration |

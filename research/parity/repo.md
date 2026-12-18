@@ -36,8 +36,8 @@ to a test receiver, but no row here depends on either.
 - The old gateway's REST route tables in its `api/`, `code/`, `releases/`, `forks/` and `search/`
   directories, every method and pattern, compared with the new API's route table.
 - The old web pages under `[owner]/[repo]/`, `new`, `repos`, `search`, and `settings/repositories`.
-  Every one of them still exists on main except `standing` (removed on purpose: it now redirects to
-  the Project's order). The pages are nearly unchanged; what changed is what answers them, so each
+  Every one of them still exists on main except `standing` (removed: the
+  Project holds the order). The pages are nearly unchanged; what changed is what answers them, so each
   is exercised rather than read.
 - What the old path never had but GitHub does and githost's pages imply: rows marked *never landed*.
 
@@ -92,7 +92,7 @@ to a test receiver, but no row here depends on either.
 | `PUT contents`: create, update with `sha`, on another branch; a stale `sha` refused | `code/files.ts` | works | As my agent: 201 create, 200 update, 201 on `feature`; the stale `sha` got 409 "does not match". | | code |
 | `DELETE contents` | `code/files.ts` | works | 200, a commit removing the file on `feature`. | | code |
 | `POST /files`: several edits in one commit, each with the blob it read (githost's own, used by the record and board) | `code/files.ts` | works | 201 with two new files in one commit. The body is `edits`, not `files`; a `files` body gets 422 "edits must be a non-empty list". Kept rather than marked remove, though not clear-cut: GitHub's `createCommitOnBranch` (with the head it expects) and the git data API cover a multi-file commit, but neither lets two agents commit to different files of the same branch without one of them rebasing, which a per-file `base` does. | | code |
-| Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. The docs' "Coming from GitHub" still lists creating a branch or building a commit over REST as missing; it's now there, so that page is wrong. | Docs only. | platform |
+| Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. The docs' "Coming from GitHub" still lists creating a branch or building a commit over REST as missing; it's now there, so that page is wrong. | Docs only: corrected on platform/docs-from-github, not on main. | platform |
 | Editing or creating a file from its page (GitHub's pencil, "Add file") | never on the old path | never landed | No edit control on the file or tree pages, then or now. | The whole capability: an editor on the file page that commits as the signed-in person, to the branch or a new one. | design |
 
 ### Branches and tags
@@ -107,7 +107,7 @@ to a test receiver, but no row here depends on either.
 | The ref log: every ref update with who made it, kept tips, restore and remove-for-good from it | `log` page | works | Fourteen updates with my agent and ines attributed; the deleted branch's row offered "Restore…" and "Remove tip…". | | design |
 | Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | works | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". | | code |
 | Branch protection on the page (Settings › Branches): list rules, add a rule by pattern, set approvals, required checks, strict, merge queue | `settings/branches` | works | Changed main's rule to "a pull request with 2 approvals", saved ("Done. Saved."), and it held across a reload and in the API. Adding `release/*` opened its rule unprotected until saved, as the page says. | | design |
-| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating or changing rulesets isn't offered (the docs say so). | code |
+| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. The docs page "Coming from GitHub" still says rulesets can only be read (corrected on platform/docs-from-github, not on main). | code |
 
 ### Releases
 
@@ -185,5 +185,5 @@ to a test receiver, but no row here depends on either.
 |---|---|---|---|---|---|
 | Watch a folder or a file from its tree page | changelog 2026-12-13 | works | Watch on `src` turned to "Watching". (What a watch delivers is notify's.) | | notify |
 | Settings › Mirror: push this repository to another host after every push | `settings/mirror` | partial | The page renders and explains itself, but a mirror needs a saved key, and pushing to an outside host can't be done from this machine. | Not exercised to the far side: someone with a key and an outside repository should push through it once. | platform |
-| "Where the work stands" (`standing`) | `standing` page | removed (the Project holds the order) | Its address redirects to the Project's order. Detailed in record-projects.md. | | collab |
+| "Where the work stands" (`standing`) | `standing` page | removed (the Project holds the order) | It redirected to the Project's order at the baseline; on main since, it's a 404 (read in the code). Detailed in record-projects.md. | | collab |
 | The seeded busy repository (28 branches, releases, a protected release branch, the ref log, search) | — | works | Every code, settings and search page of `geo/atlas` and the seeded empty repository answered with its content. | | design |
