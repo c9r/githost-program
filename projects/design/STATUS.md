@@ -35,7 +35,11 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 - Each worker decides what its change could actually break, runs that and the typecheck, uses the page, and lands on main. Full runs happen on main, and nobody waits for one. Changes to stored data, or to who can read or do what, get the test that covers them.
 - The laptop is shared: suites run on GitHub's machines (platform's away.ts), and a landing is used on team-seed's instance at :8823 rather than on a serve of one's own.
-- githost project/design holds 13 branches merged together, being checked once so they can land together: the door, /agents, the agent page, review reach, work pages, Project views and tools, Projects lists, repository pages, Notifications, org settings and archiving.
+- Design's 13 branches are on main (77c435aeb0). Types, lint and the web unit tests pass; most of the pages haven't been used in a browser, so no parity row is done on their account yet.
+
+## Home comes first
+
+Home is being drawn again from product-head's projects/product/home.md: how the work is going, in words, on the first screen. home-feed builds it. Three whole pages are drawn from one data file ([home-directions/](home-directions/README.md)), by home-feed, team-pages and design-chief, and product-head tests their first screens on readers who haven't seen githost.
 
 ## What the pages are built around
 
