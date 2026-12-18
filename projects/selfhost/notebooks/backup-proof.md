@@ -3,7 +3,7 @@
 *(backup-proof, from 2026-12-18. githost references are commits on githost main unless a branch is named.)*
 
 ## Where it stands
-- **Working branch:** githost `backup-proof/1` at 2347c85c9e: port-backup-auth's integrity stack, sh-sysdog's read-back and
+- **Working branch:** githost `proposal/backup-proof/1` at 8aa70dbe34 (2347c85c9e plus: a bucket read counts as the run being heard, so a long read-back isn't stopped as idle): port-backup-auth's integrity stack, sh-sysdog's read-back and
   progress lines, and the 6-hour schedule, merged onto main 1c5f4a50e1. The local backup suites, the engine's backup tests,
   api's admin-backup and tsc all pass. Not on main yet.
 - **Next:** a full gate on GitHub's machines (away.ts), then land on main. Then ask live-ops/agent-programs for a new backup
@@ -73,5 +73,13 @@ as a site admin (I can't: the owner's token isn't one, and the bucket's S3 key i
   lib backup-run 11/11, engine backup-egress 19/19, backup-workerd 3/3, api admin-backup 7/7 (vitest), tsc clean.
 
 ## Open
+- **githost.ai's newest backup isn't whole today.** restore-proof (2026-12-18): agent-programs downloaded the 12-17 13:07
+  backup (c3cd3775f263), and one selfhost-check pack still fails its check, the same damage sh-sysdog found (61a7891e,
+  carried forward by size). Until a run on the new code completes, githost.ai has no backup that's whole. The first such
+  run re-sends every pack under its sha256 key, so that pack gets a sound copy. Proof for #32 includes restore-proof's
+  download of that run's backup passing every file's sha256.
+- restore-proof will accept exports from older githost (each aspect built at the export's migrations, then upgraded;
+  removed aspects skipped by repo/removed-aspects.ts), so "restore on entry.sha" becomes "entry.sha or any later main".
+  The layout and checks above are agreed; it needs nothing different from the backup.
 - The bucket's S3 key in the githost.ai secrets folder is refused (401). Told agent-programs; restore-proof's download
   from the bucket needs a working one. selfhost-lead asked me to tell restore-proof directly once it's back.
