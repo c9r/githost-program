@@ -10,8 +10,30 @@ schema or a runner's job carried either.
 
 ## Where it stands
 
-Choosing is written on `runner/model-choice-1` and isn't on main yet. It's waiting for its test runs
-and its walk (below). Next: the New agent form and the agent's page, then the cap.
+Choosing (`runner/model-choice-1`) is reviewed and landing. After it: `offered-models` (the models and
+levels a form offers, in lib), the cap on `feat/model-limit`, and `feat/unknown-model` (what Claude Code
+does with a model it doesn't know). The New agent form is settings-pages' (`choose-model-form`), and the
+agent page's line is agent-page's.
+
+## The walk
+
+tests/system/walk-model.ts serves githost, runs githostd with a stand-in for Claude Code that writes down
+what it was given, and starts agents as a person and as a lead from its own session. At 9a9551edcd:
+
+| Agent | Who chose | Ran on |
+|---|---|---|
+| the first | nobody | Opus 5.5 at medium, the default |
+| the lead | the person | at high |
+| `follows` | nobody | Opus 5.5 at high, its maker's |
+| `cheaper` | the lead | Sonnet 5.5 at medium |
+| `scout` | its role file | Haiku 5.5 at low |
+
+The harness was given the same each time. Choosing again starts nothing and leaves the live session as it
+is; the next renew takes it. A stop and start on another model resumed the same conversation. A word that
+reads as a flag is a 422 saying so; a role file's bad effort ended the session, naming the file and word.
+
+The walk's check that the maker is told looked in `/api/v3/notifications`, which is GitHub's list and
+holds only threads with a repository. Ones without are in `/api/v3/user/notices`.
 
 ## What was decided, and why
 
@@ -71,9 +93,3 @@ and its walk (below). Next: the New agent form and the agent's page, then the ca
   once that event exists.
 - Carrying the model in an agent's claims, so a start could read its starter's for free: claims carry no
   authority or settings on purpose, and one fixed read was enough.
-
-## Branches, for the move to the rewritten history
-
-Both githost branches are my own commits on `main` at e84288eca4, with no merge of main in them:
-`runner/model-choice-1` (choosing) and `runner/model-choice-form-1` (the forms, on top of it). After the
-move: `git rebase --onto origin/main e84288eca4 <branch>`, the second onto the first.
