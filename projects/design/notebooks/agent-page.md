@@ -78,8 +78,8 @@ platform-lead's rule: a viewer sees the statuses Standing already shows them, fi
 Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The page will list the codespace secrets that apply to the agent's repositories, each with its level (user, organization, repository) and whether it's a stand-in. They come from keys-store's lookup, the one a start uses, not from a per-agent list. The Claude login line stays, read from the lease. Until keys-store says the read exists, readAgentKeys stays as it is.
 
 ## Where it stands (updated 2026-12-18)
-githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it goes on design-chief's train (githost `project/design`), which runs the suites once for all of design. On it:
-1. Whose the agent is, shown to everyone signed in who sees the page ("for you", "for ada"), unless the line already names them as its starter (329b367862; lead reported tests/web "a bot's profile shows its owner" red on main).
+githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it's merged into githost `project/design`, whose types, lint and web suites run once for all of design before it lands. On it:
+1. Whose the agent is, shown to everyone signed in who sees the page ("for you", "for ada"), unless the line already names them as its starter (329b367862; tests/web "a bot's profile shows its owner" checks it).
 2. *Since you looked*, and the New mark beside a row's title.
 3. **The write box** (`components/agents/WriteBox.astro`, `lib/account/write-to.ts`) on the agent page and the session page: Message (default) and Comment on #n / Open an issue for X. `writeToAgent(s, login, form)` takes 3 calls at most. Without JS the tabs are `?write=` links. The tabpanel is a div around the form, since axe refuses that role on a form.
 4. The header: acts beside the money, the money in one sentence, status at reading size, "Last said" when not live, Its team.
@@ -90,13 +90,15 @@ githost branch `proposal/agent-page/5`, tip 946dbf209b, **not landed**: it goes 
 
 **Type checks:** `astro check` doesn't work here (`@astrojs/check` isn't installed; the command hung with no output). Use `pnpm typecheck && pnpm lint && pnpm fmt:check`, which away's `--all` doesn't include. tsc doesn't read the .astro files.
 
-## Next, in order (design-chief's, 2026-12-17)
+## Next, in order
 - Landed's merge PRs each get one line of evidence (fix #6).
 - **The top of the page is the goal** (agent-life's shape: GET /api/v3/users/{o}/{n}/goal → {sentence, body, issue, state working|says_done|idle, state_at, set_by, set_at, setter_goal, last_call {verdict, by, at, reason, evidence, overrules}, may_call}). Show the goal sentence (linking its issue when it has one), who set it and when, the brief folded, and the state in words: "Working on it" / "Says it's done · waiting on lead's call, 40 min" / "lead called it done 2 h ago: <reason whole>" with the evidence folded / "Not yet (lead): <reason>". Never show "done" without who called it. "Reopen…" / "Call it done…" (POST …/goal/calls {verdict, reason}) appears where may_call holds and the viewer isn't set_by. One read; it has to replace one. Nothing is built yet (agent-life).
 - **Said to it**: GET /agents/{o}/{n}/notifications?per_page≤10, chain-only, 1 call (agents-routes, after its landing 2). It lists messages and comments, each marked as one or the other, with heard. It replaces the "what you said to it" read.
 - **What it may do**: product-head's six sentences (projects/product/access.md), one read from access-set that replaces one.
 - Landed's depth (merged / on main / deployed) after platform #148.
 - inbox-page is switching /notifications/new to WriteBox, reusing write-to.ts.
-- **Model and effort** (requirements.md §1-2; model-choice builds, agents-routes carries the row): near the money line, what it runs on. The row holds the choice (null: nobody chose) and the session read holds what it's running and where that came from, so "Runs on X · Y from its next session". Change… has its own write that starts nothing, and its 4xx message is shown whole. The cap comes later and names the models, since githost keeps no ranking: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5, up to high." (product-head, project/product cde67e657, which replaces design-chief's earlier "Opus and below".)
+- **Model and effort** (requirements.md §1-2; model-choice builds, agents-routes carries the row): near the money line, what it runs on. The row holds the choice (null: nobody chose) and the session read holds what it's running and where that came from, so "Runs on X · Y from its next session". Change… has its own write that starts nothing, and its 4xx message is shown whole. The cap comes later and names the models, since githost keeps no ranking: "Runs on Fable 5.2 at high. Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5, up to high." (access.md 4, project/product cde67e657.)
+- **The header's "Holds your Claude login" and its Revoke** come out with proposal/secrets-fold/2: logins live in the person's codespace secret now. Which agents use that secret goes under What it may do, from secrets-held's read.
+- **WriteBox `draft`**: machine-page adds it, so a link to `?draft=…#write` fills the Message tab.
 - **Transcripts** under What it may do: "Transcripts: kept on githost" or "kept on its machine", with Change… (runner-lead and platform give the data).
 - Names through `Who.astro` with `via` once platform/parity-10 lands.
