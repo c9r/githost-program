@@ -1,4 +1,4 @@
-# ui-green: the ui gate's layout defects, and the one-sided border (2026-12-17)
+# ui-green: layout defects, the one-sided border, and the door (2026-12-17)
 
 ## Where it stands
 
@@ -8,6 +8,22 @@ Landed on githost main:
 - **b570561f6e.** /agents fixed (68 views, which came in with the last day's agents commits), and no rounded box has a one-sided colored edge any more.
 
 On a serve of b570561f6e's tree, the full ui suite (`--rule all --every-page`, 680 views, Chrome and WebKit) passed.
+
+### The door (parity row #26): on its way to main, not yet used on a running githost
+
+`proposal/ui-green/door` (527c7b94a8) is merged into githost's `project/design`, to land with design's other branches. It ports proposal/door/1–4 to today's pages:
+
+- **An ended session** goes to `/signin?again=1` from any page, says the session ended, and returns there after. Before, it was treated as a stranger's: the front page at `/`, "not found" on a private repository.
+- **Sign-in names where it returns** in words ("issue #393 in owner/repo", `lib/place.ts`). Only names githost could have made are said, so a crafted `next` can't put a sentence on the page.
+- **`/join` while signed in** says "You already have an account".
+- **Mid-deploy** (a 503 with a `claims-*` type, `lib/changeover.ts`): the call waits once, then the page says "githost is updating" and reloads itself. A form sent then is told it wasn't saved, and isn't reloaded away.
+- **A refusal** is one component, `Refused.astro`, for `/-/refused` and the error page: "Not yours to see", whom to ask, and the way back to the repository or owner.
+- **The error page** says "This page didn't load".
+- **A narrow page** names itself beside the menu.
+
+Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` loadable directly, because the ui gate loads it. Left out: "a page draws each creature once" (6d2bb96371), which is separate from the door.
+
+Next: use each page signed in at 390 and 1440, light and dark, then mark row #26. The updating page shows only during a deploy; the web tests cover it.
 
 ## Shots (the serve's demo seed, reduced motion)
 
@@ -22,8 +38,8 @@ On a serve of b570561f6e's tree, the full ui suite (`--rule all --every-page`, 6
 - **Heads and insets.** The roadmap head now sits on `--head-inset`. The phone agenda's month name was a bare heading in a band at the top of its sheet; it now stands above the sheet, and the rows sit on `--sheet-inset`. In the /agents team list, the row's state mark is now a `.dot`, so the inset rule reads it as the row's lead mark.
 - **Undefined tokens.** `--bg-attention-muted`, `--bg-danger-muted`, `--bg-done-muted`, `--bg-neutral-muted` and `--bg-muted` don't exist, so /agents' discs and counts and the boards' hovers had no fill. They now use the `-subtle` tokens, `--bg-neutral` and `--bg-hover`. Worth a static check some day: any `var(--x)` with no definition.
 - **Byline at 390.** A long agent name wrapped under its mark, leaving the mark alone on its line. The name now keeps to the mark's line and ends in an ellipsis.
-- **widthRule.** A sheet that fills a column centered on its own now counts as taking its column. That covers the agent page's one-column layout, where the stream's rail sets the cards in. design-chief confirmed the centered column is deliberate.
-- **The one-sided border (design-chief's decision).** A rounded box never carries a one-sided colored border; its color goes in its head. The rule is in ui.md under "Curvature". The swept cases:
+- **widthRule.** A sheet that fills a column centered on its own now counts as taking its column. That covers the agent page's one-column layout, where the stream's rail sets the cards in. The centered column is deliberate: the page is one thing, read top to bottom.
+- **The one-sided border.** A rounded box never carries a one-sided colored border; its color goes in its head. The rule is in ui.md under "Curvature". The swept cases:
   - /agents' tm-needs and tm-wrong.
   - The board and project cards' landing bar. Its replacement is a box-shadow ring, not an outline, because the cards' focus ring is an outline.
   - Quote bars, the markdown alert's square bar and the docs nav's current marker are left as they are, since they aren't on rounded boxes.
