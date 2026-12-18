@@ -128,3 +128,40 @@ lifts it). There is never a second list.
 - The creator wasn't notified of items handed to it when it did the retiring itself, because the hand-back acts as the
   creator and notifications skip their actor. notify-recipients now tells the named account when the event is a
   hand-back (`handedBack`).
+
+## The goal and its calls: one shape for four readers (settled with agents-routes, 2026-12-17)
+
+The readers are agent-page (an agent's goal and history), team-pages (/agents' "Called done"), home-feed ("claims
+waiting on my call"), and the call write itself. MECHANISMS.md "The goal" is the design.
+
+**In the agent's AccountDomain (the record; agent-life):**
+- `goal`: {sentence, body (Markdown ≤64 KB), issue {repository "owner/name", number} | null, state, set_by, set_at,
+  setter_goal {sentence, issue} | null, version}, or null when it has none.
+  - `state`: `working` | `says_done` | `idle`. `idle` means idle on its goal with nothing pending.
+- History, newest first, one row per act: {kind `set` | `claim` | `call`, at, by, …}.
+  - A set carries the goal as set.
+  - A claim carries evidence [{kind `pull_request` | `check_run` | `deployment` | `comment`, ref}], at most 5.
+  - A call carries verdict `done` | `not_yet`, reason (Markdown), the evidence as it stood, and overrules (the call it
+    overrode, or null).
+- API routes:
+  - `GET/PUT /api/v3/users/{owner}/{name}/goal`
+  - `GET …/goal/history?per_page≤100&page` (paged)
+  - `POST …/goal/claim {evidence}`
+  - `POST …/goal/calls {verdict, reason}`, which only its supervisor or anyone above it may make.
+- The supervisor is whoever set the goal: its creator or an account above it.
+
+**The fact, on the account stream, on change only:** `account/goal` {state, sentence, issue, set_by, set_at,
+supervisor (account id), claim {at, evidence} | null, last_call {verdict, by, at, reason_lead (first line, ≤280),
+evidence ≤5} | null}. It's recorded on a set, a claim, a call and on going idle, and costs ≤4 W at the Account, like
+any stream fact.
+
+**On the listing row in the owner's Tenant (agents-routes):**
+- Fields: goal {sentence, issue, state, set_at}, last_call as on the fact, and claim. The ingest is the row update
+  (1 W) plus at most two partial-index entries.
+- "Called done": `GET /user/agents?sort=called&since=&below=` reads the index (called_at, account_id) WHERE last_call
+  IS NOT NULL, newest first. With below=, it reads at most 500 entries per request and hands back a cursor.
+- Home's claims waiting on me: the index (supervisor_id, claimed_at) WHERE state = 'says_done'. That's one range per
+  Home, bounded by the claims actually waiting.
+
+**Order (platform-head):** after agents-routes' landing 2, alongside agent-life-1. It's on the critical path, since
+supervisors calling goals met is how the program judges work.
