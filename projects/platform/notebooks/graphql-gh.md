@@ -10,7 +10,7 @@ parity.md's owner table: of these, only search's `user:`/`org:` (gh `--owner`) i
 them). Everything else is **new**: neither path ever had it (repo list, release list, label list, pr view, pr status,
 GraphQL `search`, create/edit for an org or agent's owner). Lost first.
 
-## Search `user:`/`org:` (branch platform/graphql-gh-1, githost)
+## Search `user:`/`org:` (branch gh-lists-and-releases, githost)
 
 `gh search issues X --owner geo` sends REST `/search/issues?q=X user:geo`, refused with "can't apply user:geo".
 Repository search already narrowed by owner (the directory's search). Issue search reads each Tenant's reviews,
@@ -40,7 +40,7 @@ the next query gets captured too), then validated against the schema with githos
 - `gh repo create geo/x` resolves the owner over REST (`GET /users/geo` → node_id), then `createRepository(ownerId:)`.
 - `gh repo edit` (non-interactive) is REST PATCH alone.
 
-## Landing 1 (branch platform/graphql-gh-1)
+## Landing 1 (branch gh-lists-and-releases)
 
 - search `user:`/`org:` (above).
 - `labels(query:, orderBy:)`: the Repo's `GET /labels` takes `sort=created|name&direction=` (keyset on label_id, its
@@ -74,7 +74,11 @@ What the walks found:
 
 Refused by name, still missing: `gh search repos --owner @me`, which needs the caller's login, one more read.
 
-## Landing 2: pr status and GraphQL search (branch platform/graphql-gh-2, 2026-12-18)
+Before main was merged in, every check passed but formatting, which failed on a file main has since fixed. The merged
+commit still needs its typechecks, lint and tests. Both landings wait for platform/train-1 to reach main: it changes the
+same search files, so checking them before it lands would only have to be done again.
+
+## Landing 2: pr status and GraphQL search (branch gh-pr-status-and-search, 2026-12-18)
 
 State (2026-12-18): walked with real gh 2.107 on a counting serve, with two checks failing; typechecks, lint, and the
 repo, rest and web tests passed. Both failures are fixed on the branch, and the next walk has to show it.
@@ -105,8 +109,9 @@ Rows per use, from that walk (mean / most read; none of these writes more than 1
 
 A read that does almost nothing, `POST /roles/forget`, costs 577 on the same serve, so most of each number is what
 every use pays before its own statements. These repositories are small: the numbers show the cost of a use, not that
-it holds still as a repository grows. For pulls, apps/repo/test/pulls.test.ts holds that. Labels by creation, the
-directory's filters and the searches by owner have no growth test yet. The walk's table doesn't name the merged
+it holds still as a repository grows. For pulls, apps/repo/test/pulls.test.ts holds that. Growth tests for
+labels by creation and the directory's filters are written on gh-lists-and-releases and haven't run yet; searches by
+owner have none. The walk's table doesn't name the merged
 reviews read behind a search, so its rows aren't known.
 
 When it meets archived-reviews (on platform/train-1), packages/rest/src/search.ts conflicts: `narrowOf` has to carry
