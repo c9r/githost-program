@@ -13,7 +13,11 @@ every 5 seconds and writes what changed into its `data-live-part`s (apps/web/src
   submitted Re-run as the run ended.
 - A hidden tab doesn't ask; a refusal or a lost connection waits 30 seconds.
 - The Actions list still doesn't move by itself.
-- Checked so far: unit tests (apps/web/test/live-page.test.ts), types, lint. Not yet watched on a real run.
+- Checked so far: unit tests (apps/web/test/live-page.test.ts), types, lint, and the web suites (before it was
+  put on top of repo-pages' Canceled row, which is inside the part that updates). Not yet watched in a browser.
+- **Watching a run locally:** the real runner sandboxes each job and can't do that inside an agent's own sandbox,
+  so jobs never start. Start serve with RUNNER_URL and RUNNER_SECRET from tests/web/fake-runner.ts and play
+  each job by posting to /api/runner/ci/jobs/<repo>/<job>, as tests/web/run.ts does.
 
 ## Archiving
 
