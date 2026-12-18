@@ -368,8 +368,7 @@ own or another's run; a program's workflows.
     plainly what goes up (the conversation, including what the agent read and what its commands printed), who can read
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
-    Until they answer, transcripts stay on the machine and the agent's links say "on its machine, waiting for you to
-    choose"; nothing is lost, and the upload of what's waiting starts only once they say yes.
+    Until they answer, transcripts stay on the machine and the agent's links say "kept on its machine" (final words design-chief's; never framed as waiting on the person); nothing is lost, and the upload of what's waiting starts only once they say yes.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
