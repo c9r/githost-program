@@ -13,17 +13,20 @@ and its row says so.
   off it. Everything below the first lead's last STATUS is a day old; trust githost main and githost.ai over it.
 - **githost.ai** runs githost 17c83c01a0 (`/api/v3/meta`). agent-programs deploys it from the main SHAs we give it.
   The deployers listed in earlier versions (sh-cfdeploy, sh-sysdog) are gone.
-- **Backups:** main's backup-start.ts (4a4d23ea67) starts a run 23 h after the last success, or 3 h after a failure.
-  The cron asks hourly. The owner saw no backup since 05:07 PT on 12-17. That may be the schedule working as written,
-  with the next run due around 04:17 PT on 12-18. Unconfirmed: reading `/api/admin/backup` needs a site admin, and the
-  owner's token isn't one. backup-proof confirms it and decides whether daily is right.
+- **Backups:** the gap the owner saw was the schedule (23 h after a success), not a fault. The last run ended ok at
+  13:10Z on 12-17 (84 repos, 125 accounts, 0 failed). Every hourly tick since has said "less than a day"; the next run
+  is the 11:17Z tick. backup-proof is moving it to every 6 h. The backup bucket's S3 key now gets 401 from R2
+  (agent-programs knows), which blocks downloading a backup for restore.
 - **Integrity (#32):** a pack was stored damaged on 12-17 (right size, wrong bytes) and carried forward by the size
   check. The fixes (sha256 on every write, read-back) are on branches and not on main.
 - **Restore (#33):** the last real restore brought back 6 of 84 repositories. The `answers` aspect is removed, and more
   aspects are being removed now (decisions, direct messages, path watches).
-- **Outside watch (#31):** built on proposal/sh-watch/1 and never landed. Since then the program's record has moved
-  off githost.ai, so "who to tell" needs answering again.
-- **#34, a merge as one event:** half on main. Whether main still emits two events is unchecked.
+- **Outside watch (#31):** rebuilt on githost proposal/outside-watch/1. It files `outage` issues on the mirror only,
+  which agent-programs watches. Reviewed by selfhost-lead; it lands once its CI run is green, then agent-programs
+  dispatches the drill.
+- **#34, a merge as one event:** covered on main by 7c14194049, which githost.ai runs. Not yet seen on a real merge.
+- **Usage may run out until Dec 19 9 pm PT** (lead). Workers push as they go; selfhost's order is integrity, then the
+  watch, then restore.
 
 ## Who's on what
 - **backup-proof:** #32, plus the schedule on githost.ai. It took over backups from platform's live-ops on 12-18.
