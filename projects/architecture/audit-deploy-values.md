@@ -1,6 +1,6 @@
 # Audit: deployment-specific values committed in githost (architect, 2026-12-14)
 
-Lead asked for this after the OAuth client IDs got past the owner's rule. The rule: nothing a deploy
+The rule: nothing a deploy
 reads may hold one deployment's values. Docs may name a placeholder.
 
 **What was read:** githost main `9df9c8688`, and the split's configs on githost project/platform.

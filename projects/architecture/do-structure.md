@@ -54,7 +54,7 @@ joins covers access checks that run before a read, as plat-pack's invariant 2 al
 busy-repository split. It lands first with today's violations as an allowlist that may only shrink: a
 ratchet, so every change that touches a concern leaves it better and the number shows progress.
 
-**Starting point: the owner's actor queue and aspect/domain structure** (lead, 2026-12-14: they're
+**Starting point: the backend skills' actor queue and aspect/domain structure** (they're
 the starting point, proven on this stack for exactly these problems. Departures need specific
 reasons.) Read from `.claude/plugins/backend/skills/backend-actor`, `-aspect` and `-domain`.
 
@@ -96,11 +96,11 @@ among background work, which is where the alarm's hand-ordered passes are today.
    `PRIORITY_FOREGROUND`, so they run at the next claim. The skill's `activeStream` abort covers
    cancelling a step.
 3. ~~RPC, not an HTTP dispatch tree, at the DO's boundary.~~ **Withdrawn 2026-12-14; see authority.md.**
-   DOs speak HTTP through typed clients, as the owner's skills do. I had weighed compile-checked
+   DOs speak HTTP through typed clients, as the backend skills do. I had weighed compile-checked
    types and nothing else. githost's error, identity and routing problems are each a piece of HTTP's
    edge rebuilt worse over RPC. The alarm's tail `finally`, credential verification and error
    conversion all go in the Domain's single `fetch`.
-4. **Bounded by construction.** Following the owner's warning about buffer bloat, each message type has a
+4. **Bounded by construction.** To avoid buffer bloat, each message type has a
    cap on pending messages (most are keyed, so it's one per key). Delivery's backlog is the event rows
    themselves, bounded as `events.md` says.
 
@@ -222,7 +222,7 @@ from these two words, written in its message type's comment.
 ## The rebuild: fresh beside the old, cut over per Domain (architect, 2026-12-14)
 
 Lead made the rebuild platform's top priority, and asked whether each Domain is rebuilt in place or
-written fresh. **I recommend writing each fresh in the owner's shape, beside the old class.**
+written fresh. **I recommend writing each fresh in the skills' shape, beside the old class.**
 
 **Why fresh:**
 - **Storage.** No real tenant's storage exists yet (nothing is deployed, and the battery makes fresh
@@ -418,7 +418,7 @@ on waiting messages for each per-event type.
 
 ### Workflows as a saga's home (architect, 2026-12-14)
 
-The owner offered a third home for sagas (via lead): a Cloudflare Workflow, for a saga that can be
+There's a third home for sagas: a Cloudflare Workflow, for a saga that can be
 orchestrated from outside its object, accepts brief inconsistency, and has a complex rollback.
 
 **The limits that bear on it.** From Cloudflare's docs, modified 2026-12-04 to 12-11:
@@ -564,10 +564,10 @@ Because packages deploy independently:
 `counted` and `CEILINGS` leave production with #2. Each package's budgets live in its tests and set
 its `limits.subrequests`.
 
-## Worker layout: on hold (2026-12-14)
+## Worker layout (2026-12-14)
 
-Lead put the Worker layout on hold. The design will start from the owner's write-up of how the reference platform
-structures its Workers. I stopped the inventory before it produced anything, and drafted no design.
+The Worker layout isn't settled here. The design starts from the write-up of how the reference platform
+structures its Workers.
 
 **Facts read in Cloudflare's docs today, for whoever designs it.** These are not a proposal.
 - **A Durable Object runs with its defining Worker's env and limits.** Whichever Worker defines a
@@ -597,7 +597,7 @@ charter's bound holds. Fan-out across services within one request is what the de
 
 ## Reading the reference platform's Worker split for githost (architect, 2026-12-14)
 
-Read whole: `notes/references/reference-workers.md` on `owner-side/convergence`, and the owner's
+Read whole: `notes/references/reference-workers.md` on `owner-side/convergence`, and
 `notes/worker-layout-2026-12-14.md`. Platform-lead designs the split in `carrier.md`; these are my
 inputs to it. The reference platform's real gain is that secrets stay in the Worker that defines the classes using
 them. Its real weakness is that its authority boundary is all five Workers together. githost should

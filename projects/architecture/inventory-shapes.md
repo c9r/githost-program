@@ -2,7 +2,7 @@
 
 Read on githost main (`144923edf`) by a reader agent and checked in summary. Paths are relative to
 `apps/gateway/src`. "Core" means the Repo, Account, Registry, Tenant, Inbox, RunnerQueue, Runner and
-Engine DOs, the modules they run, and the queue consumers. This is the owner's reason api and mcp are
+Engine DOs, the modules they run, and the queue consumers. This is the reason api and mcp are
 their own Workers: the port separates every item below.
 
 ## What to separate, ranked

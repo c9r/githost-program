@@ -138,7 +138,7 @@ and costs (2)–(4), and the binding-name pass follows (1).
 
 ## Delivery can fail: who owns the retry, and why that's better here (2026-12-14)
 
-Lead's question, from the owner: without a queue the sender owns the retry. It must keep what's
+The question: without a queue the sender owns the retry. It must keep what's
 undelivered durably, retry with backoff without blocking its own work, bound what it holds while the
 receiver is away, and make repeats and reorders harmless. Where each lives:
 
@@ -189,7 +189,7 @@ would otherwise hold r pending deliveries per event and serialize them. That's n
 endpoints, retries over hours, kept out of every DO's alarm). That's the outcome the judgment already
 reached. Working through the retry obligation confirms it rather than changing it.
 
-- **Terminology (2026-12-14):** "the task table" and "tasks" in this note mean the owner's **actor queue**
+- **Terminology (2026-12-14):** "the task table" and "tasks" in this note mean the backend skills' **actor queue**
   (backend-actor), built per that skill with githost's departures listed in `do-structure.md`.
   Delivery is a `replication/deliver` message at foreground priority, and a DO's own work is
   `<aspect>/<action>` messages.
