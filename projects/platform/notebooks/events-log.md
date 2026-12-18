@@ -74,3 +74,33 @@ review entries, which are snapshots and are read at send time. The messages are 
 **Overlap and guidance notices** (settled with product-head): they're agents-only. overlap-ops.ts already tells only
 agents with open work, never a person. `subscribed` is in_it, so it doesn't wake. A running agent has to get the
 notice in its session at its next delivery; that's delivery's side.
+
+## 2026-12-18: events-2 rows against its base, and the migration carry-over
+
+Rows (`ROWS_UPDATE=1 node --test tests/system/rows.test.ts`), both run on GitHub's machines via away.ts,
+base main 518b90dcc9 against events-2 (main merged in). Rows written per use, base → events-2:
+
+| use | written | read |
+|---|---|---|
+| RepoDomain POST /issues/:n/comments | 33 → 12 | 736 → 720 |
+| RepoDomain POST /issues | 29 → 15 | 702 → 699 |
+| RepoDomain POST /git/receive/commit | 55 → 52 | 1430 → 1457 |
+| RepoDomain message record/compute | 24 → 16 | 73 → 56 |
+| replication/deliver (gone) → replication/fanout | 9 → 3 | 29 → 12 |
+| RepoDomain alarm | 5 → 4 | |
+
+Every other use is within a few rows read. Main's committed rows.json is stale (its record/compute
+reads 7 written, a fresh base run 24), so compare fresh base runs, not the committed file.
+
+githost.ai holds people's data again (platform-head, 2026-12-17), so a shipped migration is never
+edited and nothing may be dropped with its contents. replication's 0003 (unshipped, on events-2) no
+longer just drops `replication_out`: each destination's unacked items become `stream_held` rows,
+the destination is marked behind, and code migration replication/4 queues its retry once. The
+fan-out's cursor starts past the log already written. Assumed, not checked: a Tenant or Inbox
+takes a carried-over item whose seq (the old per-destination count) is below the new ones
+(log seq × SLOTS) because it compares against its own last-applied seq, and the old counts
+continue from it. If a receiver tracks the epoch per stream differently, the carried items
+could be refused as stale.
+
+reclaim's "reported but not yet swapped" passed twice on the base and failed twice on events-2
+locally. The likely cause is the fan-out arming the alarm mid-test. Rerunning it on away.
