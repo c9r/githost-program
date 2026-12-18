@@ -215,3 +215,8 @@ Since the entry above, from looking at the pages whole on mara's team seed:
 These are new features, held until the migration is done: resolving a review thread, removing
 your own reaction, lock, the issue-type picker, issue templates, search and sort on the Issues
 list, a global /issues page, and Update branch on a pull request.
+
+**Where it stands:** githost proposal/work-pages/6 holds the increment (6 commits on main
+1c5f4a50e1). Next: read the away --all result (GitHub run 50198959490) and main's own run on the
+checks red before (50198957111: test:system, tenant-domain, web unit). Land if mine are green and
+any red is main's too. Then shots to design-chief and the row, SHA and shots to parity-audit.
