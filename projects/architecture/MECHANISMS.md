@@ -619,7 +619,8 @@ everyone had to learn it. What an object could still add is a question whose ans
 required review or a run's approval; and a list of what's been asked of you, which Notifications holds (§6). Platform's own worker does it, ahead of step 9. Each of its uses has a place already: a review ask is
 a review request (`review_requested`); a merge that needs someone's yes is a required approving review (branch
 protection or a ruleset); a run that needs a yes is GitHub's workflow-run approval or an environment's required
-reviewers (`approval_requested`); an open question is an issue or a comment that @-mentions whoever should answer
+reviewers, and whoever can give it is told (`approval_requested`, asked of you), since a held run starts nothing until
+someone answers; an open question is an issue or a comment that @-mentions whoever should answer
 (`mention`); "decided" is the comment or review that says so. Delegation goes with it.
 
 ### 5. The record
@@ -1152,7 +1153,7 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
 - **Decisions go,** because they split a conversation that already has its place (§4), once a person can hand a review on from the web and through MCP and someone
-  has used it.
+  has used it, and a run held for approval tells someone who can approve it (today only the decision does).
 - **Access (§2):** access-1 lands only with a before-and-after over real data showing nobody gains or loses access;
   nothing in access-4 goes until the six controls are live and used.
 
