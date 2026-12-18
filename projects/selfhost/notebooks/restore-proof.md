@@ -4,19 +4,21 @@
 
 ## Where it stands
 
-- **The change:** githost `proposal/restore-proof/1` at 3c5d48380d (main 3532a74717 plus one commit).
-  Full gate running on GitHub's machines (away.ts --gate). Not landed.
-- **The real restore:** the 12-17 13:07 backup (taken on c3cd3775f263, 84 repositories), downloaded
-  from the bucket by agent-programs, is being restored into a local serve:system of the branch. Result
-  below once it's run.
-- **Next:** gate green → ask selfhost-lead to land → rerun the restore on the landed main SHA → row #33
-  on audit/parity (with parity-audit) → delete the backup copy and the restored state, and list them gone.
+- **The restore change:** githost branch `proposal/restore-proof/1`. Older exports restore, gone aspects
+  keep their migration lists, the acceptance accounts come back, and `restore-all --only` takes part of a
+  backup. Not landed: the backup suites and the whole export.test.ts are still to pass on it.
+- **Retired agents' names:** `proposal/restore-proof/2`, stacked on /1. It changes who may make a
+  placeholder agent, so it needs an auth reader before it lands.
+- **The real restore** of the 12-17 13:07 backup (84 repositories) hasn't run yet. It's queued for a turn
+  on the shared machine, on /2's code. Its check is written: every repository exported again and compared
+  row by row, then cloned and fscked.
+- **Then:** the same restore on the landed main, row #33 on audit/parity, and the copy and the restored
+  state deleted.
 
 ## What 12-17 showed, and why
 
-The 12-17 restore got 6 of 84 back. In the downloaded backup, 78 of the 84 manifests name `answers/1`.
-That fits the 56 refusals plus the 21 acceptance repositories, whose owner was missing anyway, plus the
-damaged one.
+The 12-17 restore got 6 of 84 back. In the same backup, 78 of the 84 manifests name `answers/1` and 6
+don't. I infer that the 6 without it are the 6 that came back; I haven't matched them by name.
 
 1. **answers/1.** The answers aspect's code and its migration file were deleted (record/15 dropped its
    tables). Objects still record answers/1, every export copies the record, and restore treated any
@@ -42,9 +44,9 @@ githost doesn't know still refuses it as newer. An export whose migrations of an
 refused as one no githost wrote.
 - *Rests on, unchecked:* every shipped migration runs correctly over a populated object. The "schema,
   not data" rule in docs/selfhost/upgrading.md promises it, and live objects depend on it already, but I
-  haven't read every migration. A known breach: auth's ratelimit migration 0001 was edited in place and
-  0002 deleted (live-ops is putting both back). That's auth's, not a Repo aspect, so restore doesn't
-  replay it, but it shows the rule gets broken.
+  haven't read every migration. The rule has been
+  broken once, in auth's ratelimit list (0001 edited in place, 0002 deleted). Restore doesn't replay auth's
+  lists, but nothing stops the same in a Repo's.
 - *Rests on, unchecked:* the order the export's migrations replay in (the current list's, filtered)
   being one the old object could have had. A migration only ever depends on earlier ones of its own
   aspect or on aspects ahead of it in the list, and those were applied on the old object too.
@@ -53,17 +55,17 @@ refused as one no githost wrote.
   change.
 
 **One mechanism for a gone aspect: keep its list, ending in a drop** (`apps/repo/src/retired-migrations.ts`).
-I first wrote a tombstone list (aspect, its tables, the migration that dropped them) with a special case
-in restore. decisions-out had meanwhile written retired-migrations.ts for decisions: the aspect's
-migrations stay in MIGRATIONS, plus a last one that drops its tables. With restore replaying older
-exports forward, that needs no special case anywhere. An export from before the drop builds the tables,
-fills them, and the drop removes them. platform-head asked us to agree on one, so I took decisions-out's
-shape and put answers in it: answers/1 restored byte for byte from git (3700d59646^), plus answers/2
-`DROP TABLE IF EXISTS` for its three tables. `test/retired-aspects.test.ts` keeps a ledger of every aspect
-a Repo has had and fails when one leaves MIGRATIONS. It also checks that a retired aspect's last entry
-drops every table its list makes.
-- *Rests on, unchecked:* answers/1's SQL still applies cleanly on a new object at today's schema. The
-  unit suites construct Repos with it, and the export tests passed with it, which is good evidence.
+An aspect's migrations stay in MIGRATIONS after its code goes, with a last one that drops its tables. With
+restore replaying older exports forward, that needs no special case: an export from before the drop builds
+the tables, fills them, and the drop removes them. The alternative I wrote first was a tombstone list
+(aspect, its tables, the migration that dropped them) that restore had to consult. It was a second
+mechanism for the same fact, and the decisions removal already kept its lists this way. answers/1 is byte
+for byte the file that shipped (3700d59646^), and answers/2 is `DROP TABLE IF EXISTS` for its three tables.
+`test/retired-aspects.test.ts` keeps a ledger of every aspect a Repo has had, and fails when one leaves
+MIGRATIONS or when a retired list doesn't end by dropping what it made.
+- *Checked:* both entries run on every live Repo's next start, so the test starts one that recorded
+  answers/1 and lost its tables to record/15, and one that recorded neither. Every table's rows and the
+  whole schema come out identical.
 - *Cost:* every new Repo makes and drops answers' three tables on its first start. Negligible.
 
 **restore-all brings back the acceptance interface's accounts.** Where the target serves the interface
@@ -74,14 +76,30 @@ holder and the org into being, as the interface always does. Where it doesn't (4
 - *Rests on, unchecked:* nothing on a non-interface instance treats `acceptance` specially beyond its
   directory id 1. On such an instance it comes back with a new id.
 
+**A restore names retired agents.** The accounts file holds live agents only. In the 12-17 backup, rows name
+311 accounts and 204 of them aren't in it: all agents of organizations, named in 47 of the 84
+repositories. Restored as it was, everything they wrote would belong to the ghost, which is most of who did
+what. Restore also resolved only live agents, so a restore onto the same instance did this too. Now restore
+resolves retired ones, and restore-all first makes each missing agent of an organization a placeholder, the
+mechanism imports use for authors from before githost: made already retired, with no token, session, grant
+or budget, and refused every path that could revive it. The alternative was exporting retired accounts. It
+would keep more (who made them, when they retired), but helps no backup already taken.
+- *Rule changed:* auth's POST /agents/placeholders also takes S(api, admin), as POST /agents/restore does.
+- *Checked:* auth refuses a new agent any name a retired one had, and no login in this backup belongs to two
+  ids, so old words can't move to a different live agent. The exception is a target that already has another
+  agent of that name.
+- *Left:* a person's retired agents have no placeholder, so they'd show the ghost. This backup has none.
+- *Inferred:* that the 204 are retired, from the accounts list leaving out only those. The export doesn't say.
+
 ## Tests (local, apps/repo)
 
 - export.test.ts, restore: an older export (without pulls/20 and pulls/21, its pulls without
   head_kept_at) restores, and comes out with the column, the index and every pulls migration applied.
   The 12-17 shape (answers/1, no answers/2) restores, and so does a pre-record/15 export with answers
   rows: the tables are dropped after, and answers/2 and record/15 are recorded. A gap is refused, and so
-  is an unknown migration (pulls/99). All 26 tests in the file pass.
-- retired-aspects.test.ts: 2 of 2 pass.
+  is an unknown migration (pulls/99). The restore tests pass; the
+  whole file is yet to run on the merged code.
+- retired-aspects.test.ts: 4 of 4 pass.
 
 ## Dead ends
 
