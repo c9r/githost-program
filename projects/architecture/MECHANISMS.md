@@ -593,7 +593,11 @@ packs and indexes in R2; the engine computes.
 **Overlaps, redesigned:** each open branch keeps one row holding the set of paths it changes against its base (a compact
 encoded set, capped; past the cap it's marked "wide"). A push rewrites only its branch's row. Overlaps are computed when
 asked (each push's response, and when a pull request opens, its head moves, or it's about to merge, the `overlaps`
-check run is recomputed), by reading the open branches' rows in a page. That
+check run is recomputed), by reading the open branches' rows in a page. A row is keyed by ref (a branch, or a fork's
+`refs/pull/<n>/head`) and holds its open pull request's number; its paths are the whole set against the merge base,
+which the engine answers with the push (one call it already makes) and merge/compute rewrites only when they change.
+A branch landed without a pull request leaves no stale row: a push to the default branch queues a step that asks the
+engine, a page of 100 tips per call, which open branches it now contains, and deletes their rows (hooks-overlap). That
 matches product's "right when it matters", and a push no longer writes a row per path.
 
 **Upkeep, as the design asks of it** (worked case: pack-upkeep, projects/platform/notebooks/pack-upkeep.md on
@@ -629,6 +633,7 @@ project/platform, measured on githost/githost's shape):
 | Upkeep, per step (with the roots log) | ≤ 1,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
 | Upkeep, amortized per push | | ≤ 25 |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
+| Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
 
 Bounds: refs, packs and provenance are the record (provenance past 90 days moves to R2 segments, still served as
