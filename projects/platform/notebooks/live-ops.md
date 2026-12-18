@@ -11,8 +11,9 @@
 - **Next deploy: comment-author's fix, on its own head,** once it's on main. comment-author walks it on data
   that main's code wrote. Then: run its migration on main's schema in SQLite, list the drops and the images
   needed from fda2bceae0 to that head, and send agent-programs the deploy.
-- **Then keys-lead's 572f83eb78** (no migration, no drops), or main's tip if it holds both. If the
-  forged-comment fix is still not on main by then, it goes without waiting for it.
+- **Asked of agent-programs, 23:05Z 12-18: main 0b382f8570,** before the 02:17Z backup tick. It holds the
+  export fix for row 0 and keys-lead's login fix, has no migrations, and keeps the live images. After it:
+  `$TMPDIR/s/smoke.sh`-style checks, and selfhost-lead reads the 02:17Z run.
 - **Backups (2026-12-18, from gh-engine's logs):** newest success 21:15Z, on cf6e22d31165. The first run on
   fda2bceae0 is at the 02:17Z tick, 5.5 h after the last run's start. It is expected to fail on the acts row
   with id 0, which the snapshot counts and the pages skip, until fix/backup-row-zero is live. On failure it
