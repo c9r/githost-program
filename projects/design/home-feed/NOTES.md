@@ -9,11 +9,11 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
   out of the feeds; the repo route for which Projects issues are on; Home on the one list
   (lib/ready-list.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
-- The branch is three commits on main with design's train in it: the feeds, the Projects route, and Home. On
-  GitHub before that move, typecheck with the Astro pages, lint, web unit tests and the two repo tests passed.
-  test:web had one failure, from its own setup: asking for ada's review in atlas filled the inbox that the
-  notifications check expects to find empty. Home is now checked with a review asked of her in the mq
-  repository. All of it is running again on the moved branch.
+- The branch is three commits on main: the feeds, the Projects route, and Home. On GitHub, typecheck with the
+  Astro pages, lint, web unit tests and the two repo tests pass. In test:web Home's checks pass; three others
+  fail, and they're main's: Reviewers (fixed on main since), and a Project's delete and its copy page (both
+  fixed on project-tools' branches). The rebase after that run touched only a comment in tests/web/budget.ts.
+- **What's left before landing:** a look at it running, and status-prose's rename.
 - **The new Home is home-feed's to build.** Drawings first, in ../home-directions: one data file, and a folder
   for each direction (home-feed, team-pages, design-chief). product-head judges the first screens.
 - **Before landing:** status-prose's rename removes lib/standing/read.ts and renames team.ts's standingOf to
