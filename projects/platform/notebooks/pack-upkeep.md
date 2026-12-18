@@ -157,3 +157,28 @@ Measured with the same script, on main plus the fix (local, so only comparable w
 
 Push stayed under 1.6 s and clone under 5.1 s. The script stopped in the seventh minute: its storage walk met a pack
 that maintenance had just retired (a race in the script's `dirSize`, not in githost), so there's no "after" row.
+
+## A removed secret that wasn't split out in time (2026-12-17)
+
+tests/system/kept-removed failed on main after 2a: a commit force-pushed away for good was "not split three minutes
+on". 2a caused it.
+
+- A push that lands while a scan runs leaves marks the scan couldn't see, so reclaim has to scan again. Before 2a it did
+  so at once. 2a sent that rescan through `noteStray`, which waits for the stray cadence: the last scan plus 10 minutes.
+- The "under threshold" in the test's output was the earlier scan's verdict, still on show. The threshold doesn't
+  decide removals: anything marked for removal is split whatever its size.
+
+Fix (proposal/pack-upkeep/4): when marks were made after the scan's roots were copied, the next scan is due a minute
+later (`RECLAIM_COLLECT_MS`), the same wait a new mark gets, so pushes in that minute share one scan.
+
+Checked, on GitHub's machines:
+
+- kept-removed passes on the commit before 2a, and on the fix merged with main.
+- The new test in apps/repo/test/reclaim.test.ts, "scans again a minute after a scan that couldn't clear the marks made
+  while it ran", passes with the fix and fails with it reverted. Two earlier versions of it passed without the fix: one
+  started from a repository never scanned, the other had an upper bound too loose to tell a minute from ten.
+- The cost harness gives 2a's figures unchanged: 5 scans, 3,749 rows written and 2,364,552 read an hour.
+
+The flood test in the same file ("goes ahead of a flood") failed now and then for another reason: the object's own alarm
+took the reclaim message while the test was driving the queue by hand. The test now deletes that alarm first, and passed
+20 times out of 20.
