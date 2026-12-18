@@ -556,14 +556,15 @@ doesn't grow with how deep the agent sits. Retiring an agent returns its unspent
 issue, per day. Cases: overshoot by at most one model request; funding a spent agent starts it again; a subtree's spend
 rolled up; returns on retire; machine (Codespaces compute) time billed apart from CI minutes.
 
-**Where it lives:** the agent's AccountDomain holds its remaining number (one row, updated in place, no index on the
-amount), and its usage as one row per (hour, kind of spend) updated in place. Issue rollups ("Spent on this") come from
+**Where it lives:** the agent's AccountDomain holds its remaining number and this hour's amounts on one row (updated in place,
+no index on an amount), and its past usage as one row per (hour, kind of spend), written as the hour turns. Issue rollups ("Spent on this") come from
 the run's cause (§7): one row per (issue, day) in the repository, updated when a run's usage settles. Transfers are ledger
 rows, the record. Usage rows older than the current and previous month go to R2 as a month's segment (rule 5).
 
 | Use | R | W |
 |---|---|---|
-| Meter a model call (check remaining, decrement, add to the hour's row) | ≤ 5 | ≤ 3 |
+| Meter a model call (check remaining; decrement and add to this hour's amount, on one row) | ≤ 5 | ≤ 2 |
+| …the hour turns: its amount moves to its own usage row | ≤ 3 | ≤ 2 |
 | Meter machine time (per transition and per hour of running) | ≤ 5 | ≤ 3 |
 | A transfer (two accounts, a ledger row each) | ≤ 10 | ≤ 10 |
 | Running low (once per crossing) | ≤ 5 | ≤ 6 + one notification |
@@ -1116,8 +1117,80 @@ tool-using model calls, named for the GitHub act it performs.
 
 | Use | R | W |
 |---|---|---|
-| A start page (Home, Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
+| A start page (Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
+| Home: its six reads (below) and the top of the order | ≤ 650 | 0 |
 | Any page or API read | its routes' declared R | 0 |
+
+**Home** (projects/product/home.md). Home answers "can I leave it, or is there something to do?" for someone who answers
+for 2 agents or 500, so what it counts is kept as things change and never added up when the page opens. It adds no
+mechanism: each read is a total beside rows another mechanism already writes. "Everyone they answer for" is the person's
+own agents and those of the organizations they own, one call per owner, at most 4 owners; past that the page says whose
+it left out.
+
+1. **What stopped, by cause.** When an agent's listing row (§1) goes into or out of a stop nobody chose, the same act
+   adds to or takes from one row per **incident**: its cause, what it's about, since when, until when if that's known,
+   and how many agents. The row goes at zero. The incident's key is the cause and the one thing that would put it right:
+   the Claude login and its reset for a usage limit; the owner for machine minutes; the runner for a lost machine; the
+   repository for a failed fetch. For a budget it's the agent whose budget the stopped agents were spending, or, where
+   each spent its own, the agent or person who funds them. So 40 agents on one limit are one row, and a lead's spent
+   budget is one row however many worked from it. A stop someone chose (stopped, retired, revoked, renewed) has no
+   incident. Which agents: the listing rows with that key, by a partial index, in pages.
+2. **Spend, over a subtree.** One row per agent per UTC day, holding what it **and everyone below it** spent in each
+   quarter hour, updated in place, and one such row for the owner's whole team. An agent's push already carries its
+   running total, so a step every 5 minutes adds each change to the agents above it, once per agent above however many
+   below it spent. A late or lost push corrects itself at the next. Quarter hours, because "today" is the reader's
+   day and every time zone starts on one. Spend githost or a key is billed for is kept apart from an estimate on
+   a person's own Claude plan, so an estimate never reads as a bill. What's left is kept the same way, with how many
+   agents have no limit. The leads shown are the agents directly below the person, or, where there's only one, the
+   agents directly below it. The envelope's 12 an hour is for agents that share the ones above them; a lone agent at the
+   bottom of the deepest chain (8) costs up to 96. Rows go after 9 days: an agent's own usage (§3) is the record. An agent that moves takes its
+   later spend to its new chain, and what it spent before stays where it was spent.
+3. **Whether the default branch passes.** The Repo keeps one value: passing, failing or none, since when, and the commit and
+   check that turned it. The newest commit on the branch whose checks have all finished decides, so a push still running
+   its checks leaves the last answer standing, with "checking a newer commit" beside it. It goes to the owner's Tenant, on
+   the repository's row, only when it changes. Home asks for the repositories its orders and goals name, at most 20.
+4. **What's asked of this person** is Notifications' asked-of-you set (§6), and the Inbox keeps a count per reason and
+   repository as asks open and settle, so "Review 6 pull requests" and 100 trial ones each read one row. An ask is one
+   someone made: a review request (by name, by team, or as a code owner), a mention, an assignment, a run to approve, a
+   key. githost doesn't work out that someone is the only one who could merge and call it an ask, since that changes with
+   every role and rule and nobody asked. What an ask holds up is its issue's `blocking` count, which GitHub's issue
+   dependencies already carry.
+5. **When their last visit started.** The Inbox keeps three times on one row: when this visit started, when the one before
+   did, and when they were last here. A page opened 30 minutes or more after the last one starts a visit. Home counts
+   from the start of the visit **before** this one, so it holds still while they look around, on every device. It's kept by
+   the unread count every page already asks for, so no page makes a new call. "Last here" is written at most once in 10
+   minutes. Only a person opening a page counts: not a prefetch, a tab refreshing itself, or a token. The "I'm caught up"
+   marker gives the first value, then goes.
+6. **What landed, by what it was for.** A landing (§1) adds to one row per outcome per UTC day, in quarter hours as
+   spend is, so "since 6 last night" is a count and not a walk of events. The outcome is the issue the pull request closes; else its
+   author's goal at that moment, and the issue that goal names; else the pull request itself. Goals called done come
+   first, then the newest landing. The goal's part waits for the goal (step 5); the issue's doesn't.
+
+Names and titles are asked for as the page is read, with the reader's role, from each repository's owner, at most 10
+owners in one call each. **A read that fails is a failure:** each part answers with its own "as of", or says it couldn't be
+read, and is never zero. The page then names the part and doesn't say nothing's wrong. Parts 1, 2, 4 and 5 make the first
+screen: at most 5 calls, side by side.
+
+| Use | R | W |
+|---|---|---|
+| Stops by cause: the first 20 incidents and the total | ≤ 25 | 0 |
+| …an agent goes into or out of a stop nobody chose | ≤ 3 | ≤ 4 |
+| Spend: the whole, and 20 leads, 8 of the reader's days | ≤ 200 | 0 |
+| …the 5-minute step, per agent that spent or is above one that did | ≤ 3 | ≤ 1 |
+| Default branches, 20 repositories | ≤ 40 | 0 |
+| …one changes between passing and failing | ≤ 10 | ≤ 4 |
+| Asked of them: 20 groups and the first 20 asks | ≤ 60 | 0 |
+| …an ask opens or settles | ≤ 2 | ≤ 1 |
+| The last visit, with the unread count | ≤ 2 | ≤ 1, at most once in 10 minutes |
+| What landed: 20 outcomes, at most 7 days back, and the total | ≤ 180 | 0 |
+| …a landing | ≤ 5 | ≤ 3 |
+
+**Who builds it:** platform, beside the page, in three pieces that don't wait for each other: 1 and 2, 4 and 5, and 3.
+Then 6, by issue first and by goal once step 5's goal is there.
+**Bounds:** incidents by stopped agents; spend by 9 days an agent; outcomes by 9 days; counts by live asks. Where an owner
+has more than 20 of anything, the page shows 20 and the total, and the rest is the list's own page.
+**Where it lives:** 1, 2 and 6 beside the listing rows; 3 in the Repo, copied to its owner's Tenant; 4 and 5 in the
+person's Inbox. While the listing rows are in the owner's Account (§1), 1 and 2 are there too, and move with them.
 
 ## The envelope, summed
 
@@ -1125,7 +1198,7 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 
 | What | Per hour | W each | W |
 |---|---|---|---|
-| Model calls (§3) | 110 | 3 | 330 |
+| Model calls (§3) | 110 | 2 | 220 |
 | Pushes, with event, overlap row and upkeep (§5, §6) | 9 | 50 | 450 |
 | Comments, mentions and edits, with event (§4, §6) | 10.5 | 12 | 126 |
 | Direct messages, per recipient (§6; their deliveries are in the row below) | 6 | 8 | 48 |
@@ -1133,9 +1206,11 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Streams, activity and the owner's feed per event written (§6) | 26 | 4 | 104 |
 | Session starts or ends (§7, §8) | 2 | 25 | 50 |
 | CI run of 3 jobs (§7) | 1 | 75 | 75 |
+| The listing row (§1) | | | ≤ 60 |
+| Home's totals: the spend step (12), landings, stops, asks, an hour turning | | | ≤ 30 |
 | Queue overhead not counted above (§0) | | | ≤ 50 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,457** |
+| **Total** | | | **≤ 1,437** |
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
@@ -1144,7 +1219,7 @@ deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing
 agent-hour 2,160 W and 306,000 R, almost all of it the 25 s `take_delivery` long-poll. The gap is per-use cost, not
 frequency: every invocation reads 610–690 rows of floor before its work (step 3), and the long-poll writes 15 rows per
 cycle (step 4). If the measured sum stays over after steps 3 and 4, the cuts are, in order: fold a settled batch of
-notifications into one delivery; meter a model call as one row (the hourly row updated at settle, not per call); upkeep's
+notifications into one delivery; upkeep's
 amortized writes per push (steps 2b, 2c).
 
 ## The rebuild, in order
