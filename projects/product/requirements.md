@@ -42,9 +42,11 @@ Each section says:
 owner → lead → lead → worker, and each hop loses the reason or the size: a remark becomes a law, or it vanishes. "Done"
 comes back as a claim nobody checked. Agents can't see what a colleague was told, and their summaries carry their
 misconceptions forward as fact. So every mechanism keeps these, mostly by using GitHub's own well:
-- **An agent's work is an issue, never only a brief in a session.** Starting an agent with work means assigning it an
-  issue, a new one if need be, whose body is the brief. Anyone who can read the repository reads what it was asked to
-  do, and its first turn points at that issue. (§4, §7.)
+- **What an agent was asked lives where others can read it, never only in a session.** Its goal (§1) is a sentence
+  kept with the agent, shown on its page to whoever can see the agent, and set or changed there by its chain. Where the
+  work is one issue, the goal names it and the issue's body is the brief. Where it isn't ("keep main green"), the goal's
+  own sentence is the brief, and nobody has to file an issue to hold it. Either way, its first turn and every turn
+  after start from that goal. (§1, §4, §7.)
 - **Relayed work keeps the original words.** A lead who turns a person's comment into work makes sub-issues of the issue
   where it was said. An agent reading its issue gets its parents up to the person's own comment, in their words, with
   who said it and when. No hop summarizes it. (§4.)
