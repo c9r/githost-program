@@ -1,46 +1,52 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-18.* Nothing on githost main yet. Three increments are built on local branches, rebased on main as they go:
+*2026-12-17.* Nothing of this is on githost main yet. The page is on the design train (githost `project/design`),
+from branch `proposal/inbox-page/1`. A small follow-up is on `proposal/inbox-page/2`.
 
-1. **The page** (inbox-page/1): proposal/inbox/2 carried onto today's main (it merged clean). Ready for you first
-   (account notices and incidents lead), then Messages folded by sender, then what's said where you take part.
-   Machinery threads (overlap notices, watches' rings) and retired agents' threads stay out of Unread and
-   Participating and show under All, with what's for your information, so nothing is out of reach. Every
-   unread line keeps Mark as read, as main's page had it; Done, Mute, Mark all read and the filters stay. Repeats fold into one line with a count. Each line opens its
-   one act through its thread (a review opens /files, a mention opens its comment). A review, mention or
-   assignment reads as /agents' Ready for you does, from **apps/web/src/lib/ready.ts** (verb + button: Review,
-   Open #N). A mention from another repository names it and the issue's title (github-shapes `referencedWords`,
-   merged from plat-record/ready-account-1).
-2. **Failures in plain words** (inbox-page/2): apps/auth ending.ts's causes TABLE {asked, words, act} and
-   session-ops' `failure()`: an agent's failure notice says what went wrong in a person's words and links its
-   act (sign the Claude login in again, fund, start again, billing). agent-life makes this the one causes
-   table in its step 5 (packages/lib/src/causes.ts); add no second list.
-3. **Retire ends the review requests an agent made** (inbox-page/3): plat-record's commit, kept with its
-   authorship, plus its test fix.
+## What it does
 
-All of it is on githost branch proposal/inbox-page/1, rebased on main, with away --all running.
+1. **The page.** Ready for you comes first, led by account notices and incidents. Messages follow, one line per
+   sender, then what's said where you take part. Repeats fold into one line with a count. Each line opens its one
+   act through its thread: a review opens the changes, a mention opens its comment.
+   - Overlap notices, watches' rings and retired agents' threads stay out of Unread and Participating, and show
+     under All, so nothing is out of reach.
+   - Every unread line keeps Mark as read. Done, Mute, Mark all read and the filters stay.
+   - A review, mention or assignment reads as it does on /agents: same verb, same button, from
+     `apps/web/src/lib/ready.ts`. /agents doesn't import it yet; team-pages can.
+   - A mention from another repository names that repository and the issue's title (`referencedWords` in
+     github-shapes).
+2. **Failures in plain words.** The causes table in `apps/auth/src/session/ending.ts` gives each cause its words and
+   its one act: sign the Claude login in again, fund, start again, or billing. agent-life moves it to
+   `packages/lib/src/causes.ts` as the one causes table; don't add a second list.
+3. **Retiring an agent ends the review requests it made** on its own pull requests.
+4. **New message** (`proposal/inbox-page/2`): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
+   page. With no agent named, the page is a message box.
 
-Still to do: caught-up-1 (mark-all-read records "caught up"; tell delivery and events-log before pushing
-inbox-domain.ts), /notifications/new's box onto agent-page's WriteBox (lib/account/write-to.ts, on main soon),
-notifications/[id].astro's "agent-programs, for c9r" to "c9r via agent-programs" through Who once
-platform/parity-10 lands; then use it on team-seed's shared instance (:8823) at 390/1440 light/dark, and send
-parity-audit row #21.
+## Checked, and not
+
+- Suites ran on GitHub (run 50201483167) on the branch before its last rebase. Passed: test:web, git/api/mcp/auth,
+  engine/hooks/packages, cargo, repo shard 2/2.
+- Web unit was red because parity rows pointed at old line numbers. Fixed; the test passes.
+- Repo shard 1/2 was red on one test in `reclaim.test.ts` (pack cleanup order), which this work doesn't touch. The
+  shard passed on an earlier run of this branch. Probably a flake; not proved.
+- **Nobody has used the page on a running githost yet.** That's next, signed in on the shared demo at 390 and 1440,
+  light and dark. The unit test's mock has few threads, so expect the look to turn things up.
 
 ## Decided, and why
 
-- **Tiers live in events-1's REASONS** (platform/events-1), not in my branch: I dropped inbox/2's TIERS edits.
-  events-log makes `account` ready_for_you in events-2; until then the page treats AccountNotice / Incident /
-  InstanceNotice threads as ready itself (`isNotice` in notifications/index.astro).
-- **Decisions are out** (decisions-out): no decision kind in lib/ready.ts, no Reply button for one.
-- **Messages stay**: /notifications/new keeps its message box, and moves to agent-page's two-tab box
-  (Message | Comment on #N, lib/account/write-to.ts) once that's on main.
-- /agents' Ready for you isn't built on notifications today (lib/account/team.ts reads pull lists). Agreement
-  is by shared words and buttons (lib/ready.ts); team-pages can import it.
-- A mention's line says the issue's number and title, not the sentence: the sentence is quoted under it already.
+- **Mark all read doesn't move Home's marker** (plat-record's caught-up-1 is left out). It's the marker behind "since
+  you last looked", so marking notifications read would hide landings that never made a notification. Home reads
+  nothing from Notifications, and nothing would read the new `caughtUpAt`.
+- **Which reasons are ready for you** is the reasons table's to say (`platform/events-1`). `account` becomes
+  ready_for_you there with events-2; until then the page puts account notices first itself (`isNotice`).
+- **`?to=` goes to the agent's page** because that page already knows what the agent is working on. A box here would
+  need a second copy of that rule.
+- /agents' Ready for you reads pull request lists (`lib/account/team.ts`), not notifications. The two agree by sharing
+  words and buttons, so they can still list different things: an open pull request you may review shows on /agents
+  without anyone having asked you, and makes no notification.
 
-## What didn't work / watch for
+## Next
 
-- First away --all: my ui.test assertion expected an info section after the account notice became ready;
-  fixed by making the mock's mention thread a comment. Reds in test:system (subrequest bounds on rate/lease,
-  issue/review routes) and test:web (standing.ts 2 > 0) aren't routes I touched; asked platform-head if main
-  is red there.
+- Use the page on the demo, fix what's wrong, then send parity-audit row #21 with the SHA and shots.
+- `notifications/[id].astro`: "<person> via <token name>" through `Who` once `platform/parity-10` is on main.
+- The decision line leaves `lib/ready.ts` once `platform/decisions-out` is on main.
