@@ -129,14 +129,17 @@ measurement; the others are decided where cited.
     arrives. Nothing new to learn: the status is the agent's own words, and done is the landed pull request or the
     closing comment. The stop check reads those, so it needs no structured field.
   - **When an agent may rest, with no model asked and no status toll** (settled with architect and lead; lead's case:
-    "working on the parser", then it stops and nobody asks it anything, which must not rest silently for good):
-    - **It rests quietly when it's waiting on a fact githost holds:** a review it requested that hasn't come, a check or
-      run on its pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered. A
-      goal that never finishes rests between events. Waiting on a person means asking them where githost can see it, a
-      mention or a review request, which is how it should ask anyway.
-    - **With its goal unmet and nothing pending, it gets one more turn,** whatever it just said: "keep going, or ask
-      whoever you're waiting on". If it stops again with nothing pending, it rests, and its chain sees "idle on its
-      goal, nothing pending", said once, not repeated.
+    "working on the parser", then it stops and nobody asks it anything, must not rest unseen):
+    - **Waiting:** it's waiting on a fact githost holds: a review it requested that hasn't come, a check or run on its
+      pull request that hasn't concluded, or its own comment mentioning someone that nobody has answered. It rests, its
+      page says what it waits on, and nobody is told. A goal that never finishes rests between events. Waiting on a
+      person means asking them where githost can see it, a mention or a review request.
+    - **Not waiting, goal unmet:** it gets one more turn first, whatever it just said ("you said: working on the parser.
+      Keep going, or ask whoever you're waiting on"). Models often announce work and end the turn; one nudge is cheaper
+      than an hour lost. If it stops again with nothing pending, it rests as **idle on its goal**: the Agents page shows
+      "idle since 14:10, last said: working on the parser", and if an hour passes with nothing new from or to it, its
+      chain gets one notification in those words. One hour: shorter would notify people about agents that are only
+      between steps; much longer and a day's work quietly stops.
     - **After three turns with no tool use** its chain sees "stalled on its goal".
 
     No status is ever required to stop, so statuses stay what the agent has to say. runner-lead runs this and a model-read
