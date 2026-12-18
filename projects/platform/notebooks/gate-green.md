@@ -92,6 +92,14 @@ jobs, about 7 min wall time.
 Browser suites there use Playwright's own Chromium, since there's no endpoint. That worked: ui ran
 and reported layout findings.
 
+## Rare: "ada-helper's activity: not caught up after 15 s" (test:web)
+
+tests/web/run.ts's settings check waits 15 s for an agent's "Last active" after its first push. It
+failed once in 5 GitHub runs (2026-12-17). "Last active" is the owner's Tenant feed `stats.lastAt`
+(apps/web/src/lib/account/agents.ts), which queues fill after the push. It's not the token's
+lastUsedAt, which floor-rate made hourly. So the wait is on queue delivery into the feed: look
+there if it recurs. events-log's outbox and floor-queue's queue change that path.
+
 ## Next
 
 Full gates and the workspace's cargo tests on GitHub's machines (away.ts is the start), with an agent
