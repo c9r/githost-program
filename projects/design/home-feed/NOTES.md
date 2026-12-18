@@ -6,6 +6,15 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
+- **Pushed (2026-12-17, usage pause):** githost `proposal/home-feed/1` at 315730b675, three commits on
+  main: ended/* out of feeds, the projectsOf repo route, and a WIP commit "Home on the one ready list"
+  (lib/ready.ts, lib/account/stuck.ts, Home rewrite, mock + ui.test updates). The typecheck and unit
+  run was in flight on GitHub (away run 50199972612). **Next:** read that run, fix type errors, run
+  away --all, look at Home at 390/1440 light/dark on a seeded serve, land, then send team-pages the
+  ready.ts SHA (they switch /agents to readyList, narrowed). Later: the goal-claim item kind in
+  ready.ts once agent-life/agents-routes publish the shape; drop archived repos once floor-schema's
+  review-index field lands.
+
 - githost branch `home/ended` (not yet on main): three commits.
   1. ended/* out of the feeds (repo: replication-translate + feed/0007, views/0013). Ported from
      feeds/unread. replication.test passed on GitHub.
