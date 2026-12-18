@@ -7,6 +7,9 @@ subject is in [notebooks/](notebooks/).*
 
 - GitHub's Codespaces secrets REST at every level, and secrets put into a machine at its start. Actions secrets and
   variables on a repository.
+- Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
+  stand-in in the machine, with the value put in only at the egress. Not used on a running githost yet. The `gh` part is
+  walked locally; the part in a machine on githost.ai, after a deploy.
 - Beside them, still separate: saved keys, gifts to agents and KeyAsk, with the repository's Settings › Keys pages;
   auth's Claude key and old login stores; the lease on the Remote Control login; Settings › Mirror.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
@@ -16,10 +19,10 @@ subject is in [notebooks/](notebooks/).*
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/1, /2, /3 | one name rule; which of my agents, `held_back`; stand-ins and `/secrets/use`, revoked within 10 s | /3 (85f64bf677) read; typecheck, engine, auth, api and lib pass; repo's codespaces tests running on GitHub's machines. The machine part is walked on githost.ai after a deploy: nothing local runs agent containers |
+| secrets-held/4 | which agents the model login is for also holds for Claude Code's own calls through the gateway | being built. Until then, deselecting an agent doesn't stop its Claude Code from using the login |
 | secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
 | secrets-pages/1 | pages at three levels, prefill link, reply on set, organization Actions secrets that jobs receive | its walk and screenshots. Held back and agent selection follow as /2 |
-| secrets-fold/2 | auth's old login store goes | repo's codespaces-claude tests on GitHub's machines. Before its deploy, a check that no account has its only copy of a login there |
+| secrets-fold/2 | auth's old login store goes | tests pass at 587e5cf062. Held off main until it's known that no account on githost.ai has its only copy of a login there, since any deploy of main would drop the table |
 | push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | every githost token found is at least queued for revocation, bypass or not, push protection on or off (fixed, being tested); then its walk |
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
