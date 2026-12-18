@@ -165,17 +165,27 @@ const scenarios: Record<string, Scenario> = {
 };
 
 // Remote Control. Interactive, so each runs under a pseudo-terminal for a fixed time and is then interrupted.
-// The plugin's SessionStart gives the first prompt (initialUserMessage), so nobody has to type.
-function rc(name: string, args: string[]): { dir: string; note: string; calls: Call[] } {
-  const dir = scratch(name, { mode: "once", goal: "say hello", init: NO_TOOLS });
+// The folder-trust prompt is answered by keystrokes sent 8 s in: Down then Enter by default, to move from "No, exit"
+// to "Yes, I trust this folder". If the pty log shows it chose wrong, rerun with TRUST_KEYS set (e.g. TRUST_KEYS='\r').
+// rc-interactive loads the plugin with --plugin-dir and takes its first prompt as an argument.
+// rc-server can't take --plugin-dir, so the same hook script is given as settings hooks (--settings), and the first
+// prompt comes from SessionStart's initialUserMessage. Settings hooks and plugin hooks run through the same hook engine;
+// whether `remote-control` loads a plugin at all is githostd-edge's question, not this one.
+function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean }): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch(name, { mode: "once", goal: "say hello", ...(opts.init ? { init: NO_TOOLS } : {}) });
+  const hookCmd = `node "${join(cmdPlugin, "hooks", "hook.ts")}"`;
+  const entry = [{ hooks: [{ type: "command", command: hookCmd }] }];
+  writeFileSync(join(dir, "gh", "settings.json"), JSON.stringify({ hooks: { SessionStart: entry, PostToolUse: entry, Stop: entry } }));
+  const extra = opts.plugin ? `--plugin-dir '${cmdPlugin}'` : `--settings '${join(dir, "gh", "settings.json")}'`;
+  const keys = process.env.TRUST_KEYS ?? "\\033[B\\r";
   const log = join(dir, "gh", "pty.log");
-  const r = run("sh", ["-c", `script -q "${log}" claude ${args.map((a) => `'${a}'`).join(" ")} --plugin-dir '${cmdPlugin}' --model ${MECH} < /dev/null > /dev/null 2>&1 & p=$!; sleep 90; kill -INT $p; sleep 2; kill $p 2>/dev/null; wait $p`], dir, 120_000);
-  const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\[[0-9;?]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-600) : "";
-  return { dir, note: "expect bridge=true on hooks, 2 stops with MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
+  const r = run("sh", ["-c", `(sleep 8; printf '${keys}'; sleep 85) | script -q "${log}" claude ${args.map((a) => `'${a}'`).join(" ")} ${extra} > /dev/null 2>&1 & p=$!; sleep 92; kill -INT $p 2>/dev/null; sleep 2; kill $p 2>/dev/null; wait $p`], dir, 120_000);
+  const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\][^\x07]*\x07/g, "").replace(/\x1b\[[0-9;?>]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-800) : "";
+  return { dir, note: "expect bridge=true on hooks, 2 stops, the 2nd saying MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
 }
 const rcScenarios: Record<string, Scenario> = {
-  "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test"]),
-  "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"]),
+  "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test", "--model", MECH, NO_TOOLS], { plugin: true, init: false }),
+  "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"], { plugin: false, init: true }),
 };
 
 const wanted = process.argv.slice(2);
