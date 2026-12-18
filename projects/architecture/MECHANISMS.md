@@ -1225,12 +1225,14 @@ owners it left out, and the page's first line says so and doesn't say all is wel
 2. **Spend, over a subtree.** One row per agent per UTC day, holding what it **and everyone below it** spent in each
    quarter hour, updated in place, and one such row for the owner's whole team. An agent's push carries a
    running total of **its own** spending, apart from `spent`, which for a budget's holder includes what agents below charged
-   to it. The first total heard is where counting starts, so past spend never shows as today's. A step every 5 minutes adds each change to the agents above it, once per agent above however many
+   to it. auth starts that total at zero when it begins keeping it, so a new agent's first spend counts. A total
+   the Tenant hears late, such as on a rebuilt row, is where counting starts instead, so past spend never shows as today's. A step every 5 minutes adds each change to the agents above it, once per agent above however many
    below it spent. A late or lost push corrects itself at the next. Quarter hours, because "today" is the reader's
    day and every time zone starts on one. The answer says its
    basis. Today that's always an estimate, at list prices, because githost bills nobody for model use; the first thing
    githost bills for gets an amount of its own. What's left is kept the same way, with how many
-   agents have no limit. The leads shown are the agents directly below the person, or, where there's only one, the
+   agents have no limit. An agent asleep under a spent budget counts as stopped by it once a wake or a turn is refused:
+   until then nothing of its was held up. The leads shown are the agents directly below the person, or, where there's only one, the
    agents directly below it. The envelope's 12 an hour is for agents that share the ones above them; a lone agent at the
    bottom of the deepest chain (8) costs up to 96. Rows go after 9 days: an agent's own usage (§3) is the record. An agent that moves takes its
    later spend to its new chain, and what it spent before stays where it was spent.
@@ -1291,7 +1293,7 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | Stops by cause: the first 20 incidents and how many more | ≤ 25 | 0 |
 | …an agent goes into or out of a stop nobody chose | ≤ 3 | ≤ 4 |
 | …an agent has rested an hour on a person's answer alone | ≤ 5 | ≤ 5 + one notification |
-| Spend: the whole, and 20 leads, 8 of the reader's days | ≤ 200 | 0 |
+| Spend: the whole, and 16 leads an owner, 8 of the reader's days | ≤ 200 | 0 |
 | …the 5-minute step, per agent that spent or is above one that did | ≤ 3 | ≤ 1 |
 | Default branches, 20 repositories | ≤ 40 | 0 |
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
