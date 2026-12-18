@@ -45,7 +45,7 @@ const { createWriteStream } = await import("node:fs");
 const serveLog = createWriteStream(join(SHOTS, "serve.log"));
 child.stderr!.pipe(serveLog);
 await new Promise<void>((ok, no) => {
-  const t = setTimeout(() => no(new Error("serve: no ready line")), 900_000);
+  const t = setTimeout(() => no(new Error("serve: no ready line")), 7_000_000);
   createInterface({ input: child.stdout! }).on("line", (l) => {
     serveLog.write(l + "\n");
     if (l.includes("ready")) {
