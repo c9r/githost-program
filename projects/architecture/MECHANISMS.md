@@ -1065,7 +1065,8 @@ tests, under the ceilings above,** and is judged against its section of product'
 "Replaces" list is gone from main.
 
 **Taking away what people or agents use.** Whoever owns the area judges it: what it's for, who uses it, what they'd do
-without it. The usual answer is that it goes only once its replacement is live and has been used, because until then
+without it. "GitHub doesn't have it" isn't a reason to drop something, and "it already exists" isn't a reason to keep
+it. Stored data is the one thing that can't be undone: whoever drops it says what it held and where it is now. The usual answer is that it goes only once its replacement is live and has been used, because until then
 "what they'd do without it" is a guess; the owner's own asks (decisions, Standing) are the exception. Whoever decides
 that something in use goes says so to lead in a line, what and why, when they decide it, so someone who sees a reason
 they can't has a chance to say so early. Lead's view on each planned removal, with reasons, is in removals.md
