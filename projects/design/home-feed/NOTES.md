@@ -6,22 +6,28 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-- **Pushed (2026-12-17, usage pause):** githost `proposal/home-feed/1` at 315730b675, three commits on
-  main: ended/* out of feeds, the projectsOf repo route, and a WIP commit "Home on the one ready list"
-  (lib/ready.ts, lib/account/stuck.ts, Home rewrite, mock + ui.test updates). The typecheck and unit
-  run was in flight on GitHub (away run 50199972612). **Next:** read that run, fix type errors, run
-  away --all, look at Home at 390/1440 light/dark on a seeded serve, land, then send team-pages the
-  ready.ts SHA (they switch /agents to readyList, narrowed). Later: the goal-claim item kind in
-  ready.ts once agent-life/agents-routes publish the shape; drop archived repos once floor-schema's
-  review-index field lands.
+- **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main, four
+  commits: ended/* out of the feeds; the repo route for which Projects issues are on; Home on the one
+  list (lib/ready.ts, lib/account/stuck.ts); readyList's own test.
+- The web change has never been typechecked: that, astro check, the web unit tests and the two repo
+  tests are queued on GitHub (about 40 minutes behind). The small unit tests pass locally.
+- **Next:** fix what that run finds, away --all, land, send team-pages the SHA (they switch /agents to
+  readyList and take "Ask to rebase" on Going wrong's conflict rows), then look at Home on team-seed's
+  :8823 at 390 and 1440, light and dark. Sign in there with `node scripts/demo-signin.ts
+  http://127.0.0.1:8823` from a githost checkout (mara, who owns harbor). Then shots to design-chief,
+  and the row to parity-audit.
+- The seed has no Project, so What comes first has nothing to show there until one is made: agreed
+  with views-work to share one, "Harbor launch".
 
-- githost branch `home/ended` (not yet on main): three commits.
-  1. ended/* out of the feeds (repo: replication-translate + feed/0007, views/0013). Ported from
-     feeds/unread. replication.test passed on GitHub.
-  2. repo route `GET /project-items/projects?numbers=` (which Projects a few issues are on, one read).
-     Ported from feeds/unread.
-  3. web: Home on the one ready list (WIP, being typechecked through away.ts).
-- Not yet: the full suites (away --all), a look at 390/1440 light/dark on a seeded serve, shots.
+## Found by re-reading, not by a test
+
+- A row in What your agents said worked out "stuck" from the newest moment alone, so an agent running
+  again could read "a turn failed" while Ready for you didn't list it. It reads the list's answer now.
+- With the agents' read failed, What comes first said "None of your agents has said which issue it's
+  on". It says it couldn't read.
+- A marker that couldn't be read passed as "never set". The feed now reads as unread.
+- A pipe into `tail` in an away command hides its exit code, and a rebase can leave conflict markers in
+  a second file after the first is resolved: `git grep -nE "^(<<<<<<<|>>>>>>>) "` before submitting.
 
 ## Decided, and why
 
