@@ -7,13 +7,12 @@ measured, and what was decided. Newest first within each part.*
 
 ## Where it stands (2026-12-17, evening)
 
-- **agent-life-1** (runner report 0 W, 6ef6c82a8e): approved by platform-head and waiting on main's gate. Keep it merged
-  with main.
-- **agent-life-retire** (api/2 retire red, a498fa0a21): on GitHub's machines three of four cases pass (person 404,
-  retire again 202, handed_from). The fourth, the creator notified of items handed to it, still fails. The test now
-  says which threads came; read that from the next away run, then fix it.
+- **agent-life-1** (runner report 0 W, 6ef6c82a8e): in platform-head's train (platform/train-1). Not walked on a page
+  yet: a runner's "last seen" and disk after the change still need a look on a served githost.
+- **agent-life-retire**: has the train merged in. All four cases are fixed in code; the fourth has passed only as a unit
+  test so far, and its retire shard is running on GitHub. Land it once that's green.
 - **agent-life-2**: only rows-actions' ONLY= and DETAIL= so far. The run transitions start from it.
-- **Next, in order:** the fourth retire case; the goal's record, history, claim and calls (shape below; not the
+- **Next, in order:** land retire; the goal's record, history, claim and calls (shape below; not the
   continue-or-rest part, which waits for runner-lead's tests); then the run transitions on agents-routes' account/run;
   then parity rows #9, #18 and #19.
 - Everything above is pushed to :7711.
@@ -132,6 +131,14 @@ lifts it). There is never a second list.
 - The creator wasn't notified of items handed to it when it did the retiring itself, because the hand-back acts as the
   creator and notifications skip their actor. notify-recipients now tells the named account when the event is a
   hand-back (`handedBack`).
+- That alone told the creator of the pull request only, not of the issue or the review request. Two things met in the
+  creator's Inbox. Retiring passes the agent's own unheard lines to its heir (inbox/heir/handoff-ops.ts), so "assigned"
+  was already pending there. Then the hand-back's removal event, done as the creator, sent them a look (the actor's own
+  act reads their thread), which read the pending line before it settled into a thread. The assignment after it changed
+  nothing, so nothing was ever shown. The pull request had only an addition, so no earlier line to read. notify-record
+  now sends no look for a hand-back: the heir hasn't seen the item.
+- The handoff also passes on an unheard line about an item since closed (the test's #4). Left as it is: the agent was
+  never told, and its heir answers for it now.
 
 ## The goal and its calls: one shape for four readers (settled with agents-routes, 2026-12-17)
 
