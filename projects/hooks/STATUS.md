@@ -19,6 +19,21 @@ Nothing on main is built but unshown. Each has been used for real on a running g
 
 No row is done until it has been used on a running githost and the row says so.
 
+## Decided since (with architect)
+- **githost's steps are `githost/comment` and `githost/start-agent` only.** Each is a thin wrapper over the REST call the
+  token would make (start = assign the issue), dispatched through the repository's own routes. There's no notify: a
+  notify with no subject would be a direct message. The program's three rules translate as: routeIssue is a comment
+  mentioning the lead; staleStatus is cron plus a comment mentioning the clerk; tryFromDocs is start-agent on
+  `issues.labeled`.
+- **Start-agent waits on #8** (assignment starts an agent, delivery's, not on main). It's built against
+  `issues.assigned` and used for real once #8 lands.
+- **Overlap rows are one per open pull request**, written in merge/compute at +0 subrequests and deleted on close. The
+  check is posted by `githost[bot]`. hooks-lead asked for `neutral` both ways, with the title carrying the overlap, so a red
+  dot keeps meaning failure. hooks-overlap decides.
+- **A rule's spend** is §3's rollup keyed by the run's cause: one row per (workflow, day), ≤3 W, no new store.
+- **Running githost locally:** `pnpm serve:system`, under a machine-wide turn (project/platform tools/turn.ts).
+  githost.ai waits on a deploy by agent-programs.
+
 ## Workers
 - **hooks-rules:** step 10, #14, #15, the push-hook rows.
 - **hooks-overlap:** step 9's overlaps, #16, and the overlap rows in collab, mcp and api-git.
