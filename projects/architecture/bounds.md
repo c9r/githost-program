@@ -44,8 +44,8 @@ what proves it.
 
 | Path | Today | Design | Step |
 |---|---|---|---|
-| `_migrations` read on every request (21–203 rows per request by object), `hasTable` scans | per request | one version check per wake (§0) | 3 |
-| Objects nobody constructed (Inbox, RunnerQueue, Keys, Projects, Network, MCP Session) write their whole schema | per stray request | construction is an explicit POST; others get 404 (§0) | 3 |
+| `_migrations` read on every request (21–203 rows per request by object), `hasTable` scans | per request | **Approved** (platform/floor-schema 22ed165262, lands when main is green): one `_schema(name, version)` row a wake, 0 after; `ensureUploads` is a migration | 3 |
+| Objects nobody constructed (Inbox, RunnerQueue, Keys, Projects, Network, MCP Session) write their whole schema | per stray request | **Approved** with step 3's schema side: a stray Inbox, RunnerQueue, Project, MCP Session, Account, Tenant or Repo writes 0 rows and answers 404. Two argued exceptions: **Keys** builds its store on its first *authenticated* request, once per object, because about 30 read routes expect an empty store, not a 404 (step 8 replaces the store and decides construction then); **Network** builds on its first write (`/borrow`), and a read of an empty network answers without one and writes nothing. Neither can be built by an outsider guessing names, which is what construction guards against | 3 |
 | `scheduleNextAlarm`: two aggregates over `actor_queue`, getAlarm/setAlarm | per request and alarm | one row from a partial index; `setAlarm` only when it moves (§0) | 3 |
 | `RateBucket`/`RateLease` upsert, `RateWrite` insert and prune (Account) | per authenticated request | buckets in memory (§0) | 3 |
 | `Token` touch (Account) | per request, throttled | at most once an hour per credential (§2) | 3 |

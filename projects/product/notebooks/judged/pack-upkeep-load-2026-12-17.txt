@@ -1,0 +1,40 @@
+[21:25:49] serving on 58585
+[21:27:50] seed push: 9351 ms
+[21:28:28] quiet done; state 17.0 MB
+[21:28:44] load push 378 fetch 1254 clone 3782 ms; pushes 10; state 25.3 MB
+[21:31:08] load push 1256 fetch 112344 clone 8585 ms; pushes 163; state 48.1 MB
+[21:31:42] load push 1872 fetch 3091 clone 6544 ms; pushes 199; state 51.7 MB
+[21:32:14] load push 1319 fetch 2088 clone 6038 ms; pushes 227; state 54.1 MB
+[21:34:28] load push 414 fetch 108408 clone 4511 ms; pushes 398; state 63.2 MB
+[21:34:59] load push 985 fetch 2715 clone 5450 ms; pushes 447; state 68.9 MB
+[21:37:26] load push 1203 fetch 119881 clone 4900 ms; pushes 633; state 72.6 MB
+[21:37:49] load over: 681 pushes, 83 main refusals
+quiet  push   n=6 median 732 ms, worst 1131 ms
+quiet  fetch  n=6 median 671 ms, worst 957 ms
+quiet  clone  n=6 median 3003 ms, worst 3158 ms
+load   push   n=7 median 1203 ms, worst 1872 ms
+load   fetch  n=7 median 3091 ms, worst 119881 ms
+load   clone  n=7 median 5450 ms, worst 8585 ms
+after  push   n=6 median 737 ms, worst 808 ms
+after  fetch  n=6 median 728 ms, worst 839 ms
+after  clone  n=6 median 2878 ms, worst 3844 ms
+state 51.7 MB; fsck of a fresh clone:
+
+# engine: the slow upload-packs (gate = waiting for the fetch budget)
+[engine] upload-pack r1: flight 1f4946d2ee4b7908b13f950c37ac59363d40a1b3f789c4bd166d2b6714e8699e answered, 1 wants, 15 common, in 120.05389975s: view 4.920416ms (cold, read by range (0 gets of 0 KiB, indexes in 0.0 s)), gate 119.994388792s, led a flight, 0 MiB of fetches, after 119.994305125s, shallow 166ns; memory 18 MiB anon, 
+[engine] upload-pack r1: flight f0aaa2f893ca711726e8841d4fdf59e0faf64124748d1da37e01913ee965bf02 answered, 11 wants, 16 common, in 110.764156625s: view 5.554041ms (warm), gate 110.753574709s, led a flight, 64 MiB of fetches, after 110.75349825s, shallow 42ns; memory 20 MiB anon, 0 MiB current, 0 MiB peak, of 0 MiB; builds 0/0 Mi
+[engine] upload-pack r1: flight df56746524ab5e2bc7646d852e598e22419d0edc6ec085060e61fa402b7f7d8f answered, 1 wants, 15 common, in 120.28979s: view 96.657083ms (cold, read by range (3 gets of 7 KiB, indexes in 0.1 s)), gate 119.656755334s, led a flight, 0 MiB of fetches, after 119.656627458s, shallow 167ns; memory 14 MiB anon, 0 
+[engine] upload-pack r1: flight 370d7f743a2987843e5fdeae1c4215d38ee80224c28b1d10f725e4868b771873 answered, 1 wants, 15 common, in 116.009424792s: view 12.144416ms (warm), gate 115.998699875s, led a flight, 64 MiB of fetches, after 115.998609208s, shallow 125ns; memory 14 MiB anon, 0 MiB current, 0 MiB peak, of 0 MiB; builds 0/0 
+[engine] upload-pack r1: flight d30395b2356c62cbab5471dacdf7cb6ada5c24b66c8905969206d76ee709eedd answered, 9 wants, 16 common, in 107.045572667s: view 9.947542ms (warm), gate 106.95427425s, led a flight, 64 MiB of fetches, after 106.954177s, shallow 42ns; memory 14 MiB anon, 0 MiB current, 0 MiB peak, of 0 MiB; builds 0/0 MiB by
+[engine] upload-pack r1: flight ac2b12c87842857d88400fa87550a991e2a52d7c49101e36aa2177ce58a8f779 answered, 1 wants, 15 common, in 120.010070167s: view 19.372ms (cold, read by range (2 gets of 3 KiB, indexes in 0.0 s)), gate 119.549769917s, led a flight, 0 MiB of fetches, after 119.549388958s, shallow 167ns; memory 26 MiB anon, 0
+[engine] upload-pack r1: flight 1c06919e990233b5c57e8caa628110cf9af79210d1d5844ff68da351522b2202 answered, 15 wants, 16 common, in 117.719349291s: view 7.995708ms (warm), gate 117.671660625s, led a flight, 64 MiB of fetches, after 117.669993s, shallow 333ns; memory 26 MiB anon, 0 MiB current, 0 MiB peak, of 0 MiB; builds 0/0 MiB
+[engine] upload-pack r1: flight 9de4a070bcb868048288a2f19aa4ce96ca36452507f8d4976da68ed9db3b2831 answered, 1 wants, 15 common, in 102.574980583s: view 11.581875ms (warm), gate 102.543035792s, led a flight, 64 MiB of fetches, after 102.542946584s, shallow 0ns; memory 26 MiB anon, 0 MiB current, 0 MiB peak, of 0 MiB; builds 0/0 Mi
+
+# the fetch budget's state across all engine lines
+ 128 fetches 64/64 MiB by 1, 4 queued
+  98 fetches 0/64 MiB by 0, 0 queued
+  12 fetches 64/64 MiB by 1, 3 queued
+  11 fetches 64/64 MiB by 1, 0 queued
+   5 fetches 64/64 MiB by 1, 2 queued
+   2 fetches 64/64 MiB by 2, 2 queued
+   1 fetches 64/64 MiB by 1, 1 queued

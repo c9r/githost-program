@@ -1,0 +1,85 @@
+# home-feed: Home (parity row #20)
+
+*home-feed, 2026-12-17. Goal: Home tells a signed-in person what comes first from the Projects their
+work is on, and what's ready for them by one rule (stuck agents included), says why when a list is
+empty or a read failed, and agrees with /agents rather than duplicating it.*
+
+## Where it stands
+
+- **Pushed (2026-12-17, usage pause):** githost `proposal/home-feed/1` at 315730b675, three commits on
+  main: ended/* out of feeds, the projectsOf repo route, and a WIP commit "Home on the one ready list"
+  (lib/ready.ts, lib/account/stuck.ts, Home rewrite, mock + ui.test updates). The typecheck and unit
+  run was in flight on GitHub (away run 50199972612). **Next:** read that run, fix type errors, run
+  away --all, look at Home at 390/1440 light/dark on a seeded serve, land, then send team-pages the
+  ready.ts SHA (they switch /agents to readyList, narrowed). Later: the goal-claim item kind in
+  ready.ts once agent-life/agents-routes publish the shape; drop archived repos once floor-schema's
+  review-index field lands.
+
+- githost branch `home/ended` (not yet on main): three commits.
+  1. ended/* out of the feeds (repo: replication-translate + feed/0007, views/0013). Ported from
+     feeds/unread. replication.test passed on GitHub.
+  2. repo route `GET /project-items/projects?numbers=` (which Projects a few issues are on, one read).
+     Ported from feeds/unread.
+  3. web: Home on the one ready list (WIP, being typechecked through away.ts).
+- Not yet: the full suites (away --all), a look at 390/1440 light/dark on a seeded serve, shots.
+
+## Decided, and why
+
+- **One list, one rule, one function: `apps/web/src/lib/ready.ts` `readyList`** (agreed with team-pages).
+  Stuck agents first (nothing moves until the person does), then review/merge by `readyFor`
+  (lib/standing/read.ts: isReady, and its waiting-on names you or its author is an agent you answer
+  for), then open items someone else wrote that mention you; each once, the longest waiting first.
+  Home shows the whole list; /agents shows it narrowed to its team ("21 of your 30"), so the two can
+  differ only by a named filter. The design-chief report of Home 30 vs /agents 21 was two rules:
+  main's Home offered every PR you could review.
+- **Stuck words in one place: `lib/account/stuck.ts`.** auth's state first (person left, budget spent,
+  nothing hearing it), then the Tenant's newest moment (failed turn, start/wake refused, computer
+  lost, ended on budget). A stop someone chose, a renewal, retirement, or waiting for a usage limit
+  isn't stuck. Each cause has a standalone form (`why`, the tree's and /agents' existing text,
+  unchanged) and forms after one or several names (`one`/`many`, Home's lines: "lead hasn't heard
+  you", "a and b are out of budget"). team.ts's standingOf/momentWrong call it.
+- **Home carries:** What comes first (top), Ready for you (5, then "Show all N" at ?ready=all), and what
+  the agents said *since you last looked*. **Home leaves to /agents:** the team and tree, Going wrong
+  (what's the agent's own to fix: failing checks, changes requested, conflicts), Landed, spend. Home
+  counts none of those, so it can't disagree with them. Before, Home listed every agent with its
+  newest words, muted after "caught up", which was /agents' team list again.
+- **What comes first from Projects** (feeds/unread's order.ts): the issues the agents' words name, the
+  Projects those are items of (one read per repository), each Project's first open items in its own
+  order; a repository with none on a Project falls back to its board's ranks.
+- **Failed reads say so (#135):** each section's read stands alone (`orUnread`); a failure shows
+  CouldntRead in that section, never its empty state. A spent subrequest budget still fails the page
+  (a bug). "I'm caught up" isn't offered when the feed couldn't be read.
+- **Empty lists say why:** Ready for you ("No pull request waits on your review or merge, nothing
+  mentions you, and none of your agents is stuck. Drafts, conflicts and failing required checks are
+  their authors' to see to."); What comes first (no agent named an issue / named issues on no Project).
+- **Decisions dropped** (lead's call, via design-chief). Home's decision cards and
+  reads are gone; `readableRepos`/`decisionHref` stay exported only for at-work.ts until decisions-out
+  removes them.
+- **Skipped from feeds/unread:** heard.ts (a repository's statuses for agents the Tenant didn't answer):
+  2 subrequests for agents Home now shows only by their acts. Kept: readsOf (a person reads owned orgs
+  whole and the agents they made elsewhere), which fixes "Hasn't said" for org members.
+- **Merge-cleanly pills dropped from Ready rows:** everything there merges cleanly by the rule, so the
+  pill said nothing (design-chief's owner shot: 30 identical pills).
+
+## Rests on, unchecked
+
+- Home's subrequests: about 17 at most (2 shell + 3 review-index reads + events + marker + auth tree +
+  sources + up to 3 owners' words + 2 projectsOf + 2 orders + people + repos; first run's 1 only when
+  there are no agents). The feed's older page gives way. Measured only by the mock so far.
+- The trial PRs on the owner's Home (githost/beat-*) are by githost's agents, so the rule keeps them;
+  only archiving drops them. `archived` isn't on the review index: floor-schema is adding it
+  (platform-head); asked for archived left out by default.
+- Org agents' stuck state comes only from the Tenant's moment (auth's tree is read for the viewer's
+  own); "hasn't heard you" for an org agent shows on /agents but not Home until agents-routes' listing
+  row (platform) carries suspension with cause.
+
+## Waiting on data (ready.ts item kinds to add)
+
+- **Goal claims** (agent-life + agents-routes, shape in projects/platform/notebooks/agent-life.md):
+  "<agent> says its goal is done" for its direct supervisor, with the evidence, Done / Not yet….
+- **Transcripts notice** (requirements.md §7; runner-lead and platform give the data). Words from
+  design-chief: title "Transcripts from <machine>"; line "builder-7 is working from <machine>. Its
+  transcripts can be kept on githost, where only you and the agents above it can read them, until
+  you delete them (product-head). Or they can stay on that machine."; buttons "Keep on githost" / "Keep on the machine"; quiet
+  line "One answer for this machine; agents that start there later follow it. You can change it on
+  any agent's page." Before an answer, session links read "Transcript kept on its machine".

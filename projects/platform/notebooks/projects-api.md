@@ -35,10 +35,31 @@ Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
   - tests/system/rows-actions.ts gains the Projects actions (`ACTIONS=projects`), which both walk
     them on a serve and price them.
 
-Not yet done: the walk on serve:system. Two platform restarts killed it mid-build. It's running
-again, with output in my agent folder's walk/. Rows per use come from that run. After the walk:
-merge with main, message platform-head the SHAs and rows, and send parity-audit the walk for P8,
-P28 and P29.
+Walked on serve:system, 2026-12-17 (rows-actions with `ACTIONS=projects`, run inside one `turn.ts
+--first`). Every action answered as it should. The first walk found the MCP `projects` list hiding
+an owner's private Project: TenantAuth.isPrincipal doesn't look under a service claim on a seal.
+standingWith now does. Sent to platform-head for landing as platform/projects-2 at 654e605a34, and
+the walk to parity-audit for P8, P28 and P29.
+
+Rows per use, read/written:
+
+| use | rows |
+|---|---|
+| updateProjectV2View | 1493/2 |
+| REST GET views | 1395/0 |
+| REST PATCH view | 1961/11 |
+| repository.projectsV2 | 2547/0 |
+| MCP projects | 1272/0 |
+| MCP project_view | 2171/0 |
+| MCP project_add_item | 1415/5 |
+| MCP project_set_item | 2274/4 |
+| MCP project_save_view | 2286/6 |
+| updateProjectV2ViewPosition, plus a read of the order | 3685/6 |
+
+Fixed costs dominate: the rate charge is 613 rows per call, and the Tenant's POST /projects/standing
+is about 650 per Project request. That standing read is the largest single cost of every Project
+call, and it's worth a look of its own: it's a reach scan, and I haven't checked whether it grows
+with an owner's repositories.
 
 ## Next, agreed with design
 

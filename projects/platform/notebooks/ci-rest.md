@@ -23,8 +23,8 @@ served now.
     in main's shapes.
 
   Bounds are caller + at most 5.
-- **Not ported: actions/events,** main's CI event feed. Nothing calls it, and GitHub has no such
-  route (declined, G-229). The Repo records CI's events, but /events lists only GitHub's feed types.
+- **Not yet ported: actions/events,** main's CI event feed (G-229). It stays: someone watching a run needs to
+  see it move; api-green builds it in the new patterns. The Repo records CI's events, but /events lists only GitHub's feed types.
 - **actions-3, proposed** (proposal/plat-record/actions-3). It fixes two mistakes in the above:
   commits/:ref/statuses listed the newest per context where GitHub lists every status, newest first;
   and the workflows list's total_count was the page's length. It also corrects docs/api/ci.md.

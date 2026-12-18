@@ -104,17 +104,82 @@ program main's `projects/platform/tools/land.ts` from a detached program-main wo
   find field, and names agents without the owner's prefix; GitHub's default label color (ededed) shows
   no dot (all 61 of program's labels have it); Projects words (ink's pass): no "on the board"
   outside the Board view.
-- **/4 → Activity:** GitHub's principle (PRINCIPLES.md): the ref log *is* GitHub's repository
-  Activity view, so it's now Code → Activity at /<owner>/<repo>/activity, with removals under it
-  and the push report linking there. Still to do: GitHub's filters (actor, activity type, time
-  period), and, for platform, the API's GET /repos/{o}/{r}/activity, which is GitHub's.
+- **/4, ref log:** renaming it Code → Activity was tried on a branch and isn't on main. The ref log
+  that lands keeps its name and address and shows branches and tags first.
 - **Waiting on others:** assign-starts (plat-assign) before the New issue and issue page say
   "assigning starts it". The issue page at 390 (walker: Development, Participants and Spent sit at
   the end of 46,875 px) is judged after /3 deploys: if the facts line isn't enough, the sidebar
   comes before the conversation on phones.
+
+## What sits under the work pages (rewritten 2026-12-17 night)
+
+Facts, so whoever changes one of these knows what it carries. Each is live, and people and agents
+use it. Nothing here is planned to go: a change to one is judged on what it does for its users.
+
+- **Issue files** (issues/[...path], IssueFile.astro, New issue's file kind, the Issues list's
+  `files=true`): issues kept as files in a program repository, which agents commit to. The Issues
+  list shows them by #n beside database issues, and each file keeps its own page.
+- **Folder boards** (record/Board*, board-page.ts): a project's issue files by Status. The org
+  Project's views are being built beside them by views-work. The board stays until those views do
+  everything it does and parity-audit has re-checked those rows (design-chief, from lead).
+- **The ref log** (reason labels, kept tips, Restore…, removals): every ref update with who made
+  it. Kept tips make sure a force push never loses work.
+- **The pull header and merge box words**: what holds a merge, in the reader's words.
+- **Heard it** on comments: whether each mentioned agent's session took it in.
 
 ## Who has what on the issue page
 
 repo-pages (2026-12-17 08:20): lands NEXT-band removal, "What they say they're on" (OnIt.astro), and
 the rail fix, in issues/[n].astro, IssueFile.astro and issues/[...path].astro. After that the issue
 page is mine: heard-by on mentions, and judging Relationships.
+
+## 2026-12-17 night: carrying /1, /3, /4, /5 onto today's main (parity audit row 23)
+
+Judged against main 0a42bfbf42. All four still applied: the pages under them hadn't moved since.
+They land as four commits (plus a parity repoint):
+
+- **Issues list (/1):** kept as built. The away run found the assignee filter dropped a file issue
+  assigned by bare name (`assignees: [builder]`): the page turned the name into an account id and
+  `builder` alone isn't a login. It now also asks for `<owner>/builder` in the same directory read,
+  so it's still one subrequest. Repo's file filter already takes either form.
+- **Issue page (/3):** kept, with Projects wording, agreed with views-work. The sidebar heading is
+  "Projects", not "Board", and it reads "<project> · Status: Doing". The phone facts line says
+  "Doing in <project>", and "N more below these" links to the project by name.
+- **Ref log (/4):** kept. The empty state now says "No branch or tag updates", and the web suite's
+  blank-repo row follows. Known cost: the default read filters plumbing out with OR ranges under
+  ORDER BY seq. Where queue churn dominates, SQLite may walk many rows for 50. That's inside the
+  repo DO, so it costs no subrequest, but it grows with plumbing. If it shows, give it an index on
+  (kind-of-ref, seq), or a `work` column.
+- **Merge box, New issue, labels, wording (/5):** kept for the merge box, the fold, the ededed dot,
+  EventRow ("reordered this in its project") and Assigned (the project by name). **Dropped:** the
+  BoardColumns, BoardLanes, board-page and RecordHome rewordings. views-work says the file-backed
+  repo board goes once the org Project's views land, so they go with it.
+- **Decisions:** none of this reads decisions or delegation. decisions-out cuts from the merge box
+  and collab.ts, and whoever lands second rebases.
+- Suites: the first away --all was red on three checks. Two were mine and are fixed. The third,
+  /standing over its subrequest ceiling (2 > 0), comes from standing-move's 301 already on main.
+
+### Increment as it stands (githost 2cc2f2ef67, on main 1c5f4a50e1)
+
+Since the entry above, from looking at the pages whole on mara's team seed:
+- **Merge box:** with no branch rule it said "Ready to merge · All requirements are met" in green over
+  a failing check (#23) or a changes-requested review (#25). It now says "Some checks were not
+  successful" or "Changes requested", in amber, then "…so it can still merge".
+- **Numbered issue page:** the sidebar is in GitHub's order: Assignees, Labels, Type, Milestone,
+  Relationships, then Development, what it cost, Notifications, and Participants last.
+- **Ref log:** "Show all refs" now comes after the description's sentences, not inside them.
+- **Issues list, empty:** GitHub's empty state, what issues are for and a New issue button. The dead
+  `POST /api/repos/…` hint is gone (parity-audit's collab.md migration row).
+- The assignee filter test now uses the agent's login, as the Assignee menu links it. The fixture's
+  builder is acceptance-agents', not the repository owner's.
+
+### After the migration (parity-audit collab.md; mine, not started)
+
+These are new features, held until the migration is done: resolving a review thread, removing
+your own reaction, lock, the issue-type picker, issue templates, search and sort on the Issues
+list, a global /issues page, and Update branch on a pull request.
+
+**Where it stands:** githost proposal/work-pages/6 holds the increment (6 commits on main
+1c5f4a50e1). Next: read the away --all result (GitHub run 50198959490) and main's own run on the
+checks red before (50198957111: test:system, tenant-domain, web unit). Land if mine are green and
+any red is main's too. Then shots to design-chief and the row, SHA and shots to parity-audit.

@@ -2,6 +2,76 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
+## Parity row #24: batches 2–3 onto today's main (repo-pages, 2026-12-17 night)
+
+The earlier work (proposal/repo-pages/three, ci-cancel, ended/githost/repo-pages/*) was 292
+commits behind main and merged with three conflicts. Rather than merging it whole, I took it
+over piece by piece onto main, judging each against today's design:
+
+- **Taken as built:** the phone Code menu, wrapped diff lines keeping their indent, branch
+  search ("Search branches..."), canceled checks counted in the roll-up (gray stop where
+  only canceled checks fail), why a run was canceled (ci migration now **32**: main took 31
+  for job-size), the Releases empty state, the code-box fade and tag chips, and the Overview
+  and /repos rework (main's /repos already sorted by push; kept main's wording there).
+- **Dropped:** the commit page's weight work (DiffTable, deferred loads). Main has its own
+  folding and "Load diff" now. The OnIt rework is the issue page's, which is work-pages',
+  and status-prose has since changed it.
+- **"Landed in" is back, in GitHub's terms** (design-chief, tonight). design-head had
+  dropped it as land.ts showing through. Merges now come from the merge queue and pull
+  requests, so a commit a merge landed names the pull request that merged as it ("#123",
+  read in the Repo DO from pulls.merged_oid: one local read, no subrequest), else "merged
+  in <short sha>". On a phone the sha is left to the check mark, which links the merge's
+  checks.
+- **Fixed in the engine:** with merges hidden, the main-line side of a merge (its first
+  parent and everything behind it) was also said to have landed in the merge. Now only a
+  merge's other parents, and their history down to the line, are. That's the engine test
+  `log_leaves_merges_out_when_asked`, with a two-commit side.
+- **Branch search reads the existing page read** (code's branches with `q`). Architect's
+  answer was GraphQL `refs(query:)`, but githost's GraphQL has no `refs` yet, so serving
+  the filter there is owed: when Repository.refs lands, it takes `query` and the page can
+  read it.
+
+**Where it stands (2026-12-18).** The stack is on githost proposal/repo-pages/24, rebased on
+main 4eaede09d4. away --all, first run: four reds were mine, and are fixed:
+- the status line's byline skip (keep per-line skipping, and also skip a wrapped paragraph);
+- the ci roll-up test's `canceled: 0`;
+- the web mock's `canceled: null` (Actions 500'd without it, which also failed axe);
+- parity re-pointed (scripts/parity-repoint.ts).
+
+The commit page header rework from batch 2 is dropped: main chose written-out dates there.
+test:system and test:web were red too; they're being run on main for comparison. Next: land
+when my run adds no red over main's. Then use the pages on team-seed's :8823 signed in, at 390
+and 1440, light and dark. Then send design-chief SHAs and shots, and send parity-audit rows #24
+and R1.
+
+What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's merge commit
+for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
+in").
+
+## What's planned on these pages, and why (repo-pages, 2026-12-18)
+
+My pages are the repository Overview, the code views (tree, blob, blame, commits, commit, compare,
+branches, tags, releases, search), Actions and the ref log.
+
+- **Ref log and the Overview's Recent activity read the activity route** (architecture PLAN 9):
+  `GET /repos/{o}/{r}/activity` with `activity_type` and `ref`/`actor` filters, plus who it was for
+  and which run. Restores, removals and kept-tip expiry are activity types of their own. Why: an
+  agent and a person then read the same list, and leaving out bookkeeping refs becomes a query on
+  the route, not a filter only the page has (`workRef` today).
+- **Kept tips and `ended/…` branches are one thing, "archived refs"**, as the API already says. The
+  page uses that word and no other.
+- **Removing a commit for good** stays, and moves from Code › Ref log to Settings, beside the other
+  acts an admin takes on a repository, since it's destructive and admin-only.
+- **The Overview's record cards** (status, projects) are views of the repository's files, and stay.
+  Where the Overview shows a folder's board and the repository also links a Project, it shows the
+  Project's view instead, so there's one board to keep.
+- **The run page's cancel reason** (asked by / replaced by a newer run / its merge group went) is
+  worded from the one reasons table, so every page says it the same way.
+- **What a page asks of Repo, an agent can ask too.** The branch name filter and commits without
+  merges read Repo directly today. They should also be served where agents read: branch names
+  through GraphQL `refs(query:)` (substring) and REST `git/matching-refs` (prefix), commits without
+  merges through commit search's `merge:false`. GraphQL has no `refs` yet, so that part is owed.
+
 ## What each page is for, and what changed
 
 - **Repository overview.** Its reader wants what the repository is and where it stands. It opened

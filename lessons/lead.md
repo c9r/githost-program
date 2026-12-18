@@ -65,7 +65,8 @@ give it, and the Claude key and login had been given a second one of their own, 
 mechanism per vendor is what githost exists not to be. Before judging a piece correct, ask whether it should be a
 separate piece at all. The lead's first answer repeated the mistake one level up: it pointed keys at githost's own
 saved-keys store, when GitHub already has the mechanism people know, Codespaces secrets, and codespaces was that night's
-goal. Look first for the mechanism GitHub already has.
+goal. When githost needs something, look first at whether a mechanism people know already does all of it. That's a way
+to choose what to build, and no reason to take out something githost has.
 Later that day the owner asked for agents' container liveness designed as a product question, and the lead passed
 on, then approved, an idle-sweep exemption for Remote Control plus a notice: one channel special-cased, the opposite of
 what was asked. The lead had relayed the ask as a task and judged the answer by whether it fixed the incident that
@@ -163,4 +164,4 @@ size it was given, and they fit it into their own order. The program's order cha
 
 - **A blanket pause buries the owner's asks.** On restart, "page work is paused while the design comes first" covered the /agents redesign the owner had asked for, and I filed their next page complaint "in the queue" with no one running to take it. An owner's ask is checked by name against any pause before the pause is applied, and "queued" means someone is working on it or it isn't said.
 - **Work that waits to land as one doesn't land.** back-page's /agents rebuild merged branch into branch for hours and died on them when the program stopped. Increments a person can see are what survive an interruption.
-- **"Nothing was lost" is a claim that needs an inventory behind it.** The program told the owner, more than once, that the move to the new backend lost nothing. Nobody had checked capability by capability, and on 2026-12-17 the owner found Projects' new views and roadmap missing from the pages they use, and the wiki never landed. A migration is done when every capability of the old path has been exercised on the new one and listed, not when the porting notes say so (research/parity.md, parity-audit).
+- **A migration is done when every capability of the old path has been used on the new one and listed,** not when the porting notes say so (research/parity.md, parity-audit).

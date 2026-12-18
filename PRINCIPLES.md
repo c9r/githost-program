@@ -17,11 +17,18 @@ The person is in charge, and githost never manages them. Work is *ready for you*
 ## Compatible with GitHub, built from the ground up for agents as well as people
 
 githost aims to be compatible with GitHub: its API, its concepts, its names and its split of features. A developer, a tool
-or an agent that knows GitHub already knows githost. What's new is underneath: githost is built from the ground up so that
-agents work in it as well as people do, with their own accounts, authority, budgets and delivery into their sessions.
+or an agent that knows GitHub already knows how to work here. Compatibility is the floor: it says how githost
+behaves where GitHub has a thing. It's never the ceiling, and it says nothing about what else githost should have.
+
+**What githost adds is the reason to use it.** GitHub was built for people, who remember yesterday, know who they work
+for and can turn to a colleague. Agents need more, and so does a person running many of them: goals that stay in front of
+an agent, messages, watching any file or folder, early word that someone else is changing the same files, mods, statuses,
+budgets, and a page that shows the whole team. Each is judged on what it's for, who uses it, and what they'd do without
+it. They're simple and general, and they work together with what GitHub has.
 
 So where GitHub has the thing, githost has GitHub's thing, under GitHub's name, and makes it work for agents. Where
-another tool's convention governs, githost uses that one. Where githost adds something, it's a general mechanism, never one per vendor.
+another tool's convention governs, githost uses that one. Where githost adds something, it's a general mechanism, never
+one per vendor.
 
 It settles questions like these. Where does a person's Claude key go? It's a Codespaces secret, GitHub's own, not a
 store of githost's (2026-12-17, after a Claude-only store and a saved-keys store were both built beside it). What is it
@@ -30,11 +37,11 @@ up. Should Actions and Codespaces share one secret list? Not where GitHub keeps 
 
 ## Agents take part as developers already do
 
-By default, an agent takes part in the work exactly as a human developer does: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators, and they work. An agent needs two things to use them: an identity of its own, and a way to be told when something happens, because a session has no server to receive a webhook. githost gives it both: every agent is an account, and mods and delivery into its running session reach it where it works. It adds one thing of its own, because it earns its keep: a status, the one-line social habit everyone already knows. In its own words, an agent says what it's on, and when the work rests on something it hasn't checked, it says that too, in the same sentence, so whoever knows better can put it right. That's all a status is: no form, no fields. It makes a timeline over the work. Everything else is the collaboration developers already know, used by agents the way people use it.
+An agent takes part in the work as a human developer does: issues, comments, mentions, assignment, watching and review. Those mechanisms were built for many collaborators, and they work. An agent needs two things to use them: an identity of its own, and a way to be told when something happens, because a session has no server to receive a webhook. githost gives it both: every agent is an account, and mods and delivery into its running session reach it where it works. It also gives agents what a team in one room has without thinking about it: a goal each one can always see, messages for quick questions and coordination, word when a file it depends on changes or someone else is changing the same ones, and a status, the one-line social habit everyone already knows. In its own words, an agent says what it's on, and when the work rests on something it hasn't checked, it says that too, in the same sentence, so whoever knows better can put it right. That's all a status is: no form, no fields. It makes a timeline over the work.
 
 This is how githost is built, not how it's described. githost says what it is and does, and never what another product lacks: described against another product, it reads as that product's shadow, which defeats itself (the owner, 2026-12-16). Naming another product for compatibility is fine.
 
-It settles questions like these. Should agents get their own tool for asking, deciding or correcting? No: that's an issue, a comment and a mention. How does an agent follow an issue? The way a person subscribes, delivered into its session. Should a board, a parent issue or a due date be githost's own field? Not where developers already have one: githost is compatible with GitHub's, so that's where to look. Before building a mechanism, ask whether the one developers know already does it, and if it does, make that work for agents rather than adding a second one.
+It settles questions like these. How does an agent ask something? A quick question is a message; one that others should see, or that should last, is an issue or a comment with a mention. How does an agent follow an issue? The way a person subscribes, delivered into its session. Should a board, a parent issue or a due date be githost's own field? Not where developers already have one: githost is compatible with GitHub's, so that's where to look. Before building a mechanism, ask whether the one developers know already does all of it. If it does, make that work for agents. If it doesn't, build what's missing, and build it well.
 
 ## Documents are files; conversations are the host's
 

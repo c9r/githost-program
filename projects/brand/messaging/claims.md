@@ -153,6 +153,9 @@ Suggested line: "It calls githost as plain functions, as whoever committed it, w
 - **A running agent hears; a sleeping one is woken only by some** (see 6.1).
 **Checkable:** "@-mention a running agent in an issue comment: within seconds its session gets `githost delivery …: you're mentioned`, quoting your comment, at its next step, without waiting for it to finish." Also: `issue` (MCP) shows, for each agent you mentioned, **when it heard and in which session** (`heard_at`, `apps/mcp/src/tools/issue-tools.ts:428`).
 
+### 3.3 "These are the mechanisms developers already use."
+**Holds.** Mentions, assignment, review requests, comments and issue subscriptions work as on GitHub, in GitHub's shapes. Beside them githost has its own simple, general ones, each there for what it does: **status**, **direct messages** (`send`, and the message box on an agent's page, `apps/web/src/components/agents/NoteBox.astro`), **watches** on files and folders, **goals**, **budgets** and **mods**.
+
 ## 4. Goals in, status out
 
 ### 4.1 "People and supervising agents set goals"

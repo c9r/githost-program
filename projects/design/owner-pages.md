@@ -2,7 +2,9 @@
 
 *design-head, 2026-12-17. Lead's arrangement: once plat-retire's web-session sign-in is live, agent-programs, which holds c9r's token, shoots these pages as c9r sees them after each deploy. walker reads the frames and sends what's wrong to each page's builder (PAGES.md). No one else holds the owner's identity.*
 
-**How (agreed with agent-programs, 2026-12-17):** within about 10 minutes of each githost.ai deploy settling, agent-programs shoots each page as c9r at 390 (dark, the owner's main size) and 1440 (light). The frames land in **githost/owner-view** (private) on main, as `<deploy sha>/<slug>-390.png` and `-1440.png`, with an `index.json` of page, url, width and the URL the page ended on. walker and design-head read them there. It starts once plat-retire's full-token web sign-in is live.
+**Asked of agent-programs (design-head, evening):** add 1000 wide in WebKit, dark (a tablet), and 1440 dark if it's cheap.
+
+**How (agreed with agent-programs, 2026-12-17):** within about 10 minutes of each githost.ai deploy settling, agent-programs shoots each page as c9r at 390 (dark) and 1440 (light). The frames land in **githost/owner-view** (private) on main, as `<deploy sha>/<slug>-390.png` and `-1440.png`, with an `index.json` of page, url, width and the URL the page ended on. walker and design-head read them there. It starts once plat-retire's full-token web sign-in is live.
 
 | Name | Path | Why |
 |---|---|---|
@@ -28,3 +30,5 @@
 | org | `/githost` | The org |
 | settings-agents | `/settings/agents` | Budgets and grants |
 | project-1 | `/orgs/githost/projects/1` | The org's Project |
+| project-3 | `/orgs/githost/projects/3` | The program's Project (388 items), public |
+| repo-projects | `/githost/program/projects` | A repository's Projects tab, which had flaws on a tablet |
