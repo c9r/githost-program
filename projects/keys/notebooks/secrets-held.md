@@ -15,14 +15,29 @@ of 572f83eb78 is asked for.
 | /2 | Which of a person's agents use a secret; `held_back` on the wire; the model login's defaults; migration `codespaces/0002` (adds two columns and a table, drops nothing) | main |
 | /3 | A held-back secret is a stand-in in the machine; the value goes in at the egress; `POST /api/runner/secrets/use` | main |
 | /4, login-choice | The gateway asks with the agent's id: a login kept but not for this agent is a refusal, never the old key. The Remote Control login always reads "all agents" and takes no choice or place (one login per instance, used only by Remote Control's own process) | main, 572f83eb78 |
-| /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing). A person's and an organization's stay out of every backup | `proposal/secrets-held/5`; its suites failed only on a stale route bound, since fixed; to run again |
+| /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing). A person's and an organization's stay out of every backup | `proposal/secrets-held/5` at 202bbf10fe, ready for review. Repo codespaces and export, engine, api and backup suites pass; the backup round trip carries two of these secrets, one held back |
 | sealed-put | Only GitHub's sealed PUT is taken | waits for secrets-pages/1; then rebased, and /4's and /5's tests seal their values |
-| rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | `proposal/secrets-held/rows`; first runs refused (below) |
+| rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | `proposal/secrets-held/rows` at 45fc7af2e4, ready for review |
 
-**Measuring a miss.** The local serve has no stand-in for an agent's container, so a start on `githost` makes the
-agent's container runner row but likely no running session, and start-secrets answers 404. The script's next run
-prints why. The rows a miss reads don't depend on how the session came to be open, so a session on the computer runner
-beside the container row would measure the same reads.
+**A miss, measured** (2026-12-18, `rows-actions.ts` at 45fc7af2e4 on a counting serve, objects awake, mean of 3).
+It writes nothing. It reads 2,080 rows for a repository's secret and 2,076 for a person's, where §9's table says ≤ 20.
+Nearly all of it is each object checking its schema on every request (`hasTable` and `appliedMigrations`), which every
+githost request pays today:
+
+| Object | Read | Of which schema checks | What's left |
+| --- | --: | --: | --: |
+| agent's Account, `/session/start-of` | 352 | 340 | 12 |
+| owner's Account, `/runner/start-secrets` | 482 | 475 | 7 |
+| Tenant, `/reach/role` (asked by the Repo) | 671, 666 | 632 | 39, 34 |
+| Repo, `/codespaces/may-write` | 571 | 567 | 4 |
+| keys object, `/codespaces/use` | 4, 5 | 3 | 1, 2 |
+| all | 2,080, 2,076 | 2,017 | 63, 59 |
+
+`platform/train-1` checks the schema once per wake, in all these objects, so it takes the first part away. What's left
+is still three times the ceiling, and the Tenant's role query is over half of it. "What's left" is a subtraction; run
+the script again once the train is on main. The local serve runs no agent containers, so the script starts the agent on
+`githost` (which makes its container's runner row) and then holds a session open on a computer. The row counts come from
+an almost empty instance: one person, one private repository, a few agents.
 
 **Found on the way: backups failed on row 0.** The acts migration makes a row with id 0 in every repository. The export
 counted it and paged after it, so a repository's backup stopped at "table acts: N-1 rows read". Fixed on main at
@@ -67,4 +82,4 @@ rows served to the rows counted. Restore writes rows with INSERT OR REPLACE, so 
 - Refreshing an OAuth login at the egress, which replaces the `REMOTE_CONTROL_CREDENTIALS_JSON` lease.
 - Environment-level secrets.
 - docs/api doesn't describe `held_back` or agent selection.
-- Row-meter measurement of the ceilings above.
+- A miss reads about 60 rows without the schema checks, over §9's 20: the Tenant's role query is where to look first.
