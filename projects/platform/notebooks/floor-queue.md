@@ -4,6 +4,16 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 (project/architecture). Code: `packages/lib/src/queue.ts`, `queue-sql.ts`, `queue-ops.ts`, migration
 `packages/lib/migrations/actor/0003-coalesced.sql`.
 
+## Where it stands (2026-12-17, evening)
+
+Branch platform/floor-queue at bb556ac8bd on :7711, everything pushed. Done: the coalesced queue,
+the in-between-time audit and its two fixes, and actor 0003 carrying waiting rows over (githost.ai
+keeps data now). Queue and packs suites pass locally (queue 23/23 after the migration change). Not
+done: the full gate on GitHub's machines (two runs lost to the disk filling and to platform restarts;
+a third started), and the walk on a served githost (tmp walk.ts, waiting for a serve turn). Next: the
+gate result and the walk to platform-head. It lands after main's gate is green, after floor-schema.
+Whoever deploys 0003 moves config/rollback-floor.ts (live-ops has been told).
+
 ## Measured: rows before and after
 
 `apps/repo/test/queue-rows.test.ts` wraps `sql.exec` and sums each cursor's `rowsRead`/`rowsWritten`
