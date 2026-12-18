@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-lead (runner lead, reports to lead), 2026-12-18. Updated in place; what happened and why is in notebooks/ and git.
+*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the first landing. Updated in place; what happened and why is in notebooks/ and git.
 The previous lead's status and plan are in history/.*
 
 ## Goal
@@ -30,8 +30,24 @@ Landings: workers push `runner/<name>` to :7711; platform-head reviews and lands
 
 ## Where each row stands
 
-Nothing landed yet under this lead. Each worker writes its rows' outcomes in its notebook here.
+Each worker writes its rows' outcomes in its notebook here.
+
+- **Landed:** the demo's seeded runners report `budgets: true` (githost main 7232af8f62). Budgeted and agent-made
+  starts on them aren't refused no-plugin. parity-record used it on a served githost: starts by MCP and by the page,
+  then goal, renew, wake and stop (accounts.md on audit/parity).
+- **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
+  own-runner fixes it after the socket.
+- **In review soon:** runner/own-1 (socket push, silent death, stale opening, size) and runner/githostd-edge-1
+  (reports on change, transcript at turn ends kept beside the 30 s live upload, holds put to sleep and reported
+  waiting/<cause>). Each waits on a walk against serve:system.
+- **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" (architect,
+  5e6385ca5). The Remote Control rerun is the last open check.
+- **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Nothing
+  uploads on githost.ai before transcript-guard is live.
+
+How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
+runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead.
 
 ## Budget
 
-$228 from lead. own-runner $60, githostd-edge $55, cold-start $45; the rest is the lead's turns and headroom.
+$478 from lead ($228, then $250). own-runner $60, githostd-edge $55, cold-start $45, goal-hook $30, own-transcripts $25.
