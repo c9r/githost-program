@@ -48,11 +48,13 @@ repositories are about to be archived and no page shows it.
 | record-projects P28, P29 | lost (P29: agents read the board through MCP on the old path) | platform / projects-api | build |
 | record-projects X2 (Standing) | — | design | removed: the Project's own order |
 | record-projects R1–R19 (file board) | — | design | removed **only after** the P rows named as their equivalents are re-checked working |
-| repo.md: archiving shown on the page (banner, read-only), Settings' Archive and Unarchive | new, taken now | design / repo-actions | build now |
+| repo.md: archiving shown on the page (banner, read-only), Settings' Archive and Unarchive | new, taken now | design / repo-actions (page); platform / floor-schema (archived in the Tenant's index) | build now |
+| repo.md: docs/start/github.md says branch and commit over REST are missing (both work) | doc | platform / api-green | correct the doc |
 | repo.md: edit/create file, new/delete branch, releases, fork page and Fork button, rename from the page | new | design / repo-actions | build after the migration |
-| repo.md: `gh repo list`, `gh release list` (GraphQL connections), `gh repo create`/`edit` for an org or an agent's owner, transfer, topics | new | platform (to assign) | build after the migration |
-| repo.md: Settings › Mirror | lost (never landed) | platform (to assign) | land or remove |
-| repo.md: rulesets read | lost | platform (lead's call) | build |
+| repo.md / api-git: `gh repo list`, `gh release list` (GraphQL connections), `gh pr view`/`status`, `gh label list`, `--search`, `gh repo create`/`edit` for an org or an agent's owner | new | platform / graphql-gh | build (started) |
+| repo.md: transfer, topics | new | platform | build after the migration |
+| repo.md: Settings › Mirror | on main; not exercised to the far side (needs a saved key and an outside host), and depends on the keys pages proposed for removal | platform | exercise once end to end, or remove with keys |
+| repo.md: rulesets read | lost | platform / access-set | build, with rulesets write |
 | branches #1 (wiki) | lost | platform / wiki-platform; design / wiki-pages | land |
 | branches #2–3 (Codespaces) | lost | platform / codespaces | land |
 | branches #4 (machine page) | lost | design / machine-page | land |
@@ -66,14 +68,17 @@ repositories are about to be archived and no page shows it.
 | branches #20 home feed, #21 inbox, #22 settings, #23 work pages, #24 repo pages, #25 /agents, #26 door, #36 reach | lost | design / home-feed, inbox-page, settings-pages, work-pages, repo-pages, team-pages, ui-green, reach-review | land |
 | mcp.md: `issues`/`open_issue` duplicate check (`similar`), `issue` board fields, `view_mark_seen` under MCP 2026-07-28, `promote` takes `number` | lost | platform / api-green (collab has no lead) | judged against MECHANISMS.md first: build, or removed where the mechanism goes |
 | accounts: keys (repo Settings › Keys, key asks, the runners page's Claude key) | — | keys / keys-lead | proposed removed, covered by Codespaces/Actions secrets and secret scanning (§9); closes only once those are on main and re-checked |
-| api-git: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform (to assign) | fix |
-| api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered; keep-comments builtin and hooks on host-made commits not exercised | lost | hooks / platform (to assign) | build |
-| api-git: the agent activity feed (what one agent did across repositories), legacy `/api/events` feeds, `notifications/threads/:id/subscription` | lost | notify / platform (to assign) | build in GitHub's shapes (`/users/:u/events`) or remove, naming what covers it |
-| api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (to assign) | build |
-| api-git: search `user:`/`org:` qualifiers (gh `--owner`), search index admin | lost | search / platform (to assign) | build |
-| api-git: CI live feed `actions/events` | lost | ci / platform (to assign) | build or remove |
+| api-git / collab: `gh issue view` on an agent-assigned issue (GraphQL Int overflow on agents' databaseId) | lost (regression) | platform / parity-land (agent-ids-int) | fix (landing) |
+| api-git: webhook events `label`, `milestone`, `member`, `branch_protection_rule` never delivered | lost | platform / events-log | build |
+| api-git: keep-comments builtin, hooks on host-made commits | not exercised | hooks (no lead) | exercise |
+| api-git: the agent activity feed and legacy `/api/events` feeds | lost | platform / events-log | build GitHub's `/users/:u/events` in their place |
+| api-git: `notifications/threads/:id/subscription` (405) | lost | platform (staffing) | build |
+| api-git: orgs partial and the admin's `/users/:u/memberships/orgs` (4 routes) | lost | platform (staffing) | build |
+| api-git: search `user:`/`org:` qualifiers (gh `--owner`) | lost | platform (staffing) | build |
+| api-git: search index admin | lost | platform | proposed removed; the covering mechanism to be named |
+| api-git: CI live feed `actions/events` | lost | platform | proposed removed; the covering mechanism to be named |
 | api-git: record routes (partial) | lost | design/platform with the file board's removal | follows the file board's rows |
-| api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform (to assign) | fix |
+| api-git: `gh issue edit` label + assignee together races the issue file's compare-and-set (5 in 8 fail) | new | platform / parity-land | fix (next) |
 | api-git: plan admission at push | blocked: plans off on the instance | platform | exercise with plans on |
 | accounts: Teams, People, Add team | to tag | design / settings-pages | build |
 | collab: Issues empty state | to tag | design / work-pages | build |
