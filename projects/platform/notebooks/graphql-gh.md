@@ -60,15 +60,32 @@ the next query gets captured too), then validated against the schema with githos
 
 Every new field is one source of a fixed cost, so each request stays a fixed number of subrequests.
 
-State: pushed as `platform/graphql-gh-1` and merged into platform/train-1. **No test, walk or row count has an
-answer yet.** The unit suites wait for a turn on this machine; the real-gh walk of repo and pr waits in GitHub's queue, on
-the train's commit. The walk also records the new operations into tests/gh/catalog.json, and until that's committed
-the `gh` suite is red on this branch by design. `fmt:check` was red on three files and is fixed on the branch: format
-before handing a branch over, the gate checks it first.
+State: **walked with real gh 2.107, not yet on main.** Every check in the repo and pr groups passed: repo create and
+edit in an organization and in an agent's owner's account, repo list, label list, release list and view, `search issues
+--owner`, `pr view` and `pr view --json files`. The walk was before `user:@me`, the recorded catalog, some test and
+lint fixes, and a merge of main. Those have their own tests; lint, the api suite and the packages' typechecks still
+have to answer on the merged commit. Rows per use aren't measured yet.
+
+What the walks found:
+- `gh label list --search` sends gh's default order along with the query. `labels` refused the pair; with a `query`
+  it now ignores `orderBy`.
+- gh's operations have to be recorded (`tests/gh/run.ts --record`) and committed, or the `gh` suite and the api's
+  catalog test are red.
+
+Refused by name, still missing: `gh search repos --owner @me`, which needs the caller's login, one more read.
 
 ## Landing 2: pr status and GraphQL search (branch platform/graphql-gh-2, 2026-12-18)
 
-Written, not yet typechecked or run.
+State: typechecks and the repo and rest tests pass. The api suite, and the walk of repo, pr and issue, haven't answered
+on the current commit. An earlier walk passed `gh pr list --search` and found three faults, each fixed since:
+
+- `gh pr status` was refused: the planner ignored a variable's declared default (`$per_page: Int = 10`).
+- `gh issue list --search` was refused: gh pages a search with `last:` and `after:`. `last` counts as a page size in a
+  search, and `before` is refused.
+- `gh pr merge` failed on an import removed by mistake.
+
+The walk runs on a counting serve (`GITHOST_COUNT_SUBREQUESTS=1 node tests/gh/run.ts --serve`), which now ends with
+the rows each route read and wrote. That gives rows per use for both landings' reads.
 
 `gh pr status` asks, for up to 10 pulls in each of three lists (the branch's, `search(author:)`,
 `search(review-requested:)`), what used to be a read a pull, which the planner refuses under a list. The request's
