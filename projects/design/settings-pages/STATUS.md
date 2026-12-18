@@ -44,11 +44,16 @@ projects/design/notebooks/settings.md. This folder is the second pass, from 2026
   computer's own page. Not started.
 - **Nested teams:** wait until the Tenant can set a parent team (it keeps one only for imported teams).
 
-- **Queued after these landings (design-chief):** the New agent form (/settings/agents#new, and
-  wherever else the web starts an agent) offers model and effort, defaulting to the starter's own and
-  to high for an agent that may start agents, then the cap, at most the starter's own. githost never
-  quietly picks another model. Read first: requirements.md §1–2 and access.md 4 on project/product
-  (23d83d8f4). platform builds the data; ask platform-head who. The choice lands before the cap.
+- **The batch's tip is githost proposal/settings-pages/1** (0cd386984a, main e84288eca merged in), on
+  design-chief's train: the suites run once for design's branches together, so start no --all for it.
+  Full suites last passed on an earlier commit, all but test:web's one failure, since fixed. At the
+  tip, only typecheck, lint, format, and the org, billing and rule-words tests have run. The team
+  page, the reworded audit log and Access's "Make a team" haven't been looked at yet: do it on
+  team-seed's :8823 (scripts/demo-signin.ts on main signs in) once main has them.
+- **Queued after it (design-chief):** model and effort on the New agent form (/settings/agents#new, and
+  wherever else the web starts an agent). Read requirements.md §1-2 and access.md 4 on project/product
+  (cde67e657) first. An agent gets what its starter chose, else its role file's, else what its starter
+  runs on; the form shows which when a person doesn't choose. An unset limit is the starter's limit.
 
 ## What it lands
 
