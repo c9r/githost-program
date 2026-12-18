@@ -44,6 +44,16 @@ agent. Unstaffed still: account and org rows, admin memberships, thread subscrip
 (assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
 with events-log, agent-life and delivery.
 
+## If usage runs short (lead, Dec 18)
+Order: bugs live on githost.ai and transcript
+privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
+Project page), then mentions reaching agents (delivery), then the rest. `send` stays (lead's correction); watches and
+the goal reason are held until architect and product-head decide; decisions' removal finishes (decisions-out).
+Goal record, history, claim and calls: agent-life, read by agents-routes' listing row (one shape for agent page,
+/agents, Home and the call write); the carry-on-or-rest part waits on runner-lead's tests.
+Migration numbers in flight: directory 0013 (wiki-1 and agent-ids-int), issues 0024 (issue-counts and decisions-out);
+the second to land renumbers.
+
 ## Main's gate
 Red on main (gate-green's GitHub run on 0a42bfbf42): api/2, 22 lines. api-green has ci, merge queue (stalls),
 protection (a bypasser wrongly blocked; the protection read 404s on pattern rules) and collab (code owners fail closed
