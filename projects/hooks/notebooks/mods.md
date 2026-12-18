@@ -426,7 +426,7 @@ hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.a
 
 ## The mods rebuild (hooks-lead, 2026-12-18)
 
-Mods are rebuilt onto the backend patterns (MECHANISMS.md §7, rebuild step 10), whole: every event, schedules, effects
+Mods are rebuilt onto the backend patterns (MECHANISMS.md §7, rebuild step 10), keeping every event, schedules, effects
 and pre-receive. What the rebuild builds on:
 - **A mod acts under an identity of its own:** the repository's mods bot, with what register.ts declares, at most write,
   never admin, secrets or making agents. The switch
