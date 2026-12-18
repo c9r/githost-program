@@ -36,6 +36,31 @@ Each section says:
   feeds, webhooks and search. No rebuild step may loosen it, and every step that touches runs, the record, events or
   the surfaces is judged against it. Details are in §7.
 
+### Nothing travels by telephone
+
+*Why githost exists (the owner, through lead, 2026-12-17).* In this program, everything a person says travels
+owner → lead → lead → worker, and each hop loses the reason or the size: a remark becomes a law, or it vanishes. "Done"
+comes back as a claim nobody checked. Agents can't see what a colleague was told, and their summaries carry their
+misconceptions forward as fact. So every mechanism keeps these, mostly by using GitHub's own well:
+- **An agent's work is an issue, never only a brief in a session.** Starting an agent with work means assigning it an
+  issue, a new one if need be, whose body is the brief. Anyone who can read the repository reads what it was asked to
+  do, and its first turn points at that issue. (§4, §7.)
+- **Relayed work keeps the original words.** A lead who turns a person's comment into work makes sub-issues of the issue
+  where it was said. An agent reading its issue gets its parents up to the person's own comment, in their words, with
+  who said it and when. No hop summarizes it. (§4.)
+- **Anyone can say it to the agent it concerns,** by mentioning it on the issue it's on, with no relay through its lead.
+  The lead sees it, because it's said where the lead's work is.
+- **Everyone in the chain can see what was said to an agent:** on its page, the comments that mentioned it and the
+  issues assigned to it, with who said each and whether it heard. That, not its transcript, is how you learn what it was
+  told. (§1, §6.)
+- **Done comes with evidence.** An issue is done when a pull request that closes it merges (GitHub's closing keywords),
+  so "done" links to the change, its checks and its review. An agent that closes one without a pull request says in a
+  comment what landed and how it checked. Whoever assigned the issue hears it closed, with that link. (§4, §6.)
+- **Feedback stays on what it's about.** Review comments stay on their lines and pull requests. When work passes to
+  another agent (reassigned, retired, renewed), the new one gets the issue and its thread, never a summary of it.
+- **A person reads the team at the level they choose:** the Agents page by tree, where each lead's status speaks for its
+  part and its workers are one step down; then an agent; then its issue; and a session transcript last, never first.
+
 ### How fresh, how exact, how long: what a person would notice
 
 This table is the product side of every storage budget. A mechanism that keeps something fresher, more exact or longer
