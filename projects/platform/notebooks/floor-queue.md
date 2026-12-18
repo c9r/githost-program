@@ -4,14 +4,23 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 (project/architecture). Code: `packages/lib/src/queue.ts`, `queue-sql.ts`, `queue-ops.ts`, migration
 `packages/lib/migrations/actor/0003-coalesced.sql`.
 
-## Where it stands (2026-12-17, evening)
+## Where it stands (2026-12-18)
 
-Branch platform/floor-queue at bb556ac8bd on :7711, everything pushed. Done: the coalesced queue,
-the in-between-time audit and its two fixes, and actor 0003 carrying waiting rows over (githost.ai
-keeps data now). Queue and packs suites pass locally (queue 23/23 after the migration change). Not
-done: the full gate on GitHub's machines (two runs lost to the disk filling and to platform restarts;
-a third started), the walk is done (below). Next: the gate result, and both to platform-head. It lands after main's gate is green, after floor-schema.
-Whoever deploys 0003 moves config/rollback-floor.ts (live-ops has been told).
+Branch platform/floor-queue at 9a02648658, on main faed1e75d0, not landed. Done: the coalesced queue,
+the in-between-time audit and its two fixes, actor 0003 carrying waiting rows over, the walk (below).
+Every package's whole `typecheck` script, format, lint and the parity citations pass on it.
+
+Left before it lands: the migration tried on a copy of a seeded instance's stored data (old code
+seeds, new code serves the copy), and rows.json measured on the landing commit, because the per-wake
+schema check changes the same numbers. The deploy that applies 0003 moves config/rollback-floor.ts
+once it holds, since code from before it can't read the queue's table.
+
+What checking it missed at first, so the next change to lib's queue doesn't:
+- `tsc -p .` covers only a package's main project. Its `typecheck` script covers the tests' too.
+- A vitest setup file that imports the queue needs a config that loads `.sql`; apps/git's doesn't, and
+  its files then fail to start, which reads as "no tests".
+- ROWS_UPDATE=1 drops uses its round didn't run (pack upkeep, settles). Put back the ones that went.
+- tests/parity cites lines by number: moving code in a Domain file can need its rows repointed.
 
 ## The walk (2026-12-17, on bb556ac8bd)
 
@@ -34,7 +43,7 @@ PushEvent check never matched it; the CreateEvent was there at the push's time.
 
 /settings/agents in Chrome then: the agent's row says "Reaches 1 repository · Last active just now"
 (shots/floor-queue-settings-agents.png). Not walked: a timer that runs later (a sweep, a purge),
-which the tests cover; and main for a baseline (usage is short), so "faster" is against the 15 s
+which the tests cover; and main for a baseline, so "faster" is against the 15 s
 wait, not against main.
 
 ## Measured: rows before and after
