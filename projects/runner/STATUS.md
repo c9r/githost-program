@@ -70,8 +70,9 @@ Each worker writes its rows' outcomes in its notebook here.
   Requirement: requirements.md §1-2 and access.md 4 on project/product. Design: MECHANISMS.md §2 on
   project/architecture. Order: choosing, role file, cap at start, egress with step 7. Done when a person and a lead have
   each used it on a running githost; then tell lead and product-head, and send lead the front matter for the role files.
-- **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" (architect,
-  5e6385ca5). The Remote Control rerun is the last open check.
+- **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" on project/architecture.
+  hooks-goal (hooks) is building it in githost's plugin. Two Remote Control runs are still open: the prompt hook, and
+  githostd's own `claude --bg` launch, where nobody has yet seen a Stop hook fire.
 - **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
   server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
   say yes, held until transcript-guard is live on githost.ai.
