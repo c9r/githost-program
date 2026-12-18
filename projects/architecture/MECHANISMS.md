@@ -54,7 +54,9 @@ work. A goal needn't be an issue ("keep main green"), and an issue needn't be a 
 - **Starting an agent with work sets its goal.** `start_agent`'s free text becomes the goal's body, kept on the agent and
   readable by its chain, never trapped in a transcript.
 - **Always in context.** The harness's edge (githostd, or the plugin) puts the goal into the session at every start,
-  after every compaction, and when it changes: a change is pushed down the session's socket (§6) and acknowledged. It
+  after every compaction, and when it changes: a change (set, changed, or called not yet) reaches the agent as a notification with reason `goal`, which
+  wakes and is delivered and acknowledged like any other (§6), carrying the goal as it now stands. One way to reach an
+  agent, so a goal set on a sleeping agent starts it, and its chain sees it heard. The goal row stays the source. It
   lives in githost, so restarts, renews and compaction can't lose it.
 - **Visible:** the listing row carries the goal's sentence, issue, state and last call (§1), so the Agents page shows every agent's goal,
   and each agent's chain of goals is one read of the owner's Tenant by path prefix.
