@@ -11,7 +11,8 @@ change on top of main, in the order they can land:
    Must be on main before any plugin begins a session, or a machine that dies leaves its agent "running", and the agent
    can't be started anywhere else.
 3. `runner/own-transcripts-links-flat`: an agent's acts name its machine session.
-4. `runner/own-transcripts-plugin`: the plugin. hooks-lead reviews it. It also waits for 2.
+4. `runner/own-transcripts-plugin`: the plugin. hooks-lead's review found places where text a person was told stays on
+   their machine would have left it; rewritten for that, to be read again. It also waits for 2.
 5. `runner/own-transcripts-web`: the person's question and answer. Held until transcript-guard is live on githost.ai,
    since nothing can upload without an answer.
 
@@ -115,6 +116,15 @@ searching the line boundary).
   a machine off, pieces were still taken until the agent's next start. Asking each time also asks a new owner afresh,
   and opens what waited as soon as they say yes. The copy stays only to say where a transcript is kept. A machine session's transcript stays open until the plugin closes it (a runner's closes a day
   after its session ends), so waiting doesn't lose it.
+- **The plugin asks before any text leaves.** githost refusing a piece is too late: by then the text has crossed the
+  network. So each send begins with an empty piece, which githost answers as it would a real one, and only a yes is
+  followed by text. It costs one more call a turn. A "no" given while one send is going is heard at its next piece,
+  which githost refuses but which has left the machine.
+- **What's kept of a session waiting to be sent is its own:** whose run it is, on which githost, and the data rules it
+  read itself. All agents on a machine share the plugin's store, so a later session of another agent, under other
+  rules, would otherwise have sent it or let it go. Held once is held for good, and never known counts as held.
+- **A line is masked whole, then string by string.** `{"password":"…"}` gives its secret away only by the key beside
+  it, which masking each string alone never sees. The second pass reads each string unescaped, as `key=value`.
 - **An agent's acts name its machine session through the seal.** A push, a ref change or an acknowledged delivery takes
   its session from the caller's claims, and an agent's lasting token named none, so beginning a run alone linked
   nothing. The token's seal now names the session running on a person's machine (one indexed read at verify). It's for
@@ -135,11 +145,19 @@ searching the line boundary).
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
   question a person is asked names only its chain, so the question waits for that change to be live.
 - **Who is asked isn't yet what the requirement says** (requirements.md §7): the person who connected the machine, else
-  the person at the top of the agent's chain, with the organization's owners named among the readers, and the answer
-  ending if that person leaves the organization. As built, the agent's owner is asked, so for an organization's agent
+  the person at the top of the agent's chain, and the answer ending if that
+  person leaves the organization. The question names only the chain as readers, and says that an organization's owners
+  can't read a transcript unless they're in it. As built, the agent's owner is asked, so for an organization's agent
   nobody is, and its transcripts stay on the machine. The program's own agents look to be organization-owned, so
   this comes before the row is done.
-- The names of a JSON line's keys aren't scrubbed, only its string values.
+- The names of a JSON line's keys are scrubbed only with the whole line: where masking the line would break its JSON,
+  only its string values are.
+- A conversation forked from one a data rule held gets a new id and a copy of its history, and the plugin doesn't know
+  the two are related. Not checked whether the rules can differ between them in practice.
+- `packages/lib/src/leaked.ts` misses a githost token right after a terminal color code or an escaped newline. The
+  plugin's copy finds those; githost's own doesn't yet.
+- Not checked against the real thing: what Claude Code's own `redact` masks in a raw JSON line (the tests use a
+  stand-in), and how long a session's start waits on the plugin.
 
 - **Unchecked: what `dataRules` reads where an agent signs in with an API key.** Absent holds the upload, since what
   leaves a machine can't be called back. If it's always absent there, such an agent's transcript never goes up, and
@@ -156,6 +174,9 @@ searching the line boundary).
 
 ## Log
 
+- 2026-12-18: the plugin rewritten after hooks-lead's review, its 100 tests passing; begin_session also answers whose
+  run it is and on which githost (its mcp test not run yet). The server part's landing stopped at one auth test past its
+  15 s limit on a loaded machine; the same test passes alone.
 - 2026-12-17: server, mcp and plugin built on runner/own-transcripts-1; tests pass (auth workerd machine,
   transcript, client; mcp tools and docs; plugin 91).
 - 2026-12-18: each piece made one commit on main. The auth and mcp suites on GitHub's machines had one
