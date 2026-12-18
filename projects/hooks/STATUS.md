@@ -37,8 +37,9 @@ unshown. Each has been used for real on a running githost, and its row says so.
 
 **githost has no built-in rule of its own:** keep-comments went with fd4f08bd00, live on githost.ai, and the mods guide
 has the hook that does its job ("An example: keep a folder's files"). A repository with `builtins: keep-comments` in its
-`.githost/config` is no longer protected by it. githost and program don't use it; live-ops is asked whether any other
-repository does, so its owner can be given the hook with their own globs.
+`.githost/config` is no longer protected by it. Of the public repositories, only hooks' own
+scratch ones (hk-attack-1 and its fork) have it, and no one relies on them. restore-proof is counting the private ones
+in the December 17 backup.
 
 **Overlaps: three reads of one set of rows** (§5, project/architecture f580d692c). Each open branch keeps one row: the
 paths it changes against its merge-base with the default branch, so work main has taken in drops out (#16). A push
@@ -80,9 +81,16 @@ No row is done until it has been used on a running githost and the row says so.
   load the module, because one refused line would take budgets, deliveries and wakes down with it.
 
 ## Coming to hooks for review
-- **The plugin's transcript upload** (runner's own-transcripts, design in projects/runner/notebooks/own-transcripts.md
-  on project/runner). hooks-lead agreed the shape and asked for: token patterns generated or tested against leaked.ts, no
-  effect on delivery's turn.complete work, MCP tools through auth's routes, and a masking test.
+- **The plugin's transcript upload** (runner's own-transcripts, runner/own-transcripts-plugin; design in
+  projects/runner/notebooks/own-transcripts.md on project/runner). Reviewed 2026-12-18 and sent back. Each of these was
+  reproduced by running its code in memory:
+  - text reaches githost before the person says yes (githost refuses it, but it has left the machine);
+  - one session's data rules decide whether another session's transcript is sent;
+  - the store is shared by the agents on one machine, and one agent drops another's leftovers;
+  - a value is masked without its key, so {"password": "…"} passes.
+  - smaller: a session that ends mid-send never closes.
+  What's right: it runs apart from delivery, its tools are hidden, and drift tests tie it to leaked.ts and known-keys.ts.
+  Before it lands, a real Claude Code has to load it, in the same run hooks-goal needs.
 
 ## Not hooks' now
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.
