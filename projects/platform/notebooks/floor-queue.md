@@ -120,6 +120,18 @@ per-request migration read (floor-schema's). Summed over all uses: 232 → 211 W
   gone. I didn't measure latency, and test:web's "not caught up after 15 s" (gate-green) is about
   1 in 5 runs, so one green gate says little either way.
 
+## The migration carries what waits (2026-12-17)
+
+githost.ai keeps people's data now, so actor 0003 can't drop what's queued: purge windows, swap
+deadlines, retention and sweep timers wait there. It builds the new table, copies the old rows in
+grouped by (type, payload) the way the queue joins triggers (earliest time as `scheduled`, latest as
+`latest`, the first's messageId, the most urgent priority clamped to 0 to 2, the most attempts, the
+longest hold), then drops the old table and renames the new one. A row claimed when it runs had no
+drain left, so it waits like the rest. No shipped migration is edited (0001 and 0002 are as on main).
+It's destructive, so code from before it can't read the queue: whoever deploys it moves
+config/rollback-floor.ts to that commit once it holds. Tested from the old shape in
+apps/repo/test/queue-carried.test.ts.
+
 ## In-between times: the audit (2026-12-17)
 
 The row keeps two times, `scheduled` (the earliest asked) and `latest` (the latest). A plain
