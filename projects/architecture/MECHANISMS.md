@@ -775,8 +775,9 @@ project/platform, measured on githost/githost's shape):
     first, each part by oid), and the engine merges the two streams, so it holds nothing whatever the size. The cap goes,
     and a new full list costs 8 R per change at every size, for one more R2 read per job.
   - **After a new base, its rows settle 512 a transaction,** and nothing folds and no job starts until they're done. (It
-    was one statement over every root: 30,884 W at 20,000 roots in one go.) Every step stays under 4,096 roots and
-    20,480 W.
+    was one statement over every root: 30,884 W at 20,000 roots in one go.) Measured with the settle paged: no step writes
+    more than 12,297, storing the full list at 20,000 roots reads 105,944, and at 200,000 roots no request waited longer than
+    22 ms in five runs (282 ms in one of two before).
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
   needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
@@ -1303,11 +1304,12 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 
 | Use | R | W |
 |---|---|---|
-| Stops by cause: the first 20 incidents and how many more | ≤ 25 | 0 |
-| …an agent goes into or out of a stop nobody chose | ≤ 3 | ≤ 4 |
+| Stops by cause: the first 20 incidents, what each is about, and how many more | ≤ 45 | 0 |
+| …an agent goes into or out of a stop nobody chose | ≤ 10 | ≤ 5 |
 | …an agent has rested an hour on a person's answer alone | ≤ 5 | ≤ 5 + one notification |
-| Spend: the whole, and 16 leads an owner, 8 of the reader's days | ≤ 200 | 0 |
-| …the 5-minute step, per agent that spent or is above one that did | ≤ 3 | ≤ 1 |
+| Spend: the whole, and 15 leads an owner, 8 of the reader's days | ≤ 200 | 0 |
+| …the 5-minute step, per agent that spent (its day row; its listing row, marked and cleared) | ≤ 5 | ≤ 3 |
+| …and once per step for each agent above one that did | ≤ 3 | ≤ 1 |
 | Default branches, 20 repositories | ≤ 40 | 0 |
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
 | …something written while it's failing: checked against the failing commits in memory, and a row if it matches | ≤ 1 | ≤ 1 |
@@ -1343,10 +1345,10 @@ Per active agent-hour at the reference load, from the budgets above (ceilings, s
 | Session starts or ends (§7, §8) | 2 | 25 | 50 |
 | CI run of 3 jobs (§7) | 1 | 75 | 75 |
 | The listing row (§1) | | | ≤ 60 |
-| Home's totals: the spend step (12), landings, stops, asks, an hour turning | | | ≤ 30 |
+| Home's totals: the spend step (24 past the listing row's own 12, and a share of those above), landings, stops, asks, an hour turning | | | ≤ 45 |
 | Queue overhead not counted above (§0) | | | ≤ 50 |
 | Listening for deliveries (§6) | | | 0 |
-| **Total** | | | **≤ 1,437** |
+| **Total** | | | **≤ 1,452** |
 
 Reads, at ceilings: page and API reads (600 × 50) are most of it; model calls, pushes with fan-out, fetches, messages,
 deliveries and tool reads add about 6,000. Under 40,000. Listening reads nothing while the socket hibernates.
