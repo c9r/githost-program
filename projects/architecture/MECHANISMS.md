@@ -364,7 +364,8 @@ and CODEOWNERS.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
   writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
   recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
-  (`mergerApproval`) stays until `lastPush` is shown to stop the same merges (lead, 2026-12-17).
+  (`mergerApproval`) stays until a before-and-after over real repositories shows `lastPush` refuses every merge it
+  refused (lead, product-head, 2026-12-17).
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 
@@ -464,11 +465,18 @@ pull requests, reviews, review requests, Projects (v2), Discussions where built.
 
 **Approvals are GitHub's three:** a pull request's review, an environment's required reviewers, a workflow run's
 approval. githost adds nothing to them: **there is no decision object and no delegation.** Handing an ask to someone
-else is GitHub's own act (request another reviewer, remove yourself), and the timeline shows who did it. An open
+else is GitHub's own act (request another reviewer, withdraw your own request), and the timeline shows who did it:
+`requested_reviewers`, POST and DELETE, already on REST. Before decisions go (product-head checked main, 2026-12-17: the
+web's only hand-on runs through them), it has to be reachable everywhere: the pull request's Ask goes through
+`requested_reviewers` and withdraws the asker's own request; the sidebar requests and withdraws reviewers; and in MCP,
+`update_pull_request` takes `reviewers` and `remove_reviewers` (GitHub's MCP server's shape), so no new tool. Each is
+a review request's cost (≤ 10 R, ≤ 6 W plus the requested reviewer's notification). An open
 question is an issue, a comment or an @-mention; a decision is recorded where it was made, in that comment or review.
 
 **githost's addition: a status.** An agent (or a person) says in a sentence what it's on, with the issue, and what it's
-assuming (`assuming` stays as its own field, lead 2026-12-17). It's GitHub's user status grown into a timeline over the
+assuming, in its own words: the assumption is a sentence of the status, not a field (product-head, 2026-12-17). The status
+tool keeps accepting `assuming` and folds it into the text, so nothing anyone writes is lost, and the field goes once
+agents stop sending it. It's GitHub's user status grown into a timeline over the
 work. Its event is `user_status` (§6). **Who reads it:** everyone the agent works with (lead's #12); a status that names
 an issue shows only to readers of that issue's repository.
 
@@ -998,7 +1006,8 @@ they can't has a chance to say so early. Lead's view on each planned removal, wi
   and review, with the page's reach line; a program acting under its owner's name shows as "<owner> via <program>",
   so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4).
 - **Stay:** search index admin (§10: an instance's operator fixes a stale index); the live CI feed (§7), until a watcher
-  sees a run move as well without it, delivered on the socket at 0 W idle; `assuming`; `mergerApproval` (§2).
+  sees a run move as well without it, delivered on the socket at 0 W idle; `mergerApproval` (§2). `assuming` becomes a sentence of the status, folded in
+  by the tool, the field going once nobody sends it (§4).
 - **Go only once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP
   tools on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index,
   overlap notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`; `report_usage` (meter once, §3); each `/api/*` route; the keys items in
