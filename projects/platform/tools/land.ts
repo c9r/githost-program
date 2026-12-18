@@ -39,6 +39,8 @@
 //   Tests aren't rerun under the lock: each change's own ran before it queued, and the suites on main's tip
 //   catch what only they can. (refs/land/ was an earlier land.ts's, which made a commit per renewal; its
 //   runs finish there, racing this one's only for main's fast-forward.)
+// - Once main holds it, the branch is deleted on githost: a branch is one change. One whose tip there isn't in
+//   what landed is kept, and said.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 // platform-lead, 2026-12-15. Why it's here: githost's scripts/gate.ts still checks the old gateway.
@@ -516,6 +518,7 @@ async function acquire(): Promise<void> {
       if (git("fetch", "-q", "origin", "main").ok && git("merge-base", "--is-ancestor", mine, "origin/main").ok) {
         queued = undefined;
         console.log(`landed ${mine}, in a batch (main at ${must("rev-parse", "origin/main").slice(0, 9)})`);
+        dropLanded();
         rmSync(LOGS, { recursive: true, force: true });
         process.exit(0);
       }
@@ -989,6 +992,26 @@ const PIN = must("rev-parse", "HEAD");
 /** HEAD's branch, or "" detached; "" too while this run builds a batch on a detached HEAD of its own. */
 let ON = git("symbolic-ref", "-q", "HEAD").out;
 let mine = PIN;
+/** The branch this run lands, by its full ref, or "" detached. */
+const LANDS = ON;
+/**
+ * Delete the landed branch on githost, as delete_branch_on_merge does for a pull request's: a branch is one change,
+ * so once main holds it nobody needs it. Only when main holds the tip githost has, and leased on that tip: a commit
+ * pushed there since stays. Never main. The local branch stays, checked out as it is. What can't be deleted is said,
+ * never a failed landing.
+ */
+function dropLanded(): void {
+  if (LANDS === "" || LANDS === "refs/heads/main") return;
+  const name = LANDS.replace("refs/heads/", "");
+  const there = listed(LANDS);
+  if (there === undefined) return console.log(`land: couldn't read ${name} on githost, so it's still there if you pushed it`);
+  const tip = there.find((b) => b.ref === LANDS);
+  if (tip === undefined) return;
+  if (!git("merge-base", "--is-ancestor", tip.sha, "origin/main").ok)
+    return console.log(`land: kept ${name} on githost: its tip, ${tip.sha.slice(0, 9)}, isn't in what landed`);
+  const gone = git("push", "-q", `--force-with-lease=${LANDS}:${tip.sha}`, "origin", `:${LANDS}`);
+  console.log(gone.ok ? `land: deleted ${name} on githost` : `land: kept ${name} on githost, which refused to delete it:\n${gone.out}`);
+}
 /** Stop, pushing nothing, if anything but this run moved HEAD or switched the checkout. */
 function unmoved(): void {
   const now = git("rev-parse", "HEAD").out;
@@ -1318,6 +1341,7 @@ for (let i = 0; i < TRIES; i++) {
     if (!holds) stop(`githost.ai took the push of ${sha}, but main doesn't hold all it carried: look at main before running this again.`);
     const others = taken.length === 0 ? "" : `, with ${taken.map((m) => loginOf(m.waiter)).join(", ")}'s`;
     console.log(`landed ${sha}${others}`);
+    dropLanded();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }

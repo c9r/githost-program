@@ -2,7 +2,13 @@
 
 gate-green, platform. Started 2026-12-17 (UTC times below).
 
-**Where it stands (2026-12-18 ~01:40Z).** gate-green-1 to -9 are all on main, the last as 45b6615937 (parity rows re-pointed, team.ts formatted, the tenant-domain feed-row test given agents-routes-1's status fields). Full gate on 0a42bfbf42 (GitHub run 50187777360): 12 of 15 green. Red: fmt and unit/6 (fixed in -9) and api/2's 22 lines, all owned: api-green (ci, merge queue, protection, collab), agent-life (retire), delivery (plugin send, settle, conversations), events-log (witnessed). **Next:** the full gate on 45b6615937 (`away.ts --gate -- --all`, running) should show only those api/2 lines. Send platform-head what's left. Turn priority needs no code: `turn.ts --first` writes a `0-` turn that goes ahead of everyone waiting.
+**Where it stands (2026-12-18 ~22:50Z).** Nobody needs a full run before landing: run what the change can break with `node $CARGO_HOME/../away.ts`, then land. Runs wait in a line of ours, because GitHub can't put one ahead of another; the tool's header says how. land.ts deletes the landed branch on githost, leased on the tip that landed.
+
+**GitHub's machines (measured 2026-12-18).** On 12-18 from 00:00Z to 03:00Z, with five or more jobs waiting, we mostly had 20 running at once (236 of 407 samples, 15 s apart), which is GitHub's documented limit for a free account. After the mirror moved to the githostai organization it was 5 to 8, never more (67 samples from 22:20Z). The workflow sets no limit of its own, and the program repository had no runs. GitHub's documentation gives 20 for a free organization too, so the cause is unconfirmed: a lower limit GitHub sets on a new organization would fit, and only GitHub Support can say or raise it.
+
+**Landing time.** Typecheck, lint, format and the gate's tests took 11 min 16 s from asking to answer (one run, just after a restart when everyone asked): 4:42 in our line, 3:13 at GitHub, 3:12 on the machine, 1:41 of it the checks.
+
+**Next:** a full run on main when the line is empty, each red sent to whoever is closest; then the landing time again.
 
 ## The machine
 

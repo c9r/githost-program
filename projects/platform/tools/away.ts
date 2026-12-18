@@ -11,7 +11,8 @@
 // With no command it's --gate: githost's gate (scripts/gate.ts) there instead of here, as `gate.ts --plan`
 // cuts it into machines. The plan is read from your checkout, so commit first.
 //
-// THE LINE. GitHub runs about 20 machines for all of us, in the order asked, and can't put one run
+// THE LINE. GitHub runs 7 or 8 machines at once for all of us (measured 2026-12-18, since the
+// mirror moved to the githostai organization; 20 before, GitHub's documented limit), in the order asked, and can't put one run
 // ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, while at most
 // AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
 // straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
@@ -35,7 +36,7 @@
 // - Each machine has Node 26, pnpm, Rust stable with wasm32, bubblewrap and Docker, with `pnpm install`
 //   and `pnpm build` done. It's Linux on x86; here is a Mac.
 // - A machine takes about half a minute to start, or about three when crates/ changed, since nobody has
-//   built that yet. So put short suites in one command, and split only what runs for minutes. About 20
+//   built that yet. So put short suites in one command, and split only what runs for minutes. Few
 //   run at once for all of us, so stop a run whose answer you no longer need (a newer commit, say):
 //   stopping this command cancels it there.
 //
@@ -45,7 +46,7 @@ import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, uti
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REPO = "c9r/githost";
+const REPO = "githostai/githost";
 const MIRROR = `https://github.com/${REPO}.git`;
 const LOGS = join(tmpdir(), "away");
 
