@@ -171,26 +171,34 @@ const scenarios: Record<string, Scenario> = {
 // rc-server can't take --plugin-dir, so the same hook script is given as settings hooks (--settings), and the first
 // prompt comes from SessionStart's initialUserMessage. Settings hooks and plugin hooks run through the same hook engine;
 // whether `remote-control` loads a plugin at all is githostd-edge's question, not this one.
-function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean }): { dir: string; note: string; calls: Call[] } {
-  const dir = scratch(name, { mode: "once", goal: "say hello", ...(opts.init ? { init: NO_TOOLS } : {}) });
+function rc(name: string, args: string[], opts: { plugin: boolean; init: boolean; promptGoal?: string }): { dir: string; note: string; calls: Call[] } {
+  const dir = scratch(name, { mode: opts.promptGoal ? "log" : "once", goal: opts.promptGoal ?? "say hello", ...(opts.init ? { init: NO_TOOLS } : {}) });
   const hookCmd = `node "${join(cmdPlugin, "hooks", "hook.ts")}"`;
   const entry = [{ hooks: [{ type: "command", command: hookCmd }] }];
   writeFileSync(join(dir, "gh", "settings.json"), JSON.stringify({ hooks: { SessionStart: entry, PostToolUse: entry, Stop: entry } }));
-  const extra = opts.plugin ? `--plugin-dir '${cmdPlugin}'` : `--settings '${join(dir, "gh", "settings.json")}'`;
+  const prompted = opts.promptGoal ? ` --plugin-dir '${promptPlugin(dir, opts.promptGoal)}'` : "";
+  const extra = opts.plugin ? `--plugin-dir '${cmdPlugin}'${prompted}` : `--settings '${join(dir, "gh", "settings.json")}'`;
   const keys = process.env.TRUST_KEYS ?? "\\033[B\\r";
   const log = join(dir, "gh", "pty.log");
   const r = run("sh", ["-c", `(sleep 8; printf '${keys}'; sleep 85) | script -q "${log}" claude ${args.map((a) => `'${a}'`).join(" ")} ${extra} > /dev/null 2>&1 & p=$!; sleep 92; kill -INT $p 2>/dev/null; sleep 2; kill $p 2>/dev/null; wait $p`], dir, 120_000);
   const tail = existsSync(log) ? readFileSync(log, "utf8").replace(/\x1b\][^\x07]*\x07/g, "").replace(/\x1b\[[0-9;?>]*[a-zA-Z]/g, "").replace(/\s+/g, " ").slice(-800) : "";
-  return { dir, note: "expect bridge=true on hooks, 2 stops, the 2nd saying MARK-1", calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
+  const note = opts.promptGoal ? "expect bridge=true, a first stop blocked by the prompt hook, then tools and a second stop" : "expect 2 stops, the 2nd saying MARK-1";
+  return { dir, note, calls: [{ label: "pty", texts: [tail], tools: [], systems: [], stderr: r.stderr.slice(0, 300) }] };
 }
 // githostd's own launch: `claude --bg ... --plugin-dir ... --remote-control <name>`, then `claude logs`, then `claude stop`.
+// --bg refuses an untrusted folder, so the scratch folder's trust prompt is first answered in a plain session.
 function rcBg(): { dir: string; note: string; calls: Call[] } {
   const dir = scratch("rc-bg", { mode: "once", goal: "say hello" });
+  const keys = process.env.TRUST_KEYS ?? "\\033[B\\r";
+  run("sh", ["-c", `(sleep 8; printf '${keys}'; sleep 6) | script -q /dev/null claude --setting-sources project,local > /dev/null 2>&1 & p=$!; sleep 15; kill $p 2>/dev/null; wait $p`], dir, 30_000);
   const id = randomUUID();
   const name = `githost-goal-bg-${id.slice(0, 6)}`;
   const start = run("claude", ["--bg", NO_TOOLS, "--session-id", id, "--name", name, "--no-chrome", "--model", MECH,
     "--plugin-dir", cmdPlugin, "--remote-control", name], dir, 60_000);
-  spawnSync("sleep", ["75"]);
+  for (let i = 0; start.status === 0 && i < 45; i++) { // until the second stop, 90 s at most
+    if (hooks(dir).filter((h) => (h as { event: string }).event === "Stop").length >= 2) break;
+    spawnSync("sleep", ["2"]);
+  }
   const agents = run("claude", ["agents", "--json", "--all"], dir, 30_000);
   let short = (start.stdout.match(/\b[0-9a-f]{6,12}\b/) ?? [""])[0];
   try {
@@ -215,6 +223,7 @@ function rcBg(): { dir: string; note: string; calls: Call[] } {
 const rcScenarios: Record<string, Scenario> = {
   "rc-bg": rcBg,
   "rc-interactive": () => rc("rc-interactive", ["--remote-control", "--name", "githost-goal-test", "--model", MECH, NO_TOOLS], { plugin: true, init: false }),
+  "rc-prompt": () => rc("rc-prompt", [`Your goal: ${MATH_GOAL}. ${ANNOUNCE}`, "--remote-control", "--name", "githost-goal-test", "--model", SONNET, "--permission-mode", "acceptEdits"], { plugin: true, init: false, promptGoal: MATH_GOAL }),
   "rc-server": () => rc("rc-server", ["remote-control", "--spawn", "session", "--name", "githost-goal-test"], { plugin: false, init: true }),
 };
 
