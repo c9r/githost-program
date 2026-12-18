@@ -6,21 +6,23 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 ## Where it stands
 
-- **Landing 1, the devcontainer reader (`platform/codespaces-1`):** typecheck passes, and so do lib's devcontainer
-  tests and repo's record and runner-queue tests. Auth's devcontainer tests (test/workerd/claude.test.ts) and the walk
-  haven't finished. It goes to platform-head for review when both pass.
-- **The agent-container stand-in (`platform/agent-containers-1`):** typechecks, and **has never walked**. Its first walk is
-  queued on GitHub (run 50203434699). Local serves are kept for lead's top items while the disk is short.
-- **The idle timeout, server side (`platform/codespaces-2`, on landing 1):** RunnerQueue stamps `idle_timeout_minutes` on a
-  start, fresh, resume or wake job as githostd takes it (jobs/idle-timeout.ts): 0 under Remote Control, otherwise absent,
-  githostd's default. Set at the take because wakes are queued from several places, one of which (boot/cut-ops.ts)
-  bypasses JobsOps.enqueue. A caller's own value is dropped. Types pass; its test hasn't finished. githostd-edge lands the
-  reading side and wants to walk the two together.
-- **The Codespaces REST (row #2):** not started. Waits for platform/agent-life-1 on main (noteHeard). Session migration
-  0012 is taken on main, so the old branch's 0012-machine.sql needs the next free number.
-- **Walking on GitHub:** away.ts with `docker build -f crates/githostd/Dockerfile -t githost-agent:walk .`, then
-  `GITHOST_AGENT_IMAGE=githost-agent:walk node tests/system/walk-devcontainer.ts`. Don't switch branches in a checkout a
-  local walk or test is using: it builds from the working tree.
+Four branches on githost, each on main fda2bceae0 and holding only its own change. Nothing has landed yet.
+
+| Branch | What it is | Passed | Still to pass |
+|---|---|---|---|
+| `devcontainer-on-start` | Landing 1, row #3: the devcontainer reader | typechecks; lib's 12 tests | repo's record and runner-queue tests and auth's claude.test.ts on this base; the walk |
+| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for local walks, and the walk script | typechecks | any walk: none has reached Docker |
+| `codespaces-rest` (on landing 1) | Row #2: the API, the recorded state, tunnel tokens, and the idle timeout set as a job is taken | typechecks; REST 14 tests; engine 38 | the repo, auth and api Workers tests, including rows; a walk with `gh codespace` |
+| `codespace-ssh` (on `codespaces-rest`) | githostd's tunnel for `gh codespace ssh` and `cp` | its lock file matches | everything else: it has never been compiled here |
+
+- **Before landing:** rebase onto main once the train is on it. On `codespaces-rest`, run `scripts/parity-repoint.ts` and
+  reword the idle timeout's commit message; on `codespace-ssh`, reword the first commit's.
+- **The idle timeout:** RunnerQueue stamps `idle_timeout_minutes` on a start, fresh, resume or wake job as githostd takes it
+  (jobs/idle-timeout.ts): 0 under Remote Control, otherwise absent, githostd's default. Set at the take because wakes are
+  queued from several places, one of which (boot/cut-ops.ts) bypasses JobsOps.enqueue. A caller's own value is dropped.
+- **Walking locally:** build `githost-agent:walk` from crates/githostd/Dockerfile, then
+  `GITHOST_AGENT_IMAGE=githost-agent:walk node tests/system/walk-devcontainer.ts`, in a turn. Don't switch branches in a
+  checkout that a walk or test is using: it builds from the working tree.
 
 ## Landing 1: the devcontainer reader (row #3)
 
@@ -78,9 +80,9 @@ comparison; (3) Dev Tunnels and ssh/cp; (4) the idle timeout and ContainerDomain
 - Its users: agent-life (step 5 walks), runner's githostd-edge (who writes the fake `claude` against the
   `GITHOST_AGENT_CLAUDE` mount) and cold-start.
 
-## The API over recorded transitions (`platform/codespaces-3`)
+## The API over recorded transitions (`codespaces-rest`)
 
-Built 2026-12-17 on codespaces-1 and -2. It brings the old branches' REST and tunnel tokens onto today's main, with the
+Built 2026-12-17 on landing 1. It brings the old branches' REST and tunnel tokens onto today's main, with the
 machine's state recorded instead of asked for.
 
 - **Who says what.** RunnerQueue's machine-ops.ts: a boot's ask says `Starting`, a githostd's report says `Available`
@@ -90,16 +92,16 @@ machine's state recorded instead of asked for.
   for retry. The outbox wasn't used: its rows are sessions' moves, and a machine can change with no session moving.
 - **Order is by time.** The Account drops a word older than the one it keeps. The time is the RunnerQueue's, since a
   container's clock can be off; githostd's own `since` isn't read.
-- **The owner's list.** SessionListed is gone from main, so the machine's columns are on OwnedAgent (agents v11), with a
+- **The owner's list.** SessionListed is gone from main, so the machine's columns are on OwnedAgent (agents v12), with a
   partial index that changes only when an agent gains or loses a machine. `total_count` is counted only when the first
   page doesn't hold the whole list.
 - **Removed:** the engine's `/machine/state`, and `machineWokenAt`. Nothing asks a container on a read.
 - **`idle_timeout_minutes`** was a fixed 10. It's now what githostd says, and null until it does or when the machine
   never shuts for idleness.
 
-Passed: the REST package's typecheck and codespaces and tunnels tests (14), the engine's container-life and machine-door
-tests (38). Waiting in the turn queue: the runner queue's and the Account's Workers tests. Not yet done: rows per
-transition and per list measured against §8, a migration tried on a copy, a walk with `gh codespace`.
+Migrations: auth's agents 0012 and session 0014, the runner queue's 0009. Each was tried on an in-memory copy filled with
+rows, before auth's two were renumbered: every row was kept, the new columns were null, and the list read by its index.
+None was tried on a copy of githost.ai's data.
 
 Assumed, not checked: that a report can't arrive after the engine's word that its container is gone. One that did would
 leave the codespace saying `Available` until its next start.
@@ -108,7 +110,12 @@ leave the codespace saying `Available` until its next start.
 
 - First try, on GitHub: the script named its goal in a way start_agent refuses, so no agent started. The script now makes
   an issue and names that.
-- Landing 1 is off the train until a walk passes. A second GitHub run and a local one are under way.
+- Second try, on GitHub (run 50208824106): start_agent answered `state: starting`, but the machine door answered 409
+  `not-running` and the container host never logged a container, so the boot never reached Docker. Why isn't known: the
+  script kept no serve log. It now prints the last 200 lines when a walk fails.
+- Third try: local, waiting in the turn queue. A one-minute walk on a stock image shows first whether a boot reaches
+  Docker, and the whole walk runs only if it does.
+- Landing 1 waits for a walk to pass.
 
 ## Seams agreed
 
