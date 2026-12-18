@@ -19,15 +19,18 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 
 ## 2. Authority
 
+Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md). Step 12.
+
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| Token prefixes reused with other meanings (`gho_` is a web session; fine-grained tokens are `ghp_`, not `github_pat_`), no checksum | GitHub's token formats | Use GitHub's prefixes for GitHub's kinds only (`github_pat_` for fine-grained); githost-only kinds get prefixes GitHub doesn't use. Add GitHub's CRC32 checksum so secret scanners recognize them. | platform |
-| Leak scanning misses `ghw_`, `ghb_`; can't revoke `ghu_ ghr_ ghc_ ghn_` | Secret scanning (GitHub's) | One prefix table with revoke per kind, read by the scanner. | platform |
-| Connector (MCP OAuth) tokens carry the person's whole reach; scopes are only `mcp` and `offline_access` | GitHub App user tokens with a grant | Consent chooses a grant, like a fine-grained token. A connector becomes an OAuth app's user token, not a third principal kind. | platform |
-| `x-githost-by` header beside seals | RFC 8693 `act` | **Settled.** plat-codespaces building. | platform |
-| New seal fields breaking old readers | JWS `crit` | **Settled.** plat-fetch, one rule for every message kind. | platform |
-| "Grants don't nest", "chosen", "deputy": three delegation rules | The grant narrowing down the chain | **Settled: one rule** (plat-actors, platform-lead, 2026-12-17). "Whoever holds `agents: write` for an owner sets the grants of that owner's agents below it; nothing bounds what it sets but the limits people chose, for that agent and for the writer." Deputy is the *who* (`agents: write`), chosen is the *what* (a person's ceiling, which a person who manages the agent may move), and no nesting means the writer's own grant isn't a third bound. Not "at most its maker's": #105 dropped that on purpose. Code: auth agents-ops `setGrantAsAgent`/`setterChoice`/`requireWithinChosen`, deputy-ops. | platform |
-| `ACCEPTANCE_TOKEN` is an accountless `site_admin`; acceptance org has its own error shape, bare-name paths, `/r/<name>` alias | Accounts, site admin | Acceptance runs as an ordinary org with an ordinary admin account's token; tests use the real paths. | selfhost/ci |
+| The agent grant (scopes, repos, refs, paths, expiry, `make_repositories`), `agents: write`, chosen grants, deputies, collaborator ref/path limits, shut out / let back in, per-request chain caps, permission lists on agents' credentials | Collaborators and "all of <owner>'s" at a role; rulesets and CODEOWNERS; a "makes agents" custom org role; never more than it has, checked at make; cascading withdrawal by path | **Removed** and replaced by §2. | platform |
+| `mergerApproval` (the merger must be an approver) | GitHub's `require_last_push_approval` (`lastPush`) | Goes; `lastPush` on by default where an agent pushes. | platform |
+| Token prefixes reused with other meanings, no checksum | GitHub's token formats | GitHub's prefixes for GitHub's kinds only; githost-only kinds get prefixes GitHub doesn't use; GitHub's CRC32 checksum. | platform |
+| Leak scanning misses `ghw_`, `ghb_`; can't revoke `ghu_ ghr_ ghc_ ghn_` | Secret scanning | One prefix table with revoke per kind. | platform |
+| Connector (MCP OAuth) tokens carry the person's whole reach | OAuth app user tokens with access chosen at consent | A connector is an OAuth app's user token, not a third principal kind. | platform |
+| `x-githost-by` header; new seal fields breaking old readers | RFC 8693 `act`; JWS `crit` | **Settled.** | platform |
+| `ACCEPTANCE_TOKEN` as an accountless `site_admin` | Accounts, site admin | Acceptance runs as an ordinary org. | selfhost/ci |
+| Internet access for an agent's machine (new) | Egress policy (MECHANISMS.md §8) | none / trusted / full at the egress; asked of the harness's sandbox on a person's own machine. | runner + platform |
 
 ## 3. Budgets and spend
 

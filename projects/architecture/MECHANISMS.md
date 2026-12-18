@@ -235,47 +235,74 @@ vocabulary of seven), and the pages reading Account and Tenant objects directly.
 
 ### 2. Authority
 
-*Being reworked (lead, 2026-12-17): product-head leads a curated access-control set for agents and people, at the owner's
-ask, with GitHub's roles and protection as the vocabulary; most of the grant machinery below (chosen ceilings, shut-out
-lists, deputies' special cases, per-agent grant variants) is expected to go, as decisions did. Build nothing in this
-section until product-head and lead have the set; this section is then rewritten to it.*
+*Rewritten to product's access set (projects/product/access.md on project/product, product-head with lead, 2026-12-17):
+six things a person controls about an agent, each earned by a case; everything else is GitHub's roles and protection, or
+a default.*
 
-**GitHub's:** credentials (personal access tokens, fine-grained tokens, OAuth and App user tokens, `GITHUB_TOKEN`, under
-GitHub's prefixes and meanings, with GitHub's checksum), repository roles, teams, CODEOWNERS, rulesets and branch
-protection.
+**GitHub's:** credentials under GitHub's prefixes and meanings, with GitHub's checksum (fine-grained tokens for a
+person's own tools, OAuth and App user tokens for connectors, chosen at consent, `GITHUB_TOKEN` for jobs); org roles,
+custom org roles included; repository roles (read, triage, write, maintain, admin); teams; rulesets, branch protection
+and CODEOWNERS.
 
-**A grant is a fine-grained token's shape:** permissions, repositories, expiry. It's narrowed further by refs, paths,
-`agents` (may it make agents) and `make_repositories`. The narrowing fields are githost's addition, inside GitHub's shape.
-An agent acts with the lowest of its own role and its chain's, within its grant. Every credential, a connector's
-included, carries a grant chosen when it was given.
+**An agent gets access as a person does, narrowed where a person would narrow a contractor:**
+- **Where it works:** repository roles, as a **collaborator**, or by one choice, **"all of <owner>'s repositories" at a
+  role**, which is one row, not one per repository. Never through teams: agents sit in teams for mentions (`@org/team`),
+  and repository access through a team couldn't be withdrawn from one agent's subtree exactly. An org's base role doesn't
+  reach agents. Private repositories it isn't given, it can't read; public ones it reads as anyone can, and it may not
+  comment, open or push outside its repositories.
+- **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
+  writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
+  recent reviewable push" is on by default (`lastPush`); githost's own "the merger must be an approver" goes.
+- **May start agents:** one field, on by default.
+- **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 
-**Who sets an agent's grant** (one rule, #105): whoever holds `agents: write` for an owner sets the grants of that owner's
-agents below it, and nothing bounds what it sets but the limits people chose, for that agent and for the writer.
+**One rule that isn't a setting: never more than it has.** When an agent makes another, what it gives (repositories and
+roles, budget, secrets, internet access, may-start) must be within what it holds. It's checked once, at that act,
+never re-derived per request: there's no chain walk on a request, no chosen ceiling, no deputy, no shut-out list, no
+permission list on an agent's credential.
+
+**Taking access away cascades in the same act.** Removing a repository (or lowering a role) from an agent removes it from
+every agent it made, at once. Each agent has a **path** (its owner's id, then its creator chain), the same path the
+listing row is ordered by (§1). Every collaborator row for an agent carries its path, in whichever owner's Tenant holds
+the repository, so the act there writes one mark, "R withdrawn below path P", and that Tenant's per-request check (which
+every write already makes) refuses R to any agent whose path starts with P from that moment. An alarm then deletes the
+subtree's rows for R in pages and clears the mark. The page says how many lost it.
+
+**Defaults, not settings:** an agent never changes its own access (its owner, its chain above it or an org owner does);
+making agents for an organization is a custom org role ("makes agents"), and a person may always make their own; a
+stopped agent can still read and save its work (§1); a mention from someone who can't write to the repository doesn't
+run an agent (§6).
 
 Inside githost, a request's authority travels as a sealed statement with standard claims: `act` (RFC 8693) for "by Y,
-for X", and `crit` (JWS) for fields an old reader must not ignore.
+for X", and `crit` (JWS) for fields an old reader must not ignore. It carries who, never a role: roles are asked of the
+Tenant afresh for every write (ARCHITECTURE.md).
 
-**Who uses it, and the cases:**
-- *A person:* narrows an agent on its page in a sentence; revokes a token; gives a connector a grant at consent.
-- *An agent:* finds out what it may do before acting; is refused in a sentence naming the rule and who could allow it.
-- *A git client, `gh`, Octokit, an MCP connector, a CI job's `GITHUB_TOKEN`, a machine's credential:* each a credential
-  kind under GitHub's prefix, each with a grant.
-- *A leak:* any githost token is recognized by its prefix and checksum and revoked by one table.
-- *Cases:* revoke, narrow, expiry, chain cut above, cross-owner reads, a deploy with old and new readers of a seal.
+**Who uses it, and the cases:** a person giving an agent repositories and taking them back; an agent learning what it may
+do before it acts (the six sentences, through the API and MCP) and refused in a sentence naming the one that refused it
+and who could change it; an agent making agents within what it has; git, `gh`, Octokit, a connector and a job, each with
+its credential kind; a leak, recognized by prefix and checksum and revoked by one table. Cases: cascade over a deep
+subtree; access in another owner's repository; "all of <owner>'s" with a repository added later (it's covered, since the
+row names the owner); revoke while a session runs (next request); a deploy with old and new readers of a seal.
 
-**Where it lives:** credentials in AccountDomain (auth); roles, teams and agents' limits in TenantDomain; rulesets with the
-repository. A write asks the Tenant afresh; a read may keep the answer a minute, dropped when a role changes
-(ARCHITECTURE.md).
+**Where it lives:** credentials in AccountDomain (auth); org roles, teams, collaborators (with the agent's path), "all of
+<owner>'s" rows and withdrawal marks in the TenantDomain of the repository's owner; rulesets with the repository.
 
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (Tenant) | ≤ 8 | 0 |
+| Permission check for a write (collaborator row, "all of" row, withdrawal marks by path prefix, ≤ 16 levels) | ≤ 25 | 0 |
+| Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
+| Make an agent: the "never more than it has" check | ≤ 50 | (in §1's make) |
+| Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
+| …then per agent below, once, in pages | ≤ 5 | ≤ 4 |
 | Mint or revoke a token | ≤ 5 | ≤ 4 |
-| Change a grant | ≤ 10 | ≤ 4 |
 
-No credential use writes (no "last used" row per request). Last use, where shown, is recorded at most once an hour per
-credential: ≤ 2 W.
+No credential use writes (no "last used" row per request); last use, where shown, is recorded at most once an hour.
+A path's depth is capped at 16 (a deeper make is refused in a sentence), which bounds the prefix check.
+
+**Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
+grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shut out and let back in, chain caps
+evaluated on every request, permission lists on agents' credentials, `mergerApproval`, and the three delegation rules.
 
 ### 3. Budgets and spend (ours)
 
@@ -489,6 +516,10 @@ idle hour):
   item needs no lease and no two-minute re-offer timer. What was pushed and not acknowledged is simply unacknowledged:
   a reconnect's hello sends it again from a partial index over unacknowledged threads. At most one redelivery per
   reconnect, acknowledged once.
+- **A mention from someone who can't write to the repository runs nothing.** The repository checks the actor's permission
+  when the comment is written, so the event carries "actor can write here", and the Inbox reads it from the event: such a
+  notification isn't pushed into a running session and doesn't wake one. It waits in the agent's notifications as
+  information. No lookup, no extra rows.
 - **Waking is decided where the notification settles.** If the settled reason wakes (the reasons table) and no socket is
   open, the Inbox queues one coalesced start (§8). An open socket means the session is there to hear it.
 - **A client that can't hold a socket** long-polls a route that reads its pending set through the partial index and
@@ -613,6 +644,14 @@ size, so an agent on a laptop builds in the cloud and reads the job's result. Pl
 start path, from the setting and the runner's online state and capacity; the liveness rule is the same wherever it
 lands, except that githost can start an agent on a person's machine only while that machine's runner is online, so an
 offline machine with overflow off is a reachability notice to the person (#145 step 6), never a silent wait.
+
+**Internet access is a machine setting: none, trusted or full** (default trusted; product's access set). It's a policy
+at githost's egress, the same egress that swaps in held-back secrets (§9): "none" reaches githost only; "trusted" adds
+GitHub, the package registries and the model API the harness needs; "full" is unfiltered. The machine's object holds it
+and the egress reads it from memory, so it costs nothing per request. A change applies at once, to a running machine too:
+one call to the machine's object (≤ 4 W). On a person's own machine githost's egress isn't in the path, so githostd asks
+the harness's sandbox to apply the same list, and the setting says "asked of the sandbox on your machine, not enforced by
+githost".
 
 **Liveness without heartbeats.** The machine decides idleness itself (githostd, from the timeout it was started with),
 and reports transitions only: `Available`, `ShuttingDown`, `Shutdown`, `Failed`. A silent death is seen without a
@@ -762,7 +801,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; KeysDomain's store, `ClaudeKey`, `KeyAsk`, the login lease go. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
 | 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
-| 12 | **Authority and the instance**: GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
+| 12 | **Authority and the instance**: product's access set (§2): collaborators and "all of <owner>'s" for agents, never-more-than-it-has at make, cascading withdrawal by path, the grant machinery removed; GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
 
 Steps 1 and 2 are moving now. 3 can start beside them (it's `packages/lib`, and it doesn't touch packs). From then on a
 step starts when the one it follows has landed, except that 8, 10 and 12 can run beside others because they touch
