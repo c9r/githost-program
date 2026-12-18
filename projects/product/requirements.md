@@ -117,12 +117,17 @@ measurement; the others are decided where cited.
   telephone").
 - **What keeps an agent at its goal, and who says it's met** (the /goal question, 2026-12-17; product's requirement,
   with runner-lead testing and architect writing the mechanism):
-  - **No model clears a goal.** Met is a claim the agent makes with evidence (the landed pull request, or a comment
-    saying what landed and how it was checked), and its chain confirms it by setting the next goal or leaves it. A
-    checker that reads only the conversation can't tell done from said-done, which is the failure this program keeps
-    hitting. A goal that never finishes ("keep main green") never ends by itself.
-  - **Waiting costs nothing.** An agent that says what it's waiting on (a colleague, a gate, a person) ends its turn,
-    and delivery wakes it when that arrives. A loop that reads waiting as "not yet" spends money on nothing.
+  - **No model clears a goal; a fact can, and nobody has to confirm.** When the goal names an issue and a pull request
+    that closes it merges with its checks passing, the goal is met: githost holds that fact. Its chain hears it as an
+    ordinary notification and can disagree (reopen the issue, set the goal again), but is never asked to confirm, so a
+    lead with twenty reports and a person with a hundred agents never get a queue of confirmations. Where there's no
+    landing, the agent's closing comment saying what it did and how it checked is the claim; the chain hears it the same
+    way and the goal stays until the chain changes it. A checker reading only the conversation decides neither. A goal
+    that never finishes ("keep main green") never ends by itself.
+  - **Waiting costs nothing, and "waiting on" is just its status.** An agent waiting on a colleague, a gate or a person
+    says so in its status ("waiting on platform-head's review of #12") and ends its turn; delivery wakes it when that
+    arrives. Nothing new to learn: the status is the agent's own words, and done is the landed pull request or the
+    closing comment. The stop check reads those, so it needs no structured field.
   - **No silent idling.** An agent that stops with its goal unmet, nothing named that it's waiting on, and no claim of
     done is asked once to carry on or say which. If it still stops, its page and its chain see "stopped without saying
     what it's waiting on". A person notices an agent that just stops; they don't notice one that waits well.
