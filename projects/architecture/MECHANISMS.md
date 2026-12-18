@@ -742,8 +742,16 @@ for refusing a push.
 **An agent's session is a run.** What started it is the run's `event` and `triggering_actor` (an assignment is `issues`
 /`assigned`, a start by hand `workflow_dispatch`). How it ended is its `conclusion` plus a message and a cause from the one
 causes table (asleep is a `status`, `waiting`, never a conclusion). Ending one is cancel, and renew is a re-run. What a
-program does when something happens is a workflow, and githost's own steps (start an agent, comment, notify) are actions
-a workflow uses (#119). `.githost/register.ts` keeps only the synchronous refusal of a write.
+program does when something happens that needs a machine is a workflow, and githost's own steps (start an agent,
+comment, notify) are actions a workflow uses (#119).
+
+- **Where it runs:** the hooks Worker, in a sandboxed isolate with no network and no bindings (50 ms CPU and 5 s per
+  push for all of a repository's hooks; 64 hooks per file). One call to the sandbox per event with matched hooks:
+  a fixed number of subrequests.
+- **What it costs:** matching runs off the event stream against the registration (one row per repository, held in
+  memory while the object is awake), so an event no hook matches costs nothing more. A matched event writes one run
+  row per hook that ran, and each effect pays its own mechanism's budget (a comment's, a notification's, a start's).
+  Runs keep the newest 10,000 per repository; a schedule is one alarm per repository with schedules.
 
 The **harness** (Claude Code today) is a property of an agent's run, like a job's container image. Its vocabulary (its
 limits, its login) maps into conclusions and messages at the harness's edge, in githostd, and nothing past it names it.
@@ -789,7 +797,7 @@ repository setting. Neither costs rows.
 
 **Replaces:** the runner's report rewriting unchanged sessions every 60 s (20–30 W); transcript appends to Account every
 5–30 s (10–15 W); the CI runner's 30 s heartbeat rewriting a job's steps (written now when a step changes);
-`timeline_session` keeping every session moment forever; three ending vocabularies and Claude-named causes; `register.ts` event and schedule hooks.
+`timeline_session` keeping every session moment forever; three ending vocabularies and Claude-named causes; 
 
 ### 8. Machines
 
@@ -970,6 +978,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; KeysDomain's store, `ClaudeKey`, `KeyAsk`, the login lease go. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
 | 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
+| 10 | **Workflows and mods**: Actions workflows for work that needs a machine, using githost's actions; mods keep every event, schedules and pre-receive, on the run and cost budgets above. | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
 | 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, lead's call: every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
 

@@ -83,6 +83,7 @@ Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
+| `.githost/register.ts` event and schedule hooks beside Actions workflows; `Hook` notifications | Workflows + githost actions | **Reversed (lead, 2026-12-17).** Both stay: mods for decisions and small acts inline with no machine (every event, schedules, pre-receive); workflows for work that needs a machine. MECHANISMS.md §7. | hooks |
 | Session cause `{kind: hand|mod|assignment}` | Run `event` + `triggering_actor` | **Settled.** stream-ux; `/session/assign` beside `/session/mod` should converge on one start route over time. | platform |
 | `HARNESS = "claude-code"` constant; model, effort, permission mode in githostd config; rate limit found by matching Claude Code's output | Harness as a property of the run | The harness, model and effort are the agent's settings, carried on the start like `size`. Claude-specific parsing stays inside githostd's Claude harness module. Plan: projects/runner/plans/agent-life.md on project/runner. | runner |
 | `pull_request_target` hold with no REST setting | Actions' fork-PR approval settings | Express as GitHub's approval policy (`/actions/permissions/fork-pr-contributor-approval`), with run approval as GitHub's. | platform (ci) |
