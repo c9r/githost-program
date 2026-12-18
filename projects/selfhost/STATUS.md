@@ -15,9 +15,9 @@ break, with more care where it touches stored data; full runs happen on main.
   we give it. A deploy ask lists every migration it carries that drops stored data, what that data was and where it is
   now.
 - **Backups today: unconfirmed, and first to settle.** The last run known good ended at 13:10Z on 12-17 (84
-  repositories, 125 accounts, 0 failed). The live engine now has the new backup code, which refuses a write without a
-  checksum. If that deploy kept the old backup image, every backup since has failed. backup-proof has asked for the
-  live status and the image it pins.
+  repositories, 125 accounts, 0 failed). Since 13:22Z on 12-18 the live engine pins the backup image built from its own
+  commit (githost-backup@sha256:859f832ac8d2…), so the two match. Whether a run has succeeded since then isn't known
+  yet; backup-proof has asked for the live status.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
   read back before it counts, a run every 6 h. The engine and the backup image only work as a pair. Still to see: one
   run whole on the new pair, and one started by the 6 h schedule.
