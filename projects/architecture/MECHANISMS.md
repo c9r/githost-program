@@ -763,9 +763,17 @@ project/platform, measured on githost/githost's shape):
   object in R2, rewritten only when the change since it passes min(4,096, max(512, base/8)), plus an inline delta the
   engine Worker applies while streaming it, so nothing depends on a Container's disk surviving (pack-upkeep's 2b shape).
   The log is pruned below the oldest running job's sync, so it holds only live changes; the triggers add about 2 W per
-  ref moved. *Today (step 2a, landed on githost main 47ae896316):* the mirror is in and writes only what changed, but each job still re-reads every root
-  (about 10 R per root, 45–53k R per job on githost/githost). The log takes reads per step from growing with history to
-  ≤ 1,000; until it lands, reads are the one part of upkeep that grows with history.
+  ref moved. *Measured (step 2b, not landed yet):* on githost/githost's shape, an hour of 148 pushes
+  reads 70,267 rows (2a, which still re-read every root for every job: 2,364,552) and writes 4,417, the same at a quarter
+  of the roots, so reads no longer grow with them. A push writes about 4 rows of log.
+  - **The first sync** is a one-time carry-over, paged like one: steps of at most 4,096 roots (about 24,600 R and
+    12,300 W each), each its own message, with requests running between them (measured: 6–7 ms median wait).
+  - **A new base** reads every root once, streamed into one R2 put, and marks each changed row as listed. It's paid
+    for by the changes before it: an eighth of the roots, so 8 R per change. That holds up to 32,768 roots. Past that the
+    4,096 cap, which keeps the delta small enough for the engine's message, makes it N / 4,096 R per change, growing
+    with the repository. Carrying the delta as its own R2 object lifts the cap, so it's base/8 at every size.
+  - **Marking every root as listed after the first base is one statement over all of them** (measured: 30,884 W at 20,000
+    roots, a 282 ms wait at 200,000). It's paged, and no job starts until it's done.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
   needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
@@ -782,7 +790,9 @@ project/platform, measured on githost/githost's shape):
 | Push: open, commit (per ref moved) | ≤ 30 | ≤ 12 + 4 per ref + its event |
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
-| Upkeep, per step (with the roots log) | ≤ 1,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
+| Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
+| …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
+| …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
 | Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
@@ -1008,7 +1018,13 @@ limits, its login) maps into conclusions and messages at the harness's edge, in 
 
 **An agent's session transcript is never public** (requirements.md). It holds whatever its people said and whatever it read while it worked. Whatever the repository's
 visibility, a transcript, or any part of one (a session page's body, a quoted turn, a live chunk, a title drawn from
-it, an excerpt in a feed item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. That
+it, an excerpt in a feed item, notification or search result), is readable only by the agent's owner and the accounts above it in its chain. Someone who joins the chain by **adopting**
+the agent (auth's `PUT /creator`: a person, or an owner of its organization, becomes its creator) reads what's from
+then on, and none of what came before: owning the organization isn't having been in those conversations. Both checks
+compare it: auth's for a transcript, against the session's start, so a session that ran across the adoption stays
+unread; and the Tenant's for a message, against the message's time, with the adoption's time sent beside the chain in
+`account/chain`. One column in each place, no read added. So an organization's agent whose maker left is read by
+nobody new until an owner adopts it, which is an act on its record. Its old maker stops reading when it moves, and is told. That
 holds on every surface: pages, REST, GraphQL, MCP, the plugin, raw and R2 URLs (served only through a route that checks,
 never a public bucket URL), exports, backups served to others, feeds, webhooks and search (transcripts are never
 indexed into anything shared). A run's existence, its cause, its conclusion and the link from an act to its session stay
