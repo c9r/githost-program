@@ -59,6 +59,17 @@ agent. Unstaffed still: account and org rows, admin memberships, thread subscrip
 (assignment wakes, in its judge); #9, #18, #19 agent-life. #21 (Notifications) is design's inbox-page, with seams agreed
 with events-log, agent-life and delivery.
 
+## What the new Home page reads
+Home (projects/product/home.md) reads kept totals, so it costs the same for 2 agents or 500. The shape is MECHANISMS.md
+"Home". None of it is built yet.
+- What stopped, by cause, and spend across everyone a person answers for: agents-routes, in the owner's Account.
+- What's asked of this person, and when their last visit started: events-log, in the Inbox.
+- Whether the default branch passes: floor-schema, in the Repo, copied to its owner's Tenant when it changes.
+- What landed, by the issue it was for and then by goal: events-log, after those.
+
+An agent's turn ends by asking githost whether it's waiting on something. hooks-goal builds that answer (30 rows read at
+most); agent-life owns the goal record, the claim and the counts, on platform/agent-life-3.
+
 ## Order when work competes
 Bugs live on githost.ai and transcript
 privacy (api-green's code owners, transcript-guard), then what the migration lost (wiki-platform, projects-api's
@@ -81,6 +92,9 @@ listed. Next: comment attribution (comment-author; also carries the profile 404 
 agents-list retell, then transcript-guard. agents-routes' landing 1 (518b90dcc9), live in 4eaede09d4, dropped the owner's
 copy of each agent's last reported run, spend, goal and stop; the source is each agent's own Account, and until the
 retell lands idle agents show those as unknown.
+
+After the train is on main, a deploy of main fills in which repositories are archived, 4 repositories an alarm for each
+Tenant, starting at its first request. That first Home load can still show archived repositories' pull requests.
 
 ## Toward green, done
 Landed toward green: macOS Rust builds c8c7d66ef8; gate-green-1 e2ccc22caa; machine-wide turns d9ae0379f7 and the
