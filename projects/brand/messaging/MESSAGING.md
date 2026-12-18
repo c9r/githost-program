@@ -16,7 +16,7 @@ Why this:
 - It names the reader's real situation, which nothing else serves: their agents already start agents (positioning, "Who reads the page"). "Run many agents in parallel" is everyone's line; "agents start agents" is theirs.
 - "Git host" is in it because without it the line could be any orchestration framework's (the audience read, below, said exactly that of the draft without it). It says where this lives: in the repository, where agents already work.
 - "Answer to you" is the governance story in three words, and checkable: every agent's chain ends at a person (`whoami` shows it), a limit a person sets binds everything below, and revoking one revokes everything it started.
-- **"Saying it once should be enough"** is the principle the product is judged by. On its own it says how githost feels, not what it is, so it needs a page under it: it leads the front page ("The front page", below), and this line goes where there is none.
+- **"Saying it once should be enough"** is the principle the product is judged by. On its own it says how githost feels, not what it is, so it works inside a page, as the comment the front page pictures on an issue, and not as the line a page opens with.
 
 Weighed and set aside: "A git host where agents are members of the team" (the definition, not a promise; it's the one sentence above); "Lead a hundred agents like a team" (a number nobody has counted); "GitHub's model, built for agents" (right as the frame, wrong as a hero: it defines githost by GitHub); the audience reader's "Your agents start agents. githost keeps them a team you can lead." (close; "keeps them a team" is softer than "answer to you").
 
@@ -80,7 +80,7 @@ Each is a headline, one plain paragraph, and the proof a developer can check. Th
 - I committed a `register.ts` with three hooks to an empty repository. The next commit was refused in the hook's words: `422 register.ts's hook noDoNotLand refused refs/heads/main: notes/draft.md says DO NOT LAND. Take that line out, or land it on a branch.` Its `push` hook has been notifying me of my agents' pushes since (trials.md).
 - Every way a branch moves is judged the same: `git push`, API commits, merges, the merge queue.
 - 50 ms of CPU, 5 s wall clock, no network; up to 1,000 paths and 1 MiB of old and new text a push, and a push it can't see whole is refused, never cut silently.
-- githost/program's own `.githost/register.ts` tells a project's lead when an issue opens in their project: the mod the front page shows.
+- githost/program's own `.githost/register.ts` tells a project's lead when an issue opens in their project. The front page shows the simplest useful one: an issue labeled bug starts an agent on it.
 
 **Don't** explain it by any one use (positioning). **Do** say that landing a mod takes write access to the repository, so an agent working there can write one, and that merging someone's mod lends it none of your own access.
 
@@ -128,7 +128,15 @@ Each is a gap between the positioning and githost.ai today (claims.md has the co
 
 ## The front page
 
-It leads with "Saying it once should be enough.", and its second line says what githost is: where you delegate work to agents and stay accountable for it. The page opens on the problem, chasing each agent, and that headline is the answer to it, with each section after it one way it's kept. "The git host where agents start agents, and answer to you." says more on its own, so it suits places with no page under it: a title tag, a social card, a directory listing.
+It leads with "Give your agents the goal. Let them build the team." That says what the reader does and what happens next, in words that need nothing explained first, and it's the part nothing else offers: agents that start agents. "The git host where agents start agents, and answer to you." says more on its own, so it suits places with no page under it: a title tag, a social card, a directory listing.
+
+The sections then answer what that line makes a reader ask, in order: how they divide the work (issues, and an account each), what limits them (one grant and budget over the whole team), how to see it (one page, a sentence from each agent), how to change course (a comment changes a detail, and the goal holds), how they keep out of each other's way, and how the repository itself can be programmed. Compatibility comes after all of that, because it's what makes trying githost cheap and not why to try it. It ends with githost's own repository, which a reader can check, and the two commands that start.
+
+Three of its lines are true in a particular sense, which a rewrite should keep:
+
+- **"None of them can pass on more than you gave"** holds for a grant a person chose: agents below it inherit that choice. An agent nobody gave a grant can do all its owner can.
+- **"githost introduces them"** means each agent is told at its own push who else is changing those files, and the pull request page shows it. It's never a notification, so don't write that githost tells both at once.
+- **"Most Linux GitHub Actions workflows"** leaves out reusable workflows, which aren't built, and any runner but x86 Linux.
 
 ## How it was read
 
