@@ -103,7 +103,8 @@ happens once.
 
 ## 2026-12-18: Home's reads 1 and 2
 
-githost `home-stops-spend`, on top of landing 2. Built and typechecked; its suites and walk are still to run.
+githost `home-stops-spend`, on top of landing 2. Its suites passed at 643e0ecef1, and the Tenant's again at
+73a1a23556, after the leads moved onto the team's row; its walk is still to run.
 Shapes and reasons: home-stops-spend.md. What building it settled:
 - **What stopped an agent** is decided at its own Account (session-ops.ts stoppedOf) and said on account/run when it
   changes. A budget above it is known spent there only by what it refused: the agent's last turn, or a wake
@@ -112,7 +113,8 @@ Shapes and reasons: home-stops-spend.md. What building it settled:
 - **A new agent's first spend counts.** `own` starts at zero in auth, and says when it began. A row that first hears
   it over 11 minutes after that (rebuilt, restored) counts from there instead, or the whole total would read as today's.
 - **A spend charged above whose answer was lost** is counted once in `own`, when its retry is answered.
-- **Leads are 16 an owner**, not 20, to stay under 200 rows read.
+- **Leads are 15 an owner**, not 20, to stay under 200 rows read. They're kept on the team's row, with no index of
+  their own, which saves a write per agent in every step. The measured rows are in home-stops-spend.md.
 - `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
 
 ## Queued after landing 2

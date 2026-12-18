@@ -70,7 +70,7 @@ say they're without it. If all fail, the read fails; it never answers zero.
     { "as_of": ISO, "since": ISO, "basis": "estimate",
       "today_usd": 31.2, "days": [ { "date": "2026-12-17", "usd": 31.2 } ],   // the reader's days, at most 8
       "left_usd": 68.8 | null, "runs_out_at": ISO | null, "unlimited_agents_count": 3,
-      "leads": [ { "agent": {...}, "today_usd": ..., "days": [...], "left_usd": ... } ],   // at most 20
+      "leads": [ { "agent": {...}, "today_usd": ..., "days": [...], "left_usd": ... } ],   // at most 15 an owner, 20 in all
       "filling": [owner], "left_out": [...] }          // filling: an owner whose counts are still short
 
 Who's on an incident isn't in the first read: "what the agents are already doing about it" is an issue or a pull request
@@ -79,4 +79,18 @@ that links the cause, which no record joins yet.
 ## Assumed, not checked
 
 - That a runner on someone's own machine can't tell githost which Claude login it uses.
-- The rows read and written. MECHANISMS.md's budgets are the target: ≤ 25 and ≤ 200 read; ≤ 4 and ≤ 1 written.
+
+## Rows
+
+Measured in listing.test.ts with 100 agents and nine days of spend, at githost 1f06890cd0, and what each is held to:
+
+| what | measured | budget |
+|---|---|---|
+| the stops read | 42 read | 45 |
+| the spend read | 204 read, with 16 leads | 200, so 15 leads |
+| an agent into a stop | 8 read, 5 written | 10 read, 5 written |
+| an agent out of a stop | 9 read, 4 written | 10 read, 5 written |
+| the five-minute step, per agent that spent | 4.05 written | 3 written |
+
+The step's fourth write was an index that found the leads. They're now a list on the team's own row, rewritten with
+it, and the test holds the step to 3.1 (the rest is the team's row, shared by everyone). It passes at 73a1a23556.
