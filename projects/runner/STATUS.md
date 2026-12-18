@@ -53,12 +53,11 @@ Each worker writes its rows' outcomes in its notebook here.
   ends beside the 30 s live upload, holds put to sleep and reported waiting/<cause>). Next from githostd-edge, the
   renewal: githost puts the old session in `stopping` when a renewal is asked, and nothing brings it back if the runner
   never answers. #35's renewal row stays open until that lands.
-- **Reviewed, fixes to make:** the socket for a person's computer (runner/own-socket: jobs pushed down it, silent death,
-  stale opening, size). The fixes are for a computer that drops and comes back: a ping nobody answers must count as
-  dropped, connecting needs a time limit, a lost answer must be retried (otherwise a running session is ended after
-  20 min), leases taken over HTTP must be renewed when the socket opens, and each connect must send a report. One walk
-  check also failed (a start after a stop showed no new transcript lines); the same walk on main says whose it is.
-  After it: runs-on and placement (runner/own-1), then `plugin_dir`.
+- **Approved, landing when githostd's e2e suite passes:** the socket for a person's computer (runner/own-socket: jobs
+  pushed down it, silent death, stale opening, size, and a computer that drops and comes back). Its row closes when the
+  walk passes on main with a dropped connection in it. One walk check (a start after a stop showing new transcript
+  lines) failed once and passed once on this branch, and passed once on main: cause unknown. After it: auth told when a
+  computer goes or returns, runs-on and placement (runner/own-1), then `plugin_dir`.
 - **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
   online. The page must read the socket before the report can go.
 - **Built, waiting on a walk:** runner/cold-start (two-phase restore) for times before and after and a kill mid-restore,
@@ -73,9 +72,18 @@ Each worker writes its rows' outcomes in its notebook here.
   each used it on a running githost; then tell lead and product-head, and send lead the front matter for the role files.
 - **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" (architect,
   5e6385ca5). The Remote Control rerun is the last open check.
-- **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Nothing
-  uploads on githost.ai before transcript-guard is live. The server part lands first and refuses every upload until the
-  person says yes; then the plugin; the web answer, the only way to say yes, is held until transcript-guard is live.
+- **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
+  server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
+  say yes, held until transcript-guard is live on githost.ai.
+  - Server part (runner/own-transcripts-server): reviewed by runner-lead and agent-life, fixes to make. Who may append and
+    who is asked hold up. The gaps are in starting the agent elsewhere after a run on a person's machine (renew,
+    stop then start, one left asleep).
+  - Before the plugin lands: a machine that dies must have its run ended (own-transcripts'), or the agent can't be
+    started anywhere until someone stops it.
+  - Before the row is done: an organization's agents must have someone to ask (proposed: the person at the top of the
+    chain; product-head's to settle), the choice per agent, and deleting a transcript for good.
+  - Who reads one: its owner and the chain above it. Site administrators can on main today; transcript-guard ends that
+    before anyone is asked.
 
 How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
 runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
