@@ -66,7 +66,7 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 ### The front page, compared with the live one
 
-The front page hasn't been compared since the December 18 late-evening deploy yet; repo-actions' fix for the view icons at 390 and 744 should be in it. Before that, githost.ai's front page at aa993a6396 matched the deploy before it pixel for pixel, light at 390, 744 and 1210 and dark at 390 and 1440. Against the one from before the wiki, 390 and 1210 in light are identical, and 744 differs only in tiny text edges. That's Safari's engine; Chrome wasn't compared.
+Compared in WebKit just after midnight on December 19, the live front page has its Code and Blame icons back at 390 and 744 (repo-actions' override in components/front/), matching aa993a6396. The only other difference is the issue picture's date, which is counted back from today. Nothing overflows and no request fails. Before that, githost.ai's front page at aa993a6396 matched the deploy before it pixel for pixel, light at 390, 744 and 1210 and dark at 390 and 1440. Against the one from before the wiki, 390 and 1210 in light are identical, and 744 differs only in tiny text edges. That's Safari's engine; Chrome wasn't compared.
 
 ## What the pages are built around
 
