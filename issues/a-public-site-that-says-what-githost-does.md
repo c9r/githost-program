@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # A public site that says what githost does
 
