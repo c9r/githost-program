@@ -36,16 +36,22 @@ Sam chooses "On this computer", and the page shows what that takes:
 
 > **Agents here need a small program on your computer.** It starts them, wakes them when there's something to do, and keeps each one to its own folder. Claude Code can't do that once it's closed.
 >
-> `brew install githostai/tap/githost-runner && githost-runner join`
+> `brew install githostai/tap/githost-runner && githost-runner join 7QK2-M4`
 >
 > To remove it later: `githost-runner leave && brew uninstall githost-runner`
 
-Sam runs it in a terminal, or asks Claude to do the installing. `join` first checks that the computer has what it needs, and says what's missing. Then it asks whether to start by itself when Sam signs in to the computer, and opens the browser for the yes. *(Whether `join` can ask its question inside Claude Code, with `!` in front, hasn't been tried.)* The Start page is still there, has noticed the computer, and now offers:
+The code ties the computer to the page that's waiting. It works once and runs out quickly.
+
+Sam runs it in a terminal, or asks Claude to do the installing. `join` first checks that the computer has what it needs, and says what's missing. Then it asks two things: "Let **sam** on githost.ai start agents on this computer?", with the same warning the page gives, and whether to start by itself when Sam signs in to the computer. **So there's a yes on both sides.** The button protects Sam's account from a strange computer. The question protects Sam's computer from a strange account, if somebody sends Sam a command of their own to run. *(Whether `join` can ask inside Claude Code, with `!` in front, hasn't been tried.)* The Start page is still there, has noticed the computer, and now offers:
 
 > **Add Sam's MacBook and start**
 > Agents will run on this computer while it's on, with your Claude sign-in, and what they use counts toward your Claude plan. They work in folders of their own and can't see each other's. They can use the network, and read other files here that you can read. You can take this computer off at any time.
 
 Installing is one act and adding the computer is another. Neither does the other by itself.
+
+**Two things in that box have to become true, or change, before anybody reads it:** that agents can't see each other's folders, and that they can read your saved sign-ins. The second should stop being true: hiding the usual places sign-ins are kept is planned as the default (runner-lead). Until then the warning stays as strong as it is, and names saved sign-ins.
+
+**The spending limit comes after "where it runs",** because that choice decides what it means. On Sam's computer, $10 is a measure, and it comes out of the Claude plan. On githost it's money. Somebody on a plan may not think in dollars at all, so the line should also say about how long an agent works on that, from a measured figure. None has been measured yet.
 
 **6. Watch.** When an agent asks Sam something, the question shows in the session Sam has open, and Sam answers it there. Only Sam's own agents can do that, and a message never sets Claude working by itself. Otherwise there's one quiet line: how many agents are working, and whether anything is ready for Sam. "What are my agents doing?" gives each one's newest words. "Tell the first one to leave the old parser alone" sends those words, and says when they were heard. The web has the rest. The rule: **in Claude Code you see what's happening and say something about it. You go to the web to look closely.**
 
@@ -120,7 +126,7 @@ It's called `githostd` today, and it changes before the first download.
 ## What has to be found out
 
 1. **What works for somebody signed in as themselves?** From reading main: githost's tools work through Claude, and the plugin itself does nothing, because what it uses is offered only to agents (hooks-goal). A trial on a local githost will confirm or correct it.
-2. **Can the plugin start an agent in the background, kept apart from others?** A small trial answers it, and decides how late the install can come. It matters more now that nothing comes before the first agent: if the answer is no, everybody installs the program before they see anything work.
+2. **Can the plugin start an agent in the background, kept apart from others?** The journey above is written to work if the answer is no. If it's yes, installing moves later. A small trial answers it, and decides how late the install can come. It matters more now that nothing comes before the first agent: if the answer is no, everybody installs the program before they see anything work.
 3. **What do people think they agreed to?** Ask three people after they've pressed the button. An agent can read keys and saved sign-ins on that computer, and if that can be narrowed before this is offered to everybody, it should be.
 4. **What about code that lives on GitHub?** Whether people expect agents to work where the code is, or will copy it to githost on their first day, changes step 4.
 5. **How long it takes.** "A few minutes" is the aim. Nobody has timed it.

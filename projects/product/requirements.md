@@ -523,9 +523,12 @@ own or another's run; a program's workflows.
     any of a person's agents connects from a machine, "Transcripts from <machine>" is ready for them on githost, saying
     plainly what goes up (what the session's page shows: what the agent was told, what it said and thought, and each tool
     it used with the answer, so what it read and what its commands printed), that known kinds of keys, email addresses
-    and the home folder's name are masked first but a secret, or the person's name in a file, can still get through, who can read
+    and the home folder's name are masked first but a secret, or the person's name in a file, can
+    still get through, who can read
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
+    What a command the person typed themselves with `!` printed doesn't go up, because people sign in to things that
+    way, though the agent read it and may repeat it.
     It also says what githost has already: that a session began there, and the computer's name. It never promises "only
     what this agent did", because words typed into the same conversation from somewhere else can go up with it. After a
     yes, some conversations still stay on the machine (a copied one, one under a data rule, one reopened after stopping
