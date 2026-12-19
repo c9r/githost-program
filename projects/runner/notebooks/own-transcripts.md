@@ -183,6 +183,27 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 - **Open as two agents at once, neither vouches for more** (`fix/transcript-two-agents`, to fold in after the real run):
   each would have vouched for what the other just wrote. It stays so once the second has closed.
 
+### What a real Claude Code showed (2.1.353, 12 made-up conversations against a stand-in githost)
+
+Nothing went up. Ten uploads were refused by Claude Code's privacy plugin for an email address, and the run showed
+three faults of the plugin's own, all of them unseen by its tests because the tests' files held only messages:
+
+- **Claude Code's file is far more than the conversation:** each API request whole, whose session it is, tools, costs.
+  So what leaves is named, never what stays: `user`, `assistant` and `system` lines, and an `attachment` that is a
+  message sent while the agent worked (the page shows those). A type added later stays until someone names it.
+- **A fork wasn't held.** Its file doesn't exist as its session starts, and the history is copied in after. So each new
+  line is looked at before it's vouched for: `derived-from` (unless /clear began it), or a time more than a minute
+  before the session's start, or none, holds the transcript.
+- **/clear and an ordinary quit were held.** A line that never leaves now needs nobody to vouch for it, and what
+  `/clear` itself writes in the new file counts as this session's.
+
+Any email address is masked, not only the person's: telling them apart would mean reading the person's, which Claude
+Code keeps from plugins.
+
+Assumed, for the next run to show: every user, assistant and system line has a `timestamp`; what's written after a quit
+is only lines that never leave. If either is wrong a transcript is held that needn't be, and nothing leaves that shouldn't.
+A fork made within a minute of what it copies is caught only by `derived-from`.
+
 ## Gaps, said as gaps
 
 - **A known limit, unless the real run's lines say who wrote them:** the same conversation open twice at once, the
@@ -223,6 +244,9 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 
 ## Log
 
+- 2026-12-18: the plugin's three faults above fixed on `try/plugin-real-run`; its 127 tests, types and lint pass, and
+  the fork, allowlist and /clear tests each fail with their fix taken out. `tools/transcript-real.ts` now checks each
+  itself and says which line types hold an address. Not run by a real Claude Code yet.
 - 2026-12-18: **the server part is on main, 77ccfa47b3.** On that build, served whole on GitHub's machine, an upload
   nobody has agreed to is refused (`not-chosen`) with no text, a line, and a last line; the transcript reads back as 0
   bytes to its owner and the agent (`tools/transcript-refused.ts`). Merging, main's new count of agents something

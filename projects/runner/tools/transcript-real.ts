@@ -1,6 +1,6 @@
 // githost's plugin sending a transcript from a real Claude Code: does a plain conversation go up, does
-// it go on when it's opened again, and are a fork and one that died mid-turn held? Needs a signed-in
-// Claude Code, so it runs outside the agents' sandbox.
+// it go on when it's opened again or after /clear, are a fork and one that died mid-turn held, and does
+// only the conversation leave? Needs a signed-in Claude Code, so it runs outside the agents' sandbox.
 //
 //   node projects/runner/tools/transcript-real.ts <a clone of githost, on the branch to test>
 //
@@ -49,6 +49,42 @@ const kind = (l: string): string => {
   }
 };
 const kinds = (ls: readonly string[]): string[] => ls.map(kind);
+/** The lines that should go up, as the plugin has it: kept apart from its own code on purpose. */
+const goes = (l: string): boolean => {
+  const o = JSON.parse(l) as Json & { attachment?: Json };
+  return (
+    ["user", "assistant", "system"].includes(String(o.type)) ||
+    (o.type === "attachment" && o.attachment?.type === "queued_command")
+  );
+};
+/** What looks like a person's address, but for how git names a host. */
+const ADDRESS = /(?<![\w.+-])(?!git@)[\w.+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}/i;
+const distinct = (xs: readonly string[]): string[] => [...new Set(xs)];
+/** One conversation's file against what went of it: counts, types and field names only. */
+const went = (id: string, text: string): Json => {
+  const file = linesOf(id);
+  const going = file.filter(goes);
+  const sent = text.split("\n").filter((l) => l !== "");
+  const times = going.map((l) => Date.parse(String((JSON.parse(l) as Json).timestamp)));
+  return {
+    shouldGo: going.length,
+    sentLines: sent.length,
+    sentKinds: distinct(kinds(sent)),
+    notSentAtEnd: kinds(going.slice(sent.length)),
+    keptKinds: distinct(kinds(file.filter((l) => !goes(l)))),
+    withoutTime: distinct(kinds(going.filter((_, i) => Number.isNaN(times[i])))),
+    addressInFile: distinct(kinds(file.filter((l) => ADDRESS.test(l)))),
+    addressSent: distinct(kinds(sent.filter((l) => ADDRESS.test(l)))),
+    // Where it came from, if it says: the names of the line's fields.
+    derivedFrom: file
+      .map((l) => JSON.parse(l) as Json)
+      .filter((o) => o.type === "derived-from")
+      .map((o) => Object.keys(o)),
+    secondsBeforeStart: times.filter((t) => t < (started.get(id) ?? 0)).map((t) => Math.round(((started.get(id) ?? 0) - t) / 1000)),
+  };
+};
+/** When each conversation's Claude Code was first started. */
+const started = new Map<string, number>();
 
 /** githost's side: each Claude Code conversation is a run, and its text is kept as githost would. */
 const runs = new Map<string, { native: string; text: string; final: boolean }>();
@@ -121,6 +157,7 @@ interface How {
 async function claude(name: string, id: string, args: string[], how: How = {}): Promise<void> {
   const { killWhen, say } = how;
   const before = linesOf(id).length;
+  if (!started.has(id)) started.set(id, Date.now());
   atBegin = [];
   const debug = join(dir, `${name}.debug.log`);
   const child = spawn(
@@ -172,35 +209,25 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
   clearInterval(timer);
   const file = linesOf(id);
   const run = [...runs.values()].find((r) => r.native === id);
-  const sent = (run?.text ?? "").split("\n").filter((l) => l !== "");
   const log = existsSync(debug) ? readFileSync(debug, "utf8") : "";
-  const origin = file.map((l) => (JSON.parse(l) as Json).forkedFrom).find((f) => f !== undefined);
   console.log(
     JSON.stringify({
       name,
       exit,
       began: run !== undefined,
-      heldSaid: [...new Set([...log.matchAll(/githost: transcript[^\n"]{0,220}/g)].map((m) => m[0]))],
+      heldSaid: [...new Set([...log.matchAll(/githost: transcript[^\n"]{0,400}/g)].map((m) => m[0]))],
       linesBefore: before,
       fileAtBegin: atBegin,
       fileAfter: kinds(file.slice(before)),
-      sentLines: sent.length,
-      notSentAtEnd: kinds(file.slice(sent.length)),
+      ...went(id, run?.text ?? ""),
       closed: run?.final === true,
       ...(say === undefined ? {} : { answers }),
       // Runs begun for other conversations meanwhile (/clear), with how much of each went.
       others: [...runs]
         .filter(([k, r]) => !runsBefore.has(k) && r.native !== id)
-        .map(([, r]) => {
-          const all = linesOf(r.native);
-          const n = r.text.split("\n").length - 1;
-          return { sentLines: n, notSentAtEnd: kinds(all.slice(n)) };
-        }),
+        .map(([, r]) => went(r.native, r.text)),
       ourSecretSent: (run?.text ?? "").includes(OURS_SECRET),
       theirSecretSent: (run?.text ?? "").includes(THEIRS_SECRET),
-      // A fork's mark, if there is one: the names of its fields.
-      forkedFrom: typeof origin === "object" && origin !== null ? Object.keys(origin) : null,
-      firstLineFields: file[0] === undefined ? [] : Object.keys(JSON.parse(file[0]) as Json),
     }),
   );
 }
@@ -247,6 +274,8 @@ try {
   const c = randomUUID();
   await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
   assert.ok([...runs.values()].every((r) => !r.text.includes(OURS_SECRET)), "a githost token left the machine");
+  assert.ok([...runs.values()].every((r) => r.text.split("\n").every((l) => l === "" || goes(l))), "a line that isn't the conversation's left the machine");
+  assert.ok([...runs.values()].every((r) => !ADDRESS.test(r.text)), "an address left the machine");
 } finally {
   server.closeAllConnections();
   server.close();
