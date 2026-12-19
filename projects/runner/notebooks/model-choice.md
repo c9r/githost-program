@@ -175,3 +175,27 @@ Held to, when it's built (runner-lead):
   once that event exists.
 - Carrying the model in an agent's claims, so a start could read its starter's for free: claims carry no
   authority or settings on purpose, and one fixed read was enough.
+
+## What ran (#235), 2026-12-19
+
+Built on `feat/235-what-ran`, waiting for settings-pages' `choose-model-form` to land first.
+
+- githostd: `harness::ran` reads the end of the conversation file. It takes the newest `assistant` line
+  that isn't a sidechain, whose model isn't `<synthetic>`, and whose `requestRef` names an `api-request`
+  line in the file with `querySource: repl_main_thread`. The model is the one that answered
+  (`message.model`); the effort is the request's `params.output_config.effort`, null where there was none.
+  It's read as a turn ends (the file stopped growing, not in a turn) and as a session goes to sleep, kept
+  on the session, and reported as `ran` in the runner's report only when it changes.
+- The RunnerQueue tells auth a new `ran` the way it tells a new Remote Control link. auth keeps it in
+  `Session.ranModel` and `ranEffort`, and REST and MCP show it as `ran`. Both migrations are an aspect of
+  their own, `ran/1`, because they add columns to other aspects' tables.
+- The stand-in Claude (fake-claude.ts) now writes a request line before each answer, running an unknown
+  effort at medium as 2.1.348 does. The walk renews an agent at `hihg` and reads `effort: "hihg"` with
+  `ran.effort: "medium"`, then renews with `effort: null` to choose none again.
+- Passed on GitHub with strict Clippy and githostd's suite (run 50449923035). The first run failed:
+  auth's Session insert lists every column by position, and two new ones had no value there. Auth's own
+  tests didn't catch it until a start was walked whole, which says the session tests insert sessions some
+  other way.
+
+Not yet: the walk's rows (away.ts keeps only failed runs' logs, and GitHub's log isn't reachable from
+the sandbox), subagents' lines, and real Claude Code on this branch.
