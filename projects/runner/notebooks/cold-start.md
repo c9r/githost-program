@@ -6,8 +6,8 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | On githost main at 514b634e18. Walked on the branch (below); the walk on main itself is running | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes. Then githost.ai, after a deploy with a new engine image |
-| api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
+| #35 stuck CI fails with its cause | The limit is on githost main (514b634e18) and live on githost.ai. Walked on main's code plus `runner/pulse-more` (below): ended failed 82.6 s after it stalled, with a limit of 75 s | Land `runner/pulse-more` and `feat/unisolated-annotation`. On githost.ai: a healthy job quiet for 25 minutes has to pass, and a job that loses its container has to say so |
+| api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
 | #6 cold start | githost `runner/cold-start`: two-phase restore, approved. Walked before its rework: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). Rebuilt on `runner/owed-answers`; its tests there are in GitHub's line | Land third under `crates/githostd`, after model-choice and owed-answers; walk it again; then time a cold start on githost.ai, where the target counts; decide the snapshot row |
 
 ## 2026-12-18: the cold start, before and after
@@ -80,6 +80,14 @@ proxy that stops the checkout's pack after its first bytes.
 - `docker pull` and `docker build` beat the pulse already (they run through the step's output loop). What didn't: downloading,
   zipping and unpacking caches and artifacts, and writing out a checkout's files. `runner/pulse-more` covers these.
 
+Walked again that night on GitHub (fa90a32ad1: main at that point with `runner/pulse-more` and `feat/unisolated-annotation`),
+same limit of 75 s:
+
+- Failed **82.6 s after it stalled**; a plain job beside it ran to success and its log was read back.
+- 40 s of quiet: 1 report said again, **0 rows written, 51 read**. The 2,258 of the first walk didn't come back. Which change took
+  them away wasn't looked into: main had moved a lot in between, and the walk differs too.
+- The 0 is for those 40 s. Last-heard is still written once in 5 minutes.
+
 ## 2026-12-18: what the cold-start walk got wrong at first
 
 - It read only the container's stdout, and githostd's record is on stderr.
@@ -131,6 +139,14 @@ The first version (cd7c650b62) was walked and quick, and still wrong wherever so
 **Not tested:** a disk that really fills during the restore. The code reads os error 28 and the free space; the
 missing-pack test takes the same path from there on. The times in the table above are from before this rework; it hasn't
 been walked since.
+
+## 2026-12-18, night: tests that only passed where I wrote them
+
+- cold-start's container tests passed on GitHub and all six failed here: the agents' sandbox refuses to make a Unix socket, which is
+  where a container's githostd listens. Landed so, anyone running githostd's suite on this machine would have seen six failures. A
+  container now takes `GITHOSTD_HELPER`, as a computer's config file already takes `helper`; githost never sets it.
+- The stop-and-retire test waited for "a take", which an earlier container's takes had already met, so it only allowed 3 s for a new
+  container to start. It passed on a quick machine and failed at a load of 300. It now waits for the jobs to be taken.
 
 ## 2026-12-18, evening: landing on a main that moves
 

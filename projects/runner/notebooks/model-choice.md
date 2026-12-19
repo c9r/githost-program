@@ -10,10 +10,12 @@ schema or a runner's job carried either.
 
 ## Where it stands
 
-Choosing (`runner/model-choice-1`) is reviewed and not on main yet. At 0898bf6458, with main d81d653eb7
-merged, the walk and the auth, mcp and lib suites pass; api has one failure, the retire test main fails too
-(run 50425200239). It lands after stuck-cause, githostd-edge-1 and the daemon fix, with a new Rust run and
-walk on that merge.
+Choosing is on githost main at 56124b5c6b (2026-12-18). The walk, strict Clippy and githostd's suite passed
+together at 1594dbb361 (run 50438317146), and nothing merged from main after that touched githostd or the
+crates it uses. On githost.ai it needs the new agent image, and no person or lead has used it there yet.
+
+Landing took six pushes, because main moved during every check. What worked was finishing the slow checks,
+then fetching, merging, checking only parity and pushing in one command, and type-checking what landed.
 
 After it, in order: `offered-models` (the models and levels a form offers, in lib),
 `fix/container-start-id` (container-test.md), the `account/model` fact with one function that
@@ -25,7 +27,7 @@ agent page's line is agent-page's.
 ## The walk
 
 tests/system/walk-model.ts serves githost, runs githostd with a stand-in for Claude Code that writes down
-what it was given, and starts agents as a person and as a lead from its own session. It passes in full at 4ef9ff98b1:
+what it was given, and starts agents as a person and as a lead from its own session. It passes in full at 1594dbb361:
 
 | Agent | Who chose | Ran on |
 |---|---|---|
