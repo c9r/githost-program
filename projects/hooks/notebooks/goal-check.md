@@ -40,6 +40,9 @@ agent would be offered them, and one that called `turn_rest` would record a rest
   here: a repository sends them straight to the Inbox.
 - **Its index is its own migration** (`waiting/2`, on the review index's table). The read names it, so without it
   `GET /waiting` fails rather than slows. In the aspect that needs it, the two arrive together.
+- **Only an agent's session asks.** The `session` tool says whether its caller is an agent. A null session can't tell:
+  a person and an agent no runner started both have one. Until githost has said so, the session rests. As first written,
+  every stop of a person's waited on a call that always refused them.
 - **The budget's refusal is left alone.** A turn the plugin itself ended for a spent budget isn't nudged.
 - **Which fact it rested on** goes with every rest (`on`), so the "thanks" case can be counted.
 
