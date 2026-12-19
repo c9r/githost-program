@@ -799,8 +799,9 @@ project/platform, measured on githost/githost's shape):
     log. If not, the swap is refused, an error is logged, the list is built again and the rewrite runs again. The old pack
     never left, so its commits read throughout. This comes before the swap and not before the deletion because then
     nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
-    root per swap that goes ahead (to be measured), and can run in pages before the swap's transaction, since anything that
-    changes meanwhile is logged.
+    root per swap that goes ahead (to be measured). It runs in pages before the swap's transaction, since anything that
+    changes meanwhile is logged; in one step it would hold every request to the repository (668 ms at 200,000 refs for the
+    comparison it replaces, githost/program#192).
   - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
     too, and a test holds that. The list keeps which queries it was built from: when a deploy changes them, it's built again,
     since rows that were already there were never logged.
