@@ -1,8 +1,10 @@
 # Removing what MECHANISMS.md §9 replaces (secrets-fold, 2026-12-18)
 
-Goal: one way to give githost a secret, GitHub's. ClaudeKey, the keys object's saved keys and gifts, KeyAsk, the old
-ClaudeLogin store and the CLAUDE_KEYS Worker secret leave githost main, and a person's Claude sign-in is their user
-Codespaces secret.
+Goal: ClaudeKey, the old ClaudeLogin store and the CLAUDE_LOGIN and CLAUDE_KEYS Worker secrets leave githost main. An
+agent starts on its person's Claude sign-in, kept as their user Codespaces secret, from the API and from the agent page's
+Start form. No account on githost.ai loses a login to it.
+
+Saved keys, giving one to a chosen agent, and KeyAsk stay as they are.
 
 ## The rule for a removal
 
@@ -15,12 +17,15 @@ commit, because dropped data can't be brought back.
 | What | Replaced by | State |
 |---|---|---|
 | Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `proposal/secrets-fold/2`, its tests pass. Lands once it is known that no account has its only login in ClaudeLogin, since a deploy drops the table. The local walk is in the queue |
-| ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, what a model call prefers, and with `proposal/secrets-fold/3` what a start goes by | Waits for /3 and a Codespaces secrets page, both on main and used |
-| Saved keys and gifts | Held-back secrets | Waits for the held-back walk on a real machine, for a repository's export to carry its Codespaces secrets (secrets-held/5), and for existing saved keys to be moved into held-back secrets, which is ours. The mirror's token must keep working through it |
-| KeyAsk | An agent asks in words, mentioning whoever may set the secret, with a link that opens the form prefilled; setting it replies on the thread | Waits for both of those to be used. Parts of its removal are on `proposal/secrets-fold/1` |
+| ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, what a model call prefers, and with `proposal/secrets-fold/3` what a start goes by | Being built on `proposal/secrets-fold/4`, stacked on /3 and /2. Lands once /3 and a Codespaces secrets page are on main and used, and once no account depends on its old key alone (counts asked for). Its migration `claude/0005-no-key` drops ClaudeKey, and nothing moves a key: only the engine could open one, so an account sets its secret first |
 | The lease on REMOTE_CONTROL_CREDENTIALS_JSON | Refresh at the egress (secrets-held) | Stays until then |
 
 Settings › Mirror stays.
+
+**No login lost.** Two counts on githost.ai decide it, before any deploy that has the migrations: accounts with a row in
+ClaudeLogin and no REMOTE_CONTROL_CREDENTIALS_JSON secret (/2), and accounts whose agents run on a ClaudeKey row or on
+the operator's token, with no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret (/4). Each has to be zero. Nothing moves
+either one for an account: it sets its secret first.
 
 ## A start goes by the secret (/3)
 
@@ -39,8 +44,43 @@ in githost's container. It now asks the owner's keys object.
 - **Refusals name ANTHROPIC_API_KEY**, since only a site administrator may set CLAUDE_CODE_OAUTH_TOKEN.
 - **Deploy order is unchanged:** KeysDomain lives in repo, which auth already binds, so repo goes first.
 
-The start form (`StartForm.astro`, `start.ts`) still judges by the old key and asks for one. It changes with
-ClaudeKey's removal.
+The start form (`StartForm.astro`, `start.ts`) still judges by the old key and asks for one. `fix/start-form-secret`
+changes it.
+
+## ClaudeKey's removal (/4)
+
+- **auth** keeps no key: the claude aspect's routes `/claude-key` go, `claude/0005-no-key` drops the table, and
+  CLAUDE_PUBLIC_KEYS, CLAUDE_API and CLAUDE_TOKEN_ACCOUNT go from its settings. `/claude/spend` says only whether the
+  agent may call, with `noKey`, the words for when no credential is kept. A start asks only the keys object.
+- **The engine** opens only a Codespaces secret, under KEYS_PRIVATE_KEYS. CLAUDE_KEYS and the operator's CLAUDE_TOKEN
+  go. Saved keys never used the Claude ring, so nothing else depended on it.
+- **api's** `/api/v3/{user,orgs}/claude-key` go. The model call refuses with auth's `noKey` or `notForAgent`.
+- **The pages:** `GET /claude` (new, 2 calls) tells a page whether this githost runs containers and, for an agent,
+  whether a start there would go. The start form no longer takes a key: with none kept it links to the secret's
+  form, prefilled (ANTHROPIC_API_KEY, held back to api.anthropic.com), in a new tab so what's typed stays. One not
+  for the agent is named, with a link to choose it. Where agents run links to the same form, and each page makes one
+  call fewer.
+- **Tests:** auth (claude, runner, session, claude-login, start-secrets, fixtures), the engine's container and egress
+  tests, and api's pass on one GitHub machine (2026-12-18).
+- **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
+- **Not yet:** rebasing onto `fix/start-form-secret`, and squashing its commits into one.
+
+### Landing order
+
+1. /3 with `fix/start-on-githost`: a start on the secret works through the API, and the form is as it was.
+2. secrets-pages/1, once walked.
+3. `fix/start-form-secret`, right after the pages and in the same deploy. Without them, someone with no credential would
+   get a dead link where today they can paste a key and start.
+
+### Walk of the form, before it lands
+
+On a running githost, secrets-pages/1 with `fix/start-form-secret` on top, so its links are followed for real:
+
+- **Kept:** it starts, with no key asked for.
+- **Not for this agent:** it names the secret, and the link opens that secret's "Which of your agents".
+- **Neither:** type a message, an issue and an amount; follow the link; set the secret in the other tab; come back. What
+  was typed is still there, and Start works without a reload. From the code it should: the start decides afresh and
+  doesn't go by what the form was drawn with.
 
 ### Walk on githost.ai
 
@@ -50,7 +90,8 @@ account is a site administrator's. Nothing here may bill an API key.
 
 1. `gh secret set CLAUDE_CODE_OAUTH_TOKEN --user`, value on stdin. `GET /user/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN`
    says `agents: all` and `held_back` to api.anthropic.com.
-2. Start an agent with `"runner": "githost"`. It starts, and answers a message.
+2. Start an agent with `"runner": "githost"`. It starts, and answers a message. Start it from the agent's
+   page (needs `fix/start-form-secret`), then once through the API (needs `fix/start-on-githost`).
 3. Start another with `runner` left out. It starts in its own container.
 4. In the first agent's session, print its environment: the value isn't in it.
 5. `PUT …/CLAUDE_CODE_OAUTH_TOKEN/agents` with only the second agent. The first agent's next model call is refused,
@@ -59,7 +100,26 @@ account is a site administrator's. Nothing here may bill an API key.
 7. Choose the first agent again. It starts and answers.
 8. Delete the secret. A start says there's no Claude credential and which secret to set.
 
+## The old login store's removal (/2), walked
+
+`secrets-walk/login-secret.ts` on a GitHub machine, 2026-12-18, against /2.
+
+- **Holds:** an account with rows put back in the old login tables migrates and opens; she's still signed in, her secret
+  is still listed, the old tables are gone, the migration is recorded once, and no other table lost a row. gh sets and
+  lists the secret, the removed routes answer as routes that never existed, and the value turns up nowhere.
+- **Not shown yet:** that the secret does the whole job. No agent started, because the API refused `"runner": "githost"`,
+  so a container given the login, a second one held off it, and one given it after the upgrade all failed. "A stopped
+  agent's container is refused it" passed, but proves nothing without a start.
+- **Next:** the same walk with `fix/start-on-githost` under it. /2 doesn't land before that passes.
+
 ## Found
+
+- The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
+  account object takes it. `fix/start-on-githost` accepts it, with a test not run yet.
+- On main the agent page's start form knows only the old Claude key, so it asks someone whose credential is the secret to
+  paste an API key. `fix/start-form-secret` (on /3) has the form ask auth what the start asks (`GET /claude?agent=`) and
+  take no key itself. It came out of /4 because /4 waits for /3's walk, and people start agents from that page. Its links
+  go to secrets-pages/1's pages, so that lands first. Not typechecked or tested yet.
 
 - CLAUDE_LOGIN has no reader in main's code. If gh-engine still has it as a Worker secret, it can be deleted.
 - `claude/0004-no-login` is destructive: the rollback floor moves to its commit once it has held.
