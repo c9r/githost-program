@@ -1499,7 +1499,8 @@ owners it left out, and the page's first line says so and doesn't say all is wel
      branch that failed before then, and has had no push since, would show as not known.
    - The value goes to the owner's Tenant, on the repository's row, only when it or the title it shows changes. Home reads
      it with the repositories' names, so it's no call of its own, for the repositories its orders and goals name, at most 20.
-   - **As landed** (githost main c63f434e46, not deployed yet): a check that changes nothing reads 6 rows and writes none.
+   - **As built, not on main:** it was taken off main before a deploy, and comes back as one change with the links fix below
+     once its figures are in. Neither of its migrations has run anywhere. A check that changes nothing reads 6 rows and writes none.
      Passing needs at least one check that succeeded. The quiet repositories' one-time pass is the Tenant's existing paged
      pass, which runs when something wakes the Tenant; until then the value reads "not known yet". The 30-minute notice
      is next.
@@ -1509,8 +1510,7 @@ owners it left out, and the page's first line says so and doesn't say all is wel
      match writes 1. An issue naming a failed commit older than the newest 20 isn't found.
    - **Turning writes nothing to the links.** They're kept, and "who's on it" reads only those written since it turned.
      The Repo keeps the 50 newest links, so a new one past 50 removes the oldest, and earlier stretches' links go first.
-     Only a switch to another default branch clears them, at most 50 rows. (As landed, turning deleted the links, up to
-     50; the fix lands before the next deploy.)
+     Only a switch to another default branch clears them, at most 50 rows.
 4. **What's ready for them** is an offer: a few things worth opening, from two places.
    - **What someone meant for them:** Notifications' asked-of-you set (§6), which is a review request (by name, by team,
      or as a code owner), a mention, an assignment, a run to approve or a key. githost doesn't work out that someone is
