@@ -628,9 +628,36 @@ scans on the live code. Then the roots log's code starts on the same data. Round
   live keys out). The engine's forget lifts the tombstone of a key that the live list holds. A
   rewrite's forget never names a live key, so only a put-back does. That keeps the grant's shape
   and digest. An engine from before it keeps the tombstone, so put back only once its image is
-  out.
+  out. (Replaced by an explicit two-step put-back; see the next section.)
 - **On main merged in (packs migrations renumbered to 21 and 22 after receive-staged took 20),
   the walk passed whole:** the first replacement waited its day, four rewrites swapped and were
   kept, and the mirror clone was clean (0 of 522 kept refs and pull heads missing). The pack put
   back was scanned and rewritten again with no error, and there was 1 cover in the minute after a
   clone.
+
+## architect's two changes before selfhost-lead reads it (2026-12-19)
+
+- **The guard's allowance for what only hidden roots reach is narrower.** It now applies only to a
+  pack listed hidden at the update: pack_guard's `only_hidden` is that pack's bytes, and null for
+  any other pack. A visible pack whose rewrite drops what only kept tips, drafts, decisions or the
+  merge queue reached keeps the ordinary comparison (unreachable at the last scan, plus max(1 MiB,
+  a tenth)), so it's held for a person. That loses nothing the walk needed: the four packs it held
+  were all listed hidden. reclaim.test.ts has a test for each side.
+- **Put-back no longer depends on deploy order.** The first fix (the forget list lifting the
+  tombstone of a live key) quietly did nothing under an older engine, and the pack would be listed
+  while the engine refused it. Now putting back has two steps. The Repo records the key as being put
+  back (pack_work 'reviving') and stops clean-up with that reason, and a must-not-be-lost
+  packs/revive message calls the engine's new /revive route (job grant, keys only under the
+  repository, one Container call to its /forget with a `revive` list). The engine answers which
+  tombstones it lifted, and lists the key again if it was asked again after a lost answer. The
+  pack is listed only when its key is in that answer. Otherwise it waits, and the message is tried
+  again after 1, 2, 4… minutes, up to an hour. Restart is refused while anything is being put back.
+  An engine from before /revive answers 404, and nothing is listed.
+- **Covers stop asking again on every clone.** A serving rest's clones asked for the next one
+  whenever the last was older than its due time, including while that one was running, and with a
+  pack that failed every job it was asked for on each clone. renewDue now asks at most once in five
+  minutes after the last rest started, and never after a failed one until a job succeeds. Before the
+  put-back fix, that was 42 covers in the minute after a clone.
+
+Assumption I haven't checked: no repository on githost.ai has anything to put back. The first
+replacement waits a day after the update, so there's nothing for a week's keep to hold yet.
