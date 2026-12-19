@@ -13,6 +13,7 @@ statuses are on the [roadmap](https://githost.ai/orgs/githost/projects/3). This 
 | githost/program#111 Projects | #457 to #459 |
 | githost/program#393 What agents say they're doing | #455, #456 |
 | githost/program#394 Codespaces, with runner | codespaces: an agent's start reads devcontainer.json; the API follows |
+| githost/githost#256 Watch a repository's agents at work | #260 to #263; #263 first |
 | githost/githost#157 Home | #218 |
 | githost/githost#158 Issues that block other issues | #185, #187, #189 |
 | githost/githost#159 What you give an agent is all it can reach | #191, #193, #194, #196, #198 |
@@ -24,6 +25,11 @@ statuses are on the [roadmap](https://githost.ai/orgs/githost/projects/3). This 
 The wiki, Projects with the roadmap, and the agents page come first. If one of them needs something, it's helped first;
 nothing else stops for them.
 
+**Who can read what agents say** comes before anything else on githost/githost#256. Statuses about a repository are for
+people with a role there, until an administrator makes them public (#263, agents-routes; machine-page has the switch).
+Nobody turns it on anywhere until a status that names a second repository needs both to have it on. It's to be on for
+githost/githost and off for githost/program.
+
 A new piece goes in githost/githost. A sub-issue has to be in its parent's repository, so one under a githost/program
 line starts as a checklist line on the parent and is made an issue with `promote`. An issue opened directly in
 githost/program is saved as a file, and a file can't go on a Project. Few of platform's workers have accounts on
@@ -32,8 +38,8 @@ githost.ai, so the body says who's on it.
 **Old issues:** open-issues.md judges each open issue against main (issue-triage): the first 54 are done, 131 of
 githost/program's are left. An issue that asks to be used live before closing stays open until that's recorded.
 
-**Not on the roadmap, and nobody on them:** parity's account and organization rows, administrators' memberships, a thread's
-subscription, and search by `user:` and `org:` (parity-ledger.md).
+**Not on the roadmap:** parity's account and organization rows have nobody on them. Reading a thread's subscription is
+parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team api-green's (parity-ledger.md).
 
 ## What holds other work up
 - **The queue change** (floor-queue, githost/githost#208) goes first. The one event log (events-log, #201) is built on
@@ -43,7 +49,6 @@ subscription, and search by `user:` and `org:` (parity-ledger.md).
   `MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
 - **Schedules outlive the agent that last changed them** (agent-life, `retired-schedules`). Until it's live, a scheduled
   workflow stops for good when that agent retires, so don't retire an agent whose workflow runs on a schedule.
-- **A repository that has a wiki shouldn't be deleted on githost.ai** until d76c0cac9b or later is live there.
 - **Projects and statuses aren't in any backup yet** (backup-proof). First comes a test that fails on a table nobody has
   listed as backed up or left out.
 - **Clean-up of stored code** (pack-upkeep, #210) waits for a net: a replaced pack stays until the list of roots has been
@@ -58,7 +63,10 @@ subscription, and search by `user:` and `org:` (parity-ledger.md).
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (projects-api, after githost/program#459).
 - An unread notification keeps a comment's old words after an edit (delivery).
-- land.ts can be starved: main moves during every recheck, and all of tests/ counts as one part (gate-green).
+- Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
+  (decisions-out, with githost/githost#248).
+- An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
+- A session that runs but isn't getting its messages tells nobody (agent-life, after that one).
 
 ## What the new Home page reads
 Home (projects/product/home.md) reads kept totals, so it costs the same for 2 agents or 500 (MECHANISMS.md "Home").
