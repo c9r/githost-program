@@ -259,3 +259,30 @@ waits for a real turn there, which runs on the owner's own Claude secret, the ow
 - **Gap lead found:** GET on that path answered 405, so the choice couldn't be read back on its own.
   `feat/232-read-choice` adds `GET /api/v3/users/<agent>/model` (auth `GET /session/model`, for whoever may
   read its sessions, declared at 10 rows read, not yet measured).
+
+## The cap built (#236), 2026-12-19
+
+On branch feat/236-model-limit, sent for review, not landed yet. How runner-lead's four gaps were closed:
+
+1. **Every way an agent chooses.** Start, renew and a mod's start all go through `startAs`, which
+   checks the choice it would run on (the body's, else what's chosen already) against the starter's
+   grant. The check runs first, before any other refusal, and again in the transaction for a choice
+   made meanwhile. The agent's `PUT …/model` reads its grant (`grantAt`, 1) and checks inside the
+   transaction, so a refusal changes nothing. A person's start and choice are never held.
+2. **Aliases.** Names are matched exactly (`choiceBeyond`), so `sonnet` under a cap is 403, naming
+   the list.
+3. **When it's judged.** At every start, by the grant as read then (`requireStartsAgents` now returns
+   it, so this costs no new subrequest). A wake carries on, and a running session keeps what it has.
+4. **Unknown effort words** are refused under a cap (`effortWithin`).
+
+What's filled in later: the starter's limit is kept on `SessionPrepare` (`limitModels`,
+`limitEffort`; migration aspect `model-limit`, since it adds to session's table). After `fillRunsOn`,
+`requireFilledWithin` throws a 403, which `failPrepare` turns into `failed: <login>'s grant doesn't let
+it start agents on this: model: … (yours: …)`. Nothing is queued.
+
+Found while building: a lead whose person capped it can make workers only inside the cap. That's
+the person's-choice rule, and it's right; the first tests forgot it. Repo's grant parser
+(reach-grant.ts) ignores fields it doesn't know, so a capped grant still reads at the Tenant. I
+checked this because a strict parser would have read it as "unreadable" and locked the agent out.
+
+Not done: a sentence on the agent page. That page doesn't show the grant at all yet.
