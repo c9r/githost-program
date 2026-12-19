@@ -125,3 +125,31 @@ Each lands on main by platform-head; rows per use measured with the `rows` suite
   isn't a widening anyone relies on: today they only narrow where other sources give less than write.
 - That an anchor's rows are the right conversion for chain-inherited agents (the chain's lowest is usually the
   anchor's own role, since agents below rarely hold their own).
+
+## The trial run before access-1's rule decides (design, 2026-12-18; nothing written yet)
+
+The old rule keeps deciding. Each Tenant compares the two once and logs counts, and the new rule lands after
+every Tenant has reported and none differs.
+
+- **What's compared:** in one transaction, the roles by today's rule, then the real migration's own text, then the
+  roles by the new rule, then a rollback. A SELECT that works the new rule out from the old tables would need no
+  rollback (floor-schema's suggestion), but it would test a second version of the conversion, not the one that ships.
+- **The migration is run with `sql.exec`, never `schema.build()`:** that remembers "current" in memory, and a
+  rollback doesn't undo it, so the object would go on without its tables. To test first: that the rollback
+  leaves the tables, their rows and `_migrations` as they were.
+- **The limit is on rows and pairs, not time:** a Durable Object's clock doesn't move while its code computes, so
+  it can't stop its own pass. A large Tenant takes several passes, each with a cursor.
+- **Reaching Tenants nobody visits:** the archived fill-in doesn't (it resumes when something wakes the Tenant).
+  No script can ask a Tenant either (live-ops). auth's every-minute cron already sweeps in fixed pages, so it can
+  ask a fixed few Tenants a run, from the shared directory in id order, on a service purpose of its own that
+  answers counts only. Unchecked: the calls a run would then make, and where its cursor is kept.
+- **It goes with the old rule.** The route, the purpose and the cron's step are removed together.
+
+## Two rules settled in reviews (2026-12-18)
+
+- **A devcontainer.json isn't applied on a fork,** nor where the agent's owner doesn't own the repository: a fork
+  belongs to the agent's owner while its file is the upstream's, so its commands would be a stranger's. Asked of
+  codespaces; their branch has the owner half.
+- **A retired agent's schedules carry on** (agent-life's plan): the run has the repository's token and secrets and
+  none of the agent's authority. Stopped before it retired, or revoked after, still refuses. A role taken away
+  before it retired doesn't stop them, as today: the schedule is the repository's file.
