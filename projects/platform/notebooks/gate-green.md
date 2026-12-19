@@ -412,3 +412,27 @@ server code. The web app reaches it over a service binding, which the import gra
 - What still isn't caught at the change: apps/api, apps/repo and packages/rest route code the pages reach over HTTP.
   Those are covered by web-watch's whole run on main every three hours, with failures sent to the pages' owners. If
   they break main often, they get the same rule.
+
+## 2026-12-19: web watch on 11f830a775, and docs.test from either side
+
+**Web watch (run 50484145961, main 11f830a775): one failure, already in hand.** subrequests' "never requested:
+[owner]/[repo]/upload/file.ts" belongs to repo-actions (#286's page). Their fix requests it at its worst case and lands once its
+whole web run passes, and it's on web-reds.json, so land.ts lets it through. Nothing new to send. The page map differed in 3
+pages and landed at 04eccef281. comment-author's "ada-helper's activity: not caught up after 15 s" didn't fail here, so
+it's theirs or a flake.
+
+**Other reds on main this round, all sent on:**
+- rows-declared on TenantDomain GET /reach/compare is access-set's 67425a4cdd.
+- auth org-agents "can't outlast it" is access-set's test, which still expected what agent-life's refusal now refuses.
+  access-set is landing both.
+- GET /fields/:id/use rows: project-tools' fix, landed by hand at cd3bcecf5f. While merging it I renamed a private
+  `used()` in project-fields.ts to `readUse()`, since main's version and the branch's collided.
+- docs.test "every /api route the docs name is one api serves": docs/api/codespaces.md named POST /users/{agent}/stop,
+  which plat-retire's 157f1d3365 removed. Fixed at 11f830a775.
+
+**Decided: check.ts runs apps/web's docs.test for every change, and apps/mcp's for any change to docs/ (3860fddb6a).**
+- Why: a doc and the routes or tools it names can break from either side. Before this, a docs change ran no tests, and an
+  api change didn't reach docs.test through imports. 157f1d3365 dropped a route the docs named, and main went red past every check.
+- Cost: the web suite is 93 tests under node --test, about 7 s with pnpm's start-up, so it isn't worth narrowing.
+- mcp's suite is vitest in workerd, slower to start. Bearing already finds it for apps/mcp's own changes, so docs/ is
+  the only side that was missing.
