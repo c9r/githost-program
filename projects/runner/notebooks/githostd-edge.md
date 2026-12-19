@@ -5,10 +5,11 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Where it stands
 
-- Branch `runner/githostd-edge-1` on githost (:7711), not landed. The walk is tests/runner/githostd-edge.ts: a counting
+- Branch `runner/githostd-edge-1` on githost (:7711), ready at ceb9df4b8d: suite and walk passed, code read by
+  runner-lead. Not landed: land.ts's Rust check builds on the shared machine, whose disk is nearly full. The walk is tests/runner/githostd-edge.ts: a counting
   serve:system, githostd native, and the fake `claude` with two new script fields (`busyLines`, `answer`). It checks
-  transcript uploads, an idle runner sending no report, the budget hold, the limit hold and its wake at the reset, and
-  a renewal githostd hasn't answered. It prints rows per use, by route.
+  transcript uploads, an idle runner sending no report, the budget hold and funding as its wake, the limit hold and its
+  wake at the reset or a minute later if that has passed, and a renewal githostd hasn't answered. It prints rows per use, by route.
 - **First walk (2026-12-18, GitHub's Linux machine): four of four checks failed.** Two were the check's own mistake, one
   was a missing record in githostd, and one is a gap in githost's server:
   - transcript: with no `watched` from githost, the live view's first upload goes at once, then every 30 s;
@@ -45,8 +46,29 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
   The harness is a fake, so this shows githostd and githost, not how Claude Code itself ends a turn. The upload's rows
   (3, and 4 for a session's first) are the server's, which this branch doesn't change; agent-life has them.
-- Until `platform/codespaces-2` lands (it sets `idle_timeout_minutes`, 0 under Remote Control), a Remote Control session
-  still sleeps at the default, as on main. The two merge clean and the field matches.
+- **Fourth walk (2026-12-18, GitHub's Linux machine, ceb9df4b8d): all six passed**, with githostd's own suite (106 unit,
+  22 end to end). Funding alone woke the agent the gateway had refused; the one whose reset had passed was woken 60 s
+  after it slept.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 138 | 55,129 | 360 |
+  | idle runner, 30 s | 3 | 584 | 1 |
+  | wake, a turn held at the budget, asleep | 51 | 15,978 | 174 |
+  | wake, a turn ended on a limit, asleep | 62 | 20,906 | 158 |
+  | renewal answered: old ended, new running | 50 | 21,197 | 270 |
+
+  Against the third walk, by route:
+  - Budget hold, 23 more written: a sleep with a reason has its maker told (Inbox `/deliver`, 16) where one without
+    tells the agent's inbox it's asleep (`/asleep` and an alarm, 9), and the account and tenant write 16 more. That's how
+    main treats a sleep with a reason, and what finding it again on funding costs today.
+  - Renewal, 61 more: 42 are the account's alarm, which ran twice in the window instead of once. What it did the second
+    time isn't traced.
+- **Remote Control** waits on codespaces' `remote-control-stays-up`, which sets `idle_timeout_minutes` to 0 under it.
+  Until that's on main, such a session still sleeps at the default. It lands after this branch and after codespaces'
+  walk of the two in a real container: idle past the timeout it stays up, the same agent without Remote Control sleeps
+  and its container stops, and a stop lets the container go. By reading, 0 can't keep a container whose session has
+  ended: its exit looks at what's running and never at the timeout. The Claude app reaching the agent needs a real login.
 - `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
 
 ## Decisions
