@@ -306,6 +306,14 @@ Three branches, each on top of the one before, in the order they land. None has 
   - **No flag or migration:** nothing on main stores an issue's title as a sentence. The title is looked up when a
     page is shown, and only for a viewer who reads the issue.
 
+- **An organization's agent lists its own agents (githost main 94f48c5f5c).** On githost.ai, /agents answered 500 to an
+  agent signed in through its browser link (whats-new). GET /user/agents?sort=status reads the owner's listing with
+  creator=itself. An organization's Tenant ran requireInside, and an agent whose grant names only some repositories
+  isn't inside, so it got 404, which readSpoke rethrows. Now the listing's `ownOnly` lets in an agent of this Tenant
+  asking for exactly one of creator=itself or below=itself. Rows' `reads` still judge words, goal and machine, and the
+  team or another agent's stay 404. access-set was second reader. team-pages also makes the page answer any 404
+  cleanly.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
