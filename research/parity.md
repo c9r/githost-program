@@ -42,7 +42,8 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| An organization's invitation didn't reach the person invited. Told to them on main since `931a75128c`, not used by the audit yet; the organizations page still doesn't show it | accounts.md | access-set; settings-pages for the page |
+| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
+| An organization's invitation doesn't reach the person invited, in Notifications or the Inbox. A fix landed at `931a75128c`, and at `348f41ea5b` it still didn't arrive | accounts.md | access-set |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
@@ -60,12 +61,11 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
 | **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
-| **Pull requests:** an administrator the branch's rule doesn't include is told "All requirements are met" when they aren't, and isn't offered Update branch | work-pages |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
-| **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
-| **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
+| **Repositories:** editing, creating and uploading files work at `348f41ea5b`; a new Markdown file has no Preview (fixed on a branch) | repo-actions |
+| **Repositories:** releases from the page (built, not landed), a fork's page, moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
 | **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
