@@ -641,7 +641,7 @@ repositories only as above (collaborator roles and one "all of <owner>'s" row, n
 count is the owner's repository count, which the directory keeps, when the agent holds "all", less the repositories it's
 excepted from, plus its roles in repositories "all" doesn't cover. Without "all", it's the number of its roles. Each part
 is a counter on the agent's row, moved by the act that changes it. A withdrawal from a subtree reaches each agent below in
-pages already, and moves its counter there. A ±1 count drifts without anyone seeing it, so the full count stays in the
+pages already, and moves its counter there; until its last page, the count may run ahead by what's left, which a list can show. A ±1 count drifts without anyone seeing it, so the full count stays in the
 tests as the check: a randomized run compares the two after every step. It's built on the access rows access-1 and
 access-2 leave, not on today's team paths.
 
