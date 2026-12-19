@@ -74,6 +74,11 @@ account has:
 - 2026-12-19, after 89092db493: a token's account id must be one an account can have (at most 2^53 - 1, as ids are
   JavaScript numbers). Pushed beside a real-shaped token in one file, a value with a larger id isn't taken for a token,
   and the push is refused naming only the real-shaped one (`keys.env:2`), so it's revoked.
+  Why it mattered: the engine took any account id of up to 16 digits, but the Repo's engine client refuses an answer
+  naming an id past 2^53 - 1. A push holding such a value beside a real token was answered with a 502, not GH013, and
+  the real token's revocation was never queued (nothing landed, but the token stayed live). Found while tracing the
+  let-through path for review; fixed in the engine (`leaked.rs` `MAX_ACCOUNT`) at ff9f0e9766, with a test pushing
+  both in one file.
 
 ## Next
 
