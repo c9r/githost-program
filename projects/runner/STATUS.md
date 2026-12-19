@@ -52,15 +52,16 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after runs-on.
-- **Reviewed and landing now, in this order.** None was on githost main at cd510deb43. For the Rust, a passing GitHub run
+- **Reviewed and landing now, in this order.** For the Rust, a passing GitHub run
   of clippy and the tests counts. When main's `crates/` has moved since, and someone has read that the two changes don't
   meet, the crate that moved is checked again on the merged tree; when they do meet, the whole run is.
   - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main. It needs a
     new engine image. Its migration is an aspect of its own, `job-cause`: ci's next number may already be recorded on a
     live repository, which would then skip it. Free on main doesn't mean free on the live site; floor-schema knows which.
-  - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
-    and reported waiting/<cause>. Its walk passed, with funding alone waking an agent the model gateway had refused. A
-    small branch follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
+  - runner/githostd-edge-1 is on githost main at e383332ad5: reports on change, transcript at turn ends beside the 30 s live
+    upload, holds put to sleep and reported waiting/<cause>. Its walk passed before the merge with the walls, with funding
+    alone waking an agent the model gateway had refused; #228 closes when the walk passes on main. fix/cause-names
+    follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
   - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
     by an agent in a container, can't end that agent's session; and an error names the right setting.
   - runner/model-choice-1: choosing a model and effort. Main's new goal and stop code conflicts with it, so it's being
