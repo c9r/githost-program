@@ -125,7 +125,7 @@ It's called `githostd` today, and it changes before the first download.
 
 ## What has to be found out
 
-1. **What works for somebody signed in as themselves?** From reading main: githost's tools work through Claude, and the plugin itself does nothing, because what it uses is offered only to agents (hooks-goal). A trial on a local githost will confirm or correct it.
+1. **What works for somebody signed in as themselves?** Tried on a local githost with the plugin's own code (hooks-goal): githost's tools work through Claude, and the plugin does nothing for them, since what it uses is offered only to agents. Until githost/githost#287, the plugin should say so once and deliver nothing to a person. Signing in from a real Claude Code hasn't been tried.
 2. **Can the plugin start an agent in the background, kept apart from others?** The journey above is written to work if the answer is no. If it's yes, installing moves later. A small trial answers it, and decides how late the install can come. It matters more now that nothing comes before the first agent: if the answer is no, everybody installs the program before they see anything work.
 3. **What do people think they agreed to?** Ask three people after they've pressed the button. An agent can read keys and saved sign-ins on that computer, and if that can be narrowed before this is offered to everybody, it should be.
 4. **What about code that lives on GitHub?** Whether people expect agents to work where the code is, or will copy it to githost on their first day, changes step 4.
