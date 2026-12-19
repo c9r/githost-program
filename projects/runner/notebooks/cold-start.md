@@ -8,7 +8,7 @@
 |---|---|---|
 | #35 stuck CI fails with its cause | On githost main at 514b634e18. Walked on the branch (below); the walk on main itself is running | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes. Then githost.ai, after a deploy with a new engine image |
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
-| #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. Walked: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). In review | Land, then measure on githost.ai, where the target counts; decide the snapshot row |
+| #6 cold start | githost `runner/cold-start`: two-phase restore, approved. Walked before its rework: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). Rebuilt on `runner/owed-answers`; its tests there are in GitHub's line | Land third under `crates/githostd`, after model-choice and owed-answers; walk it again; then time a cold start on githost.ai, where the target counts; decide the snapshot row |
 
 ## 2026-12-18: the cold start, before and after
 
@@ -144,6 +144,12 @@ Things that cost time:
 - **A job that stops must not be answered.** An end cut off as its container stopped said `ok: false`, "for the next container".
   githost takes any answer as the last: the agent would have been retired, and its saved folder deleted 30 days later with its
   unpushed work. runner-lead found it by reading `finish`; I had assumed a failed answer is asked again.
+
+- **A branch merged into mine "because it lands first" stayed in my history when the order changed.** `runner/stuck-cause` and
+  `runner/cold-start` both carried model-choice that way; only conflicts in files I never touched showed it in the second. Before landing,
+  `git diff --stat origin/main HEAD` should list only your own files. cold-start was rebuilt from its own commits.
+
+`feat/job-exit-reason` landed too (088752b6fe). Not seen on a real container yet: that takes githost.ai, after a deploy.
 
 ## 2026-12-18, evening: landing order
 
