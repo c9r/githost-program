@@ -262,3 +262,69 @@ supervisors calling goals met is how the program judges work.
   retired agent's Inbox passed on only what was addressed to it. Branch `retired-schedules` passes it to whoever stands in.
 - **State:** `asleep-says-why`, `goal-listing` with `one-causes-table`, and `retired-schedules` are pushed and waiting for
   GitHub's machines. None has passed yet, and none has been looked at on a running githost.
+
+## An agent that runs but isn't getting its messages: telling someone (2026-12-18; designed, not built)
+
+Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes after `one-causes-table` and
+`retired-schedules`. Read from the code on main; nothing here has been run.
+
+- **When:** setting the mark queues a look for later at the agent's own Account. If the mark has cleared by then, nothing is
+  sent. The wait should come from how long these last, which isn't kept: clearing the mark erases its time. 10 minutes is a
+  guess until it's measured. The mark itself can be a minute early once delivery's `an-idle-listen-writes-nothing` is in.
+- **Who:** the supervisor if it's getting messages, else the next one up, one call a hop, ending with the person. Asleep counts
+  as getting them, except when it's out of budget or waiting on a Claude limit, and only if the line wakes it (below).
+- **How:** auth's `tellAbout`, aimed at the account reached. `NoticeOps.record` is for the payer. For a person, its `fold`
+  gathers one incident's lines into one thread that counts the agents (`foldNotice`), so there's nothing to build for that. The
+  incident has to be an id the forty share: the cause and a time window. Agents either side of a window's edge make two lines.
+- **`tellAbout` as it stands isn't enough, in two ways:**
+  - Every line it sends an agent has the reason `state_change`, whose tier is `in_it`, and only `ready_for_you` wakes
+    (github-shapes, `wakes`). A sleeping supervisor sees it at its next turn. That's also so today for a report that ended
+    unasked or couldn't start.
+  - A delivery that fails is logged and let go. This line is the only word anyone gets, so it needs a retry, with an event key
+    that stays the same (from `unheardAt`, not the time of sending).
+- **Renewing** starts a fresh session on the same runner. Reading suggests it helps when the session stopped listening and
+  not when its runner is gone. Test both before the words promise it. On a person's own machine the words must differ.
+
+**Settled since (platform-head, delivery):**
+- A line that needs someone to act wakes the supervisor: ended unasked, couldn't start, wake refused, not getting messages.
+  To an agent it goes with the existing reason `delegated`, which is ready-for-you and settles in 2 seconds. `resumed` and
+  `waiting` stay `state_change`. A person's stay `account`. Nobody knows of a reason these were left not waking.
+- A lost machine should cost each supervisor one wake, however many reports were on it. Lines that settle together make one
+  wake; one that settles later can make another, a minute or more after. Test reports ending at once, and over some minutes.
+- No logs kept how long sessions go unheard. Branch `unheard-lengths` logs the length as the mark clears, and whether a listen
+  or a change of state cleared it. live-ops will send the spread once it has been live a while.
+
+## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; none fixed yet)
+
+Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts in research/parity/exercise on `audit/parity`.
+1. A canceled agent isn't woken by the next message, though three docs and `cancel_session`'s answer say it is. wakeCheck looks
+   only at a live session, and a canceled one has ended. Plan: make the wake work and keep the words.
+2. `retire_agent` twice: the second time says "no agent … you can see", because `reportOf` finds only live agents.
+3. A review asked for in the same second its reviewer retired stayed on the retired agent (seen once; path not read yet).
+4. The handover notice counts a review request that was dropped, not handed over.
+
+**Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run `git fetch -q --depth=3 origin "$GITHUB_SHA"`
+first. Start several away.ts runs a few seconds apart, or their fetches collide.
+
+**Waking a canceled agent: the design (from reading; not built).** Its session has ended, so a wake is a new session that resumes
+the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` is the precedent for a start no person asks for.
+- wakeCheck, with no live session: if the last one that ran was canceled (not suspended, retired, failed, ended by its agent, or
+  on a person's own machine), it starts one that resumes it. A suspension, a spent budget and a Claude limit hold it back as
+  they hold back any wake.
+- **Only what came after the cancel counts.** Otherwise the lines already waiting undo the cancel within a minute. The wake
+  message carries `at`, the time of the wake and not of the line, so it needs the newest line's time (the Inbox has it).
+- A queue message can come twice, so the start needs a key, as a mod's has. Two wakes mustn't start two sessions.
+- **It's on the standing of whoever started the canceled session,** not whoever canceled it (access-set). The conversation was
+  already running on the starter's terms, and canceling is an act of stopping that shouldn't lend anyone a start. As it wakes,
+  `standingsOf` asks whether they could still start it by hand, and an agent needs its grant's `agents: write` too. If not,
+  it isn't woken. The owner is no fallback: that would give more authority than anyone asked for.
+- **Only what's addressed to it undoes a cancel** (access-set): the reasons github-shapes marks `addressed`. That leaves out
+  the checks on its last push, subscribed threads, budgets, goals and a watch's answer, which wait in its Inbox.
+- **And only from a person or an agent above it.** An agent beside or below it can't, or two agents messaging each other, or a
+  canceled team, would start themselves again. A sleeping agent is still woken as now. The docs have to say this.
+- The start's key is the canceled session's id, so two messages at once start one session.
+- Its role's guide and its grant are read at the start, as they are then. Test that, with one changed after the cancel.
+- The Inbox has to say which line qualifies (who, and when), so the wake message gains a field. `feat/woken-from` changes the same
+  message and `wakeCheck`, so this is built on it once it's on main.
+
+**Order (platform-head):** this first, then the unheard notice, then the review left on a retired agent, then the other two.
