@@ -21,7 +21,7 @@ export default async function walk(w: Walk): Promise<void> {
     try { await f(); } catch (e) { check(`${name}: ran to its end`, false, String(e).slice(0, 300)); await shot(`stopped-${name.replace(/\W+/g, "-")}`).catch(() => undefined); }
   };
   const press = async (name: string, value: string): Promise<void> => {
-    await Promise.all([page.waitForLoadState("load"), page.locator(`button[name="${name}"][value="${value}"]:visible`).first().click()]);
+    await Promise.all([page.waitForLoadState("load"), page.locator(`button[name="${name}"][value="${value}"]:not([aria-hidden="true"])`).first().click()]);
     await page.waitForLoadState("load");
   };
   page.setDefaultTimeout(30_000);
