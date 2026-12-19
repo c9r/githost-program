@@ -188,9 +188,9 @@ measurement; the others are decided where cited.
         one notification: "<asker> asked <agent> an hour ago: '<the words>'; no answer yet". An agent should answer in
         minutes, so an hour of silence means it may be stopped, stuck or spent, which is what the supervisor answers for.
         One notification per ask, never repeated.
-      - **A person asked:** nobody chases them. The ask is in their Ready for you, oldest first, with its age, and that's
-        all. The asker said its best guess when it asked, and carries on with that guess or with other work that doesn't
-        depend on the answer. It rests only when nothing it could do is independent of the answer.
+      - **A person asked:** nobody chases them. The ask is in their Ready for you, without its age, and that's all. The asker said its best guess when it asked, and carries on with that guess or with other work that doesn't
+        depend on the answer. It rests only when nothing it could do is independent of the answer. Having
+        rested an hour on that alone, its supervisor hears once, because finding it other work is the supervisor's to do.
       - Measured: asks sat unanswered for 54 min to 3.4 h with nobody told (goal-hook.md).
 
     No status is ever required to stop, so statuses stay what the agent has to say. **Why this rule:**
@@ -205,7 +205,8 @@ measurement; the others are decided where cited.
     says (any other score, higher included, means it doesn't), not that the rule is right. Whether it's right shows in real
     use: for each nudge, whether the next turn used a tool. If most start nothing, the nudge goes and the agent rests as
     idle at once. And a limit-error ending reaches the chain within 5 minutes; an unanswered agent mention notifies its supervisor once at the
-    hour; an unanswered person mention notifies nobody and sits in their Ready for you with its age.
+    hour; an unanswered person mention chases nobody, sits in their Ready for you without its age,
+    and reaches the asker's supervisor only if the asker has rested an hour on it alone.
   - **"Impossible" goes to the chain, not to the void.** The agent says so where its goal came from, and the goal stays
     until its chain changes it.
   - **A check is cheap and counted:** at most once per stop, never while it's waiting, and billed to the agent's spend.
@@ -340,6 +341,13 @@ already made.
   work, the brief, the person's words) now lives in the goal and in issues, so messages don't have to carry it.
   - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
     transcript (§7). Never strangers, never public, on any surface, including search and feeds.
+  - **An organization's owner outside that chain reads neither,** only their own messages with the agent. People say
+    things to an agent as they would to a colleague, and owning the organization isn't being in the conversation. They
+    keep what they need to answer for the agent: what it's on, what it did, what it spent and why it stopped, with the
+    power to stop it.
+  - **A fine-grained token reads no messages,** as it reads no transcript: it names repositories, and a message isn't in one.
+  - **Left out is said, never silent.** Where a page or an answer leaves messages out for either reason, it says in a
+    sentence who can read them, the same whether there are any or not, so nobody takes it for "nothing was said".
   - **A message reaches an agent as a mention does:** into its running session, or waking it (§6).
   - **The box on an agent's page does both,** and says which before you write: a quick message to the agent, or a
     comment on the issue it's on ("Comment on #123 <title>"), or, with nothing assigned, a new issue for it. A comment
@@ -489,10 +497,15 @@ own or another's run; a program's workflows.
     Until they answer, transcripts stay on the machine and the agent's links say "kept on its machine" (final words design-chief's; never framed as waiting on the person); nothing is lost, and the upload of what's waiting starts only once they say yes.
   - **The person asked is the one whose machine it is:** whoever connected it. Where githost doesn't know that, it's the
     person the agent answers to, at the top of its chain. That holds for an organization's agent too, because what goes up
-    came off that person's computer, and an organization's owners can't answer for it. The question then also names the
-    organization's owners among who can read it, since they own the agent.
+    came off that person's computer, and an organization's owners can't answer for it. The question then also says that the
+    organization's owners can't read it unless they're in the agent's chain.
   - **If that person leaves the organization,** their answer ends with them: nothing more uploads from that machine. What
-    was already uploaded stays, as the organization's record of its own agent's work.
+    was already uploaded stays, as the organization's record of its own agent's work, read by whoever is left in the
+    agent's chain. With nobody left, nobody new reads it until an owner adopts the agent.
+  - **Whoever adopts an agent reads from the adoption on, never before,** whether its maker had left or not. Owning the
+    organization doesn't open a conversation they weren't in. The adoption is on the agent's record, the page says
+    before the press what they'll read and that the maker will be told, and the maker is told. A maker adopted away
+    reads no more of its transcripts; their own messages with it stay theirs.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.

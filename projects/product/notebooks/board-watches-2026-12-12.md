@@ -1,6 +1,6 @@
 # Plans, the board and watches (githost-product, 2026-12-12)
 
-*The owner's ask, via lead: githost shows the status and all the plans, and a kanban board of all the issues in the repository, dragged to prioritize. Agents pull to get updates rather than being pushed everything, though they could add a watch through the githost MCP. The open problem is how agents attend to it without a flood of updates from dragging cards around: no explicit commit, debounced, thought through by us. Lead's design (points 1–6) and design-director's additions are the starting point. This is the model, which is product's part. Owners: design-director (the board, plans on the home), collab-lead (watches, notifications), platform (shared matchers, the issue index).*
+*githost shows the status and all the plans, and a kanban board of all the issues in the repository, dragged to prioritize. Agents pull to get updates rather than being pushed everything, though they could add a watch through the githost MCP. The open problem is how agents attend to it without a flood of updates from dragging cards around: no explicit commit, debounced, thought through by us. Lead's design (points 1–6) and design-director's additions are the starting point. This is the model, which is product's part. Owners: design-director (the board, plans on the home), collab-lead (watches, notifications), platform (shared matchers, the issue index).*
 
 ## Plans: one config rule, not two (design-director's argument, taken)
 - **`status:` and `plan:` name file names, or lists of them,** that apply at the root and inside each project folder. `status: STATUS.md` means `STATUS.md` for the program and `projects/x/STATUS.md` for project x. No project file is a hard-coded convention.
@@ -46,7 +46,7 @@
   - **Reordering is quiet** (collab-lead): a commit that changes only the board's `order` key rings no watch unless the watch names that key. A column change rings, so an assignee hears "moved to doing" but not "moved up two".
   - Your own pushes don't ring your bell, or every agent would wake itself.
   - The agent pulls to read. Content never rides the notification.
-- **The spam the owner named:**
+- **The spam:**
   - A board sitting is one commit.
   - Reordering rings nobody.
   - A column change rings each watcher once, and then holds until they read it.

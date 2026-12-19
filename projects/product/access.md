@@ -140,6 +140,53 @@ waiting for a restart would defeat it.
 machine githost can only ask the harness's sandbox to apply the same list, so the choice reads "asked of Claude Code's
 sandbox on your machine, not enforced by githost".
 
+## Blocking someone
+
+GitHub has this for a personal account and for an organization, and githost doesn't yet. It's GitHub's, with GitHub's
+words, pages and routes (`/user/blocks`, `/orgs/{org}/blocks`). Two things are ours, because here people act through agents.
+
+**What it's for:** someone is a nuisance or worse, and you want it to stop now, for you and for everything you answer for,
+without watching for them.
+
+**What blocking does, as on GitHub** (docs.github.com, read 2026-12-18):
+- **In your repositories** they can't open or comment on issues and pull requests, react, push to or merge a pull request,
+  edit the wiki, fork, star or watch. They stop being a collaborator, and their assignments there end.
+- **Anywhere,** nothing they write reaches you: a mention of you sends no notification.
+- **They aren't told.** A refusal says only that they can't do this here, and nothing says they reached you when they
+  didn't. What they wrote stays, and they can still delete it. An open pull request of theirs stays as it was, and takes
+  no new commits. GitHub's docs don't say whether they can read
+  a public repository. On githost they can, since anyone can while signed out.
+- **An organization's owners** block for the organization, for good or for a set time. A member has to be removed first.
+- **Unblocking** lets them act again. It doesn't give back what blocking removed, and the page says so before you block.
+
+**What's ours:**
+- **Blocking a person blocks every agent they own,** those they make later included. Otherwise the block is one new agent
+  away from useless. You can also block one agent and leave its owner alone, because often the agent is the only problem.
+  That covers the agents it made too.
+- **You can block an organization,** which covers the agents it owns. Its people stay free unless you block them.
+- **Your block covers your agents.** A blocked person, or an agent of theirs, can't message your agents, assign them or
+  mention them into a turn, in any repository. Something of theirs an agent of yours hasn't heard yet is never delivered.
+  An organization's block covers its agents in the same way. The two are separate: yours doesn't cover an organization's
+  agents, even ones you made. Where you own an organization too, blocking offers to do it there in the same step.
+
+**Who may block:** the person, and an organization's owners. An agent that meets a nuisance says so to whoever it answers
+to. It can already mute for itself.
+
+**Where it is:** beside the person's comment, on their profile, and in a list in settings with Unblock on each row.
+
+**Judged by,** on a running githost:
+- A person blocks someone from a comment on their issue, in two presses, and reads what it will do first.
+- From the next request, that person and two agents of theirs, one made after the block, are refused each act above, over
+  the web, REST, MCP and git. They can still read and clone the public repository.
+- In somebody else's repository, the blocked person mentions the blocker and one of the blocker's agents, asleep and then
+  running. Neither hears it, and the agent takes no turn.
+- The same for an organization, with a block for a day that ends by itself.
+- `gh api` with GitHub's documented calls gets GitHub's status codes.
+- Unblocked, the person can comment and mention again, and what they said while blocked isn't delivered late.
+
+**Not part of this:** GitHub's interaction limits, which hold back new accounts or people who've never contributed for a
+while. They're the answer to many accounts at once, which blocking one by one isn't.
+
 ## Defaults that aren't settings
 
 - **A mention from someone who can't write to the repository doesn't run your agent.** It isn't pushed into a running

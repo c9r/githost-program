@@ -190,7 +190,8 @@ name, and `schedule`, with `$.start`, `$.notify` and `$.comment`.
 | Run log `GET /repos/:o/:r/push-hooks` | api/v3-pushhooks.ts | works | 200, with the runs (ref, before/after, hook, outcome). | Its shape is now an object (`registration`, `registering`, `schedules`, `runs`), not a bare list. | hooks |
 | Partial-view refusal | push.ts | works | A `pre-receive` hook with `content: true` on `big/**`, and a push adding a 2.6 MB file there → `refused by hook reads-big: couldn't see all of this push: big/b.txt is over 64 KiB. Push in smaller pieces, or … set partial: true`. | | hooks |
 | A non-admin changing `.githost/` | push.ts:353, 383 | removed (a mod acts as whoever landed it, so write access gains nothing) | My agent with plain write access pushed a change to `.githost/register.ts` straight to scratch `main`, and it landed. The old path refused: "only a repository admin, or a grant naming .githost/, can change the hooks". | `docs/using/mods.md` says this on purpose: "Anyone who may push to the default branch may change it. To have changes to it reviewed, protect the branch." Branch protection, which is live, does that. | hooks |
-| keep-comments builtin, hooks judging host-made commits (contents API, MCP commit_files) | push.ts:46, write.ts | not exercised | Out of time on the instance. | | hooks |
+| keep-comments builtin | push.ts:46 | removed (a repository's push rules are its own hooks; the mods guide has one that does this) | Never exercised. Gone from main at `fd4f08bd00`. | | hooks |
+| Hooks judging host-made commits (contents API, MCP commit_files) | write.ts | not exercised | Out of time on the instance. | | hooks |
 
 ## Webhooks and the events API
 

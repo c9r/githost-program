@@ -4,24 +4,23 @@
 
 ## Now
 
-- **The front page and /features are on githost main** (e84288eca4): apps/web/src/pages/-/front.astro and
-  apps/web/src/lib/features.ts. githost.ai serves the page from before it until the next deploy.
-- **The page's story:** running many agents today means chasing each one, and you still answer for the work. githost is
-  where you delegate work to agents and stay accountable for it. The evidence, in order: an @-mention an agent hears
-  mid-task (the opening scene), the Agents page, each agent's status, watching what its work rests on, goals, limits,
-  mods. The pictures are drawn from the product's own pieces, so a change to those pages is a reason to look at these.
-- **/features leads with the team page and talking to agents.** product's list, projects/product/features.md, matches it.
-- **Being checked:** the landed page, rendered signed out at 390 and 1440, light and dark, with the opening scene in
-  motion. Frames: [frames/front-mentions](frames/front-mentions/README.md).
+- **The front page is finished, on githost main and live on githost.ai:** apps/web/src/pages/-/front.astro, with its
+  pictures in apps/web/src/components/front/. It stays as it is; something wrong with it goes to lead, with why.
+- **/features is live too:** apps/web/src/lib/features.ts, 58 things in nine areas, and three marked Soon.
+- **Both were read whole on githost.ai,** signed out, at 390 and 1440, light and dark, with reduced motion. Nothing runs
+  off the side at either width, and every link and docs anchor on them loads. Their motion hasn't been looked at.
+- **The front page's claims were checked** against main's docs, and its goal and mod claims against code too. Three of
+  them are true in a particular sense: [MESSAGING.md](messaging/MESSAGING.md), "The front page".
 
 ## Open
 
+- **The arrows on /features shrink** beside a line that wraps, on a phone. Fixed on githost's `fix/features-arrows`, to be
+  reviewed and merged.
+- **Two pictures on /features are weak.** "See your team at work" is about the Agents page and pictures one agent's page;
+  it moves to the `agents` shot when team-seed adds it. "Work as a team" pictures an organization with one member, so it
+  shows no team: the seeded demo needs more people in it.
 - **Mentioning a team** (`@org/team`) isn't claimed on either page: nobody has seen it reach a running agent end to end
-  yet. When platform's test of it passes, it belongs in the @-mention section.
-- **The project screenshot** in "Start with the plan" shows a decided question, which a project page no longer has.
-  team-seed is retaking docs/shots/project.*, and the page picks it up with no change.
-- **The first area on /features** is about the Agents page and pictures one agent's page. It moves to the `agents` shot
-  when team-seed adds it.
+  yet. When platform's test of it passes, it can be a line on /features.
 
 ## Where things are
 
