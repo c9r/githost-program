@@ -33,25 +33,25 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Next onto main
-**The wiki's deploy comes first.** githost.ai takes the first commit of main that holds these three; everything else on
-main goes with it, and nothing else holds it. live-ops picks the commit and keeps the list (notebooks/live-ops.md).
-- **The wiki:** wiki-platform's `repository-wikis`, then wiki-pages' two. Its walk passes every step on a running githost.
-- **`fix/cancel-why-aspect`** (floor-schema): a run's cancel reason moves to an aspect of its own, and a restore reruns
-  aspects that only change another aspect's table.
-- **The front page's two fixes** (design-chief).
+**The wiki is on main** (5ab708221e). githost.ai's next deploy is **9065fe39f1**: the wiki, the front page's fixes, why a
+run was canceled, and the agents' listing rows, with 12 migrations that drop nothing. live-ops has asked for it
+(notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there. Fixes deployed before the
+next whole release are built on that commit.
 
 Then, in this order:
 - **The rest of Projects** (`project-views-api`, projects-api and views-work): the deploy after.
-- **One-way storage changes**, once the commit is picked, so that deploy can still be rolled back: floor-queue's queue
-  change, then events-log's event log with webhooks.
-- **The train** (`platform/train-1`, 723748f4f3; floor-schema finishes and lands it): settings' audit log, agent ids and
-  the branches waiting behind it.
+- **The train** (floor-schema): settings' audit log, agent ids and the branches waiting behind it. Ready; lands first.
+- **Storage changes an older version can't read back**, right after the train: floor-queue's queue change, then
+  events-log's event log with webhooks.
+- **The wiki's rows:** saving a page reads 832, listing pages 680, making a wiki 635. Measured again after floor-queue's
+  change; what's left is wiki-platform's.
 - **Update branch:** api-green's API, then work-pages' button.
 - **Deployments:** parity-land has the API and migration, projects-list the pages, selfhost-lead the record of our own
   deploys. Branch: feat/deployments-whole-commit-id.
 - **Codespaces** (codespaces): an agent's start reading its repository's devcontainer.json has passed a walk with a real
   container; the API follows.
-- **Home** (agents-routes): the agents' listing rows are on main (b98e6a1fc7); Home's own reads are next.
+- **Home** (agents-routes): the agents' listing rows are on main (b98e6a1fc7); next, agents retired
+  before their owner recorded it leave the list, then Home's own reads.
 - **An agent's life** (agent-life): retirement is on main (76dc447f08); the goal's record, then run transitions.
 - **A repository's Agents tab** is machine-page's and browser editing repo-actions', both design's.
 - **Old branches** (parity-audit's research/parity/unlanded/): each row worth landing is with the worker who owns its code.
