@@ -1,6 +1,7 @@
 // The wiki used as people would, signed in: from the repository's page to its Wiki tab, the sidebar, a
 // page by name, edit, preview, save, reload, an overlap with another person's save, a page not written,
-// starting one; then as someone who can only read; then turned off and on again. Light and dark, at
+// starting one; then as someone who can only read; then turned off and on again, and archived while
+// someone is writing. Light and dark, at
 // 390 and 1440.
 //   GITHOST=<githost clone, installed> node walk.ts <base URL> <seed.json from demo-system> <out dir>
 // It drives the platform's browser ($PROGRAM_BROWSER) when there is one, else the installed Chrome, and
@@ -147,8 +148,9 @@ for (const theme of ["light", "dark"] as const)
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addCookies([{ name: "githost_session", value: seed.session, url: base }]);
   const page = await ctx.newPage();
-  const turn = async (on: boolean): Promise<number> =>
-    (await fetch(`${base}/api/v3/repos/geo/atlas`, { method: "PATCH", headers: { authorization: `Bearer ${seed.token}`, "content-type": "application/json" }, body: JSON.stringify({ has_wiki: on }) })).status;
+  const set = async (edit: { has_wiki?: boolean; archived?: boolean }): Promise<number> =>
+    (await fetch(`${base}/api/v3/repos/geo/atlas`, { method: "PATCH", headers: { authorization: `Bearer ${seed.token}`, "content-type": "application/json" }, body: JSON.stringify(edit) })).status;
+  const turn = (on: boolean): Promise<number> => set({ has_wiki: on });
   const tabs = async (): Promise<number> => {
     await page.goto(`${base}/geo/atlas`);
     return page.getByRole("link", { name: /^Wiki/ }).count();
@@ -159,8 +161,23 @@ for (const theme of ["light", "dark"] as const)
     must((await turn(true)) === 200 && (await tabs()) > 0, "turned on again, the Wiki tab is back");
     await page.goto(`${wiki}/Architecture`);
     must((await page.locator("main").innerText()).includes("ines wrote this line"), "turned on again, the pages are as they were");
+    // Archived while someone is writing: nothing is saved, and what they wrote is still there.
+    const body = page.locator("textarea#wk-body");
+    const words = "Words nobody should lose.";
+    await page.goto(`${wiki}/Architecture/_edit`);
+    await body.fill(`${await body.inputValue()}\n${words}\n`);
+    must((await set({ archived: true })) === 200, "archived while the editor is open");
+    await page.locator(".wk-acts button", { hasText: "Save" }).click();
+    await page.getByText("This repository was archived").waitFor({ timeout: 30_000 });
+    must((await body.inputValue()).includes(words), "a save refused because the repository is archived keeps the text in the editor");
+    writeFileSync(join(out, "12-archived-save.light.1440.png"), await capture(page, { full: true }));
+    await page.goto(`${wiki}/Architecture`);
+    must(!(await page.locator("main").innerText()).includes(words) && (await page.locator('main a[href*="/_edit"], main a[href*="/_new"]').count()) === 0, "archived, the page reads as it was, with no Edit and no New page");
+    must((await set({ archived: false })) === 200, "unarchived");
+    await page.goto(`${wiki}/Architecture`);
+    must((await page.locator('main a[href$="/wiki/Architecture/_edit"]').count()) > 0, "unarchived, Edit is back");
   } catch (e) {
-    must(false, `turning the wiki off and on stopped: ${(e as Error).message.split("\n")[0] ?? ""}`);
+    must(false, `turning the wiki off and on, or archiving, stopped at ${page.url()}: ${(e as Error).message.split("\n")[0] ?? ""}`);
   }
   await ctx.close();
 }
