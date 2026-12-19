@@ -29,18 +29,23 @@ rows in this folder. **Stored data** is called out wherever rows are dropped, be
 
 | What | What it's for | Why it goes | What has to be true first | Who to ask |
 |---|---|---|---|---|
-| Decisions on issues and pull requests: the object, `/decisions`, its events and timeline entries, and handing one on (delegation) | asking someone for a review, a merge or an answer, and passing the ask to someone else | Review requests, assignment, mentions and required reviews carry the asks, in the same conversation as the work, for the reason given above. | Someone has handed a review on, on the web (work-pages) and over MCP (`update_pull_request`'s `reviewers` and `remove_reviewers`, on main, not used yet by the audit). **Stored data:** every question, answer, decider and hand-on is dropped from the database. githost.ai's rows are counted first, and if there are any an export is kept. | lead, for decisions; architect, for delegation going with them |
+| Decisions on issues and pull requests: the object, `/decisions`, its events and timeline entries, and handing one on (delegation) | asking someone for a review, a merge or an answer, and passing the ask to someone else | Review requests, assignment, mentions and required reviews carry the asks, in the same conversation as the work, for the reason given above. | Someone has handed a review on, on the web (work-pages) and over MCP (`update_pull_request`'s `reviewers` and `remove_reviewers`, on main, not used yet by the audit). **Stored data:** every question, answer, decider and hand-on is dropped from the database. githost.ai's rows are counted first, and if there are any an export is kept. | decisions-out |
 | The file-backed record and board: issue files, `schema.yaml`, `views.yaml`, the folder board | seeing and shaping a repository's work | Database Projects and issues replace it, so there's one model instead of two. | The Project page does what the board does, re-checked by use; the MCP tools work on it. **Stored data:** the program's own issue files and their comments have moved with nothing dropped. | architect, with design and platform |
 | `issue`'s board fields for a file issue | an agent reading where an issue sits | Project fields replace them. | as above | platform (projects-api) |
 | The per-path overlap index and overlap notifications | warning that two branches change the same files | The warnings stay and come sooner: in the answer to a push, as a check on the pull request, and from the `overlaps` tool, all from one row per branch. | Rows are filled in for every open branch, and all three reads work. | hooks (hooks-lead) |
-| `watch_done` | hearing once when a thread closes | A subscription to the thread tells you. | Thread subscriptions are live and used. Path watches stay. | architect, platform |
-| `report_usage` | an agent's session reporting its tokens | githost meters model calls once, where they leave. | That metering is live and used. | architect, platform |
 | `reported_usage` and `usage` on lists of agents | token totals and working or idle, per agent | Nothing reads them there. Spend stays on the list, and tokens stay on each session. | Nothing; landing. | platform (agents-routes) |
 | The whole-transcript download link | saving a transcript | `transcript` with `save` does this, for whoever may read the transcript. | Nothing; landing. **Stored data:** only the links go. | platform (transcript-guard) |
 | Agent grants, deputies, `agents: write`, per-person ref and path limits, the shut-out list | saying what an agent or person may do | Several overlapping ways to say who may do what meant nobody could tell, from any one of them, what an agent was allowed. A few settings can be read and checked (product's access.md). | Nobody gains or loses access, shown on real data; the new settings are live and used. `mergerApproval` waits until `lastPush` is shown to stop the same merges. | product-head, architect; platform (access-set) |
 | The old Claude sign-in store | a person's Claude sign-in for their agents | It's a Codespaces secret now, so what a person gives their agents is in one place. | The replacement is live. **Stored data:** githost.ai's rows are counted first, to show that nothing is left in it. | keys (keys-lead) |
 | The Claude key | letting agents on githost's machines call Claude | It becomes a Codespaces secret, so what a person gives their agents is in one place. Saved keys, and giving one to an agent, stay: an agent, a workflow or the mirror uses a saved key without ever holding it, and held-back secrets don't cover all of that. | The secrets pages are live and used. **Stored data:** saved Claude keys carry over, or their owners are told. | keys (keys-lead) |
-| `/api/*` routes that `/api/v3` also serves | the pages' and older tools' reads | One API instead of two. | Each route's replacement is live and used. | architect, platform |
+| `/api/*` routes that `/api/v3` also serves | the pages' and older tools' reads | One API instead of two, in GitHub's shape, which any client already speaks. They go route by route. | Each route's replacement is live and used. | platform |
+
+## Staying
+
+- **`report_usage`** stays until a meter counts an agent's spend on someone's own computer. The meter at egress sees only
+  githost's own containers, so a session elsewhere reports its own (product-head).
+- **`watch_done`** stays: hearing once when a thread closes (product-head).
+- **The `overlaps` tool** stays. Only the per-path index and its notifications went, above (product-head).
 
 ## Worth questioning
 
