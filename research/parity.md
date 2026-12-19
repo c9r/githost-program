@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 43 | 7 | 0 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 44 | 6 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 72 | 7 | 2 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 363 | 32 | 11 | 0 | 4 | 26 |
+| **All** | | 436 | 364 | 31 | 11 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -57,9 +57,8 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Wiki:** on main, and every piece used, wiki-pages' last fixes too at `348f41ea5b` (bringing a page back from Recent edits, refusing `.md`, plain words in search). The whole browser walk passed again at `61dc267b6a`. A name over 255 bytes is refused and an unchanged save makes no commit at `61dc267b6a`. Still open: a push that adds a name over 255 bytes is taken; it will be refused once receive checks names, as commits made here are (in progress) | wiki-platform; push-scan |
 | **Projects:** making, renaming or deleting a field on the page (githost/githost#293). MCP makes fields and sets values by name at `348f41ea5b`; iterations, renaming and deleting are GraphQL's only | project-tools |
 | **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
-| **Projects:** a chart over time. Auto-archive is on main (`e686acca1d`), not used by the audit yet. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
-| **Projects:** clicking an issue in a Project opening it in the side panel (`6db40bf615`), and listing archived items over MCP or REST (`a09742f2f1`), are on main and not used by the audit yet | projects-api |
-| **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do on main (`bbf198b03f`), not used by the audit yet | design-chief; project-tools |
+| **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
+| **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
