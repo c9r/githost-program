@@ -30,6 +30,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `promote-walk.ts` | promote from a numbered issue, in MCP, REST and on both pages, and too deep; for githost's `scripts/look.ts`, on main `b34f9b6604` or later | mcp.md |
 | `agents-mcp.ts` | suspending and retiring agents, and who hears of their work | mcp.md |
 | `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
+| `lifecycle-rows.ts` | an issue assigned to an agent that isn't running, a report's spend and funding, a named token, user status, an agent taken off a repository | branches.md, rows 2, 4, 8, 10, 11, 13, 18, 30 |
 | `connector-mcp.ts` | a connected app's project view and Mark seen, with no session | mcp.md |
 | `watch-lists.ts` | lists of watches and mutes after access ends and a rename | mcp.md, collab.md |
 | `recheck-setup.ts` | five Projects of geo's for the recheck scripts, one each; run it first | P1–P29 |
