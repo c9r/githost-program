@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/design-chief]
 ---
 # Notifications put what's ready for you first
