@@ -8,7 +8,7 @@ architect's fda723610b (points 1–5). Direct messages are their own mechanism (
 both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark.*
 
 **Who owns what.** delivery: InboxDomain's wake/, slots/ (offer, take, ack), the `/channel` socket and its hello, MCP
-`take_delivery`/`ack_delivery`, and, while hooks-lead is away (lead's call), the plugin's receiving side
+`take_delivery`/`ack_delivery`, and, while nobody works on the hooks project, the plugin's receiving side
 (`plugins/githost/hooks/register.ts`, the `Courier`). events-log: what reaches the Inbox (`/replication/deliver`,
 stream/, ThreadsOps.deliverIn, the settle window) and the one reasons table in `github-shapes/src/notifications.ts`
 (`wakes()`, `READY_FOR_YOU`). The wake reads `READY_FOR_YOU` from there. agents-routes shares InboxDomain for the
@@ -16,38 +16,34 @@ agents pages' mention threads.
 
 ## Where it stands (2026-12-18, updated in place)
 
-Top priority, per lead and platform-head: an agent hears what's addressed to it. **Direct messages stay** (lead,
-from the owner), on every surface, including `message` in REASONS. Nothing of mine removes them.
+What's addressed to an agent has to reach it: work is handed over by mentions, assignments and messages, and one that
+goes unheard fails silently. So that comes first, and the cost of delivering it second. A direct message is delivered
+and wakes as a mention does (`message` is ready_for_you), because agents use them for quick questions that need an answer.
 
-- **platform/delivery-fix-1** (tip 1add9161c4, off main), ready to land once its api run is green:
-  - The web reach line reads `@owner/name` (apps/web/src/lib/reach.ts). The server parser that actually delivers
-    (packages/rest/src/bodies.ts, SLASHED) already did.
-  - New e2e tests (tests/api/plugin.ts): a comment mentioning an agent by full login, and an `@org/team` mention.
-    Each must reach a running agent's session within 10 s and wake an asleep one (on the org's runner).
-  - notify-recipients: a team mention outranks being only in the thread ("comment" or "subscribed").
-    Author, assignee, a direct mention and the event's named account keep their reason. Without this, a member
-    already in the thread heard a team mention as "comment" and wasn't woken.
-  - api/2 fixes: "you're next" names no mover; the plugin send test follows #105.
-  - Away run 50198979932 (plugin and settle shards) was still running when this was written.
-- **platform/delivery-1** (50b44d5e26, main merged): the idle listen writes nothing; unacked items found through
-  the slots_unacked partial index. Its rows hold leaves out RepoDomain and EngineDomain: a round's pack upkeep, which
-  no listen reaches. Next: a rows run on away, then land.
-- **platform/delivery-1b** (62f6b5ad0d, on delivery-1): the wake carries what woke it (`triggers`: each author's
-  newest item, newest first, at most 20), for agent-life and reach-review.
-- **#8, assignment starts the agent:** checked that an assignment reaches the agent's Inbox as reason `assign`
-  (NAMED_REASON). A sleeping session is already woken for a trusted assigner (auth wakeCheck). What's missing is an
-  agent with **no live session**:
-  - The Inbox judge says nothing for an Inbox that was never listened to.
-  - auth answers `no-session`.
-  - Plan, in the wake path: the judge also wakes for an unacked `assign` with no listener. auth's wakeCheck, on
-    no session, starts one when the assigner could start it by hand. It never lifts a stop, and tells the assigner
-    why when it won't.
-  - The old branch (proposal/plat-assign/1, issues-assign-start.ts) has the rules, and one thing the wake path
-    lacks: whether the assigner's *credential* could start an agent (a fine-grained token or connector can't). The
-    Repo knows that at the write, so it has to travel on the assignment's change item.
-- **Next after those:** every delivered message says when it was sent ("sent 6 hours ago"). A backlog on first
-  connect arrives dated and grouped as "while you were away" (platform-head's defect). Then delivery-2 (offer writes
-  nothing; ack ≤ 2 W) and the coalesced judge after floor-queue.
+- **Mentions, team mentions, messages** (platform/delivery-fix-1, 5afad9a975, landing with platform/train-1):
+  - A team mention outranks only being in the thread. Before, a member already in the thread heard it as `comment`,
+    which is in-it, and wasn't woken. Author, assignee, a direct mention and the event's named account keep theirs.
+  - The web's reach line reads `@owner/name`. The server's parser (packages/rest/src/bodies.ts) already did.
+  - The walk in tests/api/plugin.ts: a full-login mention, an `@org/team` mention and a direct message each reach a
+    running agent within 10 s and wake an asleep one. Passed on a served githost. The reach line isn't walked in a
+    browser yet.
+- **Assigning an issue starts the agent, #8** (platform/delivery-assign-1). Two paths, by whether there's a session:
+  - Running or asleep: the assignment is an `assign` line in its Inbox, and the judge wakes it.
+  - No session: the Repo queues a start at the write (issues-assign-start.ts, githost-mod-start, auth's
+    startByAssign). Not through the judge, because only the write knows whether the assigner's credential could start
+    an agent (a fine-grained token or a connector can't), the judge has nothing to wake in an Inbox nobody listened
+    to, and a start is keyed once per assignment event.
+  - It goes as the assigner, never lifts a stop, and a refusal goes to the assigner's Notifications.
+  - On a served githost a never-started agent started with the issue as its goal. The stopped half is in the run
+    that's queued. An issue file's assignee line starts nothing.
+- **The idle listen writes nothing** (platform/delivery-1): done and measured below. Left: merge main, the `rows`
+  suite, land. Then **platform/delivery-1b**: the wake says what woke it (`triggers`, each author's newest item).
+- **Next:** every delivered line says when it was sent, and a backlog on first connect arrives dated, as "while you
+  were away": a session that opened to old, settled messages couldn't tell they were old. Then delivery-2 (below) with
+  the heard mark on the sender's copy of a message, and the coalesced judge once floor-queue is on main.
+- **No choice of reach on a comment.** A mention enters a running turn at its next step or wakes the agent; a comment
+  without one waits for the next turn, or about a minute. Leaving out the @ is the quiet note, so a parameter adds
+  nothing.
 
 ## How the listen works today (what the code shows)
 

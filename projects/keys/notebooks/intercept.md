@@ -45,5 +45,5 @@ way here.
 
 Workers Logs' invocation events recorded only the incoming request's headers, so a key the door adds on the way out was
 never logged. The container's egress token (`x-githost-egress`, a 6-hour HMAC) and its authorization were logged, readable
-only on the owner's Cloudflare account; each was dead within 6 hours, and the events age out in 7 days (no API deletes
+only in the Cloudflare account githost.ai is deployed to; each was dead within 6 hours, and the events age out in 7 days (no API deletes
 them). Invocation logs are off for every Worker from fc4d43732 (config/worker-config.ts), live on try first.

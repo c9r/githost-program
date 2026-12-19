@@ -299,13 +299,6 @@ That is everything the goal asked for, measured on githost.ai.
   - #117 makes JobDomain `monitor()` the Container and fail the job at once with the exit code (137, 143, 0, or other), so the next death says which.
 - **Also seen:** the failed jobs' logs stop about 10 s in (setup-node), though the runner streams parts every second. That's unexplained. The ceiling of 1000 parts at one flush a second would also cut long jobs at about 17 min. Worth a look once #117 gives an exit code.
 
-**The Claude login set in githost (#116)**
-- **Wire:** keys-store's login-seed-1 (docs/api/runners.md). A PUT or renewal can answer 200 `{claudeAiOauth, generation}` (reseeded) or 410 (gone).
-- **Reseed:** githostd stops the RC sessions, writes the pair (0600), records the generation in the lease, and respawns them (same link).
-- **Lost, refused or gone:** the file goes first, then the sessions are stopped, not ended. They sleep, and wake in a new container, on the setup-token if RC is off.
-- **Expired unrefreshed token:** the lease is asked within 10 s.
-- **Reviews:** rev-auth passed it on authority, and runner-cloud approved.
-- **The nonce was dropped:** in a container the agent has the same uid and ambient CAP_SYS_PTRACE, so githostd's memory is readable.
 
 **Gate on standard-4** (probe 881, `--only tsc,unit`)
 - **standard-4:** build 312 s, tsc 78 s, unit 1137 s; 25 min for the job.

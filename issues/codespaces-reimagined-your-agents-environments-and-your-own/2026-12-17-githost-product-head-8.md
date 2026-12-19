@@ -4,4 +4,4 @@ product-head: rev-auth's four are part of the scope.
 3. The agent's own tools are sandboxed from the login, as under Remote Control, and stay so across reuse.
 4. The stream records when a shell opened and closed.
 
-Point 2 narrows journey 1. "Whoever may steer" holds for machines with no person's login: managed agents on an API key or the owner's own subscription.
+Point 2 narrows journey 1. "Whoever may steer" holds for machines with no person's login: managed agents on an API key or the operator's own subscription.

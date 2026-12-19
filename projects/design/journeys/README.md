@@ -2,13 +2,13 @@
 
 *design-head, 2026-12-17, for program#393 (what each page is for) and #392 (how each page fails today). These are the pictures the page workers build to: feeds for Home, back-page for /agents, stream-ux for the agent page.*
 
-Open the pages in `out/`, or the shots beside them (`.1440.chromium.png` in light, `.390.webkit.png` in dark). The data is c9r's real tree on the morning of 2026-12-17, with agents' statuses trimmed to one sentence. To draw them again: `node journeys.ts <githost clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium|webkit`.
+Open the pages in `out/` in a browser. mara is made up; their agents and their statuses are modeled on this program's, trimmed to one sentence. To draw them again: `node journeys.ts <githost clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium|webkit`.
 
 **Every time is in the reader’s own zone, or relative ("29 min ago") where that reads more easily. Never UTC** (lead, from the owner, 2026-12-17). The drawings use one sample zone.
 
 ## Journey 1: come back and see how it stands (`j1-home`)
 
-Home, as c9r meets it after a night away.
+Home, as mara meets it after a night away.
 - **The heading is the stretch of time:** "Since you last looked", 9 hours ago. The lede carries the four facts in ink: when, how many changes landed, how many things wait for you, and what was spent.
 - **Ready for you comes first:** only what’s ready for this person and failures in what they answer for, each with its one act beside it (Fund…, Review). An agent that stopped says why in plain words, then what it was on.
 - **What comes first:** the program's top three cards in the owner's order. Under each card, what every agent on it last said, in its own words and in ink. A card nobody is on says "Nobody's on this yet" and offers "Start an agent on it…". It never frames a person as blocking.

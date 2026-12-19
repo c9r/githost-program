@@ -10,7 +10,7 @@ parity.md's owner table: of these, only search's `user:`/`org:` (gh `--owner`) i
 them). Everything else is **new**: neither path ever had it (repo list, release list, label list, pr view, pr status,
 GraphQL `search`, create/edit for an org or agent's owner). Lost first.
 
-## Search `user:`/`org:` (branch platform/graphql-gh-1, githost)
+## Search `user:`/`org:` (branch gh-lists-and-releases, githost)
 
 `gh search issues X --owner geo` sends REST `/search/issues?q=X user:geo`, refused with "can't apply user:geo".
 Repository search already narrowed by owner (the directory's search). Issue search reads each Tenant's reviews,
@@ -28,11 +28,149 @@ so the narrowing goes there:
 Tests written (tenant-domain, rest search, web issue-query); not yet run: the install was queued behind the
 machine's turns. Next: run them, walk `gh search issues --owner` on a seeded serve:system, then GraphQL.
 
-## GraphQL notes so far (from gh 2.107.0's source)
+## What gh 2.107 sends, and what the schema lacked (2026-12-18)
 
-- `gh label list`: `labels(first, after, query, orderBy)` with gh's default order CREATED_AT ASC. The schema has no
-  `query:` and the resolver refuses any order but NAME ASC, so the command fails on both. The label picker
-  (`pickLabels`) already searches by name with a total.
-- `gh repo list`: `repositoryOwner(login:)` / `repositoryOwner: viewer` → `repositories(first, after, privacy:
-  RepositoryPrivacy, isFork, ownerAffiliations: OWNER, orderBy: PUSHED_AT DESC)`, nodes with nameWithOwner,
-  description, isPrivate, isFork, isArchived, createdAt, pushedAt, visibility.
+Captured with a recording proxy in front of real gh (it answers gh's introspection from githost's schema, so
+the next query gets captured too), then validated against the schema with githost's own rules:
+
+- passes already: `pr view` (default view), `repo create`'s mutation, `label list` (once `query:` exists).
+- lacked: `repositoryOwner { repositories }` (repo list), `Repository.releases` / `release(tagName:)` (release
+  list / view), `PullRequest.files` (`pr view --json files`), and for `pr status`: `PullRequest.baseRef`, `Query.search`.
+- `gh search issues/prs --owner` is REST (`q=( foo ) type:issue user:geo`), after a SearchType introspection.
+- `gh repo create geo/x` resolves the owner over REST (`GET /users/geo` → node_id), then `createRepository(ownerId:)`.
+- `gh repo edit` (non-interactive) is REST PATCH alone.
+
+## Landing 1 (branch gh-lists-and-releases)
+
+- search `user:`/`org:` (above).
+- `labels(query:, orderBy:)`: the Repo's `GET /labels` takes `sort=created|name&direction=` (keyset on label_id, its
+  primary key, or name, indexed); `query:` is the label picker (≤100, with the total; one call). gh's default is
+  CREATED_AT ASC, which the old resolver refused.
+- `repositoryOwner(login:)` and `RepositoryOwner.repositories`: the owner's Tenant `GET /directory/repos` (1 call),
+  which already orders by pushed/created/updated/name and scans at most MAX_SCAN rows with a sealed cursor; it now
+  takes `privacy=` and `fork=` as filters inside that same bounded scan. totalCount is the owner's kept count (a
+  narrowed list read whole counts itself). OWNER affiliation only: other affiliations are other owners' lists. An
+  agent owns none.
+- `Repository.releases` (newest first; the Repo's order, so other orders are refused), `release(tagName:)`,
+  `latestRelease`, each one Repo call; `Release.isLatest` free in a list (the list says which), one call alone.
+- `PullRequest.files`: rest's `listPullFiles` (one engine diff call, pages of 100, at most 3,000).
+- `createRepository(ownerId:)`: the caller's own or an agent's owner's account as before; an organization through
+  rest `createOwnedRepo` (one directory row, then the org's Tenant decides at the slot, as POST /orgs/:org/repos);
+  another person's account is refused. Source cost 4 → 5.
+
+Every new field is one source of a fixed cost, so each request stays a fixed number of subrequests.
+
+State: **walked with real gh 2.107, not yet on main.** Every check in the repo and pr groups passed: repo create and
+edit in an organization and in an agent's owner's account, repo list, label list, release list and view, `search issues
+--owner`, `pr view` and `pr view --json files`. The walk was before `user:@me`, the recorded catalog, some test and
+lint fixes, and a merge of main. Those have their own tests; lint, the api suite and the packages' typechecks still
+have to answer on the merged commit. Rows per use aren't measured yet.
+
+What the walks found:
+- `gh label list --search` sends gh's default order along with the query. `labels` refused the pair; with a `query`
+  it now ignores `orderBy`.
+- gh's operations have to be recorded (`tests/gh/run.ts --record`) and committed, or the `gh` suite and the api's
+  catalog test are red.
+
+Refused by name, still missing: `gh search repos --owner @me`, which needs the caller's login, one more read.
+
+Before main was merged in, every check passed but formatting, which failed on a file main has since fixed. The merged
+commit still needs its typechecks, lint and tests. Both landings wait for platform/train-1 to reach main: it changes the
+same search files, so checking them before it lands would only have to be done again.
+
+## Landing 2: pr status and GraphQL search (branch gh-pr-status-and-search, 2026-12-18)
+
+State (2026-12-18): walked with real gh 2.107 on a counting serve, with two checks failing; typechecks, lint, and the
+repo, rest and web tests passed. Both failures are fixed on the branch, and the next walk has to show it.
+
+Faults the walks found, each fixed:
+- `gh pr status` was refused: the planner ignored a variable's declared default (`$per_page: Int = 10`).
+- `gh issue list --search` was refused: gh pages a search with `last:` and `after:`. `last` counts as a page size in a
+  search, and `before` is refused.
+- `gh issue list --search author:x` found nothing: gh sends `( author:x ) repo:…`, and each parenthesis was looked for
+  as a word. A parenthesis standing alone is dropped now, in REST's and the web's search too, which share the parser.
+- `checkRunCountsByState` left out every finished run: its state was typed as a status, so conclusions were filtered
+  out. It's GitHub's CheckRunState now. The unit test caught this one; the walk's pull had no checks yet.
+- `gh pr merge` failed on an import removed by mistake.
+
+The other failing check was the check's own fault: it asked for the branch's pull request from a clone on `main`.
+
+Rows per use, from that walk (mean / most read; none of these writes more than 1):
+
+| Read | Rows |
+|---|---|
+| Repo `GET /pulls` (with `numbers=` and `status=true` among its 17 uses) | 652 / 703 |
+| Repo `GET /issues` | 583 / 585 |
+| Repo `GET /labels` | 594 / 691 |
+| Repo `GET /releases`, one use | 588 |
+| Repo `GET /releases/tags/:tag` | 586 / 586 |
+| Repo `GET /pulls/:n/view` | 701 / 754 |
+| Tenant `GET /directory/repos` | 659 / 678 |
+
+A read that does almost nothing, `POST /roles/forget`, costs 577 on the same serve, so most of each number is what
+every use pays before its own statements. These repositories are small: the numbers show the cost of a use, not that
+it holds still as a repository grows. For pulls, apps/repo/test/pulls.test.ts holds that. Growth tests for
+labels by creation and the directory's filters are written on gh-lists-and-releases and haven't run yet; searches by
+owner have none. The walk's table doesn't name the merged
+reviews read behind a search, so its rows aren't known.
+
+When it meets archived-reviews (on platform/train-1), packages/rest/src/search.ts conflicts: `narrowOf` has to carry
+`archived: q.archived ?? "any"`, or a search loses `archived:`.
+
+`gh pr status` asks, for up to 10 pulls in each of three lists (the branch's, `search(author:)`,
+`search(review-requested:)`), what used to be a read a pull, which the planner refuses under a list. The request's
+bound was 10: 3 for the caller, 2 to open the repository, so 5 for everything else. What fits:
+
+- **A list answers its pulls' status itself.** `GET /pulls?status=true` (at most 30 a page): the gate's state, what the
+  reviews come to, the base's rule, auto-merge, check counts, each reviewer's standing review. All rows in the Repo.
+- **A request's searches run together** (`GraphqlData.searches`): one merged-reviews read each, then one
+  `GET /pulls?numbers=`, one `GET /issues?numbers=` (only for the kinds asked) and one names batch, however many
+  searches. The logins they name resolve in the batch that opens the repositories, at no cost.
+- **mergeStateStatus and reviewDecision come with the pull's view.** `mergeStateStatus` was a call of its own
+  (the merge box) and `reviewDecision` was always null. The view now carries `standing`, judged with no one's
+  bypass, as GitHub's is; pull-scoped blockers alone decide it, so it needs no Tenant call.
+
+That plans at 11, so GRAPHQL_SUBREQUESTS goes 10 to 11: still a constant, with nothing that grows behind it.
+
+Decisions, and what they rest on:
+- A search names exactly one `repo:`. gh always does; results across repositories would be a Repo call each.
+- A qualifier we can't apply is refused by name, as REST's search does, `sort:` included. If people use
+  `--search "sort:..."` much, that's the next thing to add.
+- Only a first page counts matches, so a search's cursor carries the total: gh overwrites its total with each page's.
+- A list gives check counts, never each check: `gh pr list --json statusCheckRollup` stays refused, and says why.
+- reviewDecision is null where the rule requires no review. From memory of GitHub's behavior, not checked.
+
+## Issue dependencies (2026-12-18)
+
+Branch `issue-dependencies` on githost. Landing 1 is links within one repository; landing 2 is links
+between repositories.
+
+**What GitHub documents, and what it doesn't.** REST has blocked_by (list, add, remove) and blocking
+(list only); GraphQL has the fields, the summary and two mutations; a webhook, `issue_dependencies`,
+has four actions. At most 50 each way, the Blocked icon on boards and the Issues list, and four search
+filters (`is:blocked`, `is:blocking`, `blocked-by:`, `blocking:`) are in the August 2025 changelog
+post, which work-pages read; the search docs page doesn't list the filters. Nothing says who may add
+one, what happens with a loop, or what a reader who can't see the blocker gets.
+
+**Decided, and why:**
+- Adding and removing take triage, as sub-issues do. Assumed, not GitHub's documented rule.
+- A loop is allowed, since GitHub documents no check for one.
+- Counts (open and total, each way) are kept on the issue's row, moved by the same update that closes
+  or reopens an issue, so a list's read counts nothing. Blocked is `blockedBy > 0`.
+- An issue whose only open blocker the reader can't see still reads "Blocked", by something they can't
+  see (platform-head). So blocked is one fact for every reader, and a Project's copy can keep it.
+- One Repo route changes several blockers, all or none, because an MCP tool may make at most 7 calls.
+  GitHub's one-at-a-time routes use the same code.
+
+**What didn't work:** a Repo read of its own for GraphQL's `blockedBy` and `blocking`. `gh issue view`
+asks for the parent, the sub-issues and both lists in one query, which then planned 11 subrequests
+against a bound of 10. They're answered by the `family` read instead. The recorded-query test in
+apps/api/test/graphql.test.ts caught it.
+
+**Landing 2, on access-set's terms:** keep only the other repository's id, the issue's number and its
+state, never its title, which is read at the time, as the reader, from a fixed number of repositories
+an answer. Count the 50 on `blockedBy` alone and page `blocking`, or a stranger could use up a public
+issue's limit. Someone with triage on the blocker can remove the link too. A blocker that doesn't
+exist and one the caller can't read get the same answer. No webhook, notification or timeline entry
+names a private repository on the other side. The fact is sent again when a blocker elsewhere closes,
+reopens or is deleted.

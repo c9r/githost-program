@@ -1,52 +1,38 @@
 # /agents and /agents/tree (team-pages)
 
-*team-pages, from 2026-12-17. What the two pages are, where they read from, what's decided and why, what's open. Newest first within each part.*
-
-## Where it stands
-
-*2026-12-18*
-- **On githost main:** a0dd6ac8f4 (the pages), 640fdae805 (first-visit "Today"), 8d3b175337 (run.ts requests /agents/everyone), 11fddc2458 (hasn't heard you as attention; real stops only; quoted mentions; Fund $N / Transcript / Start…; over-budget wording), cf10d9646b (no decisions), 1c5f4a50e1 (a recorded stop from auth's listing row).
-- **Pushed, not landed:** `proposal/team-pages/2` = e4ae5576f2 + 2951cc08a3 (fmt). It caps each list at 5 with Show all; the team column shows only the busy agents plus "And N not running"; adds /agents?under=<agent> and "Its team" on tree rows; "Last said N ago" for agents not working; signed out redirects to sign-in; a failed PR read says so. It's in away.ts (web unit + astro check + test:web). If that passes apart from the known parity-anchor red, land it. It fixes design-chief's live length bugs on githost.ai.
-- **Next, in order:**
-  1. Look at it on team-seed's :8823 (latest main, seeded team plus a ~90-idle tail asked for), signed in, at 390/1440, light/dark; shots go under projects/design/team-pages/.
-  2. Switch Ready for you to home-feed's lib/ready.ts `readyList` when it lands, narrowed to the team, headed "Ready for you from these agents · N of your M". Stuck agents move there from Going wrong.
-  3. "Called done" section from the listing row's `last_call`. The shape is agreed by agent-life and agents-routes (account/goal fact; GET /user/agents?sort=called&since&below); nothing is built yet.
-  4. Archived repos left out once platform carries `archived` on the review index (home-feed's `archivedOut`).
-  5. Landed's merged / on main / deployed after Deployments #148.
-- **Parity row #25 (judged):**
-  - landed: sign-in redirect; failed-read note.
-  - holds already: an org agent reads colleagues.
-  - dropped: repository Agents tab (repo issues/PRs/board already say it; the subtree view covers a lead's team).
-  - folded into ready.ts: Review required / readyFor.
-  - waits on platform: archived.
+*What the two pages are, where they read from, what's decided and why, what's open. Updated in place; git has the earlier page (2026-12-17 to 12-18), which listed what was ready for you, going wrong and landed.*
 
 ## What /agents is
 
-In the order a person acts (design-chief's notebook agents-pages.md; the owner judged the first target a roster):
-1. **Ready for you**: reviews requested of you on your agents' pull requests, a pull request whose next move is yours (waitingOn names you: review or merge), open items of theirs that mention you (the passage quoted from your notification). Never "needs you" or "waiting": the person is in charge (PRINCIPLES.md; design-chief's correction).
-2. **Going wrong**: a stop and its cause (budget spent, its person left the org, its computer stopped answering, a failed turn or start, unreachable), failing required checks, changes requested, conflicts.
-3. **Landed**: merged pull requests by the team since you looked (a cookie), or today, or this week, with +/− and files.
-4. **The team**, beside them: who started whom, each with its state (said in words unless running), its newest status in its own words (gray when its session isn't running: its last word), spend, and what it landed in the window.
+**Hearing from your agents.** What each last said, in its own words, newest first, over everyone you answer for. The statuses are the page; everything else supports them. Drawn in projects/design/agents-page/, pictures of the built page in its built/.
 
-Buttons name their act: Review, Reply, Open #N, Fund, Transcript.
+- A row is who and when, the words, and the issues and pull requests they name. The first sentence is strong, so a list reads in those alone; a long rest folds to three lines (four on a phone) with Show all.
+- Nothing is gray for being old: its age says it.
+- **What stopped by itself** sits on that agent's words: why, what another agent has said about it since, and the one act that helps (Restart…, Add to its budget…). The top names the stops too, one line per cause, so an agent that stopped days ago isn't lost down the list and a dozen stopped for one reason are one line.
+- A stop someone chose is said quietly, with who and why. It isn't a fault.
+- No list of reviews, no counts. Those are Home's and the repository's.
+- A failed read says so, with Reload. It never reads as "No agents yet".
+- Whose an agent is shows only on a page that holds more than one owner's.
 
-## Where it reads from, and the seam
+## Where it reads from
 
-`apps/web/src/lib/account/team.ts`: `readMembers` (tree page + the owner's newest statuses + which status issues' repositories the viewer reads) and `readTeam` (that, plus four pull-request reads, repository names, and your unread notifications for what a mention said). At most 11 subrequests, whatever the team's size. When agents-routes lands the listing row (`GET /user/agents`, MECHANISMS.md §1) and the owner's feed (§6), only these two functions change.
+`lib/account/spoke.ts`: `homeStatuses` over everyone, `sort=status` for one owner, `homeStops` for the top, and `readStatusLinks` once for the page. At most 18 subrequests whatever the team's size. `lib/account/spoke-words.ts` is pure (who mentioned a stop, what to do about it); `lib/status-lead.ts` finds the end of the first sentence.
 
-Decided with agents-routes and architect:
-- Page sums of subtree spend, labeled as the page's, not a rollup kept on every push (rule 8).
-- "Since you looked" in a cookie, so a look writes nothing (rule 3); the feed's per-reader cursor replaces it.
-- "Ready for you" must cover all pages of a big team (a stopped agent on page 3 must show): agents-routes to give a filter; architect makes it Notifications filtered to "asked of you".
-- Issue titles: a snapshot at status time is good enough.
+The row is `components/agents/AgentStatus.astro`, shared with a repository's Agents tab.
 
-## Assumptions not yet checked
+## /agents/tree
 
-- The owner's newest statuses read (100, who spoke last first) covers the team on a page; an agent quieter than the 100 most recent shows "No status yet". Fine for this program's size; the listing row ends it.
-- Four reads of 50 pull requests across what the viewer reads catch the team's recent work. A busy instance could push an agent's open PR off the first page; the page says when a list was partial.
-- Spend is total spent, not spent today: today's isn't in any read yet (the row brings it).
+The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 newest statuses, so an agent quieter than that said "No status yet", and so did every agent to a reader who wasn't an owner. Now the words are there however old, and "You can't see this agent's statuses" where that's the reason.
 
-## Dead ends
+## Decided, and why
 
-- Copying the target's text-character connectors (├ └): breaks between rows. Nested lists with border lines instead.
-- Building the seed myself: team-seed took it; `projects/design/seed/program-team.json` is the program's 256 spawns it builds from.
+- **The first sentence stops at a clause when it's over 200 characters,** and nothing is strong when there's no place to stop: a bold paragraph shouts.
+- **"No other agent has mentioned it since" only when the page reaches back to the stop.** Otherwise it says nothing, since it can't know.
+- **A bare agent name counts as a mention only with a hyphen or digit in it** ("index-builder"). "docs" needs its @.
+- **Older statuses are pages with addresses,** not loaded in place, so Back from an issue returns to the same place. Walked at both widths.
+
+## Open
+
+- `homeStops` doesn't count an agent whose budget is spent while its session is still open, so the top adds those on the newest page itself. One further back isn't named.
+- The API hides the fixture organization `acceptance`, so the page test can't draw an organization's view; pictures with the seeded organization cover it.
+- Odd openings (a list, a heading, "v2.1 is out") are covered by unit tests; the seeded team has none.

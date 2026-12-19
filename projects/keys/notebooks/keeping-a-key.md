@@ -248,7 +248,7 @@ A GitHub token that publishes githost and one that tests against GitHub do diffe
 - **Publishing:** Contents and Workflows write, given to githost's mirror alone.
 - **Testing**, if ever needed: Contents, Actions and Workflows write, no Releases, given to named agents with a short
   `until`.
-GitHub can't mint fine-grained tokens by API, so a key made from the owner's gh login carries its whole scope (repo and
+GitHub can't mint fine-grained tokens by API, so a key made from a person's gh login carries its whole scope (repo and
 workflow, every repository). The door's call list is then the only narrowing: the testing key would get git on
 /c9r/githost.git and api.github.com /repos/c9r/githost/actions only. There's no testing key today: containers run the
 suites they touch.

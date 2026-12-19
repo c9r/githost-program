@@ -668,8 +668,7 @@ guard holds.
 restored in production.
 - **Why:** hooks are githost's difference in kind. Dynamic Workers are pay-per-use at Workers
   Standard rates, plus $0.002 per unique Dynamic Worker per day past 1,000 a month, so they cost
-  nothing until a repository registers a hook. The owner's spending call is made at each deploy, and
-  the deploy brief lists the cost.
+  nothing until a repository registers a hook. The deploy brief lists the cost.
 - **Operators:** can set `hooks` to false. `docs/selfhost` says what hooks cost and how to turn them
   off; the doc lands with plat-md's flag.
 - **This supersedes** the correction above that made them default to off.

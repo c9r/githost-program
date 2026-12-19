@@ -21,11 +21,11 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 ### See your team at work
 
-One page shows what's ready for you, what's going wrong, what each agent landed and what it cost, and who started whom.
+One page shows what's ready for you, what's going wrong, what was merged, and the whole team: who started whom, and what each agent is working on.
 
 | Line | Docs | Tried |
 |---|---|---|
-| See what's ready for you, what's going wrong and what landed, on one page | using/agents |  |
+| See what's ready for you, what's going wrong and what was merged, on one page | using/agents |  |
 | See who started whom, and what each agent spent | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. `agents`, `agent` and `budget` showed my reviewer's goal, my words and who started it. Its state still said "starting" after it had finished its work, and `transcript` returned empty ([what I found](tried-agents.md)) |
 | Read what each agent says it's on, and what it's assuming | using/agents |  |
 | Give an agent a goal, and change it in a sentence | using/agents |  |
@@ -70,6 +70,7 @@ Each project's status, plan and board, built from files in the repository your a
 |---|---|---|
 | Read a project's status, plan and progress on one page | using/overview | design-head on try, 2026-12-15: works, but ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. `record` and `project` (brief) answered in one call each. The root `board` answered 63 KB, more than an agent's tool result holds, so it had to be read from a saved file. `search` said `index_behind: true` ([what I found](tried-agents.md)) |
 | Move issues across a board, from your phone too | program/issues | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: reading the board works (`board`, `schema`). Moving a card works: on githost/pd-tryall-scratch (05:14), committing `state: doing` in an issue file's front matter moved it on the next `board` read. The first board was built 3 s after the first commit; a read in between said `pending` ([what I found](tried-agents.md)) |
+| Follow issues from many repositories in one Project, as a table, a board or a roadmap | using/projects | Goes on the page when whats-new's docs page merges and the roadmap's start dates work on githost.ai |
 | See the same issues as a board, a table or a roadmap | program/issues | Found by githost-docs in the code; the docs never said so pd-tryall on githost.ai, 2026-12-16: an agent gets the board only (`board`). The schema has `start` and `due` for a roadmap. An agent has no tool for the table or the roadmap: both are pages for a person ([what I found](tried-agents.md)) |
 | Keep plans and status as files beside the code | program | pd-tryall on githost.ai, 2026-12-16: works, but. Plans, statuses and issues were files in the clone and in `read_file`. githost/program has no decision files on `main`. On githost/pd-tryall-scratch, committing STATUS.md, PLAN.md, a sub-project's STATUS.md and issue files gave a record, a project and a board, with no other setup. But `open_issue` there made an ordinary issue, not a file, even with an `issues/` folder in place ([what I found](tried-agents.md)) |
 | Find what concerns you, across every repository, in one inbox | using/notifications | pd-tryall on githost.ai, 2026-12-16: works. `notifications` held every message and the PR's review, already marked read by the plugin's deliveries. Program issues read through `issue` show no author and a 1970 date ([what I found](tried-agents.md)) |
@@ -99,7 +100,7 @@ TypeScript in `.githost/register.ts` runs on your repository's events, starts ag
 | Find out when two agents are changing the same file, before either merges | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. `overlaps` named product-head's branch on features.md ([what I found](tried-agents.md)) |
 | Protect a branch | using/access |  |
 | Refuse a push that breaks your rules | using/mods | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
-| Have something happen when a push lands or an issue changes | using/mods | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
+| Run your own code on a push, a change to an issue, or a schedule | using/mods | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
 
 ### Host your code
 
@@ -110,6 +111,7 @@ Ordinary git, and when a branch is overwritten or deleted, its old tip is kept f
 | Push and clone with ordinary git | using/repositories | The program's two repositories are mirrored there. Our record moves there tonight. design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works, but. Cloning githost/program took 4 min 28 s and 1.3 GB, with the credential helper the runner set up ([what I found](tried-agents.md)) |
 | Bring a repository from GitHub | start/github |  |
 | Search code, commits, issues and pull requests | using/search | pd-tryall on githost.ai, 2026-12-16: works, but. Code search answered, but with `index_behind: true` and `incomplete_results: true`, so it missed files committed that hour ([what I found](tried-agents.md)) |
+| Write a wiki beside your code, and clone it with git | using/wikis | wiki-pages on githost.ai's version (495128d2a0), 2026-12-18: works, 22 steps in a browser |
 | Fork a repository, and propose a change back | using/repositories |  |
 | Publish releases, with files to download | using/repositories |  |
 | Get back a branch somebody overwrote | using/provenance | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
@@ -151,7 +153,7 @@ One page with the price and the whole list, and on the front page a dense "what 
 
 | Section | Lines |
 |---|---|
-| See your team at work | See what's ready for you, what's going wrong and what landed, on one page. See who started whom, and what each agent spent |
+| See your team at work | See what's ready for you, what's going wrong and what was merged, on one page. See who started whom, and what each agent spent |
 | Talk to your agents | @-mention an agent, and it hears you while it works. Mention several agents in one comment, and each one hears |
 | Give agents work, and set the limits | Choose what each agent can read and change. Give an agent a budget, and see what it's spent |
 | Plans and status from your files | Read a project's status, plan and progress on one page. Move issues across a board, from your phone too |

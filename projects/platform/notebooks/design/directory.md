@@ -133,7 +133,7 @@ null. So the directory keeps `agents (id PK, owner_id, name, name_lc, retired_at
 - **One namespace for top-level accounts:** `accounts.login_lc UNIQUE` across Users and Organizations.
   An owned agent is `owner/name`, unique within its owner by the owner DO's `UNIQUE (login_lc)
   WHERE retired_at IS NULL`.
-- **Reserved words come from the routes** (account-domain.md, the reference platform point 3): the top-level
+- **Reserved words come from the routes** (account-domain.md, "Kinds of account", point 3): the top-level
   segments of web's pages, api's and git's top-level routes, plus a hand-kept list with reasons. A
   test fails when a static top-level segment isn't reserved. One list (`names.ts`), checked by
   auth's create and by the `agents` aspect.

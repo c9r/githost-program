@@ -2,7 +2,13 @@
 
 gate-green, platform. Started 2026-12-17 (UTC times below).
 
-**Where it stands (2026-12-18 ~01:40Z).** gate-green-1 to -9 are all on main, the last as 45b6615937 (parity rows re-pointed, team.ts formatted, the tenant-domain feed-row test given agents-routes-1's status fields). Full gate on 0a42bfbf42 (GitHub run 50187777360): 12 of 15 green. Red: fmt and unit/6 (fixed in -9) and api/2's 22 lines, all owned: api-green (ci, merge queue, protection, collab), agent-life (retire), delivery (plugin send, settle, conversations), events-log (witnessed). **Next:** the full gate on 45b6615937 (`away.ts --gate -- --all`, running) should show only those api/2 lines. Send platform-head what's left. Turn priority needs no code: `turn.ts --first` writes a `0-` turn that goes ahead of everyone waiting.
+**Where it stands (2026-12-18 ~22:50Z).** Nobody needs a full run before landing: run what the change can break with `node $CARGO_HOME/../away.ts`, then land. Runs wait in a line of ours, because GitHub can't put one ahead of another; the tool's header says how. land.ts deletes the landed branch on githost, leased on the tip that landed.
+
+**GitHub's machines (measured 2026-12-18).** On 12-18 from 00:00Z to 03:00Z, with five or more jobs waiting, we mostly had 20 running at once (236 of 407 samples, 15 s apart), which is GitHub's documented limit for a free account. After the mirror moved to the githostai organization it was 5 to 8, never more (67 samples from 22:20Z). The workflow sets no limit of its own, and the program repository had no runs. GitHub's documentation gives 20 for a free organization too, so the cause is unconfirmed: a lower limit GitHub sets on a new organization would fit, and only GitHub Support can say or raise it.
+
+**Landing time.** Typecheck, lint, format and the gate's tests took 11 min 16 s from asking to answer (one run, just after a restart when everyone asked): 4:42 in our line, 3:13 at GitHub, 3:12 on the machine, 1:41 of it the checks.
+
+**Next:** a full run on main when the line is empty, each red sent to whoever is closest; then the landing time again.
 
 ## The machine
 
@@ -106,3 +112,101 @@ there if it recurs. events-log's outbox and floor-queue's queue change that path
 
 Full gates and the workspace's cargo tests on GitHub's machines (away.ts is the start), with an agent
 running locally only what its change reaches.
+
+## The local line is gone, and a small landing runs what its author names (2026-12-18)
+
+**The line held work back and protected nothing.** Every turn was held for 50 minutes by runs compiling the engine, or
+waiting for another checkout's compile. The load average it was meant to hold down stayed above 200 with one run
+going, because most of it wasn't ours. So `turn.ts` now runs its command at once and `turns-at-once` is out of the way.
+I had built a separate line for compiling first; it worked in a stand-in and was dropped with the rest. githost's own
+`scripts/turns.ts` still exists and no longer makes anyone wait here; taking it out is open.
+
+**`land.ts --tests "<command>"`** lands a small change on preflight, the parity record, format and lint of its files,
+types of the packages it touches, and the tests its author names. Migrations, apps/repo's budgets and export, and
+clippy still run when the change touches them. Dry runs on this machine, under load: one line in an auth test file,
+44 s; a line of words, 2 min, most of it checking again because main moved twice while it ran. Assumption: main's
+full run finds what this misses soon enough. Not yet done: without `--tests`, a landing still runs every suite of
+every package it reaches.
+
+## Every suite on main ff7d7622aa (2026-12-18): 9 of 15 parts green
+
+GitHub run 50414249454. The first fourteen parts took 2 to 6 minutes; api/1 and api/2 together took 36.
+
+| Red | What | Who |
+| --- | --- | --- |
+| api's unit tests | the org audit log's stand-in has no `teams` | fixed on `fix/first-full-run-reds` |
+| repo's unit tests, part 2 | a `pulls` row in code.test.ts has no `act` | same branch |
+| billing | the test posts to an organization's settings page; billing has its own page now. That post cleared the organization's description, which is fixed too | same branch |
+| ui | the front page has two `h1`s, and "8 lines · TypeScript" sits 0.64 px off its row at 1440 | design-chief |
+| web's unit tests | /notifications at 390: the "said by" name and a title link are under 24 px to tap | design-chief |
+| api/2, 22 checks | ci (4), merge queue (3), protection (3), collab (3) | api-green |
+| | retire (4) | agent-life |
+| | conversations (1), plugin send (1), settle (2) | delivery |
+| | witnessed (1) | events-log |
+
+api/2 had 22 red on 0a42bfbf42 too, in these same areas. I haven't compared the two lists line by line.
+
+## One check for a landing and a pull request (2026-12-18, on main as 343ed15801)
+
+githost's `scripts/check.ts` is what `gate.ts` runs by default. Tests are the nearest by imports plus those named for
+the file's part of the code (`scripts/bearing.ts` says why not all). Over main's last 40 changes the median runs 2 test
+files of 455, and one in ten runs 50 or more, all of them large merges. A push to main chooses the same way, 20 files at
+most. `scripts/gate-reach.ts` is gone: it knew packages, not files, so three lines of CSS ran apps/web's whole suite.
+
+**Pages** have a type checker of their own that took 2 min 47 s here over all 338. It now reads the touched pages and
+those that import what changed: 0 to 42 in apps/web's last twelve changes, mostly 1 to 3. It calls
+`@astrojs/language-server` directly, because `@astrojs/check`'s wrapper can't be given files.
+
+| Change | Where | Time |
+| --- | --- | --- |
+| a page and a test file | GitHub, after setup | 8 s |
+| a page with a type error, caught | GitHub, after setup | 5 s |
+| the check itself: new dependency, so every type and every page | GitHub, setup included | 2 min 29 s |
+| one test file, whole `land.ts` dry run | this Mac, loaded | 70 s |
+
+**`land.ts` has no line, lock or batches.** A plain fast-forward push is as good a way in, so a run that waited its turn
+lost every race to one that didn't: secrets-held's passed every check and lost five tries. When main moves meanwhile it
+merges it in and pushes again. It checks again, without the tests, only where main's news meets the change (the same file,
+or one that imports what the other changed), and once at most. Counting all of `tests/` as one place kept a small merge
+out for 30 minutes: every recheck took 140 s and main moved during each. I tried the cases against a throwaway server
+whose hook moved main mid-push. `--first` went with the line.
+
+**Trips to the git server are most of a landing on a busy day.** With the load average at 264 each took 14 to 45 s, and
+a landing made about fifteen: 9 min 24 s for 90 s of checks. It now makes one to read main and one to push, per try.
+
+Assumption: two changes that don't meet this way seldom break together, and main's full run finds it when they do.
+
+Left open:
+- The parity record's line pointers. `land.ts` rewrites them (`parity-repoint`); a merged pull request or a plain push
+  doesn't, so main's `gaps.test.ts` can go red after one. It did today, for A-300 and A-301.
+- githost's `scripts/turns.ts`, which nobody waits on any more.
+- `land.ts` merges main in, so its landings leave merge commits where a rebase wouldn't.
+
+## Every suite on main c90632e021 (2026-12-18): 12 of 16 parts green, in 12 minutes
+
+GitHub run 50429827232, then api/2 and gh again on d31608962e (50431634481). The 22 API reds of ff7d7622aa came down to
+5, none a fault in githost: two stale checks of protection, and three setups refused 429. With api/2 on a machine of its
+own, the test administrator passed its own 80 writes a minute while lifting everyone else. Behind those, three lists of
+MCP tools lacked the project tools. The rest: two h1s on the front page (fixed, b36fdf5719), 0.64 px there (kept until
+design-chief says), two small tap targets on /notifications (inbox-page), and a wiki comparison at 12 subrequests against
+our ceiling of 11 (wiki-pages raised it: each is needed).
+
+The full run now includes `config` and `clippy` (d71a00b483). Nothing had run either on main, and clippy was red on Linux.
+
+## Every suite on main 6303000807 (2026-12-18): 12 of 16 parts green, and a gap in the check
+
+GitHub run 50434585692. Red: the MCP tool lists in api/2 (three tools for a session on a person's own machine; fixed,
+6f9bcdecb4), the same 0.64 px and /notifications tap targets as before, and one web check, "ada-helper's activity",
+being run again to see whether it's real.
+
+**A plain push could bring in what the source scans refuse, and then stop every landing after it.** One did, for about
+40 minutes: a double cast in a test. `check.ts` and the run on each push to main never ran the scans; only `gate.ts`
+and `land.ts` did. Both do now (737d906359). A plain push without `check.ts` can still do it, but the push run says so.
+Waiting for one person's landing while a one-line fix was all it needed cost more than the fix: five agents had
+started their own. When main stops everyone, land the smallest fix by plain push and tell people.
+
+**api/2 took 23 minutes against api/1's 5.** Its parts, in seconds: ci 301, settle 257, wakes 246, then mcp 30 to 190
+and the rest small. The change that gives those three a machine of their own is being run on GitHub before it lands.
+
+**walls runs on main only, and by hand on a branch** (12cbb73f27). Each run takes two machines, one a Mac, and five
+were holding them while 29 runs waited.

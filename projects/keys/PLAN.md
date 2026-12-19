@@ -1,7 +1,7 @@
 # Keys: what we're building, and why in this shape
 
-*keys-lead, 2026-12-17. Replaces the plan of 2026-12-15 (git has it). The design is no longer ours alone: it is
-MECHANISMS.md §9 (secrets) and §2 (authority) on project/architecture, and product-head's access.md §5 on project/product.*
+*keys-lead, 2026-12-17. The design is MECHANISMS.md §9 (secrets) and §2 (authority) on project/architecture, and access.md
+§5 on project/product.*
 
 ## What keys is now
 
@@ -11,11 +11,12 @@ it without the value entering its machine (a stand-in inside; the egress swaps t
 names). A person's own secrets also say **which of their agents** use them (access.md §5). Push protection speaks
 GitHub's secret scanning.
 
-What goes (§9's "Replaces"): ClaudeKey, the keys object's own store (saved keys, gifts to named agents), KeyAsk, the
-ClaudeLogin lease, the extra rings, name rules that differ by store. The owner's Claude sign-in becomes their own user
-secrets (`CLAUDE_CODE_OAUTH_TOKEN`/`ANTHROPIC_API_KEY`, `REMOTE_CONTROL_CREDENTIALS_JSON`).
+Codespaces secrets take over from the Claude-only stores: the Claude key and the old login store, with their ring. Each
+goes once what does its job has been used. Names follow one rule at every level. Saved keys, giving one to a chosen agent,
+and an agent's ask for one stay; STATUS.md says what each is for. A person's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
+`ANTHROPIC_API_KEY`, and `REMOTE_CONTROL_CREDENTIALS_JSON`), so there's one place to set it and take it back.
 
-## The goal (lead, 2026-12-17)
+## The goal
 
 Every keys capability in parity-audit's inventory (research/parity/ on audit/parity: branches.md #5, #27, #28, and any
 keys rows elsewhere) is on githost main in this design, and each has been used
@@ -26,7 +27,7 @@ for real on a running githost, with its row saying so.
 | Worker | Owns | Parity rows |
 |---|---|---|
 | secrets-held | §9's mechanism: secret-names.ts, sealed PUT only, held back, selection by agent, the egress's use, rings by purpose | (under #5, #27) |
-| secrets-fold | removing what §9 replaces; the owner's Claude sign-in as their user secret | #27 |
+| secrets-fold | replacing the Claude-only stores; a person's Claude sign-in as their user secret | #27 |
 | secrets-pages | Settings › Secrets and variables pages at user, org, repo | #5 |
 | push-scan | push protection in GitHub's shape, `security_and_analysis` | #28 |
 
@@ -39,6 +40,7 @@ for real on a running githost, with its row saying so.
 
 ## Assumed, not checked
 
-- That the earlier "fold" design (notebooks/codespace-secrets.md) still holds under access.md, except where access.md
-  brings back selection by agent. secrets-held judges.
-- That githost.ai may hold a real person's Claude login in the old store now; removing it must not strand it silently.
+- That no account has its only copy of a login in auth's old store on githost.ai. Dropping the table would lose it, so
+  it's checked before that deploy.
+- That a job in an organization's selected repository receives the organization's Actions secret, with the repository's
+  own winning on the same name. secrets-pages' walk shows it.

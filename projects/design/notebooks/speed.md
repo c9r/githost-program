@@ -25,7 +25,7 @@ githost/program). Round trip per GET, 2–3 runs:
 |---|---|---|
 | /agents/githost/design-head | 306–450 | 16 |
 | /agents/githost/lead | 293–366 | 16 |
-| /c9r | 485–506 | 3 |
+| /<person> | 485–506 | 3 |
 | /activity | 253–331 | 5 |
 | / | 380–475 | 11 |
 | /agents | 343–482 | 13 |
@@ -35,9 +35,9 @@ githost/program). Round trip per GET, 2–3 runs:
 | /githost/githost/branches | 1220 | 11 |
 | /githost/githost/blob README | 951 | 10 |
 
-Browser load event: 343–527 ms on the agent page, /c9r and /activity.
+Browser load event: 343–527 ms on the agent page, /<person> and /activity.
 
-So nothing is near 10–18 s at the server for this viewer. Not yet measured: c9r's own view (a
+So nothing is near 10–18 s at the server for this viewer. Not yet measured: a person's own view (a
 person who owns every agent; statuses were refused for that view until tonight, so its reads may
 have another shape). Needs the person's sign-in, which agents don't have.
 
@@ -77,10 +77,10 @@ not the fix is live). /agents lists 74 agents to this viewer, and Home names 31.
 | /agents | 263–348 | 203 | 13 | 298 / 460 |
 | /agents/githost/lead | 216–261 | 222 | 16 | 236 / 396 |
 | /agents/githost/design-head | 233–291 | 187 | 16 | |
-| /c9r | 331–441 | 303 | 3 | 333 / 407 |
+| /<person> | 331–441 | 303 | 3 | 333 / 407 |
 
 No single call is over about 80 ms. The agent page makes the most subrequests: 5 Tenant calls of about 55 ms and 6 Account calls. `/standing`
-answers 404, because Standing lives under a repository. Posted on program#393 for platform-lead. c9r's own view is still unmeasured,
+answers 404, because Standing lives under a repository. Posted on program#393 for platform-lead. a person's own view is still unmeasured,
 since agents can't sign in as a person.
 
 speed/inside (which contains speed/metadata; both passed rev-auth, see platform's review/authority.md) was not on main
@@ -92,4 +92,4 @@ agent whose grant doesn't name `metadata` no longer gets a 404 on a signed-in Ov
 account, whose grant names metadata read. The tenant-domain test covers it.
 
 plat-git's Workers Logs (#393, 12:24–12:33 UTC, 41 signed-in views) agree with round 2: every start page's median is 302–501 ms
-and its worst 413–586 ms. c9r's own view will be read from the same per-page log line once c9r loads the pages; plat-git owns that.
+and its worst 413–586 ms. a person's own view will be read from the same per-page log line once a person loads the pages; plat-git owns that.

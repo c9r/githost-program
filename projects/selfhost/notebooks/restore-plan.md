@@ -441,8 +441,8 @@ copy downloaded and verified with every repository the administrator sees.
 
 ## An export must never outlive its client (sh-sysdog, 2026-12-16 night)
 
-**What happened.** At 16:43:47 a whole-instance backup (`scripts/backup.ts`, as c9r, from the owner's
-side) opened an export of githost/program (ad9ce89d…), downloaded for a moment, and died while
+**What happened.** At 16:43:47 a whole-instance backup (`scripts/backup.ts`, started
+by hand) opened an export of githost/program (ad9ce89d…), downloaded for a moment, and died while
 fetching the repository's ~1.3 GB of packs: no table, object or DELETE call after 16:43:48. Dying
 skipped `exportRepo`'s `finally`, so nothing dropped the snapshot, and the server kept it for a day.
 A snapshot installs BEFORE UPDATE/DELETE triggers that copy rows with `SELECT rowid, *`. Tonight's

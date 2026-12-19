@@ -2,24 +2,26 @@
 
 ## Where it stands
 
-- **Images: done.** Pushed to the account's registry and read back after each push, built with
-  build-image.ts's flags (linux/amd64, `--provenance=false`): engine `src-730803b6c77e8d37f2358410`,
-  agent `src-0a12b2a57aadba59273116cb`, agent-web `src-90583a1907d44e9c5f9f13f1`. runner and backup
-  were already current. The image inputs are unchanged from 17c83c01a0 through 4eaede09d4, so these
-  are the images for every one of those commits. agent-programs has the tags. The deploy that changes
-  only images is `pnpm selfhost --host githost.ai --prefix gh --keep-live --keep-images --new-images engine,agent,agent-web`.
-- **Ratelimit migrations and floor: landed** on main as 4eaede09d4 (platform-head merged
-  platform/live-ops-1).
-- **4eaede09d4 is live** (deployed by someone else at about 17:35 PT), and gh-engine's version pins the
-  three images above, so item 1 holds on githost.ai itself. Its walk was dropped.
-- **Next: the comment-author deploy.** Once the forged-comment fix lands on main (on or after
-  635881dda8), walk it on a seeded serve:system under `turn.ts --first`: repeat the spoof and see the
-  comment attributed to the pusher, then open a person's profile signed out (635881dda8's fix). Then
-  send agent-programs the head with `--keep-images` (nothing in the image inputs changed after
-  4eaede09d4). The floor moves to 4eaede09d4 (ratelimit 0003) in the same change, if 0003 has held.
-- **Images to build when asked:** wiki-1's, when it lands. The backup image after backup-proof's
-  change lands, when backup-proof asks, built once at that main SHA.
-- **Backups:** went to selfhost-lead. I found nothing on them before the handoff.
+- **Deploys of githost.ai are mine** (lead, 2026-12-18): main, whole, whenever it has something worth having
+  live, without asking. How it's done and what to check: `wiki/Deploying-Githost.md`.
+- **Live on 2026-12-18, Pacific time:** 0fa2519e1f (the wiki) about 6:03 PM; 495128d2a0 about 6:10 PM;
+  aa993a6396 (the train and the Project tools) about 6:53 PM; 838f2d859e (wiki renames, the agents reads, the
+  `overlaps` check) about 7:21 PM. After each: pages, API and clone checked signed out, every Worker's settings
+  compared, logs read. Nothing signed in is checked by me: I have no account there.
+- **Next:** main with cold-start's runner change (514b634e18). It needs a new runner image, built on GitHub from
+  a temporary branch of main's commit (`gh workflow run images.yml --ref`).
+- **The agent images wait** for githostd-edge's walk on main. own-runner's save fix (99a0dcaf1f) is in.
+- **Backups don't hold a deploy** (lead). One started at 7:17 PM on aa993a6396, and 838f2d859e's engine Worker
+  replaced that one while it ran: whether it finishes is the first test of a run carrying on through a deploy.
+
+## Decisions, and why
+
+- **repo before auth, though delivery's change asked for the reverse.** With auth first, an agent made in those
+  seconds gets an id the old repo code doesn't take for an agent's, and is stored wrongly for good. With repo
+  first, a line from outside may wait for the agent's next turn. The passing harm was the one to take.
+- **Live images kept for 838f2d859e.** The engine's only Rust change was for lint.
+- **The rehearsal (`--plan`) took 9 minutes on a loaded machine,** most of it at the rollback floor, so I ran it
+  once and don't repeat it before each deploy: the real run builds everything before it uploads.
 
 ## What I found, and why
 
@@ -40,3 +42,6 @@
 - **Disk:** the three builds took about 16 minutes and left about 6 GB of build cache. The local
   images are removed. A `docker buildx prune --filter until=1h` meant for my cache instead removed
   740 MB of older unused cache. That cache is regenerable, but it wasn't only mine.
+- **A typecheck and a clean cherry-pick say nothing about a migration's SQL.** Loading the repository's
+  migration files into SQLite in order, then the new one, finds a missing column in a second. Starting the
+  new code on data the live code wrote finds the rest.

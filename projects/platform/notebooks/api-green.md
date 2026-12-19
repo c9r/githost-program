@@ -1,14 +1,48 @@
 # api-green: api/2's red in merge queue, protection, collab, ci, path grants, releases
 
-**Where it stands (2026-12-18):** api-green-1 is ready (releases, path grants; green on GitHub's
-machines). api-green-2 is plat-fetch's unlanded fixes plus fmt. api-green-3 is stacked on it: the
-code-owner fix (234d549d29, a live bug on githost.ai: every real code owner unresolved, so
-code-owner-protected merges fail closed), noreply authors, the code-owner port, the protection url,
-ci's concurrency label and isolation check, and the hint's @. Repo merge tests pass locally (65/65).
-A GitHub run of api-green-3 is in flight. **Next:** land 2 then 3 on green; then the merge queue's
-3 stalls (not timing: they fail the same with settle-factor-1; an earlier test's #3 stays
-AWAITING_CHECKS); then PUT pulls/:n/update-branch (404); then the four MCP rows from parity-audit.
-**Not permissive:** I read the queue's landing against the merge box's gates; nothing lands that the box would stop.
+**Where it stands (2026-12-18, afternoon, Pacific):**
+- api-green-1 is on githost main (releases' `changes`, the path-grants test).
+- **The train (platform/train-1) carries the rest** and platform-head lands it: api-green-2 and -3, the
+  export line for `owners_asked`, and the test data they need. Compared with platform/api-green-5 (the
+  same work replayed alone on main) file by file, nothing of it is missing. It brings two migrations,
+  both only adding: merge 0004 (`owners_asked`) and ci 0030. Both applied to an in-memory copy of main's
+  ci and merge tables with made-up rows, leaving those rows unchanged; githost.ai's own data wasn't
+  tried.
+- **pull-update-branch** (one commit on the train) is `PUT pulls/:n/update-branch` and
+  `gh pr update-branch`. Types, the parity record and formatting pass; its tests and real gh are
+  running. It lands straight after the train.
+
+- **The four MCP rows** (research/parity/mcp.md), judged against MECHANISMS.md with architect,
+  parity-audit and views-work:
+  - `promote` takes `number`; `subject` and the Repo's POST /record/promote (its only caller) go.
+    Branch promote-by-number.
+  - `view_mark_seen` needs no session: show_project answers `mark_seen` ({thing, at}) and the view
+    sends it back. The tool moves only a project page's marker; the Inbox takes the earlier of the
+    time and now, and never moves a marker back. The session's binding routes and sweep go; the
+    `view_binding` table stays until this is live, and its drop migration says in a `-- carried:`
+    line that it held only short-lived session state. Branch mark-seen-stateless.
+  - `issue` doesn't get a file issue's board fields back: the file board goes once Projects replace
+    it (MECHANISMS.md, removals.md), and `board` keeps them until then.
+  - `similar` comes back, on `open_issue` and `issues`, from the Tenant's existing title index
+    (reviews_fts). The index covers the whole Tenant and the repository filter applies after the
+    match, so an OR of common words would read a share of all history. It's bounded by an fts5vocab
+    read per term: at most 4 terms, none in more than 500 documents, rarest first, about 2,000
+    entries at most (architect's rule). Being built on issue-similar, with rows counted on a large
+    Tenant before it lands.
+
+**Next:** land pull-update-branch, promote-by-number and mark-seen-stateless as their tests come
+back; run api `collab` and `ci` on main once the train is there (they haven't run on the later
+fixes); walk code owners and update-branch.
+
+**Two mistakes worth knowing:**
+- A new table must be named in apps/repo/src/export/export-tables.ts. `owners_asked` wasn't, and an
+  unclassified table stops every export and restore. floor-queue found it; run export.test.ts and
+  export-keys.test.ts with any new table.
+- Replaying commits that touch tests/parity can bring back an old copy of someone else's row (A-484,
+  since declined). Start those two files from main's and run scripts/parity-repoint.ts again.
+
+**Not permissive:** the queue's landing read against the merge box's gates: nothing lands that the box
+would stop.
 
 api-green, 2026-12-17. Goal: test:api's api/2 shard green in these areas, each failure fixed where
 the code or the test is wrong, or skipped naming the rebuild step that replaces it.
@@ -26,9 +60,10 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 | ci | end to end: refusal names the check | code | plat-fetch's blocker-message-1 (0f5a5893bf), never landed | api-green-2 |
 | protection | rule on a pattern; bypasser's box; code-owner hint | code | plat-fetch's held-fixes-2 (3586b627af), never landed | api-green-2 |
 | witnessed | blocker names the reporter | code | plat-fetch's 913bbf822a (held-fixes-2), never landed (events-log's area) | api-green-2 |
-| merge queue | rebuilt within 60 s ×2, dequeue order | timing (plat-fetch, api2-failures.md) | the inbox's settle wait starves the queue under the suite; plat-fetch's settle-factor-1 (3080da670f) | api-green-2 |
+| merge queue | rebuilt within 60 s ×2, dequeue order | test | "a failing group leaves" expected #b gone while #a, ahead of it, was undecided. Since 6471a5481d groups are cumulative and a failed one waits, UNMERGEABLE, for the one ahead. The other two are read as fallout from that one (its pulls stay queued): inferred, not shown. Not timing: they failed the same with settle-factor-1. docs/api/pulls.md "A failing entry" now says the rule | api-green-3 |
 | collab | noreply authors: the account's id | code | REST commits' `author` was `{login, type}`, not GitHub's simple user; the directory's commitPeople now gives the id (and an agent's owner) | api-green-3 |
 | collab, protection | CODEOWNERS asks the owners; team owner; code-owner hint | code | **the engine names owners without @ and apps/repo looked up only @-names**: every real owner unresolved (fixed, 234d549d29). Also the old gateway's code owners on a pull never came across: owners were worked out only under a code-owner rule, `code_owners` was never shaped, nobody was asked. Ported per docs/api/pulls.md "Code owners" | api-green-3 |
+| collab | team owner met by a member's approval | code | an approval kept no teams, so an `@org/team` owner was never met; it now keeps the reviewer's teams, as can() answered them | api-green-3 |
 | ci | end to end: job ran unisolated | test | expected the unisolated warning everywhere; GitHub's machines have bubblewrap. Now reads the log's Sandbox line | api-green-3 |
 | ci | concurrency: replaced job says why | code | named the newcomer's spelling of the group; now the stopped run's own | api-green-3 |
 | protection | rule on a pattern: url | code | url named the pattern, not the branch asked | api-green-3 |
@@ -47,3 +82,89 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   as a request by hand does (pulls-http.ts).
 - **Assumed, unchecked:** that a draft is asked like any pull (GitHub waits for ready-for-review;
   docs/api/pulls.md doesn't say, and nothing computes on ready-for-review here).
+
+## update-branch
+
+- **One landing for two routes.** A fork's merge-upstream already moved a branch to what the engine
+  made, under a push's gates. Its `hold` and `land` are now `merge/branch-land.ts`, and
+  `merge/update-branch.ts` uses them, so the two can't drift.
+- **Judged as a push:** contents:write on the head branch (a rebase as a force push, so a rule that
+  bars those bars it), linear history, push protection, push hooks. The answers are GitHub's 422
+  words; gh looks for "merge conflict between base and head".
+- **A path-limited writer** is held to the pull's whole change against its base, as merging is. That's
+  stricter than a push, which looks only at what differs from both sides: one can be refused an
+  update that a push of the same merge would pass. Chosen because it reuses the merge's check.
+- **Whose limits the result has:** those of whoever pushed the head, and of whoever pushed the base when it
+  isn't the default branch, since an update brings that work in too.
+- **Missing, and refused saying so:** a head in a fork (it's the fork's object to move; merge-upstream
+  with another base branch is the likely way), and a refs/for proposal, which has no branch.
+- **Not from memory:** GitHub's contract is from its OpenAPI description, and gh's from its source.
+  The 422 texts other than the conflict's are recalled, not checked.
+- **Heavy runs take a turn** (`tools/turn.ts`). Three of mine skipped it once, at a load over 220.
+
+## Merge queue: the check timeout starts with the runner
+
+- **What was wrong.** A group's timeout ran from when it was built. With the account's jobs all taken,
+  a pull request could be dropped for checks that had never started.
+- **Now** it runs from when the last of the group's required jobs gets its place, and doesn't run while
+  one waits for a place or its concurrency group. The queue page says "Waiting for a runner". A required
+  job that `needs` others counts its run's jobs until it's ready.
+- **Alternative left:** a separate, longer limit on waiting. A group can wait as long as the account is
+  full; nobody asked for a limit, and the queue page shows why it waits.
+- **To see it happen:** set the account's jobs to 0 (`PUT /api/v3/admin/accounts/:login/places`), queue a
+  pull request with a one-minute timeout, wait, then give them back. tests/system/merge-queue.test.ts does.
+
+## Possible duplicates (`similar`)
+
+- A route of its own, `GET /issues/similar?title=&except=`: open issues and pull requests titled alike,
+  out of the newest 500, five at most. `open_issue` (MCP) answers with them; a failure there never fails
+  the issue.
+- Rarer shared words count for more. Files are compared only for a caller who can read contents, and what
+  a caller can't read changes neither the answer nor its order.
+- **Its cost was not bounded at first.** The files were joined whole and sorted before the limit, and the
+  projects listed by walking every issue file. It now goes down the newest 1,000 numbers by their key and
+  finds each file by its path; a test holds the rows read equal at 1,000 and 4,000 of each.
+- The web's New issue hint uses it on both forms, and `GET /record/similar`, which knew files only, is gone.
+  The index `record_files_changed` then has no reader.
+
+## MCP: naming work by number
+
+- On main: promote by number (e5aca0dd0c), Mark seen without a stored view (96b3202303), `similar` (e203fee141).
+- `POST /record/promote` stays: the issue page's own button posts to it. Only the tool changed.
+- mcp's `view_binding` table has no use left; a later migration can drop it.
+
+## A fork's pull request keeps its head
+
+- The base stores the head itself (`fork_pull_heads`, an aspect of its own) when the pull opens and after
+  each push it follows, at most 100 MB a pull. A burst of pushes is one or two copies.
+- **After a merge it asks for a copy** where it used to mark the head held: with a squash the head isn't
+  in the base, so marking it held was untrue and reclaim could drop it.
+- Removing a commit for good drops the pull's stored head too, or the copy would undo the removal.
+- **A removal and a running copy** can cross: the copy looks again, inside the transaction that stores the
+  head, at whether the commit was let go, and stores nothing if it was.
+- **A stranger can't fill the owner's storage.** Pulls whose author had less than write when opening share
+  100 MB a repository, besides the 100 MB a pull. Past either, the pull reads from the fork and the row says
+  why it has no copy of its own.
+- **The engine refused every copy once the base had repacked:** a fork still lists the base's old packs, and
+  adopt looked only at its present ones. Found by the system test, true of deleted forks on main as well.
+  Adopt now reads the base's old packs too.
+
+### When the fork is deleted (written, not on main yet: feat/deleted-fork-limits)
+
+- **At the delete, not at the purge.** The first plan marked the pull, read from the fork for 90 days and
+  stored at the purge. Dropped: a head is stored as its pull opens, so only the few that didn't fit are left,
+  and a pull marked head-gone never read the packs held for it. So the base stores what each pull reaches at
+  once, under a copy's limits, and gives every pack back, a public fork's too. Those used to be listed in the
+  base for good, which was a way past the limits.
+- **A restore** clears the marks and asks for copies again. Each telling carries the sequence number of the
+  event that did it, and a base ignores an older one: a call that timed out can still arrive after the next.
+- **A full plan** is tried again daily for the 90 days: a deleted fork has no later push to ask again.
+- **Known gap:** a base that is itself deleted when the fork is restored isn't told, so once that base is
+  restored, its pulls still say the fork is deleted.
+
+## Who may merge
+
+- The rule that the merger must be an approver left the code before this; the docs still promised it.
+  Corrected on main (e77fdd791d). Parity row A-484 says why it's declined.
+- Decided, so not to be reopened: a new base dismisses every approval (an approval was given to what the pull
+  changed on its old base), and whoever merges needn't be an approver.

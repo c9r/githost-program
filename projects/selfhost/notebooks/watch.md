@@ -3,35 +3,37 @@
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
 ## Where it stands (2026-12-18, early UTC)
-- **Row #31, the watch:** rebuilt for today's design on githost branch `proposal/outside-watch/1`
-  (`.github/workflows/watch.yml`, `scripts/watch/watch.ts` + test, `docs/selfhost/watch.md`). Not on main yet.
-  Next: tsc/fmt/lint on GitHub (away.ts), review and land, see it on the mirror's schedule, then the drill,
-  dispatched by agent-programs.
+- **Row #31, the watch:** on githost main and running on the mirror, now github.com/githostai/githost. Its checks work;
+  **its clock doesn't**: GitHub made 3 runs of the five-minute schedule in 20 hours, so an outage could go unseen for
+  5 to 7 hours. A new clock is on githost branch `proposal/outside-watch/3`, not landed yet.
 - **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
   3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
   `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** run 50199052005 (tsc/fmt/lint/test) is queued on GitHub. When it's green, selfhost-lead lands it.
-  Then wait for the workflow on the mirror and a scheduled run, ask agent-programs to dispatch
-  `gh workflow run watch -R c9r/githost -f drill=true`, watch the issue open and the next scheduled run close it,
-  confirm agent-programs saw it, and update rows #31 and #34 with parity-audit.
+- **Next (watch):** the environment `watch-clock` created on the mirror (wait timer 5; agent-programs), then the branch
+  landed, then the chain seen to hold and its gaps timed. Then a drill: its issue opens, reaches agent-programs by the
+  route it will really use, and the chain's next run closes it. Row #31 is done only when that has been seen and the
+  gaps are short enough to catch an outage of 26 minutes. Its text goes to parity-audit, which writes the parity files.
+- **Open: how agent-programs notices the issue.** The login the program's agents share ran out of GitHub API calls at
+  about 02:40Z. An `outage` label read through it would go unread in such an hour. The public page
+  github.com/githostai/githost/issues?q=label:outage+is:open needs no login and answered while the API refused.
+- **Open fault: the watch can wait a long time for a machine.** See "Waiting for a machine" below.
 
 ## Why it exists
 17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
 everything can't tell anyone.
 
 ## Decisions (2026-12-18)
-- **Whoever can act is agent-programs, and it's told by an issue labeled `outage` on the mirror.** Asked it
-  directly; its answer: "Use issues on the mirror, labeled `outage`... I have no standing watch of githost.ai's
-  uptime today; I check it around deploys. I'll watch that label once your workflow is on main and mirrored."
-  *Rests on, unchecked:* that agent-programs really does watch the label from then on. The drill is what checks it.
+- **Whoever can act is agent-programs, and it's told by an issue labeled `outage` on the mirror.** It deploys
+  githost.ai, works outside it, and reads GitHub. It has no other standing watch of githost.ai's uptime: it checks
+  around deploys. *Rests on, unchecked:* that it watches the label once the workflow is live. The drill checks it.
 - **Cut from sh-watch's branch, because the record moved off githost.ai:** the issue on githost/program on the
   instance (and its token), the @-mentions of agents that no longer work there, the signed webhook (nobody listens),
-  and `WATCH_FAIL` (its mail goes to the owner, not whoever can act). What's left needs no secret: the run's own
+  and `WATCH_FAIL` (its mail goes to whoever last changed the schedule, not whoever can act). What's left needs no secret: the run's own
   `GITHUB_TOKEN` with `issues: write`. Knobs: `WATCH_OFF`, `WATCH_HOST`, `WATCH_REPO` (repository variables).
-  *Rests on, unchecked:* that the mirror's Actions default token may be granted `issues: write` by the workflow's
-  `permissions:` (true unless the repository's settings cap it; the first scheduled run will say).
-- **Kept from sh-watch:** where it runs (GitHub Actions on the owner's public mirror github.com/c9r/githost: shares
-  nothing with the Cloudflare account, owner's own account, free for public repos), the four checks (pages, meta, a
+  The mirror's default Actions token is read-only, and the workflow's `permissions:` asks for `issues: write`.
+  *Rests on, unchecked:* that GitHub grants it there. The drill's issue will show it.
+- **Kept from sh-watch:** where it runs (GitHub Actions on the public mirror github.com/c9r/githost, which shares
+  nothing with the instance's Cloudflare account and is free for public repositories), the four checks (pages, meta, a
   repository read, git's info/refs; each failure retried twice 45 s apart; a 200 with the wrong body fails), the
   cron `2/5 * * * *`, the job running only when `github.server_url` is github.com.
 - **The drill now proves both halves with the runs that do them for real.** A dispatched drill checks a failing URL
@@ -41,8 +43,7 @@ everything can't tell anyone.
   closes the drill's and opens its own.
 - **The mirror lags main a little and that's fine.** Three mains exist: the platform's githost (:7711, where main
   lands), githost.ai's githost/githost (stale since the record moved, 17:44Z on 12-17), and the mirror (a few commits
-  behind :7711 at 01:07Z). The workflow arrives on the mirror with main. *Rests on, unchecked:* that the platform
-  still pushes main to the mirror on its own; I'll see it when the workflow shows up there.
+  behind :7711 at 01:07Z, level with it at e84288eca4 an hour later). The workflow arrives on the mirror with main.
 
 ## Row #34: what covers it
 The archived fix (`refs/archive/ended/port-backup-auth/*`, "a merge is one PullRequestEvent closed") marked the
@@ -58,10 +59,69 @@ apps/repo/test/pulls.test.ts. So the archived half isn't needed.
   there since the fix went live, so #34 needs a fresh merge.
 
 ## Row #34 seen on githost.ai (2026-12-18 01:19Z)
-agent-programs gave this worker a githost.ai bot (githost/outside-watch) and a private scratch repository,
-githost/event-proof. Through REST: branch `one-event`, one file, PR #1, merged at head 6f304a4115 (merge f2d083c1e9).
+Done as githost/outside-watch, a bot on githost.ai, in githost/event-proof, a private scratch repository. Through REST: branch `one-event`, one file, PR #1, merged at head 6f304a4115 (merge f2d083c1e9).
 `GET /repos/githost/event-proof/events` then: CreateEvent ×2, PushEvent, PullRequestEvent opened, PushEvent,
 **PullRequestEvent closed with merged: true**, one for the merge, as GitHub shows it. githost.ai's meta said 3ee493d6ce.
 Seen beside it, not this row's: `GET /users/githost/outside-watch/events` answers 404 (a login with a slash in a path).
 *Rests on, unchecked:* that a private repository's feed is built the same way as a public one's (same code path in
 events.ts, as far as I read it).
+
+## Checks on GitHub, and what they caught (2026-12-18)
+- Run 50199052005: typecheck passed; the format check failed on the watch's two scripts. Formatted with the repo's
+  pinned oxfmt (0.82.0; `npx oxfmt` alone takes the latest, which isn't it).
+- Run 50202116641: the format check failed on apps/web/src/lib/account/team.ts, from the main the branch started at;
+  main had since fixed it, so the branch was rebased. Commands joined with `&&` hid lint both times: give away.ts
+  separate commands, and one failure doesn't hide the next.
+
+## Waiting for a machine (2026-12-18)
+GitHub caps the jobs an account runs at once, and the watch shares that cap with the suites the program runs on the
+mirror. Measured on two one-job suites runs: 18 min (50199052005, 01:11 to 01:29Z) and 36 min (50202116641, 01:33 to
+02:09Z) from created to started. The 12-17 outage lasted 26 minutes, so a watch waiting that long could miss it whole.
+*Rests on, unchecked:* that the cap is what held those two (21 of the latest 100 runs were queued at about 02:20Z),
+and that a scheduled run waits the same way. Fewer full runs may clear it; the watch's own waits on the mirror decide.
+If they don't clear, the watch needs a repository whose account doesn't share the cap with the suites. A job that
+holds a machine and loops would also avoid the wait, but it would hold one all day, which isn't what free machines are for.
+
+## Run end to end before any drill (2026-12-18)
+`watch.ts` itself, against live githost.ai with a local stand-in for GitHub's API: the drill opened its issue, the next
+ordinary run closed it, and the one after did nothing. It showed the closing comment claiming an outage, which the unit
+tests had passed over. Typecheck and type-aware lint of just these two files run in seconds in a scratch folder with
+the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need for GitHub's queue.
+
+## Following the watch without spending the shared API calls (2026-12-18)
+- The public page github.com/c9r/githost/actions/workflows/watch.yml says "This workflow has no runs yet" or lists the
+  runs, with no login. `gh run list -w watch.yml`, read now and then, gives each run's times.
+- Treat a refused call as unknown: a polling check of mine took GitHub's 403 body for a list of issues and reported a
+  drill that hadn't happened.
+- The suites' queue on the mirror fell from 52 runs to 1 between about 02:08 and 02:38Z, once away.ts sent a run only
+  while 2 or fewer were waiting. gate-green can reserve machines if the watch's own runs wait more than about 5 minutes.
+
+## The clock: GitHub's schedule doesn't keep time (2026-12-18)
+- **Measured:** scheduled runs at 08:30, 15:15 and 19:50Z on 12-18, and no others in the 20 hours since the workflow
+  reached the mirror. Each job started 6 to 22 s after its run was created and took about 10 s, all green. So the wait
+  for a machine (above) isn't the fault; the runs were never made. GitHub's docs: a schedule "can be delayed", and
+  under enough load "some queued jobs may be dropped".
+- **Chosen: each run starts the next.** A second job waits 5 minutes in the environment `watch-clock` and dispatches
+  the workflow with the run's own token, which GitHub's docs say always creates a run. Guards: it refuses when the wait
+  didn't happen, so it can't spin, and leaves it to a newer run when there is one, so there's one chain.
+- **Against the others:** a job that loops holds a machine all day. A Worker cron shares the instance's Cloudflare account.
+  A timer on someone's computer stops when the computer does; it's the fallback if the chain doesn't hold.
+- **Weak spot:** if a run fails to start the next after 5 tries, the chain stays broken until the next push to main
+  or the schedule, whichever comes first. A push to main starts a run, so landing the branch starts the chain too.
+- **Machines:** the watch shares GitHub's limit, now 8 jobs at once, with the program's suites. Each link needs a
+  machine twice, about 10 s each, so time both waits beside the gaps between runs. If they're long, the watch needs a
+  repository whose account doesn't share the limit.
+- *Rests on, unchecked until it runs live:* that the wait timer applies with `deployment: false` (used so the
+  repository's page doesn't gain a deployment every five minutes), that waiting holds no machine (the docs say only
+  that it isn't billed), and that a waiting run counts as in progress for concurrency (if not, the second guard covers it).
+
+## Two deploy changes, on main (2026-12-18)
+Neither has been through a real deploy yet.
+- **Stopping `pnpm selfhost --ref` stops the deploy it started** (3ae978c45a); before, the deploy carried on. Tried with
+  signals: SIGINT stops everything in 0.1 s; after kill -9 the deploy stops when its current step ends.
+  *Unchecked:* a Ctrl-C typed in a real terminal.
+- **The push check** (389b80d340) adds to `--check-repo` a saved `checkRepo` setting, a push before the upload, and what
+  to do next when it fails. The commands it prints to go back can't cover a Worker that served two versions when the
+  deploy began, or wasn't live, so it names those first: following the commands alone would leave the instance on
+  two versions. *Unchecked:* that a deploying agent's credential can push to the check repository on githost.ai.
+- The docs (f8d59af55b) say what the deploy does without a recent backup: it warns at the start and the end, and goes on.

@@ -141,7 +141,7 @@ starts first, ideally plat-actors, since the actor queue's prefixes depend on kn
 
 ## What goes on the actor queue, and why (2026-12-14)
 
-The owner's model: only what must be **ordered** or **scheduled** goes through a DO's actor queue, and
+The model: only what must be **ordered** or **scheduled** goes through a DO's actor queue, and
 that's a feature. Everything else, requests above all, is handled directly, with re-validation where
 it interleaves. Each piece of work, with its reason:
 
@@ -566,8 +566,7 @@ its `limits.subrequests`.
 
 ## Worker layout (2026-12-14)
 
-The Worker layout isn't settled here. The design starts from the write-up of how the reference platform
-structures its Workers.
+The Worker layout isn't settled here.
 
 **Facts read in Cloudflare's docs today, for whoever designs it.** These are not a proposal.
 - **A Durable Object runs with its defining Worker's env and limits.** Whichever Worker defines a
@@ -584,68 +583,57 @@ structures its Workers.
 - **Each call through a service binding is a subrequest,** with a cap of 32 Worker invocations per
   request. A call to another Worker's DO class (`script_name`) is one DO call.
 
-**The owner's shape (`notes/worker-layout-2026-12-14.md` on program main):**
+**The shape it starts from:**
 - services own their Domains;
 - RepoService is the core that the API, MCP, web and git talk to;
 - auth is air-gapped;
 - the surfaces are thin peers over Service bindings.
 
-The detailed design waits for the the reference platform write-up. One fact to carry into it: a Service binding is
+One fact to carry into it: a Service binding is
 no network hop, but each call still counts as a subrequest, and a request may chain at most 32 Worker
 invocations. Each surface → service → Domain request is a fixed, small number of these, so the
 charter's bound holds. Fan-out across services within one request is what the design has to avoid.
 
-## Reading the reference platform's Worker split for githost (architect, 2026-12-14)
+## What the Worker split has to hold (architect, 2026-12-14)
 
-Read whole: `notes/references/reference-workers.md` on `owner-side/convergence`, and
-`notes/worker-layout-2026-12-14.md`. Platform-lead designs the split in `carrier.md`; these are my
-inputs to it. The reference platform's real gain is that secrets stay in the Worker that defines the classes using
-them. Its real weakness is that its authority boundary is all five Workers together. githost should
-keep the first and fix the second.
+Platform-lead designs the split in `carrier.md`; these are my inputs to it. Two things matter most: a secret stays in the
+Worker that defines the classes using it, and one compromised Worker can't act as the others.
 
 **1. Who may mint.** Two kinds of token, two signers.
 - **User claims:** auth alone holds the Ed25519 private key, and auth's Account DO mints the seal.
   Every other Worker and DO holds only the public key, as a var rather than a secret, and verifies.
 - **Service claims, S(domain, purpose, for):** each service signs its own with its own key, and
   verifiers know which public key belongs to which service. A compromised MCP can then claim only to
-  be MCP. The reference platform's shared `SERVER_KEY` makes every Worker able to mint as anyone, and so does a
-  shared HMAC.
-- **Packaging:** a package's `index.ts` never exports a minting function. The reference platform exports
-  `createToken`.
+  be MCP. One key shared by all of them would let any Worker mint as anyone.
+- **Packaging:** a package's `index.ts` never exports a minting function.
 
 **2. Fronts through AuthService, or Domains checking claims? Domains check, every time.**
 - **Every Domain edge verifies the sealed claims itself,** and answers only for the subject in the
-  seal, never for one a caller names in a query or body. That is the authority decision already
-  taken. The reference platform's `actorAccountPost` and `getPermission` are exactly what it rules out.
+  seal, never for one a caller names in a query or body.
 - **That makes calls from fronts to Domain DOs safe** over cross-script bindings, with no detour
   through AuthService. An extra hop per call would buy nothing a verified seal doesn't.
 - **AuthService is for service-scope auth work:** exchanging a raw credential for a seal (once per
   request), sign-in, OAuth.
-- **Service routes with no Domain still check a seal.** the reference platform's "only bound Workers can reach it"
-  is what made one compromised Worker everyone.
+- **Service routes with no Domain still check a seal.** Being reachable only by bound Workers isn't a check: it makes one
+  compromised Worker everyone.
 
-**3. Revocation.** the reference platform's API never re-checks a grant, so a revoked key keeps working. githost's
-seal lasts at most 60 s, with lead's conditions on the revocation window. That covers it, as long as
-no surface caches a verdict beyond the seal's life. Workaround #7, the bot chain cached for 60 s per
+**3. Revocation.** githost's seal lasts at most 60 s, with lead's conditions on the revocation window. That covers it, as
+long as no surface caches a verdict beyond the seal's life. Workaround #7, the bot chain cached for 60 s per
 isolate, is exactly that kind of cache.
 
-**4. Plaintext crosses into fronts.** the reference platform's MCP receives decrypted credentials for every call.
-In githost, CI secrets decrypted with `CI_SECRETS_KEYS` should go from the Domain that holds the key
-straight to the runner's container, never through a surface Worker.
+**4. Plaintext stays out of fronts.** CI secrets decrypted with `CI_SECRETS_KEYS` should go from the Domain that holds the
+key straight to the runner's container, never through a surface Worker.
 
-**5. Writes across Workers.** the reference platform's sign-up, org creation and bridge creation have no
-compensation. In githost every write that spans services is a saga under the queue rules already
+**5. Writes across Workers.** Every write that spans services is a saga under the queue rules already
 decided: a job row and a message that must not be lost, with rollback or a forward-only declaration.
-No front stitches two services together the way the reference platform's web does.
+No front stitches two services together.
 
-**6. Handles.** the reference platform stores a handle in six places, and renames don't propagate.
+**6. Handles.**
 - **Store ids and resolve handles once, at the edge,** against the single D1-direct authority.
 - **Any denormalized handle is a display cache,** refreshed by an event. Nothing routes by it.
-- **Derive reserved handles from the route table,** with a test. The reference platform's hand list misses two
-  routes.
+- **Derive reserved handles from the route table,** with a test. A list kept by hand misses routes.
 
-**7. Hops per page.** the reference platform's profile page makes six to eight sequential cross-Worker calls.
-githost should give each page and API route a fixed budget of cross-service calls, asserted in its
+**7. Hops per page.** Give each page and API route a fixed budget of cross-service calls, asserted in its
 budget test. RepoService should offer the reads a surface needs in one call, not a call per piece.
 
 **8. Packages and configuration.**
@@ -653,15 +641,14 @@ budget test. RepoService should offer the reads a surface needs in one call, not
 - **Configuration:** one `cloudflare.config.ts` per Worker, importing the others' `defineWorker`
   for typed cross-Worker bindings, plus the binding-parity test. Dev never reuses production
   resource ids.
-- **Contracts shared as strings are checked by a test.** the reference platform's auth hard-codes hub's operation
-  names.
+- **Contracts shared as strings are checked by a test.**
 
-**9. Tests across Workers.** the reference platform has none. githost runs every Worker in the one-Miniflare serve,
+**9. Tests across Workers.** githost runs every Worker in the one-Miniflare serve,
 and the pool runs cross-Worker contract tests with auxiliary Workers.
 
 **Part 2 (kinds of account)** goes to plat-git and plat-retire, routed by lead. My one note: if
 membership roles turn into permission rows, the role itself has to be consulted at check time, or a
-change to a role's operations never reaches existing members. That is the reference platform's last weakness.
+change to a role's operations never reaches existing members.
 
 ## Storage: R2, KV, or R2 with KV in front (architect, 2026-12-14, for the design's storage section)
 

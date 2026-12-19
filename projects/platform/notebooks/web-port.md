@@ -73,7 +73,7 @@ of what design-head reviews, except where a URL a browser follows has to move (b
   Cookies that don't verify are charged to the address (AnonLimiter); an address over its limit is
   refused without asking auth for the period (isolate memory).
 - **Sign-in routing:** auth takes its own sign-in and OAuth paths by route; web's forward table is gone
-  (platform-lead, after VizMode). Recommended to plat-retire: auth's routes stay credential endpoints
+  (platform-lead). Recommended to plat-retire: auth's routes stay credential endpoints
   that redirect to web's pages.
 - **Config:** web moves onto `workerConfig("web", …)` in the commit that switches its transport, not
   before (platform-lead, selfhost-lead).

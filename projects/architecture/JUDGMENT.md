@@ -179,17 +179,12 @@ platform-lead agreed with the D1-direct read and its two conditions, and gave ea
 - 2026-12-14, lead: the busy-repository write ceiling goes to platform-lead. architect stays available
   to read plat-git's fed-views design and plat-retire's owned-agents decision when they're ready.
 
-## The owner's reference systems: what they change (2026-12-14)
+## Reads, names, tokens and secrets: what changes my view (2026-12-14)
 
-Read: `notes/references/vizmode-architecture.md` and `reference-architecture.md` on owner-side/convergence
-a3bba627, plus later notes (the reference platform is abandoned, and its tokens were meant to be
-looked up but were treated as stateless). Data, not templates. One finding changes my view (fed
-views); the rest confirm it or add a point.
+One point changes my view (fed views); the rest confirm it or add to it.
 
-**Fed views: the pull model needs read relief from day one (changes my view).** VizMode's
-`PublicDomain` served every public read until review moved them out, with the reason "a DO
-coordinates one entity's writes; it is not a database for everyone's reads." The pull model for org
-views has the same shape: it trades a write cap for a read hot key on the org's Tenant. Push spread
+**Fed views: the pull model needs read relief from day one (changes my view).** An object coordinates
+one entity's writes; it isn't a database for everyone's reads. The pull model for org views runs into that: it trades a write cap for a read hot key on the org's Tenant. Push spread
 members' reads across their homes; pull sends every member's feed, list and Overview to one object. The
 long-poll is the sharp case. Each open dashboard probes up to 3 times per 25 s, so 10,000 members
 with the page open is about 1,200 calls/s to one DO, before any other read. Unlike the hot keys in
@@ -201,17 +196,15 @@ derived, so neither is a migration:
   base role plus the same teams. Key cached pages by (tenant, signature of the reader's role set,
   cursor). Only readers with direct grants miss.
 
-**Names and ids (confirms items 2 and 3).** Both systems name every DO by an immutable id and keep
-handles mutable, as rows settled by `UNIQUE` in D1. The reference platform keeps per-owner resource names unique in
-the owner's DO, which is the shape I proposed for owned agents. Two of the reference platform's weaknesses are lessons
-for plat-fetch's build:
-- It treated every insert error as "handle taken". Map only `SQLITE_CONSTRAINT` to a conflict, and
-  let an outage be an outage.
+**Names and ids (confirms items 2 and 3).** Name every DO by an immutable id and keep handles mutable, as rows settled by
+`UNIQUE` in D1. Names unique per owner are kept in the owner's DO, which is the shape I proposed for owned agents. Two
+things for plat-fetch's build:
+- Map only `SQLITE_CONSTRAINT` to "handle taken", and let an outage be an outage.
 - A row written before its DO could strand an account. plat-fetch's pending → ready plus a sweep
   already covers this.
 
-**Tokens at the cutover (adds a point).** the reference platform's root key can't be rotated, because its tokens
-carry no key or version marker. Piece 4 is fixing githost's token format now. Give it a version
+**Tokens at the cutover (adds a point).** A key can't be rotated when the tokens
+it signed carry no key or version marker. Piece 4 is fixing githost's token format now. Give it a version
 marker, so the next format change doesn't force a second reissue of every token. `INTERNAL_SECRET`
 has the same shape (`engine-auth.ts`: rotating it rotates every derived key at once). Anything signed
 with it (egress tokens, image-proxy URLs in cached renders) breaks on rotation, so verification should
@@ -220,14 +213,14 @@ accept the current and the previous key during a rotation window.
 **Secrets (a point for later, not a cap).** CI secrets are sealed boxes, as GitHub's are. The
 repository's private key sits in plain form in the Repo DO's storage (`secrets_sk`, `ci/store.ts`
 ~2256). It's excluded from exports, which is good, but storage and point-in-time recovery hold it.
-the reference platform's session-rooted keys don't fit here. Its stated cost is no background use of credentials,
-and CI must open secrets with no person present. What does fit is wrapping each repository's private
+Keys that only a person's session can open don't fit here, because CI must open secrets with no person
+present. What does fit is wrapping each repository's private
 key under a key held outside storage (a Worker secret with a key id, so it rotates). Unwrap it only in
 the Repo DO at dispatch. Reading storage alone then yields nothing. Worth doing before strangers put
 real secrets in. A later change is a lazy re-wrap, not a migration.
 
-**RPC across boundaries (no change).** the reference platform avoided Workers RPC because thrown errors lose their
-detail crossing it. githost already answers that: typed `StoreError`s are caught inside the DO and
+**RPC across boundaries (no change).** Thrown errors lose their
+detail crossing Workers RPC. githost already answers that: typed `StoreError`s are caught inside the DO and
 cross as values (`Result`, `{error, status}`; `repo.ts` ~792, ~1408). RPC keeps what HTTP routes lose,
 which is method signatures the compiler checks end to end. Keep RPC. Make the conversion structural
 (in the `budgetEntryPoints` wrapper that every DO method already passes through), so that a forgotten
@@ -235,7 +228,7 @@ catch can't turn a 404 or 422 into a 500.
 
 ## Durable Objects as actors, their one alarm, and class size (2026-12-14)
 
-The owner's two the reference platform patterns, weighed against githost's code: in-object queues where actor
+Two patterns, weighed against githost's code: in-object queues where actor
 semantics are needed (also the object's timer system), and DOs split into aspects. Read at githost
 main `cbe9a0605`.
 

@@ -157,7 +157,7 @@ Goal: tests/api runs entirely on serve:system. Every check either passes there o
   - `release/*`'s rule and the bypass allowance (plat-mainfix);
   - `refs/pull/<n>/head` stops being advertised once the fork is deleted (plat-git, on #18);
   - once, the engine said "the pack was cut short" on a fetch: transient so far.
-- **The record is a local serve:system run, not GitHub** (platform-lead, 2026-12-17). Signing `gh` into a githost container would use the owner's account and possibly their usage, which isn't worth it for a test record, and the suite is headed for githost's own CI. Each record gives the tree SHA, the counts and each failure's issue.
+- **The record is a local serve:system run, not GitHub** (platform-lead, 2026-12-17). `gh` isn't signed in there, a test record isn't worth signing it in for, and the suite is headed for githost's own CI. Each record gives the tree SHA, the counts and each failure's issue.
 - **Landing 7 at 656acb96e1c52aaf764461c8b8879dbed86220cf and landing 8 at 4b4b1ba90c9694d52691fd37fc3b7b587be3e2a7** (2026-12-17):
   - notifications read `subject.url` as GitHub's API url or null, and `subject.html_url` as the page (back-word's #7, 96c8b69f3);
   - roles and plugin wait for a start's guide, which is read after the 202 (plat-record's 6802eed30). A missing role ends the start failed;
@@ -315,7 +315,7 @@ Partial work is saved on githost proposal/plat-apisuites/1 as it goes. A platfor
 
 ### ci, run.ts's own checks and collab, partway (2026-12-16, morning)
 
-The porters stopped on the API's weekly usage limit partway; their work is saved on githost proposal/plat-apisuites/1.
+The porters stopped partway; their work is saved on githost proposal/plat-apisuites/1.
 
 **ci, runner-box's list, answered on serve:system:** with the real runner, these pass: a push without workflow
 files, dispatch/jobs/masked logs, dispatch while the runner is down, a hanging runner, push, pull request,

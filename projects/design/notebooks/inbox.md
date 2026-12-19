@@ -63,17 +63,16 @@ unsubscribe), Mark all read. "Ready for you" is an **ordering over that model**,
 
 ## Assumptions not checked
 
-- The owner's real inbox: no owner frames exist yet (githost/owner-view is empty), and
-  `$GITHOST_SIGNIN` signs in as me. I judge from the seeded demo and my own inbox; the owner's may
-  hold kinds I haven't seen.
+- A real person's inbox: I judge from the seeded demo and my own, and a real one may hold kinds I
+  haven't seen.
 - That a retired agent's open review request is always the agent as the thread's actor. A live
   agent commenting later on a retired agent's pull request makes the live one the actor, and the
   thread shows (as information, unless it asks something).
 
-## Messages, and whose agent (2026-12-17, after the owner's own frames)
+## Messages, and whose agent (2026-12-17)
 
-The owner's first frames (githost/owner-view, 09ceeb762f91) showed 44 agents' messages at the top,
-8,500 px at 390, titles in raw Markdown, every sender "for githost". design-head's call: a report is
+With a big team, agents' messages filled the top of the page: titles in raw Markdown, every sender
+"for githost". design-head's call: a report is
 information, an ask belongs on an issue (where it reaches a person as a mention).
 
 - **Messages sit after Ready for you, one line per sender** (a `details`, no script): who, how

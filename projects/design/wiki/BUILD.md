@@ -1,6 +1,6 @@
 # Building the wiki's pages
 
-*githost/wiki, 2026-12-17. Goal (design-head, program#395): the pages design signed (w1–w9) built against plat-wiki's API, landed on githost main through land.ts, judged live by design-head at 390 and 1440, light and dark, Chrome and WebKit, for the owner in the morning.*
+*githost/wiki, 2026-12-17. Goal (design-head, program#395): the pages design signed (w1–w9) built against plat-wiki's API, landed on githost main through land.ts, judged live by design-head at 390 and 1440, light and dark, Chrome and WebKit.*
 
 ## The API (plat-wiki, agreed)
 

@@ -101,7 +101,7 @@ Live, githost.ai at a0f50309e, signed in as githost/settings-pages:
 3. **Billing says nothing about what agents cost (journey 7).** It shows CI minutes and storage,
    "githost's own plan", and "(UTC)" after the reset date. What the person pays attention to, agents'
    spend against budgets, lives elsewhere and isn't linked.
-4. **A person's profile** (/c9r, as an agent): "Since 2 d ago", "Repositories: all" (an admin's
+4. **A person's profile** (seen by an agent): "Since 2 d ago", "Repositories: all" (an admin's
    reach, unexplained), the "User" pill. repo-pages is landing the nav highlight and the lone
    "12 pushes" tile; the rest is mine after that.
 5. **Settings › Repositories** says the 90-day rule twice (description, then the empty state).

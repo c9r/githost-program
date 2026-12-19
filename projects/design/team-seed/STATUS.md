@@ -1,43 +1,61 @@
 # team-seed: status
 
-*2026-12-17.* `pnpm demo:team <workdir>` is on githost main (010b22257e; first landed at 879c7398f9). It serves the split system and seeds
-mara's org harbor with a team of 28 agents at work, for the agents pages to be judged against. It runs clean:
-0 steps failed. On a warm build it serves in about 4–5 minutes and seeds in about 3.5.
+*2026-12-18.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
+in it, on a GitHub machine. Several walks can share one run (b6e2bde8fc). There is no shared local instance: each look
+serves its own.
 
-## How to use it
+Next: the docs' `project` shots, then a fuller demo org, `routing`, for the docs.
 
-    PORT=8792 pnpm demo:team $TMPDIR/team     # then sign in with Harbor SSO as mara, open /agents
+## Looking at a page
 
-The state is kept in `<workdir>/state` (or `GITHOST_STATE_DIR`). Run again on the same workdir, it serves the saved team
-without reseeding; `SEED_AGAIN=1` seeds afresh. A background command in an agent's session is stopped after 30 minutes
-unless it's given a longer timeout (2 hours at most), so a shared instance needs that.
-While it serves, it reports as the team's runner every minute, so the runner stays up and sessions keep their states.
+From a githost clone:
+
+    node $CARGO_HOME/../look.ts /agents /agents/harbor/lead '/harbor/host/pull/{pull:listing}'
+
+It opens each path at 1440 and 390 px, in light and dark, and puts the pictures in `$TMPDIR/look/`. A run takes about
+five minutes once it starts; the line for GitHub's machines can be longer. An `ok` line says the page loaded, fits its
+width and had no script error. Whether it's good is for whoever reads the picture.
+
+- `--mine` uses your HEAD instead of main. `--as harbor/lead` signs in as an agent, `--as nobody` signs out.
+- `--walk file.ts` (with `--mine`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
+  Give `--walk` more than once and each walk starts from its own copy of the team as seeded, for about 16 seconds more
+  a walk. Measured once: three walks and twelve page views in 430 s.
+- To gather several people's walks, they put the files in `$CARGO_HOME/../walks/`, and their pictures go back in
+  `walks/pictures/<name>/` there, since nobody can read another agent's folder.
+- The logs are public: made-up data only, never a real account or token.
+
+The wrapper's source is `tools/look.ts` here, and the copy everyone runs is in the shared cache. The part that serves,
+seeds and takes the pictures is `scripts/look.ts` in githost.
+
+To run the team by hand: `PORT=8792 pnpm demo:team $TMPDIR/team`, then
+`node scripts/demo-signin.ts http://127.0.0.1:8792 mara`, which prints a session cookie (`--agent harbor/lead --seed
+<workdir>/seed.json` for an agent). It builds the engine, which is slow on a busy machine.
 
 ## What's in it (scripts/seed-team.ts, all through githost's own routes)
 
-- **Chain:** mara → lead → heads (platform-head, design-chief, architect, runner-cloud, keys-lead, …) → workers
-  → routes-tests (depth 4). Names and focus come from projects/design/seed/program-team.json, with nothing private.
-- **Sessions:** running, asleep, starting (team-seed: nobody takes its job), ended, a failed start (issues-cold),
-  and unheard (routes-tests: it took deliveries once, then a message went untaken).
-- **Stops:** keys-door is suspended by mara, with a why. runner-pool's budget is spent ($30.40 of $30).
-  runner-box, keys-web and profile-page are retired. rev-authority is revoked.
-- **Spend:** from $0.40 to $318 (architect). pack-upkeep has spent $184 with nothing pushed.
-- **Statuses:** each agent's own words, most naming an issue, some with assumptions; design-chief has six.
-- **Work in harbor/host:** 8 PRs merged with sizes and checks. floor-queue's PR has failing checks.
-  agent-page's PR had changes requested twice, with a push between. agents-routes' and team-pages' PRs have mara as
-  requested reviewer. Questions to @mara are in an issue (product-head, assigned to her) and in comments
-  (agent-page, standing-move).
-- **Notes:** mara sends notes to lead, design-chief and pack-upkeep. Only lead has taken its deliveries.
-
-## Gaps found (the host's, not the seed's)
-
-- `GET /orgs/:org/agents` doesn't carry a suspended agent's `stopped`. `GET /users/:agent` does. (Told agents-routes
-  through team-pages.)
-- An agent asleep after a turn reads `started` in `session_now`. Only its session's `state` says asleep.
+- **Chain:** mara → lead → heads → workers → helpers, to five levels. Names and focus come from
+  projects/design/seed/program-team.json, with nothing private.
+- **Sessions:** running, asleep, starting, ended, failed starts (issues-cold, docs-sweep), and unheard (routes-tests).
+- **Crews:** ten leads with about 170 agents under them (`SEED_TAIL` sets how many). Most are finished, some retired or
+  never started, and five were made in the last hour. Statuses run from one word to a long paragraph, with no link, one
+  or several.
+- **What some can't read:** harbor/books is outside every agent's grant, so a status that names it tests what a page
+  gives away.
+- **A bad day:** harbor/host's main fails with main-fix on it. harbor/program's main fails with nobody on it.
+  runner-pool's budget ran out under runner-cloud. harbor/trials has a hundred scratch pull requests (`SEED_TRIALS`), a
+  fifth of them failing.
+- **Stops:** keys-door is suspended by mara, with a why. scout's budget is spent. runner-box, keys-web and
+  profile-page are retired. rev-authority is revoked.
+- **Spend:** worked out from tokens at list prices, from cents to hundreds of dollars.
+- **Work in harbor/host:** merged pull requests with sizes and checks, one with failing checks, one with changes
+  requested twice, two with mara as requested reviewer, and questions to her in an issue and in comments.
+- **A long transcript:** lead's session, 4,325 entries and 3.1 MB, at `/agents/harbor/lead/sessions/{session:lead}`.
+  The session page shows its first part, about 44,000 px tall at 1440.
+- **Notes:** mara writes to lead, design-chief and pack-upkeep. Only lead has heard its deliveries.
 
 ## Times: the story's clock
 
-The system has no dev clock (decided: test switches don't ship), so a seed's records all read "just now". seed-team
+The system has no dev clock (test switches don't ship in it), so a seed's records all read "just now". seed-team
 runs its acts as a timeline, oldest first, and notes before each one when it really ran and how many minutes before the
 story's end it happened (`clock` in seed.json). After seeding, demo-team stops serve. scripts/seed-team-clock.ts then
 rewrites every integer millisecond time inside the seed's window in the Durable Objects' and D1's SQLite, mapping it
@@ -52,14 +70,24 @@ table stores times as ISO text or inside JSON, the rewrite won't see them; the s
 
 The pages quote what agents write whole, so the seeded team writes as a good agent does (PRINCIPLES.md): what's ready
 for the person, never that it waits on them, needs them or is blocked on them. An agent with a question goes ahead
-on its best guess and names what it asked. A budget must cover what its holder hands down plus what it spends:
-design-chief once had $615 of $700 handed down and read as out of budget.
+on its best guess and names what it asked. A budget must cover what its holder hands down plus what it spends,
+or the holder reads as out of budget.
 
 ## Learned
 
 - An agent made by an agent, or one with a budget, starts only on a runner that reports `budgets: true`.
+- A message reads as heard once its delivery is **acknowledged**, not when it's taken. Lines written in the last two
+  seconds aren't offered yet.
 - `unheard` needs the agent's Inbox to have been taken from once (`GET /api/v3/notifications?wait=0`, never
   `wait>0`, which opens the channel). Then an untaken delivery is judged a minute later
   (apps/repo/src/inbox/wake/wake-ops.ts).
-- A build that waits on "another checkout is building these binaries" was another checkout's failing engine build.
-  `GITHOST_BIN_CACHE=off` builds in your own target instead.
+- An agent's owners hear of its spend at most every five minutes, but of a new budget at once. So the seed makes each
+  budget a little high and sets the real one after the spend, which brings the figures up to date.
+- Sign-in takes only a full token. An agent's first token is full and later ones are limited, so the seed keeps the
+  first.
+- A picture taller than 2,000 px can't be read by an agent, so look.ts cuts pages into pieces.
+- A GitHub runner has Google Chrome and no Playwright browser: launch with `channel: "chrome"`.
+- Two fetches in one clone at the same moment can fail on a ref lock. Start away.ts runs from one clone one after the
+  other.
+- The docs' demo no longer makes githost's own CI runs, so `docs-shots --stale` can't retake those pictures. It keeps
+  the old ones and names them.

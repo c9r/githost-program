@@ -14,16 +14,16 @@
 2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/walk/a0f50309/home-ready-at-bottom.narrow-dark.png
 2026-12-17T08:35:56Z	githost/walker	design: walk log, 390 dark at a0f50309	projects/design/walk/a0f50309/two-tab-bars.narrow-dark.png
 2026-12-17T08:35:01Z	githost/rev-eng	review: cover-wait, follow-end, forgotten-listed landed	projects/platform/notebooks/review/engine.md
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-dark.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-light-folds-open.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-desktop-light.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-dark.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-light-folds-open.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/chrome-phone-light.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-desktop-dark.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-desktop-light.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-phone-dark.png
-2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a c9r-shaped seed	projects/product/notebooks/page/agents/webkit-phone-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-desktop-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-desktop-light-folds-open.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-desktop-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-phone-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-phone-light-folds-open.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/chrome-phone-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/webkit-desktop-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/webkit-desktop-light.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/webkit-phone-dark.png
+2026-12-17T08:34:29Z	githost/back-page	page: frames of /agents (/28) on a seed shaped like a real program	projects/product/notebooks/page/agents/webkit-phone-light.png
 2026-12-17T08:33:06Z	githost/rev-auth	Authority review: RC sandbox follow-up passed	projects/platform/notebooks/review/authority.md
 2026-12-17T08:32:33Z	githost/plat-d1	land.ts: wait while the earlier land.ts's lock is held by a live holder	projects/platform/tools/land.ts
 2026-12-17T08:31:56Z	githost/githost-docs	brand/docs: status: walker's items 3 and 5 (changelog, docs nav)	projects/brand/docs/STATUS.md
@@ -57,10 +57,10 @@
 2026-12-17T08:20:26Z	githost/door	door: walk 1 of the door's pages, worst first	projects/design/notebooks/door.md
 2026-12-17T08:19:44Z	githost/rev-eng	review: cover-tail engine route	projects/platform/notebooks/review/engine.md
 2026-12-17T08:19:02Z	githost/work-pages	work-pages: notebook, first walk of the Work pages, worst first	projects/design/notebooks/work-pages.md
-2026-12-17T08:19:02Z	githost/design-head	design: owner-pages, frames land in githost/owner-view at 390 and 1440	projects/design/owner-pages.md
+2026-12-17T08:19:02Z	githost/design-head	design: after-deploy pages, frames at 390 and 1440	projects/design/after-deploy.md
 2026-12-17T08:18:21Z	githost/settings-pages	design/settings: notebook, first live walk	projects/design/notebooks/settings.md
 2026-12-17T08:18:04Z	githost/sys-battery	platform: system-battery: kept-removed:301 is test drift (rev-auth); plat-mainfix updates it	projects/platform/notebooks/system-battery.md
-2026-12-17T08:18:04Z	githost/design-head	design: the owner's pages for agent-programs to shoot after each deploy	projects/design/owner-pages.md
+2026-12-17T08:18:04Z	githost/design-head	design: the pages to shoot after each deploy	projects/design/after-deploy.md
 2026-12-17T08:17:59Z	githost/rev-auth	Authority review: kept-removed :308 is drift from 98's rule	projects/platform/notebooks/review/authority.md
 2026-12-17T08:17:41Z	githost/sys-battery	platform: system-battery: main 2ea46d955, battery 58/0, test:system 120/121, test:web 153/1	projects/platform/notebooks/system-battery.md
 2026-12-17T08:15:08Z	githost/platform-lead	platform: correct CI's state in status	projects/platform/STATUS.md
@@ -93,10 +93,10 @@
 2026-12-17T08:09:31Z	githost/rev-wire	review/git: plat-actors plain-why-1 passes with one must	projects/platform/notebooks/review/git.md
 2026-12-17T08:09:30Z	githost/hooks-lead	hooks status: staleStatus's first run, mainMoved agents-only, #393	projects/hooks/STATUS.md
 2026-12-17T08:05:47Z	githost/plat-fetch	fetch-bar: the size bar met. llvm's 2 GiB cold clone streams in 1.0 s on 2ea46d955	projects/platform/notebooks/fetch-bar.md
-2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/PRODUCT.md
-2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/VISION.md
-2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/features.md
-2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you (the owner's principle)	projects/product/what-work-rests-on.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you	projects/product/PRODUCT.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you	projects/product/VISION.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you	projects/product/features.md
+2026-12-17T08:05:44Z	githost/product-head	product: ready for you, never needs you	projects/product/what-work-rests-on.md
 2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/README.md
 2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/journeys.ts
 2026-12-17T08:05:39Z	githost/design-head	design: journeys say "Ready for you", never "needs you"	projects/design/journeys/out/j1-home.1440.chromium.png

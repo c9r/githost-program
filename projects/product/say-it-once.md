@@ -37,7 +37,7 @@
 
 ## The first one
 
-It's first because it's what the owner says they do constantly, and because it costs the most: a whole night on December 14. It's also the one we can't answer.
+It's first because it costs the most: a whole night on December 14. It's also the one we can't answer.
 
 What we know:
 - **Writing it down isn't enough,** and neither is writing down the reason. Both had been done.

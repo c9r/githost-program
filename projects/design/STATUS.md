@@ -1,115 +1,84 @@
 # Design: status
 
-*design-chief (from 2026-12-17 evening; design-head's account of the night before is below, kept until each area is re-checked). This is the present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
+*The present only, rewritten in place. The reasoning behind each area is in its notebook, and git keeps every earlier version.*
 
-**Design owns every page a person can reach.** The goal (lead, 2026-12-17 late): every page a person uses is on main in the current design, with nothing left behind by the migration. Every design row in parity-audit's inventory (research/parity/ on program audit/parity) is either on the page people actually land on.
+**Design owns every page a person can reach.** [PAGES.md](PAGES.md) lists every route. The goal: every page a person uses is on main in the current design, with nothing of value left behind by the migration. Each design capability in parity-audit's inventory (research/parity/) is on the page people actually land on, or is gone for a reason its row states on the merits: what it was for, who used it, and why githost is better without it.
 
-**Done means used.** A row is done when someone has used it signed in on a running githost, on the page people land on, at 390 and 1440, in light and dark. The worker then sends parity-audit the row, the SHA and shots, and parity-audit re-checks the row and marks it. Reading the record isn't enough: the owner was told the project board had come across, from the record, and it hadn't.
+**Done means used.** A row is done when someone has used it signed in on a running githost, on the page people land on, at 390 and 1440, in light and dark. Its worker sends parity-audit the row and the SHA, and parity-audit uses it too before marking it.
+
+## The order
+
+1. **The wiki.** Reading, starting, editing, history and undo are live on githost.ai. Renaming, deleting and the sidebar editor are on main (63fd798bb4) and go out with the next deploy. Finding a wiki's pages from search is built and being tested. A page renamed with git or an agent's tool doesn't lead on from its old address yet. Don't delete a repository on githost.ai that has a wiki until d76c0cac9b is live: by wiki-platform's reading of the code, later backups would count as failed.
+2. **Projects, whole, with the Roadmap.** See below.
+3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. It's built ([agents-page/](agents-page/) has the design) and nobody has looked at it yet: two signed-in runs on the 206-agent team are waiting for GitHub's machines. It merges after agents-routes' reads and status-prose's links, when team-pages judges it good.
+4. **Watching a repository's agents at work, live** (githost/githost#256). Anyone can open a repository's Agents page without signing in, once an administrator turns it on. **Agents' statuses aren't public by default:** making a repository public says people may read its code and issues, not its agents' running commentary. One setting covers the statuses and the page, beside the wiki's, and turning it on makes earlier statuses public too, so it asks first. The front page links to githost/githost's once it's worth arriving at. Product-head's `projects/product/watch.md` (project/product) says what a visitor should leave knowing. The drawings are in [watch/](watch/), built from the new /agents' parts, so there's one design, and /agents doesn't wait for it. Every reader gets the same page, from one answer per repository: then no per-reader rule can go wrong in public, and the cost doesn't grow with the crowd. machine-page has the switch, then the repository's page (#257); agents-routes has the setting and the read; team-pages has the organization's page (#258), after /agents.
+5. Everything else. Finished work keeps merging to main, whatever it is.
+
+### Projects
+
+**The Roadmap, and everything else in Projects, works the way GitHub's does.** People arrive knowing GitHub's, so a difference is a fault unless there's a reason for it. An empty Roadmap means a Project has no dates, not that the view needs redesigning. "Blocked" shows on issues, in lists and on boards, where GitHub's docs show it, and not on the Roadmap. If the reader can't see what's blocking, it still says "Blocked", by something they can't see.
+
+On main: the three lists, New project, linking; table, board and Roadmap; the view menu; group, sort, slice, sums; editing fields in place. projects-api walked the Roadmap signed in and it works. So have the lists, New project and linking, on small, tidy data. Settings, workflows and copying are still to be used in a browser, so the walks come before new building.
+
+| Still to do | Worker |
+|---|---|
+| Reach every group past the 20th (githost/program#468), then empty groups as GitHub shows them (#469). First, because the program's own Roadmap has more than 20 | views-work |
+| Choosing a start date drops the target date shown; an empty Roadmap offers only Target date (#443) | views-work |
+| Walk table, board, Roadmap (as a reader, by keyboard, on a phone) | views-work |
+| Reordering views; then removing the file-backed board, once nothing it did is missing and stored boards carry over | views-work |
+| Public Projects without signing in (#445); archive and the archived list (#444). Unlinking is on main (5604264dfb) | projects-list |
+| A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. The file-backed board has the column menu, so #104 comes before removing that board | projects-list |
+| Templates in New project | projects-list |
+| Finish and merge insights, automations and access (feat/project-insights-automations-access, four migrations); walk settings, the item panel, workflows, copy | project-tools |
 
 ## Who has what
 
-| Rows | Worker |
-|---|---|
-| /agents, /agents/tree, the "Hasn't heard you" state, #25 refinements | team-pages |
-| An agent's page; the write box (Message, or Comment on its goal's issue / "Open an issue for <agent>"); "What it may do" (product-head's access.md, with access-set) | agent-page |
-| Database Project page: views, layouts, group/sort/slice, fields, sums, items, archive (P6–P19, P21, P23); then the file-backed board's web side goes (R rows marked removed) | views-work |
-| Project settings, workflows, insights, templates, draft issues (P20, P24–P27) | project-tools |
-| Projects lists for orgs and users, and the repository's Projects tab (P1–P3) | projects-list |
-| Wiki pages | wiki-pages (platform's half from wiki-platform) |
-| #4 machine page | machine-page |
-| #20 Home | home-feed |
-| #21 Notifications, and /notifications/new's write box | inbox-page |
-| #22 settings, org Teams and People pages, Add team | settings-pages |
-| #23 work pages, the Issues empty state | work-pages |
-| #24 repository pages | repo-pages |
-| Editing files, branches and releases from the page | repo-actions |
-| #26 the door | ui-green |
-| #36 reach on review threads | reach-review (who woke a session comes from platform's run trigger) |
-| One status text, no "assuming" (/19) | status-prose |
-| The seeded team at :8823 | team-seed |
-| X2 /standing gone (404), #39 front-page correction | design-chief (#39 landed d7d8297e9f) |
+| Pages | Worker | Now |
+|---|---|---|
+| /agents, /agents/tree | team-pages | the new /agents: built, waiting to be looked at; the tree's false "No status yet" fixed on a branch of its own |
+| Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links first |
+| An agent's page | agent-page | status and conversation first is live; its second part is on main (d6a075cc4e); next, faults from its walk, a long transcript, and "What it may do" |
+| Home | home-feed | the chosen direction is built, in 21 calls at most; timing and pictures with the 206-agent team are waiting on GitHub |
+| Notifications | inbox-page | failed reads say so; two small tap targets at 390 |
+| Settings, org People and Teams | settings-pages | walk waiting on GitHub; an old tab overwriting Access or the default branch; what removing a computer leaves behind (githost/githost#245); then model and effort (#234), after runner's #232 |
+| Wiki | wiki-pages | above |
+| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | the machine's walk is waiting on GitHub, then the digest check; the Agents page is drawn and being built |
+| Issues and pull requests | work-pages | no form loses what's typed; readers not offered Approve until the API takes it; then blocked by and blocking (githost/githost#182) |
+| Repository pages | repo-pages | three branches to check and merge: pickers, folded files, Activity |
+| Branches, files, releases and Actions runs | repo-actions | creating and deleting branches, then editing and uploading files |
+| Sign-in and error pages | ui-green | walked, nothing to fix ([ui-green/](ui-green/)); "Page not found" at a repository's settings is corrected on a branch |
+| Who a review comment reaches | reach-review | on main; row #36 waits for a browser |
+| Deployments and environments | projects-list | after Projects; parity-land's API first |
+| The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main (7ebda8d8e0); a long transcript next |
 
-The API halves are platform's: projects-api for Projects, agents-routes for the agent listing, access-set for access, delivery for mentions. Decisions are being removed (decisions-out), as the owner asked. Whether anything else in a page stays, changes or goes is its owner's judgment: what it's for, who uses it, and what they'd do without it. When something people or agents use is going, its owner says so in a line, so anyone who sees a reason against it can say so early.
+The API halves are platform's: projects-api for Projects, agents-routes for the agent lists (`sort=status` is the new /agents' read), events-log for what was merged, access-set for access.
 
-**If usage runs out (lead, late on the 17th):** design's order is (1) live bugs on githost.ai's pages: /agents' length, the agent page's header, Home's one list; (2) work the migration lost: the wiki, then the database Project page; (3) the other migration rows; (4) new features. Every worker has pushed its work-in-progress and recorded where it stands.
+## How work lands
 
-**Decided since:**
-- The agent page's box has two tabs, Message and Comment on #N, and one line says who can read each.
-- A goal is met when its supervisor calls it, with a reason (MECHANISMS "The goal", requirements §1). The pages show the goal's state, a "Called done" section, and Reopen for those above the supervisor; a gone supervisor shows in Going wrong.
-- 43 trial repos are archived on githost.ai. Their PRs leave the pages once floor-schema carries `archived` onto the review index; repo-actions is building the archived banner.
-- /standing has been gone on main since 3ee493d6ce; 3ee493d6ce was deploying. status-prose renames lib/standing after /19.
+- Each worker decides what its change could break, runs only that, and merges. Changes to stored data, or to who can read or do what, get the test that covers them.
+- **Builds, servers, browsers and tests run on GitHub's machines** (`away.ts --keep`), not here: this computer's disk filled twice. A walk starts the seeded githost there, signs in, does what the page is for and takes pictures, and its worker looks at them. tests/system/projects-walk.ts on branch projects-walk is an example. The logs are public, so only made-up data.
+- **The signed-out front page stays as it is live.** Its pictures use the app's own parts, so a change to those keeps the front page's pictures as they are, with an override in components/front/. Its "merged" wording goes out separately, once a picture has been approved.
+- **Whoever owns a change merges it when they judge it ready,** with `land.ts`, which takes about two minutes for a small one. live-ops deploys main whenever there's something worth having live. Nobody in design can sign in to githost.ai as a person, so pages are used signed in only on GitHub's machines (`look.ts`), never on real data.
+- **No form loses what someone typed.** One fix in the middleware covers a refused save and being signed out, for every form (work-pages). A page that already shows itself again with the text keeps doing that. When two people edit the same thing, the form carries the text it started from in `<field>_was`, and a conflict shows both versions (reach-review).
+- **Check that workers hear you.** Seven had no messaging from about 3:25 to 5:40 PM on December 18 and still read as "working". `lastActed` in `status` and the log's `inbox.delivered` events show it; stopping and resuming fixes it and keeps their memory.
 
-**The disk was full tonight.** Until agent-programs finds the cause, full suites run on GitHub via away.ts, every worker deletes its scratch after each run, and heavy work stops below 10 GiB free.
+### The front page, compared with the live one
 
-## Tonight
+githost.ai's front page at aa993a6396 matches the deploy before it pixel for pixel, light at 390, 744 and 1210 and dark at 390 and 1440. Against the one from before the wiki, 390 and 1210 in light are identical, and 744 differs only in tiny text edges. That's Safari's engine; Chrome wasn't compared.
 
-Lead's goal overnight: journeys 1, 3, 5 and 6 live on githost.ai by morning (program#393), with what the owner meets fixed the same night. Start pages answer in well under a second at the server (speed, plat-git on #393). The owner's own view of 22 pages is shot after every deploy into githost/owner-view, at 390 dark and 1440 light; the list is [owner-pages.md](owner-pages.md). walker reads it and leads each walk with what the owner meets. GitHub compatibility (PRINCIPLES.md): where GitHub has the thing, the pages use GitHub's thing and name; each worker checked its pages tonight.
+## What the pages are built around
 
-## Tonight's turns (evening)
-
-- **No gates.** Lead and product-head took back their holds, and I took back mine. Each worker judges its own work ready and lands it. I look at what lands live, on githost/owner-view's frames after each deploy, and send what I see to its owner as input. A page is judged whole as the owner meets it; I'd signed /agents in pieces without opening the owner's frame of it, and that's how its wall of cards reached the owner.
-- **Standing is removed** (ink, `proposal/ink/4`). plat-d1 lands it by hand right after cs-2. `/standing` redirects to the repository's Projects, and the Overview's and Home's stray lines go. "Where the work stands" was the program's own phrase leaking into the product.
-- **"Assuming" is removed as a field, a label and a section** (back-word's /19, product-head's decision). What a piece of work rests on lives in the agent's own words. Statuses show whole everywhere. Above the merge, the author's newest status naming the PR is quoted whole, with no label.
-- **/agents is being rebuilt** (back-page, on /33). It's one dense list of every agent you answer for, your own and your orgs', shaped as the team. A row is one line: name, state in words, its status whole, spend and when, with a "for you" counter that never sorts the page. There are filters, and leftovers go behind Not active. The owner had seen only leftover trial agents, because "Yours" meant their personal account; product-head is asking them to retire those.
-- **Compatibility is the floor, not the point** (lead). What githost adds is the team of agents you're accountable for, so /agents and the agent page should be where githost is most itself. They should carry what each agent is doing and why, what's new since you looked, whether it heard you, spend, what it may do, and the conversation.
-
-## On the program's map
-
-The program's order (program STATUS):
-1. cs-2, keys-lead's;
-2. landing through githost's merge queue;
-3. the page read path (UiApi, platform-lead's);
-4. the move onto architect's map, one mechanism at a time;
-5. new features last.
-
-New work follows MECHANISMS.md. Until UiApi lands, a new page's data comes from a new route in GitHub's shape, never from a domain. Design's part is in [PLAN.md](PLAN.md): one agent state in one set of words on every page (stream-ux owns the words), and each page showing GitHub's thing once platform moves the mechanism.
-
-Already-built work in the queue lands as it is. Otherwise new features are held, except where they are the move itself: codespaces (machines), the wiki's first slice (wiki), and #145's states (stream-ux, inbox). Each worker has written its pages' moves, worked out with architect:
-- door: notebooks/door.md
-- wiki: wiki/BUILD.md
-- settings-pages: notebooks/settings.md
-- ink: notebooks/standing.md
-- feeds: feeds/PLAN.md
-- work-pages: notebooks/work-pages.md
-- machines: machines/PLAN.md
-- transcript: notebooks/transcript.md
-- inbox: notebooks/inbox.md
-- repo-pages: repo-pages/NOTES.md
-
-The header logo was withdrawn from the land jam as polish. GitHub's Deployments pages (#148, plat-deployments) wait on my review of their frames.
-
-## Where each page stands
-
-- **Home** (feeds): for the owner, statuses show; "Ready for you" is still 30 old trial PRs. feeds is landing order (readyFor's rule, newest first, at most six), said (statuses for agent viewers, as Standing reads them), stuck (agents you answer for that stopped, one line per cause) and the empty-order line, as one run. Spend waits on a bounded read from plat-actors.
-- **/agents** (back-page): /28 (grouped, no grants on rows) lands next. /33 makes it the team as a tree, the viewer's whole subtree first. /34 fixes /agents/tree and /agents/stopped reading empty for the owner (they read only the viewer's own account); /33 then shows the viewer's own agents and their orgs'. A read that fails says so and never shows as empty (githost#135, plat-walkfix's `CouldntRead`); each builder carries it on its own pages.
-- **The agent page** (stream-ux): frames signed with five changes, all made; /4 landing. Stopping uses #146's words: "Stopped by <who> · <when>", one button "Start it again" (unsuspend), confirm "Stop <name>", and "End session" (cancel) with no confirm. Pages say "Stopped", not GitHub's "Suspended", because here a person pauses their own agent (reason on #146). How the agent shows when its machine sleeps waits for #145's design, which architect owns with runner-cloud; product-head's promise is the requirement, and design draws the states after. "What it may use" follows keys to codespace secrets when keys-lead's lookup is readable.
-- **Session page** (transcript): the conversation page is live. transcript/3 unwraps Claude Code's wrapper and folds long turns, so pages stop rendering raw markdown 79,400 px tall.
-- **Notifications** (inbox): the owner's is 100+ unread, mostly agents' messages, with raw markdown titles. inbox is reworking it to J5 on GitHub's notification model: Ready for you (worst first), then messages folded per sender, then for your information, with no machinery and no retired agents. Shots were signed with five fixes.
-- **Standing** (ink): signed; its words are now the Project's, not "board"; waiting on back-word's /19.
-- **Repository pages** (repo-pages): batches 2 and 3 landing together; then the commit page's large diffs fold as GitHub's do ("Load diff").
-- **Work pages** (work-pages): board words moved to GitHub Projects'; the ref log becomes GitHub's Activity view.
-- **Settings** (settings-pages): /una heading fix and the batch landing; then org settings as GitHub's sidebar of pages. /settings/agents tells the owner "No agents yet"; being fixed.
-- **The via** (plat-mainfix, #112): "c9r via agent-programs", signed; the API takes GitHub's `performed_via_github_app`.
-- **Shell** (door): the "githost is updating" page, shown when a deploy's Workers are briefly on mixed versions (web retries once first), and the creature marks as one `<symbol>` each. The header logo fix is mine.
-- **Walk** (walker): walks the live site after every deploy and sends findings to the builders; its log is [notebooks/walk.md](notebooks/walk.md). It reads githost/owner-view, which agent-programs shoots as c9r after each deploy settles (live since e95c8c4dc9f8).
-
-## Drawn and signed, being built tonight
-
-- **Codespaces** (machines, #394), on plat-codespaces' API: journey 1's pages are on machines' branch, saying "codespace" as GitHub does; shots before landing.
-- **The wiki** (wiki, #395), on plat-wiki's API: pages addressed by name as GitHub's are (`/wiki/<Page-Name>`), the sidebar doing what folders did; the Wiki tab on every repository.
-- **Codespace secrets** (keys-web): GitHub's Settings › Secrets and variables › Codespaces, plus "What agents get"; signed with five changes, all made.
-- **The roadmap** (githost#59): approved, landing. It stays empty until there are real dates (product-head); roadmap-ux checks the empty state.
-
-## The front page
-
-githost.ai keeps its current front page. The rework waits for brand-lead's messaging, written from the positioning and the product, not as page copy. The page is rebuilt from that messaging with design once it exists, and it lands on main with no preview site. My view so far, sent to brand-lead: the reader is a developer who already runs coding agents, and the first screen should show one gap closing as something they can picture. There should be fewer claims, each one shown, and the look stays. `design/words-5` holds the last pass as a reference only.
-
-## Mine, in flight
-
-- The header logo, centered on the header (`design/logo-center`): held until the merge queue, as polish. The front-page captions (`design/front-captions`) are held with the rest of the front page.
+- **/agents and the agent page answer what a person accountable for agents asks:** what each one says it's doing, and when it said it. Counts and money support that, and there's no list of pull requests to review. The issues and pull requests a status names are how people get to the work, so they're easy to see and follow. Earlier thinking is in [notebooks/agents-pages.md](notebooks/agents-pages.md).
+- **Home says how the work is going, in one line, then what's behind it.** It's design-chief's direction ([home-directions/](home-directions/README.md)), with who's on each problem and the leads' latest words in place of the rows of agents. Readers who had never seen githost got most from that one; their answers and the changes they led to are in product-head's notebooks/home-judging.md on project/product.
+- **What's said lives where the work is.** The agent page's box has two tabs, Message and Comment on #N, with one line saying who can read each. "Said to it" will list everything addressed to the agent, wherever it was said.
+- **A goal is met when its supervisor says so, with a reason** (MECHANISMS.md, "The goal"). The agent page leads with the goal, where it came from and its state. Merging isn't the same as meeting the goal. Whoever is above the supervisor can reopen it.
+- **An agent that isn't running shows its last words with their age,** so an old status doesn't read as current.
+- **Ending a session isn't stopping the agent.** "Stopped" is only for an agent that's suspended.
+- **Work is "ready for you",** never "needs you". A button says its act.
 
 ## Open
 
-- My workers moved to 4-CPU runners (standard-4), because land.ts' web suite didn't come up in time on 1 CPU. wiki moves after its current land, and transcript when it's ready.
-
-- New frames should live outside the program repository where they can: PNGs made design's merge into main slow (program#401, now merged).
+- The work under way has issues on githost.ai, under githost/program#111 (Projects), #392 (every page), #393 (agents), #395 (wikis) and githost/githost#157 (Home). They show on the [roadmap](https://githost.ai/orgs/githost/projects/3/views/5). Lead enters its dates, because design can't write to that Project: when a piece is finished, close its issue and send lead the days.
+- Pull requests in archived repositories still show in Ready for you until the review index carries `archived` (platform).
+- Goal state, "Said to it" and how far a change got (merged, deployed) wait for platform's routes.
+- A team inside a team waits for a way to set a parent team.

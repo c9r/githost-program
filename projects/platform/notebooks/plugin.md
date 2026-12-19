@@ -6,7 +6,7 @@ project/notify, `projects/notify/`. What follows is kept for its reasoning.
 
 V10's design and order are githost-product's. This note records what platform would build for it,
 from agent-programs' experience running program-mod (program repo: `plugins/program-mod/` on
-main, and `notes/claude-code-mods.md` on owner-side/convergence), so the server side is ready
+main, and `notes/claude-code-mods.md`), so the server side is ready
 to be built when githost-product says go. Nothing here is built yet.
 
 ## What the server side has to do

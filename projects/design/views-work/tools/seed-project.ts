@@ -1,6 +1,6 @@
 // A database-backed org Project on a demo:team instance (views-work, 2026-12-17): as mara, in harbor,
 // "Harbor launch" with harbor/host's issues and a few drafts, a Priority select, Start and Target
-// dates, and the views the owner's Project had (Board, By area, Mine, Done). It's what
+// dates, and four views (Board, By area, Mine, Done). It's what
 // /orgs/harbor/projects/<n>/views/<v> is judged on.
 //
 //   BASE=http://127.0.0.1:<port> node seed-project.ts <demo-team workdir>
@@ -95,7 +95,7 @@ for (const [k, id] of items.entries()) {
   if (k % 7 !== 3) await set(id, target, { date: day(-4 + k * 4) });
 }
 
-// The views: the first, as made, is the board; then the owner's others.
+// The views: the first, as made, is the board; then three more.
 const views = await gql(`query($o:String!,$n:Int!){organization(login:$o){projectV2(number:$n){views(first:10){nodes{id name number layout}}}}}`, {
   o: "harbor",
   n: project.number,

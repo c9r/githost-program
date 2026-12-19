@@ -1,7 +1,7 @@
 # What an agent may use, for its page (keys-store, 2026-12-17)
 
 From #393 journey 3 and keys-lead's queue: the agent page's header says which saved keys the agent may use, across
-repositories (name, repository, who gave it, last used), and whether it holds the owner's Claude login lease, each with
+repositories (name, repository, who gave it, last used), and whether it holds its owner account's Claude login lease, each with
 "Change" one step off (the key's own page). stream-ux builds the header; design-head draws it.
 
 **State:** githost `proposal/keys-store/agent-keys-1` at 8caad1130, with rev-auth (the auth route) and keys-lead. Suites

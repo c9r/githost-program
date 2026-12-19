@@ -7,7 +7,7 @@
 ```
 node scripts/selfhost-system.ts --host <host> --prefix <p> --namespace <base> \
   --keep-live --keep-images [--new-images engine,runner,agent] \
-  --account cf67e82c0fcfe4c2db31091e510fa2fb --zone-id 193474b55b87af2c6a57993e229f852e \
+  --account <account id> --zone-id <zone id> \
   [--no-backup-check "<why>"]
 ```
 
@@ -42,11 +42,11 @@ All on githost main (keep-live b26beb8a6, new-images 12e90661d).
 | 23:30:12 upload → 23:35:41 settled | githost.ai | main 623da49b1 (#37 a22845641, /5, unrefuse, kept-writer-1, hand-back words, container logs) | engine src-c31bf0b1, agent src-a8fedfa3, agent-web src-bf0f99a1 | 44/45 pushes; one 320 KiB push `remote unpack failed: os error 2` at 23:30:51 (eng-load's unpack race under an engine restart) |
 
 **githost/program (r24) writes 500'd 23:31–23:38**, throwing at `setPushedAt` with no message, and #349's
-updateIssue since 20:47. Cause: an export snapshot (ad9ce89d, opened 16:43:47 by c9r, the owner's backup.ts run,
+updateIssue since 20:47. Cause: an export snapshot (ad9ce89d, opened 16:43:47 by a backup.ts run started by hand,
 which died during program's 1.3 GB `/object` read, so its `finally` never dropped it) kept BEFORE UPDATE triggers
 `INSERT INTO _x_… SELECT rowid, *`; tonight's ALTER TABLEs (issues/0016, and one on `repo`) left them a column short.
-Found by listing the export API's calls in Workers Logs: program's run had POST + `/object` and no DELETE. c9r's
-DELETE at 23:38 ended it. My grant can't (403, administration:write). plat-d1 owns the general fix (named
+Found by listing the export API's calls in Workers Logs: program's run had POST + `/object` and no DELETE. A DELETE
+by an administrator at 23:38 ended it. My grant can't (403, administration:write). plat-d1 owns the general fix (named
 columns; an abandoned export expires on its own).
 
 `cf o11y telemetry query --body '{"queryId":"adhoc","timeframe":{"from":ms,"to":ms},"view":"events",
@@ -111,7 +111,7 @@ container-logs sets logs on for the engine and readers (agent and CI stay off: t
 
 ## 2026-12-17, 02:00–02:30: two deploys and the first run
 
-- The weekly usage limit stopped this session from 00:32 to 02:00, and nothing woke it until lead's message. githost.ai
+- This session was stopped from 00:32 to 02:00, and nothing woke it until lead's message. githost.ai
   stayed on 623da49b1 meanwhile.
 - **02:08 aab42c5d8**, Workers plus engine, agent, agent-web and backup images (all built by CI; run 444 was started
   by hand because a main push fired no workflows). Settled 02:19, end check ok, **44/44 pushes through the
@@ -193,11 +193,11 @@ The deploy's backup check refuses it too, since it requires `failed == 0`.
 **d7b01266f (04:23, images + Workers) locked everyone out, 04:31–04:38.** Its Account DO's `initContext`
 read `SELECT …, placeholder` before `applyAspectMigrations`. `selectAccount` swallowed the "no such column"
 error as never constructed, so every route answered 404: bad_credentials for every token, and a final
-"refused" for auth's own queues. It never heals. c9r rolled gh-auth back to ffd34183 (74fe code) at 04:38. The
+"refused" for auth's own queues. It never heals. gh-auth was rolled back to ffd34183 (74fe code) at 04:38. The
 cause was found by selfhost-lead reading the code. The fix, migrate-first 34f1e66ff (plat-retire), runs
 hasTable, then migrate, then select, and makes a schema error a loud 500. My first theory, Cloudflare's deferred
 DO code updates, was wrong as the cause. They're real, though: since 2026-10-30 an active DO keeps its old code
-for up to 300 s after a deploy (`code_update_strategy`, default deferred/300). That explains account 4's lease
+for up to 300 s after a deploy (`code_update_strategy`, default deferred/300). That explains the lease
 refusals 04:41–04:42:55 after the rollback. Whether to deploy with `immediate` is platform-lead's call, on its
 own proposal with costs measured (it cuts in-flight clones and pushes).
 
@@ -217,11 +217,11 @@ server-side, so nobody could count who it hit.
 **main d89f05bf2 (05:08–05:18, images + Workers, the first deploy under deploy-guard).** Sign-in held through
 the changeover, 53/53 pushes landed (28/28 and 44/44 earlier tonight), and the end check passed 2 s in. An
 incremental fetch of githost/githost took 3.1 s. Images: engine src-fde9b507, agent src-d3428b8c, agent-web
-src-aba615e9, backup src-2c9542dd. gh-auth has `CLAUDE_LOGIN_PERSON="2"` as a plain var, from
+src-aba615e9, backup src-2c9542dd. gh-auth has `CLAUDE_LOGIN_PERSON` as a plain var, from
 `--config <file>` vars. Under `--keep-live`, a var that isn't live falls back to the config's `vars`, and
 from then on it's live and kept. That's where githost.ai's deploy config lives (CLAUDE_TOKEN_ACCOUNT the
-same), not in the repo. c9r had first put CLAUDE_LOGIN_PERSON and CLAUDE_LOGIN_ACCOUNT as secrets on gh-auth and
-deleted them; a secret and a var of one name would clash. `CLAUDE_LOGIN_ACCOUNT=4` waits in the config file
+same), not in the repo. CLAUDE_LOGIN_PERSON and CLAUDE_LOGIN_ACCOUNT were first put on gh-auth as secrets, then
+deleted: a secret and a var of one name would clash. `CLAUDE_LOGIN_ACCOUNT` waits in the config file
 for login-1, which declares it. The cron was paused from 04:43 to 05:18:33 and is back on `17 * * * *`.
 r23 at 05:19: 3,176 `.pack` (4,550.4 MiB), 5 covers (896.6 MiB).
 
@@ -264,13 +264,12 @@ guard window, around 07:31–07:40: the engine upload orphaned running agent con
 silent. runner-cloud traced it to login-1's new required `boot` prop, which containers started earlier
 lacked (sh-sysdog: 403 "No container calls this" from ContainerEgress, 07:30:03 until the silence alarm
 ended them at 07:40). It was a one-off for that change: nothing was cut at 07:46. I ran the checks by hand
-at 07:42–07:44: healthz, sign-in, a clone and push to selfhost-check, and the live vars (gh-engine and
-gh-auth CLAUDE_LOGIN_ACCOUNT "4", gh-auth CLAUDE_LOGIN_PERSON "2", gh-engine CLAUDE_PUBLIC_KEYS equal to
-gh-auth's, CLAUDE_LOGIN secret present). The first plan (951f865de) needed an engine image that run 719 never
+at 07:42–07:44: healthz, sign-in, a clone and push to selfhost-check, and the live vars (CLAUDE_LOGIN_ACCOUNT and CLAUDE_LOGIN_PERSON as set, gh-engine's CLAUDE_PUBLIC_KEYS equal to
+gh-auth's, the CLAUDE_LOGIN secret present). The first plan (951f865de) needed an engine image that run 719 never
 built (cancelled, superseded), and tags.ts hashed the wrong clone (fixed: tagsp.ts reads the deploying
 worktree).
 
-**The owner's alternating sign-outs (c9r).** Every gh-* Worker was on one version at 100%, and every public
+**The alternating sign-outs.** Every gh-* Worker was on one version at 100%, and every public
 key var had the same hash everywhere, so the cause wasn't two versions or two keys. plat-retire's
 keep-cookie-1 (web drops the cookie only on auth's bad-credentials refusal) is the fix. sh-sysdog's
 session-log (one line per page check) goes in the next deploy.
@@ -298,12 +297,12 @@ minute or so. gh-engine can't go last: the others bind its DO classes.
 ## 2026-12-17, 10:26–11:20: deaf for 50 minutes, #108 from a branch, then the full deploy
 
 - **Where I went deaf.** gh-repo/all Workers went out at e2c1d8eee at 10:26:46 (version d6806692), and the session
-  stopped taking deliveries at 10:27, inside a foreground tool call that waited on the deploy. c9r restarted it at
+  stopped taking deliveries at 10:27, inside a foreground tool call that waited on the deploy. It was restarted at
   ~11:00. The guard against it, from now on: every deploy, guard and wait runs in the background (`nohup … &` to a log
   under my folder's `logs/`), and a foreground wait is at most a few minutes, so deliveries keep landing. sh-sysdog
   holds a second deploy key and takes an ask I haven't heard within 5 minutes.
-- **c9r's 11:08:01 gh-repo deploy (e14f79eb), built from a `--plan` instance.json,** had the wrong seal public half:
-  every repo call 401'd ("The seal's signature doesn't verify") until c9r rolled back to d6806692 at 11:09:46.
+- **The 11:08:01 gh-repo deploy (e14f79eb), built from a `--plan` instance.json,** had the wrong seal public half:
+  every repo call 401'd ("The seal's signature doesn't verify") until it was rolled back to d6806692 at 11:09:46.
   `--keep-live` can't do that: it takes every Worker's plain vars, the key set's public halves included, from the live
   version and declares secrets by name without values. A plan's instance.json is never a deploy's source. (To do:
   refuse outright when a deploy's public key vars differ from live ones without `--rotate-key`.)
@@ -378,11 +377,11 @@ minutes. The deploy record answered "not recorded" (no site-admin token yet), as
   presigned URL's `X-Amz-Credential` with the token ids. **githost-packs-s3 and githost-ci-images** are to be deleted
   once their policies and last use show no Worker carries them. **Don't land proposal/sh-cfdeploy/kept-guardwt's
   removal of apps/repo's R2_ACCESS_KEY_* declarations**: it was wrong.
-- New Cloudflare tokens or keys come from agent-programs (the owner's login), never from the owner directly.
+- New Cloudflare tokens or keys come from agent-programs.
 
 ## 2026-12-17, 13:00–13:42: home-state-2 fixed, then main + #108 with every image
 
-- **13:12, 9f906daae:** home-state-2 plus platform-lead's person-push fix, on live e95c8c4dc. Held. At 13:13 c9r's push to githost/owner-view confirmed persons can push again. My guard can't see a person-only fault. c9r's owner-view loop now pushes as a person about 3 minutes after every deploy and messages me and platform-lead if it fails, so I dropped my person-push guard branch.
+- **13:12, 9f906daae:** home-state-2 plus platform-lead's person-push fix, on live e95c8c4dc. Held. At 13:13 a person's push to githost/owner-view confirmed persons can push again. My guard can't see a person-only fault. The owner-view loop now pushes as a person about 3 minutes after every deploy and messages me and platform-lead if it fails, so I dropped my person-push guard branch.
 - **Images on main lag while main moves.** images.yml's concurrency group is `images-<ref>-<key>`: one job running and one pending per key. A newer push replaces the pending one, so runs 945 and 952 lost their engine jobs, and the engine build takes 14–15 minutes. runner-box keeps the group as it is; the lever is a build cache. **For a deploy, dispatch images.yml on the deploy branch** (its own group): run 961 built all five in about 10 minutes.
 - **A fresh worktree needs `pnpm install` before selfhost-system.ts:** without it, it dies at once on `@githost/lib`, with nothing uploaded.
 - **13:42, 62d37cdd0:** main 22995fcb9 + #108 + the queue-count patch, every Worker plus the new engine, runner, agent, agent-web and backup images. Held. #108 still isn't on main, so it's cherry-picked again.

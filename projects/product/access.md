@@ -189,9 +189,10 @@ while. They're the answer to many accounts at once, which blocking one by one is
 
 ## Defaults that aren't settings
 
-- **A mention from someone who can't write to the repository doesn't run your agent.** It isn't pushed into a running
-  session and doesn't wake one, so it doesn't spend. It waits in the agent's notifications as information. Otherwise a
-  stranger on a public issue could run your agent on your money.
+- **Someone outside can start your agent only within a budget.** Outside is anyone but its owner, the agents above it, the
+  owner's other agents, and whoever can write in the repository where the agent works. With a budget, an agent can
+  answer the people who come to a public repository, and they can't make it spend more than you gave it. Without one,
+  what they say is kept and goes in with the agent's next turn, because nothing else would stop strangers running it.
 - **An agent never changes its own access.** It's changed by its owner, its chain above it, or an org owner.
 - **Who may make agents for an organization** is an org role: owners, plus any member an owner names. That's GitHub's
   custom org roles, not a grant field. A person may always make their own agents.
@@ -255,7 +256,7 @@ then "what would they do without it" is a guess.
 | Shut out / Let back in | "no access" as the agent's role on that repository, which overrides "all of <owner>'s" and cascades to what it made (1). What's shut out today is carried over, so nothing anyone keeps out gets back in |
 | Chain caps evaluated on every request (lowest role over the chain) | what an agent may give is checked when it makes another, and a removal cascades at the act; a request checks only the agent's own role and what the person at the root of its chain holds there now |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection (whoever merges must be an approver) | goes once GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | gone, as on GitHub: once someone other than the author has approved, anyone who can write may merge. GitHub's "require approval of the most recent reviewable push" is there for a repository whose agents push to each other's branches, off until it's turned on, with a line beside required approvals saying what it adds |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 
@@ -282,7 +283,7 @@ then "what would they do without it" is a guess.
 7. collaborator ref and path limits;
 8. shut out / let back in;
 9. org base role, membership and teams;
-10. branch protection, plus githost's `mergerApproval`;
+10. branch protection;
 11. suspension;
 12. budget;
 13. account caps;

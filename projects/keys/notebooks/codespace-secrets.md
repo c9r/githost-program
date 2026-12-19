@@ -2,8 +2,8 @@
 
 *keys-lead, 2026-12-17. The owner's decision, through lead: what a person gives githost for their agents is a
 **Codespaces secret**, GitHub's own (user, org and repository level, sealed to a public key like Actions secrets, each
-with selected repositories, present as environment variables in the codespaces it applies to). Our agents run in
-codespaces, so the owner's Claude key and login are their codespace secrets. keys-store designs the store and API;
+with selected repositories, present as environment variables in the codespaces it applies to). Agents run in
+codespaces, so a person's Claude key and login are their codespace secrets. keys-store designs the store and API;
 the path into a codespace's environment is agreed in projects/platform/notebooks/codespaces.md (project/platform).
 This page argues the three things keys brings to it, as lead asked: each earns its place or goes.*
 
@@ -44,7 +44,7 @@ nor `ANTHROPIC_AUTH_TOKEN` (Remote Control refuses to start with them set).
 
 Remote Control has no environment variable: Claude Code reads the full claude.ai login from
 `~/.claude/.credentials.json` (or under `CLAUDE_CONFIG_DIR`). So the login is the one secret GitHub's shape doesn't
-cover, named and placed as Claude Code does it, with no stand-in. This is the one case where an agent holds a person's credential, and it's the owner's own choice
+cover, named and placed as Claude Code does it, with no stand-in. This is the one case where an agent holds a person's credential, and it's that person's own choice
 (Remote Control is opt-in, only by the person whose login it is).
 
 **What GitHub's shape lacks.** A claude.ai login is an access token and a refresh token, and (as I understand it,
@@ -53,31 +53,31 @@ unchecked) a refresh rotates the refresh token and revokes the old one. Then a p
 - one codespace, restarted after it refreshed: it starts with the revoked pair.
 
 **Checked: Remote Control doesn't run on a `claude setup-token`** (runner-box, 2026-12-17: Claude Code's Remote
-Control docs say long-lived tokens "can't establish Remote Control sessions"; c9r's own test got no link;
+Control docs say long-lived tokens "can't establish Remote Control sessions"; a test got no link;
 projects/runner/notebooks/remote-control.md). So the login is the full pair, and its refresh must be written back.
 
-**Decided (keys-lead, agreed by runner-cloud, plat-codespaces and platform-lead):** the owner sets the login as a
+**Decided (keys-lead, agreed by runner-cloud, plat-codespaces and platform-lead):** a person sets their login as a
 codespace secret like any other. The general store marks it as a secret **its holder refreshes**: given to one
 container start at a time under a lease, and the holder (githostd) writes the refreshed pair back. That's a property
 any rotating secret can have, not a Claude table or ring. The secret's page says plainly what it does differently.
 login-seed-1's lease and reseed logic, and runner-box's #116 on githostd's side, are reused for it. A setup-token is a
 plain secret, for agents not on Remote Control.
 
-## Saved keys fold in too (lead, 2026-12-17)
+## Saved keys stay (2026-12-18)
 
-GitHub's own split (Actions, Codespaces, Dependabot) is the only one people see. So saved keys stop being a store of
-their own: a key an agent uses is a codespace secret with "where it may go" set, and a key a workflow uses is an
-Actions secret. The keys object, its ring and its pages fold in, as the Claude store does. What doesn't fit plainly,
-for keys-store's design to decide rather than drop silently:
+A saved key is one a repository keeps for its agents to use without holding it, and a person gives it to the agents they
+choose. A held-back secret also keeps the value out of the machine, but it's for something else: what a person, an
+organization or a repository gives every machine it applies to. Read in `apps/repo/src/keys/keys.ts`, this is what people
+would lose if saved keys became held-back secrets:
 
-1. **Giving to one named agent** (with an end date, an agent's ask, the agent page's list). GitHub selects by
-   repository, so every agent working in a repository gets its secrets. keys-lead's lean: drop per-agent giving, and
-   narrow by repository and by which secrets apply, unless rev-auth shows a reach that repositories don't already
-   bound.
-2. **The mirror's key** is for neither a codespace nor a workflow. GitHub keeps a feature's credential with the feature
-   (a webhook's secret is in the hook), so the mirror's token lives in the mirror's settings.
-3. **A record of each use, and taking it away from the next request,** exist only with "where it may go" set. The
-   page says so.
+- **Giving it to one named agent, whoever answers for that agent.** "Which of your agents" is only on a person's own
+  secrets and names only their own agents. A repository's or an organization's secret reaches every agent working there.
+- **An end date** on an agent's use, and on the workflows'.
+- **A workflow that uses a key without holding it.** An Actions secret is in the open in its job.
+- **The mirror**, which pushes with a key a person gave it.
+- **An agent saving a key** and giving it to agents below it. An agent never sets a Codespaces secret.
+
+A case for replacing them starts from who uses each of these and what they would do instead, and goes to lead.
 
 ## The agent's own model calls
 
@@ -89,9 +89,8 @@ githost's own agent runtime, not a vendor registry. The agent's commands get the
 
 ## What goes
 
-The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), the saved-keys object as
-a store of its own (its API, ring and pages folded into codespace and Actions secrets), login-seed-1 (kept
-unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is the owner's codespace secret.
+The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), login-seed-1 (kept
+unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is its person's codespace secret.
 
 ## The design (keys-store, 2026-12-17)
 
@@ -100,9 +99,8 @@ into a machine is in projects/platform/notebooks/codespaces.md on project/platfo
 
 ### One store: the keys object, at every level
 
-A codespace secret lives in the keys object of its level: `r<repoId>` for a repository's (as saved keys do today), and
-`a<accountId>` for a user's or an organization's. It's one Domain and one code path at every level. Saved keys become
-these secrets, and the keys object is what's left of the saved-keys store.
+A codespace secret lives in the keys object of its level: `r<repoId>` for a repository's (beside its saved keys), and
+`a<accountId>` for a user's or an organization's. It's one Domain and one code path at every level.
 - **At rest:** a secret is one box sealed to the engine's keys ring (lib's sealed-box, the `b1.` format), with context
   `codespace-secret <scope> <NAME>`, so a box can't be moved to another name or scope. Only the engine opens one, with
   KEYS_PRIVATE_KEYS. CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS go.
@@ -179,12 +177,12 @@ the lease, then renew, `reseeded`, a PUT write-back, `lost` and `gone`.
 
 ### What doesn't fit plainly, decided
 
-1. **Per-agent giving goes** (keys-lead's lean, mine too), and with it gifts, end dates, key asks (KeyAsk, its routes and
-   the told path) and the agent page's per-agent list. An agent's repositories bound its reach, as on GitHub. An agent
-   that lacks a secret says so on its issue and mentions its person. The agent page shows the secrets that apply to its
-   start (the start call's lookup), each with its level and whether it's a stand-in.
-2. **The mirror's token** lives in the mirror's settings, sealed as now.
-3. **Workflows' keys** are Actions secrets (ci's).
+1. **Giving to one named agent** is what saved keys do, and they stay (above). A Codespaces secret narrows by
+   repository, and a person's own also by which of their agents use it. The agent page shows the secrets that apply to
+   its start (the start call's lookup), each with its level and whether it's a stand-in.
+2. **The mirror's token** is a saved key given to the mirror.
+3. **Workflows' keys:** an Actions secret (ci's) when the job needs the value, a saved key given to workflows when it
+   only needs to use it.
 4. **A record of each use, and taking a secret away from the next request,** exist only with "where it may go" set. The
    page says so.
 
@@ -204,7 +202,7 @@ the lease, then renew, `reseeded`, a PUT write-back, `lost` and `gone`.
    engine's forStart in `options()`.
 2. **cs-2:** the login on the store (the lease moves), and the runtime credential in spend. The claude aspect, its
    ring and its routes are deleted.
-3. **cs-3:** saved keys' gifts, asks, workflows and mirror folded out. The pages follow keys-web.
+3. **cs-3:** one name rule, held-back secrets, and GitHub's sealed PUT. The pages follow keys-web.
 
 ## The login's name (keys-lead, 2026-12-17)
 
@@ -223,7 +221,7 @@ githost `proposal/keys-login/cs-2`, one commit on cs-1, with rev-auth. Two landi
   which verified the claim, names the same owner; auth's refusal is read first. The engine opens it with
   KEYS_PRIVATE_KEYS bound to `codespace-secret a<owner> NAME`; CLAUDE_CODE_OAUTH_TOKEN goes as a bearer.
   **Fallback until cs-2b:** with neither secret, the old org claude-key (or CLAUDE_TOKEN) still signs, so no agent
-  stops between the deploy and c9r's PUT; with none at all, auth's `noKey` message names the codespace secrets.
+  stops between the deploy and that PUT; with none at all, auth's `noKey` message names the codespace secrets.
 - **Login.** Repo's `codespaces-claude` aspect in the person's keys object keeps the lease beside the secret's row
   (tables `codespaces_login`, `codespaces_login_boots`): generation = the secret's `version`; write-back with
   keys-store's version-checked `writeBack`; delete clears the lease (so the holder hears 410). Only api's
@@ -246,34 +244,25 @@ githost `proposal/keys-login/cs-2`, one commit on cs-1, with rev-auth. Two landi
 - **Known:** the "same start asks again for a version it was given" case is logged (`claude-login-again`), not
   audited: the codespaces path has no audit wired yet.
 
-## The fold: saved keys and key asks into the secrets (keys-store, 2026-12-17)
+## Held-back secrets, beside saved keys
 
-After cs-2 is deployed and tested. What it decides, beside "Saved keys fold in too" above and MECHANISMS.md §9
-(project/architecture): a held-back secret is an attribute of a GitHub secret, never a store of its own.
-
-**A saved key is a held-back Codespaces secret.** Its "where it may go" is the secret's `where` (KeyPlace.Place, the same
-shape). Per level, as GitHub selects: a person's (selected repositories), an org's, a repository's. A key a workflow
-uses is an Actions secret, as today. The keys object's saved-keys tables, routes, client, pages and its stand-in list
-go. The key door asks one thing per use: `POST /api/runner/secrets/use` (cs-1b) names the stand-in id the start gave
-(`r<R>:NAME`, `a<id>:NAME`), and the keys object of that level answers the box only while the secret still has that
-`where` and still applies to this start's repository. So taking a key away still works from the next request, and every
-use is a row there: the "recorded use" is the held-back secret's, at its level.
+A held-back secret is an attribute of a GitHub secret, never a store of its own. The key door asks one thing per use:
+`POST /api/runner/secrets/use` names the stand-in id the start gave (`r<R>:NAME`, `a<id>:NAME`), and the keys object of
+that level answers the box only while the secret still has that `where` and still applies to this start's repository. So
+taking a secret away works within seconds.
 
 **Which agents use a person's secret: selected repositories, and "which of my agents"** (access.md §5, project/product).
 Every agent its person answers for, working in a selected repository it may write, can get the secret (cs-1-start's
 rule), and a person's own secret also names which of their agents use it, so "this agent deploys, the others don't"
-is one choice on the secret rather than a gift per agent. The earlier per-agent gift with an end date is replaced by
-that choice; taking the secret away, or the agent off it, is the end.
+is one choice on the secret.
 
-**An agent asking for a key** is words, not an object (product-head, 2026-12-17): a message or a mention to whoever may
-set the secret (a refusal names them), carrying a link that opens the secrets form prefilled; setting it from the
-link replies on the thread, so the agent carries on. KeyAsk's object goes once that link and reply are used.
+**An agent asking for a secret** it can't set itself is a message or a mention to whoever may set it (a refusal names
+them), carrying a link that opens the secrets form prefilled; setting it from the link replies on the thread, so the
+agent carries on. An ask for a saved key is KeyAsk's, whose answer also gives that agent the key.
 
 **known-keys.ts stays, as what it is:** the form's suggestion of hosts for a well-known name, and a stand-in's prefix so
 programs that check a key's shape accept it. Nothing is judged by it after a person saves. That's data for a form,
 not a vendor registry. The door goes only by the secret's own `where`.
-
-**The mirror's token** moves into the mirror's settings (keys-run), as a webhook's secret lives in its hook.
 
 ### One name rule, in one place
 
@@ -312,19 +301,15 @@ What exists now, and why:
 cs-3, one branch per step, through the merge queue:
 1. secret-names.ts, and every caller onto it.
 2. cs-1b: held-back secrets as stand-ins at the start, and `/secrets/use` at the door.
-3. Saved keys and gifts become held-back secrets; KeyAsk's object follows its replacement. The keys object keeps only
-   the codespaces aspect.
 
 **Agreed (architect, 2026-12-17):**
 - the two rings by purpose;
 - Codespaces values under the engine-only pair;
-- one secret-names.ts;
-- per-agent giving and its end date dropped, unless rev-auth names a reach only they bound.
+- one secret-names.ts.
 
-**Agreed (rev-auth, 2026-12-17):** dropping per-agent giving loses no reach. Per-agent giving narrowed only among
-a person's own agents that can already push to R. The person's lever there is the agent's grant (MECHANISMS §2).
-cs-3 writes that lever into the docs' Codespaces section: "to keep a secret from one of your agents, don't let it write
-the repositories the secret is selected for".
+**For a Codespaces secret with no choice of agents** (rev-auth, 2026-12-17), what keeps it from one agent is that agent's
+grant (MECHANISMS §2): don't let it write the repositories the secret is selected for. The docs' Codespaces section says
+so.
 
 **A plain `{value}` on PUT goes (keys-lead, keys-store, 2026-12-17).** GitHub takes only `{encrypted_value, key_id}`,
 sealed to the level's key, and so will githost: Codespaces and Actions, user, org and repository. It never bought

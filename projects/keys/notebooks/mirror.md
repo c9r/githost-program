@@ -26,7 +26,7 @@ mirror can't push yet, because its seams fail closed. Next, in order, for whoeve
    `KeysClient.mirrorKey(await KeysTold.accessOf(context), {repoId}, name)`, which answers `{key: Listed | null, givenBy}`
    and maps to `{key, givenBy}`, or null when `key` is null. Then repo `test/mirror.test.ts`: it mocks the seams file, so mock KeysClient instead. Ask
    rev-authority to reread.
-2. Deploy githost.ai. agent-programs saves the owner's GitHub key in githost/githost, limited to github.com with
+2. Deploy githost.ai. agent-programs saves a GitHub key in githost/githost, limited to github.com with
    calls `GET /c9r/githost.git/info/refs` and `POST /c9r/githost.git/git-receive-pack` (Basic auth), and gives it to the
    mirror as the owner. The owner, as the giver, PUTs the mirror (`remote: github.com/c9r/githost`): only the giver can.
 3. The first push: githost's history is about 321 MiB, so it streams through the door. Measure the time and bytes
@@ -71,7 +71,7 @@ beside one. If the engine ever runs user code, this needs a Container of its own
 Waiting on keys-store, behind `apps/repo/src/mirror/mirror-seams.ts`, which refuses until then (fail closed):
 `KeysClient.mirrorKey` (the mirror user).
 
-Then: rev-authority review, landing, deploy, agent-programs saves the owner's GitHub key (calls: `GET
+Then: rev-authority review, landing, deploy, agent-programs saves a GitHub key (calls: `GET
 /c9r/githost.git/info/refs`, `POST /c9r/githost.git/git-receive-pack`) given to the mirror, the first push measured,
 and agent-programs' own publishing loop switched off.
 
@@ -121,7 +121,7 @@ work-in-progress branches stay home. A later version can let the admin choose.
 
 ## The key
 
-agent-programs saves the owner's GitHub token on githost/githost, with where `github.com`, Basic, and calls limited to
+agent-programs saves a GitHub token on githost/githost, with where `github.com`, Basic, and calls limited to
 `GET /c9r/githost.git/info/refs` and `POST /c9r/githost.git/git-receive-pack`. It gives it to "the mirror".
 keys-store adds the user kind beside "workflows":
 

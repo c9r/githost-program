@@ -1,6 +1,6 @@
 # What githost should be
 
-*product-head, 2026-12-15, with a great deal from the owner, lead, brand-lead, platform-lead and design-head. A picture to argue with. It says what githost should be, not what it does today; brand's product-checks.md has that.*
+*product-head, 2026-12-15, with lead, brand-lead, platform-lead and design-head. A picture to argue with. It says what githost should be, not what it does today; brand's product-checks.md has that.*
 
 *What it's like to live with is in brand-lead's a-week.md (projects/brand/front/ on project/brand). Read that first. This page is why it hangs together.*
 
