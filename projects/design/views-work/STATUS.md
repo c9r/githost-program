@@ -60,10 +60,12 @@ Nothing.
 
 ## Next
 
-1. Send parity-audit the remaining P rows with their SHAs and pictures (P12, P13 and adding from a repository sent).
+1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
+   P19 and P21 are partial for others' pieces. No rows left to send.
 2. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
-3. The file-backed board goes when the P rows are re-checked, what it did is in the database Project, the MCP tools
-   work there, and boards already stored have carried over.
+3. The file-backed board's web side (R2–R15) goes once its stored boards are carried into database Projects.
+   Proposed to design-chief: projects-api owns the converter, views-work removes the pages; R1 and R16–R19 (the
+   record, overviews and issue files) stay. Waiting on their answer about scope and ownership.
 
 ## Tools
 
