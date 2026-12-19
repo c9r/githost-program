@@ -294,6 +294,13 @@ the six sentences, both themes and both widths.
   conversation says why as its last line where it can, and its person is told in Notifications too, since the app would
   otherwise just go quiet. A stopped session carries on by itself when the limit is raised or the month turns, or at once on the person's
   own computer, which never counts. The limit on how many run at once stays; it protects the moment, and this the month.
+  - **It's counted at an hourly rate for each machine size,** which whoever runs the githost sets, as they set prices. So
+    a person can work out what an hour takes, the number never changes after the fact, and the page gives the rate beside
+    the total instead of calling it an estimate. The default is what Cloudflare charges for that size running flat out,
+    so the limit stops a little early rather than late. It leaves out data sent out, which Cloudflare charges by the GB.
+  - **It's a limit, not a bill.** Nobody is charged by it, and the page doesn't read as if they were.
+  - **What Cloudflare reports is for whoever runs the githost:** the real cost beside what was counted, so they can tell
+    when a rate is wrong.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
 number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
