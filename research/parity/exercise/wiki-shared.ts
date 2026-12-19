@@ -11,7 +11,10 @@ const base = process.env.BASE ?? "http://127.0.0.1:8811";
 const [owner = "ines", writer = "rhea", reader = "pat"] = (process.env.PEOPLE ?? "").split(",").filter(Boolean);
 const signIn = (login: string) => JSON.parse(readFileSync(`${process.env.SEEDS}/seed-${login}.json`, "utf8"));
 const seed = signIn(owner);
-const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
+// A busy machine takes a while to start one. The error isn't passed on: it holds the address, with a credential in it.
+const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!, { timeout: 120_000 }).catch(() => {
+  throw new Error("the browser didn't start");
+});
 const context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
 await context.addCookies([{ name: "githost_session", value: seed.session, url: base }]);
 const page = await context.newPage();

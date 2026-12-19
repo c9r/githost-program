@@ -17,7 +17,10 @@ export const TOKEN: string = process.env.AS_TOKEN ?? seed.token;
 
 export async function open() {
   if (walk) return { browser: { close: async () => undefined } as any, ctx: walk.context, page: walk.page as any, frame: (name: string) => walk.shot(name) as Promise<void> };
-  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!, { timeout: 120_000 });
+  // A busy machine takes a while to start one. The error isn't passed on: it holds the address, with a credential in it.
+  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!, { timeout: 120_000 }).catch(() => {
+    throw new Error("the browser didn't start");
+  });
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
   await ctx.addCookies([{ name: "githost_session", value: seed.session, url: B }]);
   const page = await ctx.newPage();
