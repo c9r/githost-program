@@ -70,7 +70,7 @@ Each worker writes its rows' outcomes in its notebook here.
   - runner/owed-answers (githostd-edge) holds two pieces. own-drop: a person's computer holds a socket, jobs come down it, a
     silent death is seen. owed-answers: one mechanism for answers githost never heard. It also ends a start nobody takes,
     which waits for ever on main today. Read and right; own-runner walks it on main.
-  - On their own: feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
+  - feat/job-exit-reason is on main at 088752b6fe (a CI job whose machine ends says why at once). Then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
@@ -105,7 +105,7 @@ Each worker writes its rows' outcomes in its notebook here.
     That's for a session that starts one folder above its clones, as githostd's do.
   - On main at 99a0dcaf1f: a clone in the making is left out of an agent's saved memory, and one cut short is cleared at
     githostd's next start.
-  - live-ops builds the next agent image once githostd-edge's walk has passed on main. Until then agents
+  - live-ops is building the next agent image, from 99a0dcaf1f or later. Until it's live, agents
     in githost's containers run the older githostd, without the budget, usage limit and idle timeout changes.
   - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
     the site. Warning at the remove button is #245, design-chief's.
