@@ -453,9 +453,9 @@ and CODEOWNERS.
     rows and stay where they are: dropping them would let back in agents people had kept out.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
   writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
-  recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
-  (`mergerApproval`) stays until a before-and-after over real repositories shows `lastPush` refuses every merge it
-  refused.
+  recent reviewable push" is on by default (`lastPush`). Once someone else has approved what's being merged, anyone who can
+  write may merge it, as on GitHub: the approval is what protects the branch, and the merge records who did it. A pull
+  request whose base changes loses its approvals, because each was given to what it changed on the old base.
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
@@ -590,7 +590,7 @@ no path is ever cut short. That bounds the prefix check.
 
 **Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
 grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shutting out as a control of its own (now a role in one repository), chain caps
-evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` stays for now, above).
+evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` among them).
 
 ### 3. Budgets and spend (ours)
 
@@ -1424,7 +1424,7 @@ it" is a guess. Whoever decides that something in use goes says so in a line, wh
 someone who sees a reason they can't has a chance to say so early. For what's in use today:
 - **Kept or built in:** the line by the comment box saying when an agent will read it; a program acting under its owner's name shows as "<owner> via
   <program>", so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4); search
-  index admin (§10: an instance's operator fixes a stale index); `mergerApproval` (§2).
+  index admin (§10: an instance's operator fixes a stale index).
 - **Not offered, because what's there covers it** (requirements.md): choosing whether a mention lands now or at the next
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
