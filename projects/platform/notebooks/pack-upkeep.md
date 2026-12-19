@@ -615,4 +615,22 @@ scans on the live code. Then the roots log's code starts on the same data. Round
   them as it does unreachable ones, and a merge passes them on. **What that gives up:** a roots log
   fault that dropped a kept tip's commits isn't held by the bytes check any more. The week's keep
   and putting back still cover it, and live branches stay fully guarded. reclaim.test.ts has a test
-  for each part (52 of 52 pass on GitHub). The walk is being run again on it.
+  for each part (52 of 52 pass on GitHub).
+- **With the guard fixed, the walk ran through, and showed put-back broken.** The guard recorded
+  the first replacement (25,418,357 bytes, judged 25,418,325 reached only by hidden roots), and
+  refused it until its day was out. The day was skipped in the database, and the four rewrites
+  swapped, their packs kept. The mirror clone was clean. Then putting a kept pack back listed it,
+  but every scan and repack after it failed in the engine with "No such file or directory". Covers
+  were rebuilt every few seconds while it stayed marked: 42 in the minute after a clone, against 1
+  before. Cause: a rewrite's forget leaves a tombstone for the key it replaced, and the engine never
+  fetches a tombstoned pack, because keys are never reused. Put-back reuses one. **Fix:** putBack
+  names the key in the forget list again, and grants carry the whole list (they had filtered the
+  live keys out). The engine's forget lifts the tombstone of a key that the live list holds. A
+  rewrite's forget never names a live key, so only a put-back does. That keeps the grant's shape
+  and digest. An engine from before it keeps the tombstone, so put back only once its image is
+  out.
+- **On main merged in (packs migrations renumbered to 21 and 22 after receive-staged took 20),
+  the walk passed whole:** the first replacement waited its day, four rewrites swapped and were
+  kept, and the mirror clone was clean (0 of 522 kept refs and pull heads missing). The pack put
+  back was scanned and rewritten again with no error, and there was 1 cover in the minute after a
+  clone.
