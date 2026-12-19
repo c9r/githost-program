@@ -25,6 +25,8 @@ interface Stub {
   setSession(s: Record<string, unknown> | null): void;
   setTurnEnd(a: Record<string, unknown>): void;
   setBudget(b: Record<string, unknown> | null): void;
+  settle(line: Record<string, unknown>, now: string): void;
+  readonly taken: unknown[];
   readonly ends: unknown[];
   close(): Promise<void>;
 }
@@ -99,8 +101,12 @@ async function claude(dir: string, label: string, url: string, args: string[], k
   return call;
 }
 
-/** In front of the stand-in: for `ms`, githost refuses `report_usage`. When each was asked, in seconds. */
-async function refusing(stub: Stub, ms: number) {
+/**
+ * In front of the stand-in: for `ms`, githost refuses `report_usage`, and with `person` it says the account isn't an
+ * agent. When each report was asked, in seconds, and every tool called.
+ */
+async function refusing(stub: Stub, ms: number, person = false) {
+  const tools: string[] = [];
   const from = Date.now();
   const asked: number[] = [];
   const server = createServer((req, res) => {
@@ -109,6 +115,14 @@ async function refusing(stub: Stub, ms: number) {
       for await (const p of req) parts.push(p as Buffer);
       const body = Buffer.concat(parts).toString();
       const m = (body.startsWith("{") ? JSON.parse(body) : {}) as { id?: unknown; params?: { name?: string } };
+      if (m.params?.name !== undefined) tools.push(m.params.name);
+      if (person && m.params?.name === "session") {
+        const said = { agent: false, session: null };
+        const result = { isError: false, structuredContent: said, content: [{ type: "text", text: JSON.stringify(said) }] };
+        res.writeHead(200, { "content-type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+        return;
+      }
       if (m.params?.name === "report_usage") {
         asked.push(Math.round((Date.now() - from) / 100) / 10);
         if (Date.now() - from < ms) {
@@ -131,7 +145,7 @@ async function refusing(stub: Stub, ms: number) {
   await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
   const url = new URL(stub.url);
   url.port = String((server.address() as AddressInfo).port);
-  return { url: url.href, asked, close: () => void (server.closeAllConnections(), server.close()) };
+  return { url: url.href, asked, tools, close: () => void (server.closeAllConnections(), server.close()) };
 }
 
 const WORK = "notes.txt in this folder holds the word heron, committed with git";
@@ -148,7 +162,7 @@ const session = (text: string, version: number) => ({
 });
 const REVIEW = [{ on: "review", what: "maya/notes#12", url: "" }];
 
-type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[]; asked?: number[] }>;
+type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[]; asked?: number[]; tools?: string[]; taken?: unknown[] }>;
 const scenarios: Record<string, Scenario> = {
   announce: async (dir, stub) => {
     stub.setTurnEnd({ goal: goal(WORK), waiting: [] });
@@ -189,6 +203,24 @@ const scenarios: Record<string, Scenario> = {
       };
     } finally {
       down.close();
+    }
+  },
+  person: async (dir, stub) => {
+    stub.settle(
+      { thread: "1", reason: "message", subject: { type: "message", repo: "", title: "Hello from a friend", url: "" }, change: "Hello from a friend" },
+      "t1",
+    );
+    const front = await refusing(stub, 0, true);
+    try {
+      const call = await claude(dir, "run", front.url, ["-p", "Reply with the one word HERON."]);
+      return {
+        expect: "the answer HERON; `tools` holds session and nothing that takes or acknowledges a delivery; `taken` empty; the debug log has the plugin's line that it's for agents",
+        calls: [call],
+        tools: front.tools,
+        taken: stub.taken,
+      };
+    } finally {
+      front.close();
     }
   },
   compact: async (dir, stub) => {
