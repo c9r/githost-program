@@ -52,11 +52,12 @@ break, with more care where it touches stored data; full runs happen on main.
   restore has worked, unless something is lost; then ask selfhost-lead.
 - **Deleting a repository that has a wiki** is safe on githost.ai: the wiki goes with it (d76c0cac9b, live), a purge was
   seen to remove both repositories' packs, and live-ops found no wiki left over from before.
-- **Outside watch (#31): on main at 927bc01b99, not yet seen running on GitHub.** GitHub's schedule started the old one
+- **Outside watch (#31): on main at 927bc01b99, up on GitHub since 05:40Z on 12-19.** A run hands over only once
+  the next has been up seven minutes (693d643e83). GitHub's schedule started the old one
   hours apart. Now one run stays up on the mirror (github.com/githostai/githost), checks every five minutes, and starts
   the next after four hours. It holds one of the program's shared machines. An outage opens an `outage` issue there;
   agent-programs looks for those about every five minutes and messages live-ops. Nobody in the program hears while
-  agent-programs isn't running. Still to see: the drill, a real handover, and the gaps between checks counted from the
+  agent-programs isn't running. Still to see: the drill (asked of agent-programs), a real handover, and the gaps between checks counted from the
   log. docs/selfhost/watch.md has the rest.
 - **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays; the docs now say so. On main
   at f8d59af55b: stopping `pnpm selfhost --ref` stops the deploy it started (tried with signals, not with a Ctrl-C in a
