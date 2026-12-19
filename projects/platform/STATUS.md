@@ -81,6 +81,16 @@ A pull request runs what its change reaches, the merge queue runs typecheck, lin
 and lists the commits since its last green run (gate-green; notebooks/gate-green.md). Walks and tests run on GitHub's
 machines with away.ts wherever the commit may be public.
 
+When the machine is loaded (uptime past about 60) or the disk is under 6 GB, land with `tools/land.ts --away`: the
+change's own check, any web checks for the pages it reaches (tests/web/pages.json), and the types run on GitHub
+against the exact merged commit; nothing is pushed unless they pass, and the types run again on every move of main
+that changed code. The deploy refuses a commit off main that carries a migration main doesn't have (file or `run:`
+entry). A migration number githost.ai has recorded is taken; live-ops checks one before it lands.
+
+Dead branches, replaced by work on main or landing: platform/parity-10 and proposal/plat-mainfix/107 and /108
+(replaced by parity-land's person-acts-through). Don't land them; their credential/0010 belongs to agent-life's
+agent browser link.
+
 **What leaves main** is judged by whoever owns the area: what it's for, who uses it, what they'd do without it. Neither
 "it exists" nor "GitHub lacks it" is a reason. When something people or agents use is going, its owner tells lead and
 platform-head in a line. What's been taken out stays out.
