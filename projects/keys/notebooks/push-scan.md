@@ -62,13 +62,15 @@ account has:
 - The REST bypass: 422 for a reason GitHub doesn't have, 200 `{reason, expire_at, token_type}` for the pusher, 401
   signed out. The same token then landed; a second, different one was still refused (`other.env:1`).
 - The unblock page is a 404 signed out.
-- Not walked there: the unblock page as its pusher (web pages need a browser session, not a token), the setting off and
-  on (it needs administration on the repository), and a live token revoked (it needs a token minted for the walk). All
-  three were walked on GitHub's machine.
+- The setting, read and changed by keys-lead, an administrator there: `secret_scanning` and
+  `secret_scanning_push_protection` both read as enabled; a PATCH keeping push protection enabled answers 200 with the
+  setting; one disabling `secret_scanning` answers 422. Push protection wasn't turned off on that public repository.
+- Not walked there: push protection off letting a push through, the unblock page as its pusher (web pages need a
+  browser session, not a token), and a live token revoked (it needs a token minted for the walk). All three were walked
+  on GitHub's machine.
 - A new branch's first commit is compared with the default branch for the repository's own rules, so an orphan
   commit is refused there as changing `.githost/config`; a commit on main's tip isn't.
 
 ## Next
 
-- Walk the setting and the unblock page on githost.ai, given administration on a throwaway repository.
 - Recognizing other providers' tokens.
