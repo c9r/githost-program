@@ -63,6 +63,9 @@ export default async function walk(w: any): Promise<void> {
     ["names its issue and a private repository", `Sorting ${R}#1 from what's in ${HID}.`],
     ["names nothing", "Tidying my desk."],
   ] as const;
+  // A page writes a reference into the repository it's on as "#1", so it's read by words no reference touches.
+  const onPage = ["Sorting the notes for", "from what's in", "Tidying my desk"];
+  const shows = (text: string) => onPage.map((w, i) => (text.includes(w) ? i : -1)).filter((i) => i >= 0);
   const sees = (x: unknown) => said.map(([, words], i) => (JSON.stringify(x).includes(words) ? i : -1)).filter((i) => i >= 0);
   const look = async (when: string, want: Record<string, number[]>) => {
     for (const [who, token] of [["mara", mara], ["a reader with a role", withRole], ["an agent with no role here", noRole], ["signed out", null]] as const) {
@@ -81,7 +84,7 @@ export default async function walk(w: any): Promise<void> {
   await look("by default", { mara: [0], "a reader with a role": [0], "an agent with no role here": [], "signed out": [] });
   await page.goto(`${base}/${R}/agents`);
   const before = (await page.locator("body").innerText()).replace(/\s+/g, " ");
-  check("the repository's Agents page shows mara the one naming its issue, not the others", before.includes(said[0][1]) && !before.includes(said[1][1]) && !before.includes(said[2][1]), said.filter(([, x]) => before.includes(x)).map(([k]) => k));
+  check("the repository's Agents page shows mara the one naming its issue, not the others", JSON.stringify(shows(before)) === "[0]", shows(before).map((i) => said[i][0]));
 
   await w.shot("statuses-mara", true);
   const on = await rest(mara, "PATCH", `/api/v3/repos/${R}`, { public_agent_statuses: true });
@@ -93,7 +96,7 @@ export default async function walk(w: any): Promise<void> {
   const vp = await visitor.newPage();
   await vp.goto(`${base}/${R}/agents`);
   const out = (await vp.locator("body").innerText()).replace(/\s+/g, " ");
-  check("a visitor's Agents page shows only the one naming its issue", out.includes(said[0][1]) && !out.includes(said[1][1]) && !out.includes(said[2][1]), said.filter(([, x]) => out.includes(x)).map(([k]) => k));
+  check("a visitor's Agents page shows only the one naming its issue", JSON.stringify(shows(out)) === "[0]", shows(out).map((i) => said[i][0]));
   await visitor.close();
   await rest(mara, "PATCH", `/api/v3/repos/${R}`, { public_agent_statuses: false });
   await look("taken back", { mara: [0], "a reader with a role": [0], "an agent with no role here": [], "signed out": [] });
