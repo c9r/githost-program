@@ -119,8 +119,19 @@ for an empty wiki, through the same `make` a first page uses, and restores into 
 **A restored repository comes back private.** backup.md said its visibility comes from the export; no code
 does that. The page says so now. Private stays the default: a
 backup knows only what was public when it was taken, and publishing a repository made private since can't be
-taken back, while one left private is fixed in a minute. *Next:* restore-all ends by listing what the backup
-says was public, with an option that publishes them all at once, last, and never one whose restore failed.
+taken back, while one left private is fixed in a minute.
+
+**Publishing again is asked for by name, and stops once anyone has worked in the repository**
+(`feat/395-publish-restored`, not landed). restore-all lists what the backup had public;
+`backup publish <dir> --only …` publishes those named. The instance decides, not the script, and refuses:
+- one the backup didn't have public, or that its owner made and the restore only filled;
+- one anyone has acted in since. *Changed:* at first only a change of visibility or owner stopped it, so a
+  private issue opened between the restore and the publish would have gone public with it. transcript-guard
+  saw that;
+- a fork, a wiki and an acceptance repository, as an ordinary edit does.
+- *Rests on:* the restore's own later steps (collaborators, teams, the wiki) writing nothing to the
+  repository's log. Read in the code; the round trip publishes after them, so it checks this.
+- *Not checked:* that every write that adds content records an event naming who did it.
 
 ## Tests (local, apps/repo)
 
@@ -132,6 +143,9 @@ says was public, with an option that publishes them all at once, last, and never
 - retired-aspects.test.ts: 4 of 4 pass.
 
 ## Dead ends
+
+- The publish test failed with 401 on a busy machine: it signed its request once and used it minutes
+  later, past the signature's life. It signs each request now.
 
 - A first test run "failed" on the answers case because the test staged only the answers table, so the
   repo row came back without default_branch. That was the test's fault, not restore's.
