@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 44 | 6 | 0 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 80 | 2 | 1 | 0 | 2 | 3 |
+| People, organizations, agents | accounts.md | 89 | 80 | 2 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 437 | 370 | 29 | 8 | 0 | 4 | 26 |
+| **All** | | 438 | 371 | 28 | 9 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -42,7 +42,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
+| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on main (`e76a674a69`), not used by the audit yet | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
@@ -66,6 +66,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 5233b54af7). The team's page gives maintainers these controls since 4b74a0a4b6. | api-green |
+| **Deleting an organization:** neither path had it, and GitHub has `DELETE /orgs/{org}` and "Delete this organization". product-head decides what happens to its repositories, agents, Projects and credentials, then floor-schema builds it after githost/githost#305 | platform |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
@@ -82,4 +83,6 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 | #31, the outside watch of githost.ai | on main: a run checks every 5 minutes, hands over to the next before it leaves, and opens an issue on an outage | `464dbfa13b`, `693d643e83` | outside-watch: a drill opened and closed githostai/githost#1 | Read on GitHub: 50 checks from 05:40 to 09:45 UTC, every gap 5 minutes (the longest 300.8 s), and the handover to the next run with no gap. **Done** |
 | #24, repository pages, batches 2–3 | on main: forks (forked from, ahead and behind, Sync fork, the Forks list), the commit page's folds, Activity with a branch's replaced tips, the Overview and /repos, and the Code views as one menu on a phone | `042b467822` and earlier | repo-pages walked them at 390 and 1440, light and dark | Used at `042b467822` and `40a6adf7ab`: Sync fork in all three cases, the commit page's folds and Load diff, Activity's force push with Restore, and all seven views in the phone menu. The Fork button is the fork rows' in repo.md. **Done** |
 | #21, Notifications (J5) | on main: Ready for you first, worst first; one action per line; messages folded by sender and repeats folded; account notices; Mark all read | `88cfc78956`, `16ff8dfedf` | inbox-page walked it at 390 and 1440, light and dark | Used at `61dc267b6a`: ready first, one action per line, repeats folded, the retired notice, the narrowed empty list and Mark all in a repository read; at `a3f917d4c8`, with 17 repositories in the filter, the page fits at 390. **Done** |
+| #36, reach on review threads; "woken by" on a session | on main: the reach line under a review note and a reply, the "asked … to look now" marks, and "Woken by" on a session | `c4528dc0df`, `e727c8ac0c`, `2333b48f66`, `7a42eebe59`, `ff8bacdfbc`, `f616576cfb`, `96138625d9` | reach-review walked it at 390 and 1440, light and dark | Used at `4829581567` to `fde8bc9cb8` with a played runner: the reach line for writers and readers, typing after a suggestion block, the live region, asleep and stopped, the marks, and "Woken by" naming what woke it. A working agent's words need a real turn, and are left to reach-review's runner walk. **Done** |
+| #39, front page words | on main another way | — | brand and design | The front page read whole at `fde8bc9cb8`, signed out, at 1440 and 390; nothing claims githost tells both agents of an overlap. **Done** |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |

@@ -101,7 +101,7 @@ let plainIssue: string | null = null;
   console.log("project", P);
   const { page, frame, context } = await as(1440);
   await part("38: empty roadmap", async () => {
-    await page.goto(`${P}?layout=roadmap`);
+    await page.goto(`${P}/views/1?layout=roadmap`);
     const t = words(await page.locator(".rm-unset").first().innerText());
     check("38: says why it's empty", t.startsWith("Nothing is on this roadmap yet") && t.includes("this project has no date fields"), t);
     check("38: offers Add date fields", (await page.getByRole("button", { name: "Add date fields" }).count()) === 1);
@@ -121,7 +121,7 @@ let plainIssue: string | null = null;
       const f = fields.find((x: any) => x.name === name);
       await gql(`mutation($p:ID!,$i:ID!,$f:ID!,$d:Date!){updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:$i,fieldId:$f,value:{date:$d}}){projectV2Item{id}}}`, { p: item.id, i: item.items.nodes[0].id, f: f.id, d: iso(new Date(today.getTime() + days * 864e5)) });
     }
-    await page.goto(`${P}?layout=roadmap`);
+    await page.goto(`${P}/views/1?layout=roadmap`);
     const bar = page.locator(".rm-bar").first();
     check("38: the dated item is a bar on the roadmap", await bar.isVisible().catch(() => false), words(await page.locator("main").innerText()).slice(0, 200));
     await frame("38-bar");
@@ -135,7 +135,7 @@ let plainIssue: string | null = null;
   await context.close();
   const phone = await as(390);
   await part("38: at 390", async () => {
-    await phone.page.goto(`${P}?layout=roadmap`);
+    await phone.page.goto(`${P}/views/1?layout=roadmap`);
     check("38, 390: roadmap fits", (await fits(phone.page)) <= 390, await fits(phone.page));
     await phone.frame("38-phone");
   });
