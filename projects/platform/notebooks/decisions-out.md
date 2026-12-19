@@ -1,6 +1,6 @@
 # decisions-out: taking the decisions mechanism out of githost
 
-decisions-out, 2026-12-17/18. Branch `platform/decisions-out` on githost.
+decisions-out, 2026-12-17/18. Branches on githost: `held-run-notice`, then `refactor/no-decisions`.
 
 ## Why
 
@@ -12,9 +12,8 @@ and two sets of rules to learn, so the second one goes and nothing is built in i
 **Handing a review on** is requested_reviewers: ask the next person, then withdraw your own request. In
 that order, because a refused new reviewer must not leave nobody asked. Where each half is:
 - MCP: update_pull_request `reviewers`/`remove_reviewers`, on main (0529e89f45).
-- Web, the pull request's sidebar: work-pages', in the design train, not on main yet.
-- Web, the review form's "Request a review": `platform/form-ask`, one commit to carry onto main after
-  the train.
+- Web, the pull request's sidebar: the Reviewers control, on main.
+- Web, the review form's "Request a review": on main (70648b66e1).
 
 ## What went
 
@@ -62,8 +61,11 @@ mid-work, and from then on a shipped migration is never edited or removed. So:
   were. Each gets a `0003-dropped.sql` that drops what they made: the Repo's also deletes queued
   `decisions/*` actor work. They're listed in apps/repo/src/retired-migrations.ts, which each Domain
   spreads where the aspect's list used to be. That's the pattern for any aspect whose code is deleted.
-- merge/0007 drops `auto_merge.decision`, pulls/0022 drops `reviews.delegated_by`, and issues/0024
-  deletes `decision` timeline rows.
+- merge, issues and pulls each change by an aspect of their own, starting at 1, listed right after the aspect
+  whose table it changes: `merge-decisions` drops `auto_merge.decision`, `pulls-decisions` drops
+  `reviews.delegated_by`, `issues-decisions` deletes `decision` timeline rows. One each and not one for all
+  three, because a restore remakes a table from the aspect that made it and reruns the aspects that only change
+  it, so such an aspect may change one other aspect's tables only.
 - All of these are destructive, so the rollback floor (config/rollback-floor.ts) moves to the commit
   that carries them once it has held on githost.ai. The deploy's own live-floor check sees them
   meanwhile.
@@ -81,7 +83,7 @@ before landing.
 
 ## Held runs: the notice that replaces the run_approval decision
 
-`platform/run-approval-notice`, landing before the removal. A fork's run that waits for approval used to
+`held-run-notice`, landing before the removal. A fork's run that waits for approval used to
 ask `holdRun`'s owner id. For an organization's repository that is the organization's own account, so
 nobody heard (docs/api/decisions.md said its first admin or writer did, which was wrong).
 
@@ -90,10 +92,14 @@ nobody heard (docs/api/decisions.md said its first admin or writer did, which wa
   can still approve.
 - The ask is on the pull request, so several workflows and pushes are one line, and its page has the
   "Approve and run" button. One approval clears it for everyone told.
-- The people told are kept on the run (`ci_runs.approvers`), so the approval reaches the same ones even
+- The people told are kept on the run (`ci_runs.approvers`, the `approvers` aspect's column), so the approval reaches the same ones even
   if who administers has changed.
-- Still to do: closing the pull request should settle it too. A held run can't be canceled (its status is
-  already completed, so cancel answers 409).
+- Closing the pull request settles it too: it stops waiting for everyone told, for each held run of its head.
+  Reopening needs nothing, since the new runs ask again. A held run can't be canceled (its status is already
+  completed, so cancel answers 409).
+- Walked on GitHub's machines, for a person's repository and an organization's: each administrator hears once,
+  a writer and the author aren't asked, approving starts the run and clears the line for all, and closing a
+  second pull request clears its line.
 
 ## Assumed, not checked
 
@@ -109,8 +115,13 @@ the branch. The diff is below once the after-run is in.
 
 ## Where it stands (2026-12-18)
 
-The removal is written and pushed, but its branch sits on old design history, so it has to be carried onto
-main by cherry-pick or rebase, never merged. Migration numbers are the next free ones at that moment, and
-main's own `REPO_RETIRED` (answers) stays ahead of decisions' entries. Order: the held-run notice, then
-form-ask once the design train is on main, then someone hands a review on each way, then a fresh count,
-then the removal.
+Both branches wait for the train, then land in this order: the notice, then the removal. Each is carried onto
+main as its own commit, never merged.
+- **The notice** passed its types, lint, five test files and walk before its column moved to the `approvers`
+  aspect. It needs them again on main.
+- **The removal** is one commit. Its api, mcp, rest and github-shapes suites and the plugin's tests pass. The
+  repo suite failed mostly on one stray column in the reviews query, now fixed and running again. A test fills
+  a repository and an inbox with decisions, upgrades them, and finds everything beside them as it was.
+- **Before the removal lands:** a fresh count of what's stored, `-- carried:` lines in the drops, rows per use
+  on the final commit, the API suites it touches (ci, collab, pulls, v3), and someone handing a review on in a
+  browser (by MCP it's been done).
