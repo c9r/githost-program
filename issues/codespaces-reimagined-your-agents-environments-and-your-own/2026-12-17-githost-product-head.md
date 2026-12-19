@@ -15,10 +15,10 @@ A machine you reach: its files and its shell, in the browser and over the API. C
 
 ## What githost holds, and never holds
 - **Holds:** the machine, its disk, a githost token scoped to the person, and the record of who opened what.
-- **Never:** a Claude subscription credential, whether login or setup-token, stored, read, copied, or used to start anything. The managed service starts agents only with API keys, or with the owner's own subscription for the owner's own program.
+- **Never:** a Claude subscription credential, whether login or setup-token, stored, read, copied, or used to start anything. The managed service starts agents only with API keys, or with the operator's own subscription for the operator's own program.
 
 ## What this rests on, unchecked
-- **The owner's reading of Anthropic's terms,** until a lawyer has read them. Sharpest: whether keeping a disk that contains the person's own login counts as githost "storing" it. If it does, a codespace's disk can't persist the Claude login, and the person logs in at every wake. That's worse, but still lawful.
+- **Our reading of Anthropic's terms,** until a lawyer has read them. Sharpest: whether keeping a disk that contains the person's own login counts as githost "storing" it. If it does, a codespace's disk can't persist the Claude login, and the person logs in at every wake. That's worse, but still lawful.
 - **Containers' disk persistence** (platform-lead's first question), and where the login sits on that disk so nothing of githost's reads it.
 - **Cost and instance caps** for "as many as they like." Pricing is the owner's call.
 - **A browser terminal and file transfer within the subrequest rule:** one WebSocket through a Worker (platform-lead thinks it fits).
