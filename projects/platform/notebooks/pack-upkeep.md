@@ -131,6 +131,16 @@ githost main **a1f90d7f53** (2026-12-19, land.ts --away): a merge never mixes pa
 judged with packs listed since it (the wiki save's 409; see "The wiki save's 409" below). Checked on
 the merged commit on GitHub; reclaim.test.ts's new case failed against the old src.
 
+githost main **c150ad0c77** (2026-12-19, land.ts --away): githost/githost#304. The issue record's pass
+also lists an issue file a later commit in the same pass put back as it was, with no changed keys,
+so the Repo raises each commit's events from history. The walk stays within the pass's own commit
+limit. Engine only, live on githost.ai in main e0d60709ce. I haven't yet seen it work on a real pass.
+
+githost main **a3f917d4c8** (2026-12-19, land.ts --away): the commit search walk's price.
+commits_fts at pgsz 64000 (search migration 4), PAGE 250, priced 5 R / 17 W a commit plus 60 / 40
+(architect, MECHANISMS.md §5). The four web checks that failed also failed in main's last whole
+run (access-set's token change), and land.ts went on past them. Numbers below.
+
 ## The fetch stall under load (2026-12-17)
 
 product-head's load (projects/product/notebooks/judged.md on project/product: 4 writers, about 85 pushes a minute, 8
@@ -566,6 +576,15 @@ step took 558 ms at 500. Per architect (MECHANISMS.md §5): PAGE 250, priced at 
 plus 60 / 40, and the test holds cursor W plus total_changes()' movement to the ceiling. If that
 figure is over 10 a commit, the price moves before landing.
 
+**It was over, and the page size fixed most of it.** total_changes() on the real table, for a
+page of 250 commits with 16 KiB messages of distinct words: 15,887 rows changed at FTS5's default
+pages (about 64 a commit, 369 ms). With `pgsz` 64000 it was 3,927: 1,253 that the cursors count, the
+commit row and commit_index's three indexes, and 2,674 beneath them. That's about 15.7 a commit, in
+286–329 ms. Typical messages cost about 9 a commit either way. A probe without the base table's
+indexes read 11.6, which is why the real table is what's measured. architect priced it at 17 and
+kept both date indexes and the 16 KiB cap. Set pgsz with a literal: a bound JS number arrives as REAL,
+and FTS5 refuses it with a bare SQLITE_ERROR.
+
 ## The roots log's walk on githost's history, and what it taught about the guard (2026-12-19)
 
 The walk (a throwaway script on branch walk/roots-log, run on GitHub) pushes githost's main along
@@ -584,3 +603,16 @@ scans on the live code. Then the roots log's code starts on the same data. Round
   expiry runs on its own schedule, as it would for anyone.
 - The walk dropped the server's stdout, where `packs:` lines go (console.info). It reads both
   streams now, and prints the last 80 `packs:` lines on failure.
+- **Aged in the database, the guard held all four for a person: a gap in it, now fixed.** The four
+  packs were what main's rewrites had split off hidden for the expired branches' kept tips, and
+  main stopped before scanning them, so the guard read "never scanned" and allowed 1 MiB of each
+  pack's 25 MB. It held them and recorded no first replacement. The gap is wider than unscanned
+  packs: a scan counts what kept tips, drafts, open decisions and the merge queue reach as
+  reachable. So whenever one of those went in the ordinary way after the update, its content's drop
+  looked unexplained and would wait for a person, in every repository with kept tips at the
+  update. Fix, on proposal/pack-upkeep/2: pack_guard keeps `only_hidden`, the bytes the last scan
+  before the update found only hidden roots reach (all of a pack listed hidden). The guard allows
+  them as it does unreachable ones, and a merge passes them on. **What that gives up:** a roots log
+  fault that dropped a kept tip's commits isn't held by the bytes check any more. The week's keep
+  and putting back still cover it, and live branches stay fully guarded. reclaim.test.ts has a test
+  for each part (52 of 52 pass on GitHub). The walk is being run again on it.
