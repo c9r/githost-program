@@ -312,3 +312,29 @@ $0.0000025 per GiB-s and disk $0.00000007 per GB-s, provisioned). A standard-4 h
 product for real: push.yml on each sync as now, then a change's own check (check.ts) through
 onhost.ts once the grant is there. Keep its spend near today's few dollars a day, say if it grows,
 and fix what it finds.
+
+## away.ts's stale base, and the plan cut at 64 KB (2026-12-19, fixed)
+
+agents-routes found `away.ts` with no command crashing: "Unterminated string in JSON at position
+65536" in gatePlan. Two faults:
+- gate.ts --plan wrote with console.log and then called process.exit(0), which cuts a piped stdout at
+  64 KB. It now writes, and exits in the write's callback (githost main 22c023b261).
+- The plan diffed against the clone's origin/main. Agents fetch main by URL into FETCH_HEAD or refs of
+  their own, and some origins are other clones, so origin/main was hours old (agents-routes': 9 h)
+  and a change looked like most of the repository. away.ts now fetches main from the program
+  server's URL into refs/away/main (AWAY_MAIN overrides), diffs there, hands the files to the plan as
+  GATE_FILES, and prints the base it used. check.ts refuses more than 300 changed files without
+  GATE_BASE or GATE_FILES (f4763ee5d4).
+
+What it cost, from 142 of the 1,000 suites runs since 2026-12-19 00:00 UTC: every planned own check
+ran as one machine (`--only change`). Too large a plan crashed away.ts, so nothing ran at all. Eleven
+of 39 checks carried a file list too long for a job name (over about 1,000 characters) and averaged
+5.8 machine-minutes, against 3.1 for the rest. It cost machine time and blocked people, but it
+doesn't explain the queue.
+
+Also: my affected.ts change failed githost.ai's push check on two lint errors, because I landed it
+after the scans alone. Run lint and the types on the exact commit before pushing, even for a script.
+
+push.yml now measures itself. Run 1184 (standard-4, 13 affected test files): 4 vCPUs 47% busy over
+241 s, memory peak 6.5 GiB (the cgroup's peak, file cache included). About $0.017 a run, about $2.50 a
+day at one sync every ~10 min. standard-2's 6 GiB is under that peak. One sample; take more.
