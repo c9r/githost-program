@@ -34,7 +34,7 @@ const check = (what: string, ok: boolean, saw?: unknown): void => {
 };
 
 let browser: any, context: any, page: any;
-if (/\bpage\b|w\.context|w\.shot/.test(src)) {
+if (/w\.(page|context|shot)\b|\{[^}]*\b(page|context|shot)\b[^}]*\}\s*=\s*w\b/.test(src)) {
   const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
   browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!).catch(() => {
     throw new Error("the browser at $PROGRAM_BROWSER didn't start");

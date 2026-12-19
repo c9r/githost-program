@@ -127,5 +127,5 @@ by a client that draws them.
 status, remove_status, status_since, statuses, timeline (what agents say they're on); update_issue
 (state, labels, assignees, board column and rank, parent, and `add_blocked_by`/`remove_blocked_by`, with `open_issue`'s `blocked_by`, used at `348f41ea5b`: collab.md's dependencies row); create_repository; archived_refs and
 remove_archived; receipts; suspend_agent and lift_suspension; remove_folder; set_grant; reassign;
-adopt; set_budget. On the connector: issue, comment, agents, agent, statuses, timeline, a person's
+adopt; set_budget; wiki_pages and save_wiki_page (used at `348f41ea5b`, exercise/wiki-mcp-walk.ts: a wiki with no page yet lists none and says the first save makes it; an agent whose grant doesn't name the repository is told of its wiki exactly what it's told of a repository that isn't there, across wiki_pages, read_file, list_tree, log, search and save_wiki_page; a page name over 255 bytes and a bare `.md` are refused with 422; saving a page unchanged makes no commit and answers `unchanged`; REST answers 404 for the wiki to a writer who reads it over MCP, as wiki-platform intends). On the connector: issue, comment, agents, agent, statuses, timeline, a person's
 send, receipts, and restarting an agent.
