@@ -41,6 +41,18 @@ the SHA and shots. Then the repository's Agents tab.
 - **Visits on the stream:** the timeline reads acts of chosen `what`s (`what=machine`), which machines/2 added to
   repo; profile.ts reads them folded into visits, and Stream.astro shows one quiet line per visit, with its times.
 
+## A repository's Agents tab (started, nothing merged)
+
+`/<owner>/<repo>/agents`, on githost `feat/repo-agents-tab`. Written so far: which agents belong
+(`apps/web/src/lib/repo/agents-here.ts`, unit tested); no page yet, so nothing can be opened.
+- **Who belongs:** an agent whose newest words name an issue in the repository, or who acted in it in the last 7 days.
+  Having access isn't enough: most agents reach every repository their owner has. 7 days is a guess; look at it with a
+  real team.
+- **Newest to speak first,** 100 agents read at a time, with a cursor for the rest.
+- **Who reads it:** the owner's owners see every agent of theirs; anyone else sees those they made. An agent of another
+  owner at work here isn't listed, since its words are kept at its own owner's.
+- **The row** is team-pages' `components/agents/AgentStatus.astro`, which /agents uses too, not AgentTreeList.
+
 ## Decisions, and why
 
 - **Kept machines/2's page, not redrawn.** It was drawn and signed (projects/design/machines), and the agent page's
