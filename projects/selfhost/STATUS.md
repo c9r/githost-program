@@ -64,8 +64,10 @@ break, with more care where it touches stored data; full runs happen on main.
   fails (not yet used in a real deploy; githost.ai needs a scratch repository for it). Nothing about backups holds up
   the wiki or Projects.
 - **Recording githost.ai's deploys on githost (githost#268):** on main at 26fd7dd4ef, not used yet. It records nothing until the account that deploys may write deployments, which is a person's to grant. Until
-  then, sign-in is checked by hand after each deploy. First, outside-watch is finding out what an automatic rollback would
-  do after a migration that can't be undone, because old code on changed data could be worse than the fault.
+  then, sign-in is checked by hand after each deploy. The automatic
+  rollback stays off too. outside-watch ran older code on data that main had migrated, with every Worker going back
+  together: it works, but it stores again some text the migrations removed, and only a new migration clears that. Still
+  to test: auth back on the old version with the rest on the new one, which is what the guard would do.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
