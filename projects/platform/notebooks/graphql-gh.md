@@ -448,3 +448,14 @@ repositories; each issue in it stays blocked until someone takes one link off, a
 
 **Not in this piece:** timeline and webhook entries for a link across (access-set's per-reader timeline, public-only
 webhooks), GraphQL reads, MCP.
+
+### Decided with access-set, 2026-12-19
+
+- Counts as designed. Where a page shows the number, its words say "blocked by something you can't see" rather than a
+  bare number the list can't reconcile with.
+- **Across owners only where the blocker's repository is public:** the link outlives the moment it's made, and a
+  public issue's Blocked would broadcast a private repository's state for as long as it lasts. Same owner: anything.
+  A private blocker of another owner gets the same 422 as an unreadable one.
+- **A blocker's repository turning private:** its end of each link to another owner's issue (marked `other_owner` at
+  write time; the API knows both owners) stops sending state at once (the close/reopen sender skips them while the
+  repository is private) and is dropped a page at a time from the queue, each blocked end told. Tested.
