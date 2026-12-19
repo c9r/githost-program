@@ -43,10 +43,19 @@ seconds apart, which would split one limit in two. The row keeps the latest rese
   what the agent itself spent, kept beside `spent` in auth.
 - The Tenant takes `own` minus what it last heard, and every 5 minutes one step adds the changes to the quarter hours of
   each agent, those above it, and the owner's whole team: once per row, however many below it spent.
+- **So today's spend can be about ten minutes behind:** an agent tells its spend at most every 5 minutes, and the step runs on
+  the next 5th minute of the clock. What's left of the budgets moves with the telling, up to 5 minutes sooner.
 - `own` starts at zero when auth begins keeping it, so past spend never shows as today's, and a new agent's first spend counts. Until a row has
   seven days, the answer says since when.
 - **All of it is an estimate today.** githost bills nobody for model spend (auth's budget.ts: notional USD at list
   prices). So `basis` is "estimate" throughout, and a second amount comes with the first thing that's billed.
+
+## What agents had before Home came
+
+- **Budgets** are added up from the rows as the table is made, or the team's money left would be missing until each agent spent.
+- **Agents already stopped** say why only as it changes, so the owner asks each of its agents once more (`agents/retell`).
+- **Each change to another aspect's table is an aspect of its own** (`session-stopped`, `ledger-own`, `listing-incident`,
+  `listing-spend`), starting at 1, so no number depends on which branch lands first.
 
 ## What the page gets
 

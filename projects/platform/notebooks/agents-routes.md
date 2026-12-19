@@ -119,6 +119,30 @@ Shapes and reasons: home-stops-spend.md. What building it settled:
   their own, which saves a write per agent in every step. The measured rows are in home-stops-spend.md.
 - `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
 
+## 2026-12-18: two fixes after landing 2, on githost main
+
+- **Two agents can have had one name** (c5f9a5c65c). A revoked agent's name can be given to a new one, so a login isn't
+  unique in `agent_listing`, and a Tenant holding both failed its first fill. A failed fill also failed every page of
+  the owner's, since it runs as the object wakes. Now `agent_listing_login` isn't unique, a login reads as the agent that isn't
+  revoked, then the newest, and a first page that fails is logged and tried again 5 minutes later, with the owner's pages answering meanwhile.
+- **An agent funds another from its own budget** (13218766a1). The agent page's form called the direct fund, which refuses
+  agents. It now hands on part of the agent's own, as MCP and the API do. Walked as an agent: $3 is handed on, and $50 is
+  refused, naming the $5 left. A person's funding is as it was.
+
+## 2026-12-18: retired agents leave the list (githost main 9bda6e75ff)
+
+An agent retired before its home Tenant understood `account/retired` stayed in the directory and the listing as if it
+were there. The agent's own Account knows, so the owner asks every agent it made once more (agents/0014), retired ones
+included, and a retired one answers only that, dated the day it retired.
+
+- **One agent that can't answer holds up nobody.** It gets a message of its own a minute later, and the page goes on.
+  Tested with 300 retired agents, one of them failing.
+- **Cost:** 8 calls a message, at most 9 rows read per page at the owner. In the Tenant, one retirement heard again is
+  20 rows read and 2 written, the same with one agent retired or many (listing.test.ts holds it).
+- **Walked** from fda2bceae0's state: the retired agent was listed before, and gone 305 ms after the first view.
+- The parity record cites session-ops.ts by line, so a change that moves its lines runs `node scripts/parity-repoint.ts`
+  before landing. apps/web/test/gaps.test.ts fails without it, and it needs no installed packages.
+
 ## Queued after landing 2
 - **A creator's own agents, newest first** (agent-page, team-pages): `creator=` on the listing, with the total and
   without revoked agents, so "Agents it started" isn't the first 20 by name. It needs an index, so a migration. "Newest"
@@ -127,8 +151,6 @@ Shapes and reasons: home-stops-spend.md. What building it settled:
   branch builds it, and isn't to land as it is: it opens statuses already stored, which were said for fewer readers, and
   it opens a person's agents to each other. Rebuild it with each status keeping who it was said for, every existing one
   narrow, for organizations' agents only. Assumed: a person's agents stay as they are now (asked product-head).
-- **The agent page's fund form, used by an agent** (githost `fund-from-agent-page`): it calls the direct fund, which
-  refuses agents, where MCP and the API hand on part of the agent's own budget. Written, not yet used or landed.
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
   outside it. Needs events-log's REASONS (events-1).
 - Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
