@@ -12,8 +12,10 @@ over piece by piece onto main, judging each against today's design:
   search ("Search branches..."), canceled checks counted in the roll-up (gray stop where
   only canceled checks fail), why a run was canceled (ci migration 0030-cancel-why), the Releases empty state, the code-box fade and tag chips, and the Overview
   and /repos rework (main's /repos already sorted by push; kept main's wording there).
-- **Dropped:** the commit page's weight work (DiffTable, deferred loads). Main has its own
-  folding and "Load diff" now. The OnIt rework is the issue page's, which is work-pages',
+- **Not taken, and wrongly:** the commit page's weight work (DiffTable, deferred loads;
+  795e0b4ee9). Main folds long files, but a folded file's lines are all still in the page
+  (Diff.astro's `<details>`); only a file past the diff budget is left out with "Load diff". So a
+  big commit is as heavy as before. To do, below. The OnIt rework is the issue page's, which is work-pages',
   and status-prose has since changed it.
 - **"Landed in" names the pull request.** Merges now come from the merge queue and pull
   requests, so a commit a merge landed names the pull request that merged as it ("#123",
@@ -75,6 +77,13 @@ in").
    - Page headers: do the actions sit between the title and its description when they wrap?
    - Already on main: a settings sheet's foot note on its own line, no second ring on a confirm, and
      New repository's owner / name on one line (main's own version of it).
+
+4. **A folded file sends no lines** (795e0b4ee9): its head, its count and Load diff, filled in place.
+   Keep main's folding rules and wrapped-line indents; without script, Load diff is a plain link.
+5. **Lists show what's current first, and say when they stop.** Read in the code, not yet tried with
+   hundreds of rows: Commits, Actions and Branches page newest first. The branch picker takes the first
+   100 refs by name, so in a repository with many agents' branches the current ones can be missing from
+   it. Branches and Tags sort by date only within the first 5,000 by name.
 
 ## What's planned on these pages, and why (repo-pages, 2026-12-18)
 
