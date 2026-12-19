@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # What you give an agent is all it can reach
 
