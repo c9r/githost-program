@@ -10,12 +10,17 @@ Five branches on githost, each holding only its own change. Nothing has landed y
 
 | Branch | What it is | Passed | Still to pass |
 |---|---|---|---|
-| `remote-control-stays-up` (on main) | The idle timeout set as a job is taken: never shut down for idleness under Remote Control | repo's typecheck and runner-queue tests | a real use, which needs githostd-edge's side too; platform-head's word on landing it before that |
-| `devcontainer-on-start` | Landing 1, row #3: the devcontainer reader | typechecks; lib's 12 tests; repo's record and runner-queue tests; auth's claude.test.ts | the walk |
-| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for local walks, and the walk script | a container starts, and githostd takes its job in it | the clone inside it, so the whole walk |
-| `codespaces-rest` (on landing 1) | Row #2: the API, the recorded state, tunnel tokens, and the same idle timeout commit | typechecks; REST 14 tests; engine 38; 87 of the runner queue's 88 tests (the other expected the wrong status; corrected, running again) | the auth and api Workers tests, including rows; a walk with `gh codespace` |
+| `devcontainer-on-start` (on main e431048e63) | Landing 1, row #3: the devcontainer reader | on the older base: typechecks, its tests and the walk | the same again on this main; then it lands |
+| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for walks, and the walk script | the walk, end to end | the same rerun |
+| `remote-control-stays-up` (on main) | The idle timeout set as a job is taken: never shut down for idleness under Remote Control | repo's typecheck and runner-queue tests | lands together with githostd-edge's side, after one walk of both ends: the machine stays up while idle, and stops once its session ends or its agent is stopped, so "never" can't leave one running and billing |
+| `codespaces-rest` (on landing 1's older base) | Row #2: the API, the recorded state and tunnel tokens | REST 14 tests; engine 38; repo's runner-queue 88; api's routes 658; auth's codespace tests but for the row limit since changed | auth's other suites after the row change; a walk with `gh codespace` |
 | `codespace-ssh` (on `codespaces-rest`) | githostd's tunnel for `gh codespace ssh` and `cp` | compiles; githostd's tunnel and machine door tests | a walk with `gh codespace ssh` and `cp` |
 
+- **Rebasing `codespaces-rest`:** take out its copy of the idle timeout commit, which lands by its own branch.
+- **Rows of a transition at the Account:** 6 read, 4 written, the telling of the owner's list included. §8 says 5 and 4; 6 is
+  accepted, and MECHANISMS.md §8's number changes with the landing. The queue's insert is 3 and 3; the rest is one read of
+  SessionState and one update, which counts 2 read. It was 10 and 5: the state and the list's mark were separate updates,
+  and ensureState tried an insert before every read.
 - **Before landing:** rebase onto main once the train is on it. On `codespaces-rest`, run `scripts/parity-repoint.ts` and
   reword the idle timeout's commit message; on `codespace-ssh`, reword the first commit's.
 - **The idle timeout:** RunnerQueue stamps `idle_timeout_minutes` on a start, fresh, resume or wake job as githostd takes it
@@ -121,7 +126,10 @@ leave the codespace saying `Available` until its next start.
   was refused within a second, so the devcontainer wasn't applied. Why isn't known yet. githostd keeps reasons out of its
   output, which counts as published, and in `~/.githostd/records.jsonl`; a failed walk now copies that file and the
   creation log out of the container. Not the cause: githostd's git allows plain `http`.
-- Landing 1 waits for a walk to pass.
+- Why the clone was refused: git answered 404. The walk gave its agent a grant, which only bounds it, and no role on the
+  repository, which an agent a person makes needs (githost's docs/using/agents.md). The walk now gives it one.
+- Fifth try, on GitHub (run 50417260872): **passed.** A real container, the clone, the config applied, and the file its
+  postCreateCommand wrote read back through the machine page. On main fda2bceae0; it runs again on the rebased branch.
 
 ## After these landings
 
