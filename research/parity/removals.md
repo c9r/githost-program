@@ -44,6 +44,7 @@ rows in this folder. **Stored data** is called out wherever rows are dropped, be
 
 ## Worth questioning
 
-- **Search index admin** (look at a repository's search index, and rebuild it). It isn't on main. An operator would use
-  it only when an index goes wrong, and keeping the index right is githost's job, so the audit would leave it out until
-  one is seen to go wrong. What's lost: an operator with a stale index has no way to rebuild it. Platform decides.
+- **Search index admin** stays, and is to be built (platform-head). A lost or damaged index doesn't repair itself:
+  unlanded-gateway broke three on a running githost (`b34f9b6604`, GitHub run 50447723481), and each failed every
+  search until history was force-pushed, or quietly found nothing while saying it was complete. pack-upkeep makes the
+  index repair itself and notice damage, and builds `POST search/reindex` for an administrator.

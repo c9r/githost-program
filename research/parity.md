@@ -49,7 +49,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | Reading a public repository's pull requests over REST without signing in. Fixed on main (`7c05fdc3a4`); not on githost.ai yet, which answered 401 on 2026-12-18 | api-git.md | api-green; to use once it's deployed |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
-| Rebuilding a repository's search index. It goes if a damaged index repairs itself, which is being tried | api-git.md, removals.md | platform-head |
+| Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist | repo.md | design-chief, to place |
 
 ## What works only in part, or isn't there yet

@@ -37,14 +37,22 @@ export default async function walk(w: any): Promise<void> {
   };
 
   for (const name of ["wiki-walk-mcp", "wiki-walk-other"]) check(`made ${name}`, (await call(mara, "POST", "/api/v3/user/repos", { name, private: true, auto_init: true })).status === 201);
-  const agent = async (name: string, repo: string) => {
-    const a = await call(mara, "POST", "/api/v3/user/agents", { name, grant: { permissions: { contents: "write", issues: "write" }, repositories: [repo] } });
+  const agent = async (name: string, repo: string, level = "write") => {
+    const a = await call(mara, "POST", "/api/v3/user/agents", { name, grant: { permissions: { contents: level, issues: level }, repositories: [repo] } });
     check(`made mara/${name}`, a.status === 201, a.status === 201 ? undefined : a.json);
-    await call(mara, "PUT", `/api/v3/repos/${repo}/collaborators/mara/${name}`, { permission: "push" });
+    await call(mara, "PUT", `/api/v3/repos/${repo}/collaborators/mara/${name}`, { permission: level === "read" ? "pull" : "push" });
     return String(a.json.token?.token ?? a.json.token);
   };
   const writer = await agent("ww-writer", R);
   const outsider = await agent("ww-outsider", OTHER);
+  const reader = await agent("ww-reader", R, "read");
+  const same0 = (x: unknown, repo: string) => JSON.stringify(x).replaceAll(repo, "<repo>").replaceAll(repo.split("/")[1] ?? "", "<name>");
+
+  // Before the wiki has a page: a reader hears there are none; the outsider, the same as of nothing there.
+  const empty = await tool(reader, "wiki_pages", { repo: R });
+  check("no page yet: a reader's wiki_pages answers none", !empty.error && empty.data.pages?.length === 0, short(empty.text, 200));
+  const [e1, e2] = [await tool(outsider, "wiki_pages", { repo: R }), await tool(outsider, "wiki_pages", { repo: NONE })];
+  check("no page yet: the outsider is told the same as of a repository that isn't there", same0(e1, R) === same0(e2, NONE), { here: short(same0(e1, R), 200), nowhere: short(same0(e2, NONE), 200) });
 
   const s = await tool(writer, "save_wiki_page", { repo: R, page: "Home", content: "# Home\n\nalpha\n", base: null, message: "Start the wiki" });
   check("the writer starts the wiki", !s.error && s.data.saved === true, short(s.text));
@@ -82,7 +90,7 @@ export default async function walk(w: any): Promise<void> {
   const commits = async () => { const l = await tool(writer, "log", { repo: `${R}.wiki` }); return JSON.stringify(l.data).match(/"sha"/g)?.length ?? 0; };
   const before = await commits();
   const again = await tool(writer, "save_wiki_page", { repo: R, page: "Home", content: "# Home\n\nalpha\n", base: blob });
-  check("saving a page as it is makes no commit, and says so", !again.error && (await commits()) === before, short(again.text, 200));
+  check("saving a page as it is makes no commit, and says so", !again.error && again.data.unchanged === true && (await commits()) === before, short(again.text, 200));
   const listed = await tool(writer, "wiki_pages", { repo: R });
   check("the wiki lists only Home", JSON.stringify(listed.data.pages?.map((p: any) => p.name)) === '["Home"]', listed.data.pages?.map((p: any) => p.name));
 }
