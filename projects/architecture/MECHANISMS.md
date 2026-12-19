@@ -1503,6 +1503,13 @@ owners it left out, and the page's first line says so and doesn't say all is wel
      Passing needs at least one check that succeeded. The quiet repositories' one-time pass is the Tenant's existing paged
      pass, which runs when something wakes the Tenant; until then the value reads "not known yet". The 30-minute notice
      is next.
+   - **A write while it's failing** is a fixed cost, never one that grows with how many commits failed. Its text is scanned in
+     memory for at most 20 commit ids and 20 run links. The Repo then reads its one value row, which holds the 20 newest
+     failed commits, and does at most 20 lookups for short ids and 20 for runs. Text that names nothing reads 1 row, a
+     match writes 1. An issue naming a failed commit older than the newest 20 isn't found.
+   - **Turning writes nothing to the links.** They're kept, and "who's on it" reads only those written since it turned.
+     The old ones are removed at most 100 a step by the existing prune, never all at once when the branch turns. (As
+     landed, turning deleted every link in one go, which grew with how many issues named the failure; the change is next.)
 4. **What's ready for them** is an offer: a few things worth opening, from two places.
    - **What someone meant for them:** Notifications' asked-of-you set (§6), which is a review request (by name, by team,
      or as a code owner), a mention, an assignment, a run to approve or a key. githost doesn't work out that someone is
