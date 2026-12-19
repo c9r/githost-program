@@ -324,7 +324,8 @@ for (const [i, command] of chosen.filter((c) => c !== "none").entries())
 for (let i = 1; i <= TRIES; i++) {
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
-  const before = must("rev-parse", "origin/main");
+  // The main this change holds, and not origin/main, which anything else in this clone may have fetched since.
+  const before = must("merge-base", mine, "origin/main");
   if (!git("merge-base", "--is-ancestor", PIN, mine).ok) stop(`${mine.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
     console.log(`could land ${mine}`);
