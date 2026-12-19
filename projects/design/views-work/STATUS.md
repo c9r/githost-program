@@ -43,9 +43,19 @@ one, and the batch add's refusal is the same for both (89092db493, live on githo
 To merge: project/platform's `land.ts --away` from the githost clone. Since 3413f2945b it also runs the web checks
 of the pages the change reaches (from the import graph), so WEB_ONLY needn't be named by hand.
 
+**Roadmap: New iteration field…** (1645a63730): the Date fields menu opens the Project's new-field page with Iteration
+chosen, and comes back to the roadmap.
+
 ## Written, not on main
 
-Nothing.
+**The file board, steps 1 and 2** (feat/file-board-grid; notebooks/file-board.md), green on GitHub, landing as soon as
+main's repo tests are (rows-declared fails on main for another team's route):
+- GET /record/board/grid (apps/repo/src/record/record-grid-read.ts, record-grid.ts): a view's page, Grid or roadmap,
+  from what each push indexes, views.yaml, and the people the issues name, through the Projects' own grid()/roadmap().
+- /<owner>/<repo>/projects/<path>/-/views/<slug> (lib/projects/file-board-page.ts, components/projects/FileBoardView.astro):
+  the board drawn read-only with ViewBar and the three layouts. The old board stays at its addresses until step 4.
+  A view slugged `board` ends in /board, which [...path]/board.astro claims first, so it hands those over too.
+- Also on the branch: the Date fields menu's rule between sections (design-chief).
 
 ## Decided, and why
 
@@ -62,14 +72,15 @@ Nothing.
 
 1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
    P19 and P21 are partial for others' pieces. No rows left to send.
-2. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
-3. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
+2. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
    design on the same board parts as database Projects, one kind of board whatever its source. No carry-over.
+   Steps 1 and 2 are written (above). Step 3, the writes, each a commit by its author with the page saying so; then
+   step 4, the switch-over and the old board's components gone, each R2–R15 row accounted for.
 
 ## Tools
 
 - `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, messy, blocked,
-  pick, addrepo, order, groups, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
+  pick, addrepo, order, groups, fileboard, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
   `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
   section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on
   GitHub's machines and passed on a second run: if it comes back, look for a slow save replacing a row being typed in.
