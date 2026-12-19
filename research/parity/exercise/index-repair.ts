@@ -154,7 +154,7 @@ for (const f of all.filter((x) => x.endsWith(".sqlite"))) {
       for (const row of rows.filter((r) => r.key.split("/")[1]?.replace(/^\D+/, "") === String(made[k]?.id))) {
         const blob = all.find((x) => x.endsWith(`/${row.blob_id}`));
         say(k, row.key.split("/").slice(0, 2).join("/"), `${String(row.size)} bytes`, blob === undefined ? "NO BLOB" : "");
-        if (k === "missing") { db.prepare("DELETE FROM _mf_objects WHERE key = ?").run(row.key); if (blob !== undefined) rmSync(blob); broke++; }
+        if (k === "missing") { db.prepare("DELETE FROM _mf_objects WHERE key = ?").run(row.key); if (blob !== undefined) rmSync(blob); broke++; continue; }
         if (blob === undefined) continue;
         const data = Buffer.from(readFileSync(blob));
         if (k === "unreadable") { data.fill(0, 0, 64); writeFileSync(blob, data); broke++; }
