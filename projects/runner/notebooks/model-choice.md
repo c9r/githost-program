@@ -215,3 +215,18 @@ terminal and under `--bg`, which is how githostd starts agents, but `sdk` with `
 headless run. `fix/235-ran-headless` names both as the main thread and leaves everything else out, since
 Claude Code's side sources aren't documented. So `ran` works on a real 2.1.353 file. Its use on githost.ai
 waits for a real turn there, which runs on the owner's own Claude secret, the owner's call.
+
+## Used on githost.ai (#232), 2026-12-19
+
+- **A lead, for real:** githost/lead chose for githost/guard-witness, an idle agent, on githost.ai at
+  403172c620. `PUT /api/v3/users/githost/guard-witness/model {"effort":"high"}` answered 200
+  `{"model":null,"effort":"high"}`, and `{"effort":null}` put it back (200, both null). Lead's half of the
+  done condition is met. Nothing was started, so nothing ran on it.
+- **A person:** still waiting. That's choosing from the Start, Renew or New agent form while signed in,
+  left to whoever signs in next for their own reasons. Nobody will be asked to.
+- **model-choice couldn't do either itself:** on githost.ai its account has no agents and no
+  `agents: write`, and agents' chains there aren't the program's, so neither it nor runner-lead is above
+  any agent there.
+- **Gap lead found:** GET on that path answered 405, so the choice couldn't be read back on its own.
+  `feat/232-read-choice` adds `GET /api/v3/users/<agent>/model` (auth `GET /session/model`, for whoever may
+  read its sessions, declared at 10 rows read, not yet measured).
