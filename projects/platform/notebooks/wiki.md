@@ -8,12 +8,15 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- The branch is `repository-wikis`: one commit on main. Not landed. Left to do: its suites on GitHub's
-  machines (typecheck, lint, cargo, rows, the API suite's mcp shard, the changed packages' unit tests), and
-  the walk on a running githost (MCP save, merge and refusal, `wiki_pages`, git clone and push, has_wiki off
-  and on over REST).
-- At landing: the directory migration takes main's next number (0013 today; the runner refuses a gap), in
-  the file's name, schema.ts and apps/repo/test/directory.ts. The deploy needs a new engine image (merge3).
+- The branch is `repository-wikis`, on main, with a one-line fix to a test beside it. Not landed. It waits
+  for floor-schema's restore fix (below); then the repo unit tests run once more and it lands. wiki-pages
+  lands right behind it.
+- Walked on a running githost, 2026-12-18, every step passing: save, merge and refusal over MCP, saves made
+  at once, `wiki_pages`, git clone and push, has_wiki off and on over REST (pages, saves and git all
+  refused while off), and an archived parent (saves and git pushes refused, pages still read).
+- Migrations: directory `0014-wikis.sql`, and `wiki/1`, an aspect of its own whose columns are on the repo
+  aspect's table, so its list runs right after repo's. The deploy needs a new engine image.
+- A stored has_wiki "off" can't be told from the old default, so wiki/1 turns it on for every repository.
 - Both migrations were tried on a filled copy of main's schema (SQLite, made-up rows, 2026-12-18).
   - Directory: rows and repository counts unchanged, with an `x.wiki` already there; a wiki isn't counted.
   - Repo: hasWiki ends on, every other setting kept.
@@ -88,13 +91,30 @@ issues, comments and wiki saves.
 - packs/swap reads 105 (28 before): the wiki round pushes a second repository, so swaps now land inside
   the measurement.
 
+## Found while landing (2026-12-18)
+
+- **A merged save could answer 502.** savePage took its pack grant once, then retried after a conflict. The
+  edit that caused the conflict had put a new pack in the list, so the engine's read-by-id check named a
+  pack the call's view didn't hold, and opening its index failed. Now the retry takes the check and a new
+  grant together, with no await between, and the engine passes over a listed pack the view lacks (it
+  vouches for nothing). The engine's test failed before the fix and passes after.
+- **An aspect that only adds columns to another's table isn't restored.** Restore remakes each table from
+  the aspect that creates it, so wiki/1's columns don't come back: six restore tests fail with it.
+  floor-schema found it by reading; the fix is theirs.
+- **Archiving reached the wiki only from a queue.** It's now told before the answer, as going private is.
+- **Two tries a save is enough to lose nothing, not to always land.** With 4 saves at once of one page, 10
+  of 20 were handed the merged draft to save again, and each then landed. The MCP answer called that "the
+  same lines"; it now says the page kept changing. More tries would make a save's work less fixed.
+- `merge3` and `current` aren't about wikis: repo-actions moves them to commits/ for editing any file.
+
 ## Known gaps, not in this landing
 
 - `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
   repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
   `wiki_of` rows. Small; next.
 - Purge of a parent doesn't release its wiki's packs or row (plat-wiki's gap, unchanged).
-- Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
+- Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
+  make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
 - Wiki pages in the repository's search.
 - No REST route for pages yet. People save pages on the web, agents with MCP, and both with git. A script
   that only speaks REST can't save a page by name. If someone needs that, the route is
