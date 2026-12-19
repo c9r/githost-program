@@ -4,14 +4,14 @@
   {
    "key": "wikis",
    "kept_by": "design-chief, platform-head",
-   "issue": null,
+   "issue": 395,
    "title": "Every repository has a wiki",
    "status": "In Progress",
    "start": "2026-12-17",
    "target": null,
-   "area": "product",
-   "body": "**Done when** anyone who may read a repository can read its wiki, and anyone who may write there can edit it in the browser, over git, or through an agent's tools.\n\n**No target date yet,** because we don't yet know what it takes to find a wiki's pages from search. The other pieces have dates of their own.\n\nThe pieces are the sub-issues, each with its own dates.",
-   "comment": null
+   "area": null,
+   "body": null,
+   "comment": "**No target date yet,** because we don't yet know what it takes to find a wiki's pages from search. The other pieces have dates of their own."
   },
   {
    "key": "projects",
@@ -267,7 +267,7 @@
   },
   {
    "key": "program",
-   "kept_by": "nobody yet",
+   "kept_by": "runner-lead",
    "issue": 311,
    "title": "This program runs on githost",
    "status": "Todo",
@@ -275,7 +275,7 @@
    "target": null,
    "area": null,
    "body": null,
-   "comment": "**No target date yet,** because the program's record moves back to githost only after a whole restore has worked, and nobody is leading this line yet."
+   "comment": "**No target date yet,** because the program's record moves back to githost only after a whole restore has worked, and wikis, Projects and the agents page come first."
   }
  ],
  "other_changes": {
@@ -297,15 +297,19 @@
    344,
    356
   ],
-  "retitle": [
+  "open_under_a_line": [
    {
-    "issue": 395,
     "title": "A program that needs no program repository",
+    "body": "**Done when** this program's plans, notebooks and statuses live in the code repository's wiki, its issues and its Project, and nobody needs a second repository to find them. The thinking is in #395.\n\n**Comes after** the wiki.\n\n**No target date yet,** because it hasn't been started.",
     "status": "Todo",
     "parent": 311
    }
   ],
   "parents": [
+   {
+    "issue": 393,
+    "parent": 142
+   },
    {
     "issue": 377,
     "parent": "projects"
@@ -327,6 +331,20 @@
     "parent": "home"
    }
   ],
+  "view": {
+   "why": "388 rows in board order hide the plan. Grouped by parent, each outcome is a heading with its pieces under it.",
+   "name": "Roadmap",
+   "layout": "roadmap",
+   "filter": "has:parent-issue",
+   "group_by": "Parent issue",
+   "sort_by": [
+    "Start date ascending"
+   ],
+   "start_field": "Start date",
+   "target_field": "Target date",
+   "zoom": "month",
+   "when": "once the leads' pieces are under the lines; until then it shows little"
+  },
   "stay_in_progress": [
    134,
    135,
