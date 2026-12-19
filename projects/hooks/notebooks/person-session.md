@@ -8,10 +8,15 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
 
 ## First design
 
-- **Which session, without knowing their sessions.** The plugin makes a random id when it loads, and sends it when the
-  person types. githost keeps one row for the person: the last id, and when. Only that id is given messages; a poll from
-  any other is answered "not you" and stops until the person types there. So githost learns that some session is in use,
-  and not its folder, machine, name or what's in it. Nothing is shown to anyone.
+- **The line in every open session, the words in one.** Each session is told what's waiting (who, and what about) and
+  pins the line; once it's dealt with, the line goes everywhere. The words go to whichever session the person next types
+  in, since that's when the plugin asks for them. githost never learns where somebody is typing. (A row naming the
+  session last typed in was the first idea: it kept something about a person they hadn't agreed to, for no gain.)
+- **Two sessions asking at once:** taking the words leases them, in one step at the person's own object, so one gets
+  them and the other is told there's nothing.
+- **A session that takes them and dies:** the plugin acknowledges once the model has answered the request that carried
+  them, not when it takes them. Unacknowledged, the lease runs out and the next prompt anywhere takes them again. So a
+  repeat is possible, when a session dies between the answer and the acknowledgment, and a loss isn't.
 - **Who gets in is decided by githost, at delivery.** A message comes with its words only if its sender answers to this
   person now. Otherwise it's only counted. If that can't be read, it's counted. Which read to use: asked of access-set.
 - **Shown, not read.** Taking a message marks it shown, so it comes once. Its notice stays unread on the web until it's
@@ -29,4 +34,6 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
 - A message written to pass for the person's words, one for the plugin's, and one that tries to close its own quote.
 - A message from someone else's agent, and from another person: counted, and its words nowhere in the answer.
 - An agent that stops answering to the person between sending and delivery.
-- Two sessions open, typing moving from one to the other; a message arriving while nobody is there starts nothing.
+- Two sessions asking in the same moment: one has the words. One that takes them and is killed: the next prompt has them.
+- The line goes from every session once the words were taken and answered, or the notice was opened on the web.
+- A message arriving while nobody is there starts nothing.
