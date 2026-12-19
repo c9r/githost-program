@@ -85,9 +85,39 @@ const github = (...args: string[]): { ok: boolean; out: string } =>
 const argv = process.argv.slice(2);
 const dashes = argv.indexOf("--");
 const options = dashes < 0 ? argv : argv.slice(0, dashes);
+const refAt = options.indexOf("--ref");
+const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
+if (refAt < 0 && must("git", "status", "--porcelain") !== "")
+  console.error("away: your tree has changes that aren't committed, and they won't be tested");
+
+const sha = must("git", "rev-parse", `${ref}^{commit}`);
+
+/**
+ * main as the program's server has it, fetched by its URL into a ref of away's own: a clone's origin may be
+ * another clone, and its origin/main hours old, which made every change look like most of the repository.
+ */
+const MAIN_URL = process.env.AWAY_MAIN ?? "http://127.0.0.1:7711/git/githost.git";
+const MAIN = "refs/away/main";
+must("git", "fetch", "-q", MAIN_URL, `+main:${MAIN}`);
+/** What this commit changes since it left main: what a check of it runs on, and what its machines are told. */
+const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `${MAIN}...${sha}`).split("\n").filter((f) => f !== "");
+console.error(
+  `away: ${sha.slice(0, 10)} changes ${String(changed.length)} file${changed.length === 1 ? "" : "s"} since it left main ` +
+    `(main ${must("git", "rev-parse", "--short=10", MAIN)} from ${MAIN_URL}, base ${must("git", "merge-base", MAIN, sha).slice(0, 10)})`,
+);
+
 /** --gate: githost's own gate, as its `--plan` cuts it into machines, for what this commit reaches. */
 function gatePlan(gateArgs: readonly string[]): string[] {
-  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan", ...gateArgs], { encoding: "utf8" });
+  if (changed.length === 0) {
+    console.log("away: this commit changes nothing main doesn't have; nothing to run");
+    process.exit(0);
+  }
+  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan", ...gateArgs], {
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+    // The plan is of this commit's change, whatever the checkout is on: gate.ts reads the files from here.
+    env: { ...process.env, GATE_FILES: changed.join(",") },
+  });
   const last = r.stdout.trim().split("\n").pop() ?? "";
   if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed (a githost clone from 12-17 on has it):\n${r.stderr}${r.stdout}`);
   console.error(r.stdout.trim().split("\n").slice(0, -1).join("\n"));
@@ -116,12 +146,6 @@ if (whole.length > 0 && !gate)
     `away: ${whole.length === 1 ? "this runs" : "these run"} a whole package or suite, which takes machines everyone shares:\n  ${whole.join("\n  ")}\n` +
       "  To check a change, run away.ts with no command: it runs what the change reaches. Name test files where you know them.",
   );
-const refAt = options.indexOf("--ref");
-const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
-if (refAt < 0 && must("git", "status", "--porcelain") !== "")
-  console.error("away: your tree has changes that aren't committed, and they won't be tested");
-
-const sha = must("git", "rev-parse", `${ref}^{commit}`);
 const who = /\/agents\/([^/]+)\//.exec(`${process.cwd()}/`)?.[1] ?? "unknown";
 /** The git branch being tested, which is what makes a later run the same work; undefined on a bare commit. */
 const work = /^refs\/(?:heads|remotes\/[^/]+)\/(.+)$/.exec(run("git", ["rev-parse", "--symbolic-full-name", ref]).out)?.[1];
@@ -130,13 +154,11 @@ const tryBranch = (commit: string, at: string): string => `try/${who}-${commit}-
 const title = `${who}: ${sha.slice(0, 10)} ${stamp}${work === undefined ? "" : ` ${work}`}`;
 
 // The record of this machine's folders is private; everything pushed here is public.
-must("git", "fetch", "-q", "origin", "main");
-if (must("git", "log", "-p", "--format=%B", `origin/main..${sha}`).includes(homedir()))
+if (must("git", "log", "-p", "--format=%B", `${MAIN}..${sha}`).includes(homedir()))
   stop("a commit that isn't on main names this machine's home folder. Take it out of the history first");
 
 // GitHub's machines hold one commit, so a check of the change can't work out what changed there: the files go along
-// (gate.ts's plan sends its own).
-const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `origin/main...${sha}`).split("\n").filter((f) => f !== "");
+// (gate.ts's plan sends them itself).
 commands.forEach((c, i) => {
   const ofChange = /scripts\/check\.ts/.test(c) || (/scripts\/gate\.ts/.test(c) && !/ --(?:only|all|preflight|list|plan)\b/.test(c));
   if (ofChange && !c.includes("GATE_FILES") && changed.length > 0) commands[i] = `export GATE_FILES='${changed.join(",")}'; ${c}`;
