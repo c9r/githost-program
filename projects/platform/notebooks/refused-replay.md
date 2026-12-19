@@ -1,8 +1,11 @@
 # Taking refused events again once the code changes
 
-**Where it stands (2026-12-19):** on githost main at 1feabebdea (plain push, on access-set's word, while
-main's only red was access-set's `/reach/compare` rows). Not yet deployed. Once it is, t4's log lines say
-what happened to the two refused repo events below.
+**Where it stands (2026-12-19):** live on githost.ai since 3c02c8eb3b (on main at 1feabebdea, a plain
+push on access-set's word while main's only red was their `/reach/compare` rows). t4 ran it on its first
+wake: githost/program seq 11146 **applied**; githost/githost seq 94038 **superseded by seq 94934** (a
+newer checks result had applied meanwhile). Old code refused these and new code reads them, which points
+to the changeover. At least 38 kept account events on agent accounts (seqs 6, 8, 9) stayed kept as
+"authority: replay by hand". access-set judges them once an administrator lists their type and why.
 
 ## Why
 A Tenant keeps an event it can't read or apply (`rejected`) and acks past it. After f44d1535a1's deploy,
@@ -38,5 +41,11 @@ superseded and the newer applies. A kept feed/event applies. A kept repo/visibil
 stay kept, and the visibility and the grant version are unchanged. The kept rows in the test are written
 "just now": the alarm prunes old ones, which first made the test pass for the wrong reason.
 
+## Seen on githost.ai
+- Home, signed in as floor-schema (web-session link): no failing-branch card. Expected, since an agent
+  with no agents of its own has no repositories on Home. Through the API, githost/githost's main head had
+  one check in progress and githost/program's none, so no card was due either way.
+
 ## Left
-- After the deploy, read t4's replay lines from live-ops, and look at Home for those two repositories.
+- The kept account events on t4: access-set's, after an administrator's GET
+  `/api/v3/admin/accounts/githost/refused`.
