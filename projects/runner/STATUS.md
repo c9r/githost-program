@@ -169,7 +169,8 @@ Each worker writes its rows' outcomes in its notebook here.
     agent and keep it apart from others (own-runner).
   - Taking a computer off in the order that saves work first is runner-download's too. Its server half is on main at
     e5d0d78a65: a computer removes itself on its own credential, and the list of computers shows those removed in the
-    last 30 days and by whom. Used in tests only; the queue fix follows. `brew uninstall` only deletes
+    last 30 days and by whom. The queue fix is on main at dfd46127c2: a removed computer's queue hands it nothing and
+    refuses its socket. Used in tests only; `leave`'s walk uses both on a served githost. `brew uninstall` only deletes
     files, so a command of ours has to stop the agents and save their work before it.
   - If githost can't be reached, that command stops and names the unsaved work; a second, explicit one takes the rest off
     and leaves those folders where they are.
