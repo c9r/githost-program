@@ -204,25 +204,33 @@ team-seed's instance at 390 and 1440, light and dark, and fix on main what that 
 - **Now:** anyone given a role in the repository, read included, through POST /reach/roles with
   `people` and `granted`. A public repository's openness gives no role, so nobody can ask a stranger.
   Assignees are unchanged. Parity rows A-25 and A-397 say so. The two repo test files, types and the
-  web check passed on GitHub (run 50411521432). Committed, not yet on main.
+  web check passed on GitHub (run 50411521432). On main at d8a93348e0.
 - **Still missing:** the sidebar's list is the assignable one, so it doesn't offer an outside
   collaborator who only reads. The API takes them. The list needs its own question to the Tenant.
 - **An open question:** a reader can answer a request here with a comment review, but Approve and
   Request changes need write. GitHub lets readers approve, and counts only writers' approvals toward
   a required review. Allowing that here means checking what the merge gate counts first.
 
-### Waiting for tests (2026-12-18)
+### Where the changes stand (2026-12-18)
 
-Both branches are on githost, formatted and lint-clean. They wait for room on GitHub's machines, the
-first one first. Nobody has looked at any of it in a browser.
+Nobody has looked at any of this in a browser yet.
 
-- **fix/review-asks-readers**, on main: the review rule above; the issue page reads who can be assigned
-  beside the conversation (from plat-git/issue-parallel), asked only for someone whose role may assign,
-  so an issue makes the same calls; each agent's status on an issue is one line that opens (from
-  repo-pages/ci-cancel), with plain words in the line and the links in what it opens.
-- **feat/update-branch-button**, on api-green's pull-update-branch, to land right behind it. The button
-  is on the merge box's "Behind" row, which shows where the base requires branches to be up to date. It
-  isn't offered for a fork's head, a protected head branch or a conflict. `viewerCanPushRef` is cautious:
-  someone a protection rule does let push to that branch doesn't see the button either.
+- **On main at d8a93348e0:** the review rule above. The issue page reads who can be assigned beside the
+  conversation, only for someone whose role may assign. Each agent's status on an issue is one line that
+  opens. Lists that stop at a limit keep what's current: a pull request shows its newest 30 threads and
+  says how many older ones are unresolved; milestones are open first, soonest due; retired agents aren't
+  offered as assignees.
+- **fix/account-links**, waiting for its page check (it needs a server build). Two causes of dead links
+  to people. `profilePath` escaped the slash in an owned agent's login, so it now goes to the agent's page
+  whoever asks. And a name no account has was linked anyway: an issue file can assign anyone, so such a
+  name is now plain text (`User.nobody`, kind "unknown"). The seeded sleeping session pointed at an issue
+  file nothing creates; it now points at one that exists. Types, lint, web unit tests and collab-http pass.
+- **feat/update-branch-button**, on api-green's pull-update-branch, to land right behind it. Never
+  typechecked or run. The button is on the merge box's "Behind" row, which shows where the base requires
+  branches to be up to date. It isn't offered for a fork's head, a protected head branch or a conflict.
+  `viewerCanPushRef` is cautious: someone a protection rule does let push doesn't see the button either.
 - **To try in a browser:** Reviewers in the sidebar and the review form's "Request a review" on one page;
-  the status lines at 390; Update branch, Rebase instead, and each refusal.
+  the status lines at 390; a reader's view; lists with a few hundred rows; Update branch, Rebase instead,
+  and each refusal.
+- **A trap:** main moves faster than a typecheck on a busy machine. Rebase and push in one step when the
+  new commits touch none of your files, then typecheck what landed.
