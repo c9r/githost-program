@@ -2,10 +2,12 @@
 
 The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/`.
 
-**Where it stands (2026-12-19):** on githost main at c63f434e46, not deployed yet. Its gate passed on the
-main before it (GitHub run for 6db40bf615), and the upgrade walk and repo tests passed on an earlier main.
-What came in after that run touched only another part of the mcp test and parity's line numbers, so it
-landed without another run. Next: see it on githost.ai's Home once it's deployed, then the 30-minute notice.
+**Where it stands (2026-12-19):** off main. It landed at c63f434e46 and came off at 8de9329a62 before a deploy,
+because turning to passing deleted every link to the failure (up to 50 rows and their index entries).
+The fix (`fix/default-checks-links`) keeps the links and reads only those since the branch turned; putLink's
+cap of 50 ages old ones out, so no prune is needed. It comes back as one change, read 3 and the fix, once
+the fix's rows are measured and its gate is green. directory/12 was checked free against every deployed
+gh-repo version live-ops could read (70 of 72). Then the 30-minute notice.
 
 **Rows:** a check that changes nothing reads 6 and writes 0, however many checks and links there are. A
 push that turns the branch reads 216 and writes 91, the whole push and 50 links cleared included.
