@@ -42,8 +42,10 @@ and each lead's lines after them. An issue that asks to be used live before clos
 parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team api-green's (parity-ledger.md).
 
 ## What holds other work up
-- **The queue change** (floor-queue, githost/githost#208) goes first. The one event log (events-log, #201) is built on
-  it. Both store data that an older version can't read back.
+- **The one event log** (events-log, #201) is on main (7517a6d423), built on the queue change, which is live. Its
+  migrations drop the old outbox after carrying what it owed across, so it deploys only after its upgrade walk passes on
+  that exact commit. Events past 90 days go to R2 segments that no backup carries yet (backup-proof adds them before
+  the first is written, about mid-March).
 - **Migration numbers:** whoever lands second renumbers just before merging; checkMigrations refuses a gap. A migration
   that only changes another aspect's table gets an aspect of its own, starting at 1, listed after that aspect in
   `MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
@@ -51,8 +53,13 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
   workflow stops for good when that agent retires, so don't retire an agent whose workflow runs on a schedule.
 - **Projects and statuses aren't in any backup yet** (backup-proof). First comes a test that fails on a table nobody has
   listed as backed up or left out.
-- **Clean-up of stored code** (pack-upkeep, #210) waits for a net: a replaced pack stays until the list of roots has been
-  compared with the queries.
+- **Clean-up of stored code** (pack-upkeep, #210): the roots log passed its walk on githost's own history (clean mirror
+  fsck). It lands after architect's two changes (the hidden-only allowance; put-back that holds whatever the deploy
+  order) and selfhost-lead's read, with its new engine image. A replacement waits a day and the old pack is kept a week.
+- **Walks owed on githost.ai**, waiting on something only a person or a real machine gives: parity row #30 with a real
+  runner, and codespaces' listed machine (both at live-ops' first real container start); #206 and #187 across
+  githost/program and githost/githost (graphql-gh, after comment-author's file issues are live); the held goal on the
+  agents lists (a reader inside the githost organization).
 - **One set of access rules** (access-set, #198) lands with a before-and-after on real data that shows nobody's access
   changes, reported as counts only.
 
