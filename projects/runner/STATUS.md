@@ -180,7 +180,8 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is on main, and
   githostd records what really ran (6f94191f69). A lead has used it on githost.ai (setting an agent's effort and clearing
-  it); a person's use waits for someone signing in for their own reasons. Next: reading the choice back (GET), then the cap. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form:
+  it); a person's use waits for someone signing in for their own reasons. Reading the choice back (GET …/model) is on main at 7e7a95748c, live with the
+  next deploy. Next: the cap (#236). The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form:
   written, not yet looked at as served pages. With the real Claude Code, a resumed
   conversation goes on with its new model, and a model that doesn't exist fails the first turn with a sentence naming it.
   An effort it can't run is lowered without a word, and another model may answer, so next githostd reports what really
