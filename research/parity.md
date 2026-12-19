@@ -25,12 +25,12 @@ been used again on a later main.
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | 52 | 44 | 6 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 73 | 6 | 2 | 0 | 1 | 9 |
+| Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
+| Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 88 | 80 | 2 | 1 | 0 | 2 | 3 |
+| API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 365 | 30 | 11 | 0 | 4 | 26 |
+| **All** | | 437 | 370 | 29 | 8 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -45,7 +45,6 @@ was last read at the baseline, so check main before building from it. Older unla
 | Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
-| An administrator naming an owner for an organization that has none who can act. On main (`b6f540a05b`, githost/githost#278), not used by the audit yet | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`042b467822`), not used by the audit yet | repo.md | repo-pages |
