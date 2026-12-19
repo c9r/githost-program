@@ -94,6 +94,8 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - **A path-limited writer** is held to the pull's whole change against its base, as merging is. That's
   stricter than a push, which looks only at what differs from both sides: one can be refused an
   update that a push of the same merge would pass. Chosen because it reuses the merge's check.
+- **Whose limits the result has:** those of whoever pushed the head, and of whoever pushed the base when it
+  isn't the default branch, since an update brings that work in too.
 - **Missing, and refused saying so:** a head in a fork (it's the fork's object to move; merge-upstream
   with another base branch is the likely way), and a refs/for proposal, which has no branch.
 - **Not from memory:** GitHub's contract is from its OpenAPI description, and gh's from its source.
@@ -147,18 +149,22 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   adopt looked only at its present ones. Found by the system test, true of deleted forks on main as well.
   Adopt now reads the base's old packs too.
 
-### Next: the same limit when a fork is deleted
+### When the fork is deleted (written, not on main yet: feat/deleted-fork-limits)
 
-- Today a private fork's commits are adopted at the delete, whole. Planned: mark the pull at the delete, read
-  from the fork while it can still be restored (90 days), and at the purge store only what the pull reaches,
-  under the same limits. A restore clears the mark. Past the limit the pull keeps its conversation and says
-  its commits are gone because the fork was deleted.
-- A public fork's packs are already all listed in the base, so nothing changes there. Forks already deleted
-  stay as they are.
-- Pulls opened before this are copied when next read.
-- tests/system/fork-pulls.test.ts: author removed, branch deleted, fork deleted, twenty pushes.
+- **At the delete, not at the purge.** The first plan marked the pull, read from the fork for 90 days and
+  stored at the purge. Dropped: a head is stored as its pull opens, so only the few that didn't fit are left,
+  and a pull marked head-gone never read the packs held for it. So the base stores what each pull reaches at
+  once, under a copy's limits, and gives every pack back, a public fork's too. Those used to be listed in the
+  base for good, which was a way past the limits.
+- **A restore** clears the marks and asks for copies again. Each telling carries the sequence number of the
+  event that did it, and a base ignores an older one: a call that timed out can still arrive after the next.
+- **A full plan** is tried again daily for the 90 days: a deleted fork has no later push to ask again.
+- **Known gap:** a base that is itself deleted when the fork is restored isn't told, so once that base is
+  restored, its pulls still say the fork is deleted.
 
 ## Who may merge
 
 - The rule that the merger must be an approver left the code before this; the docs still promised it.
   Corrected on main (e77fdd791d). Parity row A-484 says why it's declined.
+- Decided, so not to be reopened: a new base dismisses every approval (an approval was given to what the pull
+  changed on its old base), and whoever merges needn't be an approver.
