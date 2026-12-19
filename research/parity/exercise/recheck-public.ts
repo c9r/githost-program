@@ -30,3 +30,15 @@ const round = async () => {
 };
 say("== private"); for (const who of ["signed out", "outsider"]) { await ask(who, "/views/1", `${base}/views/1`); await ask(who, "GraphQL items", "/api/graphql", q(items)); }
 await setPublic(true); try { await round(); } finally { await setPublic(false); }
+
+// The rest: MCP on the unfiltered view, what an outsider's settings page offers, and whether a write of theirs is refused.
+await setPublic(true);
+try {
+  say("MCP, view 1:", (await ask("outsider", "MCP view 1", "/mcp", tool("project_view", { owner: OWNER, number: p.number, view: 1 }))).replace(/\\"/g, '"').replace(/.*"items":/, '"items":').slice(0, 900));
+  const s = await ask("outsider", "/settings", `${base}/settings`); say("settings buttons:", [...s.matchAll(/<button[^>]*name="action"[^>]*value="([a-z]+)"/g)].map((m) => m[1]));
+  const form = (path: string, body: Record<string, string>) => ask("outsider", `POST ${path}`, base + path, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded", origin: B }, body: new URLSearchParams(body).toString() });
+  await form("/settings", { action: "about", title: "Changed by an outsider", short_description: "" });
+  await ask("outsider", "GraphQL rename", "/api/graphql", q(`mutation{updateProjectV2(input:{projectId:"${p.id}",title:"Changed by an outsider"}){projectV2{title}}}`)).then((x) => say("   ", x.slice(0, 300)));
+  await ask("outsider", "MCP add a draft", "/mcp", tool("project_add_item", { owner: OWNER, number: p.number, title: "Added by an outsider" })).then((x) => say("   ", x.slice(0, 300)));
+  say("the title now:", (await gql(`query($p:ID!){node(id:$p){... on ProjectV2{title}}}`, { p: p.id })).data?.node.title);
+} finally { await setPublic(false); }

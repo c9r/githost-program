@@ -22,16 +22,33 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `file-views.ts` | the file board's views: new, save, rename, duplicate, move, delete | R4–R10 |
 | `file-board.ts` | its layouts, grouping, filter, roadmap drag, issue and project pages | R11, R14, R15, R18, R19 |
 | `file-columns.ts` | a column added, limited, described, deleted; puts Rate-limit back in Todo | R12 |
-| `file-card-menu.ts`, `file-card-keyboard.ts` | a card moved by its menu, and by the keyboard (← puts it back, → moves it on) | R13 |
-| `file-issue-and-project.ts` | an issue filed, a project started; then, on Project 1, an item moved to the top | R16, R17, P22 |
+| `file-card-menu.ts`, `file-card-keyboard.ts` | a card moved by its menu, and by the keyboard, from Todo to Doing or back | R13 |
+| `file-issue-and-project.ts` | an issue filed, a project started | R16, R17 |
 | `record-api-and-mcp.ts` | the record through REST and MCP | R20, R21 |
 | `wiki-mcp.ts` | a wiki over MCP, as writers, a reader and an outsider | mcp.md, branches.md row 1 |
 | `issues-mcp.ts` | promote, possible duplicates, locks, and a caller who can't read files | mcp.md, collab.md |
 | `promote-walk.ts` | promote from a numbered issue, in MCP, REST and on both pages, and too deep; for githost's `scripts/look.ts`, on main `b34f9b6604` or later | mcp.md |
 | `agents-mcp.ts` | suspending and retiring agents, and who hears of their work | mcp.md |
 | `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
+| `lifecycle-rows.ts` | an issue assigned to an agent that isn't running, a report's spend and funding, a named token, user status, an agent taken off a repository | branches.md, rows 2, 4, 8, 10, 11, 13, 18, 30 |
+| `wiki-mcp-walk.ts` | wiki-mcp.ts's outsider step and a page's limits, as a walk for githost's `scripts/look.ts`; main `4adaba61c9` or later | mcp.md |
+| `remote-control-walk.ts` | what githost hands a runner for an agent under Remote Control, and without it; for githost's `scripts/look.ts`, main `ef431ac124` or later | branches.md row 35 |
+| `statuses-walk.ts` | the same as a walk for githost's `scripts/look.ts`, readers being mara and agents of hers; main `931a75128c` or later | branches.md row 12, mcp.md |
+| `statuses-and-dependencies.ts` | who reads an agent's statuses, and issues that block each other; on main `931a75128c` or later, with a token for pat too | branches.md row 12, mcp.md |
 | `connector-mcp.ts` | a connected app's project view and Mark seen, with no session | mcp.md |
 | `watch-lists.ts` | lists of watches and mutes after access ends and a rename | mcp.md, collab.md |
+| `recheck-setup.ts` | five Projects of geo's for the recheck scripts, one each; run it first | P1–P29 |
+| `recheck-admin.ts` | lists, New project, settings, workflows, templates, copies | P1–P4, P24–P28 |
+| `recheck-views.ts` | every view control, saved and read on a fresh load | P5–P16 |
+| `recheck-items.ts` | cells edited, items added, drafts, order | P17–P22 |
+| `recheck-roadmap.ts`, `recheck-dates.ts` | a roadmap's settings and bars; its menus as a person picks them, and Make public | P8, P23, P24 |
+| `recheck-flows.ts`, `recheck-rest.ts` | workflows, a template; linking, Save changes to new view, fields | P4, P8, P15, P17, P25, P27 |
+| `recheck-first-date.ts` | the first date field, from an empty roadmap; `PROJECT` is one with no dates | P17 |
+| `recheck-agent.ts`, `recheck-archive.ts` | the Projects tools over MCP; archived items over GraphQL | P7, P8, P17–P23, P28, P29 |
+| `recheck-public.ts` | what an outsider (`AS_OUTSIDER`, a token) sees of a public Project | P24 |
+| `recheck-record.ts` | a card dragged, a Change dates form, `show_project`, the two removals | R13, R14, R21, X1, X2 |
+| `field-walk.ts` | a walk: Project fields made with MCP's `project_add_field`, values set by their names, refusals, and the page after; main `84f274d3b4` or later | P17 |
+| `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
 | `project-model.ts` | its fields, items, values, views and settings through GraphQL | P6–P8, P17, P19–P21, P24 |
 | `project-link.ts` | the Project linked to atlas; a person's own Project | P2, P4, P28 |
@@ -45,8 +62,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `wiki-pages.ts` | a wiki started, edited by two people, read by a reader and a stranger; needs `GITHOST_TREE` and a `CHECK_REPO` with no wiki | branches.md, row 1 |
 | `wiki-walk.ts` | the same wiki steps as checks, for githost's `scripts/look.ts` on the harbor demo; its opening notes say what it needs | branches.md, row 1 |
 
-`file-issue-and-project.ts` ends on Project 1, so its last two steps need `project-new.ts` and
-`project-model.ts` run first. `runner.ts` plays the seeded runner's side of the protocol, as the seed
+`runner.ts` plays the seeded runner's side of the protocol, as the seed
 does: in the session scripts githost's side is real and the runner's answers are scripted. `lib.ts` and
 `mcp.ts` are shared. The scripts from `wiki-mcp.ts` to `watch-lists.ts` share `agent-kit.ts` instead: each caller's token is in
 `$TMPDIR/use/<name>.txt`. Put ines's there with githost's `scripts/demo-signin.ts`, and rhea's for

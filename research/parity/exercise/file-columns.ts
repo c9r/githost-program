@@ -36,10 +36,11 @@ if (await mb.count()) {
   await Promise.all([page.waitForLoadState("load"), p3.locator('button:has-text("Delete Review")').click()]);
   say("delete flash:", await flash()); await page.waitForTimeout(1500); await sch();
 }
-// put Rate-limit back to Todo
+// put Rate-limit back to Todo, unless it's there (then its menu doesn't offer it)
 await page.goto(B + "/geo/orbit/projects/projects/geocoding");
 await page.locator('summary[aria-label^="Move “Rate-limit"], button[aria-label^="Move “Rate-limit"]').first().click();
-await Promise.all([page.waitForLoadState("load"), page.locator(".board-move-menu:visible").first().locator("button[name=column][value=todo]").click()]);
+const todo = page.locator(".board-move-menu:visible").first().locator("button[name=column][value=todo]"); await page.waitForTimeout(1500);
+if (await todo.count()) await Promise.all([page.waitForLoadState("load"), todo.click()]);
 await page.waitForTimeout(1500);
 say("rate-limit on branch:", (await file("projects/geocoding/issues/rate-limit.md", "project/geocoding")).split("\n").filter((l) => /^(state|start|due):/.test(l)));
 say("radius-search on branch:", (await file("projects/geocoding/issues/radius-search.md", "project/geocoding")).split("\n").filter((l) => /^(state|start|due):/.test(l)), "main:", (await file("projects/geocoding/issues/radius-search.md")).split("\n").filter((l) => /^(start|due):/.test(l)));

@@ -98,7 +98,9 @@ export default async function walk(w: Walk): Promise<void> {
     await page.waitForLoadState("load");
     const kept = await text.inputValue();
     check("nobody's text is written over", (await read("notes.txt"))?.includes("five, theirs") === true);
-    check("the editor comes back with both", kept.includes("five, mine") && kept.includes("five, theirs"), kept);
+    // The editor keeps this person's words where both changed; the notice above it shows the other's beside them.
+    const notice = (await says());
+    check("the editor keeps mine, and the notice shows theirs beside it", kept.includes("five, mine") && notice.includes("five, theirs"), [kept.split("\n")[4], notice.match(/[^.]{0,80}five, theirs[^.]{0,40}/)?.[0]]);
     await shot("same-line", true);
     await text.fill(lines.replace("five", "five, settled"));
     await go.click();
@@ -131,13 +133,9 @@ export default async function walk(w: Walk): Promise<void> {
     await text.waitFor();
     await page.locator("#fe-name").fill("docs/guide/first.md");
     await text.fill("# First\n\nMade **from the page**.\n");
-    await page.locator('button[name="view"][value="preview"]').click();
-    await page.waitForLoadState("load");
-    await shot("preview", true);
-    await page.locator('button[name="view"][value="edit"]').click();
-    await page.waitForLoadState("load");
-    await go.click();
-    await page.waitForLoadState("load");
+    // Preview is offered only where the editor opened on a Markdown file's name: say whether a new one has it.
+    console.log("  .. a new file named .md offers Preview:", (await page.locator('button[name="view"][value="preview"]').count()) > 0);
+    await Promise.all([page.waitForURL((u) => !u.pathname.endsWith("/edit")), go.click()]);
     check("a new file, in folders that weren't there", (await read("docs/guide/first.md"))?.startsWith("# First") === true, page.url().replace(B, ""));
     await page.goto(`${B}/${own}/edit?ref=main&path=&new=1`);
     await page.locator("#fe-name").fill("notes.txt");
@@ -158,8 +156,7 @@ export default async function walk(w: Walk): Promise<void> {
     await pause(800);
     console.log("  .. before committing it says:", (await says()).slice(0, 500));
     await shot("upload", true);
-    await go.click();
-    await page.waitForLoadState("load");
+    await Promise.all([page.waitForURL(/done=/), go.click()]);
     check("all three landed, one replacing a file", (await read("a.txt")) === "uploaded a\n" && (await read("notes.txt")) === "replaced by an upload\n" && (await read("b.bin")) !== null);
     await page.goto(`${B}/${own}/upload?ref=main&path=`);
     await page.locator("#up-files").setInputFiles([{ name: "big.txt", mimeType: "text/plain", buffer: Buffer.alloc(1_200_000, "x") }]);
@@ -171,8 +168,31 @@ export default async function walk(w: Walk): Promise<void> {
     check("a file over 1 MiB isn't committed", (await read("big.txt")) === null);
   });
 
+  await part("a Markdown file's preview", async () => {
+    await edit("docs/guide/first.md");
+    await text.fill("# First\n\nPreviewed **from the page**.\n");
+    await page.locator('button[name="view"][value="preview"]').click();
+    await page.waitForLoadState("load");
+    await shot("preview", true);
+    check("Preview renders the Markdown", (await page.locator(".fe-preview strong").innerText().catch(() => "")) === "from the page");
+    await page.locator('button[name="view"][value="edit"]').click();
+    await page.waitForLoadState("load");
+    check("and Edit brings the text back", (await text.inputValue()).includes("Previewed"));
+  });
+
   await part("a file over 1 MiB, opened to edit", async () => {
-    console.log("  .. put over REST:", await put("large.txt", "y\n".repeat(600_000)));
+    // REST refuses a file this size (413), so it goes in by git, as a person's push would.
+    const { execFileSync } = await import("node:child_process");
+    const { mkdtempSync, writeFileSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const { join } = await import("node:path");
+    const dir = mkdtempSync(join(tmpdir(), "large-")), ask = join(dir, "askpass.sh");
+    writeFileSync(ask, `#!/bin/sh\ncase "$1" in Username*) echo x;; *) echo "${w.seed.token}";; esac\n`, { mode: 0o700 });
+    const git = (...a: string[]): string => execFileSync("git", ["-c", "user.name=walk", "-c", "user.email=walk@example.invalid", ...a], { cwd: dir, encoding: "utf8", env: { ...process.env, GIT_ASKPASS: ask, GIT_TERMINAL_PROMPT: "0" }, stdio: ["ignore", "pipe", "pipe"] });
+    git("clone", "-q", `${B}/${own}.git`, "c");
+    writeFileSync(join(dir, "c", "large.txt"), "y\n".repeat(600_000));
+    git("-C", "c", "add", "large.txt"); git("-C", "c", "commit", "-qm", "A large file"); git("-C", "c", "push", "-q", "origin", "HEAD:main");
+    console.log("  .. pushed by git:", (await read("large.txt")) !== null);
     await page.goto(`${B}/${own}/blob?ref=main&path=large.txt`);
     console.log("  .. its page has a pencil:", (await page.locator('a[href*="/edit?"]').count()) > 0);
     await page.goto(`${B}/${own}/edit?ref=main&path=large.txt`);

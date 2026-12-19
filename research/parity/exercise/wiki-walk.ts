@@ -8,7 +8,7 @@
 // Against a shared instance, wiki-shared.ts gives it the instance's own people (`w.people`) and the parts to
 // leave out (`w.skip`), for a commit that doesn't have them yet.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -195,6 +195,12 @@ export default async function walk(w: any): Promise<void> {
     check("delete: lands on its history, saying how to bring it back", at.includes("/Packing-List/_history") && /bring the page back/i.test(says), { at, says: says.slice(0, 300) });
     const gone = await go(visitor, `${W}/Packing-List`);
     check("delete: a reader no longer gets the page", !(await text(visitor, "article")).includes("stove"), gone);
+    // Since df49797ccc: the old address says the page is gone and leads to its history (not for a page in a folder).
+    await go(mara, `${W}/Packing-List`);
+    const old = await text(mara, "main");
+    const toHistory = await mara.locator(`main a[href*="/Packing-List/_history"]`).count();
+    check("delete: its old address says it isn't there any more, and links to its history", /isn.t (here|there) any more|no longer|was deleted/i.test(old) && toHistory > 0, { says: old.slice(0, 300), toHistory });
+    await w.shot("wiki-deleted-address");
     // As docs/using/wikis.md says: from Recent edits, the edit that deleted it.
     await go(mara, `${W}/_history`);
     const edit = await press(mara, 'a.wk-msg:has-text("Delete Packing List")');
@@ -226,6 +232,8 @@ export default async function walk(w: any): Promise<void> {
     };
     git("clone", "-q", url.href, ".");
     writeFileSync(join(dir, "Old-Notes.textile"), "h1. Old notes\n");
+    mkdirSync(join(dir, "Trips"), { recursive: true });
+    writeFileSync(join(dir, "Trips", "Lake-Day.md"), "Swim at noon.\n");
     git("add", ".");
     git("commit", "-qm", "Bring the old notes");
     git("push", "-q");
@@ -235,6 +243,17 @@ export default async function walk(w: any): Promise<void> {
     await w.shot("wiki-pages");
     const file = await press(mara, 'a.wk-msg:has-text("Old-Notes.textile")');
     check("all pages: and its link opens the file", (await text(mara, "main")).includes("Old notes"), file);
+    // Since 4a244d74f7: a page in a folder, deleted from its editor, leaves an old address that says so.
+    await go(mara, `${W}/Lake-Day`);
+    check("a page in a folder reads at its name", (await text(mara, BODY)).includes("Swim at noon"), mara.url().replace(base, ""));
+    await go(mara, `${W}/Lake-Day/_edit`);
+    await mara.locator(".wk-remove summary").click();
+    await press(mara, "button[value=delete]");
+    await go(mara, `${W}/Lake-Day`);
+    const gone = await text(mara, "main");
+    const toHistory = await mara.locator('main a[href*="/Lake-Day/_history"]').count();
+    check("a page deleted from a folder: its old address says it isn't there any more, and links to its history", /isn.t (here|there) any more/i.test(gone) && toHistory > 0, { says: gone.slice(0, 300), toHistory });
+    await w.shot("wiki-deleted-folder-address");
   });
 
   await part("who may only read: rename, delete, sidebar", async () => {
@@ -297,7 +316,7 @@ export default async function walk(w: any): Promise<void> {
     const hits = (p: any) => p.locator(".sr-title a").allInnerTexts();
     await go(mara, `${W}/_new`);
     await mara.fill("input[name=name]", "Night Shift");
-    await mara.fill("#wk-body", "Bring a lantern.\n");
+    await mara.fill("#wk-body", "Bring a **lantern** and the [lake map](https://example.com/lake).\n");
     await press(mara, SAVE);
     const saved = Date.now();
     await go(mara, W);
@@ -306,7 +325,9 @@ export default async function walk(w: any): Promise<void> {
     const at = mara.url().replace(base, "");
     const first = { hits: await hits(mara), says: (await text(mara, ".sr-sheet")).slice(0, 400) };
     await w.shot("wiki-search-just-saved");
-    check("search: a page not found yet is said to be missing, not silently absent", first.hits.includes("Night Shift") || /incomplete|not ready/i.test(first.says), { at, ...first });
+    check("search: a page not found yet is said to be missing, not silently absent", first.hits.includes("Night Shift") || /incomplete|not ready|Nothing found yet/i.test(first.says), { at, ...first });
+    // Since df49797ccc: "Nothing found yet" while newer edits may be missing, never "No pages matched".
+    check('search: just after a save it never says "No pages matched"', first.hits.includes("Night Shift") || !/No pages matched/i.test(first.says), first.says);
     let found = first.hits.includes("Night Shift");
     while (!found && Date.now() - saved < 90_000) {
       await mara.waitForTimeout(3000);
@@ -314,6 +335,10 @@ export default async function walk(w: any): Promise<void> {
       found = (await hits(mara)).includes("Night Shift");
     }
     check("search: the page just saved is found", found, { seconds: Math.round((Date.now() - saved) / 1000), says: (await text(mara, ".sr-sheet")).slice(0, 300) });
+    if (found) {
+      const result = await text(mara, ".sr-sheet");
+      check("search: a result reads as plain words, without ** or [words](address)", /lantern/.test(result) && !/\*\*|\]\(/.test(result), result.slice(0, 300));
+    }
     await go(mara, `/${R}/search?type=wiki&q=stove`);
     const one = await hits(mara);
     check("search: a word in one page finds that page only", one.length === 1 && one[0] === "Packing List", one);
