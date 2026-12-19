@@ -262,7 +262,8 @@ waits for a real turn there, which runs on the owner's own Claude secret, the ow
 
 ## The cap built (#236), 2026-12-19
 
-On branch feat/236-model-limit, sent for review, not landed yet. How runner-lead's four gaps were closed:
+Landed on githost main at 93a1809841 (land.ts --away; the full check passed on GitHub, then main moved
+through many types re-checks before it went in). How runner-lead's four gaps were closed:
 
 1. **Every way an agent chooses.** Start, renew and a mod's start all go through `startAs`, which
    checks the choice it would run on (the body's, else what's chosen already) against the starter's
@@ -286,3 +287,47 @@ the person's-choice rule, and it's right; the first tests forgot it. Repo's gran
 checked this because a strict parser would have read it as "unreadable" and locked the agent out.
 
 Not done: a sentence on the agent page. That page doesn't show the grant at all yet.
+
+Fixed after review, before landing:
+- An effort level not in EFFORTS reads as the lowest in `meetEffort`, so a bad stored value
+  narrows (access-set).
+- A recast with a role (`setRole`) dropped the prepare row's limit, so a start recast before it
+  was prepared could be filled from a new role past the cap (runner-lead). It now keeps the limit,
+  narrowed by an agent recaster's grant. That grant is read on every agent recast, since a start
+  may begin while the guide is checked. `PUT /session/role`'s ceiling went 4→5 (a deputy agent's
+  check 2, its grant 1, the guide 2), and session.test's admin-path case counts it.
+
+## Used against a served githost (#236), 2026-12-19
+
+`tests/system/walk-model.ts`, new section, on main 93a1809841 with the fake harness. The person makes
+`capped` by REST with `models: [Sonnet 5.5, Haiku 5.5]` and `max_effort: high`, and reads it back by
+`GET /agents/<a>/grant`. Then capped's own session calls `start_agent` five times:
+- `model: claude-opus-5-5`: refused, "rhea/capped's grant doesn't let it start agents on this:
+  model: claude-opus-5-5 (yours: Sonnet 5.5 (claude-sonnet-5-5), Haiku 5.5 (claude-haiku-5-5))".
+  MCP's start_agent makes the agent first, then says "Made rhea/past, but it didn't start".
+- `model: sonnet` (alias): refused the same way.
+- `effort: max`: refused, "effort: max (yours: up to high)".
+- Sonnet at high: started; REST and the harness both say Sonnet/high.
+- Nothing chosen: filled in from its maker (Opus), then ended `failed:` with the same words. Nothing
+  was queued.
+- The person's `PUT …/model` with Opus at max is 200: not held.
+
+Rows over the whole walk (mean/most):
+
+| Use | Uses | Read | Written |
+|---|--:|--:|--:|
+| POST /session | 16 | 87 / 126 | 25 / 40 |
+| message session/prepare | 13 | 21 / 77 | 5 / 19 |
+| PUT /session/model | 2 | 26 / 26 | 21 / 21 |
+| POST /agents | 12 | 17 / 23 | 12 / 14 |
+| GET /grant | 10 | 3 / 4 | 0 / 0 |
+| GET /session/runs-on | 2 | 2 / 2 | 0 / 0 |
+
+GET /session/model (declared 10 read) isn't called by the walk, so it's still not measured.
+
+The walk had stopped running on main: letting an agent on a person's runner now takes the person
+signed in, not a token. It now uses the claimed browser session for those two calls. That change is
+on branch test/236-walk-cap.
+
+Not done: githost.ai. model-choice has no `agents: write` there, so it can't make a capped agent.
+The agent page doesn't yet say an agent's cap.
