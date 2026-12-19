@@ -7,33 +7,41 @@ puts GraphQL/REST/MCP over the Domain routes I add.
 
 ## Where it stands (2026-12-18)
 
-**On githost main** (77c435aeb0):
-- **P24 settings:** `…/projects/:n/settings`: name, short description, README (a Markdown textarea),
-  visibility, close and reopen, and delete once the name is typed. An admin changes all of it, a
-  writer closes and reopens, a reader sees the facts.
-- **P20 drafts:** the item panel, `?pane=issue&itemId=<id>` beside a view. A draft's title opens it
-  (table, board, roadmap); title and body are edited there, and it converts to an issue, keeping its
-  id, place and values.
+**On githost main:**
+- **P24 settings** (77c435aeb0): `…/projects/:n/settings`: name, short description, README (a Markdown
+  textarea), visibility, close and reopen, and delete once the name is typed. An admin changes all of
+  it, a writer closes and reopens, a reader sees the facts. Deleting lands on the owner's Projects
+  list (92bc5ca93d). A refused save keeps what was typed, and a README someone else changed meanwhile
+  isn't replaced without showing both (20b4ed6760).
+- **P20 drafts:** the item panel, `?pane=issue&itemId=<id>` beside a view. A draft's title and body are
+  edited there, and it converts to an issue, keeping its id, place and values. projects-api has the
+  panel now.
 - **P25, the Status workflows:** `…/workflows`: item added, reopened, closed, pull request merged.
 - **P27:** `…/copy` (fields, views, workflows, and drafts when asked), and an organization's Project
   marked as a template in its settings.
 
-**Next to land:** branch `fix/project-delete-lands-on-list`: deleting a Project lands on its owner's
-Projects list, which says it's deleted. Main's web check for Project settings fails until it's in.
-
-**Then:** branch `feat/project-insights-automations-access`, on top of that fix:
+**On branch `feat/project-insights-automations-access`,** waiting for its checks and its walk:
 - **P26 insights:** `…/insights`: column, bar, stacked and line charts of the items now, by any
   groupable field, counted or a number field summed, filtered; saved, renamed and deleted.
-- **P25, the rest:** auto-archive by a filter, and auto-add from a repository by a filter.
+- **P25, auto-add** from a repository by a filter.
 - **P24, access:** `…/settings/access`: an organization's base role, and roles for users and agents.
 - **P24, README:** folded under the description on the Project's page.
+- Settings sends only what the person changed, so an old tab puts back nobody else's name.
 
-**Checked so far:**
-- Settings and the draft panel were used signed in on a local serve. No other page here has been
-  opened in a browser yet; that needs a local serve or the shared instance.
-- The feature branch's first run on GitHub had two failures: the access page's form makes 5
-  subrequests where its ceiling said 4, and a test wrote the base role past the audit log. Both are
-  corrected, and the rerun hasn't finished.
+**Waiting on projects-list's `feat/project-archive`: auto-archive.** Its code is in the branch above, and
+the branch's last commit takes its form and web action off, because items it archived could be found
+nowhere on the page. Once the archived list is on main: revert that commit and link the list.
+
+**How it's been used:** `project-tools-walk` (a branch that is never merged) holds
+tests/system/project-tools-walk.ts. It makes its own small organization, uses every page signed in, and
+takes pictures at 390 and 1440 in light and dark. Run it with away.ts; it always exits 1, so its log,
+which holds the pictures, is kept. The last full run was on the feature branch:
+- Worked: settings, access, editing and converting a draft, charts, copying, auto-archive, delete.
+- Found: charts and their tables widened the page at 390, and a full-height column's number was cut
+  off. Both are changed on the branch and not yet seen in a browser.
+- Item closed setting Done, and auto-add, failed the walk's own checks but the pictures show both
+  happened: the checks read only the first 100 items, without fields. They're rewritten.
+- Not used in a browser by this walk: item added, item reopened, pull request merged, templates.
 
 **Not built:** a chart over time (GitHub's burn-up).
 
@@ -60,12 +68,5 @@ revoked, once projects-api's `agentsGone` is on main.
   on must read that repository's issues and pull requests.
 - Auto-archive runs from the Project object's alarm, at once and then every six hours, 500 items a pass.
 - A chart draws at most 50 X values. Past eight groups, the rest are drawn as "Other".
-- Stored data: projects migrations 0005 to 0008, project-items 0004, project-audit 0003 and directory
+- Stored data: projects migrations 0005, 0006, 0008 and 0009, project-items 0004, project-audit 0003 and directory
   0013. All only add.
-
-## How to serve it
-
-`$TMPDIR/pt/serve.ts <checkout> <port> <state>` (not committed): serve:system from the checkout,
-claimed by mara through the mock IdP, then an org with two repositories, six issues, three drafts
-and a Board view, made through REST/GraphQL. Serves queue for a machine turn (scripts/turns.ts),
-which can take a long time while long serves hold the four turns.
