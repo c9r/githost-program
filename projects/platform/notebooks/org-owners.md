@@ -1,8 +1,8 @@
 # Organizations nobody can run (githost/githost#278)
 
-**Where it stands (2026-12-18):** built, on `fix/orgs-without-owner` on our git server, not on main. Its tests
-and a walk across an upgrade are queued on GitHub, and access-set reads it before it lands.
-settings-pages makes the pages. The API and its limits are in `docs/api/accounts.md`, "Organizations
+**Where it stands (2026-12-19):** on githost main at b6f540a05b, landed with `land.ts --away` (access-set
+read it). Not yet deployed to githost.ai; once it is, it's tried there on the owners page and the last
+owner's refusal before #278 closes. settings-pages makes the pages, on a branch that rebases onto it. The API and its limits are in `docs/api/accounts.md`, "Organizations
 with no owner".
 
 ## What was wrong
@@ -34,11 +34,37 @@ said nothing about what it left behind.
 - **Two administrators naming an owner at once:** the write refuses unless the owners are exactly those asked
   about.
 
+## What an organization's owners cost
+Each use reads at most 100 owners (`OwnersSql.selectOwnerIds`, lowest id first: `MAX_LOOKUP`, as many as
+the directory judges at once), so no use grows with an organization's owners. The rows gate wanted them
+declared, and with a whole read there was no number to declare. Measured with 150 owners
+(tenant-domain.test, "reads and writes no more rows for an organization with many owners"):
+
+| Use | Read | Written | Declared |
+|---|---|---|---|
+| `PUT /reach/owners/:accountId` | 246 | 29 | 250 / 30 |
+| `POST /reach/owners/tell` | 112 | 1 | 115 / 2 |
+| message `reach/owners` | 111 | 2 | 115 / 2 |
+
+What it moves, only with more than 100 owners (the comment beside the limit says the same):
+- Leaving or demotion may be refused as "last owner" while an owner past the 100th can act. That refuses,
+  so it's safe.
+- An administrator's naming is judged by those 100, as the directory already judged.
+- The directory's copy lists 100, so a revoke of an owner past them doesn't name that organization.
+  An organization with that many owners is never left with one.
+
+## Landing it
+- The first try failed on the rows gate above, and on main's own collab fixture (`reacted`, work-pages'),
+  which they fixed on main too. The two copies then met as a duplicate key, and mine went.
+- Then main moved through eight tries of land.ts, and then conflicted on auth's grant imports and two
+  parity line numbers. Merged by hand (both imports kept; main's line numbers, which land.ts repoints).
+
 ## Assumed, not checked
 - That every organization's Tenant wakes within a day on githost.ai. It's from the code (`reach/logins`
   queues its own next run). The built-in `acceptance` organization is left out: it's the instance's own.
 - An organization whose Tenant was never made would keep `complete` false for good. I know of none.
 
 ## Left to do
-- Telling an organization's members that an administrator named an owner. access-set asked for it; it's a new
-  notice to everyone there, so I've proposed an issue of its own.
+- Try it on githost.ai once deployed: the owners page, and the refusal when the last owner would leave.
+  Then close #278.
+- Telling an organization's members that an administrator named an owner: githost/githost#296.
