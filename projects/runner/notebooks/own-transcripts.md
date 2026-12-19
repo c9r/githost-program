@@ -291,6 +291,8 @@ Assumed, for the next run to show: every line that leaves has a `timestamp`; wha
 that never leave; a compaction doesn't write older lines again. If either is wrong a transcript is held that needn't be, and nothing leaves that shouldn't.
 A fork made within a minute of what it copies is caught only by `derived-from`.
 
+**Deleting for good (#242), as reviewed by access-set and transcript-guard, 2026-12-19.** It takes the transcript, meaning every part and the whole, out of R2 after the grace period, and nothing else. The session's brief and the messages sent to it stay: they belong to the people who wrote them, and the chain reads them anyway (product-head). The confirmation says so before the press. Delete is `requireReader`, then a person, so nobody deletes what they can't read. The asked person's exception holds only for an organization's agent (its chain ends in someone other than its owner), and an agent without a chain is never one. Reads that refuse a deleted transcript: the page read and the whole download, both 410 after the reader check. Merging and assembling the whole stop on their own. No export or index holds transcript text.
+
 ## Gaps, said as gaps
 
 - **A known limit, unless the real run's lines say who wrote them:** the same conversation open twice at once, the
