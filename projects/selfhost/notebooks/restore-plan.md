@@ -576,3 +576,11 @@ the second account, restored from the copy alone.
 **When it can't run on Cloudflare.** A githost restore needs a githost, so it runs on Cloudflare. The case outside it
 is getting at the code when no githost can run at all: a backup's packs are plain git packs, so a repository can be
 cloned from them by hand. That isn't a restore, and it doesn't need building.
+
+**Decided later the same night (selfhost-lead, with lead):**
+- **No restore of a live instance from a computer.** One way back, the Container, so that's the one tested. The
+  script stays only as the Container's code, run as a local process where no Container runs (tests, local
+  development), and for a builder's local copy onto their own local githost. The docs stop offering the rest.
+- **The acceptance interface's own accounts and repositories don't come back** (27 accounts and 21 repositories in
+  the 12-19 backup). They're its test fixtures, and a new instance's interface makes its own. A restore counts them as
+  left out, with the reason, not as failures. "Every account and repository" means everyone else's.
