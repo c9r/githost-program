@@ -70,17 +70,29 @@ await part("a project, shown and marked seen, with no session", async () => {
   const next = await show();
   check("a later change is new, and only that", next?.changed?.length === 1, next?.changed);
 });
-await part("disconnect, as a person does it", async () => {
-  // Settings › Connections: End…, then Yes, end it. An app asking OAuth's revocation (RFC 7009) is tried
-  // too, and only said: githost advertises no revocation endpoint.
-  const app = await fetch(`${B}/oauth/revoke`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: refresh || access, client_id: `${base}/client.json` }) });
-  say("  the app's own revoke:", app.status);
+// END=person ends the connection as its person does, in Settings › Connections; otherwise the app gives back
+// its own token (OAuth's revocation, RFC 7009, githost/githost#299).
+const byApp = process.env.END !== "person";
+await part(byApp ? "disconnect, as the app does it" : "disconnect, as a person does it", async () => {
   const works = async () => (await fetch(`${B}/mcp`, { method: "POST", headers: { authorization: `Bearer ${access}`, "content-type": "application/json", accept: "application/json, text/event-stream" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }) })).status;
-  say("  its token after that:", await works());
   const cookie = `githost_session=${tokenOf("ines")}`;
-  const list = await (await fetch(`${B}/settings/connections`, { headers: { cookie } })).text();
   // This run's connection, by the host its client is served from: other runs may have left their own.
   const host = new URL(base).host;
+  const listed = async () => (await (await fetch(`${B}/settings/connections`, { headers: { cookie } })).text()).includes(host);
+  if (byApp) {
+    const meta = await (await fetch(`${B}/.well-known/oauth-authorization-server`)).json();
+    check("the metadata names a revocation_endpoint", typeof meta.revocation_endpoint === "string", meta.revocation_endpoint);
+    const revoke = (token: string) => fetch(meta.revocation_endpoint ?? `${B}/oauth/revoke`, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token, client_id: `${base}/client.json` }) });
+    check("a token it never had answers 200", (await revoke("not-a-token")).status === 200);
+    check("listed before", await listed());
+    const app = await revoke(refresh || access);
+    check(`giving back its ${refresh ? "refresh" : "access"} token answers 200`, app.status === 200, app.status);
+    check("the access token no longer works", (await works()) === 401);
+    check("and this run's connection is gone from the list", !(await listed()));
+    check("giving it back again answers 200", (await revoke(refresh || access)).status === 200);
+    return;
+  }
+  const list = await (await fetch(`${B}/settings/connections`, { headers: { cookie } })).text();
   const at = list.indexOf(host);
   const id = /[?&]confirm=revoke&amp;id=([^"&]+)/.exec(list.slice(at))?.[1] ?? /[?&]id=([^"&]+)/.exec(list.slice(at))?.[1];
   check("Settings › Connections lists the app, with End…", at >= 0 && id !== undefined, at < 0 ? "not listed" : undefined);
@@ -88,8 +100,7 @@ await part("disconnect, as a person does it", async () => {
   const end = await fetch(`${B}/settings/connections`, { method: "POST", redirect: "manual", headers: { cookie, origin: B, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "revoke", id: decodeURIComponent(id) }) });
   say("  ended:", end.status, decodeURIComponent(end.headers.get("location") ?? "").replaceAll("+", " "));
   check("the app's token no longer works", (await works()) === 401);
-  const again = await (await fetch(`${B}/settings/connections`, { headers: { cookie } })).text();
-  check("and this run's connection is gone from the list", !again.includes(host));
+  check("and this run's connection is gone from the list", !(await listed()));
 });
 server.close();
 done();
