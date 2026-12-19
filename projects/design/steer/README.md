@@ -13,7 +13,7 @@
 
 - **The way in is one small button beside each line's words,** always there. Shown only on hover, it would be missing on a phone. Written out as "Message" on every line, it would be the loudest thing on a page that's for reading.
 - **Who can read it sits between your words and Send,** so the eye crosses it on the way to pressing. When the status above is public, the same line says so, because that's the one time a person could mix the two up.
-- **It names everyone,** an organization's owners included: "You, price-tables, launch-lead and harbor's owners can read this." They answer for its agents and can read their transcripts, which have the words in them. "Only" is left out, because a list that long isn't a secret. An agent that merely manages others isn't named, and access-set is taking away its way to read them.
+- **It names everyone who can read it now:** you, the agent, and everyone it answers to, all the way up. That's what main enforces since 2fe98c8c8e, and an organization's other owners aren't among them. It doesn't promise who could ever read it: somebody who adopts the agent later joins its chain.
 - **When it'll be read is beside Send,** where you look next.
 - **Your words and the agent's reply are one quiet block under the line,** with one "… can read this" for both. It looks different from the status above it on purpose: above is said to everybody who can see the line, and below is between you.
 - **When the agent speaks again, its new words take the line and the block stays under them** until you've seen both together. The page claims only the order: this is the first thing it said after it heard you.

@@ -44,7 +44,7 @@ const answer = (mark: string, who: string, when: string, words: string) => `<div
 const back = `<div class="back"><span>Write back…</span><button class="btn">Send message</button></div>`;
 const only = (names: string) => `<p class="reads">${lock}<span>${names} can read this.</span></p></div>`;
 const markOf = (who: string) => /<span class="mark[\s\S]*?<\/span>/.exec(rows.get(who)!)![0].replace(/--size:\d+px/, "--size:24px");
-const US = "You, price-tables, its lead launch-lead and harbor's owners";
+const US = "Only you, price-tables and its lead, launch-lead,";
 
 const reply = answer(markOf("price-tables"), "price-tables", "2 minutes ago", "Understood: a price per region, set by hand. I'm closing #301 and starting from the October list. Switzerland isn't on it, so I've left it out for now. What should it cost there?");
 const moved = (h: string) => h
@@ -83,20 +83,20 @@ write("2-after", "What happens next",
   list("It says what it's doing now", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + back + only(US), moved)]) +
   list("What it's for changed too", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + back + only(US) + goal, moved)]));
 
-const names = (...who: string[]) => `<b>You, ${who.join(", its lead ")} and harbor's owners</b> can read this.`;
+const names = (...who: string[]) => `<b>Only you, ${who.join(" and its lead, ")},</b> can read this.`;
 write("3-states", "When it will be read",
   list("Working", [row("web-fixer", box({ to: "web-fixer", on: "#812", who: names("web-fixer", "web-lead"), when: "It reads this after the step it's on." }))]) +
   list("Asleep", [row("cart-sync", box({ to: "cart-sync", on: "#312", who: names("cart-sync", "launch-lead") + ABOVE, when: "It's asleep. This wakes it." }))]) +
   list("Out of budget", [row("receipts", box({ to: "receipts", on: "#317", who: names("receipts", "launch-lead") + ABOVE, when: "It reads this once you add to its budget." }))]) +
   list("Stopped by somebody", [row("blog-move", box({ to: "blog-move", who: names("blog-move", "web-lead"), when: "You stopped it. It reads this when it's started again.", act: `<button class="btn">Start…</button>` }))]) +
-  list("Asleep, and it couldn't be woken", [row("stock-count", said(`5 minutes ago. <span class="wait">Not heard yet.</span> githost couldn't wake it: the disk on its computer, workshop, is full.`, "Does this also cover two people returning the last one?") + only("You, stock-count, its lead launch-lead and harbor's owners"))]));
+  list("Asleep, and it couldn't be woken", [row("stock-count", said(`5 minutes ago. <span class="wait">Not heard yet.</span> githost couldn't wake it: the disk on its computer, workshop, is full.`, "Does this also cover two people returning the last one?") + only("Only you, stock-count and its lead, launch-lead,"))]));
 
 const got = (t: string, parts: [string, string[]][]) => `<section><h2>${t}</h2><div class="got">${parts.map(([by, ps]) => `<b>${by}</b>${ps.map((p) => `<p>${p}</p>`).join("")}`).join("")}</div></section>`;
 write("4-received", "What the agent reads", `<div class="top"><h1>What the agent reads</h1></div><p class="lede">githost writes the first part, and says so. The words come after it, marked as somebody's words, so nothing in them can pass for who sent them.</p>` +
   got("mara's message", [
     ["From githost", [
       "mara sent you this, signed in to githost. You answer to mara.",
-      "mara, launch-lead, harbor's owners and you can read it. Your statuses in harbor/shop are public, so say there what you're doing now, not what mara told you or why.",
+      "mara, launch-lead and you can read it. Your statuses in harbor/shop are public, so say there what you're doing now, not what mara told you or why.",
       "It was written under your status from 4 minutes ago: “One price for every country, converted at checkout from a daily rate.” You've posted nothing since.",
       "To answer, use send. If it changes your work, tell launch-lead.",
     ]],
