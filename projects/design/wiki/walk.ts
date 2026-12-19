@@ -175,13 +175,13 @@ for (const theme of ["light", "dark"] as const)
       await reader.waitForURL(/\/wiki$/, T);
       must((await controls.count()) === 0, `${v} a reader's Home offers no Edit and no New page`);
       await shot("10-reader-home", reader);
+      await reader.locator("main a", { hasText: "Glossary" }).first().click();
+      await reader.waitForURL(/\/wiki\/Glossary$/, T);
+      must((await reader.locator("main").innerText()).includes("Not written yet") && (await controls.count()) === 0, `${v} a reader's link to a page nobody has written says so`);
       await reader.goto(`${wiki}/Architecture/_history`);
       await reader.locator(".wk-msg").first().click();
       await reader.waitForURL(/\/_compare\//, T);
       must((await reader.getByRole("button", { name: "Undo this edit" }).count()) === 0 && (await reader.locator(".wk-diff").count()) === 1, `${v} a reader sees what an edit changed, with no Undo`);
-      await reader.locator("main a", { hasText: "Glossary" }).first().click();
-      await reader.waitForURL(/\/wiki\/Glossary$/, T);
-      must((await reader.locator("main").innerText()).includes("Not written yet") && (await controls.count()) === 0, `${v} a reader's link to a page nobody has written says so`);
       await reader.goto(`${wiki}/Architecture`);
       must((await reader.locator("main").innerText()).includes("ines wrote this line") && (await controls.count()) === 0, `${v} a reader reads Architecture, with nothing to edit it`);
       await reader.goto(`${wiki}/Not-Written`);

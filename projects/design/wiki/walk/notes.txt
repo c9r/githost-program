@@ -8,8 +8,17 @@ ok   light.390 the overlap says: rhea saved this page while you were writing, an
 ok   light.390 the editor still has what ines wrote
 ok   light.390 saving again after the overlap keeps what ines wrote
 ok   light.390 a new page saves at /geo/atlas/wiki/Walk-light-390
+ok   light.390 History lists its edits, newest first, with who made each
+ok   light.390 an edit opens as what it took out and put in
+ok   light.390 undoing it takes it out of the page
+ok   light.390 the page as it was reads with the edit in it
+ok   light.390 going back to that version makes the page what it was
+ok   light.390 two versions compare
+ok   light.390 the wiki's recent edits are listed
+ok   light.390 every page is listed
 ok   light.390 a reader's Home offers no Edit and no New page
 ok   light.390 a reader's link to a page nobody has written says so
+ok   light.390 a reader sees what an edit changed, with no Undo
 ok   light.390 a reader reads Architecture, with nothing to edit it
 ok   light.390 a page not written offers a reader no way to start it
 ok   light.390 the editor's address takes a reader to the page
@@ -23,8 +32,17 @@ ok   light.1440 the overlap says: rhea saved this page while you were writing, a
 ok   light.1440 the editor still has what ines wrote
 ok   light.1440 saving again after the overlap keeps what ines wrote
 ok   light.1440 a new page saves at /geo/atlas/wiki/Walk-light-1440
+ok   light.1440 History lists its edits, newest first, with who made each
+ok   light.1440 an edit opens as what it took out and put in
+ok   light.1440 undoing it takes it out of the page
+ok   light.1440 the page as it was reads with the edit in it
+ok   light.1440 going back to that version makes the page what it was
+ok   light.1440 two versions compare
+ok   light.1440 the wiki's recent edits are listed
+ok   light.1440 every page is listed
 ok   light.1440 a reader's Home offers no Edit and no New page
 ok   light.1440 a reader's link to a page nobody has written says so
+ok   light.1440 a reader sees what an edit changed, with no Undo
 ok   light.1440 a reader reads Architecture, with nothing to edit it
 ok   light.1440 a page not written offers a reader no way to start it
 ok   light.1440 the editor's address takes a reader to the page
@@ -38,8 +56,17 @@ ok   dark.390 the overlap says: rhea saved this page while you were writing, and
 ok   dark.390 the editor still has what ines wrote
 ok   dark.390 saving again after the overlap keeps what ines wrote
 ok   dark.390 a new page saves at /geo/atlas/wiki/Walk-dark-390
+ok   dark.390 History lists its edits, newest first, with who made each
+ok   dark.390 an edit opens as what it took out and put in
+ok   dark.390 undoing it takes it out of the page
+ok   dark.390 the page as it was reads with the edit in it
+ok   dark.390 going back to that version makes the page what it was
+ok   dark.390 two versions compare
+ok   dark.390 the wiki's recent edits are listed
+ok   dark.390 every page is listed
 ok   dark.390 a reader's Home offers no Edit and no New page
 ok   dark.390 a reader's link to a page nobody has written says so
+ok   dark.390 a reader sees what an edit changed, with no Undo
 ok   dark.390 a reader reads Architecture, with nothing to edit it
 ok   dark.390 a page not written offers a reader no way to start it
 ok   dark.390 the editor's address takes a reader to the page
@@ -53,8 +80,17 @@ ok   dark.1440 the overlap says: rhea saved this page while you were writing, an
 ok   dark.1440 the editor still has what ines wrote
 ok   dark.1440 saving again after the overlap keeps what ines wrote
 ok   dark.1440 a new page saves at /geo/atlas/wiki/Walk-dark-1440
+ok   dark.1440 History lists its edits, newest first, with who made each
+ok   dark.1440 an edit opens as what it took out and put in
+ok   dark.1440 undoing it takes it out of the page
+ok   dark.1440 the page as it was reads with the edit in it
+ok   dark.1440 going back to that version makes the page what it was
+ok   dark.1440 two versions compare
+ok   dark.1440 the wiki's recent edits are listed
+ok   dark.1440 every page is listed
 ok   dark.1440 a reader's Home offers no Edit and no New page
 ok   dark.1440 a reader's link to a page nobody has written says so
+ok   dark.1440 a reader sees what an edit changed, with no Undo
 ok   dark.1440 a reader reads Architecture, with nothing to edit it
 ok   dark.1440 a page not written offers a reader no way to start it
 ok   dark.1440 the editor's address takes a reader to the page
