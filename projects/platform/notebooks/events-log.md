@@ -221,6 +221,13 @@ index by time, so the cost grew with the feed, and a migration that throws leave
 Now the migration notes the feed's last seq, and `landed/fill` messages count back from there, 500 events each, until a
 page is older than nine days. A page that fails is the queue's to retry, and reads say `partial` until it's done.
 
+Timed on GitHub's machines on a feed of 300,000 events, all of them inside the nine days and 120,000 of them landings, far
+more than any account has: the migration took under a millisecond, a page 58 ms on average and 122 ms at worst, and all
+601 pages 35 s, between which the account answers as usual. A test makes a page fail, and the account still answers.
+
+**A blocker's hint names people by id** (`fix/blockers-name-who`). The merge gate runs in the Repo, which holds no logins,
+so its hints had lost who reported a check and who owns the code. The blocker carries ids, and the API and MCP add logins.
+
 **Home's stops and spend are on main** (ce17401d4a), so `home-landed` now holds the route for what was merged as well.
 
 **A git clean-up replaced this clone's shared pack with private copies of 2.8 GB.** `gc.auto 0` and a `.keep` beside the
