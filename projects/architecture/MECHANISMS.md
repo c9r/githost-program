@@ -1375,6 +1375,27 @@ outside and shares nothing with it: a scheduled workflow on GitHub that opens an
 the instance answers again (`docs/selfhost/watch.md`). It reads the instance as any client does and stores nothing in it. If
 githost's own pages ever show an incident, that's GitHub's announcement banner, set by an administrator.
 
+**Per-address limits: one for each kind of thing a stranger does.** A limit per address is there to stop one client from
+making githost do a lot of work. It isn't there to count people: phones behind a carrier's shared IPv4, offices and
+universities put many readers behind one address. So each kind of signed-out traffic has its own count, sized for a crowd
+behind one address, and spending one never spends another. IPv4 is counted by the whole address and IPv6 by its /64, using
+one keying function (`@githost/lib/client-ip`) everywhere. None of these writes a row. Each is one limiter call per
+request, as today.
+- **Anonymous API and MCP calls, and credentials that don't verify:** AnonLimiter, 60 a minute. That's the limit the API's
+  headers state, and already looser than GitHub's anonymous 60 an hour. A cookie or token that doesn't verify costs auth a
+  verify, so a spray of random ones is what this count sheds.
+- **Signed-out page views** (a repository's pages, profiles, Projects, the sign-in pages): **PageLimiter, 600 a minute**.
+  Someone reading makes up to about ten page views a minute, so 600 is about sixty people reading through one address at
+  once, or a class of a few hundred opening the same link. One address at 10 pages a second costs a Repo object little: each
+  render is held to its page's own read ceiling, and the 5-second shared copy answers most of them. A flood from many
+  addresses isn't this limit's job; Cloudflare's own protection handles it.
+- **Already apart:** raw files (RawLimiter, 600 a minute), the Agents page's refresh (NowLimiter, 600 a minute), and
+  anonymous git (its own counts).
+- A refusal says the address is shared and that signing in gives the reader a limit of their own.
+- **What would change it:** refusals are counted by limiter in the request log. If a shared address is refused while its
+  people are only reading, raise the count. If that isn't enough, charge only the views the shared copy didn't answer.
+  That needs the default entry to know whether a forward rendered, and it doesn't know that today.
+
 **Who uses it, and the cases:** whoever answers for an instance (one line: version, newest verified backup, last deploy);
 every Worker reading settings; everyone else when it fails. Cases: a setting changed (applies at once); a deploy with old
 and new code side by side (ARCHITECTURE.md); a backup failing; a restore.
