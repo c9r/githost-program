@@ -550,6 +550,26 @@ the team's runner, with Chrome screenshots kept in the run's `web-logs` artifact
 - **The workflow** ran and failed: the local runner's job sandbox has no network, so `curl` to the API can't work there.
   A job's writes to issue files need another way to try them (a runner with network, or githost.ai).
 - Lessons for the script: wait for the engine before the first write (the web answers 15 s before it does), and run
+
+Landed 2026-12-19: the bot (main 4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files
+(27aa6caac5), and RulesHere drawing nothing when its read fails (7741f16fd4, from repo-actions' walk: an island that
+throws draws the whole error page, a second `<main>`, into the sidebar). Closed githost/githost#27 and #119.
+#114 stays open: no agent can sign in to the website, so the panel on githost.ai is unseen. What an agent can see is
+GET …/push-hooks, which lists githost/program's two starting hooks.
+
+- **Refused start, on githost.ai** (hk-attack-1 #170, put in place by hooks-lead): "didn't start githost/scout:
+  githost/hooks-lead, who put the mod in place, couldn't start githost/scout by hand, …". The first try showed that
+  `permissions: { issues: "write" }` alone can't comment on an issue file: it needs `contents: write`. The run says so.
+- **Fork, on a serve:** nell, with read only (an admin-made user signed in by link, and the invitation accepted),
+  forked, changed register.ts and opened a pull request. Her direct write was 403, and nothing from the fork ran
+  until mara merged it. Then "mara answers for it". Not tried on githost.ai: no account there without write.
+- **Other refusals seen:** an agent's grant without `workflows: write` can't change register.ts (403), and a start
+  for an agent already running is refused, saying so.
+- **A change undone within one record pass raises no events** (githost/githost#304, platform's): the engine's `history`
+  walks only files whose net content changed, so a label taken off and put back in two quick commits gives neither
+  event. Seen on githost.ai (hk-attack-1 #169) and on a serve.
+- Agents can't sign in to the website with a token (hooks-lead's too is refused), so a signed-in island can only be
+  checked on a serve until product-head's "an agent opens the website as itself" lands.
   the script from outside the checkout so a rollback doesn't remove it.
 6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
