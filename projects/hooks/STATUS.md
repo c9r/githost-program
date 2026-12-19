@@ -90,8 +90,9 @@ No row is done until it has been used on a running githost and the row says so.
   agent tells the directory its new person at once, and the server half of githost/githost#287, so a person's own
   session gets only what their own agents wrote or did. Their lines name subjects by number rather than title, carry file
   paths only on the person's own repositories, and the rest is counted and left unread on githost. The plugin half
-  (the line in each session, the words beside the next prompt) passed a real Claude Code run and is landing
-  (projects/hooks/notebooks/person-session.md). githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  (the line in each session, the words beside the next prompt) is on main at ebf9136472, after a real Claude
+  Code run (the question passed on in 5 of 5). It's not yet seen on githost.ai, where `waiting_delivery` comes
+  with the next deploy (projects/hooks/notebooks/person-session.md). githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in

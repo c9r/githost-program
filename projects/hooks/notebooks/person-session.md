@@ -4,7 +4,7 @@ hooks-goal, begun 2026-12-18. The issue says how it should work. This is the pla
 
 ## Where it stands
 
-Server half on githost main (2026-12-19); the plugin half on a branch, being tried.
+Both halves on githost main (2026-12-19): the plugin half at ebf9136472. The server half is live on githost.ai (1e154c6189); `waiting_delivery` and the plugin's line come with the next deploy. Until then, against githost.ai, the line is quietly absent (Desk.look swallows the unknown tool) and the words still come beside the prompt.
 - **On main at ce9a2a2568:** for a reader who isn't an agent, `namedDelivery` (packages/rest/src/notifications.ts)
   asks the directory on the primary which of the delivery's senders answer to them now (`answeringToQuery`, beside
   `answersFor`), by the ids the Inbox stored. A line is kept only when its actor and every author it quotes are their
@@ -15,7 +15,7 @@ Server half on githost main (2026-12-19); the plugin half on a branch, being tri
   Ack no longer marks a person's message read (slots-ops.ts `ack`): it waits until they open it. Reviewed by
   access-set and hooks-lead, who found the title and path routes.
 - **On main at aa779187d9, live:** adopting tells the directory who the agent answers to before it answers.
-- **Plugin half, on branch `feat/287-plugin-person` (2026-12-19), not yet landed.** In a session githost has
+- **Plugin half, on main at ebf9136472.** In a session githost has
   said is a person's (`session` answers `agent: false`, or the connection has no `session` tool), the plugin:
   - reads `waiting_delivery` every 20 s and pins `$.ui.status`: "githost: ada/price-tables wrote to you; Claude
     reads it with your next prompt · 2 more for you on githost, in your notifications". Unread, the line stays;
@@ -112,3 +112,15 @@ to see which test.
 - With the person's own token: what reaches the session is with hooks-lead, and goes here once it's fixed and live.
 - Neither the person's profile page nor `/agents` shows the messages; `/inbox` is 404. They're in the notifications API.
 - Not tried: Claude Code's own sign-in, and how the log line is drawn.
+
+## Landing it (2026-12-19)
+
+- fb307262fc (the server half) imported `primary` from `@githost/directory/d1` in packages/rest, which the
+  one-writer rule forbids, and turned main's config check red for every change reaching packages/rest. Fixed
+  at f97b2fe73e: a named read, `answeringTo`, in read.ts. read.ts still exports `primary`, which runs any
+  query (older apps/api callers batch through it). githost/githost#305 makes the read handle accept only
+  branded reads (architect's spec, floor-schema's work).
+- Both landings went in as plain fast-forwards. land.ts --away failed only on main's own web reds
+  (project-tools' settings subrequests, and access-set's agent and runner create checks); the rest passed.
+- Next: once the deploy carrying ebf9136472 is live, someone signed in as themselves (owner or agent-programs)
+  looks at the line and the words on githost.ai, with an agent of theirs writing to them.
