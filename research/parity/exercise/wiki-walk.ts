@@ -392,10 +392,58 @@ export default async function walk(w: any): Promise<void> {
     }
   });
 
+  await part("a title that's too long", async () => {
+    await go(mara, `${W}/_new`);
+    await mara.fill("input[name=name]", "Far too long a title ".repeat(15).trim());
+    await mara.fill("#wk-body", "Words worth keeping.\n");
+    await mara.locator(SAVE).first().click();
+    await mara.waitForLoadState("load");
+    // The form may stop it in the browser or on the server; either way it says so and keeps the words.
+    await mara.waitForTimeout(1500);
+    const says = await text(mara, "main");
+    const kept = (await mara.locator("#wk-body").count()) === 1 ? [await mara.inputValue("input[name=name]"), await mara.inputValue("#wk-body")] : [];
+    check("long title: refused, saying why", /too long/i.test(says), { at: mara.url().replace(base, "").slice(0, 80), says: says.slice(0, 300) });
+    check("long title: the title and the text are kept", (kept[0] ?? "").startsWith("Far too long") && (kept[1] ?? "").includes("worth keeping"), kept.map((k) => k.slice(0, 60)));
+    await w.shot("wiki-long-title");
+  });
+
+  await part("search", async () => {
+    const hits = (p: any) => p.locator(".sr-title a").allInnerTexts();
+    await go(mara, `${W}/_new`);
+    await mara.fill("input[name=name]", "Night Shift");
+    await mara.fill("#wk-body", "Bring a lantern.\n");
+    await press(mara, SAVE);
+    const saved = Date.now();
+    await go(mara, W);
+    await mara.locator('form.docs-search input[name=q]:visible').fill("lantern");
+    await Promise.all([mara.waitForNavigation({ waitUntil: "load" }), mara.keyboard.press("Enter")]);
+    const at = mara.url().replace(base, "");
+    const first = { hits: await hits(mara), says: (await text(mara, ".sr-sheet")).slice(0, 400) };
+    await w.shot("wiki-search-just-saved");
+    check("search: a page not found yet is said to be missing, not silently absent", first.hits.includes("Night Shift") || /incomplete|not ready/i.test(first.says), { at, ...first });
+    let found = first.hits.includes("Night Shift");
+    while (!found && Date.now() - saved < 90_000) {
+      await mara.waitForTimeout(3000);
+      await mara.reload();
+      found = (await hits(mara)).includes("Night Shift");
+    }
+    check("search: the page just saved is found", found, { seconds: Math.round((Date.now() - saved) / 1000), says: (await text(mara, ".sr-sheet")).slice(0, 300) });
+    await go(mara, `/${R}/search?type=wiki&q=stove`);
+    const one = await hits(mara);
+    check("search: a word in one page finds that page only", one.length === 1 && one[0] === "Packing List", one);
+    await w.shot("wiki-search");
+    const opened = await press(mara, ".sr-title a");
+    check("search: and opens it", opened.startsWith(`${W}/Packing-List`), opened);
+    await go(visitor, `/${R}/search?type=wiki&q=stove`);
+    check("search: while the repository is public, a visitor finds it too", (await hits(visitor)).includes("Packing List"));
+    await go(mara, `/${R}/search?type=wiki&q=zzzznothing`);
+    check("search: nothing found says so", (await hits(mara)).length === 0, (await text(mara, ".sr-sheet")).slice(0, 300));
+  });
+
   await part("phone", async () => {
     const one = (await edits())[0]!.href;
     await mara.setViewportSize({ width: 390, height: 844 });
-    for (const [name, path] of [["read", W], ["edit", `${W}/Home/_edit`], ["history", `${W}/Home/_history`], ["change", one], ["recent", `${W}/_history`], ["pages", `${W}/_pages`]] as const) {
+    for (const [name, path] of [["read", W], ["edit", `${W}/Home/_edit`], ["history", `${W}/Home/_history`], ["change", one], ["recent", `${W}/_history`], ["pages", `${W}/_pages`], ["search", `/${R}/search?type=wiki&q=stove`]] as const) {
       await go(mara, path);
       const wide = await mara.evaluate(() => (globalThis as any).document.documentElement.scrollWidth);
       check(`phone: ${name} fits 390`, wide <= 390, wide);
@@ -412,5 +460,34 @@ export default async function walk(w: any): Promise<void> {
     const says = await text(visitor, "body");
     check("private: a visitor gets none of it", gone.every((s) => s === 404) && !says.includes("gamma"), gone);
     check("private: a reader of the repository still reads it", (await go(teo, W)).status === 200);
+    if (w.skip?.includes("search")) return;
+
+    // Search, for someone signed in who can no longer read it, and for a visitor. "Tent" is on the same
+    // line as the word searched for, so it's the page leaking, never the query repeated back.
+    await rest("DELETE", `/api/v3/repos/${R}/collaborators/${names.reader}`);
+    const open = `${names.owner}/${R.split("/")[1]}-open`;
+    await rest("POST", "/api/v3/user/repos", { name: open.split("/")[1], private: false, auto_init: true });
+    const named = encodeURIComponent(`repo:${R}.wiki stove`);
+    const ways = [
+      `/${R}/search?type=wiki&q=stove`,
+      ...["wiki", "code"].map((type) => `/${open}/search?type=${type}&q=${named}`),
+      `/search?type=code&q=${named}`,
+      `/search?type=code&q=stove`,
+    ];
+    const reach = async (p: any) => {
+      const out: { way: string; status: number; leaks: boolean }[] = [];
+      for (const way of ways) {
+        const { status } = await go(p, way);
+        const html: string = await p.content();
+        out.push({ way, status, leaks: /\bTent\b/.test(html) || html.includes("Packing-List") });
+      }
+      return out;
+    };
+    const owners = await reach(mara);
+    check("private search: its owner still finds it (so the next two checks mean something)", owners[0]!.leaks, owners);
+    for (const [who, p] of [["someone who can't read it", teo], ["a visitor", visitor]] as const) {
+      const got = await reach(p);
+      check(`private search: ${who} gets nothing, however it's named`, got.every((g) => !g.leaks), got);
+    }
   });
 }
