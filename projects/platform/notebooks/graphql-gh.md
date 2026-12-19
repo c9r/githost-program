@@ -1,5 +1,19 @@
 # graphql-gh: gh's commands against githost
 
+## Where it stands (2026-12-19)
+
+**On githost main and used live on githost.ai** (f44d1535a1): issue dependencies (REST, GraphQL, MCP, timeline,
+webhooks, page), loops refused (`de6f22b746`), ids unique across githost and GraphQL's sub-issue mutations
+(githost/githost#206 part 1, `37d8c7cee3`). Checked live with gh 2.107, REST, GraphQL, MCP and the page; the link
+githost/githost#187 blocked by #206 was made there and stays (it's true).
+**On main, not yet used live:** `gh pr view --json commits` (`b746b627a2`); unlanded-gateway runs it on the next
+shared build.
+**Not built:** links between issues in two repositories (githost/githost#206's point, then #187). The design and
+access-set's decisions are below; the build plan is "Build plan for links across repositories".
+**Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
+test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
+`--json commits`.
+
 Goal: `gh repo list`, `gh release list/view`, `gh label list`, `gh pr view`, `gh pr status`, `gh search --owner`
 and `gh repo create/edit` for an org or an agent's owner succeed against a running githost, walked with real gh,
 within MECHANISMS.md's budgets, and parity-audit's rows say so.
@@ -312,3 +326,33 @@ What links across repositories has to change. Line numbers are as of that commit
 ports.ts crossRefsPort with a service seal, 404 taken as gone) for telling the other repository; and for "which of
 these can this reader open", `ReadsClient.readable` (≤100, the reader's role per repository) in the API worker, or the
 Inbox's `readableAmong` → `tenant.roles` (one call per Tenant; one owner is one Tenant).
+
+## Build plan for links across repositories (githost/githost#206, then #187), 2026-12-19
+
+Not started. Follows the design and access-set's decisions above, and the map of "one repository" assumptions.
+
+1. **Storage, each side keeps its end.** Sub-issue's repository: `issues.parent_repo INTEGER` (null = this
+   repository) beside `parent`. Parent's repository: a table of its sub-issues elsewhere, `(parent, repo_id, number,
+   position, closed)`. Ordering: one position space per parent across `issues.sub_position` and this table, so move
+   and list keep a single order (renumber both on a move; bounded by MAX_SUB_ISSUES). Counts `sub_total`,
+   `sub_closed` keep this repository's own only (access-set); the rest is added per reader when read.
+   Dependencies the same way for #187: `issue_dependencies` gains the other side's `repo_id`, null for here.
+2. **Write, two calls in order** from the API worker (REST, GraphQL, MCP alike, one ops function): the sub-issue's
+   Repo takes the parent (refuses: has one, pull request, no triage), then the parent's Repo adds the row; if the
+   second fails, the first is undone, retried from the sub-issue's queue. Same owner checked through
+   `ReadsClient.readable` (one call, gives the owner and the caller's role). REST's cost grows from 3 to ~5; GraphQL's
+   `changeSubIssues` from 2 to ~4: re-check GRAPHQL_SUBREQUESTS and MCP's 7.
+3. **Reads per reader.** The family read returns other repositories' links as ids and open/closed only; the API
+   worker asks `readable` once for the distinct repository ids (≤100) and drops what the reader can't open, silently;
+   titles of the rest come from one more read each repository, so cap distinct other repositories per read (say 5)
+   and say past that "n more in repositories you can't list here" — decide with access-set.
+4. **Close/reopen** tells the other side through its queue, one message a link, ids and state only
+   (issues-xref.ts / crossRefsPort is the pattern; a 404 means gone).
+5. **Timeline:** events keep the other issue's repo id and number; judged per reader on read (shown named to
+   those who can open the other repository, not shown otherwise). **Webhooks:** only when the other repository is
+   public at send time.
+6. **Loops and depth** across repositories: each repository answers its own stretch; at most two crossings above
+   an issue, refused by rule name without naming what the caller can't open.
+7. **Tests** (access-set's list): each rule as a reader who can and can't open the other side; access lost between
+   two reads; a repository made private between link and webhook; queue messages and error logs carry no titles.
+8. access-set reads the branch before it lands.
