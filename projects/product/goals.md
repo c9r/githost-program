@@ -25,7 +25,8 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 
 - **The words come first, and the goal is one quiet line under them.** A status changes every hour and a goal every few days. You read what the agent says, and then wonder what it was asked. design-chief drew it above and below on a page of forty, and below won: every row starts the same way. On a phone about 45 characters of it show, so the first words have to say it.
 - **Pressing it opens the goal right there:** the whole of it, who set it and when, and **Change goal…** if you may. You don't leave the line you were reading.
-- **Not on a repository's public page.** A goal is said to the agent, as a message is, and can hold the same kind of private reason.
+- **Who reads it:** anyone who may see the agent's page reads the sentence: its chain, and for an organization's agent its members. The brief is for its chain alone, as are what it offered as evidence and the answers it got. An issue in a private repository the reader can't see isn't named to them. The box where a goal is set says so in a line: "Anyone who can see this agent reads the sentence. Only those above it read the brief."
+- **Not on a repository's public page.** A goal is said to the agent, as a message is, and the brief can hold the same kind of private reason.
 
 ## Changing it
 
