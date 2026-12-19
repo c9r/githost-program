@@ -112,6 +112,16 @@ function stop(why: string): never {
   }
 }
 
+/**
+ * Main's tip as this run last read it. A commit of its own and not origin/main: another fetch in the same clone
+ * moves that ref under a run, or holds its lock just when this one wants it.
+ */
+let main = "";
+function readMain(): void {
+  main = /^[0-9a-f]{40}/.exec(must("ls-remote", "origin", "refs/heads/main"))?.[0] ?? stop("githost has no main");
+  if (!git("cat-file", "-e", `${main}^{commit}`).ok) must("fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", "refs/heads/main");
+}
+
 /** The check running now, if any: a process group of its own, ended whole with this run. */
 let running: ChildProcess | undefined;
 function end(signal: "SIGTERM" | "SIGKILL"): void {
@@ -206,9 +216,9 @@ const pointersOnly = (ours: string, theirs: string): boolean => {
 /** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
 function mergeMain(): void {
   unmoved();
-  must("fetch", "-q", "origin", "main");
-  if (git("merge-base", "--is-ancestor", "origin/main", "HEAD").ok) return;
-  if (!git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, "origin/main").ok && !settled()) {
+  readMain();
+  if (git("merge-base", "--is-ancestor", main, "HEAD").ok) return;
+  if (!git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, main).ok && !settled()) {
     const list = must("diff", "--name-only", "--diff-filter=U");
     must("merge", "--abort");
     stop(`Main conflicts with your change; merge origin/main yourself, then run this again:\n  ${list.split("\n").join("\n  ")}`);
@@ -277,7 +287,7 @@ function dropLanded(): void {
   if (!there.ok) return console.log(`land: couldn't read ${name} on githost, so it's still there if you pushed it`);
   const tip = /^[0-9a-f]{40}/.exec(there.out)?.[0];
   if (tip === undefined) return;
-  if (!git("merge-base", "--is-ancestor", tip, "origin/main").ok)
+  if (!git("merge-base", "--is-ancestor", tip, main).ok)
     return console.log(`land: kept ${name} on githost: its tip, ${tip.slice(0, 9)}, isn't in what landed`);
   const gone = git("push", "-q", `--force-with-lease=${LANDS}:${tip}`, "origin", `:${LANDS}`);
   console.log(gone.ok ? `land: deleted ${name} on githost` : `land: kept ${name} on githost, which refused to delete it:\n${gone.out}`);
@@ -300,7 +310,7 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
 
 /** githost's check of the change on HEAD against main. */
 const checked = (...flags: string[]): Promise<boolean> =>
-  check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: "origin/main" });
+  check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
 /** The parts of the tree a change is in: a package, a crate, or a folder at the top. */
 const parts = (range: string): Set<string> =>
   new Set(
@@ -324,8 +334,7 @@ for (const [i, command] of chosen.filter((c) => c !== "none").entries())
 for (let i = 1; i <= TRIES; i++) {
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
-  // The main this change holds, and not origin/main, which anything else in this clone may have fetched since.
-  const before = must("merge-base", mine, "origin/main");
+  const before = main;
   if (!git("merge-base", "--is-ancestor", PIN, mine).ok) stop(`${mine.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
     console.log(`could land ${mine}`);
@@ -333,17 +342,16 @@ for (let i = 1; i <= TRIES; i++) {
   }
   orphaned();
   const pushed = git("push", "-q", "origin", `${mine}:refs/heads/main`);
-  must("fetch", "-q", "origin", "main");
+  readMain();
   // Said only of what main is seen to hold: a push git called fine is not yet a landing.
-  if (git("merge-base", "--is-ancestor", mine, "origin/main").ok) {
+  if (git("merge-base", "--is-ancestor", mine, main).ok) {
     console.log(`landed ${mine}`);
     dropLanded();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
   if (pushed.ok) stop(`githost took the push of ${mine}, but main doesn't hold it: look at main before running this again.`);
-  const now = must("rev-parse", "origin/main");
-  if (now === before) {
+  if (main === before) {
     // Main stood still, so githost refused it (a hook, a grant, a rule), or the connection dropped.
     if (!/unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out)) stop(`githost refused the push:\n${pushed.out}`);
     console.log(`land: the connection dropped; trying again:\n${pushed.out}`);
@@ -351,8 +359,8 @@ for (let i = 1; i <= TRIES; i++) {
     continue;
   }
   const ours = parts(`${before}...${mine}`);
-  const met = [...parts(`${before}..${now}`)].filter((p) => ours.has(p));
-  console.log(`land: main moved to ${now.slice(0, 9)}${met.length > 0 ? `, in ${met.join(", ")} too: checking again without the tests` : ", nowhere this change is"}`);
+  const met = [...parts(`${before}..${main}`)].filter((p) => ours.has(p));
+  console.log(`land: main moved to ${main.slice(0, 9)}${met.length > 0 ? `, in ${met.join(", ")} too: checking again without the tests` : ", nowhere this change is"}`);
   mergeMain();
   if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
   if (met.length > 0 && !(await checked("--no-tests"))) stop("With main's newest commits merged in, the check didn't pass; see above.");
