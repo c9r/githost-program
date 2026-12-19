@@ -284,3 +284,24 @@ Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes
     that stays the same (from `unheardAt`, not the time of sending).
 - **Renewing** starts a fresh session on the same runner. Reading suggests it helps when the session stopped listening and
   not when its runner is gone. Test both before the words promise it. On a person's own machine the words must differ.
+
+**Settled since (platform-head, delivery):**
+- A line that needs someone to act wakes the supervisor: ended unasked, couldn't start, wake refused, not getting messages.
+  To an agent it goes with the existing reason `delegated`, which is ready-for-you and settles in 2 seconds. `resumed` and
+  `waiting` stay `state_change`. A person's stay `account`. Nobody knows of a reason these were left not waking.
+- A lost machine should cost each supervisor one wake, however many reports were on it. Lines that settle together make one
+  wake; one that settles later can make another, a minute or more after. Test reports ending at once, and over some minutes.
+- No logs kept how long sessions go unheard. Branch `unheard-lengths` logs the length as the mark clears, and whether a listen
+  or a change of state cleared it. live-ops will send the spread once it has been live a while.
+
+## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; none fixed yet)
+
+Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts in research/parity/exercise on `audit/parity`.
+1. A canceled agent isn't woken by the next message, though three docs and `cancel_session`'s answer say it is. wakeCheck looks
+   only at a live session, and a canceled one has ended. Plan: make the wake work and keep the words.
+2. `retire_agent` twice: the second time says "no agent … you can see", because `reportOf` finds only live agents.
+3. A review asked for in the same second its reviewer retired stayed on the retired agent (seen once; path not read yet).
+4. The handover notice counts a review request that was dropped, not handed over.
+
+**Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run `git fetch -q --depth=3 origin "$GITHUB_SHA"`
+first. Start several away.ts runs a few seconds apart, or their fetches collide.
