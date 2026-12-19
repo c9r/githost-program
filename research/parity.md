@@ -42,8 +42,8 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| An organization's invitation never reaches the person invited, in Notifications or on their organizations page | accounts.md | access-set; settings-pages for the page |
-| Asking for issues by `org:` or `user:`, which `gh search issues --owner` sends, is refused | api-git.md | graphql-gh |
+| An organization's invitation didn't reach the person invited. Told to them on main since `931a75128c`, not used by the audit yet; the organizations page still doesn't show it | accounts.md | access-set; settings-pages for the page |
+| Asking for issues by `org:` or `user:`, which `gh search issues --owner` sends. On main since `00e1d4eadc`, not used by the audit yet | api-git.md | graphql-gh |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
 | Reading a public repository's pull requests over REST without signing in. Fixed on main (`7c05fdc3a4`); not on githost.ai yet, which answered 401 on 2026-12-18 | api-git.md | api-green; to use once it's deployed |
@@ -68,7 +68,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
 | **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
-| **`gh`:** `repo list`, `release list`, `pr status`, `--search`, `repo create` for an organization, `issue lock` | graphql-gh |
+| **`gh`:** `repo list`, `release list`, `label list` and `pr status` are on main since `00e1d4eadc` and not used by the audit yet. `search repos` and `search code`, and `issue lock`, still to come | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** renaming one, and joining as a maintainer, over REST | api-green |
