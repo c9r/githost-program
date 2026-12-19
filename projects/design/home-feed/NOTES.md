@@ -6,31 +6,37 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-- **Nothing is on githost main yet.** Branch `proposal/home-feed/1` on githost, rebased on main: ended/*
-  out of the feeds; the repo route for which Projects issues are on; Home on the one list
-  (lib/ready-list.ts, lib/account/stuck.ts); readyList's own test; the reads' types and two parity rows.
-- The branch is three commits on main: the feeds, the Projects route, and Home. On GitHub, typecheck with the
-  Astro pages, lint, web unit tests and the two repo tests pass. In test:web Home's checks pass; three others
-  fail, and they're main's: Reviewers (fixed on main since), and a Project's delete and its copy page (both
-  fixed on project-tools' branches). The rebase after that run touched only a comment in tests/web/budget.ts.
-- **What's left before landing:** a look at it running, and status-prose's rename.
-- **The new Home is home-feed's to build.** Drawings first, in ../home-directions: one data file, and a folder
-  for each direction (home-feed, team-pages, design-chief). product-head judges the first screens.
-- **Before landing:** status-prose's rename removes lib/standing/read.ts and renames team.ts's standingOf to
-  conditionOf. It lands first; then readyFor, with the isReady it uses, moves into lib/ready-list.ts.
-- **This is a step, not the Home that projects/product/home.md describes.** It still differs: what's ready is
-  in order of age; "since" moves only on "I'm caught up"; there's no first line on how the work is going, and
-  no results or cost; a stuck line is per kind of cause, not per incident; and `readyFor` takes every ready
-  pull request by an agent they answer for, though nobody asked them. Those need the reads agents-routes,
-  events-log and floor-schema are building.
-- **It lands after a look at it running** (product-head), at 390 and 1440, light and dark, on a messy seed.
-- **Next:** fix what that run finds, land on main, send team-pages the SHA (they switch /agents to
-  readyList and take "Ask to rebase" on Going wrong's conflict rows), then look at Home on team-seed's
-  :8823 at 390 and 1440, light and dark. Sign in there with `node scripts/demo-signin.ts
-  http://127.0.0.1:8823` from a githost checkout (mara, who owns harbor). Then the shots, and
-  parity row #20.
-- The seed has no Project, so What comes first has nothing to show there until one is made: home-feed
-  makes "Harbor launch" in harbor, and views-work builds its views on it.
+- **Nothing is on githost main yet.** Everything is on githost's `feat/home-answer`, four commits: ended/*
+  branches out of the feeds; the route for which Projects issues are on; Home on one list with honest failed
+  reads; and the two pieces below. It replaces `proposal/home-feed/1`.
+- **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
+  (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
+- **Built:** the opening line, what's gone wrong and spend.
+  - `GET /agents/home` on the Tenant and `home()` in @githost/rest answer both totals in one call an owner.
+    Asked for separately they cost 12 calls of Home's 20.
+  - The words are `apps/web/src/lib/home/answer.ts`, with tests. The parts are `components/home/`.
+  - web's subrequest budget is 24 for it. When `ready(services)` replaces Home's three review reads, and the
+    feed's read goes, it can come down again.
+- **Checked:** the page's own tests, with a spent budget, a costly day, and an owner that can't be read. Looked at
+  here on the test's made-up data at 390 and 1440. The repo's listing tests and the API's home tests pass.
+- **Not checked:** Home on the seeded team. `tools/home-walk.ts` does that on a GitHub machine, and is waiting for one.
+- **Next:** read that walk, fix what it shows, merge with land.ts, then send design-chief and product-head the
+  pictures, team-pages the SHA, and parity-audit row #20.
+
+## What the new Home still waits for
+
+| Words | Read | Whose |
+|---|---|---|
+| "main is failing in host", and who's on it | each default branch's checks | floor-schema |
+| "launch-lead's budget ran out" | whether a spent budget is the agent's own or the one that funds it. Until then: "21 agents are out of budget. The money comes from launch-lead", true of both | agents-routes |
+| the leads' latest words, in place of the rows of agents | homeStatuses (branch home-statuses) | agents-routes |
+| what got done, by outcome | homeMerged | events-log |
+| what's ready, in the agent's own words | `ready(services)` | events-log |
+| since the last visit, without "I'm caught up" | `Astro.locals.visit` | events-log |
+| links in an agent's words | `readStatusLinks` (branch feat/status-links) | status-prose |
+
+Until a read is there its words stay off the page. The opening line says "None of your agents is stuck",
+never that all is well: it doesn't know about a failing branch.
 
 ## Found by re-reading, not by a test
 
@@ -45,7 +51,7 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 ## Decided, and why
 
 - **One list, one rule, one function: `apps/web/src/lib/ready-list.ts` `readyList`**.
-  Review/merge by `readyFor` (lib/standing/read.ts: isReady, and its waiting-on names you or its author is an
+  Review/merge by `readyFor` (isReady, and its waiting-on names you or its author is an
   agent you answer for), then open items someone else wrote that mention you; each once, the longest waiting
   first. Stuck agents aren't in it: one is something gone wrong, so it has its own part, "What's gone wrong",
   absent when there are none. What's ready is an offer, so nothing counts it.
@@ -58,7 +64,9 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   isn't stuck. Each cause has a standalone form (`why`, the tree's and /agents' existing text,
   unchanged) and forms after one or several names (`one`/`many`, Home's lines: "lead hasn't heard
   you", "a and b are out of budget"). team.ts's standingOf/momentWrong call it.
-- **Home carries:** What's gone wrong (stuck agents), What comes first, Ready for you (5, then "Show all" at ?ready=all), and what
+- **Spend is compared with the middle of the seven days before,** and only once all seven are counted. Today isn't
+  over, so the page says what a usual whole day costs and never that today is low. Under $1 a day no multiple is said.
+- **Home (before the new direction) carries:** What's gone wrong (stuck agents), What comes first, Ready for you (5, then "Show all" at ?ready=all), and what
   the agents said *since you last looked*. **Home leaves to /agents:** the team and tree, Going wrong
   (what's the agent's own to fix: failing checks, changes requested, conflicts), Landed, spend. Home
   counts none of those, so it can't disagree with them. Before, Home listed every agent with its
@@ -83,15 +91,15 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 - `projectHref` is in lib/format.ts for Home and in the Projects code for its own pages, so this branch merges
   cleanly with design's train, which moves it. Once both are on main, keep one.
-- Home's subrequests: about 17 at most (2 shell + 3 review-index reads + events + marker + auth tree +
-  sources + up to 3 owners' words + 2 projectsOf + 2 orders + people + repos; first run's 1 only when
-  there are no agents). The feed's older page gives way. Measured only by the mock so far.
+- Home's subrequests: 22 at most (2 shell + 3 review-index reads + events + marker + sources + up to 3 owners'
+  words + up to 4 owners' totals + their names + 2 projectsOf + 2 orders + people + repos; first run's 1
+  only when there are no agents). The feed's older page gives way. Measured only by the mock so far.
 - Pull requests in trial repositories are by agents the viewer answers for, so the rule keeps them;
   only archiving drops them. `archived` isn't on the review index: floor-schema's platform/archived-reviews adds it and
   leaves archived repositories out of every list that spans repositories, so Home needs no change.
-- Org agents' stuck state comes only from the Tenant's moment (auth's tree is read for the viewer's
-  own); "hasn't heard you" for an org agent shows on /agents but not Home until agents-routes' listing
-  row (platform) carries suspension with cause.
+- An agent that "hasn't heard you", or whose person left the organization, shows on /agents and not on Home: neither is
+  one of the stops agents-routes' read counts.
+- Home's money can run about 10 minutes behind an agent's own page, so the page says as of when.
 
 ## Waiting on data (ready-list.ts item kinds to add)
 

@@ -360,6 +360,12 @@ const junAgents = (bad: boolean): Agent[] => [
   { name: "jun/notes", display: "notes", lead: "jun", state: "working", said: bad ? "Rewriting the README's setup steps a third time to get them shorter." : "The README's setup is three steps now." },
 ];
 
+/** Each of jun's two agents' days, adding up to the team's; what's left of each one's budget. */
+const JUN_LEADS = (fixer: number[], notes: number[], fixerLeft: number, notesLeft: number): Spend["leads"] =>
+  ([["jun/notes", notes, notesLeft], ["jun/fixer", fixer, fixerLeft]] as const)
+    .map(([name, list, left]) => ({ agent: agent(name), today_usd: list.at(-1) ?? 0, days: days([...list]), left_usd: left }))
+    .sort((a, b) => b.today_usd - a.today_usd);
+
 const twoGood: Case = {
   person: JUN,
   visit: JUN_VISIT,
@@ -373,7 +379,7 @@ const twoGood: Case = {
     left_usd: 61,
     runs_out_at: null,
     unlimited_agents_count: 0,
-    leads: [],
+    leads: JUN_LEADS([2.6, 3, 2.3, 2.9, 2.4, 2.8, 2.9, 1.1], [1.8, 2.1, 1.6, 1.9, 1.8, 1.8, 2, 0.8], 40, 21),
     left_out: [],
   },
   repos: [{ name: "jun/recipes", archived: false, checks: { state: "passing", since: ago(9), commit: null, check: null, newer: false, on: null } }],
@@ -408,7 +414,7 @@ const twoBad: Case = {
     left_out: [],
   },
   // Three times the usual: notes has been rewriting the same README all night.
-  spend: { ...(twoGood.spend as Spend), today_usd: 14.1, days: days([4.4, 5.1, 3.9, 4.8, 4.2, 4.6, 13.8, 14.1]), left_usd: 33.4, runs_out_at: ago(-57) },
+  spend: { ...(twoGood.spend as Spend), today_usd: 14.1, days: days([4.4, 5.1, 3.9, 4.8, 4.2, 4.6, 13.8, 14.1]), left_usd: 33.4, runs_out_at: ago(-57), leads: JUN_LEADS([2.6, 3, 2.3, 2.9, 2.4, 2.8, 0.9, 0], [1.8, 2.1, 1.6, 1.9, 1.8, 1.8, 12.9, 14.1], 25, 8.4) },
   ready: { asOf: ago(0.05), entries: [] },
   landed: { as_of: ago(0.05), outcomes: [], pulls_count: 0 },
   agents: junAgents(true),
