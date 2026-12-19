@@ -18,17 +18,21 @@ break, with more care where it touches stored data; full runs happen on main.
   failed every repository that has the table. Earlier runs passed because githost.ai had no acts table yet. The fix is on
   main (4e02e04ddc). So is a second one (ddbeb925ed): a table or id column the export doesn't expect no longer stops a
   backup, and a failed request says which it was, how long it waited and why. agent-programs is asked to deploy gh-repo,
-  gh-auth and gh-api from 2cf51826a3, which has both fixes, before the 02:17Z run on 12-19. At 00:08Z they weren't out.
+  gh-auth and gh-api from 2cf51826a3, which has both fixes, before the 02:17Z run on 12-19. At 00:25Z they weren't out, and
+  the git server and disk space come first, so that run will probably fail. A failed run is tried again 2 h later.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
   read back before it counts, a run every 6 h. The engine and the backup image work only as a pair, so both are built
   from the commit being deployed. An interrupted run can't count as good (read in the code at fda2bceae0). Still to see:
-  a run whole on the fixed code, with its read-back. Next to land: feat/backup-reuse-packs, where a repeat local backup
-  fetches only new packs, and a pack that fails git's own checksum is reported.
+  a run whole on the fixed code, with its read-back. On main since: a repeat local backup
+  fetches only new packs, and a pack that fails git's own checksum is named in the log and contents.json (3fa2d059d3).
+  Next: the run's report names it too.
 - **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main since: the
   fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, and retired agents keeping
   their names on what they did (be413543e7). To prove it: the first good backup on the fixed code restored whole, with
-  counts, a clone and fsck. The trial restore of the 12-17 backup is dropped in favor of that one. Being built:
-  restoring wikis, which a backup takes and a restore can't bring back yet.
+  counts, a clone and fsck. The trial restore of the 12-17 backup is dropped in favor of that one. A restore now
+  also remakes what one aspect changes in another's table (fb202e51c9), which the wiki's columns need. Being built:
+  restoring wikis, which a backup takes and a restore can't bring back yet. Nobody restores a repository on githost.ai
+  until a version with fb202e51c9 is live there.
 - **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
   mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
   15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
@@ -36,9 +40,11 @@ break, with more care where it touches stored data; full runs happen on main.
   environment, `watch-clock`, with a 5-minute wait timer. It lands once agent-programs has made that environment. Then
   outside-watch times how long each link waits for one of the program's shared machines. If that wait is long, the
   watch needs a repository under an account that doesn't share the limit. The drill hasn't run.
-- **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays. upgrading.md and deploy.md
-  still say it refuses; outside-watch is correcting them. On branches: stopping `pnpm selfhost --ref` stops the deploy it
-  started (fix/selfhost-ref-stop), and a deploy that checks a push before and after (feat/deploy-push-check).
+- **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays; the docs now say so. On main
+  at f8d59af55b: stopping `pnpm selfhost --ref` stops the deploy it started (tried with signals, not with a Ctrl-C in a
+  real terminal), and with a check repository set, a deploy pushes to it before and after and says what to do if that
+  fails (not yet used in a real deploy; githost.ai needs a scratch repository for it). Nothing about backups holds up
+  the wiki or Projects.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
