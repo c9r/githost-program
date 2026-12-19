@@ -1468,9 +1468,13 @@ tool-using model calls, named for the GitHub act it performs.
 or 500, so what it counts is kept as things change and never added up when the page opens. It reports to the person in
 charge: agents carry on with their best guess, so nothing it reads says what a person is holding up, how long something
 has been there for them, or how many things they haven't looked at. It adds no mechanism: each read is a total beside rows
-another mechanism already writes. "Everyone they answer for" is the person's
-own agents and those of the organizations they own, one call per owner, at most 3 owners (the person and two organizations). Past that the answer names the
-owners it left out, and the page's first line says so and doesn't say all is well.
+another mechanism already writes. "Everyone they answer for" is every agent of the person's own account and of the
+organizations they own, and, in an organization they're only a member of, the agents they started there and nothing
+else of it. That's one call per owner, at most 3 owners. Past that the answer names the owners it left out, and the
+page's first line says so and doesn't say all is well. An owner's totals are read whole only where the reader owns it,
+so they're always right. In an organization where the reader is a member, Home shows what their own agents did, at
+most 10, and no total for the organization. Nothing on Home or in the API says that there's more the reader can't
+see. Where a count stops at a cap, it says so in terms of what the reader can see.
 
 1. **What stopped, by cause.** When an agent's listing row (§1) goes into or out of a stop nobody chose, the same act
    adds to or takes from one row per **incident**: its cause, what it's about, since when, until when if that's known,
