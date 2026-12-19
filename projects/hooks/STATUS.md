@@ -80,14 +80,21 @@ No row is done until it has been used on a running githost and the row says so.
   on (feat/waiting-on) is reviewed and ready to land. The plugin's module (hooks/goal-1) waits until a real Claude Code
   has been seen to load it, because one refused line would take budgets, deliveries and wakes down with it.
 
-## Coming to hooks for review
-- **The plugin's transcript upload** (runner's own-transcripts, runner/own-transcripts-plugin; design in
-  projects/runner/notebooks/own-transcripts.md on project/runner). It asks githost with an empty piece before any text
-  goes, keeps each session's own data rules, and masks a value beside its key. Open, at 13d7da2601:
-  - two sessions of one agent on one machine share a store. One catching up the other's file can send text written
-    under a data rule that came into force meanwhile, and writes `clear` back over `held`. Reproduced in memory;
-  - a conversation forked from a held one gets a new id and a copy of the history, and nothing links the two.
-  Before it lands, a real Claude Code has to load it, in the same run hooks-goal needs.
+## Reviewed for others
+- **The plugin's transcript upload** (runner's own-transcripts, runner/own-transcripts-plugin at b16a8b58bc; design in
+  projects/runner/notebooks/own-transcripts.md on project/runner) passes, by reading. It asks githost with an empty piece
+  before any text goes, keeps each session's own data rules, and keeps its record by conversation and by whose run it is.
+  `tools/two-sessions.ts` replays two sessions sharing one store while a data rule comes into force. Two agents running at
+  once on one machine are handled on fix/transcript-two-agents, which I haven't read. Before any of it lands, a real
+  Claude Code has to load it, in the same run hooks-goal needs.
+
+## Where hooks writes for others
+- **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. A page on
+  overlaps follows once the check is on main. Change the page when the thing it describes changes.
+- **The roadmap** is the githost organization's Project 3. Hooks has three lines there (mods, overlaps, goals), and each
+  piece is a sub-issue in githost/program. hooks-lead keeps their status and dates.
+- **The program's own mods** (githost/program#357): the daily status clerk (#368) has never been started by its schedule,
+  and its agent is suspended. The table of project leads in `.githost/register.ts` is out of date for platform and design.
 
 ## Not hooks' now
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.
@@ -104,7 +111,8 @@ No row is done until it has been used on a running githost and the row says so.
 - One branch per change, named by kind, issue and a few words (`fix/142-login-redirect`), deleted when it lands.
   hooks-lead reviews, lands on main and tells lead the SHA.
   Landing takes the typecheck, the tests the change could break, and using the thing; full runs happen on main. A small
-  change can land on the tests it names: `land.ts --tests "<command>"` (on project/platform until main has it). A new
-  table always reaches apps/repo's export.test.ts.
+  change lands with `node projects/platform/tools/land.ts` from the program clone, or a plain push once
+  `node scripts/gate.ts` passes on a recent main. Neither sees tests that reach a change over HTTP or serve githost, so
+  name and run those too. A new table always reaches apps/repo's export.test.ts.
 - What stays, changes or goes in a worker's piece is its judgment: what it's for, who uses it, what they'd do without
   it. When something people or agents use goes, it says so in a line to hooks-lead, who tells lead.
