@@ -424,7 +424,7 @@ the reason; today it was `a - b || c` in a sort, which it rejects as a number us
 **State now.** Every Project statement row-meter's plan check would flag is fixed. §4's figures
 hold, and the wake is 1 + F + O + I + V with I bounded.
 
-**Next, in order:**
+**Next, in order** (as of the renewal; see the next entry):
 1. Review home-feed's top-of-order route for Home's "What comes first": expression indexes on the
    board rank, ≤ 20 a repository.
 2. Agent tools for project-tools' routes: insights and charts, auto-add, auto-archive, access,
@@ -432,3 +432,48 @@ hold, and the wake is 1 + F + O + I + V with I bounded.
 3. Move GraphQL `projectsV2` and the REST lists onto `listedProjects`.
 4. Field rename, options and delete over MCP.
 5. P17 multi-select, last.
+
+## 2026-12-19, renewed: a view's page reads a page
+
+The last session ended on a proposal to architect: a view's page (`GET /views/:n/items`, and the
+grid, roadmap, insights and auto-archive) read every open item and its values before it paged. The
+rows world's Project was too small for the growth check to see it (row-meter is growing it now).
+architect agreed with three changes, and platform-head put it first. Built on
+`perf/projects-view-page` (Project migration 0015):
+
+- **A view with no filter and no sort** pages down a new partial index, `items_open ON items
+  (position, item_id) WHERE archived_at IS NULL`, with the items list's keyset cursor. Its total is
+  the count kept on the Project's row. GET /items' total uses the kept counts too (it did a
+  `count(*)` over every item).
+- **Any other view** is cut from one copy of the open items and their values that the object keeps
+  while awake (`Kept.live` in projects-sql.ts, beside fields and views). It's read whole on first ask
+  in a wake, then kept current by each write to one item: insert, set or clear a value, facts,
+  draft, convert, archive or restore, touch, move and delete. Each patches the copy from what it
+  wrote; only a restore from the archive reads (the item's row and values). A write to many items
+  at once drops the copy: option or iteration values cleared, positions renumbered. Deleting a field
+  drops everything kept.
+- **The wake's read is one LEFT JOIN** down items_open. Rows: 2 an item (its row, and the key's step
+  past its last value) plus 1 a value. Two reads, items then values, cost 3 an item, and the old
+  JOIN from item_values cost 5 and read the archived items too. So architect's stated bound,
+  open × (1 + values), is really **open × 2 + values**. That's §4's row as measured.
+- **Measured** (workerd on a Mac, two values an item, 500 archived beside them): 1,000 open items,
+  4,000 rows and 8 ms; **10,000 open items, 40,000 rows and 281 ms**. That's under architect's
+  one-second line, so no stored (field, value, item) index for now. A warm page of a sorted,
+  filtered view read 8 rows at 60 items and at 120. A cold page in the Project's order read 140 at
+  both (mostly the wake's fields and views).
+- A test checks the copy against a fresh read after each kind of write.
+
+Assumed, not checked: that a copy of 10,000 items fits comfortably in an object's 128 MB. That's
+2 values each and short drafts; real issues' facts (labels, assignees) are larger. At MAX_ITEMS
+(50,000 open) it may not fit. Measure the heap before trusting the copy past 10,000.
+
+Not done: a board or table on the web (the grid) has no position-only path. Its first read in a
+wake fills the copy, because columns, counts and sums need every item anyway.
+
+**Dropped by the last session's notebook, still owed:** delivery's `rewrite` is on main (a9203b4f84).
+`referenced` notification lines should be keyed per naming text (`referenced:<sourceRepoId>.<number>
+.<body | comment id>`), with a `rewrite` sent when that text is edited or deleted, as agreed with
+delivery and events-log on 2026-12-18.
+
+**Next, in order:** land the view page; home-feed's `/record/top` review (asked for its branch);
+`referenced`; then the list above from 2.
