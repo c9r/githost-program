@@ -104,7 +104,7 @@ write("6-take-off", "Take a computer off", `<div class="form"><h1>Take Sam's Mac
   `</div><div class="acts"><button class="btn danger">Save their work and take it off</button><a class="btn" href="#">Cancel</a></div></div>`);
 
 // 7. The first time an agent connects from a computer: whether its transcripts come to githost.
-write("7-transcripts", "Transcripts from a computer", `<div class="form"><h1>Keep transcripts from Sam's MacBook on githost?</h1><p>A transcript is the whole conversation an agent had while it worked. None has been sent. Until you choose, they stay on the computer.</p><div class="sheet">` +
+write("7-transcripts", "Transcripts from a computer", `<div class="form"><h1>Keep transcripts from Sam's MacBook on githost?</h1><p>A transcript is the conversation an agent had while it worked. None has been sent. Until you choose, they stay on the computer.</p><div class="sheet">` +
   field("What's sent", `What a session's page shows: what the agent was told, what it said and thought, and what its tools read and printed, including the contents of files.<p class="also">If you type a command yourself with <code>!</code>, what it prints isn't sent. Claude reads it, though, and Claude's answers are sent, so they can repeat it.</p>`) +
   field("What's hidden first", `Before anything leaves the computer: known kinds of keys, every email address, and your home folder's name wherever it's in a path. <b>Another kind of secret, or your name in a file, can still get through.</b>`) +
   field("Who can read them", "You, and whoever the agent answers to. Nobody else, even when the repository is public.") +

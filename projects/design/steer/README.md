@@ -18,6 +18,7 @@
 - **Your words and the agent's reply are one quiet block under the line,** with one "… can read this" for both. It looks different from the status above it on purpose: above is said to everybody who can see the line, and below is between you.
 - **When the agent speaks again, its new words take the line and the block stays under them** until you've seen both together. The page claims only the order: this is the first thing it said after it heard you.
 - **The agent asks to change its goal; it never changes it itself** (lead, settled with product-head, architect, access-set and agent-life; MECHANISMS.md, "The goal"). It acts on the message at once, and only the goal waits. The offer shows the goal now, the new one, and the whole new goal folded, then **Change its goal** and **Keep the old one**. Under them: only the goal changes, the issue stays open, and access and budget stay as they are. Anyone who may set that goal can answer, so its lead can too. A remark misread as a new goal costs one press to refuse.
+- **An agent can say its goal no longer fits, and offer none** (architect). The row shows the goal now and its reason in its own words, then **Clear its goal** and **Keep the old one**. An offer can name an issue, shown on the New line.
 - **A login never breaks at its hyphen.** In the drawing "launch-lead" wraps after "launch-" at 1440; the built page keeps a login whole.
 - **Stopped has Start beside Send, and neither does the other's job.** Sending never starts an agent somebody stopped.
 
