@@ -210,3 +210,24 @@ listing row, and no field goes back on the old one. Agreed with agents-routes, w
 was gone after 25 s idle; with it, still up after 150 s at timeout 0, and gone within 26 s of a stop or of its process
 dying. Not shown: the Claude app reaching an idle agent, which needs a real login. githostd's side is on main at
 e383332ad5, so this one can land.
+
+## Landed (2026-12-18)
+
+On githost main at 138f0ffa59: the devcontainer read (9987328c86) and the idle rule under Remote Control (ef431ac124),
+whose timeout goes on each job as it's handed, over HTTP or down a computer's socket. Neither has been used on
+githost.ai, and no session is started there just to prove one: row 3 is confirmed the first time an agent with a
+devcontainer.json starts there for its own work.
+
+## Reading githostd's machine moves (for #471, and githost/githost#238)
+
+Agreed with githostd-edge, as githostd means them:
+- githostd reports `ShuttingDown` only when it goes for idleness, never when it's killed or signaled (a deploy, a
+  crash). So a container's stop after a `ShuttingDown` is an idle shutdown; a stop without one is the machine going
+  away, and with a turn running it's `machine-stopped`, which cut-ops already sees as the stop's `cut`.
+- `Shutdown` comes from the container's stop (ContainerDomain's onStop), since githostd is gone by then.
+- A computer has no ContainerDomain: its shutdown is its socket closing with `shutdown` (RunnerQueue's `left_how`), and
+  a drop or silence is `failed`. A computer's moves are taken from there.
+- The timeout to show is the one githostd ran under, its last report's `idle_timeout_minutes`. Under Remote Control
+  that's 0, so a `ShuttingDown` at 0 is the fault #238 is about, and the page says it plainly.
+- The agent's page could say "its machine shut down at 3:12 PM after 5 minutes idle". The words are machine-page's;
+  this gives them the fields. While asleep, an idle shutdown is detail, not a cause.
