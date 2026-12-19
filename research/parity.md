@@ -69,7 +69,6 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 5233b54af7). The team's page gives maintainers these controls since 4b74a0a4b6. | api-green |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
-| **The outside watch of githost.ai:** GitHub starts its runs hours apart instead of every 5 minutes, so an outage could go unseen for hours | outside-watch |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
 
 ## Closed and re-checked
@@ -81,4 +80,5 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 | #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. A card moved after the session has ended: used at `348f41ea5b` on both kinds of board, in Chrome and by keyboard in Safari's engine, and at `89092db493` in Safari's engine by tap too, from "Sign in again" back to the board with the card where it was. **Done** |
 | #34, a merge is one event | on main, by another route: the close is the one PullRequestEvent, `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: one event for a merge, and no second | Not used yet |
 | #12, statuses readable by everyone the agent works with | on main, in another form: a status naming an issue is read by whoever can read that issue's repository | `1c9bbc3ea7` | none reported | Used signed out on githost.ai, at `348f41ea5b` with a private repository, and on the repository's Agents page at `61dc267b6a`. **Done** |
+| #31, the outside watch of githost.ai | on main: a run checks every 5 minutes, hands over to the next before it leaves, and opens an issue on an outage | `464dbfa13b`, `693d643e83` | outside-watch: a drill opened and closed githostai/githost#1 | Read on GitHub: 50 checks from 05:40 to 09:45 UTC, every gap 5 minutes (the longest 300.8 s), and the handover to the next run with no gap. **Done** |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |
