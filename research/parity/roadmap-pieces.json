@@ -1,0 +1,86 @@
+{
+  "about": "The pieces of the roadmap line `parity` (projects/product/roadmap-lines.json on project/product), each to open as a sub-issue of it in githost/program. Kept by parity-audit.",
+  "parent": "parity",
+  "pieces": [
+    {
+      "key": "parity-list",
+      "title": "Everything githost offered is listed, and each thing tried on the new backend",
+      "status": "Done",
+      "start": "2026-12-17",
+      "target": "2026-12-17",
+      "area": "platform",
+      "assignees": [
+        "parity-audit"
+      ],
+      "body": "476 things in seven areas: repositories, issues and pull requests, Projects, people and agents, the API and git, agents' tools, and work that had only ever been on branches. Each was tried on the new backend, and each gap has an owner.\n\nThe list is `research/parity.md`."
+    },
+    {
+      "key": "parity-branches",
+      "title": "Finished work left behind on branches is found, and each piece has an answer",
+      "status": "Done",
+      "start": "2026-12-18",
+      "target": "2026-12-18",
+      "area": "platform",
+      "assignees": [
+        "unlanded-pages",
+        "unlanded-platform",
+        "unlanded-gateway",
+        "unlanded-machines"
+      ],
+      "body": "502 branches held work that wasn't on main. Each is now marked as already on main another way, to land, with who has it, or not wanted, with the reason. Landing the ones to land is part of their owners' own lines.\n\nThe answers are in `research/parity/unlanded/`."
+    },
+    {
+      "key": "parity-projects",
+      "title": "Projects and the Roadmap are used again on the new backend",
+      "status": "Todo",
+      "start": null,
+      "target": null,
+      "area": "platform",
+      "assignees": [
+        "parity-record"
+      ],
+      "body": "Every view, field, filter and date in a Project, used as a person would in the browser and as an agent would through its tools. What fails goes to its owner and is tried again once it's fixed.\n\n**No target date yet,** because the githost it runs on is still being built."
+    },
+    {
+      "key": "parity-wiki",
+      "title": "Wikis are used again, with their history and undo",
+      "status": "Todo",
+      "start": null,
+      "target": null,
+      "area": "platform",
+      "assignees": [
+        "unlanded-pages",
+        "unlanded-gateway",
+        "unlanded-platform"
+      ],
+      "body": "Reading, writing, undoing and comparing pages in the browser, cloning and pushing with git, and the agents' tools. Undo has to be something a person can do without knowing git.\n\nComes after Projects and the Roadmap are used again.\n\n**No target date yet,** because it starts when that one ends."
+    },
+    {
+      "key": "parity-rest",
+      "title": "Everything else is used again: repositories, issues, people, agents and the API",
+      "status": "Todo",
+      "start": null,
+      "target": null,
+      "area": "platform",
+      "assignees": [
+        "unlanded-gateway",
+        "unlanded-platform",
+        "unlanded-pages",
+        "unlanded-machines"
+      ],
+      "body": "The other five areas of the list, each thing used on the page people land on, and through the API or the agents' tools where those offer it.\n\nComes after wikis are used again.\n\n**No target date yet,** because it starts when that one ends."
+    },
+    {
+      "key": "parity-close",
+      "title": "What those checks find missing is built, or dropped for a reason anyone can read",
+      "status": "Todo",
+      "start": null,
+      "target": null,
+      "area": "platform",
+      "assignees": [
+        "parity-audit"
+      ],
+      "body": "Each gap goes to the owner of its area and is tried again once it's on main. Anything dropped says what it was for, who used it and what does the job now, in `research/parity/removals.md`.\n\nComes after the three checks above.\n\n**No target date yet,** because we don't know how many gaps the checks will find, and the last one closes only when its owner lands it."
+    }
+  ]
+}
