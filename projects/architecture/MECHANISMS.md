@@ -256,6 +256,16 @@ tight on W and loose on R.
    coalesced stream message per destination object. Each recipient's object pays its own small constant for what
    concerns it. Recipients past a page go in the next alarm.
 
+**Nothing every owner's traffic goes through, and what one owner's does.** No single object or database takes a share of every
+request: the directory is read from replicas, and written when an account, agent or repository changes, not per event; search
+facts are written by each Tenant, a batch at a time, to a store it records, so new Tenants can go to another one. What's left is
+one owner's own Tenant. Every write in its repositories asks that object for the caller's role, and its feed, listing and spend
+land there. *Estimated, not measured:* at 200 calls an active agent-hour, and the 1,000 requests a second Cloudflare gives as an
+object's soft limit, that's about 18,000 agents working at once under one organization. So it needs no relief now. When one
+comes near, the feed, the listing and the spend move to objects of their own: all three are copies, rebuilt from what they
+copy, so nothing an owner stores is moved, and roles stay where they are. Nothing watches for that point yet; a measured 300
+requests a second or 5 GB in one Tenant is when to start.
+
 ### The envelope
 
 **The reference load is a program like this one at full pace:** 25 agents working at once, around the clock. Per
@@ -748,6 +758,19 @@ is a projection of the files. A program's conventions (a project is a folder wit
 **Upkeep** (packs) is part of this mechanism, not a side loop: a repository's packs are kept few enough to stream
 (ARCHITECTURE.md, "A clone or a fetch"), and unreachable objects are reclaimed, incrementally (rule 7). pack-upkeep's
 step is the worked case.
+
+**A repository bigger than an engine's disk** (githost/program#237). The largest disk is 20 GB, and past about 15 GB of packs a
+merge's inputs and output can run it out. *Today*, from the code and not tried at that size: a push, a file at a commit, a page
+of history and a fetch from a client that has part of it read packs in R2 by range, so they need only the indexes. What still
+downloads whole packs: a directory listing, a file's history, a clone the engine has to build, building search's index, and
+reclaim, whose scan and rewrite need every listed pack. The way through is that one ranged reader everywhere, not a second cache:
+- **Reads** that walk history go through it, a round of gets at a time; past its cap on gets the answer is an error that says
+  so, not a download that can't fit.
+- **A scan** needs every pack's index, commits and trees, never a blob's bytes, and git writes a pack's commits together and
+  then its trees, so ranges cover it.
+- **A rewrite** needs the one pack it rewrites and walks the rest by range. Its output goes to R2 in parts, as a clone's does.
+- **A merge** already takes a bounded set of packs, and only the indexes of those it keeps.
+Done when a test with a small disk limit pushes, clones, browses, merges and reclaims a repository larger than it.
 
 **Who uses it, and the cases:** git clients (clone, fetch, push, shallow and partial), agents and people landing work,
 anyone asking "why is this here", CI checking out, the engine. Cases: a push while maintenance runs; a push storm on a
