@@ -1,4 +1,5 @@
-// A parity check by use, not for main: branches from the pages, Archive and Unarchive, and a run's page
+// A parity check by use, not for main: branches from the pages, Update branch, a public repository's pull
+// requests read signed out, Archive and Unarchive, and a run's page
 // followed without reloading at 1440 and 390 while one job passes and one fails. Only on repositories it makes.
 // The run needs a job runner: start look.ts with GITHOST_RUNNER_ALLOW_UNISOLATED=1 on a machine of its own.
 import type { Page } from "playwright-core";
@@ -75,6 +76,37 @@ export default async function walk(w: Walk): Promise<void> {
     await page.goto(`${B}/${own}/branches`);
     await shot("branches-390", true);
     await page.setViewportSize({ width: 1440, height: 900 });
+  });
+
+  await part("a pull request behind its base, then read signed out", async () => {
+    await api("PUT", `${R}/contents/b.txt`, { message: "Main moves on", content: b64("b\n"), branch: "main" });
+    // The page offers it where the branch must be up to date to merge.
+    const rule = await api("PUT", `${R}/branches/main/protection`, { required_status_checks: { strict: true, contexts: ["build"] }, enforce_admins: false, required_pull_request_reviews: null, restrictions: null });
+    const open = await api("GET", `${R}/pulls`);
+    const n = Number(open.json[0]?.number);
+    console.log("  .. protection", rule.status, "pull request", n);
+    const path = `${B}/${own}/pull/${String(n)}`;
+    const before = String((await api("GET", `${R}/pulls/${String(n)}`)).json.head.sha);
+    await pause(3000);
+    await page.goto(path);
+    await shot("pull-behind", true);
+    const button = page.getByRole("button", { name: "Update branch", exact: true });
+    check("a pull request behind its base offers Update branch", (await button.count()) === 1);
+    await button.click();
+    await page.waitForLoadState("load");
+    await pause(1500);
+    const after = String((await api("GET", `${R}/pulls/${String(n)}`)).json.head.sha);
+    const commit = await api("GET", `${R}/commits/${after}`);
+    check("Update branch merged main into it", after !== before && commit.json.parents?.length === 2, commit.json.commit?.message);
+    await page.goto(path);
+    check("and the offer is gone", (await button.count()) === 0);
+    await shot("pull-updated", true);
+    const out = async (): Promise<number[]> => Promise.all(["/pulls", `/pulls/${String(n)}`, `/pulls/${String(n)}/files`].map(async (p) => (await fetch(`${B}${R}${p}`)).status));
+    const hidden = await out();
+    check("signed out, a private repository's pull requests are 404", hidden.every((s) => s === 404), hidden);
+    await api("PATCH", R, { private: false });
+    const shown = await out();
+    check("signed out, a public repository's are 200", shown.every((s) => s === 200), shown);
   });
 
   await part("archive and unarchive from Settings", async () => {
