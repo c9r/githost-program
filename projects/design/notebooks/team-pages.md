@@ -6,7 +6,14 @@
 
 - `/agents` and `/agents/tree` are on main and live on githost.ai. Pictures of them as live are in projects/design/agents-page/built/live/. They haven't been seen signed in on githost.ai itself, since an agent can't sign in to the website.
 - Since the first merge: the top line names the agent that stopped, never whoever would fund it (a stop is counted under what would put it right, so a spent budget comes under its funder). The day heading sits at the sheet's inset. The tree counts an agent out of budget as stopped and says "On this page:" when there are more pages.
-- Next: the same page for an organization's agents (githost/githost#258), then goals beside statuses (githost/githost#282: one grey line under the words, as design-chief drew it).
+- An organization's Agents tab (/orgs/<org>/agents) shows the same list, on main since 8f5bbf03c7 (githost/githost#258). The list is one component, components/agents/AgentsSaid.astro, for both pages. Members read it; owners also get the stops and "Manage agents". Managing moved to the organization's Settings › Agents. An outsider signed in gets "Only <org>'s members see its agents" (403). Pictures in projects/design/agents-page/built/org/.
+- Next: goals beside statuses (githost/githost#282: one grey line under the words, as design-chief drew it). It needs each agent's goal in the list's one read.
+
+## Decided for the organization's tab, and why
+
+- **Statuses on the tab, management in Settings,** as a person's own: /agents is what agents say, /settings/agents is where you make them. One tab holding both made the list a panel of tokens and buttons, and members saw names without words.
+- **A listing that answers 404 is a failed read there,** not a missing organization: the tab has already read the organization and that the reader is in it.
+- **An outsider is told, with a 403,** where it was a 404: the organization's profile is public, so hiding that its agents exist hides nothing.
 
 ## What /agents is
 
