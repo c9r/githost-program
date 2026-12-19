@@ -13,11 +13,11 @@ web unit tests, and the Tenant's audit tests. The web suite hasn't been run on t
 At 88cd1988dc: People, Teams and a team's page got room between sections, forms on one line, and a
 repository's name that no longer breaks every few letters; the test stand-in answers an audit log, so
 that page has a page test. Seen on the unit-test stand-ins, not yet on a running githost: the computer's
-page, org General, Member privileges, People, Teams, a team, the audit log, the org's page, Access.
+page, an agent's Tokens and Runners pages, org General, Member privileges, People, Teams, a team, the audit log, the org's page, Access.
 
-In flight: choose-model-form (01b3370020), the model and effort on Start, Renew and New agent. It lands
+In flight: choose-model-form, the model and effort on Start, Renew and New agent. It lands
 after runner/model-choice-1 and offered-models. Checked: web and auth typecheck, lint, the form's unit
-tests, auth's model tests. Not yet looked at.
+tests, auth's model tests. Seen on the unit-test stand-ins, closed and open, at both widths.
 
 proposal/settings-pages/audit-train1 (0dceb7ed28) has the audit log resolved against platform/train-1
 as it stood at 8c2e34fd40. Delete it once that train is on main.
