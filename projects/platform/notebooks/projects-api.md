@@ -496,5 +496,16 @@ grid gets the position-only path (and a per-column seek for a board grouped by S
 filtered, field-sorted or summed view answers 422 saying so; the stored (field, value, item) index for
 large Projects is a project of its own. Waiting on their answer.
 
-**Next, in order:** the copy's cap and the grid's position path (if agreed); listedProjects for the
-lists; agent tools for project-tools' routes; field edits over MCP; P17 multi-select.
+**The cap, landed** (githost main 25f72d0fbc; platform-head and architect agreed to it). Past
+Projects.MAX_COPIED_ITEMS (10,000) open items, a read that needs the copy (the grid, roadmap, view items
+and insights) answers 422, naming the count and what still works. Auto-archive stands paused and says so
+in `autoArchivePaused` on GET /workflows, which the Workflows page shows. A table in the Project's order
+pages down items_open (gridInOrder), so it never fills the copy. A board grouped by Status still uses the
+copy. The stored (field, value, item) index for Projects past 10,000 is on platform's status as unowned
+work, waiting for budget or a Project near the line. Whoever takes it starts from the measurements above.
+
+Tooling: in zsh, `$F` holding several paths isn't split into words, so `oxfmt $F` says "no target
+files". List the paths, or use an array.
+
+**Next, in order:** listedProjects for the lists; agent tools for project-tools' routes; field edits over
+MCP; P17 multi-select.
