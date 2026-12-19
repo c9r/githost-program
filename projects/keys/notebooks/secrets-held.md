@@ -15,10 +15,10 @@ of 572f83eb78 is asked for.
 | /2 | Which of a person's agents use a secret; `held_back` on the wire; the model login's defaults; migration `codespaces/0002` (adds two columns and a table, drops nothing) | main |
 | /3 | A held-back secret is a stand-in in the machine; the value goes in at the egress; `POST /api/runner/secrets/use` | main |
 | /4, login-choice | The gateway asks with the agent's id: a login kept but not for this agent is a refusal, never the old key. The Remote Control login always reads "all agents" and takes no choice or place (one login per instance, used only by Remote Control's own process) | main, 572f83eb78 |
-| /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing). A person's and an organization's stay out of every backup | written so that only a site administrator's restore brings them back: where each may go comes from the export's file, so the file has to be the operator's own. `proposal/secrets-held/5`, with keys-lead for review. Its tests and the whole backup suite pass on GitHub |
-| model login | A new `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` starts held back to Anthropic's API at every level that takes it, as a person's already does; its setter can say otherwise, and kept secrets stay as they are. A refused use names the call and who can allow it | `fix/model-login-held-back`, tested on GitHub, with keys-lead for review. It stands on `fix/held-back-place`. `ClaudeKey`'s removal waits for it. Known cost: the place takes model calls only, so a repository's own app using that key for batches or files is refused until `held_back` allows them |
-| who sets, and where it goes | A repository's administrators set and delete its Codespaces secrets; its writers see the names. At every level, a held-back secret's place can be narrowed without its value; anything wider takes the value again (422 `value-needed`) | `fix/held-back-place`, tested on GitHub and read by access-set; waits for keys-lead's word, and is the first to land |
-| saved keys' rows | What a saved key's use, its pages and an agent's start cost (below) | `fix/saved-key-use-rows`, tested on GitHub, with keys-lead for review; architect says to land it as it is |
+| /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing), each with `sealedAs`: the repository its box was sealed in when a restore brought it, so a restored repository's own backup restores again. A person's and an organization's stay out of every backup. Only a site administrator's restore takes them: where each may go and which repository sealed it come from the export's file, so the file has to be the operator's own (access-set and keys-lead agreed) | main, 048f3521e7 |
+| model login | A new `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` starts held back to Anthropic's API at every level that takes it; its setter can say otherwise, and kept secrets stay as they are. A refused use names the call and who can allow it. Known cost: the place takes model calls only, so an app using that key for batches or files is refused until `held_back` allows them | main, 048f3521e7 |
+| who sets, and where it goes | A repository's administrators set and delete its Codespaces secrets; its writers see the names. At every level, a held-back secret's place can be narrowed without its value; anything wider takes the value again (422 `value-needed`) | main, 048f3521e7 |
+| saved keys' rows | What a saved key's use, its pages and an agent's start cost (below); `keys/0014` adds three indexes | main, 048f3521e7 |
 | sealed-put | Only GitHub's sealed PUT is taken | waits for secrets-pages/1; then rebased, and /4's and /5's tests seal their values |
 | rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | main, 84343504c1 |
 
@@ -73,6 +73,10 @@ givings of other keys. The same test holds the ceilings. "At most" is what the t
   each. Left as it is, and architect told.
 - **A migration has to be imported in `keys-sql.ts`,** or it never runs and nothing says so: the first measurement
   after the change showed the old numbers for that reason.
+
+## Landing under load (2026-12-18)
+
+land.ts runs the change's tests on this machine, and with a load average near 300 main's own publish test in `apps/repo/test/export.test.ts` timed out twice (145 s and 67 s against 60 s), so nothing landed. What worked: the whole check with `GATE_FILES=<the change's files> node scripts/check.ts` and the backup suite on GitHub through away.ts, then a merge of main, `scripts/parity-repoint.ts`, `gate.ts --preflight`, types, and a fast-forward push. Main moved under the push once, and its new commits touched backup.ts and parity, so they were looked at before pushing again.
 
 ## Decisions, each with what it assumes
 
