@@ -4,12 +4,12 @@
 in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
 The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-The docs' pictures are current as of 713b5495ea on githost main. The `routing` org has six members, team `backend`
+The docs' pictures are current as of 08d24c8682 on githost main, repo-people included. The `routing` org has six members, team `backend`
 (with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. The docs demo
 now reads in the story's days and hours: seed-system notes its clock as seed-team does (`clock` in seed.json; none with
 SEED_NOW), and demo-system stops serve, runs seed-team-clock and serves again. builder-7 makes a real failed CI run
 in geo/atlas (serve's runner, GITHOST_RUNNER_ALLOW_UNISOLATED in demo-system), for `run-failed`. Next:
-- retake `repo-people` once settings-pages' Members-page wording (githost/githost#302) is on main; they'll say when.
+- nothing waiting: githost/githost#216 closes with these pictures.
 
 ## Looking at a page
 
@@ -111,3 +111,5 @@ or the holder reads as out of budget.
 - The ledger orders by time: a seeded turn dated before the funding that let it run leaves the agent out of budget
   since it was made.
 - From a busy machine, land with project/platform's current land.ts and `--away` (checks on GitHub).
+- Pictures for someone to review go on an orphan branch of the program repository, never githost's: githost is
+  mirrored public.
