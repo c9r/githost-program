@@ -28,9 +28,9 @@ been used again on a later main.
 | Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 72 | 7 | 2 | 0 | 1 | 9 |
+| API and git | api-git.md | 91 | 73 | 6 | 2 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 364 | 31 | 11 | 0 | 4 | 26 |
+| **All** | | 436 | 365 | 30 | 11 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -48,7 +48,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
-| A ruleset's link leads to a page that doesn't exist | repo.md | design-chief, to place |
+| A ruleset's link leads to a page that doesn't exist. The rules page is on main (`042b467822`), not used by the audit yet | repo.md | repo-pages |
 
 ## What works only in part, or isn't there yet
 
@@ -62,8 +62,8 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
-| **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page, moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
-| **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
+| **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page (forked from, behind and ahead, Sync fork, the Forks list) is on main (`042b467822`), not used by the audit yet. Moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
+| **`gh`:** `search code` and `issue lock` still to come. `pr view --json commits` works at `4829581567`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 5233b54af7). The team's page gives maintainers these controls since 4b74a0a4b6. | api-green |
