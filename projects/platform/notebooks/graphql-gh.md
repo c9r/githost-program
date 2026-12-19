@@ -198,6 +198,14 @@ issue in another repository attached the parent repository's own 276 and answere
 the same trap. GitHub's ids are unique across the site. Making ours unique changes a value callers may have stored, so
 what depends on it has to be read before that's decided.
 
+**Loops refused, on main at `de6f22b746`:** a blocked-by link that would close a loop, directly or through other
+issues, gets a 422 naming the rule. The walk is a recursive query limited to 200 issues (`MAX_LOOP_WALK`). It can
+read about 200×50 rows, and those routes still have no row ceiling: that's to be declared. GitHub's own behavior on a
+loop wasn't checked. api-green thinks GitHub refuses one too.
+
+**#206's id change** (branch feat/206-issue-ids, merged with main after the loop fix): sent for its own check. The
+docs merge kept both sides: loops are refused, and `issue_id` is the issue's `id`.
+
 ## Links between issues in two repositories (githost/githost#206, then #187): design, 2026-12-18
 
 Not built. For access-set to read first, since most of it is who may see and change what.
