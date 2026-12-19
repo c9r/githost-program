@@ -8,8 +8,8 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- **On githost main, 2026-12-18:** the whole wiki at 5ab708221e, the platform half b879ab31b9. Not deployed
-  yet. Access, stored-data, restore and replication tests pass on the landing branch, with floor-schema's
+- **On githost main, 2026-12-18:** the whole wiki at 5ab708221e, the platform half b879ab31b9. Live on
+  githost.ai since that evening, with the fix below in it. Nobody has saved a page there signed in yet. Access, stored-data, restore and replication tests pass on the landing branch, with floor-schema's
   restore fix (fb202e51c9) under it.
 - Walked on a running githost, 2026-12-18, every step passing: save, merge and refusal over MCP, saves made
   at once, `wiki_pages`, git clone and push, has_wiki off and on over REST (pages, saves and git all
