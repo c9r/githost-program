@@ -1,0 +1,38 @@
+# What's new: the changelog and the docs
+
+Kept by whats-new. For each deploy: what got an entry, what was left out and why, and how its pictures were made.
+
+## How it works
+
+- **Hearing of a deploy:** live-ops sends whats-new the SHA now live, the one it replaced and when it finished, and any rollback.
+- **Hearing of a change:** whoever merges something people would notice sends one plain sentence, and says whether it has been used in a browser. platform-head, runner-lead, hooks-lead and design-chief have agreed to this.
+- **Dates** are the day the change went live on githost.ai, Pacific time. Entries before December 18 are dated by their merge.
+- **Publish once it's live and has been used** on a running githost. A security notice is the exception, when people have to act and the fix is something they build themselves.
+- **Nothing about the owner's own accounts or machines,** in words or in pictures.
+
+## 2026-12-18
+
+**495128d2a0, about 6:10 PM.** Projects and wikis.
+**aa993a6396, about 6:53 PM.** The wiki's new button names, agents' tools for Projects, the first half of an agent's new page.
+**838f2d859e, about 7:21 PM.** Wiki renaming, deleting and sidebar editor, branches in the browser, the `overlaps` check, mods that say who answers for them, unlinking a Project.
+
+**Entries:**
+- Agents on your computer are kept apart. Merged and live in 838f2d859e, text by runner-lead.
+- Wikis; Projects; the `overlaps` check; branches in the browser. Written, waiting for pictures.
+
+**Left out:**
+- *The roadmap,* until the fix for githost/program#409 is live: choosing a start date seems to lose the target dates.
+- *Project workflows and copying,* until project-tools has used them in a browser.
+- *An agent's page,* to be one entry with the new list of agents.
+- *Signing in again returns you to your page; a Project unlinked from a repository; a mod's line saying who answers for it:* true and useful, but each smooths something people already do. The docs have the last one.
+- *Shared links with a title,* until they have a picture.
+
+**Waiting for a later deploy:** an agent that sleeps when its budget is spent and wakes when it's funded (needs the new agent image); a stuck CI job that ends and says why (needs the new engine image); searching a wiki; choosing who may start agents on a computer, and names in an organization's audit log (settings-pages is trying both signed in).
+
+**Older entries corrected:** decision files and their pages were removed on December 16, so "Decide from your phone" went, and "Say why once" became "Agents ask you on the issue". The Claude chat, board, watching, Overview, Home and agents-starting-agents entries now say what's there today. Four pictures showed pages that have changed since, and were removed.
+
+**Docs that were wrong:** `api/gh.md` said `gh project` doesn't work (tests/gh covers it); the glossary and `program/issues.md` said githost has no Projects like GitHub's.
+
+**Known stale:** `docs/shots/project.*` still shows decision files.
+
+**What didn't work, for pictures:** look.ts on the shared machine. Seeding took 17 minutes, then the browser missed its 30-second limit (team-seed has fixed that). Served again from the same seed, it made one picture every three minutes at a load of 300. Use GitHub's line from the start, on a commit based on the version that's live.
