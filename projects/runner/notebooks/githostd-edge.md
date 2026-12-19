@@ -151,6 +151,16 @@ and the page should say so. agent-life: an idle shutdown while asleep is detail 
 machine was down. The page can give the times the machine was up and down, so a person can match them to when they
 wrote.
 
+### One failure not found again (2026-12-19)
+
+The walk's check "a turn that ended on a limit sleeps at once, and githost wakes it when the limit resets" failed once
+on main e1156a2877. The wake came on time, but githost still said the session was running 60 s after its turn. It
+passed in the four runs after: three on that main by themselves, and one on the renewal branch. The machine's logs were
+gone, so the cause isn't known. floor-queue read the outbox against their queue change (9fc2c64a57) and found no path
+that loses a move. The walk's runs now print githostd's record and the server's outbox and queue lines on a failure, so
+a next one can be traced. If it comes back, it's real: an agent at rest that githost thinks is running isn't woken by a
+message.
+
 ## Decisions
 
 - **Base: proposal/runner-tunnel/3** (typed report, cause.rs, harness.rs `turn_end`). It already made a budget
