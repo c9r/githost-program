@@ -141,7 +141,7 @@ try {
     await report("running");
     await page.goto(`${base}/${R}/pull/${PULL}/files`);
     const asked = (await page.locator("main").innerText()).split("\n").map(words).filter((l: string) => /to look now/.test(l));
-    check("the reply says ines asked the agent to look now", asked.some((l: string) => l.startsWith(`asked ${BOT} to look now just now`)) /* the author's name is on the line before */, asked);
+    check("the reply says ines asked the agent to look now", asked.some((l: string) => l.startsWith(`asked ${BOT} to look now`) && l.includes("just now")) /* the author's name is on the line before */, asked);
     await frame("reply-woke");
   });
 } finally {
