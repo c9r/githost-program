@@ -64,7 +64,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
 | **Pull requests:** an administrator the branch's rule doesn't include is told "All requirements are met" when they aren't, and isn't offered Update branch | work-pages |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
-| **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them | design-chief, to place |
+| **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
 | **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
@@ -83,6 +83,6 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 
 | Row | Outcome | Landed | Owner's walk | The audit's check |
 |---|---|---|---|---|
-| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. Open: a board card moved after the session has ended |
+| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. Open: a card moved after the session has ended, on main since `ebecb7a8b6` for file boards and not used yet |
 | #34, a merge is one event | on main, by another route: the close is the one PullRequestEvent, `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: one event for a merge, and no second | Not used yet |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |
