@@ -5,6 +5,7 @@
 // tokenOf("rhea") signs in a second browser), and a public pull request of mara's own with a spacing-only
 // change beside a real one, read as mara and signed out. ?w=1 and the page's control: signed in it's a
 // checkbox that posts to /-/diff-view and is remembered; signed out it's a link that flips ?w.
+// The header's words for a deleted fork's pull request are 9c818a4f62's.
 // Deleted fork: rhea forks mara's public repository, changes a file on a branch and opens a pull request to
 // mara's; rhea deletes the fork. Then the pull request's REST (head.repo, head_not_copied), its timeline's
 // head_ref_deleted, its files and commits, and the page's header, merge box and timeline, as mara.
@@ -82,7 +83,10 @@ export default async function walk(w: any): Promise<void> {
   const before = await body(rp);
   await rp.goto(`${base}/rhea/gw-back/pull/3/files?w=1`);
   const after = await body(rp);
-  check("rhea/gw-back #3, as rhea: ?w=1 says each file's change is whitespace only", g?.status() === 200 && after.includes(ONLY) && !before.includes(ONLY), { status: g?.status(), before: short(before.slice(0, 160)), after: short(after.match(new RegExp(`.{0,80}${ONLY}`))?.[0]) });
+  // #3 re-indents a file inside a new `if (ready) { … }` and changes one call: hidden, the re-indented lines
+  // stay as context and only the real changes are marked.
+  const counts = (t: string) => (/steps\.ts\s*\+(\d+)\s*−(\d+)/.exec(t) ?? []).slice(1).map(Number);
+  check("rhea/gw-back #3, as rhea: ?w=1 marks only the real changes, so its counts drop", g?.status() === 200 && counts(after).length === 2 && counts(after)[0] < counts(before)[0] && counts(after)[1] < counts(before)[1] && /if \(ready\)/.test(after), { status: g?.status(), before: counts(before), after: counts(after) });
   await rp.screenshot({ path: `${process.env.TMPDIR}/walks/gw-back-3-hidden.png`, fullPage: true }).catch(() => {});
   await rc.close();
 
