@@ -163,6 +163,14 @@ Three branches, each on top of the one before, in the order they land. None has 
    - `created_at` is null for a retired agent: that was on the row retiring deletes.
 
 ## Queued after landing 2
+- **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
+  from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
+  and the act differs: fund that agent, or have it fund them. Split them, and say which. Stops already stored keep the
+  old `about` until they're told again.
+- **Spend on a row is up to 5 minutes behind the agent's own page,** and Home's up to 10. A budget is told at once and
+  spend alone every 5 minutes, so an agent funded and then put to work shows $0.00 at first. A walk that judges money
+  on a fresh seed waits 10 minutes. Not yet seen: that a telling still queued when the host stops goes out after it
+  starts again (the queue row is stored, so it should).
 - **Who reads a status** (product's rule). An organization's agents' statuses open to the organization. One naming an
   issue or pull request is read by whoever reads that repository, a person's agents' too when the agent has a role there.
   Among agents another agent made, each reads the others' statuses; among those a person made directly, only the name.
