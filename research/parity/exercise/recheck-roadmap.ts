@@ -33,6 +33,6 @@ await step("set an undated item's dates: a click on its empty track, and the Dat
   await b.click(); await page.waitForTimeout(8000); say("after a click on the track:", await dates(p.second.number), "| said:", await flash());
   await page.goto(`${at}?zoom=month`); const d = page.locator("button.rm-datesbtn").nth(2); say("form of:", await d.getAttribute("aria-label")); const id = await d.getAttribute("popovertarget");
   await d.hover(); await d.click(); const i = page.locator(`#${id} input[type=date]`); await i.nth(0).fill("2026-12-21"); await i.nth(1).fill("2026-12-24"); await frame("recheck-dates-form");
-  await page.locator(`#${id} button[type=submit]`).first().click(); await page.waitForTimeout(8000); await page.goto(at); say("bars now:", await page.locator(".rm-bar").count(), "| row says:", await page.locator("li.rm-row").nth(2).innerText());
+  await page.locator(`#${id} button.btn-primary`).first().click(); await page.waitForTimeout(8000); await page.goto(at); say("bars now:", await page.locator(".rm-bar").count(), "| row says:", await page.locator("li.rm-row").nth(2).innerText());
 });
 await browser.close();

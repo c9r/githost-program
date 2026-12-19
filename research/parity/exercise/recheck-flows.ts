@@ -38,19 +38,4 @@ await step("P27: is a template offered where a Project is made?", async () => {
   await frame("recheck-new-project");
   await page.goto(`${url}/views/1`); say("on the template's own page:", await shown("main header a, main header button, main [popover] a, main [popover] button").then((x: string[]) => x.filter((w) => /template|copy/i.test(w))));
 });
-await step("P23: the Date fields menu, a start and then a target, as a person picks them", async () => {
-  await page.goto(`${url}/views/1`); await pop("vt-new"); await go(page.locator("#vt-new button[name=layout][value=roadmap]"));
-  const menu = () => page.locator("details", { has: page.locator("summary", { hasText: "Date fields" }) }).first();
-  const state = async () => ({ address: page.url().split("?")[1] ?? "", menu: (await menu().locator("a").evaluateAll((a: Element[]) => a.map((x) => (x as HTMLElement).textContent!.replace(/\s+/g, " ").trim() + (x.getAttribute("aria-current") ?? x.getAttribute("aria-checked") ?? "" )))), bars: await page.locator(".rm-bar").count() });
-  say("new roadmap:", await state());
-  for (const [i, f] of [[0, "Start"], [1, "Target"]] as const) {
-    await menu().locator("summary").click(); await frame(`recheck-dates-${i}`);
-    const l = menu().locator("a", { hasText: f }); const c = await l.count(); await go(l.nth(c > 1 ? i : 0)); say(`picked ${f}:`, await state());
-  }
-});
-await step("P23: an undated item's dates, in its Dates form", async () => {
-  const d = page.locator("button.rm-datesbtn").nth(2); say("form of:", await d.getAttribute("aria-label")); const id = await d.getAttribute("popovertarget"); const was = await page.locator(".rm-bar").count();
-  await d.hover(); await d.click(); const i = page.locator(`#${id} input[type=date]`); await i.nth(0).fill("2026-12-21"); await i.nth(1).fill("2026-12-24"); await frame("recheck-dates-form");
-  await page.locator(`#${id} button[type=submit]`).first().click(); await page.waitForTimeout(8000); await page.reload(); say("bars before and after:", was, await page.locator(".rm-bar").count(), "|", await page.locator("a.rm-bar").evaluateAll((a: Element[]) => a.map((x) => x.getAttribute("aria-label"))));
-});
 await browser.close();

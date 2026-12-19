@@ -23,7 +23,7 @@ export async function open() {
   });
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
   await ctx.addCookies([{ name: "githost_session", value: seed.session, url: B }]);
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); page.setDefaultTimeout(60_000);
   page.on("pageerror", (e: Error) => console.log("PAGEERROR", e.message));
   page.on("console", (m: { type(): string; text(): string }) => {
     if (m.type() === "error") console.log("CONSOLE", m.text().slice(0, 200));
