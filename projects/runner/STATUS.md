@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the fix for an upgrade under a running githostd landed. Updated in place; what happened and why is in notebooks/ and git.
+*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the faster wake landed. Updated in place; what happened and why is in notebooks/ and git.
 The previous lead's status and plan are in history/.*
 
 ## Goal
@@ -73,7 +73,8 @@ Each worker writes its rows' outcomes in its notebook here.
     Mac with the same build swapped in. Not yet seen: a real `brew upgrade` with an agent at work, or a session that an
     older version started.
   - Next under crates/githostd, each when it's green: own-runner's work on people's own computers first, then
-    runner/cold-start (waiting for its GitHub walk) and the renewal, then file mentions off in containers, then the rename.
+    the renewal (approved, waiting for GitHub's run), githostd carrying its own plugin, then file mentions off in
+    containers, then the rename.
     Each lands on Clippy and githostd's suite with main merged in, and its walk may finish on main.
   - runner/owed-answers is on githost main at 6d56363657, two pieces. own-drop: a person's computer holds a socket, jobs
     come down it, and a silent death is seen. owed-answers: an answer githost never heard is given again, after a restart
@@ -163,12 +164,11 @@ Each worker writes its rows' outcomes in its notebook here.
     and only words and a goal from githost.
   - It runs on the role and charter the person last accepted, and carries on while a newer version waits for them.
   - Its commands run in the sandbox unless it asks to go outside. That guards against a mistake, not a hostile agent.
-- **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
-  629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
-  fake harness; a kill mid-restore lost nothing. Reviewed. A retire cut off by
-  its container stopping is now left unanswered, so the next container is given it and no unpushed work is lost. It
-  lands next under crates/githostd.
-  #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
+- **Cold start:** on githost main at b9c692c7e5. The conversation comes back first and the clones after, while the agent
+  works. Its walk on GitHub against a test githost, with a 629 MB clone: message to first act 4.1, 3.7 and 3.8 s, against
+  about 7 s before; a kill mid-restore lost nothing. A retire or end cut off by its container stopping is left to the next
+  one, so no unpushed work is lost. It needs a new agent image; then cold-start times it on githost.ai, and #6 stays open
+  until then (last measured there at 35.9 and 46.7 s).
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is on main; nobody
   has used it on githost.ai yet. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form:
