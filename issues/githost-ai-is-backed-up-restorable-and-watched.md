@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # githost.ai is backed up, restorable and watched
 
