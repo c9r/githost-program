@@ -91,8 +91,20 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     supervisor's own supervisor, once; a stopped, spent or retired supervisor's calls pass up the chain at once, as its other
     asks do (§1). The person at the top can always call it. Only a gone supervisor shows as going wrong; a slow one is information.
   - **Goals that never finish** are never called done; the supervisor changes them.
-  - **Landed work is the evidence,** put in front of the supervisor with the claim; it never decides. An agent that finds
-    its goal impossible says so in its status, the goal stays, and its supervisor sees it.
+  - **Landed work is the evidence,** put in front of the supervisor with the claim; it never decides.
+  - **The agent offers a new goal; it never sets one** (product-head, goals.md). When a message changes what it's for, or the
+    goal turns out impossible or wrong, the agent makes one act, `offer_goal`: the goal it proposes (or none, to stop), why,
+    and the message it answers if there is one. It follows the message at once; only the goal waits. Its chain sees the
+    offer with the message itself beside it, never only the agent's account of it, and the whole brief before the press.
+    Whoever may set that goal answers: **accepting** is setting it, with the same check (the rule for an agent outside the
+    sandbox included), and they become its setter; **keeping the old one** reaches the agent with its reason, as "not yet"
+    does. One offer at a time, kept beside the goal: a newer one replaces it, a goal set or cleared any other way closes it,
+    and accepting one that's been replaced is refused. **While an offer is open, the agent keeps doing what it was
+    told. Nothing nudges it toward either goal. When that work is finished and nothing else is asked of it, it sleeps until
+    the offer is answered** (a fact githost holds). So a person's message never waits on anybody's press. The offer is in its context
+    after a compaction too. It's answered as a claim is, and goes up the chain the same way if nobody does within the hour. A claim and an offer open together are answered as
+    one: *done* closes both, *not yet* keeps the old goal and so closes the offer, and accepting replaces the claim's goal.
+    The person whose message led to it hears when it's accepted, and when the goal is called done.
 - **At each turn's end, continue or rest, on facts only** (product-head's rule, requirements.md §1). The harness edge
   (githost's plugin as a Stop hook; githostd for any other harness) reads githost:
   - the goal was called done → it's cleared, and the session hears the reason;
@@ -180,6 +192,8 @@ issue on the listing row.
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
+| Offer a goal, or keep the old one (the offer row, a history row, the setter's notification) | ≤ 15 | ≤ 5 + one notification + the listing row's ≤ 5 |
+| Accept an offer | as setting a goal, plus ≤ 2 | as setting a goal, plus ≤ 2 |
 | A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 for the comment when it names an issue) |
 | A claim uncalled after the hour: one scheduled check, one notification up | ≤ 5 | ≤ 4 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
@@ -848,6 +862,18 @@ project/platform, measured on githost/githost's shape):
     too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
     the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
     since rows that were already there were never logged.
+  - **An engine at another version can't cause a deletion.** For a while in each deploy, and after a rollback, the Repo and the
+    engine run different code. An engine that doesn't know about the delta would walk from the base alone and leave out what was
+    pushed since, and the whole-list check can't see that, because it compares the list with the database and not with what the
+    engine read. So the delta goes in a form an older engine refuses, and the engine's report names the base it read and a hash
+    of the delta it applied. The swap compares both with what the job was given, and refuses a report without them. This holds
+    for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
+  - **Starting this on repositories that already exist.** The checks share their queries with the code before them, so a mistake
+    in those shows only from outside. The first rewrite in each repository replaces nothing: it logs what it would drop, and
+    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. Every pack
+    listed at the change is kept for a week after it's first replaced, and a command puts one back. What someone asked to have
+    removed is the exception: a kept pack that holds it goes on time, and can't be put back.
+    *(This and the rule above are being built, before step 2b lands.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
