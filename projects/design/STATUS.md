@@ -24,7 +24,7 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 
 | Still to do | Worker |
 |---|---|
-| The file-backed board stays: it's what the front page promises, a board built from files agents already edit, with no second copy of state. Its pages move to the current design, on the same board parts as database Projects, so a repository shows one kind of board. The # picker in Add item is on main | views-work |
+| The file-backed board stays: it's what the front page promises, a board built from files agents already edit, with no second copy of state. Its pages move to the current design, on the same board parts as database Projects, so a repository shows one kind of board ([views-work/notebooks/file-board.md](views-work/notebooks/file-board.md)). product-head's requirements.md §5 (project/product) makes an issue file an issue everywhere, so its page becomes the issue page (work-pages) once platform's change lands. The # picker in Add item is on main | views-work |
 | Deleting an item, a column's menu (#104), a heading's menu (#109), linked pull requests | projects-list |
 | A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. | projects-list |
 | Templates in New project | projects-list |
