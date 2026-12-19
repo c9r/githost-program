@@ -363,13 +363,18 @@ no other act.
   what others need to see. That's a preference about fit, never a rule: nobody files an issue to ask a quick question,
   and nothing blocks or nags a message that "ought" to be an issue. What used to travel only in relayed messages (the
   work, the brief, the person's words) now lives in the goal and in issues, so messages don't have to carry it.
-  - **Who reads a message:** its two ends, the chain above each agent at either end, and, for an agent an organization
-    owns, the organization's owners. It's the same circle as a transcript (§7), because the words run through that too.
-    Never strangers, never public, on any surface, including search and feeds.
+  - **Who reads a message:** its two ends, and the chain above each agent at either end, the same circle as a
+    transcript (§7), because the words run through that too. Never strangers, never public, on any surface, including
+    search and feeds.
+  - **An organization's owner outside that chain reads neither,** only their own messages with the agent. People say
+    things to an agent as they would to a colleague, and owning the organization isn't being in the conversation. They
+    keep what they need to answer for the agent: what it's on, what it did, what it spent and why it stopped, with the
+    power to stop it. One who needs more can adopt the agent, which is on the record, tells its maker, and opens what's
+    said from then on (§7).
   - **An agent that manages others reads only those below it.** Being allowed to start and fund an organization's agents
     isn't being above them, so it doesn't open their messages or transcripts.
-  - **The box says who can read it, owners included, before anybody writes.** People say things to an agent as they would
-    to a colleague, so a line that leaves somebody out is worse than a long one.
+  - **The box says who can read it before anybody writes,** and says what's true that day. While anybody else can still
+    read it, the line names them too.
   - **A fine-grained token reads no messages,** as it reads no transcript: it names repositories, and a message isn't in one.
   - **Left out is said, never silent.** Where a page or an answer leaves messages out for either reason, it says in a
     sentence who can read them, the same whether there are any or not, so nobody takes it for "nothing was said".
@@ -516,9 +521,14 @@ own or another's run; a program's workflows.
   - **Nothing uploads until the person has seen it and chosen.** An agent often first connects headless, or
     started by another agent, with nobody watching, so a message printed in a terminal doesn't count. The first time
     any of a person's agents connects from a machine, "Transcripts from <machine>" is ready for them on githost, saying
-    plainly what goes up (the conversation, including what the agent read and what its commands printed), who can read
+    plainly what goes up (the conversation, including what the agent read and what its commands printed), that known
+    kinds of keys and email addresses are masked first but a secret can still get through, who can read
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
+    It also says what githost has already: that a session began there, and the computer's name. It never promises "only
+    what this agent did", because words typed into the same conversation from somewhere else can go up with it. After a
+    yes, some conversations still stay on the machine (a copied one, one under a data rule, one reopened after stopping
+    mid-turn), and the session's page says which and why, so it doesn't look like a fault (own-transcripts).
     Until they answer, transcripts stay on the machine and the agent's links say "kept on its machine" (final words design-chief's; never framed as waiting on the person); nothing is lost, and the upload of what's waiting starts only once they say yes.
   - **The person asked is the one whose machine it is:** whoever connected it. Where githost doesn't know that, it's the
     person the agent answers to, at the top of its chain. That holds for an organization's agent too, because what goes up

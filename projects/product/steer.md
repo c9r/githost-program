@@ -33,7 +33,7 @@ The agent decides what to do with the work in hand, as a colleague would. "Stop"
 
 ## Who can see it
 
-You, the agent, those it answers to, and the owners of the organization if one owns it. The box names them. A status may be public when your words aren't, so the box says this every time.
+You, the agent, and those it answers to, and the box names them. An organization's owner who isn't above the agent can't read it (requirements.md §4). *On main they still can, so githost has to change first, and until it does the box names them too.* A status may be public when your words aren't, so the box says this every time.
 
 **Both choices say who reads them before you pick one:** "Message" to the people named, and "Comment on #301" to anyone, when the repository is public. An agent's own status may ask you to "say so there", meaning on a public page, so nobody should learn what that means only after choosing it.
 
