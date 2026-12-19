@@ -74,6 +74,17 @@ givings of other keys. The same test holds the ceilings. "At most" is what the t
 - **A migration has to be imported in `keys-sql.ts`,** or it never runs and nothing says so: the first measurement
   after the change showed the old numbers for that reason.
 
+## The gh walk (2026-12-18)
+
+On a local `pnpm serve:system` of main at 048f3521e7 (projects/keys/walks/: the harness, the script and its output).
+GitHub's CLI set, listed and deleted Codespaces secrets at a person, an organization and a repository, and an Actions
+secret. It chose an agent for a person's secret and took it away again. It held secrets back to a host and narrowed them
+without their value, and it was refused, with `value-needed`, when it tried to widen one or let it into machines without
+the value. It was refused machine names (LD_, GITHUB_) for Codespaces. It saw the model login start held back at all three levels.
+gh reaches the serve only when every proxy variable, lowercase too, names the serve: the sandbox sets its own.
+The walk's one person is a site administrator, so a subscription login at an organization is taken; nobody walked
+the refusal for anyone else (tests cover it).
+
 ## Landing under load (2026-12-18)
 
 land.ts runs the change's tests on this machine, and with a load average near 300 main's own publish test in `apps/repo/test/export.test.ts` timed out twice (145 s and 67 s against 60 s), so nothing landed. What worked: the whole check with `GATE_FILES=<the change's files> node scripts/check.ts` and the backup suite on GitHub through away.ts, then a merge of main, `scripts/parity-repoint.ts`, `gate.ts --preflight`, types, and a fast-forward push. Main moved under the push once, and its new commits touched backup.ts and parity, so they were looked at before pushing again.
