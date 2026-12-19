@@ -3,7 +3,7 @@
 // githost with made-up people, says ok or FAIL per step, and prints its pictures (webp) as base64
 // lines, `SHOT <name> <part>`. Based on projects-api's walk of the Roadmap.
 //
-//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [groups] [reader]
+//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [order] [groups] [reader]
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
@@ -438,6 +438,76 @@ try {
     }
   });
 
+  // An issue waiting on another: its card says Blocked until the other is closed.
+  await section("blocked", async () => {
+    const seen = async () => (await page.locator(".pj-card").evaluateAll((cs) => cs.filter((c) => c.querySelector(".pj-card-blocked [aria-label=Blocked]") !== null).map((c) => c.querySelector(".pj-card-t")?.textContent?.trim())));
+    const b = await newView(main.path, "board");
+    check("no card is blocked to begin with", (await seen()).length === 0);
+    const other = await api("GET", "/repos/rhea/harbor/issues/2");
+    await api("POST", "/repos/rhea/harbor/issues/1/dependencies/blocked_by", { issue_id: other.id });
+    await page.waitForTimeout(2500); await page.goto(BASE + b);
+    check("the waiting issue's card says Blocked, the other's doesn't", same(await seen(), [ISSUES[0]]), await seen());
+    await four("blocked-board", b);
+    await api("PATCH", "/repos/rhea/harbor/issues/2", { state: "closed" });
+    await page.waitForTimeout(2500); await page.goto(BASE + b);
+    check("closing the other clears it", (await seen()).length === 0, await seen());
+  });
+
+  // Add item's # picker: a repository by part of its name, then an issue by words in its title.
+  await section("pick", async () => {
+    const p0 = await newProject("Harbor picks", []);
+    await page.goto(`${BASE}${p0.path}/views/1`);
+    const d = page.locator("details[data-pj-add]").last();
+    await d.locator("summary").click();
+    const field = d.locator("input[name=title]");
+    const options = () => d.locator(".pj-pick [role=option]").allInnerTexts();
+    await field.pressSequentially("#harb", { delay: 40 });
+    await d.locator(".pj-pick [role=option]").first().waitFor();
+    check("# and part of a name lists the repository", (await options()).some((o) => o.trim() === "rhea/harbor"), await options());
+    await field.press("ArrowDown"); await field.press("Enter");
+    check("choosing it asks for its issues", (await field.inputValue()) === "rhea/harbor#", await field.inputValue());
+    await d.locator(".pj-pick [role=option]").first().waitFor();
+    check("which lists them before anything is typed", (await options()).length >= 5, await options());
+    await field.pressSequentially("tide", { delay: 40 });
+    await page.waitForFunction(() => [...document.querySelectorAll(".pj-pick [role=option]")].length === 1);
+    check("words narrow them by title", /#2\s*Tide alerts by text/.test((await options()).join("|")), await options());
+    await picture(page, "pick-issues.desk-light");
+    await field.press("Escape");
+    check("Escape closes the list and keeps Add item open", (await d.getAttribute("open")) !== null && (await d.locator(".pj-pick").isHidden()));
+    await field.press("ArrowDown").catch(() => {});
+    await field.fill(""); await field.pressSequentially("rhea/harbor#tid", { delay: 40 });
+    await d.locator(".pj-pick [role=option]").first().waitFor();
+    await field.press("Enter");
+    await page.waitForTimeout(2500);
+    const items = await api("GET", p0.rest + "/items");
+    check("Enter adds the issue, not a draft", items.length === 1 && items[0].content_type === "Issue", items.map((i: any) => i.content_type));
+    await page.goto(`${BASE}${p0.path}/views/1`);
+    const d2 = page.locator("details[data-pj-add]").last();
+    await d2.locator("summary").click();
+    await d2.locator("input[name=title]").pressSequentially("rhea/harbor#3", { delay: 40 });
+    await d2.locator(".pj-pick [role=option]").first().waitFor();
+    check("a number finds that one", /#3\s*Night crews/.test((await d2.locator(".pj-pick [role=option]").allInnerTexts()).join("|")));
+    await d2.locator(".pj-pick [role=option]").first().click();
+    await page.waitForTimeout(2500);
+    check("a click adds it", (await api("GET", p0.rest + "/items")).length === 2);
+    await d2.locator("summary").click().catch(() => {});
+    await page.goto(`${BASE}${p0.path}/views/1`);
+    const d3 = page.locator("details[data-pj-add]").last();
+    await d3.locator("summary").click();
+    await d3.locator("input[name=title]").pressSequentially("#nothing-by-that-name", { delay: 20 });
+    await page.waitForTimeout(1500);
+    check("a name nobody has says so", /No repository/.test(await d3.locator(".pj-pick-said").innerText()), await d3.locator(".pj-pick-said").innerText());
+    await d3.locator("input[name=title]").fill("Hire a second pilot"); await d3.locator("input[name=title]").press("Enter");
+    await page.waitForTimeout(2500);
+    check("a title without # is still a draft", (await api("GET", p0.rest + "/items")).some((i: any) => i.content_type === "DraftIssue"));
+    await four("pick-open", `${p0.path}/views/1`, session, async (p) => {
+      const dd = p.locator("details[data-pj-add]").last();
+      await dd.locator("summary").click();
+      await dd.locator("input[name=title]").pressSequentially("rhea/harbor#", { delay: 20 });
+      await dd.locator(".pj-pick [role=option]").first().waitFor();
+    });
+  });
+
   // The order of a Project's views: dragged, and by the tab's menu.
   await section("order", async () => {
     const p0 = await newProject("Harbor tabs", []);
@@ -501,8 +571,9 @@ try {
         await page.reload();
         check("table: and the change is kept", (await page.locator(".pj-row").last().locator("select.pj-set-s").first().evaluate((e) => (e as HTMLSelectElement).selectedOptions[0]?.label)) === "Done");
       }
-      await page.locator(".pj-gpages a", { hasText: "First groups" }).click(); await page.waitForLoadState("load");
-      check(`${layout}: First groups goes back`, (await names())[0] === want[0]);
+      check(`${layout}: the last page offers the one before`, /Previous 100 groups/.test(await page.locator(".pj-gpages a[rel=prev]").innerText()), await page.locator(".pj-gpages").innerText());
+      await page.locator(".pj-gpages a[rel=prev]").click(); await page.waitForLoadState("load");
+      check(`${layout}: Previous goes back to the first`, (await names())[0] === want[0] && !/groups=/.test(page.url()), page.url().replace(BASE, ""));
     }
     await page.goto(`${BASE}${road}?group=${String(work.id)}&filter=${encodeURIComponent("Step for work 1")}`);
     const few = await page.locator(".rm-gname").count();
