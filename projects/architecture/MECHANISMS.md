@@ -793,6 +793,19 @@ project/platform, measured on githost/githost's shape):
     was one statement over every root: 30,884 W at 20,000 roots in one go.) Measured with the settle paged: no step writes
     more than 12,297, storing the full list at 20,000 roots reads 105,944, and at 200,000 roots no request waited longer than
     22 ms in five runs (282 ms in one of two before).
+  - **A rewrite swaps only once the whole list has been checked.** A root missing from the list would have its commits
+    left out of the rewrite, and they'd be gone from R2 minutes later. So when nothing logged refuses the swap, every root the
+    queries find now must be live in the list or in the log, and every live entry must be found or explained by the
+    log. If not, the swap is refused, an error is logged, the list is built again and the rewrite runs again. The old pack
+    never left, so its commits read throughout. This comes before the swap and not before the deletion because then
+    nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
+    root per swap that goes ahead (to be measured), and can run in pages before the swap's transaction, since anything that
+    changes meanwhile is logged.
+  - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
+    too, and a test holds that. The list keeps which queries it was built from: when a deploy changes them, it's built again,
+    since rows that were already there were never logged.
+  - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
+    doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
   needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
@@ -810,6 +823,7 @@ project/platform, measured on githost/githost's shape):
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
+| …checking the whole list before a swap that goes ahead | about 5 a root, from pack-upkeep's estimate; to be measured | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
