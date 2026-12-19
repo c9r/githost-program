@@ -7,17 +7,17 @@ selfhost capability in parity-audit's inventory (research/parity/branches.md on 
 githost main in the current design. Each has been used for real, and its row
 says so.
 
-## Where it stands (04:55Z on 2026-12-19)
+## Where it stands (05:20Z on 2026-12-19)
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
 - **githost.ai** runs githost f81c061096 (live-ops, about 04:22Z on 12-19). live-ops deploys main whenever something on it
   is worth having live, and asks nobody. The engine and the backup image always come from the same commit.
-- **Backups: nobody has seen how the latest run ended.** It started on time at 03:17:52Z on 12-19, on aa993a6396, whose
-  start fix it proves: the 02:17Z run had never started. Deploys replaced Workers under it at least twice, and the code it
-  ran on fails a run whose download is cut off. The fix for that is on main (90c1955a97) and not in the live version: it
-  needs a new engine and backup image. The newest good backup finished at 21:15Z on 12-18. Nobody forces a run before
-  backup-proof has read the log.
+- **Backups: the newest good one finished at 04:12:58Z on 12-19,** 89 of 89 repositories, on aa993a6396. It started on
+  schedule at 03:17:52Z and carried on through three deploys. It ended with exit 0, which on that commit needs every file
+  read back from the bucket to match its sha256. Its own report, with the counts, hasn't been read. The next is due at
+  the 10:17Z tick, the first on new engine and backup images that ask again for a cut-off download (90c1955a97); those
+  were going out with a deploy at 05:13Z. Nobody forces a run before backup-proof has read the log.
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
 - **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
@@ -38,13 +38,15 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
   read back before it counts, a run every 6 h. An interrupted run can't count as good (read in the code at fda2bceae0).
   A repeat local backup fetches only new packs, and a pack that fails git's own checksum is named in the log and
-  contents.json (3fa2d059d3). Still to see: a run with nothing failed, read back, then the next one starting on schedule.
+  contents.json (3fa2d059d3). Still to see: the next run starting by itself
+  and ending well. Then row #32 is done.
   On main since, at 90c1955a97: a download cut off partway is asked for again, and a run that ended unseen is judged by
   its own report.
 - **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main since: the
   fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, retired agents keeping
   their names on what they did (be413543e7), and a restore remaking what one aspect changes in another's table
-  (fb202e51c9). To prove it: the first good backup on the fixed code restored whole, with counts, a clone and fsck.
+  (fb202e51c9). To prove it: the 04:12Z backup restored whole on this
+  machine, with counts, a clone and fsck. restore-proof starts once agent-programs has given it a copy.
   Also on main, at 6d1496f034: restoring wikis, and making restored repositories public again, which an administrator
   has to ask for, since everything comes back private. It refuses once anyone has worked in the repository. Nobody restores onto githost.ai until that whole
   restore has worked, unless something is lost; then ask selfhost-lead.
