@@ -394,19 +394,26 @@ It goes on main only after the queue change is live and platform-head says so.
 2. **The day, at the swap, from real numbers.** The first rewrite of a guarded pack runs, and its swap records what
    it would drop (from the rewrite's own output, not the scan's estimate) and refuses, keeping the output for the
    same rewrite later. Until a day after, reclaim starts no rewrite of a guarded pack; scans go on, since they
-   drop nothing. Readable as `guard.first` in `GET /api/admin/repos/{r}/reclaim`.
+   drop nothing. Readable as `guard.first` in `GET /api/admin/repos/{r}/reclaim`. The engine has slept by the
+   end of the day, so the rewrite runs again from the start, and its swap is judged on its own result; what that
+   run dropped is recorded beside the first run's (`guard.first.replaced`), so what a person reads matches what
+   replaced the pack (architect).
 3. **The comparison.** Dropped = the pack's bytes minus what the rewrite stored (output, extras, kept). Allowed =
    the scan's unreachable + duplicated bytes, plus the larger of 1 MiB or a tenth. A pack no scan had looked at
    is allowed 1 MiB. Over that, that pack is held (`guard.held`, with the numbers and the count of branches and
    tags deleted or force-pushed since the scan, from ref_log's `replaced`), and reclaim goes on with the others.
    **Bytes, not objects, so a rewrite that only recompresses could be held by mistake:** a person lets it go
    (`release`), after which that pack isn't compared again. Counting objects would be exact, if the scan ever
-   reports them per pack (platform-head: bytes are fine for a first pass).
+   reports them per pack (platform-head: bytes are fine for a first pass). **The byte check catches only large
+   mistakes** (architect): losing a few commits is well under 1 MiB, which is the very fault that started this,
+   and a delta written whole because its base went can hide a small drop. What guards against small losses is
+   the roots check (1), the week's keep (4) and the walk on githost's own history, not this.
 4. **The week, by pack.** Whenever a guarded pack becomes garbage (rewritten, or merged by a repack) its row is
    dated a week ahead. A merge passes the guard on to its output (unreachable summed, duplicates 0, unscanned if
    any input was), so a pack judged only by today's code stays guarded however often it's merged.
 5. **A removal** is reclaim's asked mark (`askReclaim`: a removal confirmed, a kept tip removed, an
-   administrator's expiry). While it's set, no wait, no comparison, no keep. When it's set, every kept pack's
+   administrator's expiry). While it's set, no wait, no comparison, no keep, **for the whole repository**, not only
+   the pack holding what's removed: a held removal would wait for a person, which a secret mustn't. When it's set, every kept pack's
    row goes back to its replacement time, so it's collected after the usual grace, and collect is armed now.
    Three tests, one per case.
 6. **Putting back:** `POST /api/admin/repos/{r}/reclaim/guard {action: "put-back", pack}`. Only while the pack is
