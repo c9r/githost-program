@@ -6,10 +6,12 @@
 webhooks, page), loops refused (`de6f22b746`), ids unique across githost and GraphQL's sub-issue mutations
 (githost/githost#206 part 1, `37d8c7cee3`). Checked live with gh 2.107, REST, GraphQL, MCP and the page; the link
 githost/githost#187 blocked by #206 was made there and stays (it's true).
-**On main, not yet used live:** `gh pr view --json commits` (`b746b627a2`); unlanded-gateway runs it on the next
-shared build.
-**Building (branch feat/206-sub-issues-across on githost):** sub-issues across repositories, Repo and REST first. See
-"Sub-issues across repositories: as built" below. Then GraphQL and MCP, then blockers (#187).
+**Used on a running build:** `gh pr view --json commits` (`b746b627a2`): unlanded-gateway walked it on :8811 (row 153),
+both commits with their authors, matching REST.
+**On main at `667c05648f`, not yet used live:** sub-issues across repositories of one owner (#206): Repo, REST,
+GraphQL's three mutations; access-set read it and agreed. See "Sub-issues across repositories: as built". The gh walk has
+a check for it (tests/gh/cmd-issue.ts) that hasn't run yet. **Next:** REST ruleset ids unique across githost
+(platform-head placed it here, before #187), then GraphQL reads, MCP and timeline/webhooks for links across, then #187.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -389,3 +391,11 @@ refusal), list 3 + one per other repository (≤7), parent 4, remove and move 3.
 **Not yet:** GraphQL (`subIssues`, `parent`, add/remove/reprioritize mutations still refuse another repository's id),
 MCP, the web page, timeline events and webhooks for a link across (none are written: access-set's per-reader timeline
 and public-only webhook rules are to build), blockers across (#187).
+
+### Landing #206 across, 2026-12-19
+
+Landed by fast-forward push after land.ts --away: everything the change bears on passed on GitHub (repo, api, mcp and
+rest tests, types, lint, format), and the three reds were main's (the web gate's `side-err` and `archive.astro`, and
+config's "one writer" for packages/rest/src/notifications.ts), all sent to gate-green. Two things the away check caught
+that local runs hadn't: MCP's test fixture of an issue lacked the new field, and export.test.ts wants every new table
+classified (apps/repo/src/export/export-tables.ts).
