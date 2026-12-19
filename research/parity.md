@@ -58,7 +58,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** making, renaming or deleting a field on the page (githost/githost#293). MCP makes fields and sets values by name at `348f41ea5b`; iterations, renaming and deleting are GraphQL's only | project-tools |
 | **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive is on main (`e686acca1d`), not used by the audit yet. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
-| **Projects:** clicking an issue opens its own page, never the side panel; only drafts open there. Listing archived items over MCP or REST | projects-api |
+| **Projects:** clicking an issue in a Project opening it in the side panel (`6db40bf615`), and listing archived items over MCP or REST (`a09742f2f1`), are on main and not used by the audit yet | projects-api |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
