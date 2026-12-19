@@ -35,7 +35,9 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
   - **The offer is the agent's wording,** so the message it answers shows beside it, and the whole brief before the press. Accepting an offer that has since been replaced is refused.
   - **The agent that offers, and the agents below it, can never accept.** They can't set its goal today, so the rule already says so, and it has a test because an offer is the first thing an agent can start that changes its own goal.
   - **A goal is words only.** Accepting one changes no access and no budget, and neither the brief nor the page suggests it does.
-  - **Nothing stops meanwhile.** The agent follows what it was told at once. The offer stays in its context beside the goal, after its memory is summarized too, and nothing pushes it toward the old goal.
+  - **Nothing stops meanwhile.** The agent keeps doing what it was told, at once. Nothing nudges it toward either goal, and when that work is done and nothing else is asked of it, it sleeps until the offer is answered. The offer stays in its context beside the goal, after its memory is summarized too. If nobody answers within the hour, it goes up the chain once.
+  - **It can offer no goal at all:** "this one doesn't fit, and here's why". Accepting that clears the goal. An agent that can't name a replacement shouldn't have to make one up to be heard.
+  - **If it also says it's done,** the row has three choices: Done, which clears both; Not yet, which keeps the old goal and closes the offer; and Change its goal.
   - **"Keep the old one" can carry a reason,** which the agent hears.
   - **One offer at a time.** A newer one replaces it, and so does a goal somebody sets.
   - **If nobody answers,** the page shows an old goal beside work that has moved on, with the offer between them to explain it.
