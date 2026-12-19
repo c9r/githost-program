@@ -99,9 +99,10 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     Whoever may set that goal answers: **accepting** is setting it, with the same check (the rule for an agent outside the
     sandbox included), and they become its setter; **keeping the old one** reaches the agent with its reason, as "not yet"
     does. One offer at a time, kept beside the goal: a newer one replaces it, a goal set or cleared any other way closes it,
-    and accepting one that's been replaced is refused. While it's open the agent rests on it (a fact githost holds), with no
-    nudge toward the old goal, and the offer is in its context after a compaction too. It's answered as a claim is, and
-    goes up the chain the same way if nobody does within the hour. A claim and an offer open together are answered as
+    and accepting one that's been replaced is refused. While it's open the agent keeps working on what the message asked:
+    an open offer only means that nothing nudges it back toward the old goal, and that when that work is done and nothing
+    else is pending, it waits for the answer instead of being nudged (a fact githost holds). The offer is in its context
+    after a compaction too. It's answered as a claim is, and goes up the chain the same way if nobody does within the hour. A claim and an offer open together are answered as
     one: *done* closes both, *not yet* keeps the old goal and so closes the offer, and accepting replaces the claim's goal.
     The person whose message led to it hears when it's accepted, and when the goal is called done.
 - **At each turn's end, continue or rest, on facts only** (product-head's rule, requirements.md §1). The harness edge
