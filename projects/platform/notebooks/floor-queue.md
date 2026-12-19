@@ -353,3 +353,23 @@ First live window (githost.ai, from e0d60709ce at about 10:57 UTC, through the c
 and the agents-only ending; live-ops' count): 0 STUCK, 0 DROPPED, 0 must-not-be-lost held. The only
 DROPPED that day came before the deploy, on code without either fix: one transcript/leaked for a
 holder account that doesn't exist (101). live-ops watches on through the 6-hour retry window.
+
+## Unindexed plans, the growing ones (2026-12-19, githost 01d078cc10)
+
+Fixed (each entry left rows-plans.json):
+- issues' `SUM(state='open')` for an unfiltered list → kept counts, issue_state_counts (issues/23), by
+  triggers in the issues aspect itself. Triggers must live in the aspect that owns their table: the
+  restore rebuilds an owner's tables and reapplies only "changer" aspects, and an aspect that makes a
+  table of its own isn't one, so its triggers on another's table were lost (export.test caught it).
+- reactions' GROUP BY → reaction_counts (issues/24), the same way.
+- the ledger's `ORDER BY at, id` → index Ledger_order (ledger/3).
+- the readable packs → one rowid range, `seq > ?1 AND (?2 OR judged = 0)`.
+- issue dependencies' sorts → (blocked|blocking, added_at, other) indexes (issue-dependencies/2).
+FTS5 pgsz 64000: reviews/11, involved/4. Measured with total_changes() (rowsWritten doesn't see shadow
+tables), each change committed alone (storage.sync()), since FTS5 writes its pending terms at commit:
+reviews_fts 10.8 → 9.2 rows per change, involved_fts 9.2 → 9.2 (short titles; the gain is in long text).
+Left: the record_* rebuild swap (O(files) once, at a rebuild's end), comment-author's call; paging it
+under a generation pointer is platform-head's suggestion.
+Landing: main moved during every type check; a loop that merges, checks types on the exact commit and
+pushes, re-pushing without a re-check only when main moved in files this change doesn't touch, got
+it in on its second round.
