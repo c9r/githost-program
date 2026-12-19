@@ -51,7 +51,7 @@ Installing is one act and adding the computer is another. Neither does the other
 
 **Two things in that box have to become true, or change, before anybody reads it:** that agents can't see each other's folders, and that they can read your saved sign-ins. The second should stop being true: hiding the usual places sign-ins are kept is planned as the default (runner-lead). Until then the warning stays as strong as it is, and names saved sign-ins.
 
-**The spending limit comes after "where it runs",** because that choice decides what it means. On Sam's computer, $10 is a measure, and it comes out of the Claude plan. On githost it's money. Somebody on a plan may not think in dollars at all, so the line should also say about how long an agent works on that, from a measured figure. None has been measured yet.
+**The spending limit comes after "where it runs",** because that choice decides what it means. On Sam's computer, $10 is a measure, and it comes out of the Claude plan. On githost it's money. Somebody on a plan may not think in dollars at all, so the line should also say about how long an agent works on that, from a measured figure. None has been measured yet. It should be a range ("about X to Y hours"), because agents differ widely.
 
 **6. Watch.** When an agent asks Sam something, the question shows in the session Sam has open, and Sam answers it there. Only Sam's own agents can do that, and a message never sets Claude working by itself. Otherwise there's one quiet line: how many agents are working, and whether anything is ready for Sam. "What are my agents doing?" gives each one's newest words. "Tell the first one to leave the old parser alone" sends those words, and says when they were heard. The web has the rest. The rule: **in Claude Code you see what's happening and say something about it. You go to the web to look closely.**
 
@@ -129,7 +129,8 @@ It's called `githostd` today, and it changes before the first download.
 2. **Can the plugin start an agent in the background, kept apart from others?** The journey above is written to work if the answer is no. If it's yes, installing moves later. A small trial answers it, and decides how late the install can come. It matters more now that nothing comes before the first agent: if the answer is no, everybody installs the program before they see anything work.
 3. **What do people think they agreed to?** Ask three people after they've pressed the button. An agent can read keys and saved sign-ins on that computer, and if that can be narrowed before this is offered to everybody, it should be.
 4. **What about code that lives on GitHub?** Whether people expect agents to work where the code is, or will copy it to githost on their first day, changes step 4.
-5. **How long it takes.** "A few minutes" is the aim. Nobody has timed it.
+5. **How long does $10 last?** Measure it as a newcomer would meet it: a few new agents, each on an ordinary task in a small sample repository, with a limit, and how long each worked before reaching it, by model. This program's own agents are the wrong ones to measure. They work in a very large repository with long instructions and full memories, and many wait on builds while counted as working (agent-programs). It's done before the Start page is built, and nothing else waits for it.
+6. **How long it takes.** "A few minutes" is the aim. Nobody has timed it.
 
 ## How it's judged
 
