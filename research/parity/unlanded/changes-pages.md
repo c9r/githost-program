@@ -11,7 +11,7 @@ The comparison listed only the first 40 changes of these branches, so the rest w
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 18 | `51c772d4f7` | wiki: read a repository's wiki, its pages by name | 657 of 779 | `ended/githost/wiki/20261217T145007Z` and 5 more | **to land**: wiki-pages has it, as `proposal/wiki-pages/1` and `/2`, waiting on the platform's half. Main has no wiki pages. |
-| Dec 18 | `59849bc2d8` | front: signed in, no note about who can join | 1 of 1 | `proposal/ui-green/door-land` | **to land**: brand-lead, as a note. Main's front page tells someone already signed in who can join. |
+| Dec 18 | `59849bc2d8` | front: signed in, no note about who can join | 1 of 1 | `proposal/ui-green/door-land` | **not wanted**: `/` serves the front page only to people who are signed out (`strangerAtRoot` in `middleware.ts`), so nobody signed in meets this note there (brand-lead). |
 | Dec 17 | `a0361ed2ef` | A computer's page says who can start agents on it, and adds or removes them | 123 of 166 | `proposal/settings-pages/3` | **on main**: landed as `adf7ac2750`. |
 | Dec 17 | `7906d1e059` | agent page: a merge under Landed says what it went in without: failing checks by name, no checks on record, no review | 48 of 62 | `proposal/agent-page/6` and 1 more | **on main**: a merge under Landed says what it went in without. |
 | Dec 17 | `5b96087553` | projects: a Project's header opens its Workflows, Settings and Make a copy | 8 of 12 | `proposal/views-work/6` | **to land**: views-work. A Project's header opens its Workflows, Settings and Make a copy. |
