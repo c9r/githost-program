@@ -23,10 +23,14 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
   packages/directory/src/read.ts, taking the person and up to 20 agent ids, on the primary. The sender is the id stored
   with the message, never a name in its words, nor the chain in a token or on the message, which are from back then. It
   stays right after githost/githost#198, which changes what an agent may do and not who it answers to.
-- **A move that hasn't reached the directory yet.** A reassign answers 202 and is carried out after, so for a moment the
-  directory shows the old manager. From reading tree-ops.ts, that can't show a message to the wrong person: an agent is
-  handed only to another agent of the same maker, and a retired maker's agents go up to its own maker, so the person at
-  the top stays the same. Not tested. A kind of move that changes the person would have to be looked at again.
+- **A move that hasn't reached the directory yet** (read in tree-ops.ts, not tested). Every move writes the agent's own
+  object first, and the directory hears from a queue after the answer.
+  - A reassign or a maker's retirement keeps the same person at the top, so the delay can't show a message to the wrong
+    person.
+  - **Adopting can change that person,** for an organization's agent: one of its owners, or another person's agent, takes
+    it. Until the queue runs, the directory still names the former person, and a message could reach their session. To
+    fix in the move: `adopt` writes the directory's mark before it answers (one more call; its bound is 5 now), with
+    the queue still there for when that fails. It goes in before messages are delivered to people.
 - **Shown, not read.** Taking a message marks it shown, so it comes once. Its notice stays unread on the web until it's
   opened there or answered.
 - **The line:** `$.ui.status` pins "price-tables asked you something" under the prompt until it's dealt with. It
