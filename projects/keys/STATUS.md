@@ -35,9 +35,6 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
 | secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
 
-Also secrets-held's, small: 97042d8d47 (an agent refused at Codespaces secrets is told so in those words) and 079109af3d
-(comments on the key door's props).
-
 **Before the old Claude key goes (/4):** no account may depend on an old key alone, the operator's token account included.
 Checked on githost.ai on December 18 and it holds; agent-programs checks it once more just before /4 lands.
 
