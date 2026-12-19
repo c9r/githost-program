@@ -4,29 +4,64 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-- **On githost.ai since 2026-12-18, its runs not yet read:** "backup: every write checked by its sha256, the copy read back
-  before it counts, every 6 hours" (4893d3dc58). githost.ai's meta gives fda2bceae0, which contains it. gh-engine pins
-  githost-backup@sha256:859f832a…, tag `src-ee793b133fcfe3b836f4027e`, the one images.ts computes at fda2bceae0. It differs
-  from the image tested below only in restore code in scripts/backup.ts.
-- **When the image changed:** the 13:22Z deploy on 12-18 (tagged cf6e22d31165). The one at 12:38Z (e681380be3fd) still
-  pinned the old image. Whether that engine already had the new code, and whether a backup ran in those 45 minutes, isn't
-  known yet.
-- **Commits a backup could name that aren't there:** neither of those two is on any branch of githost's remote. A backup
-  records the engine's commit, so one taken under either tag names a commit that can't be fetched.
-- **Runs read so far (from gh-engine's log, 12-18):** 14:17Z → 15:21Z and 20:17Z → 21:15Z succeeded, both on
-  cf6e22d31165; their reports (checksums, read-back) are not read yet. The 12:17Z run failed at 12:40Z, its cause not in the
-  log line.
-- **On main, waiting for a deploy (12-19 00:30Z):** row zero (4e02e04ddc), tables githost doesn't know (ddbeb925ed,
-  which contains 2cf51826a3), repeat backups that reuse packs (3fa2d059d3), and a test fake's missing field (b81ca58873).
-  The 02:17Z run needs gh-repo at 2cf51826a3, or at least 0b382f8570, for row zero. Without it the run fails and retries
-  every 2 h, and the 21:15Z backup stays the newest good one. Nothing stored is lost.
+*(12-19, 03:05Z)*
+- **No good backup since 12-18 21:15Z.** The 02:17Z run on 12-19 didn't start (below). The start fix, githost main
+  aa993a6396, is live on every Worker since about 02:53Z, and the 03:17Z tick is its first real test. The engine and backup images are the ones from the 02:03Z deploy, which hold every fix listed next.
+- **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
+  (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9).
+- **In review:** fix/backup-cut-off-downloads (cut-off downloads asked for again; a run that ended unseen judged by its
+  report; `storeDamaged` in the report) and feat/export-tenant-project-tables (githost/githost#190, first step).
+- **Good runs read from the engine's log:** 14:17Z → 15:21Z and 20:17Z → 21:15Z on 12-18. Their reports weren't read.
 - **Next:**
-  1. Read the runs since that deploy: checksums, what was already there, the read-back, how long it took, and the engine's
-     CPU time hashing the largest pack; and two runs 6 hours apart on the schedule.
-  2. One of those backups downloaded and restored, then row #32.
+  1. A run on the live images with 0 failed, its read-back whole, and the next one starting on schedule. Then row #32, and
+     the backup's folder name to restore-proof for its whole restore.
+  2. Projects out of a backup and back into an instance, then statuses.
 - **Engine and image have to change together.** An old Container states no sha256 on its writes, so the new engine refuses
   them; a new Container gets no sha256 from an old engine's HEAD and stops. Either way the backup fails and says so. One
-  deploy does both, since the engine starts the image its own Worker version pins. It goes out while no backup is running.
+  deploy does both, since the engine starts the image its own Worker version pins. A deploy that changes what the two say to
+  each other goes out while no backup is running, because a running Container keeps its old image and meets the new engine.
+
+## The start that failed (12-19, 02:17Z)
+- **What happened:** on 495128d2a0, about seven minutes after a deploy and with a new backup image, gh-engine logged
+  `backup: not started: The container has not been started`. No run was recorded and Cloudflare listed no active Container.
+- **What the message says:** nothing. It's the platform's, and it's in neither Cloudflare's docs nor the part of workerd's
+  container.c++ that was read. `start()` only checks its options; a Container that then can't come up tells its reason to
+  `monitor()`, which BackupDomain asked only after a start that had worked. The likeliest call to have thrown is
+  `setInactivityTimeout`, right after `start()`.
+- **Seen once before:** 12-17, the engine's own Container, for some minutes after an account-wide outage, on a version that
+  then worked (container-deploy.md). So it can pass by itself. Whether that's the case here isn't known.
+- **The fix (aa993a6396):** the run is recorded and watched the moment `start()` returns; a failed start keeps the
+  platform's reason, and the first one if later ones differ; four tries 10 minutes apart, then the hourly tick; a Container
+  that came up though its timeout was refused goes on, and the timeout is set at its next call. Tested with a pretend
+  Container only.
+- **Why not go back to the older backup image:** it lacks the wiki fix, and the engine now live may not agree with it on
+  checksums.
+
+## What a deploy does to a running backup
+- **It doesn't end it, by design, with or without new images.** Every Container here has the `durable-object` scheduling
+  policy, and Cloudflare's docs say such a Container isn't part of a rollout and keeps running on the image it started with.
+  The object restarts; its next call sets the inactivity timeout and watches the Container again.
+- **Seen:** 12-17 02:21Z, a Workers-only deploy during a run, which went on. Not seen: one with a new engine or backup image.
+- **What a deploy could cost:** a download cut off partway failed its repository and so the run. The client tried again only
+  a request that got no answer. fix/backup-cut-off-downloads asks again for the body too.
+- **An end nobody saw** counted as a failure, and the run was made again 2 hours later, though its report said the copy read
+  back whole. The same branch takes the report for the end: it's the last thing a run sends, and says what its exit does.
+- **So a deploy needn't wait for a backup,** except as in "Engine and image have to change together".
+
+## What no backup holds (githost/githost#190, #197)
+- Found by sorting every table of the Tenant and the Project (apps/repo/src/export/owner-tables.ts). Nothing of a Project is
+  in a backup. From the Tenant: statuses that name no issue, agents' messages, when their sessions ran, issue types, pending
+  invitations, the audit log, that an agent was stopped, which repositories an agent made, and the limits an administrator
+  raised.
+- **Why a list of what's missing, and not only what's left out:** "left out" reads as fine. A table leaves `missing` in the
+  change that backs it up.
+- **Rests on reading, not a restore:** that a stopped agent comes back with nothing saying so (the accounts export has its
+  grant and no stop).
+- **Ids in a Project that point outside it** (views-work, from main 495128d2a0): the directory's project id, owner and the
+  repository id inside `folder`; people in `collaborators` and in `creator`; `items.repo_id` with its number, and the ids
+  inside `items.facts`. Field, option, iteration, item and view ids stay as they are, `item_ids.last` with them. A Project is
+  whole only with its directory rows (`projects`, `project_numbers`, `project_links`) and each repository's `project_items`
+  and `folder_projects`.
 
 ## The gap on 12-17 was the schedule, not a fault
 No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
