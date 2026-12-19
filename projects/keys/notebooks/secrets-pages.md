@@ -64,6 +64,19 @@ repository's. It also posts a whole, sealed form as each person who may not, bes
 
 **Next:** the walk and its pictures.
 
+## The walk (2026-12-18)
+
+At 7712f3e2d7, on a GitHub machine: https://github.com/githostai/githost/actions/runs/50428291864. Every check passed, no
+value was found in any answer, and `test:web` and the touched api, repo and web tests passed in the same run. Its
+screenshots are that run's `web-logs-0` artifact, kept 14 days.
+- Covered: a person, an organization's owner, a repository's administrator and a writer (Actions) add, update, select and
+  delete, the first three in light and dark at 1440 and 390; a member, a reader and an agent are refused, page and post.
+- Not covered: holding back from the form, which it doesn't offer yet. That walk's lines saying "the API has it held back
+  to its host" passed without checking anything; the script now leaves them out when holding back isn't offered.
+- Looking at the screenshots found what the checks couldn't: words run together, notes about the model login on forms
+  for other secrets, an Actions secret's name called an environment variable.
+- A model login goes by the chosen agents only; its repositories matter only to tools that read it (secrets-fold).
+
 ## What the review changed (2026-12-18)
 
 All five points below are fixed on the branch.

@@ -210,8 +210,8 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     if (page.level !== "repository") expect(kept?.total_count === 1, `${label}: the API has it for one selected repository (${kept?.total_count})`);
     type Kept = { held_back?: { hosts: string[] } | null; agents?: string };
     const read = () => api<Kept>("GET", `${apiOf(page.path)}/${name}`, session);
-    const heldIs = async (hosts: string) => !offers || (await read()).held_back?.hosts.join(" ") === hosts;
-    expect(await heldIs("api.cloudflare.com"), `${label}: the API has it held back to its host`);
+    const heldIs = async (hosts: string) => (await read()).held_back?.hosts.join(" ") === hosts;
+    if (offers) expect(await heldIs("api.cloudflare.com"), `${label}: the API has it held back to its host`);
     if (page.level === "user") {
       const chosen = await api<{ total_count: number }>("GET", `${apiOf(page.path)}/${name}/agents`, session);
       expect((await read()).agents === "selected" && chosen.total_count === 1, `${label}: the API has it for one selected agent (${chosen.total_count})`);
@@ -227,7 +227,7 @@ async function walk(who: string, session: string, width: number, scheme: "light"
     await p.click('button[value="save"]');
     await p.waitForURL((u) => u.pathname === list);
     expect((await flash()).includes(`${name} updated`), `${label}: updated (${await flash()})`);
-    expect(await heldIs("api.cloudflare.com *.example.com"), `${label}: the API has its two hosts after the update`);
+    if (offers) expect(await heldIs("api.cloudflare.com *.example.com"), `${label}: the API has its two hosts after the update`);
     // Delete, confirmed in place.
     await p.click(`a[aria-label="Delete ${name}"]`);
     await shot(`${slug}-06-confirm-delete`);
