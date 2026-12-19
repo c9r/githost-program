@@ -1,8 +1,9 @@
 // A person acting through a named token (githost/githost#112, main 8d2291de8a or later; branches.md row 10):
 // what ines writes with a token named "build-bot" says "ines via build-bot", as GitHub's
-// performed_via_github_app, on an issue, a comment, a review and a message, over REST, GraphQL and the page; what she
-// writes with gh's device-flow token, which is her own hands, says nothing; and a token's name is refused
-// with a "/", over 100 characters, or with an invisible character. Tokens for ines (a web session) come first
+// performed_via_github_app, on an issue, a comment and a review, over REST and the page (GraphQL has no field
+// for it); a message says it as `via` when sent with a full-access token, made only on Settings › Tokens, since
+// a fine-grained token can't send one; what she does with gh's device-flow token, which is her own hands, says
+// nothing; and a token's name is refused with a "/", over 100 characters, or with an invisible character. Tokens for ines (a web session) come first
 // (agent-kit.ts). `NAME=` names the run.
 import { B, check, done, part, rest, say, short, tokenOf, tool } from "./agent-kit.ts";
 
@@ -19,7 +20,8 @@ const as = async (token: string, method: string, path: string, body?: unknown) =
   return { status: r.status, json };
 };
 const page = async (path: string) => (await (await fetch(B + path, { headers: { cookie: `githost_session=${session}` } })).text()).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").replace(/\s+/g, " ");
-let named = "", device = "", pull = 0;
+let named = "", full = "", device = "", pull = 0;
+const FULL = `${VIA}-full`;
 
 await part("setup", async () => {
   check("made the repository", (await rest("ines", "POST", "/api/v3/user/repos", { name: N, private: false, auto_init: true })).status === 201);
@@ -33,6 +35,10 @@ await part("setup", async () => {
   const took = await (await fetch(`${B}/login/oauth/access_token`, { method: "POST", headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" }, body: form({ client_id: "178c6fc778ccc68e1d6a", device_code: String(code.device_code), grant_type: "urn:ietf:params:oauth:grant-type:device_code" }) })).json();
   device = String(took.access_token ?? "");
   check("gh's device flow gave a token", device !== "", { approved: approve.status, error: took.error, user_code: code.user_code !== undefined });
+  // A full-access token, made as a person makes one: on Settings › Tokens, signed in.
+  const fp = await fetch(`${B}/settings/tokens`, { method: "POST", redirect: "manual", headers: { cookie: `githost_session=${session}`, origin: B, "content-type": "application/x-www-form-urlencoded" }, body: form({ action: "create", name: FULL, access: "full", expires: "7" }) });
+  full = (await fp.text()).match(/id="new-token"[\s\S]{0,600}?value="([^"]+)"/)?.[1] ?? "";
+  check(`made a full-access token named "${FULL}" on Settings › Tokens`, full !== "", fp.status);
   const ag = await rest("ines", "POST", "/api/v3/user/agents", { name: `${N}-agent`, grant: { permissions: { issues: "read" }, repositories: [R] } });
   check("made an agent to message", ag.status === 201, ag.status);
   const main = (await rest("ines", "GET", `/api/v3/repos/${R}/git/ref/heads/main`)).json?.object?.sha;
@@ -54,24 +60,32 @@ for (const [who, token, expect] of [["the named token", () => named, true], ["gh
       if (expect) check(`REST: the ${what} carries performed_via_github_app named "${VIA}", owned by ines`, [200, 201].includes(r.status) && app?.name === VIA && app?.owner?.login === "ines", { made: r.status, app: short(app && { id: app.id, slug: app.slug, name: app.name, owner: app.owner?.login, permissions: app.permissions }, 300) });
       else check(`REST: the ${what} carries no performed_via_github_app`, [200, 201].includes(r.status) && (app === null || app === undefined), { made: r.status, app: short(app, 200) });
     }
-    const words = `A message through ${who}, ${Date.now()}.`;
-    const m = await as(t, "POST", `/api/v3/users/ines/${N}-agent/messages`, { text: words });
-    const tl = (await rest("ines", "GET", `/api/v3/users/ines/${N}-agent/timeline?kinds=message`)).json;
-    const ev = (tl?.events ?? []).find((e: any) => e.text === words);
-    if (expect) check(`the message, in the agent's timeline, says via "${VIA}"`, m.status === 201 && ev?.via === VIA, { sent: m.status, from: ev?.from?.login, via: ev?.via });
-    else check("the message, in the agent's timeline, has no via", m.status === 201 && ev !== undefined && (ev.via === null || ev.via === undefined), { sent: m.status, from: ev?.from?.login, via: ev?.via });
+    const m = await as(t, "POST", `/api/v3/users/ines/${N}-agent/messages`, { text: `A message through ${who}.` });
+    check(`a message through ${who} is refused (403): sending needs a session or a full-access token`, m.status === 403, short(m.json?.message ?? m.json, 200));
     const p = await page(`/${R}/issues/${i.json?.number}`);
     const line = p.match(/ines (via [^ ]+ )?opened this/)?.[0] ?? p.match(/.{0,40}ines via .{0,60}/)?.[0] ?? "";
     if (expect) check(`the page says "ines via ${VIA}"`, p.includes(`ines via ${VIA}`), short(line, 200));
     else check("the page says nothing of a program", !/ines via /.test(p), short(line, 200));
     if (expect) {
-      const g = await rest("ines", "POST", "/api/graphql", { query: `query{repository(owner:"ines",name:"${N}"){issue(number:${i.json?.number}){viaApp{name slug}}}}` });
-      say("  GraphQL Issue.viaApp:", short(g.json, 300));
+      const g = await rest("ines", "POST", "/api/graphql", { query: `query{__type(name:"Issue"){fields{name}}}` });
+      say("  GraphQL: Issue's fields that name a program:", short((g.json?.data?.__type?.fields ?? []).map((f: any) => f.name).filter((n: string) => /via|app/i.test(n)), 200));
       const app = (await as(t, "GET", `/api/v3/apps/${via((await rest("ines", "GET", `/api/v3/repos/${R}/issues/${i.json?.number}`)).json)?.slug}`)).json;
       check("GET /apps/{slug} answers the same app", app?.name === VIA, short(app, 200));
     }
   });
 }
+
+await part("a message to ines's agent", async () => {
+  for (const [who, send, expect] of [[`a full-access token named "${FULL}"`, (text: string) => as(full, "POST", `/api/v3/users/ines/${N}-agent/messages`, { text }), FULL], ["her session", (text: string) => rest("ines", "POST", `/api/v3/users/ines/${N}-agent/messages`, { text }), null]] as const) {
+    const words = `A message through ${who}, ${Date.now()}.`;
+    const m = await send(words);
+    await new Promise((r) => setTimeout(r, 2000));
+    const ev = ((await rest("ines", "GET", `/api/v3/users/ines/${N}-agent/timeline?kinds=message`)).json?.events ?? []).find((e: any) => e.text === words);
+    const detail = { sent: m.status, from: ev?.from?.login ?? ev?.from, via: ev?.via };
+    if (expect) check(`through ${who}, the agent's timeline says via "${expect}"`, m.status === 201 && ev?.via === expect, detail);
+    else check(`through ${who}, the agent's timeline has no via`, m.status === 201 && ev !== undefined && (ev.via === null || ev.via === undefined), detail);
+  }
+});
 
 await part("a token's name", async () => {
   for (const [what, name] of [["with a /", "build/bot"], ["over 100 characters", "b".repeat(101)], ["with an invisible character", "build​bot"], ["with a direction mark", "build‮bot"], ["empty", ""]] as const) {
@@ -86,8 +100,8 @@ await part("a token's name", async () => {
 
 await part("cleanup", async () => {
   const list = (await rest("ines", "GET", "/api/v3/user/tokens")).json;
-  for (const t of Array.isArray(list) ? list.filter((t: any) => t.name === VIA) : []) await rest("ines", "DELETE", `/api/v3/user/tokens/${t.id}`);
+  for (const t of Array.isArray(list) ? list.filter((t: any) => (t.name === VIA || t.name === FULL) && !t.revoked_at) : []) await rest("ines", "DELETE", `/api/v3/user/tokens/${t.id}`);
   await tool("ines", "retire_agent", { agent: `ines/${N}-agent` }, 80);
-  say("  the named token revoked, the agent retired; the device token ends on its own");
+  say("  the named tokens revoked, the agent retired; the device token ends on its own");
 });
 done();
