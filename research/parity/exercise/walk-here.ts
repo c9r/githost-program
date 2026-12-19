@@ -2,6 +2,7 @@
 // no seed of its own: `node walk-here.ts <walk.ts>`. The walks act as mara; here they act as AS (default ines),
 // whose session is in $TMPDIR/use/<AS>.txt, so each "mara/" and "mara" in the walk becomes AS, and repository
 // and agent names (and names passed to a helper called `agent`) get SUFFIX (default: the time) so a second run doesn't meet the first one's.
+// The walk also gets `tokenOf`, for other people's sessions in $TMPDIR/use.
 // A browser comes from $PROGRAM_BROWSER and playwright-core from PLAYWRIGHT_CORE (its index.mjs).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -26,6 +27,7 @@ const out = join(process.env.TMPDIR!, "walks");
 mkdirSync(out, { recursive: true });
 const copy = join(dirname(file), `.here-${basename(file, ".ts")}-${suffix}.ts`);
 writeFileSync(copy, src);
+process.on("exit", () => (process.getBuiltinModule("node:fs") as typeof import("node:fs")).rmSync(copy, { force: true }));
 
 let failed = 0;
 const check = (what: string, ok: boolean, saw?: unknown): void => {
@@ -54,12 +56,11 @@ const shot = async (name: string, full = false) => {
 
 try {
   const walk = (await import(pathToFileURL(copy).href)).default;
-  await walk({ base, check, seed: { token, session: token }, page, context, shot });
+  await walk({ base, check, seed: { token, session: token }, page, context, shot, tokenOf });
 } catch (e) {
   check("no script error", false, e instanceof Error ? e.message : String(e));
 } finally {
   await browser?.close();
-  (await import("node:fs")).rmSync(copy);
 }
 console.log(failed === 0 ? "\nnothing failed" : `\n${failed} failed`);
 process.exitCode = failed === 0 ? 0 : 1;

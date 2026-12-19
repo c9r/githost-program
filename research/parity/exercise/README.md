@@ -33,6 +33,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `lifecycle-rows.ts` | an issue assigned to an agent that isn't running, a report's spend and funding, a named token, user status, an agent taken off a repository | branches.md, rows 2, 4, 8, 10, 11, 13, 18, 30 |
 | `wiki-mcp-walk.ts` | wiki-mcp.ts's outsider step and a page's limits, as a walk for githost's `scripts/look.ts`; main `4adaba61c9` or later | mcp.md |
 | `remote-control-walk.ts` | what githost hands a runner for an agent under Remote Control, and without it; for githost's `scripts/look.ts`, main `ef431ac124` or later | branches.md row 35 |
+| `dependencies-page-walk.ts` | blocked by and blocking on the issue page, as a writer (add, remove, a loop, a number that isn't there) and as readers with no Edit; main `c3e3e7b7ff` (page) and `de6f22b746` (loop) or later | collab.md |
 | `walk-here.ts <walk.ts>` | runs a walk written for githost's `scripts/look.ts` against a running githost such as the shared server, acting as `AS` (default ines) in place of mara, with `SUFFIX` on its names; a browser from `$PROGRAM_BROWSER` when the walk uses a page | any |
 | `statuses-walk.ts` | the same as a walk for githost's `scripts/look.ts`, readers being mara and agents of hers; main `931a75128c` or later | branches.md row 12, mcp.md |
 | `statuses-and-dependencies.ts` | who reads an agent's statuses, and issues that block each other; on main `931a75128c` or later, with a token for pat too | branches.md row 12, mcp.md |
@@ -52,6 +53,8 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `recheck-archive-page.ts` | archiving one item and several with Undo, the Archived items page, and what an outsider sees there (`AS_OUTSIDER`); main `ed410c53bd` or later | P21 |
 | `recheck-access.ts` | Manage access on a new Project of `ORG` (default um-check): roles, an agent's, the base role, each read as the people it's about; and the README | P24 |
 | `recheck-autoadd-insights.ts` | auto-add from geo/atlas with a label, and a chart made, saved and read by pat given Read | P25, P26 |
+| `recheck-later.ts` | moving a view by its menu and by dragging, the roadmap's frames at Quarter, a public Project read signed out, and two saves: a cell after someone else changed it, and a move after the sign-in has gone | P7, P18, P22, P23, P24 |
+| `recheck-final.ts` | auto-archive with `is:closed` and an issue closed, archived items over MCP and REST, what pat given Read gets of them, then everything put back | P21, P25 |
 | `recheck-panel.ts` | an issue's description formatted in the side panel, and a script in it that mustn't run | P20 |
 | `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |

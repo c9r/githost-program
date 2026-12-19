@@ -1,5 +1,5 @@
 // Who can read an agent's statuses, and issues that block each other, over REST and MCP on a build with
-// githost main 931a75128c or later. ines owns a public repository with two agents of hers on it; pat has a role
+// githost main 931a75128c or later; the loop checks need de6f22b746. ines owns a public repository with two agents of hers on it; pat has a role
 // there, rhea has none, and anyone is signed out. Tokens for ines, pat and rhea come first: agent-kit.ts.
 import { check, done, gql, keep, part, rest, say, short, tool } from "./agent-kit.ts";
 
@@ -70,8 +70,17 @@ await part("issue dependencies", async () => {
   say("  its summary:", short((await rest(speaker, "GET", at(c.n))).json.issue_dependencies_summary));
   const i = await tool(speaker, "issue", { repo: R, number: c.n }, 10);
   check("MCP's issue says both", (i.data as any).issue?.blocked_by?.total === 2 || (i.data as any).blocked_by?.total === 2, (i.data as any).issue?.blocked_by ?? (i.data as any).blocked_by);
+  // A loop is refused (main de6f22b746 or later), directly and through another issue, over MCP and REST.
   const loop = await tool(speaker, "update_issue", { repo: R, number: a.n, add_blocked_by: [c.n] }, 400);
-  say("  a loop:", loop.error ? "refused" : "taken");
+  check("MCP: a loop is refused, naming the rule", loop.error === true && /loop/i.test(loop.text), short(loop.text, 300));
+  const cid = (await rest(speaker, "GET", at(c.n))).json.id;
+  const direct = await rest(speaker, "POST", at(a.n, "/dependencies/blocked_by"), { issue_id: cid });
+  check("REST: a loop of two is refused (422)", direct.status === 422, short(direct.json, 300));
+  const d = (await rest(speaker, "POST", `/api/v3/repos/${R}/issues`, { title: "Hang the pictures" })).json;
+  await rest(speaker, "POST", at(d.number, "/dependencies/blocked_by"), { issue_id: cid });
+  const through = await rest(speaker, "POST", at(a.n, "/dependencies/blocked_by"), { issue_id: d.id });
+  check("REST: a loop through another issue is refused (422)", through.status === 422, short(through.json, 300));
+  await rest(speaker, "DELETE", at(d.number, `/dependencies/blocked_by/${cid}`));
   check("remove_blocked_by", !(await tool(speaker, "update_issue", { repo: R, number: c.n, remove_blocked_by: [b.n] }, 300)).error && JSON.stringify(await nums(at(c.n, "/dependencies/blocked_by"))) === JSON.stringify([a.n]));
   const bid = (await rest(speaker, "GET", at(b.n))).json.id;
   const add = await rest(speaker, "POST", at(c.n, "/dependencies/blocked_by"), { issue_id: bid });
