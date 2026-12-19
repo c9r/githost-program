@@ -126,4 +126,8 @@ Ubuntu. The agent's command writes a number each second, so it shows whether it'
 ## Decisions
 
 - **Homebrew first, then a script with curl. No browser download until it's signed** (runner-lead agrees).
-- **The first release waits for own-runner's fix to what agents on one computer can reach** (runner-lead).
+- **`join` writes the service file itself,** with `KillMode=process` on Linux. Where lingering is off it says what that means
+  and offers the command, and doesn't turn it on quietly (runner-lead).
+- **`join` asks two things, at a terminal only:** whether this account may start agents here, and whether to start at sign-in.
+  It sends the one-time code alone to learn whose it is, and the computer's name only after the yes (with design-chief).
+- The restart is githostd-edge's. The trial that showed it is in projects/runner/tools/service-trial.

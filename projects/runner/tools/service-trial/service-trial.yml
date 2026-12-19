@@ -1,0 +1,52 @@
+# A trial, for this branch only: an agent mid-command while the runner's service stops, starts, and the
+# computer "restarts". The model and githost are made up. Nothing is published.
+name: service trial
+on:
+  push:
+    branches: ["try/runner-download-*"]
+permissions:
+  contents: read
+jobs:
+  service:
+    name: service (${{ matrix.os }})
+    if: github.server_url == 'https://github.com'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      CARGO_INCREMENTAL: "0"
+      CARGO_PROFILE_DEV_DEBUG: "0"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: Set up
+        run: |
+          rustup toolchain install 1.98.1 --profile minimal && rustup default 1.98.1
+          npm install -g "$(grep -o '@anthropic-ai/claude-code@[0-9.]*' crates/githostd/Dockerfile | head -1)"
+          claude --version
+          if [ "$RUNNER_OS" = Linux ]; then
+            sudo apt-get update -qq; sudo apt-get install -y -qq --no-install-recommends bubblewrap socat musl-tools
+            for p in /etc/apparmor.d/*bwrap*; do [ -e "$p" ] && sudo apparmor_parser -R "$p" && sudo rm "$p"; done
+            printf '%s\n' 'abi <abi/4.0>,' 'include <tunables/global>' 'profile bwrap /usr/bin/bwrap flags=(unconfined) {' '  userns,' '}' | sudo tee /etc/apparmor.d/bwrap
+            sudo systemctl reload apparmor
+            sudo loginctl enable-linger "$USER"; sleep 2
+            echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          fi
+      - name: Service, as Homebrew writes it
+        run: cargo test --locked -p githostd --test service -- --ignored --nocapture --exact service_as_homebrew_writes_it
+      - name: Service, as ours
+        if: "!cancelled()"
+        run: cargo test --locked -p githostd --test service -- --ignored --nocapture --exact service_as_ours
+      - name: The static build on older Linuxes
+        if: "!cancelled() && runner.os == 'Linux'"
+        run: |
+          rustup target add x86_64-unknown-linux-musl
+          cargo build --release --locked -q -p githostd --target x86_64-unknown-linux-musl
+          for i in debian:11-slim ubuntu:20.04 alpine:3; do
+            docker pull -q "$i"; docker run --rm -v "$PWD/target/x86_64-unknown-linux-musl/release:/p:ro" "$i" /p/githostd && echo "exit 0" || echo "exit $? on $i"
+          done
