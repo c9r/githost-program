@@ -12,7 +12,8 @@
       "assignees": [
         "parity-audit"
       ],
-      "body": "476 things in seven areas: repositories, issues and pull requests, Projects, people and agents, the API and git, agents' tools, and work that had only ever been on branches. Each was tried on the new backend, and each gap has an owner.\n\nThe list is `research/parity.md`."
+      "body": "476 things in seven areas: repositories, issues and pull requests, Projects, people and agents, the API and git, agents' tools, and work that had only ever been on branches. Each was tried on the new backend, and each gap has an owner.\n\nThe list is `research/parity.md`.",
+      "issue": "githost/githost#176"
     },
     {
       "key": "parity-branches",
@@ -27,19 +28,21 @@
         "unlanded-gateway",
         "unlanded-machines"
       ],
-      "body": "502 branches held work that wasn't on main. Each is now marked as already on main another way, to land, with who has it, or not wanted, with the reason. Landing the ones to land is part of their owners' own lines.\n\nThe answers are in `research/parity/unlanded/`."
+      "body": "502 branches held work that wasn't on main. Each is now marked as already on main another way, to land, with who has it, or not wanted, with the reason. Landing the ones to land is part of their owners' own lines.\n\nThe answers are in `research/parity/unlanded/`.",
+      "issue": "githost/githost#177"
     },
     {
       "key": "parity-projects",
       "title": "Projects and the Roadmap are used again on the new backend",
-      "status": "Todo",
-      "start": null,
+      "status": "In Progress",
+      "start": "2026-12-18",
       "target": null,
       "area": "platform",
       "assignees": [
         "parity-record"
       ],
-      "body": "Every view, field, filter and date in a Project, used as a person would in the browser and as an agent would through its tools. What fails goes to its owner and is tried again once it's fixed.\n\n**No target date yet,** because the githost it runs on is still being built."
+      "body": "Every view, field, filter and date in a Project, used as a person would in the browser and as an agent would through its tools. What fails goes to its owner and is tried again once it's fixed.\n\n**No target date yet,** because this is the first time these checks have run, and we don't know yet what they'll find.",
+      "issue": "githost/githost#178"
     },
     {
       "key": "parity-wiki",
@@ -53,7 +56,8 @@
         "unlanded-gateway",
         "unlanded-platform"
       ],
-      "body": "Reading, writing, undoing and comparing pages in the browser, cloning and pushing with git, and the agents' tools. Undo has to be something a person can do without knowing git.\n\nComes after Projects and the Roadmap are used again.\n\n**No target date yet,** because it starts when that one ends."
+      "body": "Reading, writing, undoing and comparing pages in the browser, cloning and pushing with git, and the agents' tools. Undo has to be something a person can do without knowing git.\n\nComes after Projects and the Roadmap are used again.\n\n**No target date yet,** because it starts when that one ends.",
+      "issue": "githost/githost#179"
     },
     {
       "key": "parity-rest",
@@ -68,7 +72,8 @@
         "unlanded-pages",
         "unlanded-machines"
       ],
-      "body": "The other five areas of the list, each thing used on the page people land on, and through the API or the agents' tools where those offer it.\n\nComes after wikis are used again.\n\n**No target date yet,** because it starts when that one ends."
+      "body": "The other five areas of the list, each thing used on the page people land on, and through the API or the agents' tools where those offer it.\n\nComes after wikis are used again.\n\n**No target date yet,** because it starts when that one ends.",
+      "issue": "githost/githost#180"
     },
     {
       "key": "parity-close",
@@ -80,7 +85,8 @@
       "assignees": [
         "parity-audit"
       ],
-      "body": "Each gap goes to the owner of its area and is tried again once it's on main. Anything dropped says what it was for, who used it and what does the job now, in `research/parity/removals.md`.\n\nComes after the three checks above.\n\n**No target date yet,** because we don't know how many gaps the checks will find, and the last one closes only when its owner lands it."
+      "body": "Each gap goes to the owner of its area and is tried again once it's on main. Anything dropped says what it was for, who used it and what does the job now, in `research/parity/removals.md`.\n\nComes after the three checks above.\n\n**No target date yet,** because we don't know how many gaps the checks will find, and the last one closes only when its owner lands it.",
+      "issue": "githost/githost#181"
     }
   ]
 }
