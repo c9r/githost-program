@@ -9,9 +9,9 @@ Landed on githost main:
 
 On a serve of b570561f6e's tree, the full ui suite (`--rule all --every-page`, 680 views, Chrome and WebKit) passed.
 
-### The door (parity row #26): on its way to main, not yet used on a running githost
+### The door (parity row #26): on main, and used on a running githost
 
-`proposal/ui-green/door` (527c7b94a8) is merged into githost's `project/design`, to land with design's other branches. It ports proposal/door/1–4 to today's pages:
+It ports proposal/door/1–4 to today's pages:
 
 - **An ended session** goes to `/signin?again=1` from any page, says the session ended, and returns there after. Before, it was treated as a stranger's: the front page at `/`, "not found" on a private repository.
 - **Sign-in names where it returns** in words ("issue #393 in owner/repo", `lib/place.ts`). Only names githost could have made are said, so a crafted `next` can't put a sentence on the page.
@@ -21,9 +21,15 @@ On a serve of b570561f6e's tree, the full ui suite (`--rule all --every-page`, 6
 - **The error page** says "This page didn't load".
 - **A narrow page** names itself beside the menu.
 
-Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` loadable directly, because the ui gate loads it. Left out: "a page draws each creature once" (6d2bb96371), which is separate from the door.
+Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` loadable directly, because the ui gate loads it. 
 
-Next: use each page signed in at 390 and 1440, light and dark, then mark row #26. The updating page shows only during a deploy; the web tests cover it.
+**Left out: "a page draws each creature once"** (6d2bb96371). Refitted to today's pages and tried in Chrome and WebKit, it works: every mark finds its drawing. But gzip already removes the repetition. Issues went from 19.4 to 19.7 KB, /agents 16.6 to 16.8, an issue 21.3 to 20.8. Only a simulated list of 124 marks gained (27.5 to 9.7 KB with gzip, 13.4 to 9.3 with brotli). Against that, marks arrive after the rest of the page, and each script that swaps in markup has to carry the drawings along.
+
+**Used** (GitHub run 50433005967: main of 2026-12-18 with the seeded team, Chrome and WebKit, 390 and 1440, light and dark): signing in from a link to an issue, an ended session, `/join` signed in, signing out to use another account, a wrong token and then a right one, a refusal, and the error page. Each step went where it said it would, and every page fit its width. Pictures: `sign-in-*.webp`.
+
+**Not seen on a running githost:** "githost is updating" shows only during a deploy; the web tests cover it.
+
+**Still wrong** (from reading the code, not tried): forms sent by script (moving a board card, for one) say "Couldn't reach githost" when the session has ended.
 
 ## Shots (the serve's demo seed, reduced motion)
 
@@ -44,9 +50,9 @@ Next: use each page signed in at 390 and 1440, light and dark, then mark row #26
   - The board and project cards' landing bar. Its replacement is a box-shadow ring, not an outline, because the cards' focus ring is an outline.
   - Quote bars, the markdown alert's square bar and the docs nav's current marker are left as they are, since they aren't on rounded boxes.
 
-## Found, not fixed
+## Space under written text
 
-`.markdown > :last-child { margin-bottom: 0 }` loses to `.markdown :is(p, …, .footnote-definition)`. The `:is()` takes its class's specificity and comes later in the file. So every rendered Markdown keeps its last paragraph's 16px bottom margin, which shows as extra space at the bottom of a sheet, for example a person's message on the session page. The fix is a one-line reorder in content.css, but it moves pixels on every page with Markdown, so it's its own change and needs looking at.
+`.markdown > :last-child { margin-bottom: 0 }` lost to `.markdown :is(p, …, .footnote-definition)`: the `:is()` takes its class's specificity and came later in the file, so comments kept their last paragraph's 16px. The fix, on `fix/markdown-end-space`, puts the two end rules after the blocks' margins. The front page's two comments keep their 16px by a rule of their own in `components/front/`.
 
 ## How to reproduce cheaply
 
