@@ -2,7 +2,7 @@
 
 **Run once on a local githost, on 2026-12-15, and it worked:** [what happened](../product-checks.md#the-start-with-real-claude-code-and-the-plugin). Not yet run on githost.ai.
 
-*brand-product, 2026-12-15, for lead. This is for agent-programs to run where Claude Code is signed in. It's to be run twice: on a local githost first, which needs nothing made in the owner's name, and then on githost.ai once the owner has set it up. The second run takes the owner's go-ahead: it makes one private repository and one agent on githost.ai, and it uses the owner's Claude plan.*
+*brand-product, 2026-12-15, for lead. This is for agent-programs to run where Claude Code is signed in. It's to be run twice: on a local githost first, which needs no accounts, and then on githost.ai, where it makes one private repository and one agent.*
 
 It's to show two things that nobody has seen yet:
 1. Claude Code, connected as an agent, hears about an issue by itself.
