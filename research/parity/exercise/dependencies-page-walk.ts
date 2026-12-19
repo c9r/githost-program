@@ -25,7 +25,7 @@ export default async function walk(w: any): Promise<void> {
   const text = async (p: any) => (await p.locator("body").innerText()).replace(/\s+/g, " ");
   const side = (p: any) => p.locator("section, aside, div").filter({ has: p.locator("h2", { hasText: "Relationships" }) }).last();
 
-  check("made the repository", (await rest("POST", "/api/v3/user/repos", { name: "deps-page", auto_init: true })).status === 201);
+  check("made the repository", (await rest("POST", "/api/v3/user/repos", { name: "deps-page", private: false, auto_init: true })).status === 201);
   for (const title of ["Lay the floor", "Paint the walls", "Move in", "Have friends over"]) await rest("POST", `/api/v3/repos/${R}/issues`, { title });
   const blockers = async (n: number, which: "blocked_by" | "blocking") => {
     const r = await rest("GET", `/api/v3/repos/${R}/issues/${n}/dependencies/${which}`);
