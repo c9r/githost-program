@@ -259,6 +259,31 @@ On githost main: the undeclared list at bf04e5771b, the round's writers unthrott
   flush at commit, outside any statement, is billed isn't documented; pack-upkeep forces it inside the step
   (`'merge'`), so the meter sees it.
 
+## The round grows the Project, and its reads stay flat (2026-12-19, midday)
+
+On githost main: readRows fixed at 428b325cbc, the growing Project at bc1d81c11e.
+- **readRows filtered `since` after the trace's cap.** Miniflare's collector answers at most 10,000 rows
+  (MAX_QUERY_ROWS) and says nothing; readRows read every rows span oldest first and filtered in JS, so on a serve
+  past 10,000 everything newer came back empty and passed (home-feed found it). Now `start_ms >= ?` in the query
+  (bound `params`) and an answer at the cap throws. The rows round reads ~1,500 a measure, so nothing went unmeasured.
+- **The round's Project didn't grow,** so a view page read 7 rows and the growth check had nothing to see. Now each
+  step of history adds 12 drafts with Priority, Points and Due: 288 by the grown measure. Through GraphQL, six
+  mutations a document: MCP's own rate limit (-32029) stopped one-at-a-time adds, and 12 aliased mutations made 15
+  subrequests, past the 11 a request may.
+- **It caught three reads at once** (main before f4ba859c76 / 6e9fb7881e): a view's page 18 → 2,050 R (every open
+  item and its values), set_item's PATCH 30 → 335 (a join with every item ahead of it), the archived page 18 → 322
+  (every item, to find the archived). projects-api fixed all three the same afternoon; on 6e9fb7881e, 20/20: view page
+  5–7 R, PATCH 22–23, archived page 10, fresh or grown.
+- **The batch add of three:** 99 R / 26 W, against §4's 40 + 20 an item R and 8 + 8 an item W (100/32). One row of
+  room flakes, so held at 119/32 with design 100/32. Its 89 → 99 spans two code changes as well as the bigger Project;
+  projects-api is measuring per statement (the insert's new RETURNING is a suspect).
+- **Plans:** pack-upkeep's merge-sides sort (the keys a merge names) and two Tenant statements listed; workflows (≤ 4
+  rows) and a view move (≤ MAX_VIEWS) stay with why; the open-items scan left. 80 listed, 62 to sweep (floor-queue).
+- **FTS5 at pgsz 64000** (rule 1): wiki pages, 100 of 16 KiB a step, 4,053 → 1,027 rows; commits, a page of the longest
+  messages, 15,887 → 3,927. A typical short text is ~9 a row either way.
+- **No wake in the suite.** Its held measures are warm; the wake's cost is projects-api's cold − warm test and their
+  1,000 / 10,000 measure (4,000 rows in 8 ms; 40,000 in 281 ms). Agreed with architect: no test-only door.
+
 ## Plans read, FTS5's own rows counted, Projects at their new cost (2026-12-19, morning)
 
 Landed on githost main at d34c7545a0 (plan check, FTS5 count, the list and ceilings).
