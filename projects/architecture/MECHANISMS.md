@@ -1674,7 +1674,7 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 **Home's page is held to 650 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
 page, every call included, in a world where every agent is a lead with spend on all 9 days (300 agents, githost's size).
 Per owner that leaves about 90: incidents 45, spend 20, what landed 25. Then default branches 40, what's ready 60, the
-last visit 2, and the top of the order 20 a repository, at most 2. A row per agent or outcome per day made spend
+last visit 2, and the top of the order 25 a repository, at most 2. A row per agent or outcome per day made spend
 alone read 182 an owner and what landed up to 180. So each keeps one row per agent and per outcome, holding its 9 days of
 quarter hours, rolled forward in place by the write that already happens. Rows are what's billed and read, and a row
 holding 864 numbers is still one row. The 15 leads shown are the 15 that spent most in the 9 days, by a column kept on
@@ -1693,7 +1693,8 @@ written, four times the budget. Where it goes, and what each has to become:
   finds the issues the agents are on, who's on each card and a stuck agent's last words, so it reads the 20 newest from
   the index by time. ≤ 50 an owner. Past that, it splits: what's shown, and the issues by their own index.
 - **What comes first** (the board, 2 repositories): 321, reading a whole board for 3 cards. A read of the top of the order
-  takes the first few cards from the order's index. ≤ 20 a repository.
+  takes the first few cards from the order's index: a seek per open column, merged lazily, and the shown cards' rows and
+  assignees. ≤ 25 a repository (measured 22 at 300 issues and 23 at 3,000, home-feed).
 - **The rest:** 168 across eight calls, as budgeted.
 That comes to about 350.
 
