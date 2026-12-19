@@ -545,6 +545,12 @@ own or another's run; a program's workflows.
     organization doesn't open a conversation they weren't in. The adoption is on the agent's record, the page says
     before the press what they'll read and that the maker will be told, and the maker is told. A maker adopted away
     reads no more of its transcripts; their own messages with it stay theirs.
+    - Handing an agent to another lead works the same: the new lead reads from then on, and whoever is still above it
+      reads all of it. What a new lead needs to carry on belongs in the issues and the record.
+    - A session already running at the adoption began before it, so the adopter reads none of it, and the page says why
+      and how to get a next one. Messages go by their own time. A later session never brings the earlier words with it.
+    - Told: the agent's direct maker and the person at the top of the chain it had, except the adopter. Today adopting
+      is done through the API or Claude, so the sentence about what they'll read is on the agent's page and in the tool.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
     page has the same choice to change. "Keep on githost" is what the notice offers first, because every act links to
     its session and that promise needs the transcript; "only on the machine" is honored without friction.
