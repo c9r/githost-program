@@ -257,6 +257,22 @@ pull request, a commit forced away and a branch deleted, then stopped. 2b's code
 - Read from the database at the end: 2,504 roots kept, the full list stored, and 20 changes not folded yet (the ten last pushes,
   two each).
 
+**First sync on real data (2026-12-18).** restore-proof ran it on the tables of the 12-17 backup, in their own folder; only
+counts and times came out. Every one matched the root queries, with nothing left to settle.
+
+| Repository | Roots | Alarms | Most read in one | Most written in one | Longest wait |
+|---|---|---|---|---|---|
+| githost/githost | 10,010 | 5 | 63,483 | 12,908 | 271 ms |
+| githost/program | 105 | 1 | 1,948 | 449 | 212 ms |
+| the next by refs and kept tips | 593 | 1 | 9,596 | 2,402 | 260 ms |
+
+The waits are the machine's: its load was about 145, and 105 roots waited nearly as long as 10,010. That backup has refs,
+kept tips and pulls; it had no decisions, releases, queue entries, removals or made objects to try.
+
+**A list that goes missing.** A job that fails now has the next sync store the full list anew (`distrustRootsBase`). Before,
+a list that was gone (a database put back to an earlier time) would have failed every job until an eighth of the roots had
+changed. The daily orphan sweep isn't such a case: it collects only `.pack` files and cover parts.
+
 Main's newer restore code (a restore remakes what one aspect changes in another's table) fits 2b: each trigger is made by the
 aspect that owns its table, and the log is an aspect of its own.
 
@@ -280,6 +296,18 @@ prewarming saves is only the time between a push's discovery and its POST; measu
 
 commit-cold, checked by reading: main's check on what a reader may see by id (readable.rs) came after the branch, and it runs
 before by_range.rs picks an action, so a commit page read by range is refused the same way as a filled one.
+
+commit-cold, walked (2026-12-18). Three faults the tests and the review had missed:
+- **The walk itself was fooled.** The second version walked is answered from the first one's read cache (KV, in the served
+  state), so it looked fast without its engine being asked. Give each side its own copy of the state, taken before any page
+  is read, and fail the walk when the engine's log doesn't show the read.
+- **Half-highlighted pages kept for a day.** The branch stops waiting for highlighting after a second, and the Repo DO keeps a
+  code answer for a day. The engine now says `hlLate`, and the code cache doesn't keep that answer.
+- **A 500 on the first read by id, on main too.** A pack's index fetched from R2 was handed out under its `.part` name, gone by
+  then, so readable.rs couldn't open it. Reloading worked. Fixed on its own branch, fix/cold-read-by-id.
+
+Main's side of the walk, an engine with nothing cached, on githost's own history: first views of 2.1 to 7.1 s, then under a
+second.
 
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
