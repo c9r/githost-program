@@ -1,31 +1,29 @@
 # projects-list: status
 
-*2026-12-18.* The lists of database Projects are on githost main (77c435aeb0): `/orgs/<org>/projects`, `/users/<user>/projects`, and
-the repository's Projects tab, as GitHub has them. Unlinking, the archive and templates are written, on branches, and not merged yet.
+*2026-12-18.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
+Projects tab), unlinking, and reading a public Project signed out. The archive is being merged. Deleting an item, both menus, and linked
+pull requests are written and being checked together.
 
 ## Where it stands
 
+The branches stack in this order, each on the one above it.
+
 | Piece | Branch on githost | State |
 | --- | --- | --- |
-| The three lists, New project, linking | on main | Web checks green. The walk below passed, on small, tidy data |
-| Public Projects for a visitor, signed out; the tab's heading | `fix/projects-signed-out`, on top of unlinking | Written. Its web check hasn't run |
-| Unlinking a repository | `feat/unlink-project` | Directory tests, its web check and the walk pass. Being merged |
-| Archive: one item, several, Archived items, bringing back | `feat/project-archive`, on top of it | Domain tests (27) and the walk pass. The web run failed one accessibility check: the table's first header has no text. To fix and run again |
-| A board column's menu: limit, color, description, hide (#104) | not started | After the archive. The view already stores limits and hidden columns; the page only shows the limit |
-| A table heading's menu: sort, hide, move (#109) | not started | After #104. The view already stores its fields in order |
-| Linked pull requests and Reviewers (#105) | not started | After #109. Both can be chosen as fields, and nothing in the Project reads their values yet, so this needs the Project Domain too. A pull request shows only to who may read it |
-| Templates in New project, `is:template` | `feat/project-templates`, on top of the archive | Directory tests pass (10). Its web check hasn't run. After #105 |
-| The Deployments pages | not started | After templates. Source: the web half of `feat/deployments-whole-commit-id`; the API half goes first |
+| The three lists, New project, linking, unlinking | on main | Live. Walked in a browser on small, tidy data |
+| Public Projects for a visitor, signed out | on main (49e7c5cc9c) | Walked. Close githost/program#445 once it's been seen signed out on githost.ai |
+| Archive: one item, several, Archived items, bringing back | `feat/project-archive` | Web checks and the walk pass. Being merged |
+| Delete from project, asked first (P21) | `feat/project-item-delete` | Web check passes. Not seen in a browser |
+| A board column's menu (#104) | `feat/board-column-menu` | Domain test passes. Its web check hasn't been reached. Not seen in a browser |
+| A table heading's menu (#109) | `feat/table-heading-menu` | Its first web run failed on a fault in the check itself, now fixed. Not seen in a browser |
+| Linked pull requests and Reviewers (#105) | `feat/project-linked-pulls` | Domain tests pass (34). Not seen in a browser |
+| Templates in New project, `is:template` (P27) | `feat/project-templates`, on an older archive | Directory tests pass (10). Needs rebasing and its web check. The settings page must say templates are offered again when this lands |
+| The Deployments pages | not started | The API is on main. Source: the web half of `feat/deployments-whole-commit-id` |
 
-**The walk** is `tests/ui/projects-lists-walk.ts` on the branch `projects-lists-walk`, which isn't for merging. It starts its own githost and
-Chrome on GitHub's machine and uses the lists, linking, unlinking and archiving as an owner, as a member who only reads, and as someone
-outside. It prints `ok` or `FAIL` for each thing it tries, and its pictures as `SHOT <name> <base64>` lines. Run it with the shared `away.ts`.
-
-`walk/projects-signed-out` holds a longer copy, not run yet: a signed-out visitor, long names, other scripts, 66 more Projects and one
-with 260 items. `WALK_ARCHIVE=no` leaves out the archive's steps.
-
-Next: run that walk and merge each branch, in the table's order. Then send project-tools the archive's address,
-parity-audit its rows (P1–P3, P21, R2) and design-chief the pictures.
+**The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
+Chrome on GitHub's machine and uses every piece above as an owner, a member who only reads, someone outside and a signed-out visitor, with
+long names, other scripts, and a Project of 260 items. It prints `ok` or `FAIL` for each thing it tries, and its pictures as
+`SHOT <name> <base64>` lines. Run it with the shared `away.ts`. A GraphQL request may make 10 subrequests, so it sends two mutations at a time.
 
 ## What's built
 
@@ -44,6 +42,12 @@ parity-audit its rows (P1–P3, P21, R2) and design-chief the pictures.
 - **The archive**: `GET /archive` and `POST /archive` on the Project. One write archives or brings back up to 100 items. The list
   is the latest archived first, with a search by title. On the page: Archive in an item's menu, checkboxes in the table with a bar at
   the foot of the window, Undo in the outcome, and Archived items in the Project's "⋯" (`…/projects/<n>/archive`).
+- **Deleting** an item asks first and says what stays: the issue, or nothing of a draft.
+- **A column's menu** changes one column (`PATCH /views/:n/column`) or one option (`PATCH /fields/:id/option`), so two people changing
+  different columns don't undo each other. **A heading's menu** is links alone: unsaved until Save, and no JavaScript.
+- **Linked pull requests and Reviewers** travel with an item's facts, as its parent's title does (`extrasOf` in project-items-ops.ts). A
+  pull request that merges, closes or is renamed tells the Projects of each issue it named, at most 100, found by an index. The
+  migration tells items that were there already once.
 - **Templates**: where an organization has some, New project starts empty or from one of them. It's the same copy as Make a copy, with
   its drafts.
 - **Ceilings** (tests/web/budget.ts): an org's list 8, a person's 5, a repository's tab 10, the archive 4.
@@ -56,6 +60,10 @@ parity-audit its rows (P1–P3, P21, R2) and design-chief the pictures.
 - An agent's projects list (Bot owner) shows with a two-tab profile and no New project. GitHub has no such
   page. It exists only because an agent can own Projects through GraphQL.
 - `creator:` isn't there: the directory has no creator column on `projects`.
+- **A linked pull request is one in the issue's own repository that mentions it**, as the issue's page lists them. That settles who may
+  see it: whoever reads the item reads its repository. One in another repository is left out, and so are teams asked to review, whose
+  names are their organization's. GitHub counts only closing words ("Fixes #3") and links made by hand. If mentions turn out to be noise
+  in a Project, both places should change together. Not checked with anyone who plans in one.
 - **The archive's search never says what a hidden item is called.** The repositories the reader can read are asked for first, and the
   search and its count match only drafts and items in those. Without a search, a hidden item is listed as "Redacted item", as in a view.
 - **Archiving asks for no `expect`.** It loses nothing and Undo brings the item back, so a change made meanwhile is no reason to refuse it.
@@ -63,7 +71,7 @@ parity-audit its rows (P1–P3, P21, R2) and design-chief the pictures.
   shows it, so it works without JavaScript.
 - `archiveByHand` in projects-ops.ts is the one place a person archives or brings back an item. project-tools' auto-archive puts its
   hold on restored items there, so both the single and the batch route get it.
-- Signed out, on main, `/orgs/…` and `/users/…` pages ask for sign-in. `fix/projects-signed-out` opens the lists, a public Project and its
+- Signed out, the lists, a public Project and its
   views. A private one answers as a number that names nothing, after the same one call. These pages are never cached, so one made
   private stops showing with the next request. Settings, workflows, archive and copy stay behind sign-in.
 
