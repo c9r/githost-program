@@ -249,3 +249,18 @@ Order (runner-lead): the rename, then `leave`, then the release. The formula's c
 6. Sessions as when the owner removes the computer. The owner hears it removed itself.
 
 The server half doesn't depend on githostd's name, so it can be built before the rename.
+
+## 2026-12-19: joining with a code replaces registering with a person's token
+
+Decided by product-head (runner-lead). `join <code>` becomes the one way: the page makes the code, the person approves on the
+website signed in, and the computer collects its credential. Token registration (`githostd register`, and a person's bare
+token on `POST /user/runners`) goes in the same change, and the pasted-credential `join` once nothing needs it. The docs say
+the one way.
+
+**Order:** the removal fix, the rename, `leave`, join-with-code, then the first release with the service file, so the copy
+people install already joins the one way.
+
+**The harnesses:** about 15 tests and seeds make a computer with a person's token (tests/runner, tests/system, tests/api,
+tests/parity, tests/web, scripts/seed-*). They move in that change to a signed-in session, as the web page registers. That
+means claim.ts's session, its `githostSession` cookie or its raw token as the bearer, never the `ownToken` made from it, which
+is a bare token and will be refused (access-set, platform-head). CI's runners and agents' containers don't use that path.
