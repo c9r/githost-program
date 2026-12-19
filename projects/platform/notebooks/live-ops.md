@@ -2,36 +2,26 @@
 
 ## Where it stands
 
-- **Live:** fda2bceae0 since 14:13 PT on 2026-12-18. Its backup image is the one that commit computes
-  (`src-ee793b133fcfe3b836f4027e`). Its engine, agent and agent-web images are older than that commit's
-  own tags, which are in the registry: engine `src-124cb0b93cea169031a4d1c4`, agent
-  `src-e53805f893fb7c3f785bec5f`, agent-web `src-bfa37af446b39be3089cf848`. What they lack isn't worked out.
-- **Done:** ratelimit 0001 and 0002 restored with 0003 dropping the tables. The floor on main is fda2bceae0
-  (githost 26075f38d0), naming the seven destructive migrations live since the floor before it.
-- **Tonight, asked of agent-programs:** gh-repo, then gh-auth, then gh-api, from 2cf51826a3 (the backup
-  fixes and keys-lead's login fix), live images kept, no web. The three go together: the new repo names
-  the agent a login is for, and only the new auth and api send it.
-- **Next deploy: main, whole, with the wiki and Projects.** lead, 2026-12-18: no cut-down branches. I take the
-  first commit that holds all of these, and tell lead, platform-head and design-chief:
-  1. backup-proof's fix (2cf51826a3 or what replaces it);
-  2. floor-schema's change: ci/30 moved to an aspect of its own, with the restore remaking aspects that only
-     add columns. Never take wiki/1 or the moved ci/30 without it;
-  3. the wiki, as wiki/1 and directory/0014, with its Settings switch;
-  4. project-views-api and the rest of Projects.
-- **Then, on that commit:** engine and backup images built on GitHub (images.yml by hand, `--ref`), their
-  digests to selfhost-lead; gate-green's full run and floor-queue's upgrade walk, rechecked for what's new;
-  design's walks, and pictures of the whole front page. Workers: repo, auth, api, web, engine, mcp.
-  floor-queue's queue change lands only after the commit is picked: code from before it can't read past it.
-- **Live fixes** go out on top of what's live, by bundle through cache/live-heads, and land on main too.
-- **Backups (2026-12-18, from gh-engine's logs):** newest success 21:15Z, on cf6e22d31165. The first run on
-  fda2bceae0 is at the 02:17Z tick, 5.5 h after the last run's start. It is expected to fail on the acts row
-  with id 0, which the snapshot counts and the pages skip, until fix/backup-row-zero is live. On failure it
-  retries every 2 h.
-- **What I can't read:** Durable Object tables (decisions, ClaudeLogin, ClaudeKey, Codespaces secrets,
-  push-hook registrations), and private repositories' contents. D1, Workers logs and versions, the
-  registry, and public repositories I can.
-- **After it: the train,** once on main. It drops the download links' columns (transcript/0004).
-- **Backups:** selfhost-lead's and backup-proof's.
+- **Deploys of githost.ai are mine** (lead, 2026-12-18): main, whole, whenever it has something worth having
+  live, without asking. How it's done and what to check: `wiki/Deploying-Githost.md`.
+- **Live on 2026-12-18, Pacific time:** 0fa2519e1f (the wiki) about 6:03 PM; 495128d2a0 about 6:10 PM;
+  aa993a6396 (the train and the Project tools) about 6:53 PM; 838f2d859e (wiki renames, the agents reads, the
+  `overlaps` check) about 7:21 PM. After each: pages, API and clone checked signed out, every Worker's settings
+  compared, logs read. Nothing signed in is checked by me: I have no account there.
+- **Next:** main with cold-start's runner change (514b634e18). It needs a new runner image, built on GitHub from
+  a temporary branch of main's commit (`gh workflow run images.yml --ref`).
+- **The agent images wait** for githostd-edge's walk on main. own-runner's save fix (99a0dcaf1f) is in.
+- **Backups don't hold a deploy** (lead). One started at 7:17 PM on aa993a6396, and 838f2d859e's engine Worker
+  replaced that one while it ran: whether it finishes is the first test of a run carrying on through a deploy.
+
+## Decisions, and why
+
+- **repo before auth, though delivery's change asked for the reverse.** With auth first, an agent made in those
+  seconds gets an id the old repo code doesn't take for an agent's, and is stored wrongly for good. With repo
+  first, a line from outside may wait for the agent's next turn. The passing harm was the one to take.
+- **Live images kept for 838f2d859e.** The engine's only Rust change was for lint.
+- **The rehearsal (`--plan`) took 9 minutes on a loaded machine,** most of it at the rollback floor, so I ran it
+  once and don't repeat it before each deploy: the real run builds everything before it uploads.
 
 ## What I found, and why
 
