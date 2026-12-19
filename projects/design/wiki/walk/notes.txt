@@ -3,34 +3,67 @@ ok   light.390 the sidebar's "Getting Started" opens /geo/atlas/wiki/Getting-Sta
 ok   light.390 /wiki/Architecture by name is "Architecture"
 ok   light.390 the preview shows the change
 ok   light.390 saved, and the page reads it at once
-ok   light.390 the overlap says: You saved this page while you were writing here, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Saved The first tab wrote this line (light.390). Yours The second tab wrote this line (light.390). Read the page as it is now
-ok   light.390 the editor still has the second tab's line
-ok   light.390 saving again after the overlap keeps the second tab's line
+ok   light.390 the edit is still there after a reload
+ok   light.390 the overlap says: rhea saved this page while you were writing, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Theirs rhea wrote this line (light.390). Yours ines wrote this line (light.390). Read the page as it is now
+ok   light.390 the editor still has what ines wrote
+ok   light.390 saving again after the overlap keeps what ines wrote
 ok   light.390 a new page saves at /geo/atlas/wiki/Walk-light-390
+ok   light.390 a reader's Home offers no Edit and no New page
+ok   light.390 a reader's link to a page nobody has written says so
+ok   light.390 a reader reads Architecture, with nothing to edit it
+ok   light.390 a page not written offers a reader no way to start it
+ok   light.390 the editor's address takes a reader to the page
 ok   light.1440 the Wiki tab opens "Home"
 ok   light.1440 the sidebar's "Getting Started" opens /geo/atlas/wiki/Getting-Started, "Getting Started"
 ok   light.1440 /wiki/Architecture by name is "Architecture"
 ok   light.1440 the preview shows the change
 ok   light.1440 saved, and the page reads it at once
-ok   light.1440 the overlap says: You saved this page while you were writing here, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Saved The first tab wrote this line (light.1440). Yours The second tab wrote this line (light.1440). Read the page as it is now
-ok   light.1440 the editor still has the second tab's line
-ok   light.1440 saving again after the overlap keeps the second tab's line
+ok   light.1440 the edit is still there after a reload
+ok   light.1440 the overlap says: rhea saved this page while you were writing, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Theirs rhea wrote this line (light.1440). Yours ines wrote this line (light.1440). Read the page as it is now
+ok   light.1440 the editor still has what ines wrote
+ok   light.1440 saving again after the overlap keeps what ines wrote
 ok   light.1440 a new page saves at /geo/atlas/wiki/Walk-light-1440
+ok   light.1440 a reader's Home offers no Edit and no New page
+ok   light.1440 a reader's link to a page nobody has written says so
+ok   light.1440 a reader reads Architecture, with nothing to edit it
+ok   light.1440 a page not written offers a reader no way to start it
+ok   light.1440 the editor's address takes a reader to the page
 ok   dark.390 the Wiki tab opens "Home"
 ok   dark.390 the sidebar's "Getting Started" opens /geo/atlas/wiki/Getting-Started, "Getting Started"
 ok   dark.390 /wiki/Architecture by name is "Architecture"
 ok   dark.390 the preview shows the change
 ok   dark.390 saved, and the page reads it at once
-ok   dark.390 the overlap says: You saved this page while you were writing here, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Saved The first tab wrote this line (dark.390). Yours The second tab wrote this line (dark.390). Read the page as it is now
-ok   dark.390 the editor still has the second tab's line
-ok   dark.390 saving again after the overlap keeps the second tab's line
+ok   dark.390 the edit is still there after a reload
+ok   dark.390 the overlap says: rhea saved this page while you were writing, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Theirs rhea wrote this line (dark.390). Yours ines wrote this line (dark.390). Read the page as it is now
+ok   dark.390 the editor still has what ines wrote
+ok   dark.390 saving again after the overlap keeps what ines wrote
 ok   dark.390 a new page saves at /geo/atlas/wiki/Walk-dark-390
+ok   dark.390 a reader's Home offers no Edit and no New page
+ok   dark.390 a reader's link to a page nobody has written says so
+ok   dark.390 a reader reads Architecture, with nothing to edit it
+ok   dark.390 a page not written offers a reader no way to start it
+ok   dark.390 the editor's address takes a reader to the page
 ok   dark.1440 the Wiki tab opens "Home"
 ok   dark.1440 the sidebar's "Getting Started" opens /geo/atlas/wiki/Getting-Started, "Getting Started"
 ok   dark.1440 /wiki/Architecture by name is "Architecture"
 ok   dark.1440 the preview shows the change
 ok   dark.1440 saved, and the page reads it at once
-ok   dark.1440 the overlap says: You saved this page while you were writing here, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Saved The first tab wrote this line (dark.1440). Yours The second tab wrote this line (dark.1440). Read the page as it is now
-ok   dark.1440 the editor still has the second tab's line
-ok   dark.1440 saving again after the overlap keeps the second tab's line
+ok   dark.1440 the edit is still there after a reload
+ok   dark.1440 the overlap says: rhea saved this page while you were writing, and changed the same lines. Nothing is saved yet. The editor has the page with both edits, and what you wrote here where they overlap. Here is each overlap as it's saved and as you have it: make the page say what it should, then save. Line 3 in the editor Theirs rhea wrote this line (dark.1440). Yours ines wrote this line (dark.1440). Read the page as it is now
+ok   dark.1440 the editor still has what ines wrote
+ok   dark.1440 saving again after the overlap keeps what ines wrote
 ok   dark.1440 a new page saves at /geo/atlas/wiki/Walk-dark-1440
+ok   dark.1440 a reader's Home offers no Edit and no New page
+ok   dark.1440 a reader's link to a page nobody has written says so
+ok   dark.1440 a reader reads Architecture, with nothing to edit it
+ok   dark.1440 a page not written offers a reader no way to start it
+ok   dark.1440 the editor's address takes a reader to the page
+ok   turned off, the repository has no Wiki tab
+ok   turned off, the wiki's address is not found
+ok   turned on again, the Wiki tab is back
+ok   turned on again, the pages are as they were
+ok   archived while the editor is open
+ok   a save refused because the repository is archived keeps the text in the editor
+ok   archived, the page reads as it was, with no Edit and no New page
+ok   unarchived
+ok   unarchived, Edit is back
