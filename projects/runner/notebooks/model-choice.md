@@ -110,8 +110,27 @@ From the container test with choosing, the container fix and `feat/unknown-model
   docs say it's the level that ran when the model lacks the one asked for. githost's plugin already has
   hooks, so it can report it, and githost can show it wherever it differs from what was chosen.
 
-Not checked: what `effort.level` says for a name that doesn't exist. The docs only cover real levels. The
-container test should print it for `hihg`, and for a real level on a model without it, before this is built.
+**Probed** with Claude Code 2.1.348 in githostd's image and the stand-in API (run 50416412641):
+
+| Asked | Sent to the API | `effort.level` in hooks |
+|---|---|---|
+| Opus 5.5, `xhigh` | `xhigh` | `xhigh` |
+| Opus 5.5, `hihg` | `medium` | `medium` |
+| Opus 4.6, `xhigh` | `high` | `high` |
+| Haiku 4.5, `high` | none | absent |
+
+- `effort.level` is what ran, for a name that doesn't exist too. `SessionStart` and `UserPromptSubmit`
+  don't carry it; `PreToolUse`, `PostToolUse` and `Stop` do.
+- For `hihg`, Claude Code also warns on stderr, naming the valid values. For a level the model lacks it
+  says nothing.
+- The conversation file has all of it: each `api-request` line has the model and effort sent, and each
+  `assistant` line has `requestedModel` beside `message.model`, the model that answered. With a reply from
+  Sonnet 5.5 to a request for Opus 5.5, only `message.model` showed it; the hooks named Opus.
+- githostd already reads that file when a turn ends, so it can report both, with no change to the plugin.
+  The file's format isn't documented, though, and the hooks' is.
+
+Not checked: this was `claude -p`. githostd runs sessions in the background, and whether those files have
+`api-request` lines is the first thing to look at.
 
 ## For the cap
 
