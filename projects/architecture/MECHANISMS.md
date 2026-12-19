@@ -201,7 +201,7 @@ tight on W and loose on R.
 ### The rules
 
 1. **Every use declares its rows, and a test holds it there.** Each route and each kind of queued message declares a
-   ceiling (R, W) beside its subrequest number in its Worker's `routes.ts`. The ceilings are constants: a use that
+   ceiling (R, W), by use, in `tests/system/rows.json`. The ceilings are constants: a use that
    touches a list is budgeted per page of fixed size, never per item in history. The counter (row-meter's, landing in
    platform) sums each invocation's rows (fetch, alarm, WebSocket message, RPC) under `pnpm serve:system` and in tests,
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
@@ -874,6 +874,15 @@ adds because people and agents would miss it.
   things the repository already holds: its open work index, its open branches' rows (the overlap rows, which carry the
   pusher) and its newest status per account. An agent found twice costs a read, not a second notice: its Inbox
   coalesces the push's thread. Nothing new is stored, so no cap is touched.
+- **A list of what you watch or have muted names only what you can read now.** The Inbox's copies outlive access, so the
+  list asks as it's read: the directory once for each repository's owner, then each owner's Tenant for the reader's
+  role, at most 10 of them. A page that would need an eleventh owner ends there and its `Link` goes on from that point,
+  so the calls stay fixed however many owners someone watches. An owner's Tenant that doesn't answer fails the page:
+  nothing is named unchecked, and nothing is left out unsaid. A watch on a repository the reader can't see is left out.
+  A mute stays, so it can be lifted, under the name the repository had when it was muted. (On githost main, fe6a0cb01f.)
+  - **Next: leftover copies go without a timer.** When a delivery settles and finds the watcher has no role, the Inbox
+    deletes its copy and tells the Repo to delete its row, which ends those deliveries. The message names the version it
+    deletes, so one that arrives late never removes a watch made since. A quiet repository's leftover row costs nothing.
 - **What goes:** CODEOWNERS from the default set, and `watch_done` once thread subscriptions are live and used (the
   thread's close notifies under GitHub's own reasons).
 
@@ -925,6 +934,8 @@ idle hour):
 | A webhook delivery (attempt row; retries on failure only) | ≤ 5 | ≤ 4 |
 | Path watches matched, per default-branch push (one queued message; ≤ 100 watches per page, ≤ 5 pages) | ≤ 110 per page | ≤ 2, + a notification per matched watcher |
 | Make or end a watch or a subscription | ≤ 10 | ≤ 4 |
+| A page of what you watch or have muted (the Inbox, the directory, ≤ 10 owners' Tenants: ≤ 12 subrequests), not yet measured | ≤ 400 | 0 |
+| A watch found unreadable as a delivery settles: both copies deleted | ≤ 10 | ≤ 6 |
 | A guidance change (AGENTS.md or CLAUDE.md on the default branch), per page of 100 agents working there | ≤ 110 | + a notification per agent not opted out |
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
@@ -1204,7 +1215,7 @@ write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repositor
 | Set or delete a secret | ≤ 10 | ≤ 4 |
 | Resolve a machine's secrets at start | ≤ 50 (GitHub caps a level at 100) | 0 |
 | Egress swap on a request (cache hit) | 0 | 0 |
-| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 20, of which the keys object ≤ 3; not yet measured | 0 |
+| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 70. Measured about 63 (59 for a person's secret), once the schema checks every request still makes are left out: the Tenant's role query 39, the agent's Account 19, the Repo 4, the keys object 1 or 2 | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 | Save, change, give or take back a saved key, with its audit entry | ≤ 20 | ≤ 12 |
@@ -1215,6 +1226,12 @@ write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repositor
 | Answer or decline an ask, telling the agent and settling each line | ≤ 60 | ≤ 40 |
 
 The saved-key rows are ceilings set from reading the code; none is measured yet.
+
+**Why the cache fill may read 70.** The secret asked about most is an agent's model login, at most once per model call:
+110 an active hour, so under 8,000 rows read, in a budget of 50,000 with under 40,000 spoken for. A machine using a
+secret without pause asks 360 times an hour, about 25,000 rows, and few do that for long. Cutting it further isn't worth
+work of its own. The Tenant's 39 is worth a look for another reason: the same query answers permission checks across
+githost, whose budget is 20 (§2).
 
 **Replaces:** `ClaudeKey` and the `ClaudeLogin` lease, each once no account depends on it (Codespaces secrets do what
 they did); four key rings; name rules that differ by store.
@@ -1444,7 +1461,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `routes.ts` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `tests/system/rows.json` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |

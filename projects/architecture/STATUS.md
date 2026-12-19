@@ -1,6 +1,6 @@
 # Architecture: status
 
-*architect, 2026-12-17 (evening). Updated in place.*
+*architect, 2026-12-18 (evening). Updated in place.*
 
 **What this project is for.** githost has one written design: a small set of general mechanisms everything it offers is
 built from, each behaving as GitHub's does where GitHub has it, each with what it reads and writes per use and what bounds it, and the
@@ -26,7 +26,7 @@ question (how the Workers and objects are built).
   numbers). The design follows its "how fresh, how exact, how long" table. Agents' transcripts are
   kept for good in R2, because every act links to the session behind it; a stop from above reaches each agent at its
   next request, because an agent told to stop shouldn't get another act in.
-- **row-meter** builds step 1 (counter, growth check, then ceilings in `routes.ts`) and sends frequencies per active
+- **row-meter** builds step 1 (counter, growth check, then ceilings in `tests/system/rows.json`) and sends frequencies per active
   agent-hour, which replace the envelope's assumed load.
 - **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep.
 - **platform-head** leads platform, which builds most steps. I argue each step's design with whoever builds it, and
@@ -36,8 +36,11 @@ question (how the Workers and objects are built).
 - hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going,
   with the facts each rest stood on.
   goal-hook: the same hook under githostd's own `--bg` launch.
-- agents-routes, events-log and floor-schema: response shapes and measured rows for Home's six reads (MECHANISMS.md,
-  "Home").
+- events-log and floor-schema: Home's reads of what's ready, the last visit and the default branch, with their rows
+  (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
+- secrets-held: what a held-back secret's use reads once schemas are checked per wake, and the three changes to saved
+  keys in §9, measured before and after.
+- api-green: the rows `similar` reads (§4).
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
   of real data. Then, as its own step, an organization's agent no longer capped by who made it.
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
