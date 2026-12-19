@@ -9,7 +9,7 @@ const given = process.argv.slice(3);
 const paths =
   given.length > 0
     ? given
-    : ["/agents/githost/design-head", "/c9r", "/githost/githost", "/activity", "/", "/agents"];
+    : ["/agents/githost/design-head", "/githost/githost", "/activity", "/", "/agents"];
 
 const browser = await chromium.connect(process.env.GITHOST_PLAYWRIGHT!);
 const ctx = await browser.newContext();

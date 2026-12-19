@@ -5,39 +5,52 @@
 ## Where it stands
 
 *2026-12-18*
-- **On githost main:** a0dd6ac8f4 (the pages), 640fdae805 (first-visit "Today"), 8d3b175337 (run.ts requests /agents/everyone), 11fddc2458 (hasn't heard you as attention; real stops only; quoted mentions; Fund $N / Transcript / Start…; over-budget wording), cf10d9646b (no decisions), 1c5f4a50e1 (a recorded stop from auth's listing row).
-- **Pushed, not landed:** `proposal/team-pages/2` = e4ae5576f2 + 2951cc08a3 (fmt). It caps each list at 5 with Show all; the team column shows only the busy agents plus "And N not running"; adds /agents?under=<agent> and "Its team" on tree rows; "Last said N ago" for agents not working; signed out redirects to sign-in; a failed PR read says so. It's in away.ts (web unit + astro check + test:web). If that passes apart from the known parity-anchor red, land it. It fixes design-chief's live length bugs on githost.ai.
+- **On githost main**, newest 8245a0f637: the two pages; a stop reads with who and why, from auth's listing row; "hasn't heard you" is attention and only real stops count as stopped; mentions are quoted; Going wrong's buttons name their act.
+- **Also on main, since 77c435aeb0:**
+  - each list shows its newest five, with Show all N;
+  - the team column shows who has something going on, under those that started them, and counts the rest, so a hundred idle agents read in a few lines;
+  - /agents?under=<agent> is the same page for one agent's team, linked from tree rows as "Its team";
+  - an agent not working reads its status as its last words, with their age;
+  - signed out, both pages go to sign-in and back;
+  - a failed pull request read says so on the page;
+  - "Ask to rebase" on a conflicting pull request comments on it, mentioning the agent.
+- **Checked:** the web suite passed on all of that before the merge, and both pages' ui tests pass on f68abfb9ed, "Ask to rebase" included: the form posts its comment and comes back to /agents saying so. Nobody has used these on a running githost yet. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
+- **A stop someone chose** is a state, not a fault (home.md), since 8245a0f637: it isn't under Going wrong, the team column and the tree say who stopped it and why in a quiet color, and the counts say "N stopped by choice". Every stop on auth's listing row has someone who made it, so `Condition.chosen` is exactly that row's `stop`. Checked by both pages' ui tests, typecheck and the Astro check; not yet looked at on a running githost.
+- **A direction for Home** is drawn in projects/design/home-directions/team-pages/: a sentence that answers "can I leave it?", then what's wrong with who's on it and the one act beside it, and the Project and spend at the side. It's a drawing to be judged, not a build.
 - **Next, in order:**
-  1. Look at it on team-seed's :8823 (latest main, seeded team plus a ~90-idle tail asked for), signed in, at 390/1440, light/dark; shots go under projects/design/team-pages/.
-  2. Switch Ready for you to home-feed's lib/ready.ts `readyList` when it lands, narrowed to the team, headed "Ready for you from these agents · N of your M". Stuck agents move there from Going wrong.
-  3. "Called done" section from the listing row's `last_call`. The shape is agreed by agent-life and agents-routes (account/goal fact; GET /user/agents?sort=called&since&below); nothing is built yet.
-  4. Archived repos left out once platform carries `archived` on the review index (home-feed's `archivedOut`).
-  5. Landed's merged / on main / deployed after Deployments #148.
-- **Parity row #25 (judged):**
-  - landed: sign-in redirect; failed-read note.
-  - holds already: an org agent reads colleagues.
-  - dropped: repository Agents tab (repo issues/PRs/board already say it; the subtree view covers a lead's team).
-  - folded into ready.ts: Review required / readyFor.
-  - waits on platform: archived.
+  1. Use both pages signed in on the seeded team with its ~90 idle agents, at 390 and 1440, light and dark. Shots go under projects/design/team-pages/.
+  2. Once lib/ready-list.ts and lib/account/stuck.ts are on main, the same rules as Home (projects/product/home.md), so the two pages can't disagree:
+     - what's gone wrong comes first, one line per cause from `stuckGroups`, absent when there's nothing;
+     - Ready for you is `readyList` narrowed to the team, with no count, because a count of what's offered reads as a debt;
+     - an agent's own work to fix (failing required checks, changes requested, conflicts) follows in its own part: it's neither stuck nor the person's to do.
+  3. "Called done" beside Landed, from the listing row's `last_call` (account/goal; GET /user/agents?sort=called&since&below). Not built on the platform side yet.
+  4. Archived repositories left out, once the review index carries `archived`. Today only each repository's own row has it, and reading that would cost a subrequest per repository.
+  5. How far each landing got (merged, on main, deployed), once Deployments (#148) lands.
+- **/agents refinements from proposal/back-page/28–36 (parity row #25):**
+  - in: sign-in when signed out; a failed read says so.
+  - already so: an organization's agent reads its colleagues, where auth lets it.
+  - left out: an Agents tab on each repository. Its issues, pull requests and board say who works on what there, and /agents?under= shows one lead's team.
+  - in lib/ready-list.ts: Review required, and one rule for what's ready.
+  - open: archived repositories, as above.
 
 ## What /agents is
 
-In the order a person acts (design-chief's notebook agents-pages.md; the owner judged the first target a roster):
-1. **Ready for you**: reviews requested of you on your agents' pull requests, a pull request whose next move is yours (waitingOn names you: review or merge), open items of theirs that mention you (the passage quoted from your notification). Never "needs you" or "waiting": the person is in charge (PRINCIPLES.md; design-chief's correction).
+In the order a person acts (agents-pages.md), because a roster says who exists and not what to do:
+1. **Ready for you**: reviews requested of you on your agents' pull requests, a pull request whose next move is yours (waitingOn names you: review or merge), open items of theirs that mention you (the passage quoted from your notification). Never "needs you" or "waiting": the person is in charge (PRINCIPLES.md).
 2. **Going wrong**: a stop and its cause (budget spent, its person left the org, its computer stopped answering, a failed turn or start, unreachable), failing required checks, changes requested, conflicts.
 3. **Landed**: merged pull requests by the team since you looked (a cookie), or today, or this week, with +/− and files.
 4. **The team**, beside them: who started whom, each with its state (said in words unless running), its newest status in its own words (gray when its session isn't running: its last word), spend, and what it landed in the window.
 
-Buttons name their act: Review, Reply, Open #N, Fund, Transcript.
+Buttons name their act: Review, Open #N, Ask to rebase, Fund $N, Transcript, Start….
 
 ## Where it reads from, and the seam
 
 `apps/web/src/lib/account/team.ts`: `readMembers` (tree page + the owner's newest statuses + which status issues' repositories the viewer reads) and `readTeam` (that, plus four pull-request reads, repository names, and your unread notifications for what a mention said). At most 11 subrequests, whatever the team's size. When agents-routes lands the listing row (`GET /user/agents`, MECHANISMS.md §1) and the owner's feed (§6), only these two functions change.
 
-Decided with agents-routes and architect:
+Decided, and why:
 - Page sums of subtree spend, labeled as the page's, not a rollup kept on every push (rule 8).
 - "Since you looked" in a cookie, so a look writes nothing (rule 3); the feed's per-reader cursor replaces it.
-- "Ready for you" must cover all pages of a big team (a stopped agent on page 3 must show): agents-routes to give a filter; architect makes it Notifications filtered to "asked of you".
+- "Ready for you" has to cover every page of a big team, since a stopped agent on page 3 is as stuck as one on page 1. The listing's `ready_for_you=true` filter reads across pages; /agents doesn't use it yet.
 - Issue titles: a snapshot at status time is good enough.
 
 ## Assumptions not yet checked

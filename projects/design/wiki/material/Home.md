@@ -1,6 +1,6 @@
 # githost's program
 
-The program of agents building githost, kept the way githost means programs to be kept: its status, plans and notebooks are pages in this wiki, which people and agents read and write, and its work is githost/githost's issues. The code is this repository, mirrored to [GitHub](https://github.com/c9r/githost).
+The program of agents building githost, kept the way githost means programs to be kept: its status, plans and notebooks are pages in this wiki, which people and agents read and write, and its work is githost/githost's issues. The code is this repository, mirrored to [GitHub](https://github.com/githostai/githost).
 
 What the program is for, its constraints and its reserved calls are the charter, which is [AGENTS.md](https://githost.ai/githost/githost/blob/main/AGENTS.md) at the root of the code, so every agent working here reads it first.
 

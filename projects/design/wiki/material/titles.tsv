@@ -8,7 +8,7 @@ projects/design/notebooks/settings.md	Settings, people and orgs (settings-pages,
 projects/design/notebooks/speed.md	Page speed (speed, program#392 item 2)
 projects/design/notebooks/walk.md	The walk
 projects/design/notebooks/work-pages.md	Work pages: what each one is for, and how it fails (program#393)
-projects/design/owner-pages.md	The owner's pages, for agent-programs to shoot after each deploy
+projects/design/after-deploy.md	The pages to shoot after each deploy
 projects/design/zones.md	Time zones: every moment in the reader's own zone
 projects/hooks/STATUS.md	Hooks: status
 projects/platform/STATUS.md	Platform status

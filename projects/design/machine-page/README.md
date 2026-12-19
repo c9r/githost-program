@@ -4,18 +4,33 @@
 
 ## Where it stands
 
-Porting the codespace page from githost `proposal/machines/2` (and /1) onto today's main, judged against the redesigned
-agent page. Not landed yet. Paused 2026-12-18 on design-chief's word (usage limit); this row is behind the first two groups.
+**Merged to githost main at 3e70a2d37c; not yet looked at signed in, so not done.** It's the codespace page from
+`proposal/machines/2` (and /1), ported onto today's main and judged against the redesigned agent page.
 
-**Where the work is:** githost `proposal/machine-page/1` (3 commits on main as of 1c5f4a50e1). The first gate run
-found my bug (the agent page read its stop before declaring it, so every agent page 500'd) and a missing `what: []`
-in api's REST timeline; both fixed in the third commit. `away.ts --all` on that commit was queued on GitHub when
-paused (run 50198748668); not yet seen green. The gate's gh and api/2 reds looked like others' (device flow,
-CI/CODEOWNERS), to confirm against main.
+**Suites:** `away.ts --all` (GitHub run 50198748668) ran on the commit before the last rebase, and wasn't all green.
+Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
+- web unit: the parity record's line anchors, the same 14 lines on main without this change;
+- repo shard 2: an agent-listing test main has since fixed (23d2492b3e);
+- test:system: the reclaim tests (kept tips), which also failed in two other runs of the same hour (50198562102,
+  50198451792). Not traced to a cause, and not run on main alone.
 
-**Next:** see the suites green; serve it (`PORT=8947 pnpm demo:team $TMPDIR/team`), run the door and
-`tools/door-proxy.ts` on a folder, shoot with `tools/look.ts` at 390 and 1440, light and dark; fix what looking
-finds; land on main; send design-chief and parity-audit the SHA and shots.
+**Two defects found by reading, fixed and merged at 37f443223b:**
+- *An agent on someone's own computer.* The agent page offered its codespace, and the codespace page told the agent's
+  owner it wasn't theirs to open, because the runner's queue answers 404 for a computer. The queue now answers auth
+  409 `own-computer`, the page says the files are on that computer, and the button is left out where the owner's
+  runner list names the runner (the list holds computers only, so a container is never in it).
+- *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer had. WriteBox takes an
+  optional `draft`, and the link is `?draft=…#write`.
+
+**The digest check, on githost `proposal/machine-page/4`, not merged.** The page has always sent and checked a
+`Content-Digest`, and main drops the header on the way, so nothing is checked there. The branch carries it through auth,
+repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. On GitHub (run
+50432324291) deleting the header at each of the four hops made a test fail naming the digest. Clippy failed on Linux, on
+lines this change didn't write, so githostd's own Rust tests haven't run.
+
+**Next:** the signed-in walk (waiting for one of GitHub's machines), then fix what it shows. For the digest: the clippy
+error in `machine_door.rs`, main again once runner/stuck-cause and runner/githostd-edge-1 are on it, the Rust tests,
+runner-lead's read, merge, tell codespaces. Then design-chief and parity-audit get the SHA and shots.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
@@ -25,6 +40,8 @@ finds; land on main; send design-chief and parity-audit the SHA and shots.
   WebSocket each). All of it through `/-/machine/<op>`, already on main.
 - **Visits on the stream:** the timeline reads acts of chosen `what`s (`what=machine`), which machines/2 added to
   repo; profile.ts reads them folded into visits, and Stream.astro shows one quiet line per visit, with its times.
+
+The repository's Agents page is its own piece: projects/design/watch.
 
 ## Decisions, and why
 
@@ -41,20 +58,23 @@ finds; land on main; send design-chief and parity-audit the SHA and shots.
     agent's name.
   - `machine.css` was imported into `global.css`, so every page carried 850 lines for one page. The codespace page
     imports it itself.
-- **Content-Digest stays in the island, and isn't carried by the chain.** The island sends and checks RFC 9530
-  digests. Main's relay drops the header, so reads pass unchecked and writes aren't refused. Carrying it is row 2's
-  work (plat-codespaces/4, platform). Nothing breaks either way.
+- **Content-Digest is made real rather than taken out.** Files go through four relays, and a check that can't fail says
+  something untrue. The page takes a read with no digest as good, so a dropped header looks like success there; the hop
+  tests and the walk are where a drop is meant to fail.
 - **The visit line gives its window** ("from 10:02 to 10:14 AM"), not only its length: a shell there acts with the
   agent's own token, so a reader needs the times to tell the visit's acts from the agent's (rev-auth, in the
   machines notes).
 
 ## How to look at it whole
 
-No Container runs locally, so nothing reaches a door through the real chain. `tools/door-proxy.ts` serves a local
-githost and answers `/-/machine/*` from a real githostd door on a real folder (githost's
-`crates/githostd/examples/door.rs`). The page, the island, the files, the log and the shell are all real; only
-auth's decision and the relay between are skipped. `REFUSE=403:machine-login-person-only` and the like show the
-refusals.
+From the githost branch `look/machine-page`: `node $CARGO_HOME/../look.ts --mine --walk tests/look/machine-walk.ts`. No
+Container is bound there, so on that branch alone the engine has a stand-in for it (`container-stand-in.ts`): it plays
+githostd in the runner protocol, and its port is a real githostd door the walk runs. Web, auth, repo and the engine's
+relay, seals, start and door key are the real ones. The walk's proxy in front of the door damages uploads and reads when
+asked. Not covered: a Container's own start, image and network.
+
+Before that, `tools/door-proxy.ts` and `tools/look.ts` served the page from a door directly, skipping auth, repo and the
+engine. `REFUSE=403:machine-login-person-only` and the like show refusals the walk doesn't reach.
 
 ## What it rests on that I haven't checked
 

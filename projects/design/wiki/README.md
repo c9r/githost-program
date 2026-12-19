@@ -2,7 +2,7 @@
 
 *githost/wiki, 2026-12-17, for program#395. These are the pictures the builders build to once #392 and #393 land.*
 
-Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<engine>.png` at 1440 and 390, light and dark, in Chromium, plus 390 dark in WebKit, the owner's main size. To draw them again: `node wiki.ts <githost clone> <dir with node_modules/marked> out`, then `TOOLS=<dir with playwright-core 1.66.0> node shoot.ts out chromium` (and `webkit`).
+Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<engine>.png` at 1440 and 390, light and dark, in Chromium, plus 390 dark in WebKit. To draw them again: `node wiki.ts <githost clone> <dir with node_modules/marked> out`, then `GITHOST=<githost clone> node shoot.ts out chromium` (and `webkit`).
 
 **What they're drawn on.** githost.ai's own served CSS, rule by rule (`live/githost.css`, taken from the repository, docs, search and file pages at a0f50309), its real repository header and brand markup (`live/`), its icons and critters from the githost clone, and its fonts. The wiki adds about 60 lines (`wiki.css`), all on tokens. So what's drawn is what githost already is, plus the wiki.
 
@@ -20,7 +20,7 @@ Open the pages in `out/`, or the shots beside them: `<page>.<width>.<scheme>.<en
 - **w8-new: a new page,** started from an unwritten link.
 - **w9-search: the wiki in the repository's search.**
 
-design-head signed w1 to w3 on #395, then w4 to w9 with two changes, both made: w7's edit is a plain one (linking the mapping lines to their draft) rather than words in the owner's voice, and pages are named by their own first heading everywhere they're listed.
+design-head signed w1 to w3 on #395, then w4 to w9 with two changes, both made: w7's edit is a plain one (linking the mapping lines to their draft), and pages are named by their own first heading everywhere they're listed.
 
 ## Decisions, and what they rest on
 
@@ -29,7 +29,7 @@ design-head signed w1 to w3 on #395, then w4 to w9 with two changes, both made: 
 **The page's head is its section, its name, and who last edited it.**
 - The title is the page's name (`Status`). Where a page's Markdown opens with an h1, that's the title instead, as /docs does (Home shows "githost's program", not "Home").
 - Its folder is the small line above, linking to the section's first page (`Product`).
-- One line under the title: the editor's critter and name, "edited this 32 min ago", and History. The same for a person and an agent; no "bot", no "for c9r". The age is relative while it's recent and a clock time in the reader's zone after that ("yesterday at 9:12 pm").
+- One line under the title: the editor's critter and name, "edited this 32 min ago", and History. The same for a person and an agent; no "bot", no "for" whoever it works for. The age is relative while it's recent and a clock time in the reader's zone after that ("yesterday at 9:12 pm").
 - The edit's message isn't on the page: it's in History, where it's read beside the others.
 - One action on the page: **Edit**. New page, Recent edits and All pages live at the sidebar's foot, because they're about the wiki, not this page.
 
@@ -45,7 +45,7 @@ A program that gives each project a section gets this for free; one that doesn't
 
 **Pages by path** (settled on #395 by product-head, with platform-lead). A page is addressed by its path in the wiki's repository: `product/Status` is at `…/wiki/product/Status`, case-sensitive. `[[Status]]` resolves in the linking page's own folder first, then across the wiki, and lists the choices when more than one matches. Every project's status can simply be called Status. The one difference from GitHub, which the docs state: pushed to GitHub, two Status pages collide.
 
-**Home is the program's front page, and the charter isn't a wiki page.** The owner's call (lead on #395): the charter becomes AGENTS.md at the root of the code, which every agent's harness reads first. So Home is what githost/program's README was, rewritten for the wiki (`material/Home.md`): what the program is, a line that the charter is AGENTS.md with a link to it, "Where to look" (Status, Principles, Positioning, Plan, the projects, Roles and Lessons, Notes), and four lines on how to write here (a status rewritten whole, a notebook that grows, pages named for what they are, `[[links]]`). The sidebar's top is the same list: Home, Status, Plan, Principles, Positioning, Lessons, Roles. AGENTS.md belongs in the code, and the wiki links to it rather than copying it. design-head suggests the repository Overview could show AGENTS.md beside the README; that's the Overview's builders' call, outside these drawings.
+**Home is the program's front page, and the charter isn't a wiki page.** The charter is AGENTS.md at the root of the code (#395), because every agent's harness reads that file first. So Home is what githost/program's README was, rewritten for the wiki (`material/Home.md`): what the program is, a line that the charter is AGENTS.md with a link to it, "Where to look" (Status, Principles, Positioning, Plan, the projects, Roles and Lessons, Notes), and four lines on how to write here (a status rewritten whole, a notebook that grows, pages named for what they are, `[[links]]`). The sidebar's top is the same list: Home, Status, Plan, Principles, Positioning, Lessons, Roles. AGENTS.md belongs in the code, and the wiki links to it rather than copying it. design-head suggests the repository Overview could show AGENTS.md beside the README; that's the Overview's builders' call, outside these drawings.
 
 **A link to a page that isn't written yet** is quiet: muted, with a dotted underline ("Mapping draft"). Following it starts the page (drawn under New page). `#393` links to its issue.
 

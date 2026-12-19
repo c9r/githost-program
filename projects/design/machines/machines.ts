@@ -43,7 +43,7 @@ const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replac
 const chrome = (here: "home" | "agents") => `<header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
 <nav class="nav" aria-label="githost"><a href="#" ${here === "home" ? 'aria-current="page"' : ""}>Home</a><a href="#" ${here === "agents" ? 'aria-current="page"' : ""}>Agents</a><a href="#">Repositories</a></nav>
-<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("c9r", 28)}
+<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("mara", 28)}
 </div></header>`;
 
 /** A page of the agent's (narrow, like journeys 1 and 3). */
@@ -214,7 +214,7 @@ const agentPage = page(
 <section aria-labelledby="h-work">
   <h2 id="h-work">Its work</h2>
   <ul class="sheet rows plain">
-    <li class="row visit"><span class="kind machine">Machine</span><p class="grow">${mark("c9r", 18)}<span><a href="#">You</a> were in its machine from 12:04 to 12:16 am: used its shell, took out <a href="#">flight-test.log</a>, put in <a href="#">llvm-sizes.csv</a>.</span></p></li>
+    <li class="row visit"><span class="kind machine">Machine</span><p class="grow">${mark("mara", 18)}<span><a href="#">You</a> were in its machine from 12:04 to 12:16 am: used its shell, took out <a href="#">flight-test.log</a>, put in <a href="#">llvm-sizes.csv</a>.</span></p></li>
     <li class="row"><span class="kind landed">Landed</span><p class="grow"><a href="#">Clones beside jobs count every estimate held</a> <span class="meta">githost/githost · 11:38 pm</span></p></li>
     <li class="row"><span class="kind">Landing</span><p class="grow"><a href="#">A clone’s end object, for readers past ten packs</a> <span class="meta">3rd in line</span></p></li>
     <li class="row"><span class="kind">Said</span><p class="grow">“The 60 s no-progress timeout doesn’t cut slow clients; not measured on githost.ai yet.” <span class="meta">9:14 pm</span></p></li>
@@ -413,14 +413,14 @@ const newMachine = page(
 <form class="sheet nform">
   <div class="field">
     <label for="n">Name</label>
-    <div class="namebox"><span class="pre">c9r /</span><input id="n" value="kestrel" aria-describedby="n-h"></div>
+    <div class="namebox"><span class="pre">mara /</span><input id="n" value="kestrel" aria-describedby="n-h"></div>
     <p class="hint" id="n-h">Its agent goes by this name too, so pick one you’ll recognize in a list of twenty.</p>
   </div>
   <fieldset class="field">
     <legend>Clone into it</legend>
     <label class="check"><input type="checkbox" checked> githost/githost <span class="hint-i">main</span></label>
     <label class="check"><input type="checkbox" checked> githost/program <span class="hint-i">main</span></label>
-    <label class="check"><input type="checkbox"> c9r/notes</label>
+    <label class="check"><input type="checkbox"> mara/notes</label>
   </fieldset>
   <fieldset class="field">
     <legend>Size</legend>
@@ -450,7 +450,7 @@ const newMachine = page(
 const signin = machine(
   "kestrel’s machine",
   `<div class="mstrip"><div class="mstrip-in">
-  <a class="back" href="#" aria-label="Back to kestrel">${mark("c9r/kestrel", 28)}<span class="bk-name">kestrel</span></a>
+  <a class="back" href="#" aria-label="Back to kestrel">${mark("mara/kestrel", 28)}<span class="bk-name">kestrel</span></a>
   <span class="slash" aria-hidden="true">/</span><h1 class="mtitle">Your machine</h1><span class="st running mstate">running</span>
   <div class="seg" role="tablist" aria-label="Your machine"><button role="tab" aria-selected="false">Files</button><button role="tab" aria-selected="true">Shell</button></div>
   <button class="btn small leave">Leave</button>
@@ -489,7 +489,7 @@ const agentsMany = page(
 <section aria-labelledby="h-ready">
   <h2 id="h-ready">Ready for you</h2>
   <ul class="sheet arows">
-    <li class="arow ask"><a class="arow-who" href="#">${mark("c9r/wren", 28)}<span>wren</span></a>
+    <li class="arow ask"><a class="arow-who" href="#">${mark("mara/wren", 28)}<span>wren</span></a>
       <div class="grow"><p class="ink">Its machine woke at 12:20 am and is signed out of Claude.</p><p class="quote">Sign in again in its shell, and it goes back to standing by.</p></div>
       <div class="acts"><button class="btn primary small">Open its machine</button></div></li>
   </ul>
@@ -499,7 +499,7 @@ const agentsMany = page(
   <div class="h-row"><h2 id="h-working">Working</h2><span class="more-t">newest word first</span></div>
   <ul class="sheet arows">
     ${arow(a("eng-flight"), "running", "/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.", `<a href="#">The engine’s container survives load</a> · 6 min ago`, `<span>$27</span> <span class="of">of $60</span>`)}
-    ${arow("c9r/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9&nbsp;min&nbsp;ago`, `<span>$6</span> <span class="of">of $15</span>`)}
+    ${arow("mara/heron", "running", "Re-running llvm’s first clone after /14’s deploy, to measure a live build’s peak against 400 MiB + 256 B per object.", `${onLogin} · <a href="#">The engine’s container survives load</a> · 9&nbsp;min&nbsp;ago`, `<span>$6</span> <span class="of">of $15</span>`)}
     ${arow(a("back-word"), "running", "Removing assuming from the status tool. Everything but the unit tests is pushed.", `<a href="#">Agents say what they’re on</a> · 10 min ago`, `<span>$24</span> <span class="of">of $50</span>`)}
   </ul>
   <p class="foot"><a href="#">19 more working</a></p>
@@ -509,7 +509,7 @@ const agentsMany = page(
   <h2 id="h-standing">Standing by</h2>
   <details class="sheet fold standing" open><summary><span class="ink">4 standing by,</span> waiting for work on your machines: kestrel, lark, finch and plover. <span class="show">Hide</span></summary>
     <ul class="sb">
-      ${["kestrel", "lark", "finch", "plover"].map((n, i) => `<li>${mark(`c9r/${n}`, 22)}<a href="#">${n}</a><span class="meta">${["since 12:31 am", "since 11:50 pm", "since 11:50 pm", "since 10:12 pm"][i]}</span><span class="sp"></span><button class="btn small">Give it work…</button></li>`).join("")}
+      ${["kestrel", "lark", "finch", "plover"].map((n, i) => `<li>${mark(`mara/${n}`, 22)}<a href="#">${n}</a><span class="meta">${["since 12:31 am", "since 11:50 pm", "since 11:50 pm", "since 10:12 pm"][i]}</span><span class="sp"></span><button class="btn small">Give it work…</button></li>`).join("")}
     </ul>
   </details>
 </section>
@@ -528,7 +528,7 @@ const give = page(
   "agents",
   `
 <div class="ahead">
-  ${mark("c9r/kestrel", 56)}
+  ${mark("mara/kestrel", 56)}
   <div class="grow">
     <h1>kestrel</h1>
     <p class="meta"><span class="st standing-by">standing by</span>, waiting for work · since 12:31 am · ${onLogin}</p>
@@ -566,7 +566,7 @@ const kept = page(
   "agents",
   `
 <div class="ahead">
-  ${mark("c9r/lark", 56)}
+  ${mark("mara/lark", 56)}
   <div class="grow">
     <h1>lark</h1>
     <p class="meta"><span class="st asleep">asleep</span> since 2:10 am · your machine, made 11:48 pm · ${onLogin}</p>
