@@ -32,6 +32,17 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
 | `connector-mcp.ts` | a connected app's project view and Mark seen, with no session | mcp.md |
 | `watch-lists.ts` | lists of watches and mutes after access ends and a rename | mcp.md, collab.md |
+| `recheck-setup.ts` | five Projects of geo's for the recheck scripts, one each; run it first | P1–P29 |
+| `recheck-admin.ts` | lists, New project, settings, workflows, templates, copies | P1–P4, P24–P28 |
+| `recheck-views.ts` | every view control, saved and read on a fresh load | P5–P16 |
+| `recheck-items.ts` | cells edited, items added, drafts, order | P17–P22 |
+| `recheck-roadmap.ts`, `recheck-dates.ts` | a roadmap's settings and bars; its menus as a person picks them, and Make public | P8, P23, P24 |
+| `recheck-flows.ts`, `recheck-rest.ts` | workflows, a template; linking, Save changes to new view, fields | P4, P8, P15, P17, P25, P27 |
+| `recheck-first-date.ts` | the first date field, from an empty roadmap; `PROJECT` is one with no dates | P17 |
+| `recheck-agent.ts`, `recheck-archive.ts` | the Projects tools over MCP; archived items over GraphQL | P7, P8, P17–P23, P28, P29 |
+| `recheck-public.ts` | what an outsider (`AS_OUTSIDER`, a token) sees of a public Project | P24 |
+| `recheck-record.ts` | a card dragged, a Change dates form, `show_project`, the two removals | R13, R14, R21, X1, X2 |
+| `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
 | `project-model.ts` | its fields, items, values, views and settings through GraphQL | P6–P8, P17, P19–P21, P24 |
 | `project-link.ts` | the Project linked to atlas; a person's own Project | P2, P4, P28 |

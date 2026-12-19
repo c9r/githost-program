@@ -5,48 +5,40 @@ Area: a repository's record as files (status, plans, issues as files, boards, sa
 model (`/orgs/<org>/projects/<n>`, `/users/<user>/projects/<n>`, its views, and GitHub's Projects v2
 API), plus what GitHub Projects does that githost's Projects page implies.
 
-Baseline: githost main `884a0e5a04`, served locally as the split system (`pnpm demo:system`), seeded
-with the demo story, signed in as ines (a person with agents) with the session her Orbit SSO sign-in
-made. The CI runner ran unisolated and webhooks went to a test receiver, which nothing in this area
-uses. Old path: the tree before the old gateway was removed. The demo seeds no database Project, so
-one was made through the page ("Parity launch", geo's #1, linked to orbit and atlas) and filled
-through GraphQL the way an agent would: fields of each kind, issues, a pull request, drafts, three
-views. Every write below was checked after a reload, in the file on the branch it went to, or
-through the API.
+Each row was used on a running githost, on the page people land on and through the API or agents' tools
+where they offer it. Its evidence opens with the githost main commit and the day; a row that names none
+was last used on `884a0e5a04`. The instance is githost served locally as the split system
+(`pnpm demo:system`) with the demo story: geo and routing are its organizations, orbit and atlas are
+geo's repositories. The checks ran signed in as ines, the site's administrator, and what an outsider sees
+was checked signed out and as pat, who isn't in geo. Every change was read back, on a fresh load, in the
+file on the branch it went to, or through the API. The scripts are in [exercise/](exercise/).
 
-**Status of this file: complete.** 52 rows: 21 for the file-backed record and 29 for the Projects
-model, exercised, and 2 removals, read in the code.
+"Old path" is how it was done before the old gateway was removed, or the GitHub feature the row is
+measured by.
 
-Status words: **works**, **partial** (the "What's missing" column says what), **missing**, **never
-landed**, **removed** (gone for a reason stated on the merits in removals.md or the row: what it was for, who used it, why githost is better without it, and what does the job now). Each gap row is tagged by kind: **lost** (the old path had it) or **new** (neither path
-had it: a GitHub feature the pages imply). Lost comes first, because people had it or it was already built.
+Status words: **works**; **partial** and **missing** ("What's missing" says what, and "Owner" who has it);
+**removed** (gone for a reason the row states, with what does the job now). A gap is **lost** where the old
+path had it, and **new** where it's a GitHub feature githost's pages imply.
 
 ## The headline
 
-- **The two halves don't meet.** The repository's file-backed board (`/<owner>/<repo>/projects/board`,
-  linked from the Projects tab as "This repository's project folders have their own board") still
-  does everything the old path did. All of these work, each as a commit by the person: saved-view tabs from
-  `views.yaml` with "+ New view", Save, Rename, Duplicate, Move and Delete; board, table and roadmap
-  layouts; lanes, grouping and sorting; the filter; columns that can be added, limited, described and
-  deleted; cards moved by menu and keyboard; the roadmap's drag to reschedule; New issue as a file;
-  Start a project.
-- **The database Project page people land on has none of the controls that shape a view.**
-  `/orgs/<org>/projects/<n>/views/<v>` has view tabs, a filter box, "Add item" (drafts only), a ⋯
-  menu per item (move to top or bottom, set Status), Status by drag, and on a roadmap, its dates.
-  There is no "+ New view", no view menu, no Save, no layout switch, no group, sort, column-field,
-  slice or field-visibility controls, no editable cells beyond Status, no archive, no project settings.
-- **Much of the model works underneath, but only the address bar or the API reaches it.**
-  Grouping, sorting, board columns by any single-select field, the board and roadmap layouts, and
-  the roadmap's date fields, zoom and markers all answer to URL parameters, and the page then says
-  "Unsaved changes" with Discard and no Save. Even the API can't save grouping, sort, column field,
-  zoom or the roadmap's date fields into a view. GraphQL makes fields of every GitHub kind but
-  multi-select, makes, renames and deletes views, adds issues, pull requests and drafts, sets values,
-  archives items.
-- **No list of Projects outside a repository.** `/orgs/geo/projects` and `/users/ines/projects` are
-  404. An org's or a person's Projects can be reached only from a repository they're linked to, or
-  by typing the number.
-- **Agents can't touch database Projects through MCP.** The `record`, `project`, `board` and `schema`
-  tools work, on the file-backed record. No tool reads or changes a database Project.
+- **A Project can be run from its page.** People can find, make, link, copy, close and delete Projects;
+  make, rename, duplicate and delete views; choose a view's layout, grouping, columns, sort, slice, sums
+  and fields, and save them; edit every kind of field in its cell; add issues and drafts; move items and
+  bars on the roadmap; and have an item's status follow its issue or pull request.
+- **What a person will miss first is fields.** A page makes a Project's first date field and nothing else;
+  every other field has to be made through GraphQL (P17).
+- **Items can be put away only through the API or an agent.** The page doesn't archive or delete an item,
+  or show the archived ones (P21).
+- **The rest that's missing:** reordering views (P7), the `#` picker and adding in bulk (P19), the README,
+  Manage access and signed-out reading (P24), auto-add and auto-archive (P25), charts (P26), and starting
+  from a template (P27).
+- **Agents can work a Project through MCP:** find it, read a view, add an item, set its values and place, and
+  shape a view. Making a field and listing archived items aren't there yet (P17, P21).
+- **A public Project keeps private work private.** Someone outside the organization saw items from private
+  repositories only as redacted, on the pages and through GraphQL, REST and MCP (P24).
+- **A repository's own board, kept in its files, is a separate thing** at `/<owner>/<repo>/projects/board`,
+  linked from the Projects tab. Each change there is a commit by the person who made it (R1 to R21).
 
 ## Rows: the file-backed record (repository pages)
 
@@ -56,12 +48,12 @@ had it: a GitHub feature the pages imply). Lost comes first, because people had 
 | R2 | The folders' board: every project's issues, columns by state, lanes by assignee | `/<repo>/projects/board` (`/board` redirects) | works | `/geo/orbit/projects/board` drew 12 of 16 issues in lanes (builder-7, ines, ledger-bot, pat, planner, scout, No one assigned), with the Todo, Doing, Blocked, Waiting and Done columns and their counts, plus "Part of …" parents, due dates and labels. The Projects tab links it. | | design |
 | R3 | Project picker; each project's own board | ProjectPicker, `/<repo>/projects/<path>` | works | The picker lists Every project, Billing (4 open) and Geocoding (6 open) with their status lines. `/geo/orbit/projects/projects/billing` drew billing's board with its status and its views. | | design |
 | R4 | Saved views as tabs, from `views.yaml` | ViewTabs, `issues/views.yaml` | works | Eight tabs from orbit's views.yaml (Team backlog … Done), each with its layout's icon. | | design |
-| R5 | "+ New view" (named first, from this view or blank) | ViewTabs `view-add` | works | Clicked New view, typed a name and pressed Enter. A tab appeared and the page said "Added the view … as a commit by you". The tab survived a reload, and views.yaml on main gained the entry. | | design |
-| R6 | Changed-view dot, Save, Discard | ViewTabs, views-page.ts | works | `layout=table` in the address drew the dot and Save. Save committed ("Saved … as a commit by you"), and the view then opened as a table. | | design |
-| R7 | Rename a view | ViewTabs `view-rename` | works | Renamed through the ▾ menu: after the commit, the tab and its slug had changed. | | design |
-| R8 | Duplicate a view | ViewTabs (`view-add` from this view) | works | Duplicated: a third tab appeared. | | design |
-| R9 | Move a view left / right | ViewTabs `view-move` | works | Move left swapped the two tabs, as a commit. | | design |
-| R10 | Delete a view (confirmed) | ViewTabs `view-delete` | works | Deleted both probe views; views.yaml was back to its eight entries. | | design |
+| R5 | "+ New view" (named first, from this view or blank) | ViewTabs `view-add` | works | On `28788570e8`, 2026-12-18: New view, with a name, added a tab beside the current one and said "Added the view Parity probe, as a commit by you". The tab survived a reload, and views.yaml on main had the entry. | | design |
+| R6 | Changed-view dot, Save, Discard | ViewTabs, views-page.ts | works | On `28788570e8`, 2026-12-18: choosing the table layout drew the dot and Save; Save answered "Saved Parity probe, as a commit by you", and the view then opened as a table. | | design |
+| R7 | Rename a view | ViewTabs `view-rename` | works | On `28788570e8`, 2026-12-18: renamed from the tab's menu: the tab and the view's address both changed. | | design |
+| R8 | Duplicate a view | ViewTabs (`view-add` from this view) | works | On `28788570e8`, 2026-12-18: duplicated from the tab's menu: the copy appeared beside the original. | | design |
+| R9 | Move a view left / right | ViewTabs `view-move` | works | On `28788570e8`, 2026-12-18: Move left swapped the two tabs. | | design |
+| R10 | Delete a view (confirmed) | ViewTabs `view-delete` | works | On `28788570e8`, 2026-12-18: deleted both probe views; the tabs and views.yaml were back to the first eight. | | design |
 | R11 | Board, table and roadmap layouts; group and sort | board-page.ts, BoardTable, BoardRoadmap | works | Table: columns Number, Title, State, Labels, Progress, Due, Project, Updated, grouped by assignee. `group=project&sort=-due` gave "Issues, by project, sorted by due, descending". Roadmap (orbit's saved Roadmap view): Dec 11 – Jan 11, Month / Quarter / Year, Today, issues under their goal with date spans. | | design |
 | R12 | Board columns: add, limit, describe, delete | BoardAddColumn, BoardColumnMenu | works | On billing's board: Add column "Review" put it into schema.yaml's state enum before done ("Column added … as a commit by you"); Set limit 2, Edit details and Delete column each committed, and schema.yaml showed each change. | | design |
 | R13 | Move a card: menu, keyboard, drag | BoardCard, BoardDrag | works (menu, keyboard); pointer drag not established | The ⋯ menu moved Rate-limit to Doing; Space, →, Space moved Warm the tile cache to Doing, with a live region reading each step. Each committed the issue's state on the project's branch (`project/geocoding`, orbit's configured branch); main is unchanged until that branch merges, by design. A scripted pointer drag posted nothing; that may be the script, since the keyboard path posts the same form. | | design |
@@ -79,7 +71,7 @@ had it: a GitHub feature the pages imply). Lost comes first, because people had 
 | # | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|---|
 | P1 | An organization's list of Projects | GitHub `/orgs/<org>/projects` | works | On `28788570e8`, 2026-12-18: `/orgs/geo/projects` listed geo's Projects with Open and Closed counts, a sort and search; searching `is:open Made` found the one just made. The organization's own page links to it. |  | design |
-| P2 | A person's list of Projects | GitHub `/users/<user>/projects` | works | On `28788570e8`, 2026-12-18: `/users/ines/projects` opened empty, saying what a Project is for with a New project button, then listed the one made from it. Her page links to it. |  | design |
+| P2 | A person's list of Projects | GitHub `/users/<user>/projects` | works | On `28788570e8`, 2026-12-18: `/users/ines/projects` opened empty, saying what a Project is for with a New project button, then listed the one made from it. Their page links to it. |  | design |
 | P3 | New project | the file record's Start a project (R17); GitHub's New project | works | On `28788570e8`, 2026-12-18: New project on geo's list and on ines's each made one from a name and landed on its first view. Through GraphQL, `createProjectV2` made five. Starting from a template is P27. |  | design |
 | P4 | Link a Project to a repository | the repository's Projects tab | works | On `28788570e8`, 2026-12-18: Link a project on atlas's Projects tab offered geo's Projects; choosing one said it was linked, and the tab then listed it. GraphQL's `linkProjectV2ToRepository` did the same. |  | design |
 | P5 | View tabs | ViewBar | works | On `28788570e8`, 2026-12-18: each view is a tab with its layout's icon; the current one carries its menu. |  | design |
@@ -117,18 +109,5 @@ had it: a GitHub feature the pages imply). Lost comes first, because people had 
 
 ## Counts
 
-52 rows. **works 24** (R1–R20, P4, P5, P14, P22), **partial 11** (R21, P3, P9, P10, P11, P12, P17,
-P18, P20, P21, P23), **missing 15** (P1, P2, P6, P7, P8, P13, P15, P16, P19, P24, P25, P26, P27, P28,
-P29; for P6, P7, P19 and P24 the API does part of it and the page none), **never landed 0**,
-**removed 2** (X1, X2: issues and the Project do what they did).
-
-The gaps **lost** in the move: P6 New view, P7 the view menu, P8 Save, P9 the layout switch, P10
-group, P12 sort, P15 which fields show, P16 sums, P23's saved roadmap settings, P29 MCP for Projects,
-R21 `show_project`. That's 11. The other 15 gaps are **new**.
-
-## Probe data left on the instance
-
-geo's Project #1 "Parity launch" (fields Priority, Sprint, Start, Target, Estimate and Notes, items
-atlas #6, #7 (archived), #8, PR #21 and three drafts, views View 1 / Board / Roadmap), linked to orbit
-and atlas; ines's personal Project #1; in orbit, the issue file `projects/billing/issues/parity-probe-issue.md`
-and the project folder `parity-probe-project/`. Card and column changes were put back.
+52 rows: **works 41** (R1–R20, P1–P6, P8–P16, P18, P20, P22, P23, P28, P29; P20 and P23 with faults),
+**partial 8** (R21, P7, P17, P19, P21, P24, P25, P27), **missing 1** (P26), **removed 2** (X1, X2).
