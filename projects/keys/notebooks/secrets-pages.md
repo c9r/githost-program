@@ -133,3 +133,47 @@ now sits before Secrets and variables) and main's merges changed.
 
 Held back stays out of the form (`OFFERS_HELD_BACK = false`) until fix/held-back-place is live. Then it's turned on and
 walked again.
+
+## Walk: an agent needs a deploy token (December 19)
+
+Walked on main at 038358dcac with web's review server (its stand-in data), signed in as the repository's owner, starting
+from the repository. Findings only; nothing built. The Keys page itself answers 500 on the review server, which has no
+saved keys in its data, so its wording here is from the page's source.
+
+**Where a person looks, in order, and what each place says**
+1. **The repository's Overview.** The only "token" on it is "git asks for your name and a token: make one", which goes to
+   Settings › Tokens. Those are tokens to act as someone, not keys for a service. Nothing here mentions giving an agent
+   a key.
+2. **The agent's own page.** "What it may use" lists the keys it was given, each with Change, or says "It has no saved
+   keys." There's no way to give it one from here, and no link to where you would. "Its tokens…" sits next to it and is
+   the same lure as on the Overview.
+3. **The repository's Settings.** The menu reads General, Collaborators, Branches, **Actions**, **Keys**, Mirror,
+   Code security, then under Secrets and variables **Actions** and **Codespaces**. "Actions" appears twice with the same
+   lock icon. Keys has nothing beside it to say it's for agents; only the page says so ("What atlas's agents can use, and
+   where").
+4. **Secrets and variables › Actions** already lists a `DEPLOY_TOKEN` in the stand-in data. A person with a deploy token
+   in hand is likely to stop here. It's the wrong place: only workflows read these. Nothing on the page mentions agents
+   or points to Keys.
+5. **Secrets and variables › Codespaces.** This one does reach agents: a repository's Codespaces secret goes into its
+   agents' machines. So it works, but the agent's machine holds the token, which is what a saved key avoids. Nothing on
+   the page says that or points to Keys.
+6. **Keys › Save a key.** "For a service your agents need. They can use it without being given the key." The form gives it
+   to workflows only. Agents come second, on the key's own page after saving ("You let agents use it on the key's page,
+   once it's saved").
+
+**Where it's hard to find:** from the agent, where the need starts, there's no way in. From Settings, "Keys" sits in the
+upper group, apart from Secrets and variables, so a person comparing places reads the two lower entries first.
+
+**What a person would take for it:** Actions secrets, which doesn't reach the agent, and Codespaces secrets, which does
+but puts the token in the machine.
+
+**One change that would fix most of it:** on the agent's page, under "What it may use", a "Give it a key…" link to
+Keys › Save a key in the repository it's working in, with the agent already chosen, so saving gives it to that agent in
+one step. That starts where the need starts and skips both look-alikes.
+
+**Smaller, if wanted**
+- The Actions and Codespaces secrets pages could each end with one line: to let an agent use a key without holding it,
+  use Keys.
+- The Keys page's "What workflows read is in Secrets and variables" still goes to Settings › Actions
+  (`repoSettingsPath(name, "actions")`), not to Secrets and variables › Actions, where the secrets are now.
+- "Actions" twice in the menu: the upper one could say what it holds (workflow permissions and variables).
