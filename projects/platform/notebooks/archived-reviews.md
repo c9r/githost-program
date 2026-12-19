@@ -21,6 +21,25 @@ Design:
   its repositories on Repo `POST /facts/archived` (S(repo, archived-facts)), which re-sends facts only if
   archived. That's a fixed number of subrequests per message, and the row goes after the last page.
 
-Done so far: the facts field, the column and COALESCE, and the Repo route and client. Next: the Tenant actor
-and backfill ops, the readReviews filter and narrow wire, tests, rows, and a walk on a serve (archive a repo;
-its PRs leave Home).
+Written on the branch: all of the above, with tests for both sides. Not proven yet: no test, typecheck or walk
+has passed (GitHub run 50203311903 is queued; the walk waits for its turn).
+
+Search keeps archived repositories: web and REST search pass `archived: "any"` unless the query has `archived:`.
+One repository's own list keeps its entries too.
+
+The walk restarts a serve on kept state. Between the two, it puts the Tenant's SQLite back as main leaves it (no
+`archived` column, no backfill table, directory 0011 unrecorded), so the second start runs the real migration
+and backfill. Two things stopped earlier tries, both in the script:
+- Home's Ready for you leaves out the viewer's own pull requests, so an agent has to open them.
+- An agent's login has a slash (`owner/name`), which must be encoded in a git URL.
+
+Numbering: this is the Tenant's own directory aspect (apps/repo/migrations/directory, 0010 last on main). The D1
+directory (packages/directory/migrations/directory) is another sequence.
+
+## Next, in order
+
+1. floor-schema and issue-counts, merged with main as `platform/floor-schema-counts` (GitHub run 50206293144,
+   queued). Still to do: a walk of git, MCP and REST on a counting serve. Neither drops data.
+2. The dropped-data check (architect, MECHANISMS.md "The rebuild, in order"): a migration with DROP TABLE, DROP
+   COLUMN or DELETE needs a `-- carried:` line. Not started beyond a survey. Match statements, not text: triggers
+   hold DELETE in their bodies, and tables rebuilt to widen a CHECK (copy, drop, rename) lose nothing.

@@ -10,7 +10,7 @@ Strangers will put real credentials in githost, so this should be settled before
 
 The goal is that a copy of DO storage, a backup or an export alone never yields a secret, while CI keeps working unattended. How to get there is the assignee's call.
 
-For contrast, data rather than a model: the reference platform roots its keys in the user's session token (owner-side/convergence a3bba627, notes/references/reference-architecture.md §5). That suits credentials a person is present for, not CI that runs without anyone.
+Rooting the keys in a user's session token isn't a way there: that suits credentials a person is present for, not CI that runs without anyone.
 
 Also settle:
 - rotating the wrapping key;

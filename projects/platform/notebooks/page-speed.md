@@ -99,8 +99,7 @@ page, noted for its owner.
 **The 10–18 s in #392 was the measurement,** not the pages: the timing waited for network idle,
 which never comes while Activity's 25 s long poll is open.
 
-**The owner's own view** (sh-sysdog, Workers Logs, 12:17–17:45Z: c9r's own pages, signed in,
-`doneMs`; posted on #393 as comment 586). The filter key is `timing`, not `source.timing`. The lines
+**Signed in as a person** (sh-sysdog, Workers Logs, `doneMs`; posted on #393 as comment 586). The filter key is `timing`, not `source.timing`. The lines
 hold logins and call paths, so they're for operators only, and only per-page numbers go anywhere public.
 
 | route | n | median doneMs | max |
@@ -111,7 +110,7 @@ hold logins and call paths, so they're for operators only, and only per-page num
 | `/agents/[...name]` | 41 | 268 | 952 |
 
 Every median is under a second, and so is every view but one: a single /agents view took 2,051 ms.
-I asked sh-sysdog for that view's per-call breakdown. Separately, 28 of c9r's views rendered the
+I asked sh-sysdog for that view's per-call breakdown. Separately, 28 views rendered the
 500 page, all in the minute 13:39Z, during the deploys; sh-sysdog is pulling their routes for
 platform-lead.
 
