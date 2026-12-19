@@ -11,7 +11,8 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   deployed yet; live-ops' next deploy takes it. It was merged on its own GitHub check (away.ts) and land.ts's check, without
   local suites, because the machine's load was 40–150. `feat/home-answer` and `proposal/home-feed/1` are deleted.
 - **Rows declared (70f5cbebc9):** GET /project-items/projects 240/0, now LIMITed to 200 memberships; the Tenant's
-  GET /agents/home 260/0. Measured on the tests' data with apps/repo/test/rows-of.ts: 6 and 15 read. A new route
+  GET /agents/home 240/0 since 3dd0309354: 224 read with 300 agents on a GitHub machine (listing.test, "keeps Home's
+  reads"), /agents/spend 182 (declared 200), /agents/incidents 46 (declared 50). Measured with apps/repo/test/rows-of.ts. A new route
   declares `rows` from its first commit, or rows-declared fails every apps/repo change.
 - **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
   (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
