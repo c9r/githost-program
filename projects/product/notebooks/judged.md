@@ -61,3 +61,16 @@ branches made, force-pushed and deleted, about 85 pushes a minute), and 6 times 
 
 **Who has it:** the fetch stall goes to pack-upkeep and platform-head (the engine's fetch budget), with the script to
 reproduce it.
+
+## 2026-12-18: who may start an agent's turn (githost 28788570e8)
+
+*Judged by reading the code and the walk's raw log on a running githost, where all nine steps passed. The docs describing
+it are on githost.ai.*
+
+- **Meets "someone from outside starts a turn only within a budget"** (requirements.md §2): without a budget, their words
+  are kept and go in with the agent's next turn.
+- **Meets "everything said to an agent reaches it":** nothing is dropped, and the agent's own people start it as before.
+- **What an agent has left to spend stays private:** someone outside gets one answer in every case, "it may not read the
+  comment right away".
+- **Still to judge:** the pages of an agent with a budget and one without, read as a stranger on githost.ai (delivery is
+  comparing them), and the same warning on direct messages and `send`, which comes next.

@@ -255,7 +255,8 @@ something and for whom.
     worker's next call above it while the lead carries on.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
-- **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
+- **Someone from outside starts an agent's turn only within a budget** (access.md). Without one, their words wait for its
+  next turn, and nothing is lost.
 - **Every act says who took it and for whom,** all the way up the chain: "<agent>, for <person>" (#112), and links to
   the session that took it (#127).
 - **A refusal names the sentence that refused it and who could change it.** An agent refused never has to guess, and
@@ -268,7 +269,9 @@ refusal holds from the next request.
 **Judged by:** this program's own tree set up locally with only the six, which is the test of whether six is enough.
 Then a lead is given two repositories and makes a worker; the worker can't be given a third, can't read an unshared
 private repository, and asks for it in words. Taking one repository from the lead refuses both of them from the next
-request, and both pages say so. A stranger's mention on a public issue reaches neither session. The agent page shows
+request, and both pages say so. A stranger's mention on a public issue
+starts a turn for an agent with a budget, and waits for the next turn of one without. Neither the agent's page nor
+the comment box tells the stranger which it was. The agent page shows
 the six sentences, both themes and both widths.
 
 ## 3. Budgets and spend (ours)
@@ -423,8 +426,8 @@ bounded and independent of history; a busy repository's hidden packs not growing
 addressed to it.
 
 **Must keep:**
-- **Everything said to an agent reaches it,** in its session, and wakes it if it isn't running. No kind of ask is silently
-  heard-only.
+- **Everything said to an agent reaches it,** in its session, and wakes it if it isn't running, except that words from
+  outside wait for its next turn when no budget covers it (access.md). No kind of ask is silently heard-only.
 - **What's ready for a person and what wakes an agent come from one table,** so a page and an agent never disagree on
   what's waiting.
 - **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a

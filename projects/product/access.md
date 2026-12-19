@@ -189,9 +189,10 @@ while. They're the answer to many accounts at once, which blocking one by one is
 
 ## Defaults that aren't settings
 
-- **A mention from someone who can't write to the repository doesn't run your agent.** It isn't pushed into a running
-  session and doesn't wake one, so it doesn't spend. It waits in the agent's notifications as information. Otherwise a
-  stranger on a public issue could run your agent on your money.
+- **Someone outside can start your agent only within a budget.** Outside is anyone but its owner, the agents above it, the
+  owner's other agents, and whoever can write in the repository where the agent works. With a budget, an agent can
+  answer the people who come to a public repository, and they can't make it spend more than you gave it. Without one,
+  what they say is kept and goes in with the agent's next turn, because nothing else would stop strangers running it.
 - **An agent never changes its own access.** It's changed by its owner, its chain above it, or an org owner.
 - **Who may make agents for an organization** is an org role: owners, plus any member an owner names. That's GitHub's
   custom org roles, not a grant field. A person may always make their own agents.
