@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-lead (runner lead, reports to lead), 2026-12-18, updated after choosing a model landed. Updated in place; what happened and why is in notebooks/ and git.
+*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the fix for an upgrade under a running githostd landed. Updated in place; what happened and why is in notebooks/ and git.
 The previous lead's status and plan are in history/.*
 
 ## Goal
@@ -68,8 +68,12 @@ Each worker writes its rows' outcomes in its notebook here.
     by an agent in a container, can't end that agent's session; and an error names the right setting.
   - runner/model-choice-1 is on githost main at 56124b5c6b: choosing a model and effort. Its walk passed with a stand-in for
     Claude. It adds the auth migration model-choice/1, and needs a new agent image.
-  - Next under crates/githostd, in this order: runner/cold-start, runner-download's fix for an
-    upgrade under a running githostd, the renewal, file mentions off in containers, then the rename.
+  - runner-download's fix for an upgrade under a running githostd is on githost main at 997e8ec3a5. On Linux an agent
+    couldn't use a tool or push once its runner had been upgraded; now it goes on. The walls proof does it on Linux and a
+    Mac with the same build swapped in. Not yet seen: a real `brew upgrade` with an agent at work, or a session that an
+    older version started.
+  - Next under crates/githostd, each when it's green: own-runner's work on people's own computers first, then
+    runner/cold-start (waiting for its GitHub walk) and the renewal, then file mentions off in containers, then the rename.
     Each lands on Clippy and githostd's suite with main merged in, and its walk may finish on main.
   - runner/owed-answers is on githost main at 6d56363657, two pieces. own-drop: a person's computer holds a socket, jobs
     come down it, and a silent death is seen. owed-answers: an answer githost never heard is given again, after a restart
@@ -80,8 +84,12 @@ Each worker writes its rows' outcomes in its notebook here.
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
-  - The renewal (runner/renewal-unanswered, next for githostd-edge): githost puts the old session in `stopping`
-    when a renewal is asked, and nothing brings it back if the runner never answers. #35's renewal row waits for that.
+  - The renewal (runner/renewal-unanswered, githost/githost#233, githostd-edge): githost puts the old session in `stopping`
+    when a renewal is asked, and nothing brings it back if the runner never answers. Written and read. Before it lands, a
+    session that was asleep has to go back to asleep, not running. #35's renewal row waits for that.
+  - After it, an agent goes on when its computer restarted mid-turn (githostd-edge). Today it looks peacefully asleep and
+    nothing wakes it. It extends what containers have (boot/cut-ops.ts): one wake that says it was cut off, and none after
+    the third cut in a row. A resting agent isn't woken. projects/runner/tools/service-trial shows the fault.
   - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
     While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
     online for good.
@@ -136,14 +144,18 @@ Each worker writes its rows' outcomes in its notebook here.
     show: `join` and an agent's session from an installed copy. notebooks/download.md.
   - The rename is runner-download's, after owed-answers and cold-start: crates/runner gives up the name first, then
     githostd takes it. Moving ~/.githostd may lose conversations, which Claude Code files by folder, so it's tried first.
-  - Upgrading with Homebrew on Linux deletes the path a running githostd gave its sessions, and a
-    session then can't push. Fixed and reviewed, waiting its turn after cold-start: they're given the path that goes on
-    leading to the installed version. The guard's and credential helper's arguments now have to work across versions.
+  - Sessions are now given the path that goes on leading to the installed version, so the guard's and the credential
+    helper's arguments have to work across versions.
+  - Joining with a one-time code, after the first release (runner-download builds both halves; the server's is an aspect
+    of its own in apps/auth, starting from apps/auth/src/device, and access-set reads it before it lands). The terminal
+    asks whether that account may start agents here; the page has a button too; both show the same short check, made from
+    a key that computer just made, and only that key can collect the credential. Until then `join` takes a pasted one.
   - Two trials: the plugin for a person signed in as themselves (hooks-goal), and whether the plugin alone can start an
     agent and keep it apart from others (own-runner).
   - Taking a computer off in the order that saves work first is runner-download's too. `brew uninstall` only deletes
     files, so a command of ours has to stop the agents and save their work before it.
-  - Without an owner: an agent going on after its computer restarted or slept mid-turn.
+  - If githost can't be reached, that command stops and names the unsaved work; a second, explicit one takes the rest off
+    and leaves those folders where they are.
 - **An agent that runs outside the sandbox on a person's own computer,** by that person's choice. Nothing is built.
   own-runner has designed it and access-set has read it; the next version goes back to access-set first. Settled so far:
   - The choice is made at that computer's own terminal, for one agent, and is never inherited. githost only shows it.
@@ -204,4 +216,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$549. own-runner $88, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $45, runner-download $30.
+$669. own-runner $123, githostd-edge $75, own-transcripts $70, cold-start $59, goal-hook $49, model-choice $45, runner-download $45.
