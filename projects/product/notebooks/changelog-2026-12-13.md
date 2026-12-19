@@ -1,6 +1,6 @@
 # /changelog: what qualifies, and the backfill (githost-product, 2026-12-13)
 
-*The owner, via lead: a `/changelog` page, a timeline of user-visible changes as the product evolves, visible signs of life. VizMode's is a reference, not a model (notes/references/vizmode-changelog/ on owner-side/convergence). Who does what:
+*A `/changelog` page: a timeline of user-visible changes as the product evolves, so a visitor can see that githost is alive and what's new. Who does what:
 - githost-product decides what qualifies and the backfill list (this note);
 - brand-lead writes the entries;
 - design-director designs and builds the page, prerendered like /docs, readable signed out, in both themes and on a phone, with critter-preview's screenshots kept current by the stale-shot tool.
