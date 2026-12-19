@@ -23,8 +23,13 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
     so. A pull request by any agent of an owner they are is ready for them, whether or not its words were read.
 - **Checked:** the page's own tests, with a spent budget, a costly day, and an owner that can't be read. Looked at
   here on the test's made-up data at 390 and 1440. The repo's listing tests and the API's home tests pass.
-- **Not checked:** Home on the seeded team of 206 agents, how fast it answers there (the aim is under a second),
-  and web's whole suites on this code. One GitHub run does all three, with `tools/home-walk.ts`, and is waiting in line.
+- **Seen with the seeded team of 206 agents** on a GitHub machine (2026-12-19): Home answers in 53 ms, the middle of
+  twelve, in 19 calls; /agents in 45 ms. Every link opens and nothing is too wide at 390 or 1440. What the pictures
+  showed and the tests hadn't: one trouble said twice, up to eight names on a card, old trials above reviews asked
+  for by name, and a very long list of words on a phone. All changed; a second look and web's suites are in line.
+- **An agent whose own budget is spent counts as stopped whatever its session is doing** (agents-routes, b824a045a2),
+  so the seed keeps two that are out of budget and still running. If Home misses them, that read is where to look.
+- **Not checked:** how fast it is on githost.ai, where calls cross a network.
 - **Next:** read that walk, fix what it shows, merge with land.ts, then send design-chief and product-head the
   pictures, team-pages the SHA, and parity-audit row #20.
 
@@ -63,12 +68,10 @@ never that all is well: it doesn't know about a failing branch.
   Home shows the whole list; /agents shows it narrowed to its team ("21 of your 30"), so the two can
   differ only by a named filter. Home said 30 and /agents 21 for one person because they were two rules:
   main's Home offered every PR you could review.
-- **Stuck words in one place: `lib/account/stuck.ts`.** auth's state first (person left, budget spent,
-  nothing hearing it), then the Tenant's newest moment (failed turn, start/wake refused, computer
-  lost, ended on budget). A stop someone chose, a renewal, retirement, or waiting for a usage limit
-  isn't stuck. Each cause has a standalone form (`why`, the tree's and /agents' existing text,
-  unchanged) and forms after one or several names (`one`/`many`, Home's lines: "lead hasn't heard
-  you", "a and b are out of budget"). team.ts's standingOf/momentWrong call it.
+- **Why an agent stopped, in one place: `lib/account/cause-words.ts`,** which /agents reads too. `momentWords` says it
+  from an agent's newest session moment, for Home's rows. The earlier `stuck.ts` is gone.
+- **What asks for the reader by name comes first** in Ready for you (a review requested of them, a mention), then the
+  longest waiting. Longest first alone put scratch trials above everything asked for.
 - **Spend is compared with the middle of the seven days before,** and only once all seven are counted. Today isn't
   over, so the page says what a usual whole day costs and never that today is low. Under $1 a day no multiple is said.
 - **Home (before the new direction) carries:** What's gone wrong (stuck agents), What comes first, Ready for you (5, then "Show all" at ?ready=all), and what
