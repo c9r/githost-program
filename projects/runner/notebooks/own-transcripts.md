@@ -4,8 +4,9 @@
 
 ## Where it stands
 
-Built, not landed, and not yet used for real: no upload has been made and no rows measured. Branches on githost, each one
-change on top of main, in the order they can land:
+Built and walked, not landed. The walk (`projects/runner/tools/own-transcripts-walk.ts`) serves a githost with every part
+together and sends a made-up transcript through the plugin's own code; Claude Code itself is faked there. Results under
+"The walk". Branches on githost, each one change on top of main, in the order they can land:
 1. `runner/own-transcripts-server-flat`: auth and mcp. Reviewed by runner-lead and agent-life; their points are fixed.
 2. `runner/own-transcripts-gone`: a run on a person's machine sleeps once nothing has listened for it for five minutes.
    Must be on main before any plugin begins a session, or a machine that dies leaves its agent "running", and the agent
@@ -100,6 +101,23 @@ transcripts (separate files) can wait for a second pass; that Claude Code's `red
 deterministic between versions (if not, a lost offset map means re-upload refused by 409 → rescan from `have` by
 searching the line boundary).
 
+## The walk
+
+Who reads a machine session's transcript, on REST (a page, the whole), MCP (read, save), the session's page and that
+page's own two reads, 2026-12-18, GitHub's machine:
+- **Read it:** the agent's owner, the agent itself, the agent that made it (its chain).
+- **404, or refused on MCP, on every one tried:** its sibling under the same maker, another agent of the same owner, a
+  person who administers the repository it works in, a stranger, a stranger's agent. Signed out: 401, and the page
+  sends them to sign in. Agents weren't tried on the web pages, having no web session there.
+
+Before the person answered, what left the machine was one call with no text. A token and a password in the made-up lines
+weren't in anything sent.
+
+Rows written by our own routes: beginning 23 at the agent's object (the route claimed 15) and 2 at the person's; the
+answer 1; a turn's end 0 before a yes, then 4 and 3; closing 1.
+
+Not shown by it: Claude Code's real `redact`, its real data rules, or how long its start waits.
+
 ## Decisions and why
 
 - **The run, not only the transcript.** A plugin-connected agent had no session on githost; its acts couldn't
@@ -151,7 +169,7 @@ searching the line boundary).
 
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
   question a person is asked names only its chain, so the question waits for that change to be live.
-- **Who is asked is written but not tested or landed** (`runner/own-transcripts-asked`, after the sleeping sessions):
+- **Who is asked is written and its tests pass, but it isn't landed** (`runner/own-transcripts-asked`, after the sleeping sessions):
   see Decisions. On main's shape until then the agent's owner is asked, so for an organization's agent nobody is, and
   its transcripts stay on the machine.
 - The names of a JSON line's keys are scrubbed only with the whole line: where masking the line would break its JSON,
@@ -178,6 +196,8 @@ searching the line boundary).
 
 ## Log
 
+- 2026-12-18: `inbox-domain.test.ts` fails one test now and then on a heavily loaded machine. Main's own code does too
+  (its week-old one); 12 runs on GitHub's machine, half on main, failed none.
 - 2026-12-18: the plugin rewritten after hooks-lead's review, its 100 tests passing; begin_session also answers whose
   run it is and on which githost (its mcp test not run yet). The server part's landing stopped at one auth test past its
   15 s limit on a loaded machine; the same test passes alone.

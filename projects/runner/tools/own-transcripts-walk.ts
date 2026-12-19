@@ -121,11 +121,21 @@ const step = async <T>(name: string, f: () => Promise<T>): Promise<T> => {
 
 /** Made-up words, found in an answer only if the transcript is. */
 const MARK = `walkmark${run}`;
-write({ turn: 1, said: `${MARK} token ${SECRET}` });
+// As Claude Code writes them, or the page has nothing it knows how to show.
+const turn = (type: "user" | "assistant", text: string): Json => ({
+  type,
+  uuid: crypto.randomUUID(),
+  timestamp: new Date().toISOString(),
+  message: { role: type, content: type === "user" ? text : [{ type: "text", text }] },
+});
+write(turn("user", `${MARK} token ${SECRET}`));
+write(turn("assistant", `${MARK} said back`));
 write({ turn: 2, login: { password: "hunter2" } });
 const here = await step("begin", async () => await plugin.beginHere(host));
 assert.ok(here !== undefined, "begun");
 const { shipper, nativeId } = here;
+for (const u of await rows.readRows(base))
+  if (u.path === "/session/machine") console.log(`begin, by statement: ${JSON.stringify(u.top)} of ${String(u.written)} W, ${String(u.statements)} statements`);
 const runs = async (token?: string) => await http("GET", `/api/v3/users/${encodeURIComponent(bot.login)}/sessions`, { token });
 say("sessions, as its owner", (await runs(ada.token)).status);
 
@@ -145,7 +155,7 @@ const answered = await step("the person's answer", async () => await http("POST"
 say("the answer", [answered.status, answered.location]);
 
 await step("a turn's end, sent", async () => await shipper.ship(nativeId));
-write({ turn: 3, said: "more" });
+write(turn("user", "and more"));
 await step("the next turn's end", async () => await shipper.ship(nativeId));
 assert.ok(!JSON.stringify(calls).includes(SECRET.slice(4, 47)) && !JSON.stringify(calls).includes("hunter2"), "scrubbed before it left");
 
@@ -194,7 +204,7 @@ for (const [who, reads, token, cookie] of [
     whole = await http("GET", REST.replace("/transcript?offset=0", "/transcript.jsonl"), { token });
   }
   saw("rest whole", whole.status, whole.text);
-  if (reads && !(whole.text.includes('"more"') && !whole.text.includes("hunter2") && !whole.text.includes(SECRET.slice(4, 47)))) wrong.push(`${who}, rest whole: not both turns, scrubbed`);
+  if (reads && !(whole.text.includes("and more") && !whole.text.includes("hunter2") && !whole.text.includes(SECRET.slice(4, 47)))) wrong.push(`${who}, rest whole: not both turns, scrubbed`);
   if (token !== undefined)
     for (const save of [false, true]) {
       const t = await tool(token, save);
