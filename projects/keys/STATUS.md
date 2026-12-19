@@ -32,7 +32,7 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | read at f475709260 and walked (145 checks). Two fixes for the branches above are written: an organization's Actions secret gets no default place, and a writer sees a repository's Codespaces secrets without New, Update or Delete. Rebase, tests and walk, then secrets-pages lands it |
+| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | on main at 038358dcac (December 19), with both fixes. Walked at 5eea882871 (152 checks, run 50458113573); the pages have not changed since |
 | fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | read at 348b7cc0ab. After the pages: send an organization to its secret form too, walk that, then secrets-fold lands it |
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
@@ -53,7 +53,7 @@ no rows, and a miss reads at most 3.
 
 | Row | Where it stands |
 |---|---|
-| #5 Codespaces secrets pages | built and walked on secrets-pages/1; two fixes, then it lands |
+| #5 Codespaces secrets pages | on main at 038358dcac; held back stays out of the form until fix/held-back-place is live, then a second walk |
 | #27 Claude sign-in set in githost | the login is the person's user secret, on main; removing the old store is secrets-fold/2 |
 | #28 Push protection in GitHub's shape; `security_and_analysis` | built on push-scan/1 and walked before its last rebase; its last run, then it lands |
 | accounts.md's keys rows | below, by what each is for |

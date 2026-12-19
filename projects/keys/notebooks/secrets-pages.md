@@ -119,3 +119,17 @@ secrets-pages' call.
 - A new model login given only to chosen agents is still held back to Anthropic's API: the store fills that in when the
   save leaves it out.
 - The value leaves the browser only sealed, and is never in a form shown again.
+
+## On main (December 19)
+
+The pages are on main at 038358dcac, with both fixes. An organization's Actions secret starts with no place, whatever its
+name, so a job gets it; a test checks that with ANTHROPIC_API_KEY. A repository's Codespaces secrets are its
+administrators' to change, and a writer sees the list without New, Update or Delete; a form's address answers 403 with
+the list.
+
+The last walk ran on 5eea882871: 152 checks, no leaks, no problems (githostai/githost run 50458113573; its screenshots
+are the run's `web-logs-0`). After that only the tests' lists of pages and ceilings, the settings menu (Code security
+now sits before Secrets and variables) and main's merges changed.
+
+Held back stays out of the form (`OFFERS_HELD_BACK = false`) until fix/held-back-place is live. Then it's turned on and
+walked again.
