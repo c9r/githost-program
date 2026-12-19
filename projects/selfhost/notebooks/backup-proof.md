@@ -4,15 +4,20 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-*(12-19, 04:34Z)*
-- **A run started at 03:17Z on 12-19, on aa993a6396,** so the start fix works on githost.ai. No line about its end has been
-  read yet, and the Workers changed under it twice. The newest backup known to be good is 12-18 21:15Z's.
+*(12-19, 05:15Z)*
+- **A scheduled run was seen verified:** started by the tick at 03:17Z on 12-19 on aa993a6396, ended 04:12Z, exit 0, 89 of 89
+  repositories, `backups/20261219T035936Z-aa993a639662`. On that commit exit 0 means nothing failed to export, every file
+  read back from the bucket matched its sha256, every repository passed its export's checks, and the index entry was
+  written. Its own report hasn't been read, so the read-back's counts and any unknown tables are still unseen.
+- **To prove row #32:** the next run starting by itself, due at the 10:17Z tick. It's also the first on the engine and backup
+  images that hold 90c1955a97.
 - **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
   (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9), a failed start said and tried again.
 - **On main, needing a new engine and backup image together:** 90c1955a97. A cut-off download is asked for again, a run that
   ended unseen is judged by its report, `storeDamaged` in the report, and published log lines name no account or team.
 - **githost/githost#190:** every Tenant and Project table is sorted, and a test fails on a new one (09e503a8de). Projects out
-  and back are on feat/190-projects-in-backup, with the suites still to pass.
+  and back are on feat/190-projects-in-backup, reviewed, and land when their full run is green. A Project came back the same
+  on a second instance in the round trip, before the rebase onto the wiki restore.
 - **Good runs read from the engine's log:** 14:17Z → 15:21Z and 20:17Z → 21:15Z on 12-18. Their reports weren't read.
 - **Next:**
   1. A run on the live images with 0 failed, its read-back whole, and the next one starting on schedule. Then row #32, and
@@ -43,7 +48,8 @@ and image tags are named beside them. An image tag hashes file contents, so a re
 - **It doesn't end it, by design, with or without new images.** Every Container here has the `durable-object` scheduling
   policy, and Cloudflare's docs say such a Container isn't part of a rollout and keeps running on the image it started with.
   The object restarts; its next call sets the inactivity timeout and watches the Container again.
-- **Seen:** 12-17 02:21Z, a Workers-only deploy during a run, which went on. Not seen: one with a new engine or backup image.
+- **Seen:** 12-17 02:21Z, a Workers-only deploy during a run, which went on; and three deploys during the 12-19 03:17Z run,
+  which finished whole. Not seen: one with a new backup image.
 - **What a deploy could cost:** a download cut off partway failed its repository and so the run. The client tried again only
   a request that got no answer. fix/backup-cut-off-downloads asks again for the body too.
 - **An end nobody saw** counted as a failure, and the run was made again 2 hours later, though its report said the copy read
@@ -78,6 +84,13 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   the new instance. Such an item shows as one nobody may read. Rests on directory ids staying far below 2^40.
 - **People come back by login,** live accounts only; anyone else gets no role, and what they did shows the ghost. Rests on a
   login meaning the same person on both instances, as a repository's restore does.
+- **After the commit, a lost answer is asked again.** A second restore would find the number taken and repair nothing, so the
+  client sends the commit and each repository's telling again. The start isn't: it would claim the number twice. If the
+  start's answer is lost, the number is held for a day, and the failure line says so.
+- **Publishing still works:** telling a repository about its items records no event there. The round trip publishes a
+  repository that has an item on a restored board, so a change to that would fail it.
+- **Not carried:** an owner's last Project number. If the newest Project was deleted, its number is given out again. To be
+  backed up with statuses, since it's the owner's and in the directory.
 - **A mention's copied sentence:** main 7568aca9c3 clears those out of old mentions. Older backups still hold them. A restore
   puts rows in at the export's migrations and then migrates forward, so they should be cleared again; from reading
   restore-sql.ts, not a test. restore-proof checks it in the whole restore.
