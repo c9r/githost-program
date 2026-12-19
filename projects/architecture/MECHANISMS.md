@@ -214,8 +214,9 @@ tight on W and loose on R.
 
 ### The rules
 
-1. **Every use declares its rows, and a test holds it there.** Each route and each kind of queued message declares a
-   ceiling (R, W), by use, in `tests/system/rows.json`. The ceilings are constants: a use that
+1. **Every use declares its rows, and a test holds it there.** Each route, each kind of queued message and each Domain
+   class declares a ceiling (R, W) beside the route, as `rows` next to `subrequests` and `cost`, so a change that costs
+   more raises a number in the same diff. The ceilings are constants: a use that
    touches a list is budgeted per page of fixed size, never per item in history. The counter (row-meter's, landing in
    platform) sums each invocation's rows (fetch, alarm, WebSocket message, RPC) under `pnpm serve:system` and in tests,
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
@@ -228,12 +229,13 @@ tight on W and loose on R.
    no server: a route or message kind with no ceiling that isn't already on the list below fails.
 
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
-   uses included: production pays them) and the statements behind it; the growth already known (rows.json's `grows`),
+   uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
    so it shrinks visibly as steps land; and how many routes are held, by class. The walk through what was measured is a
    comment on the pull request when there is one. Both are evidence a supervisor reads when calling a goal met.
 
-   **What it holds so far:** 56 of 775 Durable Object routes declare rows, the ones its round reaches (row-meter,
-   2026-12-17). A change that makes one of the others read more passes green. Two things close the gap: the other system
+   **What it holds so far** (githost main, fe2ea1bdd9): 83 of 856 routes declare rows, the ones its round reaches. A
+   push's receive reads about 100 rows and writes about 50, `whoami` reads 10, and the floor is 10 rows a request. A
+   change that makes an undeclared route read more passes green unless the round reaches it. Two things close the gap: the other system
    suites' traces go through the same ceilings, since they reach more routes; and the routes with no ceiling are a list
    in the repository that may only shrink, so a new route declares its rows without any test having to reach it. A
    rebuild step declares the routes of the mechanism it rebuilds, and isn't done until it has.
@@ -1612,7 +1614,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `tests/system/rows.json` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; next the list that only shrinks, then other suites' traces) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
