@@ -44,6 +44,20 @@ Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` lo
 
 Seen on main with the seeded team, 390 and 1440, light. What's left is in a comment on each: program#71, #73, #90, #95, #97, #120. #51 is closed. #132 (a narrow Markdown table at 390) is still to look at.
 
+## Round of 2026-12-19: search, org pages, docs
+
+Landed on githost main:
+
+- **9fc3faf56d, search and org pages.** `owner/name` and an owner's name search that owner's repositories, with one directory call (`ownerNamed` in `lib/search/read.ts`). Hints set qualifiers as code. "Private" shows only on private repositories. The indexing line shows only for code and commits. Org pages share `OrgFacts.astro` (Created, you, base permissions) and drop tab counts. Docs search builds its sidebar and Contents from the index. API doc titles are plain names. The changelog has no "Day N". Closed program#120, #97, #71.
+- **7fc8c429ec, the spend sheet.** design-chief chose to follow the width rule: 44rem moved from the section to its lede, and the other-spend rows got a line between them and a hover.
+- **5364080828, the docs Contents inset and the file bar.** The docs search's Contents at 390 sits flush. The file bar's meta was 0.64px off the baseline of its line box; the meta is now a smaller span in a line box of `--text-sm`, which also fixed the front page. It was not visible at any width.
+- **27c9f6799f, ranked search pages.** Repository word search pages with Previous and Next (cursor `r<offset>`). A later page heads "21–25 of 25 repositories". When the count lags the index (the count can say 22 while page 2 shows 21–25), "of" is left out rather than said wrong.
+- **Islands signed out.** A server island requested by someone signed out answers an empty 200, not the sign-in page. Before, the sign-in page's own h1 was spliced into a public repository's page, giving it two h1s.
+
+Checked with look.ts walks on GitHub (`tests/looks/search-older.ts`, on throwaway branches since deleted) and the page's named web checks.
+
+Next: program#73 (retake and frame the docs' first picture) and #132 (a description column at phone width keeps a readable width; the table scrolls sideways first).
+
 ## Shots (the serve's demo seed, reduced motion)
 
 - `agents.chromium.light.png`, `agents.webkit.dark.png`: /agents at 1440. Ready for you and Going wrong have an even border, and their color is the count chip in the head.
