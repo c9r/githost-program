@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 46 | 4 | 0 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 76 | 4 | 2 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 65 | 48 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 439 | 373 | 27 | 9 | 0 | 4 | 26 |
+| **All** | | 439 | 374 | 27 | 8 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row. "Partial" includes rows that are on main but break when used.
 
@@ -56,7 +56,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** over MCP, iterations, renaming and deleting a field, and its options; and a multi-select field. Making, renaming and deleting every kind of field on the page works at `40a6adf7ab`, in Chrome and Safari's engine | projects-api |
 | **Projects:** starting from a template (on its way to main). Deleting an item on the page works at `fde8bc9cb8`, with the column and heading menus, and archiving and restoring at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
-| **Projects:** a public Project's Archived items and its ⋯ menu open signed out on main (`fac5ae6550`), not used by the audit yet. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | projects-list |
+| **Projects:** a pull request's Reviewers and Linked pull requests reach GraphQL and MCP as no value (P15); the page, the reviewers: filter and REST have them, a review that only comments included, at `52f728fb871`. A public Project's Archived items and ⋯ menu work signed out at `52f728fb871` (P24) | graphql-gh; projects-api |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** split view works on a commit and a comparison at `28346c7423`, but a pull request's files page in split view breaks off with no response, signed in or out, and someone who chose Split meets that on every pull request until they switch back (reach-review's fix is landing); marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `40a6adf7ab`. Neither path had them (githost/githost#294) | reach-review |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
@@ -85,3 +85,5 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 | #36, reach on review threads; "woken by" on a session | on main: the reach line under a review note and a reply, the "asked … to look now" marks, and "Woken by" on a session | `c4528dc0df`, `e727c8ac0c`, `2333b48f66`, `7a42eebe59`, `ff8bacdfbc`, `f616576cfb`, `96138625d9` | reach-review walked it at 390 and 1440, light and dark | Used at `4829581567` to `fde8bc9cb8` with a played runner: the reach line for writers and readers, typing after a suggestion block, the live region, asleep and stopped, the marks, and "Woken by" naming what woke it. A working agent's words need a real turn, and are left to reach-review's runner walk. **Done** |
 | #39, front page words | on main another way | — | brand and design | The front page read whole at `fde8bc9cb8`, signed out, at 1440 and 390; nothing claims githost tells both agents of an overlap. **Done** |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |
+| #10, "{person} via {program}" for an act through a named token | on main | `8d2291de8a`, `52f728fb87` | parity-land, live on githost.ai since `02ff89034c` | Used at `52f728fb871` on :8811: named tokens show as the person via the program over REST and the page, gh's token as the person alone; every invisible format character and a joined emoji are refused in a token's name, a plain emoji taken; the 403 for changing an account with a narrow token says to sign in on the web or use a full-access token. GraphQL names no app an act came through, on GitHub either; gh reads REST's `performed_via_github_app`. **Done** |
+| #30, spend by goal | on main | `3bb439c757` and earlier | parity-land | Used at `28788570e8` and again at `52f728fb871` with a played runner: an agent with its maker's reach reported $0.22 on a goal naming an issue, its use by goal read 0.22 with nothing not said, and the issue's page said "Spent on this $0.22" with the agent's name. **Done** |
