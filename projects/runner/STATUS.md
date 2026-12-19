@@ -186,21 +186,21 @@ Each worker writes its rows' outcomes in its notebook here.
   about 7 s before; a kill mid-restore lost nothing. A retire or end cut off by its container stopping is left to the next
   one, so no unpushed work is lost. It needs a new agent image; then cold-start times it on githost.ai, and #6 stays open
   until then (last measured there at 35.9 and 46.7 s).
-- **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
-  needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is on main, and
-  githostd records what really ran (6f94191f69). A lead has used it on githost.ai (setting an agent's effort and clearing
-  it); a person's use waits for someone signing in for their own reasons. Reading the choice back (GET …/model) is on main at 7e7a95748c, live with the
-  next deploy. Next: the cap (#236). The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form:
-  written, not yet looked at as served pages. With the real Claude Code, a resumed
-  conversation goes on with its new model, and a model that doesn't exist fails the first turn with a sentence naming it.
-  An effort it can't run is lowered without a word, and another model may answer, so next githostd reports what really
-  ran, from the conversation file. Then model-choice builds the cap.
-  What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
-  own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
-  high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
-  Requirement: requirements.md §1-2 and access.md 4 on project/product. Design: MECHANISMS.md §2 on
-  project/architecture. Order: choosing, role file, cap at start, egress with step 7. Done when a person and a lead have
-  each used it on a running githost; then tell lead and product-head, and send lead the front matter for the role files.
+- **Model and effort:** whoever starts an agent matches it to the work: hard thinking where it's needed, a cheaper
+  model where it isn't (model-choice, stopped until githost.ai has something to read).
+  - On main: choosing (MCP, REST, renew, role file, githostd); what really ran (`ran`, from the conversation file);
+    reading the choice back (GET …/model); and the cap, githost/githost#236, closed: an agent's grant carries `models` and
+    `max_effort`, a start, renew or choice past them is refused naming what's allowed, and what a role file or maker
+    fills in past them ends the start failed. The agent page says the cap ("Can start agents on Sonnet 5.5 and Haiku
+    5.5, up to high effort."). The cap was used against a served githost (tests/system/walk-model.ts).
+  - On githost.ai: a lead has set an agent's effort and cleared it. Still to see there, each waiting on someone's own
+    use: a person choosing from the forms (settings-pages' choose-model-form), a non-null `ran` after a real turn, and
+    the cap tried by someone above an agent. A container's turn runs on the owner's Claude account, so nothing is
+    started there only to look.
+  - What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its
+    starter's own, else one githost default shown on the form. Later, the cap at the egress, with step 7.
+  - Done when a person and a lead have each used it on a running githost; then tell lead and product-head, and send
+    lead the front matter for the role files.
 - **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" on project/architecture.
   hooks-goal (hooks) is building it in githost's plugin. Two Remote Control runs are still open: the prompt hook, and
   githostd's own `claude --bg` launch, where nobody has yet seen a Stop hook fire. goal-hook is retired; whoever runs
@@ -242,5 +242,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$749. own-runner $123, own-transcripts $120, githostd-edge $75, model-choice $60, cold-start $59, runner-download $45.
+$749. own-runner $123, own-transcripts $120, githostd-edge $95, cold-start $79, runner-download $45; model-choice stopped.
 goal-hook is done and retired (it spent $45 of $49).
