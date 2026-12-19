@@ -250,3 +250,18 @@ packs/index) were already safe. ci/expire-artifacts already used `ensure`.
 - That filter must use ':(glob)apps/*/src/**' (above). The landing used the pathspec that matches nothing, so
   the question was only answered after the push.
 - `gate; test` reports only the test's result. Join checks with `&&`.
+
+## The second walk, on the landed commit (2026-12-18)
+
+From data written by 26fd7dd4ef to 9fc2c64a57 exactly (GitHub run 50448152427), with the queue part (tools/upgrade-walk
+queue.ts). 61 objects held 246 messages by themselves, 747 rows with what was planted; the migration on a copy of each
+gave 257 messages, 0 at a wrong time. Served, 43 objects migrated: every planted case behaved, nothing ran early or
+stayed overdue, the 18 never woken were untouched. Reads 2,272 of 2,275 the same, 700 pages fine, no SQL or alarm error.
+Its one failure was the check's: ci/pump is queued only with replace, which takes the place of a later time planted
+on it (as the old replace did). The check now leaves those types alone.
+
+**The three kinds that write 2 more rows (packs/reclaim, record/compute, facts/write) aren't the queue's.** Measured on
+both versions, a message asked for again while it runs: the queue's rows inside the message's count, written, went 4 to 2
+(again for now), 4 to 3 (enqueue for later), 4 to 2 (ensure for later), 1 to 1 (not asked); the claim outside it 5/1
+to 2/0. So the extra rows are the receivers' own in the recorded run, probably more work gathered. Not proved: the
+counting serve's per-statement list (rows.top) for those three would show it.
