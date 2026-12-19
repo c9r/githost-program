@@ -42,7 +42,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
+| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on main (`e76a674a69`), not used by the audit yet | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
