@@ -1,6 +1,6 @@
 # Walk: a held-back secret inside a real machine on githost.ai
 
-*keys-lead, 2026-12-18. Steps by secrets-held. Not run yet: see "Who does what".*
+*keys-lead, 2026-12-18. Steps by secrets-held. Not run, by lead's decision: see Result.*
 
 What it shows: a Codespaces secret held back to one host reaches a running agent's machine only as a stand-in, the value
 goes in at the egress for that host alone, and a deleted secret stops working within 10 seconds (`CACHE_MS`).
@@ -36,4 +36,8 @@ The value is made up, so seeing it echoed back by httpbin leaks nothing.
 
 ## Result
 
-Not run yet.
+Not run. Steps 2 and 5 need a person, and the scratch agent's turns would run on the owner's Claude credential. lead
+decided not to ask the owner for either for a walk (2026-12-18). Held-back secrets stay "walked with gh and the API, not
+yet in a machine". They're walked for real the first time someone uses one on githost.ai, and these steps say what to
+look for then: a stand-in in the machine, the value only at the named host, a refusal elsewhere naming the call, and a
+deleted secret refused within 10 seconds.

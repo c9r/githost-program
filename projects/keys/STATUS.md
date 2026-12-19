@@ -10,7 +10,7 @@ subject is in [notebooks/](notebooks/).*
 - Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
   stand-in in the machine, with the value put in only at the egress. The same choice of agents holds for Claude Code's own
   calls through the gateway, and the Remote Control login takes no such choice: Remote Control is turned on per agent
-  (572f83eb78). The `gh` part is walked locally; the part in a machine is walked on githost.ai once 572f83eb78 is there.
+  (572f83eb78). Walked with gh and the API, not yet in a machine: that needs a person to set and delete the secret, and an agent's turns on the owner's credential, which lead won't ask the owner for. The first real use on githost.ai walks it ([walks/held-back-in-a-machine.md](walks/held-back-in-a-machine.md)).
 - Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
   hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
 - An agent starts in githost's containers on its person's own Claude secret, CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY,
