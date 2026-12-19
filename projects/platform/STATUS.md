@@ -58,7 +58,8 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 
 ## Known faults, and who has them
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
-  (delivery, `referenced`, after githost/program#459).
+  (delivery, `referenced`, after githost/program#459). Fixed on main (b0ac4912dd): the named issue's subscribers hear
+  the words as they stand, or nothing once the text no longer names it. Not yet deployed or used live.
 - Closing an issue kept as a file as "not planned" records it as completed (comment-author, with issue files as issues).
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 25f72d0fbc: the copy a view is
