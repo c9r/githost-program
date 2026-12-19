@@ -36,6 +36,7 @@ requirements.md on project/product.*
 - A merge dropped the first line of an INSERT and nothing but the suite noticed: SQL in strings typechecks whatever it says. After a merge that touches a *-sql.ts, run that aspect's tests before anything else.
 - A new aspect in a Repo needs its name in apps/repo/test/retired-aspects.test.ts. Deployments landed without it and main was red until hooks-overlap added it. Run that file with any new migrations folder.
 - The api tests' fake Inbox answers 404 to everything unless the test passes `inbox`. So a product call that lifts a mute looks refused.
+- Putting a Tenant check into settle raised its queue cost to 12, past the Inbox alarm's budget of 10, so the queue held every settle ("NEVER RUNS") and 94 Inbox tests failed with nothing settled. A queue message's cost has to fit its Domain's ALARM_BUDGETS: run apps/repo/test/alarms.test.ts with any change to a policy's cost. Settle's offer now asks at most six Tenants.
 - A config check failure that isn't in the diff can be the base's: run it on main before chasing it. Here main had fixed it; merging main in cleared it.
 - zsh reads `$S:refs/…` as a modifier and eats part of it: write `"${S}:refs/…"`.
 
