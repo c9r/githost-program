@@ -4,6 +4,12 @@
 
 ## Where it stands
 
+*As of 2026-12-19.*
+
+- **On githost main:** plain-text statuses (5f61b12a24), the Standing rename (153455fa84), links in statuses with titles and states (with team-pages' /agents, 10839fe4b3), visitors and `within` (2bd2cc5563), and "merged" for "landed" in docs, pages, API, MCP and messages (2143b95361). The web checks for the pages the sweep touched (branch rule page, merge queue, merge box) passed on main 2ee3b144af.
+- **Waiting on the owner: `docs/front-page-merged` on githost.** It's the signed-out front page saying "merged" in three places: the team panel's line, each agent's "N merged" in the team tree (also on /agents/tree), and the "See your team at work" feature. On top of it sits a variant commit that drops "0 going wrong", which can go without the rest. The pictures are in `shots/front-page-merged/` (before, after, variant; reduced motion so every panel is drawn). When there's a yes: merge main in, then `land.ts --away`, which runs the reached pages' web checks too. Drop the variant commit if it isn't wanted. "refuse a push before it lands" stays: it's a push arriving.
+- **Still to do:** the older-caller fallback's removal (below, with its condition), row 11 of research/parity/branches.md with parity-audit, and the README sections below that predate these merges.
+
 - **Live on githost.ai since 2026-12-18 22:13Z,** in fda2bceae0, which contains the merge (5f61b12a24 on githost main). Read there through the public API, signed out: 1,310 statuses from before the deploy, in both repositories. None has an `assuming` field. 812 are longer than the old 500-character limit, so their unchecked points must have been added to the text. The six read in full run whole, with those points as sentences at the end. Not checked: a word-for-word comparison with an original call.
 - **What it keeps:**
   1. What's stored stays readable. The Tenant's `status` v6 and each repository's `said` v5 add each stored `assuming` sentence to its status's text, then drop the column. Both are tested in tenant-domain.test.ts.
