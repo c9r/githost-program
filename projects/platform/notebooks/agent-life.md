@@ -314,5 +314,17 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **Only what came after the cancel counts.** Otherwise the lines already waiting undo the cancel within a minute. The wake
   message carries `at`, the time of the wake and not of the line, so it needs the newest line's time (the Inbox has it).
 - A queue message can come twice, so the start needs a key, as a mod's has. Two wakes mustn't start two sessions.
-- **Open: whose start is it?** A start needs someone's standing. The proposal is whoever canceled it, since canceling left the
-  agent reachable; the session says who woke it, as now.
+- **It's on the standing of whoever started the canceled session,** not whoever canceled it (access-set). The conversation was
+  already running on the starter's terms, and canceling is an act of stopping that shouldn't lend anyone a start. As it wakes,
+  `standingsOf` asks whether they could still start it by hand, and an agent needs its grant's `agents: write` too. If not,
+  it isn't woken. The owner is no fallback: that would give more authority than anyone asked for.
+- **Only what's addressed to it undoes a cancel** (access-set): the reasons github-shapes marks `addressed`. That leaves out
+  the checks on its last push, subscribed threads, budgets, goals and a watch's answer, which wait in its Inbox.
+- **And only from a person or an agent above it.** An agent beside or below it can't, or two agents messaging each other, or a
+  canceled team, would start themselves again. A sleeping agent is still woken as now. The docs have to say this.
+- The start's key is the canceled session's id, so two messages at once start one session.
+- Its role's guide and its grant are read at the start, as they are then. Test that, with one changed after the cancel.
+- The Inbox has to say which line qualifies (who, and when), so the wake message gains a field. `feat/woken-from` changes the same
+  message and `wakeCheck`, so this is built on it once it's on main.
+
+**Order (platform-head):** this first, then the unheard notice, then the review left on a retired agent, then the other two.
