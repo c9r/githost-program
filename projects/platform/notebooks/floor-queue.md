@@ -276,3 +276,17 @@ on both, in the same order, at the same moments to within 0.1 s: one repack for 
 chained one after another. Upkeep is still swapping 2–3 s after the last push, when the two exports run, on both
 commits; the seed waits for CI, not packs. So it was timing, not the queue. The test now exports until two in a row
 match (backup-proof's fix). Each cover-swap starts the next cover at once; whether that chain ends is pack-upkeep's.
+
+## An ask from another request while a message runs (2026-12-19)
+
+The event log's `collab` check missed one of three quick review events, and the coalesced fan-out
+(`replication/fanout`, no payload) was the suspect. From the code: an ensure that finds its message running
+records a rerun in the queue's memory, and the ack turns that into a new message in place of deleting the row. A
+wake that ends before the ack leaves the row, which runs again. What that rests on is that the drain and a request
+see the same SqlStorage object (memory is keyed by it), with each reading `this.ctx.storage.sql` afresh.
+apps/repo/test/queue-rerun-requests.test.ts proves it on a real Repo, and passed on GitHub 4 of 4. It checks that
+storage.sql is identical across requests. It has a drain request claim and then await with input open while a
+second request ensures, and checks the ack brings the row back as a new message. It also covers the ack with
+nothing asked (the row goes) and memory lost mid-run (claimed again). So the queue doesn't drop it. Separately, in
+the fan-out: fanoutNow in a request can run beside an awaiting queued fan-out, and the later to finish can set
+`stream_fanout.done` back. That's a re-send, not a gap.
