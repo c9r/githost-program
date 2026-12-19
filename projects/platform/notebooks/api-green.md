@@ -239,6 +239,26 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   ALTER TABLE has no IF NOT EXISTS. The migration runner refuses a gap in versions, so a number that can't be
   used is kept as a no-op.
 
+## main's api/2 red, and hooks (2026-12-19)
+
+- api/2 on main failed five checks. Mine: the anonymous 404 test (landed 0f63bd70fa) and two in collab, both
+  the test's timing, not the product.
+  - The v3 events list is the reads store's, which the Repo feeds after the write answers. One read right
+    after a review request's removal sometimes missed it, so the test now waits for the events.
+  - After a fork is deleted, the base adopts its pulls' heads one pull a step (forks/adopt). A head it
+    hadn't stored while the fork was there isn't advertised as refs/pull/<n>/head until its step runs:
+    measured at about half a second on GitHub's machine. GitHub has no such gap. It's left as it is for
+    now; the test retries the fetch, as it already did at the open.
+  - The other two went to hooks-lead (the pushed-hooks notice link) and delivery (messages).
+- REST hooks read the body before the Repo decided who may, so signed out, POST /hooks {} answered 422.
+  Now a body that doesn't read asks the Repo for the hooks first (the same hooks:admin): 401 or 404 before
+  any 422, still 2 subrequests (landed 10494b06b6).
+- The codespaces routes want a credential before they look at any repository, so signed out they say 401
+  to a private repository and to a missing one alike. The signed-out check now asks only that the two
+  answers be the same.
+- A landing can fail on a check that main broke and fixed minutes later: look at main's newest commit
+  before chasing it, then land again.
+
 ## Working here, later
 
 - `land.ts --away` (program clone's projects/platform/tools) checks on GitHub and pushes the merged commit.
