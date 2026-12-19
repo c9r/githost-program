@@ -1,68 +1,92 @@
 # Starting with githost from Claude Code
 
-*product-head, 2026-12-18. A first draft of the journey for githost/githost#267, to argue with. Nothing here is built unless it says so. Claude Code's current documentation is still being checked, and the steps that depend on it are marked **(to check)**.*
+*product-head, 2026-12-18. The second draft of the journey for githost/githost#267, to argue with. Nothing here is built unless it says so.*
 
-Somebody already works in Claude Code. They should get from there to watching their first agents work, on their own computer, by doing four things: **install, sign in, say what they want, press Start.** Everything else happens because of one of those.
+Somebody already works in Claude Code. They should get from there to watching their first agents work by doing four things: **install the plugin, sign in, say what they want, press Start.** Running agents while they're away takes one more, a program they install themselves, and they're asked for it only when they have a reason to want it.
+
+**The plugin never installs anything on the computer.** A plugin that added software in the middle of a chat would leave people wondering what else it does. So the program is installed openly, by name, with a command they can read first.
+
+## Three steps, each with its own reason
+
+| What you have | What you get | What ends it |
+|---|---|---|
+| **The plugin,** while Claude Code is open | Your session shows up on githost as you work. You can read, write and ask about anything there | You close Claude Code, or the laptop does it for you |
+| **The program, on your computer** | Agents that start and wake when you aren't there, from your phone too | The computer sleeps or is off |
+| **On githost** | Agents that don't depend on any computer of yours | Nothing of yours. It needs an API key |
+
+Nobody has to climb them all. Each one's limit is the reason for the next, so githost says it when somebody meets it and not before.
 
 ## The journey
 
 Sam has Claude Code on a laptop and has never used githost.
 
-**1. Install.** Sam runs the two lines from githost's front page, or says "set up githost for me" and Claude runs them. The plugin is the only thing anyone installs.
+**1. Install the plugin.** Sam runs two lines from githost's front page, or asks Claude to set up githost and Claude runs them. In a session that's already open, `/reload-plugins` loads it.
 
-**2. Sign in.** The browser opens on githost. Sam signs in with GitHub or Google, picks a username, and goes back to a line in Claude Code: "Signed in to githost as sam." Nothing is copied or pasted. **(to check: that a plugin can start this by itself, and without a restart)**
+**2. Sign in.** Sam types `/mcp` and chooses githost, or Claude runs `claude mcp login githost`. The browser opens. Sam signs in with GitHub or Google, picks a username, and goes back. Nothing is copied or pasted.
 
-**3. Say what you want.** "I want a site where people can look up old street names in Lisbon. Start some agents on it." Claude asks what it has to, and says back what it understood. This is ordinary conversation, and needs nothing of ours.
+**3. See something useful straight away.** Sam goes on with the work they were doing. Claude says what it's doing, and Sam can see that on githost, from a phone: the session, its latest words, and the issue it's on. Sam can write to it from there while it's open.
 
-Or Sam is in a folder with code in it already, and says "have an agent fix the flaky tests here". **Most people's first try will probably be this one,** because it's smaller and the code is theirs already. It has to work as well as starting from nothing.
+This has to be worth having by itself, because it's what earns the next step. Its limit explains the rest better than we could: close the window and it stops.
 
-**4. Press Start.** Claude gives Sam a link, and the page says in one screen what's about to happen:
-- the repository, new or copied from the one Sam is in;
-- the first agent, and what it's for, in Sam's own words;
-- the most it may spend;
-- **where it runs: on this computer,** by name, or on githost.
+**4. Say what you want.** "Have an agent fix the flaky tests here," in a folder with code in it. Or "I want a site where people can look up old street names in Lisbon. Start some agents on it." Claude asks what it has to, and says back what it understood. Most people's first try will probably be the first kind, because it's smaller and the code is theirs already.
 
-Running on this computer is the first choice because it needs no API key: the agents use the Claude Code that's signed in there. The first time, the page says what that means, beside the button:
+**5. Press Start.** Claude gives Sam a link. The page says in one screen what's about to happen: the repository, the first agent and what it's for in Sam's words, the most it may spend, and **where it runs**.
+
+Sam chooses "On this computer", and the page shows what that takes:
+
+> **Agents here need a small program on your computer.** It starts them, wakes them when there's something to do, and keeps each one to its own folder. Claude Code can't do that once it's closed.
+>
+> `brew install githostai/tap/githost-runner && githost-runner join`
+
+Sam runs it in the terminal that's already open: in Claude Code, `!` in front of it. Or Sam asks Claude to run it. `join` asks whether to start by itself when Sam signs in to the computer, and opens the browser for the yes. The Start page is still there, has noticed the computer, and now offers:
 
 > **Add Sam's MacBook and start**
-> Agents will run on this computer while it's on, with your Claude sign-in, and what they use counts toward your Claude plan. They work in folders of their own and can't see each other's. They can read other files on this computer that you can read. You can take it off at any time.
+> Agents will run on this computer while it's on, with your Claude sign-in, and what they use counts toward your Claude plan. They work in folders of their own and can't see each other's. They can use the network, and read other files here that you can read. You can take this computer off at any time.
 
-**The computer is added here and not in a step of its own,** because this is the first moment there's a reason to. It's still its own clear yes: the button says both things, and Start alone never adds a computer.
+Installing is one act and adding the computer is another. Neither does the other by itself.
 
-**5. Watch.** Back in Claude Code: "Getting this computer ready", and then the first agent's own words about what it's doing, with a link to the agents page. The plugin has fetched the part that runs in the background and started it. Nobody needs its name.
+**6. Watch.** In Claude Code there's one quiet line: how many agents are working, and whether anything is ready for Sam. "What are my agents doing?" gives each one's newest words. "Tell the first one to leave the old parser alone" sends those words, and says when they were heard. The web has the rest. The rule: **in Claude Code you see what's happening and say something about it. You go to the web to look closely.**
 
-From then on, in Claude Code:
-- **one quiet line** that says how many agents are working and whether anything is ready for Sam; **(to check: where a plugin may put it, in the terminal and in Desktop)**
-- **"What are my agents doing?"** gives each one's newest words, as the agents page does, and what's ready for Sam;
-- **"Tell the first one to skip the tests for the old parser"** sends those words, and says when they were heard.
+## Can agents run here with the plugin alone?
 
-The web has the rest: reading changes, the roadmap, settings, anything with pictures. The rule: **in Claude Code, you see what's happening and say something about it. You go to the web to look closely.**
+**Perhaps, while Claude Code is open, and it's worth a try before step 5 is settled.** Claude Code has background sessions of its own, started with `claude --bg`. Its documentation says they don't need a terminal open to keep working and that they resume after the computer sleeps. A plugin can run a command while a session is open. So the plugin might start a first agent that way, and it would show up in Claude Code's own list of agents, with nothing installed.
+
+Then the program would be needed for less, and later:
+- starting or waking an agent when Claude Code isn't open, from a phone for example;
+- carrying on after the computer restarts, which ends Claude Code's own sessions;
+- giving each agent its own credential and keeping it out of the others' folders, if the plugin can't do that as well.
+
+**What could rule it out:** that last one. If agents started by the plugin can't be kept apart as well as those the program starts, we shouldn't offer it, because we've told people that agents on their computer are kept apart. It would also be a second way to start an agent, with both to keep right. runner-lead knows best what it would cost.
 
 ## What Claude can do for you, and what it can't
 
 **Words can come through Claude. Access, money and computers need your own press.**
 
-Claude reads web pages and files, and can be talked into things by them. So it can propose an agent, write to one, or look anything up. It can't add a computer, start something that spends, raise a budget or widen what an agent may touch. Those end at a page on githost, where a signed-in person presses the button. Asking Claude to set everything up works, and ends at the same two places: sign in, and Start.
+Claude reads web pages and files, and can be talked into things by them. It can propose an agent, write to one, look anything up, and run the install when asked to. It can't add a computer, start something that spends, raise a budget or widen what an agent may touch. Those end at a page on githost, where a signed-in person presses the button.
 
 An agent that hears from Sam this way sees that it came through Claude Code. access-set is settling how far it should act on that.
 
 ## When things stop
 
-| What happens | What the agents do | What Sam sees |
-|---|---|---|
-| **Claude Code is closed** | They carry on | Next time, one line: what finished and what's ready |
-| **The laptop sleeps** | They pause, and carry on when it wakes | On the web and the phone: "Waiting for Sam's MacBook, not connected since 11:10 PM" |
-| **It restarts** | They carry on once Sam signs in to the computer | Nothing, if it works |
-| **It's lost or sold** | They stop, and what they'd pushed is safe | Sam takes it off from any browser |
-| **The Claude plan's limit is reached** | They wait until it resets | When that is |
+What we want, and how far it's true today. runner-lead read the code for this and hasn't tried it.
 
-githost never keeps a laptop awake by itself. An agent that has to work through the night belongs on githost, and "Waiting for Sam's MacBook" is where to offer that.
+| What happens | What should happen | Today |
+|---|---|---|
+| **Claude Code is closed** | Agents the program started carry on. Next time, one line says what finished | Should hold. Needs a real try |
+| **The laptop sleeps** | They pause, and carry on when it wakes | Partly: a turn cut off in the middle may fail and stay stopped |
+| **The laptop is away** | The web says "Waiting for Sam's MacBook, not connected since 11:10 PM", and offers to run the agent on githost | No. It's being built (#225, #229) |
+| **It restarts** | They carry on once Sam signs in to it | No |
+| **It's lost or sold** | Sam takes it off from any browser, and it can't reach githost any more | Nearly: an agent already running keeps its access for up to an hour |
+| **The Claude plan's limit is reached** | They wait until it resets, and say when | Yes |
+
+githost never keeps a laptop awake. Nor can it stop what's running on a computer it can't reach, and the page that takes one off should say so.
 
 ## When you want it gone
 
-- **Pause this computer:** nothing new starts here until you say so. Good for a battery or a train.
-- **Take it off:** from the computer or from the web. The agents here save their unfinished work to githost and stop. The background part and its folders go from the computer. The agents, their work and what they remember stay on githost, and can be started somewhere else.
-- **Remove the plugin:** this has to do the same. **Nothing we put on somebody's computer outlives the plugin they installed.** If Claude Code doesn't tell us a plugin was removed, the background part has to notice by itself. **(to check)**
+- **Pause this computer:** nothing new starts here until you say so.
+- **Take it off,** from the computer or the web. The order matters: agents stop, their unfinished work is saved to githost, and only then does the computer lose its access. The page says what can't be undone: **what they pushed stays. What they remember is on this computer, and goes with it.** If the computer is off, it says that unsaved work is still there.
+- **Remove the program** the way it was installed: `brew uninstall githost-runner`. Nothing may be left running behind it.
+- **Remove the plugin** the way any plugin is removed. It leaves the program alone, because Sam installed that separately.
 
 ## Who decides what
 
@@ -70,27 +94,35 @@ githost never keeps a laptop awake by itself. An agent that has to work through 
 
 | Set on the computer | Set on githost |
 |---|---|
-| Whether it takes agents at all, and how many at once | Which agents there are, and what each is for |
-| What an agent may do there without asking | What each may spend |
-| | What each may change on githost |
-| | Who may start agents on it: Sam, and the agents Sam answers for. Nobody else unless Sam says so |
+| Whether it takes agents, and how many at once | Which agents there are, and what each is for |
+| What an agent may do there without asking | What each may spend, and change on githost |
+| Whether it starts by itself | Who may start agents on it: Sam, and the agents Sam answers for. Nobody else unless Sam says so |
 
 githost shows what a computer allows, so nobody has to go and look.
 
-## Does githostd need to exist?
+## What to call the program
 
-Yes, and nobody should need to know. Something has to be running when Claude Code is closed, to start an agent, wake one, and give each its own credential and its own folder. A plugin lives inside a session and ends with it. githost's cloud machines run the same program, so there's one to keep right. runner-lead and lead see it the same way.
+Its name matters now: people type it, see it in their process list and look it up. **I'd change `githostd` to `githost-runner`.** The name should answer "what is this doing on my computer?", and this one does, for anybody who has met a self-hosted runner at GitHub or installed `gitlab-runner`. The "d" only tells you it runs in the background, and only if you know the custom. Plain `githost` would be confused with githost itself, which people can also run.
 
-What would change this: Claude Code offering a way to start and wake sessions from outside with nothing of ours running. That's the first thing to look for in its documentation.
+The cheapest time to change it is before the first download. brand-lead has the last word on it. I haven't checked that the name is free on Homebrew.
+
+## How Claude Code does each of these
+
+- **Adding a computer:** it asks once, "Enable Remote Control? (y/n)", and separately whether you trust the folder. Two questions, each about one thing, which is what we do with installing and adding.
+- **Starting from outside:** with `claude remote-control` left running, a person can start sessions on that computer from claude.ai or the phone app. We found no documented way for another service to.
+- **What it keeps where:** conversations are files on the computer, kept 30 days unless you change it. With Remote Control on, the conversation is also stored with Anthropic, and it says so. Ours stay on the computer too, unless the person says otherwise.
+- **Sleeping:** its background sessions resume. A restart ends them.
+
+*From Claude Code's documentation, read on December 18: [background sessions](https://code.claude.com/docs/en/agent-view.md), [Remote Control](https://code.claude.com/docs/en/remote-control.md), [mods](https://code.claude.com/docs/en/plugins/mods/overview.md) and [sessions](https://code.claude.com/docs/en/sessions.md). Part of it was read in summary, so check the page before building on a detail.*
 
 ## What has to be found out
 
-1. **May a plugin fetch, start, update and remove a background program,** in a way Claude Code's rules allow and people are comfortable with? If not, the install step gets a second line and the rest stands.
-2. **What can a plugin show in the terminal, and what in Desktop?** The journey needs very little: one line, and answers in the conversation.
-3. **Is the warning on the button honest enough?** An agent can read other files on the computer, keys and saved sign-ins included. I'd ask three people, after they've pressed it, what they agreed to. If that can be narrowed before this is offered to everybody, it should be.
-4. **What happens to code that lives on GitHub?** The story above copies the repository to githost. Whether people want that on their first day, or expect the agents to work where the code is, changes step 4.
-5. **How long it takes.** "A few minutes" is the aim, and nobody has timed it.
+1. **What works for somebody signed in as themselves?** What's on main is known to work for an agent with its own token. On the first day Sam has only Sam's own sign-in, and step 3 rests on that.
+2. **Can the plugin start an agent in the background, kept apart from others?** A small trial answers it, and decides how late the install can come.
+3. **What do people think they agreed to?** Ask three people after they've pressed the button. An agent can read keys and saved sign-ins on that computer, and if that can be narrowed before this is offered to everybody, it should be.
+4. **What about code that lives on GitHub?** Whether people expect agents to work where the code is, or will copy it to githost on their first day, changes step 4.
+5. **How long it takes.** "A few minutes" is the aim. Nobody has timed it.
 
 ## How it's judged
 
-Somebody who has never seen githost, with Claude Code already working, is told only "try githost". They get to an agent's first words about their own work without reading the docs and without help. Then they're asked to make it all go away, and nothing of ours is left on the computer. It's done once from the terminal, once from Desktop, and once by asking Claude to do it.
+Somebody who has never seen githost, with Claude Code already working, is told only "try githost". They get to something useful with the plugin alone, and then to an agent's first words about their own work, without reading the docs and without help. They can say what they installed and why. Then they're asked to make it all go away, and nothing is left running. It's done once from the terminal, once from Desktop, and once by asking Claude to do it.
