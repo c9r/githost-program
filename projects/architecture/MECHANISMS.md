@@ -1022,6 +1022,15 @@ adds because people and agents would miss it.
   - **Next: leftover copies go without a timer.** When a delivery settles and finds the watcher has no role, the Inbox
     deletes its copy and tells the Repo to delete its row, which ends those deliveries. The message names the version it
     deletes, so one that arrives late never removes a watch made since. A quiet repository's leftover row costs nothing.
+- **A notification names only what its reader can read now, checked as it's delivered** (githost main afb9dddd36). An
+  Inbox's lines outlive the reader's access, so a delivery asks before it names anything: the directory once for each
+  repository's owner, then each owner's Tenant for the reader's role there (`POST /reach/roles`, 5 or 6 rows a repository).
+  A line the reader can't read is dropped, not shown with its name removed. A repository that was public when the line
+  settled is readable without asking. A line checked in the last minute isn't asked about again. An owner's Tenant that
+  doesn't answer holds its lines back, and they're tried again in 30 seconds. Nothing is named unchecked.
+  - **Fixed calls, however many owners:** a settle's offer asks at most 6 Tenants a round, 8 calls with the directory and
+    its own check, so it stays within the Inbox alarm's budget. What a round doesn't reach waits for the next. Taking
+    deliveries, the socket's channel and letting a session in ask at most 10.
 - **What goes:** CODEOWNERS from the default set, and `watch_done` once thread subscriptions are live and used (the
   thread's close notifies under GitHub's own reasons).
 
@@ -1075,6 +1084,7 @@ idle hour):
 | Make or end a watch or a subscription | ≤ 10 | ≤ 4 |
 | A page of what you watch or have muted (the Inbox, the directory, ≤ 10 owners' Tenants: ≤ 12 subrequests), not yet measured | ≤ 400 | 0 |
 | A watch found unreadable as a delivery settles: both copies deleted | ≤ 10 | ≤ 6 |
+| Check a delivery's lines against the reader's roles (directory, ≤ 6 Tenants a settle round or ≤ 10 a take) | ≤ 6 a repository named | 0 |
 | A guidance change (AGENTS.md or CLAUDE.md on the default branch), per page of 100 agents working there | ≤ 110 | + a notification per agent not opted out |
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
