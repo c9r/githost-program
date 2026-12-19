@@ -334,7 +334,14 @@ at its cap. The rule is one SQL term, not two copies.
 - **Event segments (12-19, to do after access-1):** past 90 days a repository's events move to R2 segments, which
   export-tables.ts says no export carries. So from about mid-March older history would be in no backup. Copy the
   segments as they are (immutable), verify and read back like packs, and restore under the target's prefix,
-  repointing whatever indexes them. It must land before the first segment is written on githost.ai (events-log to say when).
+  repointing whatever indexes them. Deadline: no segment can exist on githost.ai before about 2027-03-14 (events-log:
+  a row moves once its `at` is past 90 days and the fan-out has passed it; the log came to main 2026-12-14).
+  - Format (apps/repo/src/events/events-window.ts): `r<repoId>/events/<firstSeq>-<lastSeq>.jsonl` in the packs bucket,
+    one log row per line, machinery rows left out. Index: the Repo's `event_segments` (first_seq, last_seq, first_at,
+    last_at, events, key; key "" for a page that held only machinery). Never rewritten; only a purge deletes one; the
+    orphan sweep matches packs only.
+  - So: export `event_segments` (export-tables.ts lists it as not exported today) and the segment objects; the restore
+    puts each object under the target's prefix and rewrites `key` to it.
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
   read back and downloaded whole.
 - **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
