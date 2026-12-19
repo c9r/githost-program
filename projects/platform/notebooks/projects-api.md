@@ -519,5 +519,14 @@ A test holds both to the same rows at 200 items as at 100.
 Checked on githost.ai after 0015 went live, on githost/3 (563 items): a view in its own order pages with
 the keyset cursor, and the filtered "Done" view comes from the copy.
 
+**Confirmed by row-meter's growing round** (main 6e9fb7881e, 20/20, with 288 drafts added): view page
+5–7 R (was 2,050), set_item's PATCH 22–23 R (was 335), archived page 10 R (was 322). Whole actions:
+project_view 14 R, set_item 29/4, archive and restore 62/11, draft 32/7, save view 32/6. The batch add
+of three is 99 R / 26 W, over §4's ≈67. It's flat in the Project's size; each item's own insert is most
+of it. It's held at 119/32 and left for now.
+
+The lists' move onto listedProjects is with a subagent (branch feat/projects-listed), for me to review
+and land.
+
 **Next, in order:** listedProjects for the lists; agent tools for project-tools' routes; field edits over
 MCP; P17 multi-select.
