@@ -488,14 +488,21 @@ and pre-receive. What the rebuild builds on:
 
    What changes for a mod already landed:
    - its comments are the bot's, with "· ada answers for it" on their first line;
-   - a schedule goes on when whoever landed it loses their role here or is suspended (before, its runs were skipped, and
-     comments refused). Whether a suspension should still stop them is asked of hooks-lead;
+   - a schedule goes on when whoever landed it loses their role here, or is an agent that's retired (before, its runs were
+     skipped). While that agent is suspended or revoked its schedules wait, as a scheduled workflow's jobs do; its hooks
+     on events go on, since a workflow on an event runs as whoever caused it;
    - a comment on an issue file is refused where the default branch takes only pull requests, even if an admin landed the
      mod: the bot has write, not admin;
    - a mod's comment starts no workflow listening for `issue_comment`, as a job's doesn't;
    - `GET .../push-hooks` gains `registration.permissions` and loses `landed.problem`, which has nothing left to say.
 
+   Rolling a deploy back past it, read in the code before it and not yet run: that code leaves the migration alone and
+   reads stored acts without checking their kind, so everything loads. The bot shows as "ghost", and a register.ts
+   landed meanwhile keeps the previous file's `permissions` once rolled forward, until it's landed again.
+
    Its real uses on serve:system:
+   - the code before it served on its data: an issue the bot commented on, and the hooks' runs;
+   - its comment on the page as well as in the API: its name, picture and link, with no account behind them;
    - someone without write proposes a register.ts change from a fork's pull request, and someone with write
      merges it. Before the merge nothing from it runs, whether the event fires on the pull request or on the fork. After it,
      the mod acts as the bot within what register.ts declares, and its acts name the merger;
