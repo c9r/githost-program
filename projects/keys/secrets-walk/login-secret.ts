@@ -239,7 +239,7 @@ try {
   check("its container is given the login, and the engine opens it as it was set", given.kind === "given" && (await opened(given.box)), `${String(given.status)} ${given.kind ?? ""}`);
   const other = await ask("22222222-2222-4222-8222-222222222222");
   check("another container start isn't given it while that one holds it", other.kind === "held", `${String(other.status)} ${other.kind ?? ""}`);
-  const stopped = await call("POST", "/api/v3/users/ines/helper/stop", {});
+  const stopped = await call("PUT", "/api/v3/users/ines/helper/suspended", {});
   check("the agent is stopped", stopped.status < 300, `${String(stopped.status)} ${stopped.text}`);
   const after = await ask(BOOT);
   check("a stopped agent's container is refused it", after.kind === "refused", `${String(after.status)} ${after.kind ?? ""}`);
@@ -279,7 +279,7 @@ try {
   check("she's still signed in after the upgrade", back.status === 200, String(back.status));
   const still = gh(["secret", "list", "--user"]);
   check("her login's secret is still listed", still.ok && still.out.includes(NAME), still.out);
-  await call("DELETE", "/api/v3/users/ines/helper/stop");
+  await call("DELETE", "/api/v3/users/ines/helper/suspended");
   const again = await call("POST", "/api/v3/users/ines/helper/sessions", { runner: "githost", remote_control: true, fresh: true, message: "hello again" });
   console.log(`note: started again after the upgrade: ${String(again.status)} ${again.text.slice(0, 160)}`);
   const anew = await ask("33333333-3333-4333-8333-333333333333");

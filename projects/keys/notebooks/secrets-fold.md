@@ -91,6 +91,12 @@ tests beside it too ([the run](https://github.com/githostai/githost/actions/runs
 before it, on 9bc01c6e74, read well on a desktop and at a phone's width. Not walked: an organization's agent, an old key,
 a computer beside githost, and a container that runs.
 
+On main 1703e6efa9, with secrets-pages/1 at f475709260, /3, `fix/start-on-githost` and the form applied in that order
+([the run](https://github.com/githostai/githost/actions/runs/50439587428)): five apps' types, the touched tests, the
+Workers check and every check of the form pass. The run is red because the walk suspended its agent by a route main has
+renamed to `/api/v3/users/:agent/suspended`; both walks use the new one now. The form lands after a last walk on main with
+the pages in it.
+
 A model login goes by its chosen agents alone. Repositories chosen for it matter only to tools that read it in a
 codespace, so an agent starts on a key with no repository chosen.
 

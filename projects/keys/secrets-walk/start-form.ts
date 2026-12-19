@@ -120,8 +120,8 @@ try {
   };
   /** Stopped, and the stop lifted, so it can be started again. */
   const rest = async (): Promise<void> => {
-    const a = await call("POST", "/api/v3/users/ines/helper/stop", {});
-    const b = await call("DELETE", "/api/v3/users/ines/helper/stop");
+    const a = await call("PUT", "/api/v3/users/ines/helper/suspended", {});
+    const b = await call("DELETE", "/api/v3/users/ines/helper/suspended");
     if (a.status !== 202 || b.status !== 204) check("the agent is stopped and may start again", false, `${String(a.status)} ${String(b.status)}`);
   };
 
