@@ -70,7 +70,7 @@ Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
 | Nine tables classify notification reasons, and they disagree (`key_ask` can't wake; several reasons missing from `PRIORITY`) | One reasons table | One table in github-shapes with each reason's properties; the nine read it. | platform (inbox) |
-| Reasons and subject types of one feature or channel: `key_ask`/`KeyAsk`, `hook`/`Hook`, `next`, `goal_closed` | GitHub's reasons; a comment by an identity | `KeyAsk` goes with saved keys (§9). A rule's comment is a comment by the rule's identity (`comment`/`mention`). `next` and `goal_closed` go with issue files. | platform, hooks |
+| Reasons and subject types of one feature or channel: `key_ask`/`KeyAsk`, `hook`/`Hook`, `next`, `goal_closed` | GitHub's reasons; a comment by an identity | `KeyAsk` stays, with saved keys (§9): it's in the one reasons table like any other. A rule's comment is a comment by the rule's identity (`comment`/`mention`). `next` and `goal_closed` go with issue files. | platform, hooks |
 | A merge or run ask notified as `mention` | `review_requested`, `approval_requested` | With decisions (§4). | platform |
 | githost's remaining additions (`delegated`, `account`, `watch`, `watch_done`, `goal`, `message`, `budget`) | GitHub's reasons | `delegated` goes with decisions. `watch` stays, for path watches (MECHANISMS.md §6); `watch_done` goes: the thread's close notifies. `message` stays, for direct messages (MECHANISMS.md §6), private to the two ends and the chain above each agent end. `goal` stays as the reason a goal set, changed or called not yet reaches the agent (it wakes, is delivered and acknowledged like any notification); the goal row is the source (MECHANISMS.md, "The goal"). `budget` stays as an `account` notice (budgets are ours, §3). | platform |
 | "watch" names path watches and once-watches, and MCP `watch` also means thread subscription; GitHub's repository watching isn't served (`/subscription` means mute) | Subscriptions (GitHub's) + path watches | Serve GitHub's repository subscription as GitHub does. Path watches keep the name `watch`; "tell me when it's done" is a thread subscription (MECHANISMS.md §6). | platform |
@@ -106,11 +106,11 @@ Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
 | `ClaudeKey` store and routes (`/api/v3/user|orgs/:org/claude-key`) | Codespaces secret `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` | **Settled:** a store for one vendor's key does what a codespace secret does for any. Remove the store once codespace secrets are live. | keys |
-| Saved keys (KeysDomain, `/api/repos/:o/:r/keys`, `keys_workflows`) | Codespaces and Actions secrets, held back | "Held back to named hosts" becomes an attribute of a GitHub secret (the `place` column already grafts it on). Then KeysDomain's store goes. | keys |
-| `KeyAsk` table, reason and subject type | An issue or a mention | Goes with saved keys. | keys |
+| Saved keys (KeysDomain, `/api/repos/:o/:r/keys`, `keys_workflows`) | githost's addition beside Codespaces and Actions secrets | **Kept.** A saved key is given to one named agent whoever answers for it, with an end date; a workflow or the mirror uses one without holding it; an agent saves one for agents below it. Held-back secrets do none of these. "Held back to named hosts" is also an attribute of a GitHub secret. | keys |
+| `KeyAsk` table, reason and subject type | githost's addition, with saved keys | **Kept:** answering one saves the key and gives that agent its use in one step. | keys |
 | `ClaudeLogin` lease table seeded from env `CLAUDE_LOGIN`; operator `CLAUDE_TOKEN` | A Codespaces secret, held back | As Remote Control's sign-in above. | keys + runner |
 | Four key rings in `config/keys.ts`, two expected to merge | One sealing key per purpose | One ring for secrets at rest. | keys |
-| Name rules differ between stores (saved keys refuse `ANTHROPIC*`/`CLAUDE*`; Codespaces doesn't); "only an admin may store a subscription credential" written in three places | GitHub's secret-name rules | One rule set, GitHub's, in one place. | keys |
+| Name rules differ between stores (saved keys refuse `ANTHROPIC*`/`CLAUDE*`; Codespaces doesn't); "only an admin may store a subscription credential" written in three places | GitHub's secret-name rules | One rule set, GitHub's, in one place, for saved keys too. | keys |
 | No web page for Codespaces secrets | — | keys/design. | keys + design |
 
 ## 10. Instance and surfaces
