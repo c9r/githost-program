@@ -20,6 +20,8 @@
   (7decc150ef). Once live: check a shared link, the sign-in page and /features.
 - **`githost-runner`** is the name for the program people install on their own computer ([VOICE.md](VOICE.md)). When there's a
   download, the line on /features that says "a runner you build from source" changes.
+- **"See all 60 features" becomes a button under the list** on the front page. It's built, and waits for its
+  [pictures](frames/features-button/) to be approved.
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256). It's
   [drawn](frames/watch-link/), and waits until the page passes project/product's `projects/product/watch.md`.
 - **"Plans and status from your files" needs a new title,** since Projects don't come from files. It shows on the front page
