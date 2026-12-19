@@ -5,7 +5,9 @@ projects/runner/notebooks/goal-hook.md. This page holds how it's built, why, and
 
 ## Where it stands
 
-On githost `hooks/goal-1`, not landed:
+Not landed, in two parts: the home's half on githost `feat/waiting-on`, which can land alone, and the plugin's half with
+its tools on `hooks/goal-1`, on top of it. The tools wait with the plugin because it is what hides them: before it, every
+agent would be offered them, and one that called `turn_rest` would record a rest that never happened.
 - **The plugin's half:** a `classic.Stop` hook in `plugins/githost/hooks/register.ts` (`GoalCheck`, `continueOrRest`).
   The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32 and 34.
 - **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Its test passes, and
