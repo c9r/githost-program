@@ -12,6 +12,11 @@ written by the worker who exercised it:
 | `api-git.md` | REST and GraphQL routes, git over HTTP, push hooks, webhooks/events, CI and runners as clients use them |
 | `mcp.md` | MCP tools, as an agent uses them |
 | `branches.md` | work built on branches that never landed on main |
+| `removals.md` | what's gone or going, and why |
+| `unlanded/` | older unlanded work, entry by entry |
+| `exercise/` | the scripts that use githost for these checks |
+
+`node research/parity/count.ts` counts the rows for the inventory's table.
 
 Baseline: githost main `884a0e5a04` (2026-12-17). Old path: the tree before the old gateway was removed,
 `f6fe9cd6ab^`.
