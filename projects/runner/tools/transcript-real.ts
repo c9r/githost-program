@@ -77,6 +77,10 @@ const PERSONAL: Record<string, (t: string) => boolean> = {
   homeFolder: (t) => t.includes(homedir()),
   claudeAi: (t) => t.includes("claude.ai/"),
   commandOutput: (t) => t.includes("<local-command-stdout>"),
+  // Claude Code adds these inside tools' answers too, which go whole.
+  reminder: (t) => t.includes("<system-reminder>"),
+  reminderWithPersonal: (t) =>
+    [...t.matchAll(/<system-reminder>[\s\S]*?<\/system-reminder>/g)].some(([r]) => PERSONAL.address?.(r) === true || PERSONAL.gitName?.(r) === true),
 };
 const personal = (ls: readonly string[]): Record<string, string[]> =>
   Object.fromEntries(
