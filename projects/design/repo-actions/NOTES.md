@@ -10,7 +10,7 @@ What a person does to a repository from its pages. Where each piece stands:
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes |
 | Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
-| Larger uploads (githost/githost#286) | `feat/286-large-uploads`, in progress | No |
+| Larger uploads (githost/githost#286): 25 MiB a file, 100 files | 7052df4400 | Yes, in the walk against a real engine, 1440 and 390, light and dark |
 
 ## Using the pages: the walk
 
@@ -53,9 +53,8 @@ While a run is queued or running, its open page asks for itself every 5 seconds 
 - **What isn't committed is kept in the tab** (lib/edit-draft.ts), for a reload, a followed link or a session that ended, which
   the middleware's kept words can't see. It's the writer's alone: gone once committed or discarded, gone in every tab on
   signing out, and gone when another account opens a page. Only the file editor has it.
-- 1 MiB per commit (`MAX_BYTES`, apps/repo/src/commits/commits.ts), and the page says so. GitHub takes 25 MB a file on upload:
-  a gap, githost/githost#286. The body and the commit are both held in the Durable Object's 128 MB, so a 25 MB commit would need
-  about 130 MB (arithmetic, not measured). The plan there: each file streamed to storage as a blob, the commit only naming them.
+- 1 MiB per commit (`MAX_BYTES`, apps/repo/src/commits/commits.ts) from the editor, and the page says so. Upload takes larger
+  files by staging each one first (see Larger uploads).
 - A new file's tabs and its message follow its name: Preview only for Markdown, and "Create docs/x.md" as the offered message.
 - Markdown wraps in the editor; code doesn't (`wrap="off"`), so a long line keeps its shape and scrolls.
 
@@ -75,23 +74,30 @@ was the likeliest mistake. `shortTarget` compares `refs/heads/x` and `x` as the 
 
 ## Larger uploads (#286)
 
-The plan is on the issue. What's built on the branch so far:
-- **apps/repo/src/commits/blob-pack.ts:** a file becomes a one-blob pack as it streams, with zlib stored blocks so its
-  length is known first. It's checked against git (verify-pack, cat-file, hash-object) from 0 bytes to 25 MiB, across
-  block edges. In Node under load, 25 MiB took 0.3–0.7 s of CPU, mostly the JS CRC-32 and Adler-32; a sliced CRC
-  would cut that if it matters.
-- **The engine's put takes `indexAfter`:** the index follows the pack, since a streamed pack knows its index only at the
-  end. I wrote this myself because plat-pack, who owns the engine, wasn't running; it needs their review.
-- **crates/commit:** an edit may carry `blob: <oid>` instead of content, so the commit's pack holds no copy.
+On main at 7052df4400. Each file is streamed on its own before the commit, and the commit only names it:
+- **The page** sends each file with XMLHttpRequest to `/:owner/:repo/upload/file?ref=` (3 subrequests), showing progress
+  on its row, then posts the form with `staged` ids instead of the files. A file over 25 MiB marks its row and holds
+  Commit with the reason beside it. Without JavaScript the page keeps 1 MiB in all.
+- **RepoService** (`/repos/:id/uploads`, commits-service.ts) asks the Repo to stage it, streams the body through a leak
+  scan and `blobPack` into the engine's put with `indexAfter`, then tells the Repo its blob. A token found ends the
+  receive and answers 422. Only its account and hash reach the Repo, never its text.
+- **Staged = a receive** (packs/20: `receives.staged_by`, `blob`), reserved at the Tenant and expiring in a day through
+  `packs/receive-expire`, as a push's. A commit's edit `{staged: id}` is resolved to the caller's own live receives
+  only; in the commit's transaction they're taken, their packs inserted, and their bytes settled. A second commit
+  naming the same one gets 409 gone.
+- **blob-pack.ts:** a one-blob pack with zlib stored blocks, so its length is known first. It was checked against git from 0 to 25 MiB.
+- **crates/commit:** an edit may carry `blob: <oid>` instead of content. Only the Repo passes it, from a staged receive.
+- **Rows:** the staging routes declare their rows, and `POST /commits`'s ceiling adds 100 staged files' worth (MAX_EDITS
+  caps them). Those are estimates from the code, not measured: tests/system/rows.test.ts would measure them if its round reached one.
+- Reviewed: the engine's put and the migration by pack-upkeep, crates/commit by wiki-platform.
+- It landed past main's own red (access-set's four web checks, project-tools' undeclared ProjectDomain route), both fixed
+  on main since.
 
-Still to build: the Repo's staging rows and the route that reserves and records them (3 subrequests a file), the
-commit naming the staged blobs and recording their packs in the same transaction, an alarm to collect what's never
-committed, and the page sending one request per file. Without JavaScript, the page keeps 1 MiB.
-
-The change gate doesn't run tests/web: for a page change, run its named checks with
-`away.ts -- 'WEB_ONLY="<names>" node scripts/gate.ts --only web'`.
+The walk (`walk/286`, never landed) covers it: too big, 3 + 17 + 12 MiB sent one by one, the API's sha and size against
+git's, the raw bytes back, and 6 MiB at 390 dark. A picture taken as a send begins shows 0 of its size, so the row says
+`0 B of N` from the start.
 
 ## Next
 
-Land `fix/editor-branches-look`; then larger uploads (githost/githost#286); attach files to a release. The overlap notice is
-shared with the wiki on main (4a244d74f7).
+Attach files to a release from its page, on the same per-file staging. The overlap notice is shared with the wiki on
+main (4a244d74f7).
