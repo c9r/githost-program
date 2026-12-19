@@ -21,7 +21,7 @@ subject is in [notebooks/](notebooks/).*
 - Push protection for githost's own tokens, as GitHub's: a push holding one is refused with GH013, naming where; its
   pusher alone may allow it on the unblock page or by REST, for 3 hours; `security_and_analysis` turns it off, and a token
   let through is still revoked before the push lands (294a138482, githost/githost#196). Walked on a running githost on
-  GitHub's machine with git, gh, curl and Chrome; not yet used on githost.ai. Other providers' tokens aren't looked for.
+  GitHub's machine with git, gh, curl and Chrome, and used on githost.ai from f44d1535a1 (2026-12-19): refusal with file:line and unblock URL, REST bypass for one token only, unblock page 404 signed out, the setting read and set by an administrator, secret_scanning off refused. Not on githost.ai: the unblock page as its pusher, and push protection off (not turned off on a public repository). Other providers' tokens aren't looked for.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
