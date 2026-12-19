@@ -306,3 +306,22 @@ Settled with architect, design-chief, home-feed and platform-head:
   timing when the review events show.
 - **A script run under `bash -e` quits on the first failure.** `away.ts` runs commands that way, so print the failures
   before the command that fails, or start with `set +e`. And `away.ts` keeps a log only of a job that fails.
+
+## 2026-12-19: the event log is on main (7517a6d423)
+
+- **How it went in.** `land.ts --away` passed everything of this change's on GitHub several times, but main moved under
+  it each time, and each re-merge brought new conflicts or new tests reading the old outbox. The last run's checks
+  failed only on main's own failures: rows-declared for `/reach/compare` (access-set), the web suite's unrequested
+  upload page (repo-actions), and two unlisted migrations. platform-head allowed a plain fast-forward of the merge
+  after `check.ts --types` on that exact commit, which passed.
+- **What main kept adding that touches this change:** tests that read `replication_out` (overlaps, record,
+  subscriptions, default-checks), new outbox users (`recordChecks` for default-branch checks, notify's rewrite pages),
+  new protection-rule moves (a moved rule's old pattern now records its deletion with its settings), and new migrations
+  missing from `recorded-migrations.json`. Each re-merge: grep `replication_out\|ReplicationSql.append`, typecheck
+  src and test, and add any key the recorded-migrations test names.
+- **Not walked again.** The upgrade walk passed on an earlier merge of the same change. This exact merge wasn't walked.
+- **Next:** `feat/member-webhook`, then GET /ready, which replaces Home's and Notifications' `feed/pull` reads. Agreed
+  with inbox-page before it lands: `since`, `?limit=` (at most 20), kinds "incident", "notice" and "failed" besides the
+  asks, an optional `times`, ordered incident → gone wrong → asked by name → waiting on you, longest waiting first. Still
+  to settle: a pull request by one of the reader's agents that waits on the reader has no ask unless a review was
+  requested.
