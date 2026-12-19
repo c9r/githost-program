@@ -1,7 +1,7 @@
 // Runs a walk written for githost's scripts/look.ts against a running githost, such as the shared server, with
 // no seed of its own: `node walk-here.ts <walk.ts>`. The walks act as mara; here they act as AS (default ines),
 // whose session is in $TMPDIR/use/<AS>.txt, so each "mara/" and "mara" in the walk becomes AS, and repository
-// and agent names get SUFFIX (default: the time) so a second run doesn't meet the first one's.
+// and agent names (and names passed to a helper called `agent`) get SUFFIX (default: the time) so a second run doesn't meet the first one's.
 // A browser comes from $PROGRAM_BROWSER and playwright-core from PLAYWRIGHT_CORE (its index.mjs).
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -18,7 +18,7 @@ const token = tokenOf(as);
 // The walk's names: "mara/<name>" becomes "<as>/<name>-<suffix>", a bare "<name>" that went with it the same,
 // and "mara" alone becomes the person.
 let src = readFileSync(file, "utf8");
-const names = new Set([...src.matchAll(/mara\/([A-Za-z0-9._-]+)/g)].map((m) => m[1]));
+const names = new Set([...src.matchAll(/mara\/([A-Za-z0-9._-]+)|agent\("([A-Za-z0-9._-]+)"/g)].map((m) => m[1] ?? m[2]));
 for (const n of [...names].sort((a, b) => b.length - a.length))
   src = src.replace(new RegExp(`(?<![A-Za-z0-9._-])${n.replace(/[.]/g, "\\.")}(?![A-Za-z0-9_-])`, "g"), `${n}-${suffix}`);
 src = src.replace(/\bmara\b/g, as);
@@ -36,9 +36,10 @@ const check = (what: string, ok: boolean, saw?: unknown): void => {
 let browser: any, context: any, page: any;
 if (/w\.(page|context|shot)\b|\{[^}]*\b(page|context|shot)\b[^}]*\}\s*=\s*w\b/.test(src)) {
   const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
-  browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!).catch(() => {
-    throw new Error("the browser at $PROGRAM_BROWSER didn't start");
-  });
+  // The endpoint sometimes doesn't start a browser at the first try.
+  for (let i = 0; i < 4 && browser === undefined; i++)
+    browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!).catch(() => new Promise((r) => setTimeout(() => r(undefined), 5000)));
+  if (browser === undefined) throw new Error("the browser at $PROGRAM_BROWSER didn't start");
   context = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await context.addCookies([{ name: "githost_session", value: token, url: base }]);
   page = await context.newPage();

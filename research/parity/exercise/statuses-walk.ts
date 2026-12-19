@@ -79,9 +79,9 @@ export default async function walk(w: any): Promise<void> {
     check(`said: ${what}`, s.status === 201, short(s.json.readers ?? s.json));
   }
   await look("by default", { mara: [0], "a reader with a role": [0], "an agent with no role here": [], "signed out": [] });
-  await page.goto(`${base}/${R}`);
+  await page.goto(`${base}/${R}/agents`);
   const before = (await page.locator("body").innerText()).replace(/\s+/g, " ");
-  check("the repository's page shows mara the one naming its issue, not the others", before.includes(said[0][1]) && !before.includes(said[1][1]) && !before.includes(said[2][1]), said.filter(([, x]) => before.includes(x)).map(([k]) => k));
+  check("the repository's Agents page shows mara the one naming its issue, not the others", before.includes(said[0][1]) && !before.includes(said[1][1]) && !before.includes(said[2][1]), said.filter(([, x]) => before.includes(x)).map(([k]) => k));
 
   await w.shot("statuses-mara", true);
   const on = await rest(mara, "PATCH", `/api/v3/repos/${R}`, { public_agent_statuses: true });
@@ -91,9 +91,9 @@ export default async function walk(w: any): Promise<void> {
   await look("shown to everyone", { mara: [0], "a reader with a role": [0], "an agent with no role here": [0], "signed out": [0] });
   const visitor = await w.context.browser().newContext();
   const vp = await visitor.newPage();
-  await vp.goto(`${base}/${R}`);
+  await vp.goto(`${base}/${R}/agents`);
   const out = (await vp.locator("body").innerText()).replace(/\s+/g, " ");
-  check("a visitor's page shows only the one naming its issue", out.includes(said[0][1]) && !out.includes(said[1][1]) && !out.includes(said[2][1]), said.filter(([, x]) => out.includes(x)).map(([k]) => k));
+  check("a visitor's Agents page shows only the one naming its issue", out.includes(said[0][1]) && !out.includes(said[1][1]) && !out.includes(said[2][1]), said.filter(([, x]) => out.includes(x)).map(([k]) => k));
   await visitor.close();
   await rest(mara, "PATCH", `/api/v3/repos/${R}`, { public_agent_statuses: false });
   await look("taken back", { mara: [0], "a reader with a role": [0], "an agent with no role here": [], "signed out": [] });
