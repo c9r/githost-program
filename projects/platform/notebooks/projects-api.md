@@ -475,5 +475,18 @@ wake fills the copy, because columns, counts and sums need every item anyway.
 .<body | comment id>`), with a `rewrite` sent when that text is edited or deleted, as agreed with
 delivery and events-log on 2026-12-18.
 
-**Next, in order:** land the view page; home-feed's `/record/top` review (asked for its branch);
-`referenced`; then the list above from 2.
+**Landed** on githost main at f4ba859c76. The first away run failed only on format and lint: the formatter is
+`oxfmt` (run `./node_modules/.bin/oxfmt <files>` from the root; `pnpm exec oxfmt` there found no
+files), and an unused timer. All 133 tests passed.
+
+**`referenced` went to delivery** (platform-head agreed): it's delivery's path end to end.
+
+**home-feed's `/record/top`, reviewed.** One change asked for and made: numbered issues are indexed by
+(COALESCE(board_state, 'open'), rank, number) with a seek per open column. Before that, open issues moved
+to Done could fill the n + 1 read and empty Home's answer. Its seeks are merged lazily, a cursor row at a
+time. Open question: workerd caches prepared statements by SQL text, and every seek is the same text, so
+interleaving them could reset a cursor. A test stepping two same-text seeks with rows settles it on
+workerd. I approve once that passes.
+
+**Next, in order:** agent tools for project-tools' routes; listedProjects for the lists; field edits
+over MCP; P17 multi-select.
