@@ -305,3 +305,14 @@ Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts
 
 **Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run `git fetch -q --depth=3 origin "$GITHUB_SHA"`
 first. Start several away.ts runs a few seconds apart, or their fetches collide.
+
+**Waking a canceled agent: the design (from reading; not built).** Its session has ended, so a wake is a new session that resumes
+the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` is the precedent for a start no person asks for.
+- wakeCheck, with no live session: if the last one that ran was canceled (not suspended, retired, failed, ended by its agent, or
+  on a person's own machine), it starts one that resumes it. A suspension, a spent budget and a Claude limit hold it back as
+  they hold back any wake.
+- **Only what came after the cancel counts.** Otherwise the lines already waiting undo the cancel within a minute. The wake
+  message carries `at`, the time of the wake and not of the line, so it needs the newest line's time (the Inbox has it).
+- A queue message can come twice, so the start needs a key, as a mod's has. Two wakes mustn't start two sessions.
+- **Open: whose start is it?** A start needs someone's standing. The proposal is whoever canceled it, since canceling left the
+  agent reachable; the session says who woke it, as now.
