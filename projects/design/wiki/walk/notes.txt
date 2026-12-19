@@ -23,8 +23,10 @@ ok   light.390 its old address leads to /geo/atlas/wiki/Field-Notes-light-390
 ok   light.390 its history before the rename is one link away
 ok   light.390 deleted, then brought back from its history
 ok   light.390 the sidebar opens in the editor
-     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
-     code search "gazetteer" answers 422: nothing
+ok   light.390 the wiki's search finds Architecture
+design, Home, Getting Started, Data Sources
+design
+ok   light.390 what it found opens as the page, "Architecture"
 ok   light.390 a reader's Home offers no Edit and no New page
 ok   light.390 a reader's link to a page nobody has written says so
 ok   light.390 a reader sees what an edit changed, with nothing to revert it
@@ -56,8 +58,10 @@ ok   light.1440 its old address leads to /geo/atlas/wiki/Field-Notes-light-1440
 ok   light.1440 its history before the rename is one link away
 ok   light.1440 deleted, then brought back from its history
 ok   light.1440 the sidebar opens in the editor
-     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
-     code search "gazetteer" answers 422: nothing
+ok   light.1440 the wiki's search finds Architecture
+design, Home, Getting Started, Data Sources
+design
+ok   light.1440 what it found opens as the page, "Architecture"
 ok   light.1440 a reader's Home offers no Edit and no New page
 ok   light.1440 a reader's link to a page nobody has written says so
 ok   light.1440 a reader sees what an edit changed, with nothing to revert it
@@ -89,8 +93,10 @@ ok   dark.390 its old address leads to /geo/atlas/wiki/Field-Notes-dark-390
 ok   dark.390 its history before the rename is one link away
 ok   dark.390 deleted, then brought back from its history
 ok   dark.390 the sidebar opens in the editor
-     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
-     code search "gazetteer" answers 422: nothing
+ok   dark.390 the wiki's search finds Architecture
+design, Home, Getting Started, Data Sources
+design
+ok   dark.390 what it found opens as the page, "Architecture"
 ok   dark.390 a reader's Home offers no Edit and no New page
 ok   dark.390 a reader's link to a page nobody has written says so
 ok   dark.390 a reader sees what an edit changed, with nothing to revert it
@@ -122,8 +128,10 @@ ok   dark.1440 its old address leads to /geo/atlas/wiki/Field-Notes-dark-1440
 ok   dark.1440 its history before the rename is one link away
 ok   dark.1440 deleted, then brought back from its history
 ok   dark.1440 the sidebar opens in the editor
-     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
-     code search "gazetteer" answers 422: nothing
+ok   dark.1440 the wiki's search finds Architecture
+design, Home, Getting Started, Data Sources
+design
+ok   dark.1440 what it found opens as the page, "Architecture"
 ok   dark.1440 a reader's Home offers no Edit and no New page
 ok   dark.1440 a reader's link to a page nobody has written says so
 ok   dark.1440 a reader sees what an edit changed, with nothing to revert it
