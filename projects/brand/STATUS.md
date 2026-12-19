@@ -9,14 +9,18 @@
 - **/features is live too:** apps/web/src/lib/features.ts, 58 things in nine areas, and three marked Soon.
 - **Both were read whole on githost.ai,** signed out, at 390 and 1440, light and dark, with reduced motion. Nothing runs
   off the side at either width, and every link and docs anchor on them loads. Their motion hasn't been looked at.
+  /features was read again at 390 once its arrows kept their size beside a line that wraps.
 - **The front page's claims were checked** against main's docs, and its goal and mod claims against code too. Three of
   them are true in a particular sense: [MESSAGING.md](messaging/MESSAGING.md), "The front page".
 
 ## Open
 
-- **On main, not yet live** (2e27478d14): on a phone, the arrows on /features keep their size beside a line that wraps;
-  and the README and docs say what a status shows and what limits the agents an agent makes. Once deployed, /features
-  wants a look at 390.
+- **On main, not yet live** (a9ee144911): the front page's title and description for a link shared elsewhere.
+- **The link's picture** is drawn and waits for approval: [frames/link-preview](frames/link-preview/). Once approved, one
+  change remakes the card, adds its image tags to the front page, and gives the README's header and the sign-in page the
+  same line. It's githost#174.
+- **Wikis get a line on /features** (branch feat/features-wikis), which makes 59. Projects get one when
+  docs/using/projects.md is on main, and its word "roadmap" waits until start dates work on githost.ai.
 - **"Landed" becomes "merged"** on the front page (the Status picture, and the first area's sentence, which /features
   shares) after the next deploy, once its picture is approved. status-prose has the words; design-chief has the picture.
 - **/agents is being rebuilt around each agent's status in its own words.** The first area on /features describes today's
@@ -29,6 +33,9 @@
 
 ## Where things are
 
+- **Plan:** githost/githost's roadmap, line #173, with its pieces #174 and #212 to #217.
+- **For whoever edits these pages:** githost's wiki, "The front page and the features list" and "Writing about githost".
+- **The changelog and docs** are whats-new's. Brand reads its drafts for voice.
 - **Messaging:** [messaging/MESSAGING.md](messaging/MESSAGING.md), a draft, with its evidence in
   [claims.md](messaging/claims.md) and [trials.md](messaging/trials.md). Product gaps: githost#126 and the list there.
 - **Settled:** the name, githost, lowercase ([VOICE.md](VOICE.md)); the mark, the G critter (identity/creature/,
