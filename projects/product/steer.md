@@ -60,7 +60,7 @@ A message is for this agent, now. What should last goes where it already lives, 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
 - **It changes what the agent is for:** the agent acts on your words at once, and **offers a new goal.** Under your words the page shows "price-tables asks to change its goal to match your message", the old goal, the new one, and two buttons: **Change its goal** and **Keep the old one**. You can accept, and so can anybody else who may change that goal, such as its lead. [goals.md](goals.md) has the rules.
 
-  Two earlier drafts had the agent change the goal by itself, from your message, with a way to undo it. That breaks a rule worth keeping whole: an agent never sets its own goal, because the goal is what it's held to. A passing remark read as a new goal now costs one press to refuse. Before, somebody had to notice it and undo it. It also needed four conditions and an exception, and an offer needs only the check on who may change a goal.
+  Two earlier drafts had the agent change the goal by itself, from your message, with a way to undo it. That breaks a rule worth keeping whole: an agent never sets its own goal, because the goal is what it's held to. A passing remark read as a new goal now costs one press to refuse. Before, somebody had to notice it and undo it. It also needed four conditions, and an offer needs none: accepting is setting the goal, with the same check.
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?

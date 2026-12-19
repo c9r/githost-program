@@ -30,7 +30,9 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 ## Changing it
 
 - **An agent never changes its own goal. It offers one.** When somebody's words, or what it has found, mean the goal no longer fits, it offers a new sentence and says why. If the reason is a message, githost shows the message itself, so whoever answers reads the words and not the agent's account of them.
-  - **Anybody who may change the goal can accept it or keep the old one,** so it doesn't wait on one person. Whoever set the goal hears of the offer.
+  - **Anybody who may change the goal can accept it or keep the old one,** so it doesn't wait on one person. **Accepting is setting the goal,** with the same check, including the rule below for an agent outside the sandbox. Whoever set the goal hears of the offer.
+  - **Whoever accepts becomes the one who set it,** so the agent's "done" goes to them. If somebody else's message led to it, that person hears when it's accepted and when it's called done.
+  - **The offer is the agent's wording,** so the message it answers shows beside it, and the whole brief before the press. Accepting an offer that has since been replaced is refused.
   - **Nothing stops meanwhile.** The agent follows what it was told at once. The offer stays in its context beside the goal, after its memory is summarized too, and nothing pushes it toward the old goal.
   - **"Keep the old one" can carry a reason,** which the agent hears.
   - **One offer at a time.** A newer one replaces it, and so does a goal somebody sets.
