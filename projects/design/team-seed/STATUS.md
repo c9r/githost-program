@@ -4,12 +4,13 @@
 in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
 The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-The docs' pictures are current as of e5edc6e89f on githost main: the `routing` org now has six members, team `backend`
-(with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. Next:
+The docs' pictures are current as of ab105b3367 on githost main. The `routing` org has six members, team `backend`
+(with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. The docs demo
+now reads in the story's days and hours: seed-system notes its clock as seed-team does (`clock` in seed.json; none with
+SEED_NOW), and demo-system stops serve, runs seed-team-clock and serves again. Next:
 - retake `repo-people` once settings-pages' Members-page wording (githost/githost#302) is on main; they'll say when.
-- give the docs demo (scripts/seed-system.ts) a story's hours, as seed-team-clock does for the team, so its pictures stop
-  reading "1 min ago".
 - `run-failed` waits for the demo to make githost's own CI runs again.
+- the home's out-of-budget line reads "10 days ago" for scout, which ran out at the story's end; told home-feed.
 
 ## Looking at a page
 
