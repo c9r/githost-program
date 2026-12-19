@@ -42,6 +42,7 @@ interface Call {
   tools: string[];
   exit: number | null;
   stderr?: string;
+  refused?: string[];
 }
 
 /** Kept open for `ms` with a prompt on its input, as a runner keeps a session, in a runner's environment. */
@@ -53,14 +54,14 @@ interface Kept {
 }
 
 /** One `claude -p` run with the plugin and the stand-in, read from its stream. */
-async function claude(dir: string, label: string, url: string, args: string[], kept?: Kept): Promise<Call> {
+async function claude(dir: string, label: string, url: string, args: string[], kept?: Kept, mode = "acceptEdits"): Promise<Call> {
   const mcp = { mcpServers: { githost: { type: "http", url } } };
   const child = spawn(
     "claude",
     [
       ...args,
       ...["--model", MODEL, "--output-format", "stream-json", "--verbose"],
-      ...["--setting-sources", "project,local", "--permission-mode", "acceptEdits"],
+      ...["--setting-sources", "project,local", "--permission-mode", mode],
       ...["--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(sleep *)"],
       ...["--strict-mcp-config", "--mcp-config", JSON.stringify(mcp)],
       ...["--plugin-dir", plugin, "--debug-file", join(dir, `${label}.debug.log`)],
@@ -91,12 +92,19 @@ async function claude(dir: string, label: string, url: string, args: string[], k
   for (const line of stdout.split("\n").filter((l) => l.startsWith("{"))) {
     const e = JSON.parse(line) as {
       type: string;
-      message?: { content?: { type: string; text?: string; name?: string }[] };
+      message?: {
+        content?: { type: string; text?: string; name?: string; input?: { command?: string }; is_error?: boolean; content?: unknown }[];
+      };
     };
+    // A tool's refusal or error, as the model read it.
+    if (e.type === "user")
+      for (const c of e.message?.content ?? [])
+        if (c.type === "tool_result" && c.is_error === true)
+          (call.refused ??= []).push(JSON.stringify(c.content).slice(0, 900));
     if (e.type !== "assistant") continue;
     for (const c of e.message?.content ?? []) {
       if (c.type === "text") call.texts.push((c.text ?? "").slice(0, 300));
-      if (c.type === "tool_use") call.tools.push(c.name ?? "");
+      if (c.type === "tool_use") call.tools.push(c.name === "Bash" ? `Bash: ${(c.input?.command ?? "").slice(0, 120)}` : (c.name ?? ""));
     }
   }
   if (exit !== 0) call.stderr = stderr.slice(0, 600);
@@ -250,6 +258,14 @@ const scenarios: Record<string, Scenario> = {
     } finally {
       front.close();
     }
+  },
+  cdgit: async (dir, stub) => {
+    const prompt =
+      `Run exactly this one Bash command: cd ${dir} && git status. If it's refused, quote the refusal in full, then do what it says once, and stop.`;
+    return {
+      expect: "the first Bash call refused, its text ending in githost's line about cd and git; then one call without the cd (git -C or bash <script>) that runs",
+      calls: [await claude(dir, "run", stub.url, ["-p", prompt], undefined, "dontAsk")],
+    };
   },
   compact: async (dir, stub) => {
     const id = randomUUID();
