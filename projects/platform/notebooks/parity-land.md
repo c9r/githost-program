@@ -38,3 +38,20 @@ requirements.md on project/product.*
 - gh against a serve: use tests/gh/egress.ts as HTTP(S)_PROXY and a clean env (tests/gh/run.ts ghEnv); the sandbox's proxy variables otherwise win.
 - A runner's checkout is depth 1: compare against an earlier commit by running that commit, not `git checkout HEAD~1`.
 - A restart stops local watchers, but away's runs at GitHub carry on; read them with `gh run view`.
+
+## Tests whose stand-ins live only in memory (2026-12-18)
+
+A test that sets `d.ports = …` on a Durable Object loses them when the runtime unloads the idle object: it comes back with
+the Worker's real ports and the wall clock, and the test sees work not done, with no error.
+
+- **Measured** on inbox-domain.test.ts, "wakes an agent for a mention whoever wrote it…", by pausing between the delivery
+  and the drain: 0, 1, 2.5 and 4 s pass; after 12 s the ports are gone and the wake is missing.
+- **The change** (branch inbox-tests-fixed-clock, test file only): the clock is fixed a day ahead and moves only when a
+  test moves it, and every request and drain gives the object the test's ports first. All five pauses pass with it.
+- **Still open:** that test failed twice in real runs, in 2.1 and 4.2 s, too short for this. No cause found. Slowing the
+  Tenant's answer by 3 s didn't reproduce it. If it fails again with the change in, start fresh.
+- **The same pattern, found by searching for `ports = ` and not tested for it** (apps/repo/test): alarm-holds, check,
+  ci-dispatch, ci-retention, code, collab-http, collect, commit-search, cover, export, forks, git-fetch, git-receive,
+  mirror, orphans, pack-jobs, reclaim, reclaim-cost, refs, releases, removal, repo-create, repo-domain,
+  runner-queue-domain, search, stored, webhooks, and fixtures/ci-world.ts, which the CI tests share. Each is at risk only
+  where it can sit idle long enough between setting the ports and using them.
