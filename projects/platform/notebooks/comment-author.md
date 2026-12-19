@@ -61,3 +61,20 @@ Decided with architect:
 
 Assumed, not yet checked: reading a file issue needs issues:read, as any issue does, where today it
 needs contents:read.
+
+## A rebuild's swap is one message of O(files) writes (floor-queue's plans sweep)
+
+A rebuild's last page swaps `record_files_next` into `record_files` and prunes with
+`DELETE … NOT IN`, all in one message. The issue rows now derived at the swap (issue-rows.ts
+`deriveAll`) have the same shape. On a big repository that's past a message's row budget.
+
+Decided (comment-author, 2026-12-19): the fix is generations. A rebuild writes its rows under a new
+generation. The swap flips one pointer, so readers never see a mixed index. The old generation, and
+the issue rows derived from it, are then deleted and derived in pages of a fixed size on the Repo's
+queue. Every message stays bounded.
+
+When: after the issue rows and their reads land (the first two of §4's three landings), and before
+the edits piece. That's because deriveAll's first run on a stored repository is one of these
+messages too. Until then, deriveAll runs once per repository, and githost.ai's repositories with
+issue files hold about a hundred, well inside the budget. Not yet measured; the first landing
+measures it.
