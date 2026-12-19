@@ -2,7 +2,10 @@
 // it go on when it's opened again or after /clear, are a fork and one that died mid-turn held, and does
 // only the conversation leave? Needs a signed-in Claude Code, so it runs outside the agents' sandbox.
 //
-//   node projects/runner/tools/transcript-real.ts <a clone of githost, on the branch to test>
+//   node projects/runner/tools/transcript-real.ts <a clone of githost, on the branch to test> [case …]
+//
+// The cases, each a conversation or two, all of them when none is named: plain (with again and fork),
+// died, quit, killed, reloaded, cleared, commands, compacted, failed.
 //
 // githost is a stand-in on loopback (the clone's plugins/githost/test/stub.ts behind this file's own
 // begin_session and append_transcript), so nothing goes to githost. The conversations are made up, in
@@ -112,10 +115,21 @@ const went = (id: string, text: string): Json => {
     systemFields: Object.fromEntries(distinct(kinds(system)).map((k) => [k, distinct(system.filter((l) => kind(l) === k).flatMap((l) => fieldsOf(JSON.parse(l))))])),
     withoutTime: distinct(kinds(said.filter((_, i) => Number.isNaN(times[i])))),
     secondsBeforeStart: times.filter((t) => t < start).map((t) => Math.round((start - t) / 1000)),
-    // Where it came from, if it says: the names of the line's fields.
-    derivedFrom: file.map((l) => JSON.parse(l) as Json).filter((o) => o.type === "derived-from").map((o) => Object.keys(o)),
+    // Where it came from, if it says: the line's shape, each id in it as whose it is.
+    derivedFrom: file.map((l) => JSON.parse(l) as Json).filter((o) => o.type === "derived-from").map((o) => shape(o, id)),
   };
 };
+const ID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+/** A value with its ids said as `own`, or the name of the case whose it is, or `unknown`; other text as its type. */
+const shape = (v: unknown, own: string): unknown => {
+  const whose = (t: string): string => (t === own ? "own" : (nameOf.get(t) ?? ([...runs.values()].some((r) => r.native === t) ? "another run's" : "unknown")));
+  if (typeof v === "string") return ID.test(v) ? whose(v) : "text";
+  if (Array.isArray(v)) return v.map((x) => shape(x, own));
+  if (typeof v !== "object" || v === null) return typeof v;
+  return Object.fromEntries(Object.entries(v).map(([k, x]) => [ID.test(k) ? whose(k) : k, shape(x, own)]));
+};
+/** The case each conversation was first run for. */
+const nameOf = new Map<string, string>();
 /** When each conversation's Claude Code was first started. */
 const started = new Map<string, number>();
 
@@ -192,6 +206,9 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
   const { killWhen, say } = how;
   const before = linesOf(id).length;
   if (!started.has(id)) started.set(id, Date.now());
+  if (!nameOf.has(id)) nameOf.set(id, name);
+  const began = Date.now();
+  const answeredAt: number[] = [];
   atBegin = [];
   const debug = join(dir, `${name}.debug.log`);
   const child = spawn(
@@ -228,6 +245,7 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
     for (const l of lines)
       if (l.startsWith("{") && (JSON.parse(l) as Json).type === "result") {
         answers++;
+        answeredAt.push(Math.round((Date.now() - began) / 1000));
         setTimeout(next, 1500);
       }
   });
@@ -255,7 +273,8 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
       fileAfter: kinds(file.slice(before)),
       ...went(id, run?.text ?? ""),
       closed: run?.final === true,
-      ...(say === undefined ? {} : { answers }),
+      seconds: Math.round((Date.now() - began) / 1000),
+      ...(say === undefined ? {} : { answers, answeredAt }),
       // Runs begun for other conversations meanwhile (/clear), with how much of each went.
       others: [...runs]
         .filter(([k, r]) => !runsBefore.has(k) && r.native !== id)
@@ -269,52 +288,79 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
 try {
   const v = spawnSync("claude", ["--version"], { encoding: "utf8" });
   console.log(JSON.stringify({ version: v.stdout.trim() }));
-  const a = randomUUID();
-  await claude("plain", a, ["-p", ASK, "--session-id", a]);
-  // Expected: goes on where it was. Held here means Claude Code adds lines the plugin doesn't know.
-  await claude("again", a, ["-p", "Reply with the one word egret.", "--resume", a]);
-  // Expected: held, nothing sent.
-  const f = randomUUID();
-  await claude("fork", f, ["-p", "Reply with the one word crane.", "--resume", a, "--fork-session", "--session-id", f]);
-  // Killed while a tool runs, then opened again. Expected: the second is held.
-  const d = randomUUID();
-  await claude(
-    "died",
-    d,
-    ["-p", "Run `sleep 60` with the Bash tool, in the foreground, then reply with the one word stork.", "--session-id", d],
-    { killWhen: () => linesOf(d).some((l) => l.includes('"tool_use"')) },
-  );
-  await claude("died, again", d, ["-p", "Reply with the one word ibis.", "--resume", d]);
-  // The rest of one process that stays open between turns. Each opened again: expected, not held.
-  const q = randomUUID();
-  await claude("quit between turns", q, ["--session-id", q], { say: ["Reply with the one word robin.", "Reply with the one word finch."] });
-  await claude("quit, again", q, ["-p", "Reply with the one word wren.", "--resume", q]);
-  const k = randomUUID();
-  await claude("killed idle", k, ["--session-id", k], { say: ["Reply with the one word robin."], killIdle: true });
-  await claude("killed idle, again", k, ["-p", "Reply with the one word wren.", "--resume", k]);
-  // The plugin's file changed and reloaded between two turns.
-  const r = randomUUID();
-  const copy = join(dir, "plugin");
-  cpSync(plugin, copy, { recursive: true });
-  await claude("reloaded", r, ["--session-id", r], {
-    from: copy,
-    say: ["Reply with the one word robin.", "/reload-plugins", "Reply with the one word finch."],
-    before: (i) => {
-      if (i === 1) appendFileSync(join(copy, "hooks/register.ts"), "\n// reloaded\n");
+  const cases: Record<string, () => Promise<void>> = {
+    plain: async () => {
+      const a = randomUUID();
+      await claude("plain", a, ["-p", ASK, "--session-id", a]);
+      // Expected: goes on where it was. Held here means Claude Code adds lines the plugin doesn't know.
+      await claude("again", a, ["-p", "Reply with the one word egret.", "--resume", a]);
+      // Expected: held, nothing sent.
+      const f = randomUUID();
+      await claude("fork", f, ["-p", "Reply with the one word crane.", "--resume", a, "--fork-session", "--session-id", f]);
     },
-  });
-  await claude("reloaded, again", r, ["-p", "Reply with the one word wren.", "--resume", r]);
-  // Expected: a second run in `others`, with its own lines sent.
-  const c = randomUUID();
-  await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
-  // What the person's own commands print, which was said to them and not to the agent.
-  const m = randomUUID();
-  await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "/no-such-command", "!echo heron", "Reply with the one word finch."] });
-  // Summarized once opened again. Held would mean Claude Code writes older lines again, with their old times.
-  await claude("compacted", m, ["--resume", m], { say: ["/compact", "Reply with the one word wren."] });
-  // A call to Claude that fails: what Claude Code writes of it.
-  const x = randomUUID();
-  await claude("failed call", x, ["-p", "Reply with the one word robin.", "--session-id", x], { model: "claude-made-up-no-such-model" });
+    died: async () => {
+      // Killed while a tool runs, then opened again. Expected: the second is held.
+      const d = randomUUID();
+      await claude(
+        "died",
+        d,
+        ["-p", "Run `sleep 60` with the Bash tool, in the foreground, then reply with the one word stork.", "--session-id", d],
+        { killWhen: () => linesOf(d).some((l) => l.includes('"tool_use"')) },
+      );
+      await claude("died, again", d, ["-p", "Reply with the one word ibis.", "--resume", d]);
+    },
+    quit: async () => {
+      // The rest of one process that stays open between turns. Each opened again: expected, not held.
+      const q = randomUUID();
+      await claude("quit between turns", q, ["--session-id", q], { say: ["Reply with the one word robin.", "Reply with the one word finch."] });
+      await claude("quit, again", q, ["-p", "Reply with the one word wren.", "--resume", q]);
+    },
+    killed: async () => {
+      const k = randomUUID();
+      await claude("killed idle", k, ["--session-id", k], { say: ["Reply with the one word robin."], killIdle: true });
+      await claude("killed idle, again", k, ["-p", "Reply with the one word wren.", "--resume", k]);
+    },
+    reloaded: async () => {
+      // The plugin's file changed and reloaded between two turns.
+      const r = randomUUID();
+      const copy = join(dir, "plugin");
+      cpSync(plugin, copy, { recursive: true });
+      await claude("reloaded", r, ["--session-id", r], {
+        from: copy,
+        say: ["Reply with the one word robin.", "/reload-plugins", "Reply with the one word finch."],
+        before: (i) => {
+          if (i === 1) appendFileSync(join(copy, "hooks/register.ts"), "\n// reloaded\n");
+        },
+      });
+      await claude("reloaded, again", r, ["-p", "Reply with the one word wren.", "--resume", r]);
+    },
+    cleared: async () => {
+      // Expected: a second run in `others`, with its own lines sent.
+      const c = randomUUID();
+      await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
+    },
+    commands: async () => {
+      // What the person's own commands print, which was said to them and not to the agent.
+      const m = randomUUID();
+      await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "/no-such-command", "Reply with the one word finch."] });
+    },
+    compacted: async () => {
+      // Summarized while it's open, and once it's opened again. Expected: both go on.
+      const z = randomUUID();
+      await claude("compacted", z, ["--session-id", z], { say: ["Reply with the one word robin.", "/compact", "Reply with the one word finch."] });
+      await claude("compacted, again", z, ["--resume", z], { say: ["/compact", "Reply with the one word wren."] });
+    },
+    failed: async () => {
+      // A call to Claude that fails: what Claude Code writes of it.
+      const x = randomUUID();
+      await claude("failed call", x, ["-p", "Reply with the one word robin.", "--session-id", x], { model: "claude-made-up-no-such-model" });
+      // Expected: what the first couldn't send goes now.
+      await claude("failed call, again", x, ["-p", "Reply with the one word wren.", "--resume", x]);
+    },
+  };
+  const named = process.argv.slice(3);
+  for (const n of named) assert.ok(n in cases, `no case named ${n}`);
+  for (const [n, run] of Object.entries(cases)) if (named.length === 0 || named.includes(n)) await run();
   assert.ok([...runs.values()].every((r) => !r.text.includes(OURS_SECRET)), "a githost token left the machine");
   for (const r of runs.values()) {
     const p = personal(r.text.split("\n").filter((l) => l !== ""));
