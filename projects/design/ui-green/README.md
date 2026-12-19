@@ -30,15 +30,19 @@ Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` lo
 **The run itself is marked failed, with nine failures:**
 
 - Four (both browsers, both widths): the walk expected "Not yours to see" for an agent at /settings/runners. The page says "Runners belong to harbor", which is better; the walk was wrong.
-- Two measured nothing: the agent page it opened showed no message, and `/-/front` has no written text signed out. So the space under a message, and the front page's, are unconfirmed; `walk/ends` measures them again.
-- Two timed out: the first row of /agents and of the issues list, on a simulated slow phone, on a branch that also had the creature change. Cause unknown; `walk/lost` times both again on main's code.
+- Two measured nothing, because the pages had no such text. Measured since: messages and comments end at their last line, and the front page's comments keep their 16px.
+- Two timed out on a simulated slow phone. That was the check: it waited for a mark not shown at 390. The first heading of /agents and of the issues list shows in about 0.8 s.
 - One was the walk posting comments faster than the limit allows (429), so "load more" wasn't tried.
 
 **"Not yours to see" was opened directly at `/-/refused`.** No page is known to lead to it by a link: what someone may not read answers 404, and the settings pages catch refusals and say something more exact. It's what the middleware and `500.astro` show for a 403 no page caught, where the alternative is "This page didn't load", so it stays as that fallback.
 
-**Not seen on a running githost:** "githost is updating" shows only during a deploy; the web tests cover it.
+**"githost is updating" hasn't been seen on a running githost,** and a normal deploy shouldn't show it: auth goes last, so no Worker meets a seal it can't read. 261 signed-out requests during the deploy of 838f2d859e all answered 200. The web tests cover the page.
 
-**Boards after the session ends** (`fix/board-session-ended`, not merged): a card dropped then isn't saved, and the message about it was only for screen readers, so it looked saved. The branch says it on the page, with "Sign in again".
+**Boards after the session ends** (b3a2f95eaf, ebecb7a8b6): a move that isn't saved says so on the page, with why and the one step that helps (`lib/lost-save.ts`, `LostSave.astro`). Used in Chrome at both widths and themes, through signing in and back to the board; not in WebKit. It says "githost is updating" only when the answer carries `x-githost-not-saved`: a bare 503 can be Cloudflare's own, or the page drawn after a move that was saved. Projects boards take the same reasons from `lostSave()`, in projects-api's change.
+
+## Older page issues, looked at again (2026-12-18)
+
+Seen on main with the seeded team, 390 and 1440, light. What's left is in a comment on each: program#71, #73, #90, #95, #97, #120. #51 is closed. #132 (a narrow Markdown table at 390) is still to look at.
 
 ## Shots (the serve's demo seed, reduced motion)
 
@@ -61,7 +65,7 @@ Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` lo
 
 ## Space under written text
 
-`.markdown > :last-child { margin-bottom: 0 }` lost to `.markdown :is(p, …, .footnote-definition)`: the `:is()` takes its class's specificity and came later in the file, so comments kept their last paragraph's 16px. The fix, on `fix/markdown-end-space`, puts the two end rules after the blocks' margins. The front page's two comments keep their 16px by a rule of their own in `components/front/`.
+`.markdown > :last-child { margin-bottom: 0 }` lost to `.markdown :is(p, …, .footnote-definition)`: the `:is()` takes its class's specificity and came later in the file, so comments kept their last paragraph's 16px. The fix (a488c345b4) puts the two end rules after the blocks' margins. The front page's two comments keep their 16px by a rule of their own in `components/front/`.
 
 ## How to reproduce cheaply
 
