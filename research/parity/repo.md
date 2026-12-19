@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-82 rows: **66 work, 4 partial, 0 missing, 3 on main and not used yet, 7 never landed, 2 removed.**
+84 rows: **66 work, 4 partial, 0 missing, 3 on main and not used yet, 9 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -27,7 +27,8 @@ to a test receiver, but no row here depends on either.
   (4a6091c89d). Creating, deleting and restoring branches there works (838f2d859e).
 - **Never landed, on either path:** you can't draft a release, rename, or fork from a page, and a
   fork's page doesn't say what it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
-  or `releases` connection. Transfer and topics also never landed.
+  or `releases` connection. Transfer and topics also never landed. A diff can't hide
+  whitespace changes or show the two sides beside each other.
 
 ## How the inventory was made
 
@@ -66,6 +67,8 @@ to a test receiver, but no row here depends on either.
 | A file's history | `commits?path=` | works | "History of src/math.ts" listed the two commits that touched it. | | design |
 | Commits page per branch | `commits` page | works | `?ref=feature` listed four commits, grouped by day. | | design |
 | A commit's page: message, author as claimed and pusher as the host recorded, parent, diff | `commit/[oid]` | works | Short SHA 302s to the full one; author, "pushed by ines to main · verified", parent link, the file's diff with added lines marked. Once, under load, the same page answered 500, then 200 on every retry. | | design |
+| Hiding whitespace changes in a diff: a pull request's files, a commit, a comparison (new) | neither path | never landed | **At 28788570e8:** indented a block of 40 lines and changed one of them. All three pages showed all 40 lines twice, removed and added, with no control to hide the rest; GitHub's `?w=1` changed nothing. Nothing on main at abd6a51f57 by reading either. | A control that leaves only the line that really changed, remembered for the reader. First of the two: it decides whether someone can review a re-indented block at all. What it needs from the engine, which makes the diffs, isn't worked out. | design (design-chief) |
+| Split or unified diffs: a pull request's files, a commit, a comparison (new) | neither path | never landed | **At 28788570e8:** all three pages are unified only, with no control; GitHub's `?diff=split` changed nothing. Nothing on main at abd6a51f57 by reading: a stylesheet comment names "Unified or Split", and no page offers it. | The old and new text beside each other, remembered for the reader. | design (design-chief) |
 | Archive downloads (zip, tar.gz) from the tags page and by ref | `archive/[...file].ts` | works | `archive/refs/tags/v0.1.zip` (a valid zip), `v0.2.tar.gz`, and `archive/main.tar.gz` (five files under `ines-parity-repo-a-main/`). | | design |
 
 ### Reading the code over the API (as an agent)
