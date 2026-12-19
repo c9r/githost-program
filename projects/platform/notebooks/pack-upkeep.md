@@ -526,3 +526,32 @@ landed 8 MiB into the tail, yet the clone finished whole. The engine had sent th
 killed or frozen, and workerd held it while the slow client read. To cut a tail partway, the link between workerd and the
 engine has to be the slow one. serve-system.ts sets ENGINE_URL itself and takes no override, so the walk needs a small
 change there (both checkouts) to put its own proxy in front of the engine. Parked until the roots log has landed.
+
+## The wiki save's 409 in the rows round, and packs/commits' rows (2026-12-19)
+
+**The 409 was a merge, not the wiki.** row-meter's rows round failed at the second wiki save with
+"base: not a blob of this wiki's pages": merge3 read the base blob B by id, and the engine's
+readable check said 404. A read by id is given the last scan's reachable set plus the packs listed
+since (selectReadable: `judged = 0 AND seq > reach.seq`). swapRepack marked a merge's output
+`judged` when any input was judged (held what the scan found unreachable, or was never scanned).
+That is right for what the set covers, but when the same merge also took a pack listed since the
+set, that pack's objects were in neither the set nor the fresh list. So they were refused until the
+next scan ended. The swap marked that scan due now, but the scan takes a while, and B fell in the
+gap. Two passes on the same commit (wiki-platform's runs) just mean the race didn't happen there.
+Ruled out: #442's index step and push-scan's receive change, neither of which was in the failing
+commit.
+
+Fix (branch fix/merge-keeps-reads-by-id): a plan holding both sides merges one of them, the newer
+when it's as many packs, and packs on neither side go with either. A side of one pack that
+overlaps nothing isn't worth a merge (repackPlan's rule). With neither side worth one, nothing
+merges until the next scan, marked due now; after that scan the newer packs are on the older side,
+so this can't loop. Only a scan's swap moves the set, and one job runs at a time, so the sides at
+plan time are the sides at the swap. A mix that reaches a swap anyway is refused.
+reclaim.test.ts forces the merge between the save and the read, and checks readableFor(B).
+
+**packs/commits' rows, measured.** At the worst case (a whole page of 500 messages, each 16 KiB of
+distinct words, into an index already a page deep), one step read 2,011 rows and wrote 2,503:
+about 4 and 5 a commit, with FTS5's pending terms flushed inside insertCommits' statements so the
+meter sees them. The step is now priced per commit at 5 and 6 plus a fixed 60 and 40, a ceiling of
+2,560 and 3,040. That replaces the old fixed 32 (later 40), which was read off one run and broke
+whenever a slower machine batched one more push into a step.
