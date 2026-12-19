@@ -40,9 +40,8 @@ through projects-api's `ProjectsClient.contains` (2d7fe48de4; the page makes 6 s
 repository isn't shown as already added (githost/githost#88); re-adding it returns the existing item.
 The chooser and the `#` picker ask the repository before answering, so one the reader can't read answers as a missing
 one, and the batch add's refusal is the same for both (89092db493, live on githost.ai; lib/projects/readable-repo.ts).
-Before merging a page change: merge main, then run the page's named web checks on GitHub
-(`WEB_ONLY='projects v2' node scripts/gate.ts --only web`), since the change gate doesn't run tests/web; merge with
-project/platform's `land.ts --away` while the load is high.
+To merge: project/platform's `land.ts --away` from the githost clone. Since 3413f2945b it also runs the web checks
+of the pages the change reaches (from the import graph), so WEB_ONLY needn't be named by hand.
 
 ## Written, not on main
 
