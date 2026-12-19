@@ -12,8 +12,10 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   files present and nothing more. Its readback.json says 89 of 89, 10,928 files, 2.51 GB, 0 problems; no repository is
   marked damaged, 137 accounts. The selfhost-check pack damaged in the 12-17 copy came out sound, so Open's first item is
   closed by this run.
-- **To prove row #32:** the next run starting by itself, due at the 10:17Z tick, on 26fd7dd4ef, live since about 05:30Z with
-  new engine and backup images. That commit holds 90c1955a97 and aa993a6396.
+- **A run started by hand at 05:48Z on 12-19** (`force=1`, on 26fd7dd4ef, the first on the new engine and backup images).
+  A run by hand moves the schedule: the next is due six hours after it ends, at the first tick past that.
+- **To prove row #32:** that next run starting by itself, about 12:17Z if this one ends near 06:50Z. 26fd7dd4ef holds
+  90c1955a97 and aa993a6396.
 - **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
   (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9), a failed start said and tried again.
 - **On main, needing a new engine and backup image together:** 90c1955a97. A cut-off download is asked for again, a run that
