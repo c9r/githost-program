@@ -24,9 +24,9 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 
 | Still to do | Worker |
 |---|---|
-| Removing the file-backed board, once nothing it did is missing and stored boards carry over. The # picker in Add item is on main | views-work |
+| The file-backed board stays: it's what the front page promises, a board built from files agents already edit, with no second copy of state. Its pages move to the current design, on the same board parts as database Projects, so a repository shows one kind of board. The # picker in Add item is on main | views-work |
 | Deleting an item, a column's menu (#104), a heading's menu (#109), linked pull requests | projects-list |
-| A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. The file-backed board has the column menu, so #104 comes before removing that board | projects-list |
+| A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. | projects-list |
 | Templates in New project | projects-list |
 | Finish and merge insights, adding items automatically, and Manage access; then the fields pages (githost/githost#293); walk settings, the item panel, workflows, copy | project-tools |
 
