@@ -205,8 +205,12 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 
 - Renaming was there in the organization's object and not in REST. Members, grants and branch rules hold the
   team's id, so they stay; a CODEOWNERS file names the slug, so it has to be edited, as on GitHub.
-- There's no team maintainer. Asking for one used to make a plain member; it's refused now and says who
-  manages teams. Whether to have the role is open.
+- A team has maintainers now, as on GitHub (main 2026-12-19): they add and remove members, set roles and
+  rename it; deleting it and its repository grants stay the owners'. A maintainer can't rename to a slug
+  another team has had, since a CODEOWNERS file may still name it. The team's page shows them its controls.
+- An agent never holds a maintainer row: it manages a team only through the people it answers to
+  (TenantAuth.maintainsTeam). REST used to turn every Tenant 422 into "is not a member"; only the
+  not-a-member type does now, so the agent refusal reads as itself.
 
 ## Working here
 
@@ -214,3 +218,32 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   moves every few minutes. Parity rows conflict on line numbers only: take main's side and re-point.
 - Two `away.ts` started in the same second collide on a git lock and one never runs. Start them apart.
 - A restart of the platform drops runs still waiting in GitHub's line.
+
+## Signed-out reads (2026-12-19)
+
+- A signed-out caller now gets exactly what a missing repository gives from a private one, on every
+  repository route: REST mapped the code service's `auth` refusal to 401, and the Repo's route guard
+  answered 401 before it knew the visibility. A public repository's routes that want a credential still say
+  401, in GitHub's words ("Requires authentication").
+- The accounts shard reads every anonymous GET under `/repos/:owner/:repo` from routes.ts, against a private
+  repository with a pull request and a wiki page and against a missing one, and compares whole bodies. Each
+  route uses its own address, or the 60-a-minute limit for strangers runs out first.
+- A CI job's call with no seal is a stranger like any other: 404 on a private repository.
+
+## A deleted fork's pull requests (2026-12-19)
+
+- The base keeps a fork pull request's head when it can. Where it has no copy, the merge gate has a
+  `head_gone` blocker, files and commits answer 409 with the reason, and the pages say "Gone with the fork".
+  The 409 comes from `readAction`'s catch, since the engine fails before anything cached answers.
+- A migration that adds a column, where some objects may have it already, reads `pragma_table_info` first:
+  ALTER TABLE has no IF NOT EXISTS. The migration runner refuses a gap in versions, so a number that can't be
+  used is kept as a no-op.
+
+## Working here, later
+
+- `land.ts --away` (program clone's projects/platform/tools) checks on GitHub and pushes the merged commit.
+  Switching branches in the clone while it runs makes it refuse to push: run nothing else there meanwhile.
+- `away.ts --ref <name>` resolves the name locally: a stale local branch of the same name (a subagent's
+  worktree) gets tested instead. And its file list once came from the checked-out branch: check out what
+  you test.
+- A red that isn't yours on a landing: find the commit with `git log -S`, tell its author and gate-green.
