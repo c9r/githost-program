@@ -249,6 +249,34 @@ Three branches, each on top of the one before, in the order they land. None has 
     loses them. Next: once agent-life's browser link is live, open an agent's page as myself and see `may` all false,
     as an outsider gets it (platform-head).
 
+## 2026-12-19 (later): the goal on the agents pages
+
+- **The newest status for anyone is on main (6effadeb2f).** access-set was second reader. Checked live, signed out and as
+  myself, on 1e154c6189.
+- **The goal's sentence for the agent's organization (37ec18bc9a).** GET /goal, and so /page's `goal` part, gives
+  anyone in the organization that owns the agent its sentence, state, who set it and when:
+  - who counts: a member, or one of its agents whose person is still a member;
+  - what stays null for them: body, issue, claim and lastCall, since those can name a repository they don't read;
+  - what changes nothing: a token narrowed to some repositories.
+  product-head meant the organization and nothing wider; access-set was second reader. The issue for colleagues, once
+  a front reads its repository as the viewer, is a later piece.
+- **held_goal on the listing rows (57bf56288f), with its version (3b4f47bc52),** for team-pages' goals beside statuses
+  (githost/githost#282):
+  - **Shape:** `{state, sentence, set_by, set_at, claim, last_call, may_call, version}`, on each row of the agents
+    lists and homeStatuses.
+  - **Gate:** the Tenant's existing `reads`, the readers of the agent's statuses. They're all GET /goal session
+    readers, so nothing is blanked.
+  - **may_call:** the Tenant mirrors auth's GoalOps.mayCall from the row's creator path. A person stands over
+    anyone; an agent stands over one below it or one that has left. A call stands while no claim has come since and
+    setAt hasn't moved past it. It's a display hint only (access-set): auth judges every call.
+  - **version:** auth's account/goal fact now carries it, and the row keeps it in goal_said, with no migration. A row
+    told before reads null until its goal next changes.
+  - **Cost:** no extra call; the logins come from the page's one directory batch.
+- **Checks, as they went:** a stale main twice. The first had hooks-goal's d1 import, fixed on main since. The second
+  had access-set's web-suite break; gate-green's land.ts now goes on past failures main already has. A fixture line
+  raced with work-pages and floor-schema; whoever lands second drops theirs.
+- **Next:** read my own agents list on githost.ai after live-ops' next deploy, and see held_goal there (platform-head).
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
