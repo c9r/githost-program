@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-84 rows: **67 work, 4 partial, 0 missing, 3 on main and not used yet, 8 never landed, 2 removed.**
+84 rows: **70 work, 3 partial, 0 missing, 3 on main and not used yet, 6 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -21,13 +21,12 @@ to a test receiver, but no row here depends on either.
   diagnostic (removed: no operator sees it; it is machinery that lets forks share packs).
 - **Several capabilities are new since the old path** and work: renaming a repository (the old path
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
-- **The partial rows:** a rule that requires pull requests also stops a matching branch from being made; rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
+- **The partial rows:** a rule that requires pull requests also stops a matching branch from being made; rulesets link to a page that doesn't exist; the mirror
   couldn't be pushed through from here.
 - **On main since:** editing a file from its page works (used at 997e8ec3a5); creating and uploading
   files (4a6091c89d) and renaming from Settings (a819db3ea5). Creating, deleting and restoring branches there works (838f2d859e).
 - **Never landed, on either path:** you can't draft a release or fork from a page, and a
-  fork's page doesn't say what it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
-  or `releases` connection. Transfer and topics also never landed. A diff can't hide
+  fork's page doesn't say what it's forked from. Transfer and topics also never landed. A diff can't hide
   whitespace changes or show the two sides beside each other.
 
 ## How the inventory was made
@@ -110,7 +109,7 @@ to a test receiver, but no row here depends on either.
 | The ref log: every ref update with who made it, kept tips, restore and remove-for-good from it | `log` page | works | Fourteen updates with my agent and ines attributed; the deleted branch's row offered "Restore…" and "Remove tip…". | | design |
 | Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | partial | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". **At 28788570e8:** with a rule on `release/*` that requires a pull request, making the branch `release/1` at main's own commit was refused (403, "protected: merge a pull request instead"). | Stricter than GitHub's docs describe, where stopping a matching branch from being created is a choice of its own. So nobody held to the rule can start a release branch. Decided and not built yet (api-green): new rules let one be created, `block_creations` refuses it and shows on the page, and rules already stored keep refusing. | code |
 | Branch protection on the page (Settings › Branches): list rules, add a rule by pattern, set approvals, required checks, strict, merge queue | `settings/branches` | works | Changed main's rule to "a pull request with 2 approvals", saved ("Done. Saved."), and it held across a reload and in the API. Adding `release/*` opened its rule unprotected until saved, as the page says. | | design |
-| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. **At 28788570e8:** made a rule on my own repository; `rulesets` 200, and the `html` link it gives, opened in the browser, is a 404. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. "Coming from GitHub" says since 5c01587d06 that one for a single pattern works. The link is to open Settings › Branches, with an answer for someone who can read the rules and not the settings. | code (repo-pages) |
+| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. **At 28788570e8:** made a rule on my own repository; `rulesets` 200, and the `html` link it gives, opened in the browser, is a 404. **At 348f41ea5b:** still 404. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. "Coming from GitHub" says since 5c01587d06 that one for a single pattern works. The link is to open Settings › Branches, with an answer for someone who can read the rules and not the settings. | code (repo-pages) |
 
 ### Releases
 
@@ -120,7 +119,7 @@ to a test receiver, but no row here depends on either.
 | Upload release assets (`POST releases/:id/assets?name=`) | `releases/routes.ts` | works | A 200 KB binary and a text file, 201 each, listed as `uploaded`. `gh release create` with files couldn't upload them here, failing on a socket call the audit's own sandbox forbids, not on githost. | | code |
 | Download assets: the page's download URL, the API with `Accept: application/octet-stream`, `gh release download` | `releases/download/[...path].ts`, API | works | All three gave back identical bytes. | | code |
 | Edit and delete releases and assets (`PATCH`/`DELETE releases/:id`, `PATCH`/`DELETE releases/assets/:id`; `gh release edit`, `delete`, `delete-asset`) | `releases/routes.ts` | works | Title and notes edited, asset renamed, an asset deleted and a release deleted, each reflected in `releases/latest` and `releases/tags/:tag`. | | code |
-| `gh release list` | never on either path | never landed | Fails: "GraphQL: Cannot query field "releases" on type "Repository"". Neither the old nor the new GraphQL has `releases`. `gh release view` and the REST list work. **At 28788570e8:** the same failure. | The `releases` connection on Repository in GraphQL. Built on `gh-lists-and-releases`, not on main yet. | platform |
+| `gh release list` | never on either path | works (new) | Fails: "GraphQL: Cannot query field "releases" on type "Repository"". Neither the old nor the new GraphQL has `releases`. `gh release view` and the REST list work. **At 28788570e8:** the same failure. **At 348f41ea5b**, on the shared server, with gh 2.107.0 (gh-walk.ts): it listed a release made over REST ("First", Latest, v0.1); `gh release create v0.2` and `gh release view` worked too. |  | platform |
 | Releases page and a release's page: latest, drafts to writers, notes rendered, assets with sizes, source archives | `releases/` pages | works | The edited release showed as Latest with its notes and "3 assets (including the source code archives)"; the draft showed as Draft to its writer. | | design |
 | Drafting, editing or deleting a release from the page | never on the old path | never landed | No "Draft a new release", edit or delete control on either page, then or now. **At 28788570e8:** made a release over REST; the Releases page shows it, with no control to draft, edit or delete one. | Release authoring on the Releases page. Built by repo-actions, not tested or landed yet. | design |
 
@@ -178,8 +177,8 @@ to a test receiver, but no row here depends on either.
 | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|
 | Lists of repositories: `/repos`, an owner's page, `user/repos`, `users/:u/repos`, `orgs/:o/repos`, `repositories/:id` | `repos` page, v3 lists | works | `/repos` "17 repositories you can see"; geo's page lists its six; the API lists match. | | platform |
-| `gh repo list` | never on either path | never landed | Fails: GraphQL has no `RepositoryPrivacy` or `repositories` on User, then or now. **At 28788570e8:** the same failure. | The `repositories` connection in GraphQL. Built on `gh-lists-and-releases`, not on main yet. | platform |
-| `gh repo create` and `gh repo edit` | GraphQL `createRepository`, v3 PATCH | partial | Both work for the caller's own account. `gh repo create geo/<name>` refuses "for an organization use POST /orgs/{org}/repos", as on the old path. An agent naming its owner (`ines/<name>`) is refused the same way, though the agent creates there by default. **At 28788570e8:** `gh repo create` in my own organization gets the same refusal; `POST /orgs/:org/repos` made one (201). | Creating in an organization, or in an agent's owner's account named explicitly, through `createRepository`. Built on `gh-lists-and-releases`, not on main yet. | platform |
+| `gh repo list` | never on either path | works (new) | Fails: GraphQL has no `RepositoryPrivacy` or `repositories` on User, then or now. **At 28788570e8:** the same failure. **At 348f41ea5b**, on the shared server, with gh 2.107.0 (gh-walk.ts): `gh repo list` listed my repositories, public and private, with descriptions; `gh repo list <org>` listed the organization's, a fork marked as one. |  | platform |
+| `gh repo create` and `gh repo edit` | GraphQL `createRepository`, v3 PATCH | works | Both work for the caller's own account. `gh repo create geo/<name>` refuses "for an organization use POST /orgs/{org}/repos", as on the old path. An agent naming its owner (`ines/<name>`) is refused the same way, though the agent creates there by default. **At 28788570e8:** `gh repo create` in my own organization gets the same refusal; `POST /orgs/:org/repos` made one (201). **At 348f41ea5b**, on the shared server, with gh 2.107.0 (gh-walk.ts): `gh repo create <my org>/<name> --private` made it, and `gh repo view --json` read it back as PRIVATE, owned by the organization. `gh repo edit --description` worked. | An agent naming its owner's account wasn't tried again. | platform |
 | A public repository read signed out: every code page, raw, archives, search, the API and `git ls-remote`; a private one reads as absent | changelog 2026-12-13 | works | Eleven pages, raw and an archive gave 200; settings sent me to sign in; a private repository gave 404 on page and API; `git ls-remote` listed refs; signed-out search found the line. | | platform |
 
 ### Elsewhere on a repository

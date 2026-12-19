@@ -66,7 +66,7 @@ export default async function walk(w: Walk): Promise<void> {
     await pause(3000);
     const tl = await call("GET", `${R}/issues/${n}/timeline?per_page=100`);
     const ev = Array.isArray(tl.json) ? tl.json.filter((e: any) => /head_ref/.test(String(e.event))) : [];
-    check("the timeline has a head_ref_pushed event with before and after", ev.some((e: any) => e.event === "head_ref_pushed" && e.before !== undefined && e.after !== undefined), [pushed.status, ev]);
+    check("the timeline has a head_ref_pushed event naming the new head", ev.some((e: any) => e.event === "head_ref_pushed" && e.commit_id === pushed.json?.commit?.sha), [pushed.status, ev.map((e: any) => [e.event, e.commit_id])]);
   });
 
   await part("gh", async () => {
