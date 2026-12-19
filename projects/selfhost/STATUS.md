@@ -32,8 +32,8 @@ break, with more care where it touches stored data; full runs happen on main.
   approved by transcript-guard and selfhost-lead; its full suites run again after the rebase. A Project keeps its number and
   comes back private. Its collaborators come back by login, and its default role as it was. An item whose repository isn't
   back stays hidden from everyone and gets 2^40 + its old repository id, so it can never match another repository. Issue
-  and pull request text is never exported, only drafts'. Review's one gap, a commit whose answer is lost, is being fixed
-  as the branch is rebased on the wiki restore. An owner's last Project number isn't kept yet, so the number of a deleted
+  and pull request text is never exported, only drafts'. A commit whose answer is lost is sent
+  again. An owner's last Project number isn't kept yet, so the number of a deleted
   newest Project can be given out again; that comes with statuses.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
   read back before it counts, a run every 6 h. An interrupted run can't count as good (read in the code at fda2bceae0).
@@ -65,8 +65,7 @@ break, with more care where it touches stored data; full runs happen on main.
   real terminal), and with a check repository set, a deploy pushes to it before and after and says what to do if that
   fails (not yet used in a real deploy; githost.ai needs a scratch repository for it). Nothing about backups holds up
   the wiki or Projects.
-- **Recording githost.ai's deploys on githost (githost#268):** built, on feat/268-deploys-recorded, landing when its suite
-  passes. It records nothing until the account that deploys may write deployments, which is a person's to grant. Until
+- **Recording githost.ai's deploys on githost (githost#268):** on main at 26fd7dd4ef, not used yet. It records nothing until the account that deploys may write deployments, which is a person's to grant. Until
   then, sign-in is checked by hand after each deploy. First, outside-watch is finding out what an automatic rollback would
   do after a migration that can't be undone, because old code on changed data could be worse than the fault.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
