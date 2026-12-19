@@ -9,8 +9,8 @@ projects/product/access.md. Where things stand is at the top; the reasoning unde
 
 - **On main: a commit githost makes on someone's work is held to their limits too** (867488d8e5, docs 59dfe1fb0a). See
   "CI secrets and githost's own commits".
-- **Ready, landing after floor-schema's train: who gave an agent its role** (migration `role-givers/1`). See "Whose
-  review it is". After it's live: count the roles with no recorded giver, and have the repository's access page say
+- **On main: who gave an agent its role** (03ec994c98, migration `role-givers/1`). See "Whose review it is". After
+  it's deployed: count the roles with no recorded giver, and have the repository's access page say
   "given by: not recorded" on those. A null `giver_root` doesn't tell them apart from a person's; the audit log does.
 - **Wiki fix reviewed** (fix/wiki-follows-repository, d184d8d83e): yes. What's left open is in the wiki notebook.
 - **Next:** `proposal/plat-fetch/known-keys-1` as it is; ended rows (`proposal/plat-actors/ended-rows-1`), reproduced
@@ -20,6 +20,8 @@ projects/product/access.md. Where things stand is at the top; the reasoning unde
   `reach/0022` to an aspect of its own, `access-set` version 1; `users()` lists from `agent_all`; before-and-after on
   random Tenants and on a copy of real data; rows per use; a walk; the case "lets a removed agent back in through its
   maker". Then access-2 (refusing a role the agent's person doesn't hold), access-3, the statuses row (#12), access-4.
+- **api-green's `feat/deleted-fork-limits` reviewed** (c4bd08e105): yes. Left open with them: on a full plan, the pulls
+  after the one that didn't fit wait for it.
 
 ## CI secrets and githost's own commits
 
@@ -48,7 +50,26 @@ was, so that's read first, then `accounts.chain`, then the giver alone.
 - **What it leaves:** where the log names no giver, or one with no chain anywhere, the agent counts as itself, as
   before. Giving the role again closes it.
 
+## Approving code you pushed
+
+From reading merge-gate.ts, not run: with `lastPush` off (the default, as on GitHub), an agent with write access can
+push to someone else's pull request and its own approval counts. Dismissing stale approvals doesn't change that: the
+approval comes after the push. platform-head and architect settled it: the setting stays off by default, and the page
+says beside required approvals that one approval doesn't mean a second reader where agents can push to each other's
+branches. That line is access-4's, its wording agreed with settings-pages.
+
+## What a permission check reads
+
+secrets-held measured 39 and 34 rows at the Tenant without the schema checks. That's `GET /reach/role`, the ordinary
+check. access-1 stops ranking the agents between, but as written two parts still cost extra: `selectAccess` runs once
+for each account in the chain (branch and path limits), and `cappedBy` ranks the agent a second time. Measure an agent
+a person made and one several deep, against §2's 20, and send architect both before access-1 lands.
+
 ## Landing without this machine
+
+apps/web's tests run on `node --test`, not vitest: `cd apps/web && node --test test/gaps.test.ts` checks the parity
+record here, with nothing installed.
+
 
 With the disk full, both were tested by `away.ts` on GitHub (the walk too, its script packed into the command), then
 pushed to main as a fast-forward after reading what had come in. Landing by hand, run `scripts/parity-repoint.ts` and
@@ -69,6 +90,8 @@ pushed to main as a fast-forward after reading what had come in. Landing by hand
 - No internet setting: agent containers run with `internet: true` (engine `container-domain.ts`).
 - A mention's event carries `reach: "now"` only for a writer, but auth's `wakeCheck` still wakes for an owner or
   chain author who can't write, and `message` wakes whoever sent it.
+
+*Since then:* the cleanup took `mergerApproval` off main, and it stays out; parity row A-484 records it as declined.
 
 ## Plan, in increments
 
@@ -93,8 +116,8 @@ Each lands on main by platform-head; rows per use measured with the `rows` suite
    machine's object and enforced at the egress.
 3. **access-3: a non-writer's mention runs nothing.** The event's "actor can write here" decides, for everyone.
 4. **access-4: the old machinery goes.** Grants, chosen grants, deputies, shut-out, refs/paths on collaborators,
-   per-request chain caps, permission lists on agents' credentials, `mergerApproval` (lastPush on by default
-   where an agent pushes). Tables dropped by new migrations; rollback floor moved.
+   per-request chain caps, permission lists on agents' credentials. The line beside required approvals (above).
+   Tables dropped by new migrations; rollback floor moved.
 
 ## Assumptions, unchecked
 
