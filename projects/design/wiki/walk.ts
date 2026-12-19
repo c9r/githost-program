@@ -212,12 +212,24 @@ for (const theme of ["light", "dark"] as const)
       await page.getByRole("button", { name: "Delete page" }).click();
       await page.waitForURL(/deleted=1/, T);
       await shot("27-deleted");
+      // Come back to later: its old address says where it went, and Recent edits opens the edit that can be undone.
+      await page.goto(`${wiki}/${slug(to)}`);
+      must((await page.locator("main").innerText()).includes("isn't here any more"), `${v} a deleted page's address says it's gone`);
+      await shot("37-gone");
+      await page.getByRole("link", { name: "See its history" }).click();
+      await page.waitForURL(/_history\?file=/, T);
+      must((await page.locator(".wk-edit").count()) > 1, `${v} and leads to its history`);
+      await page.goto(`${wiki}/_history`);
+      await page.locator(".wk-msg", { hasText: `Rename ` }).first().click();
+      await page.waitForURL(/\/wiki\/[^/_]+\/_compare\//, T);
+      must((await page.locator("main").innerText()).includes("renamed"), `${v} a rename opens from Recent edits as its page's`);
+      await page.goto(`${wiki}/_history`);
       await page.locator(".wk-msg").first().click();
       await page.getByRole("button", { name: "Bring this page back" }).waitFor();
       await shot("28-the-deletion");
       await page.getByRole("button", { name: "Bring this page back" }).click();
       await page.waitForURL(/undone=1$/, T);
-      must((await page.locator("main").innerText()).includes("At dusk."), `${v} deleted, then brought back from its history`);
+      must((await page.locator("main").innerText()).includes("At dusk."), `${v} deleted, then brought back from Recent edits`);
       await shot("29-brought-back");
       await page.goto(`${wiki}/_Sidebar/_edit`);
       must((await body(page).inputValue()).includes("[["), `${v} the sidebar opens in the editor`);
@@ -229,7 +241,7 @@ for (const theme of ["light", "dark"] as const)
       await page.keyboard.press("Enter");
       await page.waitForURL(/\/search\?.*type=wiki/, T);
       for (let i = 0; i < 40 && (await page.locator(".sr-hit").count()) === 0; i++) { if (i === 0) await shot("33-search-first"); await page.waitForTimeout(1000); await page.reload(); }
-      must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar"), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
+      must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar") && !/\*\*|\]\(|\[\[/.test(await page.locator(".sr-sheet").innerText()), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
       await shot("34-search");
       await page.locator(".sr-hit h3 a").first().click();
       await page.waitForURL(/\/wiki\/./, T);
