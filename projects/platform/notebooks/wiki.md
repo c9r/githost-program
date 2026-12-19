@@ -128,9 +128,17 @@ restore-proof and the first visibility walk on a running githost each found it.
 The telling stays, queued and droppable, for a wiki nobody asks. A direct PATCH, DELETE or transfer of a
 wiki is 422. The beacon is purged for both by the repository.
 
-**What it costs.** One more call per wiki request, and 593 rows read in the repository's object, about what
-any route there costs before its own work. +113 over 24 more pushes, issues and saves, all from the queue
-scans. The time it adds isn't measured yet.
+**What it costs.** One more call per wiki request, reading 24 rows in the repository's object (593 before the
+once-a-wake schema check). In time, before and after on a GitHub machine each, signed in, medians:
+
+| Read | Before | After | The repository's own, before and after |
+|---|--:|--:|--:|
+| A wiki page on the web | 15.0 ms | 20.7 ms | 9.2, 10.7 ms |
+| The wiki over REST | 5.2 ms | 6.8 ms | 5.1, 6.0 ms |
+
+The second machine was about 1 ms slower on pages nothing changed for, so a call adds about 1 ms and a page,
+which makes several, 4 to 5 ms. 23 reads of each web page, 125 over REST; the objects were all on one machine,
+so production's distance between two objects isn't in this.
 
 **Checked:** apps/repo/test/wiki-follows.test.ts (real objects and triggers), and wiki-pages' check of
 owner, role, team, member and stranger on a running githost: 35 failures before, and after only the 4 below.
