@@ -238,3 +238,55 @@ main looks at every type, and finds those that do.
 
 `away.ts` keeps the place of an ask stopped while in line, for an hour, and nobody waits behind it meanwhile. Not yet
 seen across a real restart.
+
+## GitHub's machines: what 20 at once means (2026-12-18, evening)
+
+From 1,774 jobs on githostai/githost over 6.2 hours (the Actions API's job list, each job's start and end):
+- A job waited at GitHub for a median 1.1 min, 9 min at the 90th percentile.
+- Linux machines busy at once: 15 or more 84% of the time, 20 or more 20%, a peak of 36 (a
+  sample's jobs overlap their neighbors', so the peak overcounts a little).
+- 113 machine-hours. By kind: one-off commands 49%, whole packages by hand 22%, gate parts 19%,
+  walls 9%, check.ts 1%.
+
+The ceiling isn't GitHub's capacity. githostai is on GitHub's Free plan, which runs 20 jobs at once
+on standard runners (Team: 60, at $4 a seat a month; macOS 5 on both). Extra jobs queue. Sent to
+lead for the owner, since buying it is billed. What we did meanwhile: away.ts warns when a command
+runs a whole package, and the API suite runs in three shards (23 min to about 14).
+
+## PageLimiter (on main at 82b2d51634)
+
+Signed-out page views moved from AnonLimiter (60 a minute an address) to PageLimiter (600), so
+readers behind one address (a phone network, an office) aren't turned away; architect's design,
+projects/architecture/MECHANISMS.md "Per-address limits". Archives and release downloads stay on
+AnonLimiter: they're bytes a script fetches. Each refusal logs `web limited: limiter=… route=… rid=…`.
+web's addressKey is lib/client-ip's now.
+
+- selfhost-system.ts's limiter offsets now run 0 to 7, so instances in one account need bases
+  8 apart: githost.ai 3001, try 3101, run 3201 (selfhost's container-deploy.md) are clear.
+- The web suite's limit check sends 1,300 views to a repository that isn't there (charged as any
+  repository's page, and quick). Fixed one-minute windows mean 1,200 could straddle a boundary.
+- The suite itself was being refused: all its browsers came from one address. Each browser is now a
+  visitor at an address of its own (2001:db8:a0NN::1).
+
+A mistake worth not repeating: resolving a rebase conflict with `git checkout --theirs` takes the
+whole file from one side, dropping main's other changes to it. For tests/parity/authority.ts, take
+main's file, reapply the edit, and run scripts/parity-repoint.ts.
+
+## A failed suite's group names its tests (on main at 82b2d51634)
+
+pack-upkeep found that gate.ts's tell() kept only `FAIL` and `not ok` lines, which under node
+--test (✖) and vitest (×) were only check.ts's per-package summary, so finding the failing test took
+a second machine. Each ✖ or × failure now comes with the 8 lines after it, at most 300 lines.
+
+Don't import scripts/gate.ts to test a function from it: it runs the gate on import.
+
+## githost CI trial on githost.ai (started 2026-12-18, 23:30 Pacific)
+
+plat-md's notebook (own-ci.md) has the groundwork: suites.yml runs there on push to main, its
+measurements (warm test:system about 27 min on standard-2, 1 vCPU) and the gaps found. onhost.ts
+dispatches suites.yml there. It reads the origin from `git remote get-url origin`, which here is the
+program's server, so I ran a copy taking ONHOST_ORIGIN and pushing to that URL, with the githost.ai
+credential's gitconfig included through GIT_CONFIG_COUNT.
+
+First run: the TypeScript checks at githost.ai's main (de6f22b746), one job each: `pnpm typecheck`,
+and `pnpm --filter @githost/<web|auth|repo|mcp> test`. Results below when they're in.
