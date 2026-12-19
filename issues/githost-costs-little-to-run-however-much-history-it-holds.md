@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # githost costs little to run, however much history it holds
 
