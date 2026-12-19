@@ -264,3 +264,36 @@ people install already joins the one way.
 tests/parity, tests/web, scripts/seed-*). They move in that change to a signed-in session, as the web page registers. That
 means claim.ts's session, its `githostSession` cookie or its raw token as the bearer, never the `ownToken` made from it, which
 is a bare token and will be refused (access-set, platform-head). CI's runners and agents' containers don't use that path.
+
+## 2026-12-19: a removed computer's queue, the name freed, and `leave` built
+
+**On githost main:**
+
+- **A removed computer gets nothing more from its queue** (merged as dfd46127c2). The queue hands a removed runner
+  no jobs and refuses its socket. auth queues the queue's close in the same transaction as the removal, and retries it
+  until the queue has it, for a removal by the owner and for one by the computer itself. access-set read both paths.
+  It landed by fast-forward on its own checks. The other failures were main's: four web tests, which access-set has
+  since fixed, and a project route on main that doesn't declare its rows.
+- **crates/runner is `githost-job-runner`** (0775b1932d), which frees `githost-runner` for the program people install.
+  The first check failed because scripts/build.ts matched the binary by its old name. The second failed on one
+  unformatted test file. Unchanged on purpose: the retired Container's name, and the label inside each job's door
+  secret (changing it would change every running job's secret as it deploys).
+
+**`leave`, as built** (branch feat/githostd-leave, not landed yet):
+
+- `run` and `leave` hold a lock on `<home>/githostd.lock`, so `leave` refuses while githostd runs there.
+- **Each session is ended as a stop ends it** (`Runner::end`, cause `canceled`). Then one report tells githost that each
+  ended "its computer left githost", including the sessions githost lists that aren't on the computer.
+  - **Gap:** a report's ended entry carries only `why`, so githost's session doesn't list the ended branches that `leave`
+    pushed. `leave` prints them. Carrying `kept` in a report would be a change to the queue's parser (platform).
+- Work it can't save stops `leave` before anything is removed, and leaves the computer joined.
+- Then `DELETE /api/runner` (204; 401 reads as "already off"), then the trust entry (only `hasTrustDialogAccepted`,
+  Claude Code's other keys stay), `runner-token`, `config.json`, `state.json` and `sessions/`. The agents' folders stay,
+  and so does `records.jsonl` (the log).
+- `--without-saving` only stops the sessions (`claude stop`, the sweep), and goes on when githost can't be reached. It
+  then says githost still lists the computer and where to remove it.
+- Words reviewed by design-chief; their three changes are in.
+- **The walk against a served githost** (tests/runner/githostd.ts) now ends with it: refused beside `run`, then the
+  session ended with its work on its ended branch, `removed_by: "self"`, and the credential, socket and a new start
+  all refused. From outside, the socket's refusal is the credential's 401 at the edge. The queue's own refusal is covered
+  by repo's tests.
