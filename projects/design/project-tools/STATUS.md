@@ -24,14 +24,21 @@ over the Domain routes I add.
   renamed. "No <field>" is grey, and a public Project's Insights opens to visitors.
 - **P27:** Make a copy, and templates.
 
-**Landing (`fix/workflow-notes`), design-chief's notes:**
-- a Status chosen saves at once, and the notice says "Item closed is on and sets Done.";
-- a card's notice stands above its card;
-- auto-archive's restore is said plainly;
-- options and iterations give item counts only once some item has a value;
-- New field's kinds have their descriptions on their own line, and its date box is styled.
+Design-chief's notes on workflows and New field (`fix/workflow-notes`) are on main.
 
-**Next: the burn-up chart (githost/program#480).** Plan below.
+**Landing: the burn-up (githost/program#480), in two pieces.**
+- `feat/480-burn-up-states` (the Domain half): migration 0017's `item_states (item_id, at, state,
+  was)`, written in projects-sql.ts insertItem, convertItem and setFacts (only on a change of state)
+  and dropped by deleteItem; the past seeded from each item's add and closedAt, with
+  `project.states_from` saying when full history began. GET /insights/burnup (?range=2w|1m|3m|max,
+  ?filter) walks back from each item's state now through the changes after the range's start
+  (projects-burnup.ts). Domain test: "draws GitHub's burn-up from each item's kept history".
+- `feat/480-burn-up-chart` (on top of it): Insights opens on Burn up (a URL naming a chart, or
+  `?chart=status`, draws that one), BurnupChart.astro and ProjectBurnup.astro, the side list shared
+  (InsightsSide.astro), tests/web updated.
+- Walk: `walk/burn-up` (never merged) backdates item_states in the served system's SQLite
+  (GITHOST_STATE_DIR) so the picture has months of history; it also takes New field at both widths
+  in both schemes, which design-chief asked for.
 
 **How it's been used:** walk scripts in `$TMPDIR/pt/*.ts` (walk.ts, fields-walk.ts, switch-walk.ts)
 are copied to tests/system/project-tools-walk.ts on a branch that is never merged, and run with
@@ -39,25 +46,24 @@ away.ts. They always exit 1, so the log, which holds the pictures as SHOT lines,
 design-chief go on an orphan `shots/project-tools` branch of this repository, which is deleted once
 they've been seen.
 
-## The burn-up chart: plan
+## The burn-up: how it works
 
-GitHub's default Insights chart, "Burn up", plots items over time by their issue state: Open,
-Completed (closed as completed, or merged), Not planned, and Closed pull requests. It does not use
-Status. Archived and deleted items are left out, and a filter applies.
-
-- **History has to start being kept.** The Project's audit (projects-audit.ts) holds only roles, not
-  item changes. New table `item_states (item_id, at, state)`, with a row whenever an item is added or
-  its state changes (add, PUT /items/facts, convert, copy). Deleting an item drops its rows.
-- **Seeding the past:** the migration seeds each item's rows from what's known: open at `created_at`,
-  and its closed state at the facts' `closedAt`. A reopen-and-close before the migration is lost, and
-  the chart says where its full history starts.
-- **Reading:** the same read as `insights()`: live items, the reader's readable repositories, and the
-  chart's filter. Then one sweep of those items' rows gives one point a day (a week, past about 120
-  days). It makes no subrequest but the Tenant's one. Its rows need a declared bound too: the open
-  items' copy is capped (MAX_COPIED_ITEMS), and the states read are bounded by those items' changes.
-- **Page:** Insights opens on "Burn up" (a stacked area of the four states), with 2 weeks, 1 month,
-  3 months or max, a filter, a legend, a table view, and how many were left out. Saved charts with
-  Time on X come later.
+- **GitHub's definition:** items by issue state over time, Open, Completed (closed as completed, or
+  merged), Not planned (or duplicate), and Closed (a pull request closed unmerged); never Status.
+  Archived and deleted items are left out on every day; a filter applies to what items are now. A
+  draft is open.
+- **Why `was` on each row:** the read takes only the changes after the range's start, newest first,
+  and undoes them from each item's state now. Without the state each change left, the state at the
+  start would need every item's whole history.
+- **Rows:** at most MAX_STATE_ROWS = 5,000 changes, one entry each of the covering index
+  `item_states_at (at DESC, state, was)`; declared 5,200 read. Past it the chart starts at the oldest
+  change read (`cut`) and says so. The open items' copy is the same kept copy insights() reads.
+- **Colors** (dataviz validator, both schemes, stack order): completed purple, not planned aqua,
+  closed red, open blue. GitHub's grey for not planned fails the chroma floor.
+- **Not done:** "Max" starts from the oldest item's add as the item copy has it, so a Project
+  restored with older history starts later than that history. Saved charts with Time on X come
+  after this. A Project past MAX_COPIED_ITEMS open items answers 422, which the Insights page doesn't
+  yet say in words (the current charts have the same gap).
 
 ## Decisions
 
