@@ -38,6 +38,11 @@ as plain choices that stay with an empty list, the Repository field suggesting a
 through projects-api's `ProjectsClient.contains` (2d7fe48de4; the page makes 6 subrequests). design-chief counts
 "Add item from a repository" done; its parity row is with parity-audit. Known gap: an issue from another account's
 repository isn't shown as already added (githost/githost#88); re-adding it returns the existing item.
+The chooser and the `#` picker ask the repository before answering, so one the reader can't read answers as a missing
+one, and the batch add's refusal is the same for both (89092db493, live on githost.ai; lib/projects/readable-repo.ts).
+Before merging a page change: merge main, then run the page's named web checks on GitHub
+(`WEB_ONLY='projects v2' node scripts/gate.ts --only web`), since the change gate doesn't run tests/web; merge with
+project/platform's `land.ts --away` while the load is high.
 
 ## Written, not on main
 

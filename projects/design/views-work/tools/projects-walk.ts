@@ -678,6 +678,16 @@ try {
     if ((await confirm.count()) > 0) { await confirm.first().click(); await page.waitForTimeout(1500); }
     await page.goto(BASE + main.path + "/settings");
     check("its owner makes it public", (await page.locator("main").innerText()).includes("This Project is public"));
+    // A private repository someone can't read answers as a missing one, on the chooser and the # picker.
+    await api("POST", "/user/repos", { name: "ledger", private: true });
+    const said: string[] = [];
+    for (const repo of ["rhea/ledger", "rhea/no-such-x"]) {
+      const r = await closed.page.goto(`${BASE}${main.path}/views/1/add?repo=${encodeURIComponent(repo)}&q=manifest`);
+      said.push(`${String(r?.status())} ${(await closed.page.locator("main").innerText()).replace(repo, "<repo>").replace(/\s+/g, " ")}`);
+      const pick = await closed.page.evaluate(async (t) => (await fetch(`/-/read/pick?text=${encodeURIComponent(t)}`)).text(), `${repo}#manifest`);
+      said.push(pick.replace(repo, "<repo>"));
+    }
+    check("a private repository the reader can't see answers as a missing one", said[0] === said[2] && said[1] === said[3] && /no repository <repo> you can read/.test(said[0] ?? ""), said);
     const p = closed.page;
     const CONTROLS = "button[popovertarget=vt-new], details[data-pj-add], .pj-move-b, .pj-set, [data-bar][data-edit], .rm-newfield, .rm-unset-f, button[popovertarget=vt-rename], form.rm-pop-in button";
     await page.goto(BASE + main.path + "/views/1");
