@@ -33,27 +33,39 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Next onto main
-**The wiki is on main** (5ab708221e). githost.ai's next deploy is **9065fe39f1** (or 7d87607ca1, which also backs wikis up): the wiki, the front page's fixes, why a
-run was canceled, and the agents' listing rows, with 12 migrations that drop nothing. live-ops has asked for it
-(notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there. After it, githost.ai
-is deployed from main, so a fix lands when it's tested and goes out with the next pick.
+**githost.ai's next deploy is 0fa2519e1f:** the wiki with its backups, the fix that makes a wiki ask its repository who may
+read it on every request, the front page's fixes, why a run was canceled, and the agents' listing rows. Its migrations drop
+nothing. live-ops has asked for it (notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there.
+
+**The deploy after it** is main just before the train, so the train can be rolled back by itself. It has Home's reads, three
+renamed stop causes (702dcb7b1d), the Inbox, CI secrets and scanner fixes, and two that still have to land: the approval fix
+(`fix/role-givers`, access-set) and the wiki fix. It must never go out without the wiki fix. gate-green runs every suite
+on that commit first.
 
 Then, in this order:
-- **The rest of Projects** (`project-views-api`, projects-api and views-work): the deploy after.
-- **The train** (floor-schema): settings' audit log, agent ids and the branches waiting behind it. Ready; lands first.
-- **Storage changes an older version can't read back**, right after the train: floor-queue's queue change, then
-  events-log's event log with webhooks.
+- **The train** (floor-schema): settings' audit log, agent ids and the branches waiting behind it. Every repo, auth, api,
+  mcp and web suite passes on it.
+- **Waiting for the train,** in whatever order they're green: transcript-guard's leak fixes, projects-api's
+  `project-views-api` (the rest of Projects, with views-work), push protection (push-scan), who may start an agent's turn
+  (delivery), one table of causes (agent-life), Update branch and limits on deleted forks (api-green).
+- **A wiki goes where its repository goes** (wiki-platform): deleted, restored and purged with it. Until then, as the code
+  reads, a deleted repository's wiki stays stored, keeps its name, and makes every later backup count as failed. Nobody
+  is told about the wiki until this is live.
+- **Storage changes an older version can't read back:** floor-queue's queue change, then events-log's event log with
+  webhooks.
 - **The wiki's rows:** saving a page reads 832, listing pages 680, making a wiki 635. Measured again after floor-queue's
   change; what's left is wiki-platform's.
-- **Update branch:** api-green's API, then work-pages' button.
+- **Update branch's button:** work-pages, once the API is on main.
 - **Deployments:** parity-land has the API and migration, projects-list the pages, selfhost-lead the record of our own
   deploys. Branch: feat/deployments-whole-commit-id.
 - **Codespaces** (codespaces): an agent's start reading its repository's devcontainer.json has passed a walk with a real
   container; the API follows.
-- **Home** (agents-routes): the agents' listing rows are on main (b98e6a1fc7); next, agents retired
-  before their owner recorded it leave the list, then Home's own reads.
-- **An agent's life** (agent-life): retirement is on main (76dc447f08); the goal's record, then run transitions.
+- **Home** (agents-routes): what stopped agents and what they spent is on main (ce17401d4a); listing the agents one made is next.
+- **An agent's life** (agent-life): retirement and the goal's record are on main; the goal on the listing row, then run transitions.
 - **A repository's Agents tab** is machine-page's and browser editing repo-actions', both design's.
+- **A monthly limit on what cloud machines cost,** for each account that pays (requirements.md §3): after the wiki, Projects
+  and the agents page. Platform builds it, and runner-lead has githostd's side. An agent under Remote Control stops at the
+  limit too, with its person told outside the app, and a turn that runs past the limit needs a bound.
 - **Old branches** (parity-audit's research/parity/unlanded/): each row worth landing is with the worker who owns its code.
 
 A migration that only changes another aspect's table gets an aspect of its own, starting at 1, listed after that aspect in
