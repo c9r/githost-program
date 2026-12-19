@@ -185,6 +185,14 @@ took the reclaim message while the test was driving the queue by hand. The test 
 
 Landed on githost main as 0990915469 (platform-head, 2026-12-18), as one commit.
 
+**Walked on main (2026-12-18, at e2e8bc43d9, on a GitHub machine).** A password file pushed to a public repository, then forced
+away, with a branch pushed and deleted right after. It was in a hidden pack about 2 s after the last push. The later pushes
+had marked the packs again, so one more scan ran, and nothing was due after 64 s. A stranger's clone passed fsck without the
+secret commit.
+
+Walks run well on GitHub's machines when this one is short of disk: put the script on a throwaway commit (`git commit-tree`
+on the commit to walk) and pass it to away.ts with `--ref`.
+
 ## Step 2b: the roots log (2026-12-18, not landed yet)
 
 Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
@@ -238,7 +246,19 @@ settles 512 rows a transaction, and nothing folds or starts a job until it's don
 rows written in one (30,884 before); the step that stores the list reads 105,944.
 
 **Backup (2026-12-18).** The backup check failed twice on 2b ("table acts: 4 rows read, the snapshot has 5"). It passes on
-GitHub at 7784328284, which has main's own fix for a table's row 0 merged in. Local restores and the walk are still to do.
+GitHub at 7784328284, which has main's own fix for a table's row 0 merged in. Local restores are still to do.
+
+**Walked as a deploy meets it (2026-12-18, on a GitHub machine).** Main's code took a public repository with 2,500 branches, a
+pull request, a commit forced away and a branch deleted, then stopped. 2b's code started on the same data.
+- Every branch was listed and the pull request was open. The first push after the upgrade took 107 ms; ten later ones 77–90 ms.
+- The scan main had left running was refused once ("the engine doesn't know the job: it restarted") and started again by itself.
+- A secret pushed and forced away after the upgrade was in a hidden pack within 7 s, and everything was settled after 68 s.
+- A stranger's clone passed fsck and held neither that secret nor the commit forced away before the upgrade.
+- Read from the database at the end: 2,504 roots kept, the full list stored, and 20 changes not folded yet (the ten last pushes,
+  two each).
+
+Main's newer restore code (a restore remakes what one aspect changes in another's table) fits 2b: each trigger is made by the
+aspect that owns its table, and the log is an aspect of its own.
 
 Next after 2b, agreed with architect: the delta as its own R2 object, in the full list's order, paged out of
 `pack_roots_delta`, so the engine merges two streams and holds neither. The bound can then stay at an eighth of the roots
