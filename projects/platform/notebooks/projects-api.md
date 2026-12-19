@@ -167,3 +167,40 @@ Tenant call, but a role change should show on the next request.
 
 - I assumed that `getAuthClaims` opens the inner seal's claims with the same stopped-principal rules
   for S(mcp, projects) as for the other S(mcp, …) purposes.
+
+## 2026-12-18: a Project keeps no copy of an issue's text (main 130724550f)
+
+A Project keeps what it sorts, filters and draws a card by (title, state, labels and the like), and
+never an issue's or pull request's text. A copy goes on saying what has since been edited out, and it
+would be judged by who reads the Project when it should be judged by who reads the repository. A draft's
+text lives only in its Project, so it stays.
+
+- **Where the text comes from:** the Project's `GET /items/texts?items=` asks each repository once, as the
+  caller (`GET /issues/texts?numbers=`). Issues and pull requests are judged apart, each by its own
+  permission: judging both by issues:read would have shown a pull request's text to a token without
+  Pull requests.
+- **The bound:** at most 20 repositories a call. A page that will need texts (`texts=1`) ends before it
+  holds items of more than 20, so the next page carries on from there. REST items cost 3 calls, adding 4.
+- **Text that can't be read** is null in REST and an error on the field in GraphQL, never "".
+- **Migration projects/0007** took 3.3 to 5.6 s for 50,000 items in SQLite on a Mac, not in an object.
+
+Copies of issue words elsewhere, as read on this date:
+
+- **Stale, being fixed:** the sentence a mention quotes (next), and unread notifications (delivery's).
+- **Stale, can wait:** a card's parent title, and label and milestone descriptions.
+- **Follow an edit already:** search, the organization's lists, the feed's opening words.
+- **Kept on purpose:** edit history, a title in an event, the webhook delivery log.
+
+## 2026-12-18: what an unanswered save may have done
+
+A write whose answer is lost may have landed. So Try again is offered only for a write that names the
+item's time (`expect`): if the first one landed, the second is refused and the view drawn as it stands.
+Adding an item names no time, so it has no Try again. A refused second try can't say "someone else
+changed this", because it may have been the first try. It has an outcome of its own (`stood`).
+
+## 2026-12-18: restoring a Project on another instance
+
+Read from the code, for githost#190. An item whose repository isn't there is hidden from everyone, the
+owner included. Keeping its old repository id isn't safe, though: ids count up on each instance, so the
+number may belong to an unrelated repository there. 2^40 plus the old id can never be one, because the
+directory caps ids below that.
