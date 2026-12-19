@@ -161,6 +161,9 @@ Each worker writes its rows' outcomes in its notebook here.
     of its own in apps/auth, starting from apps/auth/src/device, and access-set reads it before it lands). The terminal
     asks whether that account may start agents here; the page has a button too; both show the same short check, made from
     a key that computer just made, and only that key can collect the credential. Until then `join` takes a pasted one.
+    Joining with a code replaces registering with a person's token (product-head): once it's in, that way goes.
+    A check that refuses a person's bare token waits for it, so it's asked to come before the first release, and
+    access-set hears when it's on main.
   - Two trials: the plugin for a person signed in as themselves (hooks-goal), and whether the plugin alone can start an
     agent and keep it apart from others (own-runner).
   - Taking a computer off in the order that saves work first is runner-download's too. `brew uninstall` only deletes
