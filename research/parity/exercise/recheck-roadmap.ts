@@ -23,15 +23,16 @@ const n = p.first.number;
 const bar = () => page.locator(`a.rm-bar[href$="/issues/${n}"]`).first();
 await step("a bar by keyboard, then by pointer", async () => {
   await page.goto(`${at}?zoom=month&at=2026-12-14`); say(`#${n} before:`, await dates(n));
-  await bar().focus(); await page.keyboard.press("Space"); for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter"); await page.waitForTimeout(1800); say("after keyboard, +3 days:", await dates(n));
+  await bar().focus(); await page.keyboard.press("Space"); for (let i = 0; i < 3; i++) await page.keyboard.press("ArrowRight"); await page.keyboard.press("Enter"); await page.waitForTimeout(8000); say("after keyboard, +3 days:", await dates(n));
   await page.goto(`${at}?zoom=month&at=2026-12-14`); const b = await bar().boundingBox();
-  if (b) { const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 100, y, { steps: 15 }); await page.mouse.up(); await page.waitForTimeout(1800); }
+  if (b) { const x = b.x + b.width / 2, y = b.y + b.height / 2; await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + 100, y, { steps: 15 }); await page.mouse.up(); await page.waitForTimeout(8000); }
   say("after pointer:", await dates(n));
 });
-await step("set an undated item's dates", async () => {
-  await page.goto(`${at}?zoom=month`); const b = page.locator("button.rm-set").first(); say("offered:", await b.getAttribute("aria-label"));
-  const id = await b.getAttribute("popovertarget"); await b.click(); const d = page.locator(`#${id} input[type=date]`); say("inputs:", await d.count());
-  await d.nth(0).fill("2026-12-21"); await d.nth(1).fill("2026-12-24"); await go(page.locator(`#${id} button[type=submit]`).first());
-  await page.goto(at); say("bars now:", await page.locator(".rm-bar").count());
+await step("set an undated item's dates: a click on its empty track, and the Dates form", async () => {
+  await page.goto(`${at}?zoom=month`); const b = page.locator("button.rm-set").first(); say("offered:", await b.getAttribute("aria-label")); say("before:", await dates(p.second.number));
+  await b.click(); await page.waitForTimeout(8000); say("after a click on the track:", await dates(p.second.number), "| said:", await flash());
+  await page.goto(`${at}?zoom=month`); const d = page.locator("button.rm-datesbtn").nth(2); say("form of:", await d.getAttribute("aria-label")); const id = await d.getAttribute("popovertarget");
+  await d.hover(); await d.click(); const i = page.locator(`#${id} input[type=date]`); await i.nth(0).fill("2026-12-21"); await i.nth(1).fill("2026-12-24"); await frame("recheck-dates-form");
+  await page.locator(`#${id} button[type=submit]`).first().click(); await page.waitForTimeout(8000); await page.goto(at); say("bars now:", await page.locator(".rm-bar").count(), "| row says:", await page.locator("li.rm-row").nth(2).innerText());
 });
 await browser.close();

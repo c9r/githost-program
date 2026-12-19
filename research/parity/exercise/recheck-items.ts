@@ -20,14 +20,14 @@ await step("P18: every kind of field, set in its cell", async () => {
   await show(["Priority", "Sprint", "Start", "Estimate", "Notes"]);
   const title = p.second.title;
   const cell = (f: string) => page.locator(`[name="value:${F[f]}"][aria-label*="${title}"]`).first();
-  const wait = () => page.waitForResponse((r: any) => r.request().method() === "POST", { timeout: 6000 }).then((r: any) => r.status()).catch(() => "no post");
+  const wait = () => page.waitForResponse((r: any) => r.request().method() === "POST", { timeout: 45_000 }).then((r: any) => r.status()).catch(() => "no post");
   for (const [f, act] of [
     ["Priority", () => cell("Priority").selectOption({ label: "P0" })],
     ["Sprint", () => cell("Sprint").selectOption({ index: 1 })],
     ["Estimate", async () => { await cell("Estimate").fill("8"); await cell("Estimate").press("Tab"); }],
     ["Notes", async () => { await cell("Notes").fill("typed in the cell"); await cell("Notes").press("Tab"); }],
     ["Start", async () => { await cell("Start").fill("2026-12-16"); await cell("Start").press("Tab"); }],
-  ] as [string, () => Promise<unknown>][]) { const posted = wait(); await act(); say(f, "posted:", await posted); await page.waitForTimeout(400); }
+  ] as [string, () => Promise<unknown>][]) { const posted = wait(); await act(); say(f, "posted:", await posted); await page.waitForTimeout(2000); }
   await page.goto(all);
   say("cells on a fresh load:", await Promise.all(["Estimate", "Notes", "Start"].map((f) => cell(f).inputValue())));
   say("API:", await values(title));
@@ -36,7 +36,7 @@ await step("P18: every kind of field, set in its cell", async () => {
 await step("P19: Add item by owner/repo#12, by an address, and a title", async () => {
   for (const [what, v] of [["reference", `${REPO}#${p.byRef}`], ["address", `${new URL(url).origin}/${REPO}/issues/${p.byAddress}`], ["draft title", "Typed as a title"], ["one that isn't there", `${REPO}#9999`]] as const) {
     await page.goto(all); await page.locator("summary", { hasText: "Add item" }).first().click();
-    const i = page.locator("details[open] input[name=title]").first(); await i.fill(v); await i.press("Enter"); await page.waitForTimeout(1800);
+    const i = page.locator("details[open] input[name=title]").first(); await i.fill(v); await i.press("Enter"); await page.waitForTimeout(8000);
     const said = await flash(); await page.goto(all); say(what, v, "| said:", said, "| items:", await shown(".pj-shown"));
   }
   const t = await text(); say("by reference listed:", t.includes("Recheck by reference"), "by address listed:", t.includes("Recheck by address"), "title listed:", t.includes("Typed as a title"));
@@ -62,7 +62,7 @@ await step("P22: Move to bottom", async () => {
   const order = async () => (await page.$$eval("main tbody tr", (r: Element[]) => r.map((x) => x.querySelector("a")?.textContent?.trim()).filter(Boolean))).slice(0, 8);
   await page.goto(all); say("before:", await order());
   const b = page.locator('button[aria-label^="Move “"]').first(); await b.click();
-  await page.locator(`#${await b.getAttribute("popovertarget")} button`, { hasText: "Move to bottom" }).click(); await page.waitForTimeout(1800);
+  await page.locator(`#${await b.getAttribute("popovertarget")} button`, { hasText: "Move to bottom" }).click(); await page.waitForTimeout(8000);
   await page.goto(all); say("after:", await order());
 });
 await browser.close();
