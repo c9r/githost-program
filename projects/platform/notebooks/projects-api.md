@@ -298,3 +298,65 @@ working on a real Project.
 
 A Project's node id is `PVT_` plus its number in base64, unpadded: Project 4 is `PVT_NA`. That
 looks like a placeholder but isn't one, and `node(id:)` resolves it.
+
+## 2026-12-19: a Project's cost made flat in its size
+
+What landed on githost main, in order, with what it rests on.
+
+**Setting an item reads it once** (c668c9efe6). PATCH /items and moves read the item, check
+`expect`, write, then answer from what they read plus what they wrote. 50 fields with a value
+each: set_item 146 → 64 rows read. §4 holds it at 70.
+
+**Items counted on the Project's row** (6bfb701f7b, Project migration 0011). `items_all` and
+`items_open` are kept by three triggers on `items`: insert, delete, and an update of `archived_at`
+that changes whether the item is open. Before this, every add, archive and delete recounted every
+item for the directory's list. A restore from an export made before 0011 recounts once
+(`recountItems`), because the export's rows go in alongside the triggers. backup-proof read it.
+The round trip is tested with and without `projects/11` in the export. At 100 items a draft
+reads 27 rows in total and a field 22, so the ceilings went back to §4: 30/15 and 40/6. The same
+change takes a new field's position from the kept fields. `max(position)` over `fields` scanned
+every field (`fields.position` has no index).
+
+**`GET /items/contains`** (caf3068518), for views-work's Add from a repository chooser. Which of
+up to 50 numbers of one repository are items here, archived ones included. Someone who can't read
+the repository gets `[]`; someone who can't read the Project gets a 404. access-set read the rule.
+Rows: 11 + about 1 per number asked, declared 76. A probe for an absent number still counts a row,
+so binding the numbers didn't make absent ones free. It did drop json_each's extra row per
+number: 113 → 63 at 50.
+
+**The batch add's ids** (48d8ff271e): one `UPDATE item_ids SET last = last + ?` per batch, and one
+lookup of which numbers are already items, before and after the awaits. At 3 issues: 87/25 →
+89/23. Each item's own INSERT is most of what's left, at 9 read / 5 written: the row, two indexes,
+the count trigger and the AUTOINCREMENT sequence.
+
+**The wake's fill** (99ac060d90). Measured with a test that forgets what the object keeps
+(`ProjectsSql.forget(state.storage.sql)` from inside the test works, because the test shares the
+module) and compares a cold request with a warm one. The first try read 39 over warm for 19 rows
+in the tables: twice the rows plus one.
+
+**Finding: an ORDER BY no index gives is billed at twice the rows.** SQLite sorts in a temporary
+b-tree, and the sorter's output counts as rows read again. With the sorts done in TypeScript,
+cold − warm = 20 = 1 + F + O + I + V exactly. architect made this MECHANISMS rule 4 for every
+aspect: an order comes from an index or is done in memory. The Projects sweep found three more
+(the page by ids, collaborators by lower(login), `contains`), fixed on perf/projects-sorts. One
+left to look at: the archive's repository list groups every archived item (`GROUP BY repo_id
+ORDER BY max(archived_at)`), so it grows with the archive.
+
+**Not ours, seen on the way.** On the rows suite's round today, a wiki save fails with 409 and
+packs/commits writes 34 over 32. row-meter has handed both to their owners. Until both land,
+`ACTIONS=projects ROWS_DETAIL=1 node tests/system/rows-actions.ts` on away.ts is how to measure the
+Project's actions.
+
+**Open: githost/githost#88.** An item from a repository the Project's owner doesn't own is
+redacted for everyone, because the standing call asks only the owner's Tenant. `contains`
+inherits this. #88 has the plan: visibility in the facts first, then a capped fan-out to other
+owners.
+
+**Next:** keep only active and upcoming iterations at the wake, reading a completed one by its id
+when a value names it (architect). Iterations otherwise grow by 52 a year for a weekly field.
+
+**Tooling.** `node ../program/projects/platform/tools/land.ts --away` lands with the checks run on
+GitHub against the exact commit it pushes. away.ts takes a single `--ref`. Two away runs started
+together can collide on fetching main ("cannot lock ref"), so start the second a little later.
+The lint step's "FAIL lint" says nothing more. `pnpm exec oxlint <files>` in an away run prints
+the reason; today it was `a - b || c` in a sort, which it rejects as a number used as a condition.
