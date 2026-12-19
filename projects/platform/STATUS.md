@@ -35,8 +35,8 @@ line starts as a checklist line on the parent and is made an issue with `promote
 githost/program is saved as a file, and a file can't go on a Project. Few of platform's workers have accounts on
 githost.ai, so the body says who's on it.
 
-**Old issues:** open-issues.md judges each open issue against main (issue-triage): the first 54 are done, 131 of
-githost/program's are left. An issue that asks to be used live before closing stays open until that's recorded.
+**Old issues:** issue-triage.md says what each of the 185 is worth doing about, with the sets that go together at the top
+and each lead's lines after them. An issue that asks to be used live before closing stays open until that's recorded.
 
 **Not on the roadmap:** parity's account and organization rows have nobody on them. Reading a thread's subscription is
 parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team api-green's (parity-ledger.md).
