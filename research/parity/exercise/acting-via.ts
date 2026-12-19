@@ -62,6 +62,7 @@ for (const [who, token, expect] of [["the named token", () => named, true], ["gh
     }
     const m = await as(t, "POST", `/api/v3/users/ines/${N}-agent/messages`, { text: `A message through ${who}.` });
     check(`a message through ${who} is refused (403): sending needs a session or a full-access token`, m.status === 403, short(m.json?.message ?? m.json, 200));
+    check("  and the refusal doesn't call the token fine-grained unless it is", m.status === 403 && (expect || !/fine-grained/i.test(String(m.json?.message ?? ""))), short(m.json?.message, 200));
     const p = await page(`/${R}/issues/${i.json?.number}`);
     const line = p.match(/ines (via [^ ]+ )?opened this/)?.[0] ?? p.match(/.{0,40}ines via .{0,60}/)?.[0] ?? "";
     if (expect) check(`the page says "ines via ${VIA}"`, p.includes(`ines via ${VIA}`), short(line, 200));
@@ -88,11 +89,14 @@ await part("a message to ines's agent", async () => {
 });
 
 await part("a token's name", async () => {
-  for (const [what, name] of [["with a /", "build/bot"], ["over 100 characters", "b".repeat(101)], ["with an invisible character", "build​bot"], ["with a direction mark", "build‮bot"], ["empty", ""]] as const) {
+  for (const [what, name] of [["with a /", "build/bot"], ["over 100 characters", "b".repeat(101)], ["with an invisible character", "build​bot"], ["with a zero-width non-joiner", "build‌bot"], ["with a word joiner", "build⁠bot"], ["with a byte-order mark", "build﻿bot"], ["with a soft hyphen", "build­bot"], ["with an emoji joined by a zero-width joiner", "build-👩‍💻"], ["with a direction mark", "build‮bot"], ["empty", ""]] as const) {
     const r = await rest("ines", "POST", "/api/v3/user/tokens", { name, permissions: { issues: "read" }, repositories: [R] });
     check(`a name ${what} is refused (422)`, r.status === 422, short(r.json?.message ?? r.json, 200));
     if (r.status === 201) await rest("ines", "DELETE", `/api/v3/user/tokens/${r.json?.id}`);
   }
+  const rocket = await rest("ines", "POST", "/api/v3/user/tokens", { name: "build-🚀", permissions: { issues: "read" }, repositories: [R] });
+  check("a name with a plain emoji is taken", rocket.status === 201, rocket.status);
+  if (rocket.status === 201) await rest("ines", "DELETE", `/api/v3/user/tokens/${rocket.json?.id}`);
   const ok = await rest("ines", "POST", "/api/v3/user/tokens", { name: "b".repeat(100), permissions: { issues: "read" }, repositories: [R] });
   check("a name of exactly 100 characters is taken", ok.status === 201, ok.status);
   if (ok.status === 201) await rest("ines", "DELETE", `/api/v3/user/tokens/${ok.json?.id}`);
