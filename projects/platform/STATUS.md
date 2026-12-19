@@ -58,8 +58,12 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 
 ## Known faults, and who has them
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
-  (projects-api, after githost/program#459).
-- An unread notification keeps a comment's old words after an edit (delivery).
+  (delivery, `referenced`, after githost/program#459).
+- Closing an issue kept as a file as "not planned" records it as completed (comment-author, with issue files as issues).
+- A Project with more than 10,000 open items can't be served a filtered, field-sorted or summed view: the copy a view is
+  cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
+  stored (field, value, item) index, with filters compiled to index seeks and counts and sums kept per group. **No owner
+  yet**: no Project on githost.ai is near the line. It gets one when budget allows or a Project grows toward it.
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
 - An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
