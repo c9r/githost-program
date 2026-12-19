@@ -59,6 +59,8 @@ export const controls = (re: RegExp): Promise<string[]> =>
 
 /** One step, named by its row in collab.md. A step that throws says so, and the next still runs. */
 export async function row(name: string, run: () => Promise<unknown>): Promise<void> {
+  // ONLY, a pattern, runs the rows it matches: for a row whose script was wrong the first time.
+  if (process.env.ONLY !== undefined && !new RegExp(process.env.ONLY).test(name)) return;
   try {
     say(`## ${name}\n  `, (await run()) ?? "");
   } catch (e) {
