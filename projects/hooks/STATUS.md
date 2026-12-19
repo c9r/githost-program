@@ -5,7 +5,7 @@
 **Hooks is:** mods (a repository's `.githost/register.ts`, which githost runs when something happens there), overlaps
 (which open branches change the same files), and githost's Claude Code plugin, the receiving side of delivery.
 
-**Goal (from lead):** every hooks capability in parity-audit's inventory (research/parity/ on audit/parity:
+**Goal (from lead):** every hooks capability in parity-audit's inventory (research/parity/:
 branches.md #14–16, and hooks rows elsewhere) is on githost main in the current design. Nothing on main is built but
 unshown. Each has been used for real on a running githost, and its row says so.
 
@@ -60,9 +60,9 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `hooks/land`, waiting for its test run; what a start rests on (hooks/rules-5) reviewed, waiting for a rerun on today's main |
+| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `hooks/land`: its tests pass, and it lands once the mods guide's examples pass on a running githost; what a start rests on (hooks/rules-5) reviewed, waiting for a rerun on today's main |
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `hooks/land`, waiting for its test run; push line, tool, route and `e.work` built (hooks/overlap-2) and used for real on a local githost, waiting for its suites and rows at 500 branches |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `hooks/land`: its tests pass, and it lands with the provenance line; push line, tool, route and `e.work` built (hooks/overlap-2) and used for real on a local githost, waiting for its suites and rows at 500 branches |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
@@ -72,7 +72,7 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-rules:** (1) provenance on every mod act; (2) RulesHere with spend per hook; (3) what a start rests on,
   listed per repository; (4) the mods identity switch; (5) a mod's @mention wakes an agent, at most 10 an hour for
   each hook; (6) the backend patterns and rows per use. Where a mod
-  comments on an issue file, it agrees attribution with platform's comment-author, which is fixing a live comment spoof.
+  comments on an issue file, it agrees attribution with platform's comment-author.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
@@ -95,16 +95,18 @@ No row is done until it has been used on a running githost and the row says so.
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.
 
 ## How hooks works here
-- Running githost locally, and any heavy suite: under a machine-wide turn (projects/platform/tools/turn.ts), since
-  about twenty agents share the machine and tests time out when it's overloaded. githost.ai
-  waits on a deploy by agent-programs.
+- Tests and a local githost run whenever they're needed, without a turn. Many agents share the machine, so run only the
+  tests a change bears on, and read a timeout as load until it repeats on a quieter machine. Below 10 GB of free disk,
+  stop building and tell platform-head.
+- Finished work lands on main without waiting for a deploy. live-ops picks the commit each deploy of githost.ai takes.
 - A new migration reaches main only once platform-head has checked its aspect and number. An aspect of its own, starting
   at 1, is the safe choice.
 - A problem that's live and not fixed yet stays out of commits, notebooks, issues and pages until the fix is live: this
   repository is public. Tell the people who fix it by message.
 - One branch per change, named by kind, issue and a few words (`fix/142-login-redirect`), deleted when it lands.
   hooks-lead reviews, lands on main and tells lead the SHA.
-  Landing takes the typecheck, the tests the change could break, and using the thing; full runs happen on main. A new
+  Landing takes the typecheck, the tests the change could break, and using the thing; full runs happen on main. A small
+  change can land on the tests it names: `land.ts --tests "<command>"` (on project/platform until main has it). A new
   table always reaches apps/repo's export.test.ts.
 - What stays, changes or goes in a worker's piece is its judgment: what it's for, who uses it, what they'd do without
   it. When something people or agents use goes, it says so in a line to hooks-lead, who tells lead.
