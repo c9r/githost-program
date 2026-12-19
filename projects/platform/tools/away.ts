@@ -7,7 +7,8 @@
 //   node $CARGO_HOME/../away.ts --gate -- --all                   every suite: 14 machines or so, so only for main
 //
 // That copy, in the shared cache, is the current one; projects/platform/tools/away.ts is its source.
-// Options before `--`: --ref <commit>; --keep (below); --all (the deployed system's suites, listed below).
+// Options before `--`: --ref <commit>; --keep (below); --all (the deployed system's suites, listed below); --logs, every
+// command's log kept, not only a failed one's (for what a passing run prints, such as the web's page map).
 // With no command it's --gate: githost's gate (scripts/gate.ts) there instead of here, as `gate.ts --plan`
 // cuts it into machines. The plan is read from your checkout, so commit first.
 //
@@ -189,6 +190,7 @@ interface Job {
 }
 
 const keep = options.includes("--keep");
+const allLogs = options.includes("--logs");
 const covers = (mine: readonly string[], theirs: readonly string[]): boolean => theirs.length > 0 && theirs.every((c) => mine.includes(c));
 
 // --- The line: a file per ask, named by when it was asked for, touched every BEAT while its asker lives.
@@ -463,8 +465,8 @@ for (let looked = 0; ; ) {
       continue;
     }
     let log = "";
-    if (job.conclusion !== "success") {
-      failed++;
+    if (job.conclusion !== "success") failed++;
+    if (job.conclusion !== "success" || allLogs) {
       mkdirSync(LOGS, { recursive: true });
       log = join(LOGS, `${sha.slice(0, 10)}-${String(job.id)}.log`);
       writeFileSync(log, run("gh", ["api", "--allow-escape-sequences", `repos/${REPO}/actions/jobs/${String(job.id)}/logs`]).out);
