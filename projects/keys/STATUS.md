@@ -21,11 +21,14 @@ subject is in [notebooks/](notebooks/).*
 
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed | being built. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
-| secrets-fold/3 | an agent starts in githost's container on the model login kept as a secret | read at 78bca49b1a, has changed since; its auth, repo and api tests. On main the start looks only at the old Claude key, so the secret alone isn't a replacement for it yet |
+| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed | a version where only a site administrator's restore brings them back; 202bbf10fe doesn't land. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
+| feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | being landed, with the auth, repo and api tests it touches |
 | secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
-| secrets-pages/1 | pages at three levels with held back and "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | its tests, its browser walk and screenshots, and whether deleting an organization clears its keys objects |
-| secrets-fold/2 | auth's old login store goes | tests pass at 587e5cf062. Held off main until it's known that no account on githost.ai has its only copy of a login there (counts asked of agent-programs), since any deploy of main would drop the table |
+| secrets-held/rows | fewer rows read for a held-back use | keys-lead's review |
+| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive. The form doesn't offer holding back yet | two fixes from the review at 9bc01c6e74 ([secrets-pages.md](notebooks/secrets-pages.md)) and its browser walk. Nothing deletes an organization today, so nothing has to clear its keys objects yet |
+| fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | secrets-pages/1, whose pages it links to; its tests |
+| secrets-fold/2 | auth's old login store goes | tests and walk pass. Held off main until it's known that no account on githost.ai has its only copy of a login there (counts asked of agent-programs), since any deploy of main would drop the table |
+| secrets-fold/4 | auth's Claude key goes | tests pass. The start on the secret used on githost.ai, and the same counts |
 | push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2: a token lands only once its revocation is queued, bypass or not, push protection on or off. Its tests, then its walk |
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs

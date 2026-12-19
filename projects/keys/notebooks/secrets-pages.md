@@ -53,3 +53,31 @@ repository's.
 `…/actions/organization-secrets`, which githost doesn't have.
 
 **Next:** the walk and its pictures.
+
+## keys-lead's review of /1 at 9bc01c6e74 (2026-12-18)
+
+Read whole, not run. It may land once the first two below are fixed and its walk passes. How to fix them is
+secrets-pages' call.
+
+**Before it lands**
+1. **"New secret" with a name that's already set replaces the old value without a word.** `save` never looks, and the
+   store's put writes over the value. Nobody can read a value back, so the old one is lost. At a person's level its
+   repositories and agents are replaced too, and the page then says "added". Today's Actions form refuses with 409 and
+   points at Update. An agent's link makes this likelier, since it fills in a name the person may already have set.
+2. **A link with `held=1` can leave a form that can't be saved.** While the form doesn't offer holding back, it carries
+   `held` in a hidden field. For `REMOTE_CONTROL_CREDENTIALS_JSON`, `save` refuses because of that field, and there's
+   nothing on the page to change.
+
+**Small, with them or after**
+3. The organization's settings page says agents' tools "use held back" secrets, though the form doesn't offer that yet.
+4. The form says saving "replies there, as you", but not what the reply says. It names the secret, and the repository or
+   organization it was set on, which can be private while the thread is public. The person should know before saving.
+5. `saveSecret` in `apps/web/src/lib/ci/settings.ts` has no caller left.
+
+**Checked and sound**
+- An organization's Actions secrets open only for a job: a machine's start is refused them, a job is refused Codespaces
+  secrets, and each value is sealed for its organization and this one use. A repository's own secret wins a shared name.
+- A save that didn't offer holding back says nothing about it, so a secret that's held back stays so.
+- A new model login given only to chosen agents is still held back to Anthropic's API: the store fills that in when the
+  save leaves it out.
+- The value leaves the browser only sealed, and is never in a form shown again.
