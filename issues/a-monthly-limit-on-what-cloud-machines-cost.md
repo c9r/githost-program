@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # A monthly limit on what cloud machines cost
 
