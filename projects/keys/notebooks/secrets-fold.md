@@ -62,9 +62,9 @@ changes it.
   call fewer.
 - **Tests:** auth (claude, runner, session, claude-login, start-secrets, fixtures), the engine's container and egress
   tests, and api's pass on one GitHub machine (2026-12-18).
-- **Waits for an organization's model login to be held back.** A person's new ANTHROPIC_API_KEY is held back to Anthropic
-  by default (lib's `personDefaults`); an organization's isn't, so its value would be in its agents' environments, where
-  the old key never was. Until then an organization's key is given under Where agents run, which /4 removes.
+- **An organization's model login has to start held back first** (secrets-held's `fix/model-login-held-back`): its value
+  would otherwise be in its agents' environments, where the old key never was. One set before that stays readable by its
+  agents until someone sets `held_back` on it.
 - **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
 - **Not yet:** rebasing onto `fix/start-form-secret`, and squashing its commits into one.
 

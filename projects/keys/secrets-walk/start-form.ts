@@ -186,6 +186,28 @@ try {
   check("back on the first tab, what was typed is there", (await typed()) === JSON.stringify(TYPED), await typed());
   await begin("chosen for it: it starts, with no reload");
 
+  // An organization's agent, with none kept, as an owner starts it.
+  const org = await call("POST", "/api/orgs", { login: "lumen", fullName: "Lumen" });
+  const theirs = await call("POST", "/api/principals", { name: "lumen/keeper", kind: "agent", owner: "lumen" });
+  check("an organization of hers, and its agent", org.status < 300 && theirs.status === 201, `${String(org.status)} ${org.text} ${String(theirs.status)} ${theirs.text}`);
+  await page.goto(`${base}/agents/lumen/keeper?tab=sessions&start`);
+  await look(page, "org-none");
+  check("an organization's: it says whose key it needs", (await said(page)).includes("needs lumen’s Claude API key"), await said(page));
+  await type();
+  const orgSet = await beside("Set it");
+  await look(orgSet, "org-new-secret");
+  check("the link opens the organization's new secret", new URL(orgSet.url()).pathname === "/orgs/lumen/settings/secrets/codespaces/new" && (await orgSet.inputValue("#secret-name")) === "ANTHROPIC_API_KEY", orgSet.url());
+  const words = await orgSet.locator("form.secret-form").innerText();
+  check("its form doesn't say agents can read the key", !/can’t be held back|so they can read it/.test(words), words);
+  await orgSet.locator("form.secret-form textarea:visible").first().fill(KEY);
+  await orgSet.getByRole("button", { name: "Add secret" }).click();
+  await orgSet.waitForURL(/did=added/);
+  const orgKept = await call("GET", "/api/v3/orgs/lumen/codespaces/secrets/ANTHROPIC_API_KEY");
+  check("the organization's key is held back to Anthropic", /"held_back":\s*\{[^}]*api\.anthropic\.com/.test(orgKept.text), orgKept.text);
+  await page.bringToFront();
+  check("back on the first tab, what was typed is there", (await typed()) === JSON.stringify(TYPED), await typed());
+  await begin("the organization's agent starts, with no reload");
+
   // On a phone's width, with none kept.
   await rest();
   await call("DELETE", "/api/v3/user/codespaces/secrets/ANTHROPIC_API_KEY");
