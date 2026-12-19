@@ -33,6 +33,8 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
   - **Anybody who may change the goal can accept it or keep the old one,** so it doesn't wait on one person. **Accepting is setting the goal,** with the same check, including the rule below for an agent outside the sandbox. Whoever set the goal hears of the offer.
   - **Whoever accepts becomes the one who set it,** so the agent's "done" goes to them. If somebody else's message led to it, that person hears when it's accepted and when it's called done.
   - **The offer is the agent's wording,** so the message it answers shows beside it, and the whole brief before the press. Accepting an offer that has since been replaced is refused.
+  - **The agent that offers, and the agents below it, can never accept.** They can't set its goal today, so the rule already says so, and it has a test because an offer is the first thing an agent can start that changes its own goal.
+  - **A goal is words only.** Accepting one changes no access and no budget, and neither the brief nor the page suggests it does.
   - **Nothing stops meanwhile.** The agent follows what it was told at once. The offer stays in its context beside the goal, after its memory is summarized too, and nothing pushes it toward the old goal.
   - **"Keep the old one" can carry a reason,** which the agent hears.
   - **One offer at a time.** A newer one replaces it, and so does a goal somebody sets.
