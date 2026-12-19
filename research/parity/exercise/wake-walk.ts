@@ -90,7 +90,14 @@ try {
   const token = (await run("POST", `/sessions/${session}/token`))?.token;
   if (typeof token === "string") {
     const heard = await fetch(`${base}/api/v3/notifications?wait=1`, { headers: { authorization: `Bearer ${token}` } });
-    console.log("the session listened:", heard.status);
+    const got = await heard.json().catch(() => null);
+    console.log("the session listened:", heard.status, "lines:", got?.lines?.length ?? 0);
+    // It acknowledges what it was handed, as the plugin does once the session has it: an unacknowledged line
+    // would wake it again the moment it sleeps, naming that line (reach-review, on the first run's PR 6).
+    if (typeof got?.id === "string") {
+      const ack = await fetch(`${base}/api/v3/notifications/deliveries/${got.id}/ack`, { method: "POST", headers: { authorization: `Bearer ${token}` } });
+      console.log("acknowledged:", ack.status);
+    }
   } else console.log("no session token in the start job");
   await asleep();
   const r0 = await reachRead();
