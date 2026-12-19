@@ -19,7 +19,7 @@
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
 // - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
 //   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
-//   A run on any other commit doesn't count, and a look after main moves goes there too.
+//   A run on any other commit doesn't count. The look at the types after main moves stays here: it takes seconds.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
 // - Nobody waits in line. When main moved meanwhile, this merges it in, checks the types of the exact commit it
@@ -405,7 +405,9 @@ let tested: string[] = chosen;
 /** The look after a merge: the types of the two together, on the commit that would be pushed. */
 async function lookAgain(): Promise<void> {
   if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
-  if (!(await checked(["--types"]))) stop("With main's newest commits merged in, the types don't hold; see above.");
+  // Here, even with --away: the types alone take seconds here, where a GitHub machine is minutes away in its line,
+  // and main moving meanwhile means checking again (projects-list's archive request went round for half an hour).
+  if (!(await check("types", "node", ["scripts/check.ts", "--types"], { GATE_BASE: main }))) stop("With main's newest commits merged in, the types don't hold; see above.");
   remember({ main, tests: tested, owed: false });
 }
 /** Merge in what main gained since `before`, and look again at the types if it changed any code. */
