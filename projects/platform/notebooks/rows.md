@@ -259,6 +259,33 @@ On githost main: the undeclared list at bf04e5771b, the round's writers unthrott
   flush at commit, outside any statement, is billed isn't documented; pack-upkeep forces it inside the step
   (`'merge'`), so the meter sees it.
 
+## Plans read, FTS5's own rows counted, Projects at their new cost (2026-12-19, morning)
+
+On the branch landing through land.ts as I write (plan check, FTS5 count, the list and ceilings).
+- **The meter reads each statement's plan** (`EXPLAIN QUERY PLAN`, the same bindings, the unpatched exec) the first
+  time its class runs it. It costs 0 R / 0 W in workerd (Miniflare 5 probe). lib query-plan.ts names `sort` (temp
+  b-tree for ORDER BY: billed about twice what it reads), `group` (GROUP BY or DISTINCT) and `scan` (`SCAN t`, bare,
+  not a subquery the plan builds, not a table whose key is `CHECK (id = 1)`). The suite fails on one missing from
+  tests/system/rows-plans.json, which only shrinks. Only what the round runs is seen.
+- **The first list: 78 statements.** 15 stay with a reason (a Domain's own one-row record by convention: project,
+  repo, tenant, inbox, Account; a `LIMIT 1` first row in key order). 63 to sweep: RepoDomain 16 sorts, 4 groups, 25
+  scans; Inbox 3 sorts, 2 scans; RunnerQueue 1 sort, 4 scans; Tenant 1 sort, 3 scans; Project 3 scans; Account 1
+  sort (`Ledger WHERE accountId = ? ORDER BY at, id`, which grows with the ledger). Six declared single-row tables
+  dropped out by themselves. Worth a look first: `SUM(state = 'open') … FROM issues` (reads every issue), the
+  `record_*` `DELETE … NOT IN` scans, `packs … ORDER BY seq`, reactions' `GROUP BY content`, and issue dependencies'
+  sorts. A bare `SCAN t USING INDEX` (a whole table in an index's order) isn't flagged yet.
+- **FTS5 writes rows no cursor counts.** Probe: 300 inserts into a table an FTS5 trigger copies from, cursors 600 W,
+  `total_changes()` +2,874, `f_data` +24 net. `optimize`: cursor 1 W, total_changes +75, `f_data` 26 → 12. So counting
+  the shadow tables' rows undercounts (in-place rewrites, merges). The meter now brackets a statement that writes a
+  table feeding an FTS5 index with `total_changes()`, adds what it changed beyond its own `changes()` to W, and shows it
+  as `rows.fts` (a trigger's own row counts twice: errs high). pack-upkeep's step: 15,887 changes for 250 commits of
+  16 KiB messages against 1,253 the cursors saw. Whether Cloudflare bills these isn't documented; rule 1 prices them.
+  In the round only two uses went over: wiki search's index step 14 W (8 FTS5) and packs/commits 55 W.
+- **Projects after the wake fill (99ac060d90) and one-write batch add (48d8ff271e):** set item 61/4, archive and
+  restore 120/9 (was 184), add field 20/4 (was 94), save view 31/6, draft 31/6, batch of 3 89/23, PATCH view 22/6.
+  Archive and restore and add field now sit at §4's figures; save view and draft are a few rows over (held at 38 R
+  with `design`). Measured before 72c1fd4928 (three sorts done in code), so slightly loose.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
@@ -294,4 +321,3 @@ still queued; with none queued it's 13, and 15 the first time an actor's name is
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
 - How many routes the other system suites reach. Their serves count already, so their traces can go through
   `findCeilings`; that's the next way to widen what's measured.
-- The Projects whole-action ceilings after 6bfb701f7b: set before it, so most can come down to §4's figures.
