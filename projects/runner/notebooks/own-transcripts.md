@@ -2,7 +2,7 @@
 
 *own-transcripts (worker, runner), started 2026-12-17. Newest state at the top; dated entries below.*
 
-## Where it stands (2026-12-18, late)
+## Where it stands (2026-12-19, early)
 
 Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person chooses: settings-pages builds it),
 #242 (the per-agent choice and deleting for good), all under #167.
@@ -32,10 +32,25 @@ Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person
    now" below. Push once ad731c32c6 is live; then agent-programs runs `transcript-real.ts commands failed compacted plain`
    (cases by name now); hooks-lead and runner-lead read; land on main after 1 and the goal check, checking register.ts is
    what ran apart from decisions-out's lines.
-5. #242, not started: the per-agent choice (the person asked sets it on the agent's page; `askPerson` takes it before the
-   machine's answer) and deleting a transcript for good from its session's page. product-head decided: the person asked
-   may read what came from their own computer (only those sessions, ends when they leave the organization, doesn't put
-   them in the chain); transcript-guard reads that exception. The page (#241) waits for #242 and 2.
+5. #242, `feat/242-transcript-choice-delete` on :7711 (ef64141352, on top of 2), GitHub runs going (auth suite parts;
+   web typecheck, tests, astro check):
+   - **Reading:** `requireReader(access, session)`: the person asked about this session's machine reads this session
+     only, with a full credential, and for an organization's agent while a member (one membership call settles that
+     and the chain's question). transcript-guard said yes to the reader side. At the rebase, their adoption check
+     (feat/adopter-reads-from-adoption) goes on the chain branch only: the asked person reads their own computer's
+     session whatever the adoption.
+   - **Per-agent choice:** `MachineChoice` at the agent (migration `session-machines`/0003); `GET /machine-choices`,
+     `PUT /machine-choices/:id` `{answer: githost|machine|null}`, the person asked only; `askPerson` takes it before
+     asking the machine's answer (one call saved).
+   - **Deleting for good:** `DELETE /transcripts/:session` by the person owner, the person asked, or (org agent) an
+     owner or a chain person who's a member, full credential only. `Transcript.deletedAt` (migration `transcript`/0004):
+     reads 410, appends refused `deleted` (the plugin already stops on any refusal but `not-chosen`; api's runner
+     protocol answers it as closed), retention drops parts and whole but keeps the row while the session is kept, so
+     nothing starts it over. Session page: "Delete this transcript…", one confirmation, then a line in the
+     conversation's place. To do at the rebase (transcript-guard's point): a chain person deletes only what they can
+     read (the same since check); and the links commit's message says principalOf now names the live machine session
+     on any of an agent's lasting tokens (transcript-guard checked its readers: user-only or session-kind).
+   - Not yet: the agent page's choice UI (settings-pages has the API shape), and `agentId` on MachineAnswer for them.
 
 **Kept off the repositories until the page fix is live:** `$TMPDIR/transcript-rows.ts`, which compares the page's old and
 new reader over transcript files and prints counts only (rows reading differently, rows that showed less before,
