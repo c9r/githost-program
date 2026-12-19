@@ -25,6 +25,40 @@
   instance of a real githost.ai backup: counts, clones and fsck, wikis, everything private, and no mention
   quoting a stored sentence.
 
+## Plan for #300 (2026-12-19), on githost branch `feat/300-container-restore`
+
+Built on backup-proof's `feat/engine-api-binding` (api-egress.ts `apiEgress(req, url, {ApiService, origin, seal,
+methods})`; backup-egress.ts `bucketCall(req, url, bucket, host, writes)`), which lands first. Modelled on the
+backup's pieces: engine backup-domain.ts, backup-egress.ts, backup-start.ts, index.ts (BackupEgress,
+instanceExportSeal, EngineService /backup), api admin/instance-export.ts (EXPORT_READS, exportReader) and
+admin-backup.ts, scripts/backup-scheduled.ts, scripts/backup.Dockerfile.
+
+1. **api, the seal:** `instance-restore`, minted by the engine's RestoreEgress for each call, naming the
+   administrator who started the restore; api confirms on every call that they're still a site administrator,
+   and takes it only on RESTORE_CALLS, the requests restoreAll makes (accounts, members, teams, identities,
+   grants, `POST /api/admin/repos`, a repository's /restore and its uploads, tables and commit, retired names,
+   wikis). Beside EXPORT_READS in its own file.
+2. **engine:** RestoreDomain ("instance"): `start(backup, by)` refuses while a backup or a restore runs; keeps
+   progress in counts and, per repository, its state and restore id the moment it's begun, so a restarted
+   Container resumes; IDLE and alarm as the backup's. RestoreEgress: apiEgress with the instance-restore seal
+   and methods GET, HEAD, POST, PUT, DELETE; bucketCall with `writes: false` under the backup's host; a
+   progress/report route. EngineService `/restore` (GET status, POST start), behind api's
+   `GET|POST /api/admin/restore` for a site administrator. The backup schedule waits while it runs.
+3. **The Container's script:** `scripts/restore-run.ts` in the backup image: restoreAll with a source that reads
+   the backup from the bucket egress instead of a disk (manifest, contents, tables, packs streamed into the
+   restore's uploads), asking RestoreDomain where to resume. Where no Container runs (local, tests) it runs as
+   a process of its own, as the backup's does.
+4. **When it ends:** whoever started it is told (how: githost's notification to that person, to find).
+   Publishing stays separate and by name.
+5. **Removed in the same change:** `restore`, `restore-all` (and `--only`) and the code only they use in
+   scripts/backup.ts; the admin restore routes stop taking a person's token, only the seal. docs/selfhost/
+   backup.md says only this: copies may go out of R2 and back in; a restore reads only R2.
+6. **Tests:** the round trip in tests/backup moves onto restore-run.ts against a local serve; the acceptance
+   tests' restore steps too.
+7. **The proof:** a second instance with a real githost.ai backup in its R2 (selfhost-lead / live-ops to set
+   up), restored by its Container: every account and repository but the acceptance interface's fixtures,
+   checked with counts, clones and fsck.
+
 ## The 12-19 local drill, stopped (2026-12-19)
 
 From githost.ai's backup that finished 12-19 04:12Z (89 repositories, 137 accounts), restored with main's
