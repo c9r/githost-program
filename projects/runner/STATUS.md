@@ -55,9 +55,9 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Reviewed and landing now, in this order.** For the Rust, a passing GitHub run
   of clippy and the tests counts. When main's `crates/` has moved since, and someone has read that the two changes don't
   meet, the crate that moved is checked again on the merged tree; when they do meet, the whole run is.
-  - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main. It needs a
-    new engine image. Its migration is an aspect of its own, `job-cause`: ci's next number may already be recorded on a
-    live repository, which would then skip it. Free on main doesn't mean free on the live site; floor-schema knows which.
+  - runner/stuck-cause is on githost main at 514b634e18: a CI job with no progress for 20 minutes ends failed with its cause.
+    #226 closes when the walk passes on main. It needs a new engine image and adds the migration job-cause/1, an aspect of
+    its own: ci's next number may already be recorded on a live repository, which would then skip it.
   - runner/githostd-edge-1 is on githost main at e383332ad5: reports on change, transcript at turn ends beside the 30 s live
     upload, holds put to sleep and reported waiting/<cause>. Its walk passed before the merge with the walls, with funding
     alone waking an agent the model gateway had refused; #228 closes when the walk passes on main. fix/cause-names
@@ -99,8 +99,11 @@ Each worker writes its rows' outcomes in its notebook here.
   An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. A real
   Claude Code on Linux and a Mac now tries 80 ways and none gets out (walls.yml). Containers weren't affected.
   - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
-  - Not tried: a link swapped between the guard's check and the read.
-  - To fix before a new githostd image is deployed: a clone is now staged where an agent's saved memory includes it.
+  - A link swapped between the guard's check and the read: 150 tries on each system, none gave another agent's file.
+  - Being tried: a repository that brings its own settings, hooks or servers, by clone and by pull.
+  - fix/save-skips-clones, on its last run: a clone in the making is left out of an agent's saved memory.
+  - live-ops builds the next agent image once that is on main and githostd-edge's walk has passed on main. Until then agents
+    in githost's containers run the older githostd, without the budget, usage limit and idle timeout changes.
   - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
     the site. Warning at the remove button is #245, design-chief's.
   - Then githostd sends its version, so githost can say which computers need updating.
