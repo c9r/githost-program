@@ -76,19 +76,17 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
-- **hooks-goal:** the goal check (notebooks/goal-check.md). It doesn't land until a real Claude Code has been seen to
-  load the module, because one refused line would take budgets, deliveries and wakes down with it.
+- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts. The server's answer to what an agent is waiting
+  on (feat/waiting-on) is reviewed and ready to land. The plugin's module (hooks/goal-1) waits until a real Claude Code
+  has been seen to load it, because one refused line would take budgets, deliveries and wakes down with it.
 
 ## Coming to hooks for review
 - **The plugin's transcript upload** (runner's own-transcripts, runner/own-transcripts-plugin; design in
-  projects/runner/notebooks/own-transcripts.md on project/runner). Reviewed 2026-12-18 and sent back. Each of these was
-  reproduced by running its code in memory:
-  - text reaches githost before the person says yes (githost refuses it, but it has left the machine);
-  - one session's data rules decide whether another session's transcript is sent;
-  - the store is shared by the agents on one machine, and one agent drops another's leftovers;
-  - a value is masked without its key, so {"password": "…"} passes.
-  - smaller: a session that ends mid-send never closes.
-  What's right: it runs apart from delivery, its tools are hidden, and drift tests tie it to leaked.ts and known-keys.ts.
+  projects/runner/notebooks/own-transcripts.md on project/runner). It asks githost with an empty piece before any text
+  goes, keeps each session's own data rules, and masks a value beside its key. Open, at 13d7da2601:
+  - two sessions of one agent on one machine share a store. One catching up the other's file can send text written
+    under a data rule that came into force meanwhile, and writes `clear` back over `held`. Reproduced in memory;
+  - a conversation forked from a held one gets a new id and a copy of the history, and nothing links the two.
   Before it lands, a real Claude Code has to load it, in the same run hooks-goal needs.
 
 ## Not hooks' now
