@@ -492,3 +492,19 @@ webhooks), GraphQL reads, MCP.
 - Seals: the elsewhere routes take the caller's seal as REST forwards it (rest-ops depsFor), so they can't be
   front-only. `otherOwner` is trusted because every body is built from the directory in packages/rest or
   graphql-data, never forwarded from a caller (access-set agreed; a comment on the route says so).
+
+## Timeline and webhooks for links across repositories: decided with access-set (2026-12-19)
+
+1. Each end records its own events (blocked_by_/blocking_ added/removed; for #206 sub_issue_/parent_issue_
+   added/removed) with the other issue's number and repo_id only. The acting end has the caller as actor. A told
+   removal (dropped at the other end, or a private turn) has actor null.
+2. REST timeline/events (and GraphQL's events): an entry naming an issue elsewhere is shaped with it only when the
+   reader can open that repository, at most 4 other repositories read per page as the reader. Past 4, and where
+   they can't read, the entry stays with the other end null (the route's doc line says so).
+3. Webhooks: the other issue is named only when its repository is public. A same-owner rule was refused: a
+   hook's admins may not be able to read a private sibling. The link still shows, with the other end null.
+4. A told drop from the private turn names nothing, as in 3.
+
+GraphQL reads across (blockedBy/blocking/subIssues/parent) wait: the plan opens repositories up front, and a
+family read across would be ~10 calls per issue node, multiplied over lists. It needs its own design (perhaps
+across only where one issue is asked, or the plan bounding nodes).
