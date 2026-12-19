@@ -801,9 +801,12 @@ project/platform, measured on githost/githost's shape):
     nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
     root per swap that goes ahead (to be measured). It runs in pages before the swap's transaction, since anything that
     changes meanwhile is logged; in one step it would hold every request to the repository (668 ms at 200,000 refs for the
-    comparison it replaces, githost/program#192).
+    comparison it replaces, githost/program#192). Each page reads each root query by its own column's index, so the cost
+    a root stays the same however many there are. A list found wrong is built again, and its rewrite waits 10 minutes, so a
+    fault in the queries themselves can't start a job every minute.
   - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
-    too, and a test holds that. The list keeps which queries it was built from: when a deploy changes them, it's built again,
+    too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
+    the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
     since rows that were already there were never logged.
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
