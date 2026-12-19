@@ -308,6 +308,28 @@ the Container would have been stopped as idle in the middle of proving its copy.
   the next change, measured alone on the run after it deploys.
 - The hand start moves the schedule: the next scheduled run is the first :17 tick at least 6 h after 1:57:47 AM.
 
+## The access set in the backup (2026-12-19; designing, on feat/access-set-backup from feat/access-set)
+A backup carries what an agent holds now, never the withdrawal marks: a mark lives only while its cascade runs, and a
+restore makes a fresh Tenant with none. So the export leaves out a row a live mark withdraws, and carries a capped row
+at its cap. The rule is one SQL term, not two copies.
+- **(a) The grants page, effective.** reach-sql gets one `accessRank(x)` = MIN(roleRank(x.role), withdrawnCap(x, …)),
+  which agentRank's own and all-of terms use too. listAccess joins `repos r` and selects it, leaving out rows where it
+  is 0. Each row's role is roleAt of it, with giver_root as main carries it. A person's row has no creator_path, so no
+  mark caps it.
+- **(b) "All of <owner>'s repositories", listed per owner Tenant.** An agent can hold all-of from several owners, and
+  the backup already walks every owner's account line, so it's a page per Tenant rather than a read per agent.
+  `GET /reach/agents/all?after=&limit=`, for site admins only, selects
+  `FROM agent_all al, (SELECT 0 AS repo_id) r`: withdrawnCap(al, false) then counts only owner-wide marks (a mark on
+  one repository that excepts becomes a shut_out row, which the repository's export already carries). It leaves out
+  0 and gives accountId, roleAt, giverRoot.
+- **(c) The writes.** The Tenant gets `PUT /reach/restore/agents/:accountId/all {role, giverRoot}`. given_at is the
+  restore's time, and creator_path is stamped by the give, as restoreAccess does for a collaborator row. The api
+  admin route takes logins and refuses (422) a giver outside the agent's own tree (inOwnTreeQuery, as the admin grant
+  route on main does). The export route maps ids to logins and leaves out a root that isn't in the tree.
+- **backup.ts:** each owner's account line gains `agentsAll: [{login, role, giverRoot}]`, restored after the
+  repositories and grants. Its calls go into RESTORE_CALLS (apps/api/src/admin/instance-restore.ts), and a round trip
+  goes through restore-run.ts.
+
 ## Open
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
   read back and downloaded whole.
