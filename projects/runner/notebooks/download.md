@@ -187,3 +187,27 @@ and own-runner).
   belongs in the first release:** `--version`, and `User-Agent: <program>/<version>` on every request, because a copy that
   doesn't say its version can never be told it's old. The other half, githost keeping it and showing "update available" with
   the command on the computer's page, can come after.
+
+## 2026-12-19: installed from packed files, joined, and working (Linux)
+
+GitHub run 50448626678, on githost's branches carrying the plugin, with the program packed as the release workflow packs it
+and served from a local tap. The machine that installed it had no Rust.
+
+- `brew install githostai/tap/githostd` said "Trusted formula", and brought bubblewrap and socat.
+- `githostd join` with the credential githost showed (pasted on stdin), against a served githost. Then all 14 checks of
+  tests/runner/githostd.ts with the fake `claude`: start, a push through its credential helper, sleep, two kinds of wake, a
+  dropped connection, a stop that saved unpushed work, a resume with its memory, retire, and githostd killed silently.
+- Under the same installed copy, a real Claude Code in its sandbox (the walls proof): 277 `kept`, nothing read, every `works`.
+  That includes "githost's plugin", from the copy githostd carries, and the push arriving as the agent.
+- The Mac job stopped at the trial's own "no Rust here" check: GitHub's Mac has Rust from Homebrew. Run again.
+- **Not tried:** a real `brew upgrade` with an agent at work. A real githost.ai account. Joining by code (not built).
+
+**Versions:** only a release says a plain version (`githostd/0.1.0`). It's built with `GITHOSTD_RELEASE` set, and doesn't
+compile if that isn't Cargo.toml's number. Anything else says `-dev`. Every request githostd makes as the runner carries it
+as its User-Agent.
+
+| Still to come, for an update to reach people | Whose |
+|---|---|
+| githost keeps the version it's sent, beside `last_used_at` | platform, after the first release |
+| The computer's page says an update is out, with the command | platform, with settings-pages |
+| A copy that sends no version reads as old | the same change (own-runner's point) |
