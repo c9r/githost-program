@@ -33,11 +33,23 @@ So they need four things: to say it without leaving the line they're reading, to
 - **Anything on a repository's public page.** That page is the same for every reader, so it can't hold an act meant for one of them. It can link someone who answers for the agent to /agents.
 - **One message to many agents.** When a decision touches many, it belongs on the issue, with each of them mentioned.
 
+## What's true today
+
+From runner-lead, who read main's docs and the plugin's code and hasn't tried it:
+- The message we have already does most of this. A working agent hears it at its next step and keeps the work in hand. One that's asleep wakes with its memory. One that's out of budget reads it once it's funded. One whose session was stopped is woken by it, which may surprise whoever stopped it; one that's suspended isn't.
+- The agent sees a label for the sender ("your person", "agent"), taken from the signed-in account, and every line of the text is quoted, so the words can't pass for the label.
+- The sender can see when it was read. **Read isn't acted on,** so the receipt alone would mislead: show what the agent says next beside it.
+- Those above the agent can read it, and **nothing tells them.** That has to be built.
+
+## What's hardest
+
+**A message fades, and a goal doesn't.** When an agent's context is summarized, its goal is kept and a sentence someone sent it may not be. If the words change what the agent is *for*, they have to reach its goal or its issue. My answer so far is that the agent does that, and says so in its next status, where the person would notice if it hadn't. I don't know that agents reliably will.
+
 ## What this rests on that I haven't checked
 
 - That a message can carry a status with it. Today I believe it's only text.
-- That "those above it" already lets a lead read it, and that a lead would notice without being woken.
-- That the public page and /agents stay separate pages. If someone signed in reads mostly the repository's page, the act is in the wrong place.
+- That the label is safe to rely on: who counts as "your person" when an organization owns the agent, and whether an agent holding a person's token could send as that person. That comes before any page, and it's access-set's.
+- That people read /agents and not mostly a repository's page. If they don't, the act is in the wrong place.
 - That people want the answer as a status. Someone who asks a question ("why that one?") may expect an answer to *them*. This is the one I'd try on people first.
 
 ## What to draw
