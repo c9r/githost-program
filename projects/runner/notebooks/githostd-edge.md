@@ -161,6 +161,17 @@ that loses a move. The walk's runs now print githostd's record and the server's 
 a next one can be traced. If it comes back, it's real: an agent at rest that githost thinks is running isn't woken by a
 message.
 
+It came back on the renewal branch's walk (2612e4d52f), with logs this time. The cause is a wake loop in the Inbox. After
+the past-reset limit check, githost woke the session about every 2 s, about 30 times: each wake was answered ok and
+followed by githostd reporting it asleep, with one githost-wake message a cycle in serve.log. On every asleep move,
+wake-sql.ts `slept()` clears sent_at, tries and said, and the wake is judged at once. So a session that wakes and sleeps
+without listening is woken again at once, forever, and REWAKE_MS/WAKE_TRIES never apply. The walk's fake harness never
+opens a channel, so any line waiting for the agent loops. Since "anything addressed to an agent wakes it" (6fcf6a2832),
+more lines count as waiting, which fits a failure that's recent and intermittent. In real use, a harness that doesn't
+take deliveries would spend turns without end. The renewal check's failure in the same run follows from it: the session
+was asleep when renewed, so the refused renewal rightly put it back asleep. The fix (keep the backoff when a wake went
+and nothing has listened since) is delivery's, on main as its own change. The renewal's walk runs again on top of it.
+
 ## Decisions
 
 - **Base: proposal/runner-tunnel/3** (typed report, cause.rs, harness.rs `turn_end`). It already made a budget
