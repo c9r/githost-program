@@ -183,3 +183,35 @@ not a prefetch, a post or an island. `Astro.locals.visit` is null when it's unkn
 
 **Next:** land the first two together once the walks pass on GitHub's machines (an upgrade from what's deployed, cut off by SIGKILL;
 and a real receiver hearing eleven webhooks), then Home's reads, then read 6. After that the order above, from 2.
+
+## 2026-12-18, evening: checked, and waiting its turn on main
+
+Branches, each on the one before: `landing` (the log and the webhooks), `home-ready-and-visits`, `team-review-requests`,
+`home-landed`. They go to main in that order, after floor-schema's train and floor-queue's queue change. The log's
+migration drops tables older code reads, so its upgrade walk runs again from a server that has the queue change first.
+
+**The upgrade walk passed:** a server killed with four deliveries owed sent all four after the upgrade, the feed held
+three rows for three comments, and nothing was left held, behind or queued. **The webhooks walk passed:** a real receiver
+had 11 of 11 signed deliveries. **Home's walk passed** its 11 checks, the standing asks surviving the upgrade among them.
+
+**What checking found in Home's asks, all fixed with a test:**
+- Asking someone else to review marked the asker as asked too. `NotifyState.actorChange` takes who's named.
+- Edited words didn't reach the copy of a person who was asked and did the editing. Copies now go to everyone asked whom an
+  edit can reach. Someone asked through a team gets no words, since an edit couldn't find their copy to correct it.
+
+**A wiki sends nothing.** Its log is its own (wiki/wiki.ts): the Tenant doesn't list it, and its edits are its parent's to
+tell. In the old shape the notifying came after the recorder's wiki check. Here `sendsOf` does both before it, so the check
+is in `sendsOf` and in `put`, the two ways anything gets onto the log for sending.
+
+**Read 6, what was merged** (`home-landed`). One row per outcome (an issue closed by a merge, else the pull, else a
+repository's direct pushes), holding its counts by quarter hour as JSON, kept nine days.
+- **Why not a row per day:** a reader's day starts at their own midnight, and every zone's offset is a multiple of a
+  quarter hour. So quarters add up to anyone's day and UTC days don't.
+- **json_each's rows count as rows read** in a Durable Object's SQL. Adding the quarters up in SQL took a merge to 19 rows
+  read; adding them in code takes 6 read and 3 written, flat however long the history.
+- Pages and the API say "merged" and "pushed", never "landed", which stays a name in the code.
+- The route (`GET /user/home/merged`) uses the owner bounds in agents-routes' Home totals, so it lands after those.
+- Goals aren't in it: they wait for agent-life's goal record.
+
+**Merging main into a chain of branches:** tests/parity clashes every time, because its citations move. Take the incoming
+side of the clashing parts only, then `node scripts/parity-repoint.ts`. Taking a whole file from one side lost main's rows.
