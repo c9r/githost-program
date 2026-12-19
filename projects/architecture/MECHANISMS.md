@@ -1644,12 +1644,13 @@ written, four times the budget. Where it goes, and what each has to become:
 - **What's ready for them** (the Tenant's feed, 6 calls): 1,348. Each of its three asks merges two sources' pages of about
   225 rows to show a handful. It reads a page the size of what it shows, plus one to say there's more, and the three asks
   are one read. ≤ 60, as the table says.
-- **What the agents say** (statuses, 2 owners): 684, reading the 100 newest per owner to show 6. It reads what it shows
-  plus one, from the index by time. ≤ 20 an owner.
+- **What the agents say** (statuses, 2 owners): 684, reading the 100 newest per owner to show 6. The same read also
+  finds the issues the agents are on, who's on each card and a stuck agent's last words, so it reads the 20 newest from
+  the index by time. ≤ 50 an owner. Past that, it splits: what's shown, and the issues by their own index.
 - **What comes first** (the board, 2 repositories): 321, reading a whole board for 3 cards. A read of the top of the order
   takes the first few cards from the order's index. ≤ 20 a repository.
 - **The rest:** 168 across eight calls, as budgeted.
-That comes to about 300.
+That comes to about 350.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
