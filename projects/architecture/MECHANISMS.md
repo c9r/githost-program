@@ -688,7 +688,7 @@ one row, read in one step.
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
-| Open titles like a new one's: the repository's newest 500 open issues and pull requests, scored in memory, the best 5 | ≤ 1,000, not yet measured | 0 |
+| Open titles like a new one's: the repository's newest 500 open issues and pull requests, scored in memory, the best 5 | ≤ 1,000 (measured 617 on a new repository, before step 3's schema check; githost 495128d2a0) | 0 |
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
 person's. Reading an issue (the page, `GET /repos/…/issues/{n}` with GitHub's sub-issue parent, MCP `issue`) returns its
@@ -799,10 +799,14 @@ project/platform, measured on githost/githost's shape):
     log. If not, the swap is refused, an error is logged, the list is built again and the rewrite runs again. The old pack
     never left, so its commits read throughout. This comes before the swap and not before the deletion because then
     nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
-    root per swap that goes ahead (to be measured), and can run in pages before the swap's transaction, since anything that
-    changes meanwhile is logged.
+    root per swap that goes ahead (to be measured). It runs in pages before the swap's transaction, since anything that
+    changes meanwhile is logged; in one step it would hold every request to the repository (668 ms at 200,000 refs for the
+    comparison it replaces, githost/program#192). Each page reads each root query by its own column's index, so the cost
+    a root stays the same however many there are. A list found wrong is built again, and its rewrite waits 10 minutes, so a
+    fault in the queries themselves can't start a job every minute.
   - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
-    too, and a test holds that. The list keeps which queries it was built from: when a deploy changes them, it's built again,
+    too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
+    the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
     since rows that were already there were never logged.
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
@@ -1139,6 +1143,27 @@ and the egress reads it from memory, so it costs nothing per request. A change a
 one call to the machine's object (≤ 4 W). On a person's own machine githost's egress isn't in the path, so githostd asks
 the harness's sandbox to apply the same list, and the setting says "asked of the sandbox on your machine, not enforced by
 githost".
+
+**A codespace its person signed in to** (scope: projects/product/codespaces.md; githost/program#474; not started). It's a
+codespace like any other, with one agent on it, and Claude Code uses the person's own plan. githost never holds that
+sign-in, so it departs from the rules here in four ways:
+- **Its calls to the model pass through githost's egress unopened.** The egress reads a request to meter it or to swap in a
+  held-back secret (§9), and a request made with a sign-in carries it. So on this machine the hosts Claude Code signs in
+  to and calls are never intercepted. Other hosts are, as anywhere.
+- **Its spend is what Claude Code reports at the end of each turn,** because nothing else sees it. The budget is checked
+  between turns, so it can be passed by up to one turn, and the cap on models (§2) is set at the start but can't be refused
+  per call. The page says the figure measures the work, and that the agent stops after the turn that passes its budget. It's one write a turn in the agent's Account (≤ 3 W).
+- **Work that arrives while it's asleep doesn't start it.** It couldn't act without its person, and would run up machine time
+  waiting. The work waits, the person is told once for all of it, and opening the machine starts it and then
+  hands the work over. This is the one exception to "everything that reaches it starts it".
+- **Only the person who signed in opens it.** Whoever is above the agent can give it work, message it and stop it, and can't
+  open its shell or files while it's signed in.
+
+Its idle timeout is GitHub's 30 minutes, changed where GitHub has the setting and not asked when the machine is made: each
+sleep costs its person a sign-in, so a trial counts how often that happens. A turn running, or a person connected, isn't idle.
+
+*Not settled, and it decides whether this is built:* whether the agent's own tools can be kept from the sign-in with Claude
+Code unmodified. If they can't, none of this is built.
 
 **Liveness without heartbeats.** The machine decides idleness itself (githostd, from the timeout it was started with),
 and reports transitions only: `Available`, `ShuttingDown`, `Shutdown`, `Failed`. A silent death is seen without a
@@ -1494,9 +1519,9 @@ what every other mechanism calls daily; then what's contained in its area.
 |---|---|---|---|---|
 | 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `tests/system/rows.json` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
-| 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
+| 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
-| 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only. | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
+| 5 | **An agent's life**: suspension with causes; the one causes table and run conclusions; runs for sessions; transcripts and logs in R2 at turn ends; reports on change only (a report that changes nothing writes nothing since main c90632e021). | §1, §7 | **platform** (accounts, runs); **runner** (githostd's edge: harness mapping, transcript segments, reports) | Every project reads agent state; six vocabularies and two periodic writers go. |
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; `ClaudeKey` and the login lease go; saved keys and `KeyAsk` stay, with their record of use and last-used reads indexed. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |

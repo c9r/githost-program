@@ -32,6 +32,10 @@ question (how the Workers and objects are built).
 - **platform-head** leads platform, which builds most steps. I argue each step's design with whoever builds it, and
   keep the design current as they find what it missed.
 
+**On githost.ai.** My line on the Roadmap is githost/githost#162, "githost costs little to run", with its pieces as
+sub-issues (#207 to #211, #219 to #222). Two pages on githost's wiki are mine to keep true: What storage costs, and Whose
+approval counts; the wiki's copy is the only one. This session can't sign in there, so changes go through lead.
+
 **Waiting on.**
 - hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going,
   with the facts each rest stood on.
@@ -40,7 +44,10 @@ question (how the Workers and objects are built).
   (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
 - secrets-held: what a held-back secret's use reads once schemas are checked per wake, and the three changes to saved
   keys in §9, measured before and after.
-- api-green: the rows `similar` reads (§4).
+- pack-upkeep: step 2b, read twice and ready to merge once one query is fixed and its tests pass; then its measured
+  rows (the comparison per root, swaps an hour, the longest wait) go into §5.
+- goal-hook: the open question that decides whether a codespace its person signs in to is built (§8,
+  githost/program#474).
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
   of real data. Then, as its own step, an organization's agent no longer capped by who made it.
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).

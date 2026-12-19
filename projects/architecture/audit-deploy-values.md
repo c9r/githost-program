@@ -51,8 +51,8 @@ is deleted afterwards. There is no dogfood script on main.
 5. **OAuth client IDs:** the case already being fixed. The `AUTH_*_CLIENT_ID` vars come from
    `render.ts` `signinVars` and the `Instance.vars` comment in the split's
    `scripts/selfhost/instance.ts`. The split's auth secrets are still named
-   `AUTH_GITHUB_CLIENT_SECRET` and so on, where VizMode's naming is `GITHUB_CLIENT_ID`/`_SECRET`
-   (system-design.md).
+   `AUTH_GITHUB_CLIENT_SECRET` and so on; plain `GITHUB_CLIENT_ID`/`_SECRET`
+   says the same.
 
 ## Docs and fixtures: fix the text
 
