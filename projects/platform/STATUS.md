@@ -57,9 +57,6 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
   changes, reported as counts only.
 
 ## Known faults, and who has them
-- The pull request API answers 401 to anyone signed out, on a public repository. Whether a CI job's token is refused too
-  isn't known yet (api-green).
-- `promote` fails in sessions opened before its argument was renamed from `subject` to `number` (api-green).
 - The sentence that mentions an issue is copied to that issue's timeline, and stays after its source is edited
   (projects-api, after githost/program#459).
 - An unread notification keeps a comment's old words after an edit (delivery).
