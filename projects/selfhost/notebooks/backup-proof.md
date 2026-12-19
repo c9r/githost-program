@@ -9,7 +9,9 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   repositories, `backups/20261219T035936Z-aa993a639662`. On that commit exit 0 means nothing failed to export, every file
   read back from the bucket matched its sha256, every repository passed its export's checks, and the index entry was
   written. Then downloaded from the bucket with githost's own download: 89 of 89 repositories verified, all 10,928 listed
-  files present and nothing more. Its readback.json is in that copy; its counts and any unknown tables aren't read yet.
+  files present and nothing more. Its readback.json says 89 of 89, 10,928 files, 2.51 GB, 0 problems; no repository is
+  marked damaged, 137 accounts. The selfhost-check pack damaged in the 12-17 copy came out sound, so Open's first item is
+  closed by this run.
 - **To prove row #32:** the next run starting by itself, due at the 10:17Z tick, on 26fd7dd4ef, live since about 05:30Z with
   new engine and backup images. That commit holds 90c1955a97 and aa993a6396.
 - **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
@@ -224,10 +226,8 @@ the Container would have been stopped as idle in the middle of proving its copy.
   would have caught the selfhost-check pack under Open.
 
 ## Open
-- **githost.ai's newest backup isn't whole.** In the 13:07Z backup of 12-17, downloaded on 12-18, one selfhost-check pack
-  fails its check: 61a7891e, stored damaged and carried forward by size. The first run on the new code sends every pack
-  under its sha256 key, so that pack gets a sound copy. #32 is proven when that run's backup, downloaded, passes every
-  file's sha256.
+- **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
+  read back and downloaded whole.
 - **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
   is also learning to take an export from an older githost, so a backup won't be tied to its own commit.
 - The bucket's S3 key is refused (401), which a download straight from the bucket needs.
