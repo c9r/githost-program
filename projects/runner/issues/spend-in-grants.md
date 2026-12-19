@@ -32,5 +32,8 @@ one usage limit, and a budget keeps one of them from using it up for the rest.
   - **Left:** a turn stopped at the budget shows as a failure on main instead of waiting for money. githostd-edge's
     `runner/githostd-edge-1` fixes it, and its walk saw the agent go to sleep with no failure. It lands when its next
     walk passes.
-  - **Not used for real yet:** the lead hearing that a budget is spent, and a retired agent's unspent amount going back to
-    its maker. Both are documented as built. Close this once both have been seen on a running githost.
+  - **Seen on a served githost** (2026-12-18, githostd-edge; tests/system/agents.test.ts, on main at d31608962e): a
+    report spent $1.20 of its $1, its lead heard it as a delivery and funded it, and when it retired the $0.80 left went
+    back to its maker, with what it spent staying spent. An agent made without a budget spends its maker's. The spend was
+    reported to the API as githost's plugin reports it; no model ran.
+  - **To close:** `runner/githostd-edge-1` on main, and this once on githost.ai with a real session.
