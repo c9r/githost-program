@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-- **Now: githost/githost#300.** A site administrator restores an instance from a backup in R2, by a Container
+- **Now: githost/githost#300, built on `feat/300-container-restore`; checks running (see "#300 as built").** A site administrator restores an instance from a backup in R2, by a Container
   beside it that reads the bucket through the engine's binding and writes to api through a per-call seal
   (`instance-restore`), the backup's own egress. The restore that ran from a computer (`restore`,
   `restore-all`, and the code only they use) goes in the same change, and the docs say only this. Agreed with
@@ -87,6 +87,57 @@ selfhost-lead's checks:
 - Measure what the per-call mint adds; the export already costs about 240 ms a call.
 - Their answers: when it ends, a githost notification to the starting administrator; progress shows on the
   administration page while it runs.
+
+## #300 as built (2026-12-18, githost branch `feat/300-container-restore`, on `feat/engine-api-binding`)
+
+Pushed in pieces; checks on GitHub (away.ts), none locally. What's there:
+
+- **lib/restore-run.ts:** the run (id, who started it, source host and dir, step, counts, starts, end),
+  per-repository state (begun with its restore id, done, failed), the Container's progress body and its
+  parser, and an administrator's start. `instance-restore` added to ClaimsCredential (lib claims, audit,
+  repo acts), so every write's credential names the run.
+- **engine:** RestoreDomain ("instance"), RestoreEgress (restore-egress.ts: /api/ through apiEgress
+  under a per-call claim, /bucket/ read-only under the run's host, GET /resume, POST /progress),
+  restore-start.ts (the backup image with entrypoint `scripts/restore-run.ts`), EngineService
+  `/restore` (GET, POST /start, GET /running for api). The backup's schedule refuses while a restore
+  runs, and a restore refuses while a backup runs. A Container that exits before the run ends is
+  started again by the alarm, up to 5 starts; 24 h limit.
+- **The claim names the run in its purpose,** `instance-restore/<run uuid>`, acting `for` the
+  administrator. Why: lib's service claims have a fixed key set, and the purpose pattern takes 64
+  characters; this keeps the claims format unchanged and still meets platform-head's "names the
+  restore by its id". api parses it (admin/instance-restore.ts).
+- **api:** restoreWriter before any route (service.ts), and in adminCaller and callerOf: RESTORE_CALLS,
+  the engine's running(id, by) (1), auth's new `POST /service/restore-seal` (1) for a principal seal
+  with credential `{kind: instance-restore, restore}`; the caller is that administrator on that seal,
+  and siteAdmin skips its own check for it (auth just made it). 3 subrequests, = CALLER_CALLS.
+  `GET|POST /api/admin/restore` (admin-restore.ts) on S(api, restore).
+- **When it ends:** the Container's last write is `POST /api/v3/users/<starter>/messages` (a message to
+  their own login, the handover form), on RESTORE_CALLS only for that login. No new mechanism. If the
+  engine ends a run itself (time limit, 5 stops), nobody is messaged: status says it.
+- **scripts:** restore-run.ts (the Container's run); backup.ts's restoreAll takes a BackupReader and
+  where to go on from; `restore`, `restore-all`, `--only`, `publish` and makeOwn are gone.
+- **Departure from the plan's item 3, decided:** each repository is brought out of the bucket into the
+  Container's scratch disk (one at a time, then deleted) and verified against files.json's sha256s and
+  the export's own checksums *before anything of it is written*, rather than streamed straight into the
+  restore's uploads. Why: a restore must not write what isn't the backup, and checking first needs the
+  bytes in hand; the disk bound is the largest repository (under 2 GB on githost.ai), as the backup's
+  read-back already is. Nothing leaves Cloudflare.
+- **Acceptance fixtures:** per "How a restore runs", the acceptance org's repositories are now left
+  out and counted too (the 12-17 decision to make `acceptance` as an ordinary org is reversed).
+- **Resume:** accounts made by a stopped run are taken as made on the next start (their members,
+  teams and grants redone); repositories done are passed over; one begun is abandoned (DELETE its
+  restore id) and begun again; the accounts step's grants and left-out list are kept in RestoreDomain.
+- **Local and tests:** no Container, so `start` records the run and takes the dir as named; the
+  process reads its own egress's bucket. tests/backup/restore-local.ts stands in for the intercept,
+  the bucket and RestoreDomain's keeping; the instance's own RestoreDomain holds the run, which api
+  asks. The round trip now restores through it, stopped after two repositories and started again,
+  and judges the whole copy on `uporg/upa-whole` (an ordinary org's), since acceptance repositories
+  are left out.
+- **Not done yet:** progress on the administration page (the API has it); the selfhost-lead check
+  "the starting administrator survives the accounts step, with a test" is by construction (an existing
+  login is 409 and left untouched) but has no test of its own; the per-call mint's cost unmeasured.
+- *Rests on, unchecked:* routes that demand a signed-in credential (auth's route-guard, caps, signin
+  links) aren't among RESTORE_CALLS; if one is, the round trip will say so.
 
 ## The 12-19 local drill, stopped (2026-12-19)
 
