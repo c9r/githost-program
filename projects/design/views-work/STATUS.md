@@ -26,10 +26,16 @@ number; the issue search's new `prefix=1` narrowing, sent by the picker alone); 
 titles cut with an ellipsis and never under an edge chip; Then by, a view's second sort; a parent's new title sent to
 its sub-issues' items at once.
 
+Since then: the slice panel's heading is a menu (Slice by its fields, No slice first, 5dc9205e30 and 08df18aca5);
+**Add item from a repository** (30c64f5993): Add item's "Add from a repository…" opens a chooser (a repository,
+a title search, Open/Closed/All, a checkbox each, up to 50), one write through projects-api's batch add; from a
+column or group the items take its value; the line leaves out counts of 0. After adding, the first new item is
+marked and the board's or table's own scrolling brings it into view, the page staying put so the line stays in
+sight (7be07fd1f3). A table title's `#n` follows its last word when it wraps (49ec85e9f8).
+
 ## Written, not on main
 
-Nothing. **Waiting on projects-api:** `POST /items/batch` on the Project ({repoId, owner, repo, numbers ≤50, values}
-→ {added, already, unreadable}, two calls whatever the count), for GitHub's "Add item from repository" dialog.
+Nothing.
 
 ## Decided, and why
 
@@ -44,16 +50,16 @@ Nothing. **Waiting on projects-api:** `POST /items/batch` on the Project ({repoI
 
 ## Next
 
-1. "Add item from repository" (choose several at once), once the batch add is on main; changing the slice's field
-   from its panel.
-2. Send parity-audit each P row with its SHA and pictures.
-3. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
-4. The file-backed board goes when the P rows are re-checked, what it did is in the database Project, the MCP tools
+1. Send parity-audit the remaining P rows with their SHAs and pictures (P12, P13 and adding from a repository sent).
+2. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
+3. The file-backed board goes when the P rows are re-checked, what it did is in the database Project, the MCP tools
    work there, and boards already stored have carried over.
 
 ## Tools
 
 - `tools/projects-walk.ts`: the signed-in walk, in sections (roadmap, onedate, touch, table, board, messy, blocked,
-  pick, order, groups, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
-  `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items.
+  pick, addrepo, order, groups, reader). It runs at `tests/system/projects-walk.ts` in a githost checkout, on GitHub's machines with
+  `away.ts --ref`. githost allows 80 writes a minute, so it waits that out when it makes its items. The table
+  section needs roadmap first (it makes the date fields). Once, the second row's Estimate wasn't kept under load on
+  GitHub's machines and passed on a second run: if it comes back, look for a slow save replacing a row being typed in.
 - `tools/pictures.ts <log> <folder>` takes the walk's pictures out of its log.

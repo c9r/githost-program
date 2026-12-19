@@ -3,12 +3,12 @@
 // githost with made-up people, says ok or FAIL per step, and prints its pictures (webp) as base64
 // lines, `SHOT <name> <part>`. Based on projects-api's walk of the Roadmap.
 //
-//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [order] [groups] [reader]
+//   node tests/system/projects-walk.ts [roadmap] [onedate] [touch] [table] [board] [messy] [blocked] [pick] [addrepo] [order] [groups] [reader]
 import { spawn } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { chromium, type BrowserContext, type Page } from "playwright-core";
+import { chromium, webkit, type Browser, type BrowserContext, type Page } from "playwright-core";
 import { servePort } from "../port.ts";
 import { claimFirstAdminSession, claimIdp, signInByLink } from "../signin/claim.ts";
 import { capture } from "../ui/capture.ts";
@@ -37,6 +37,8 @@ const check = (what: string, ok: boolean, saw?: unknown) => {
 };
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
 const chrome = await chromium.launch({ channel: "chrome" });
+// Safari's engine, for a picture or two (WALK_WEBKIT=1, after `playwright install --with-deps webkit`).
+const safari: Browser | null = process.env["WALK_WEBKIT"] === "1" ? await webkit.launch() : null;
 const pages: Page[] = [];
 
 try {
@@ -76,7 +78,8 @@ try {
   const { page } = await context(session);
   const bench = await (await chrome.newContext()).newPage();
   const picture = async (p: Page, name: string) => {
-    const png = (await capture(p)).toString("base64");
+    // WebKit has no DevTools screencast, and its screenshots hold no display awake.
+    const png = (p.context().browser()?.browserType().name() === "webkit" ? await p.screenshot() : await capture(p)).toString("base64");
     const webp = await bench.evaluate(async (b64) => {
       const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
       const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
@@ -320,12 +323,28 @@ try {
     const heading = await page.locator(".pj-ghead").allInnerTexts();
     check("Field sum totals each group", heading.some((h) => /High/.test(h) && /13/.test(h)), heading);
     await choose(page, "vt-slice", "Status");
-    const slice = await page.locator(".pj-slice a").allInnerTexts();
+    const slice = await page.locator(".pj-slice > ul a").allInnerTexts();
     check("Slice by lists the values with counts", slice.length >= 3, slice);
     const grouped = page.url().replace(BASE, "");
     await four("table-grouped-sliced", grouped);
-    await page.locator(".pj-slice li a").nth(2).click(); await page.waitForURL(/value=/); await page.waitForLoadState("load");
+    await page.locator(".pj-slice > ul li a").nth(2).click(); await page.waitForURL(/value=/); await page.waitForLoadState("load");
     console.log("note  one slice value leaves " + String(await page.locator(".pj-row").count()) + " rows");
+    const sliceTo = async (name: string) => { await page.locator(".pj-slice .pj-slice-h").click(); const was = page.url(); await page.locator(".pj-slice .pj-slice-menu a", { hasText: name }).first().click(); await page.waitForURL((u) => u.href !== was); await page.waitForLoadState("load"); };
+    await sliceTo("Priority");
+    check("the panel's heading changes the slice's field, and lets go of the value", /Priority/.test(await page.locator(".pj-slice .pj-slice-h").innerText()) && !/value=/.test(page.url()) && (await page.locator(".pj-slice > ul a").allInnerTexts()).some((t) => /High/.test(t)), page.url().replace(BASE, ""));
+    await picture(page, "slice-field.desk-light");
+    // The menu open: 1440 light in Chrome, 390 dark in Safari's engine where the walk has it.
+    for (const [b, width, dark, name] of [[chrome, 1440, false, "slice-menu.desk-light"], [safari ?? chrome, 390, true, `slice-menu.phone-dark${safari === null ? "" : "-webkit"}`]] as const) {
+      const ctx = await b.newContext({ viewport: { width, height: width === 390 ? 844 : 900 }, colorScheme: dark ? "dark" : "light" });
+      await ctx.addCookies([{ name: "githost_session", value: session, url: BASE }]);
+      const p2 = await ctx.newPage();
+      await p2.goto(BASE + page.url().replace(BASE, "")); await p2.waitForLoadState("load");
+      await p2.locator(".pj-slice .pj-slice-h").click(); await p2.locator(".pj-slice .pj-slice-menu a").first().waitFor();
+      await picture(p2, name);
+      await ctx.close();
+    }
+    await sliceTo("No slice");
+    check("and No slice takes the panel away", (await page.locator(".pj-slice").count()) === 0);
     await page.goto(BASE + grouped);
     await menu(page, "vt-save-new"); await page.fill("#vt-save-new-name", "By priority");
     await picture(page, "save-new.desk-light");
@@ -512,6 +531,52 @@ try {
       await dd.locator("input[name=title]").pressSequentially("rhea/harbor#", { delay: 20 });
       await dd.locator(".pj-pick [role=option]").first().waitFor();
     });
+  });
+
+  // Add item from repository: several of a repository's issues at once, from a table and a board's column.
+  await section("addrepo", async () => {
+    const p0 = await newProject("Harbor batch", []);
+    await page.goto(`${BASE}${p0.path}/views/1`);
+    const d = page.locator("details[data-pj-add]").last();
+    await d.locator("summary").click();
+    await d.locator("a.pj-add-more").click(); await page.waitForURL(/\/add/); await page.waitForLoadState("load");
+    check("Add item offers a repository's page", (await page.locator("h1").innerText()).includes("Add items from a repository"));
+    await page.locator("a", { hasText: "rhea/harbor" }).first().click(); await page.waitForURL(/repo=/); await page.waitForLoadState("load");
+    const rows = page.locator(".pjr-rows li");
+    check("choosing a repository lists its open issues", (await rows.count()) >= 4, await rows.allInnerTexts());
+    await four("add-from-repo", page.url().replace(BASE, ""));
+    for (const n of [0, 1, 2]) await rows.nth(n).locator("input[type=checkbox]").check();
+    await picture(page, "add-from-repo-ticked.desk-light");
+    await page.getByRole("button", { name: "Add selected items" }).click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
+    check("Add selected items adds them all, and says so on the view", (await api("GET", p0.rest + "/items")).length === 3 && /Added 3 items/.test((await flash(page)).join(" ")), await flash(page));
+    await page.goto(`${BASE}${p0.path}/views/1/add?repo=rhea%2Fharbor`);
+    for (const n of [0, 3]) await page.locator(".pjr-rows li").nth(n).locator("input[type=checkbox]").check();
+    await page.getByRole("button", { name: "Add selected items" }).click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
+    check("one already there is said, not added twice", (await api("GET", p0.rest + "/items")).length === 4 && /Added 1 item\. 1 item was here already/.test((await flash(page)).join(" ")), await flash(page));
+    const b = await newView(p0.path, "board");
+    // From the last column, at 390 dark: where you land after adding, and whether the column and
+    // the line saying what happened are both in sight.
+    const { ctx: phone, page: pp } = await context(session, { width: 390, dark: true });
+    await pp.goto(BASE + b); await pp.waitForLoadState("load");
+    const col = pp.locator("details[data-pj-add]").filter({ has: pp.locator("summary .pj-add-l", { hasText: /to Done$/ }) }).first();
+    await col.locator("summary").scrollIntoViewIfNeeded(); await col.locator("summary").click();
+    await col.locator("a.pj-add-more").click(); await pp.waitForURL(/\/add/); await pp.waitForLoadState("load");
+    await pp.locator(".pjr-find input[name=repo]").fill("rhea/harbor"); await pp.locator(".pjr-find input[name=q]").fill("tide");
+    await pp.getByRole("button", { name: "Find" }).click(); await pp.waitForURL(/q=tide/); await pp.waitForLoadState("load");
+    await pp.locator(".pjr-rows li").first().locator("input[type=checkbox]").check();
+    await pp.getByRole("button", { name: "Add selected items" }).click(); await pp.waitForURL(/done=/); await pp.waitForLoadState("load"); await pp.waitForTimeout(300);
+    const ids = (await api("GET", p0.rest + "/fields")).map((f: any) => f.id).join(",");
+    const status = (await api("GET", p0.rest + "/items?fields=" + ids)).find((i: any) => /Tide alerts by text/.test(JSON.stringify(i)));
+    check("from a board's column, the items take its value", /Done/.test(JSON.stringify(status ?? {})), JSON.stringify(status ?? null).slice(-700));
+    const seen = await pp.evaluate(() => {
+      const inView = (e: Element | null) => { if (e === null) return false; const r = e.getBoundingClientRect(); return r.right > 0 && r.left < innerWidth && r.bottom > 0 && r.top < innerHeight; };
+      const head = [...document.querySelectorAll(".pj-col-h")].find((h) => /Done/.test(h.textContent ?? "")) ?? null;
+      return { column: inView(head), card: inView(document.querySelector(".pj-landed")), said: inView(document.querySelector("[data-pj-flash]")), text: document.querySelector("[data-pj-flash]")?.textContent?.trim().replace(/\s+/g, " ") ?? "" };
+    });
+    check("after adding, the column, the card and what was said are all in sight", seen.column && seen.card && seen.said, seen);
+    check("and the line leaves out the counts that are 0", /^Added 1 item\./.test(seen.text) && !/\b0\b|already|found/.test(seen.text), seen.text);
+    await picture(pp, "add-from-repo-landed.phone-dark");
+    await phone.close();
   });
 
   // The order of a Project's views: dragged, and by the tab's menu.
