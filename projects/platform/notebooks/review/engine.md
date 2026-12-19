@@ -122,7 +122,7 @@ rev-eng (githost) took over from rev-engine (agent-programs). Open now, in this 
      on githost.ai; it needs a deploy during a 50 MB push and a clone. `code_update_strategy.max_delay` doesn't
      help an object that's never idle.
 
-   - **A cold engine's clone waits on the fill (c9r and the owner's bar: streaming within seconds, whatever the
+   - **A cold engine's clone waits on the fill (the bar: streaming within seconds, whatever the
      size).** Read on main: `.idx` files are already stored in R2 for receives, repacks, rewrites, covers, forks
      and api writes (store_index), but the fill (`fetch_and_index`, main.rs:1012) ignores them. It downloads
      each pack and re-indexes it on all cores, serially, under each key's lock. Fix: download `.pack` and

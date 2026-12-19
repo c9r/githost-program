@@ -204,3 +204,26 @@ Read from the code, for githost#190. An item whose repository isn't there is hid
 owner included. Keeping its old repository id isn't safe, though: ids count up on each instance, so the
 number may belong to an unrelated repository there. 2^40 plus the old id can never be one, because the
 directory caps ids below that.
+
+## 2026-12-18, evening: mentions, a route table, and Markdown in the panel
+
+**A mention keeps no copy of the sentence that made it** (githost main 7568aca9c3). An issue's
+timeline and the events behind it used to keep the sentence a mention was written in, so a comment
+that was edited or deleted went on showing its old words there. They now keep where the words are,
+and read them when shown. Used on a running githost with the change and without it: without it, the
+old words were still there after both an edit and a delete. A notification's own copy of the words
+is a separate piece: it waits for delivery's change that lets an unread notification follow an edit.
+
+**A route table imports only data and types.** `config` reads every route table in Node to check
+the subrequest bounds, so a value imported from a module that reaches for Workers' own modules
+breaks `pnpm check:workers`, and nothing else. Mine did, and main was red for it until fa90c3a48e.
+Run that check whenever a `*-routes.ts` changes. `const N: typeof Projects.N = 20` keeps a number
+tied to its source with only a type import.
+
+**Markdown in the item panel.** An issue's text is rendered as its own page renders it: the
+repository's link facts, the accounts it names, and the engine, 3 calls at most, so a view with the
+panel open goes from 6 calls to 9 at most. If the render is refused the panel still opens, with the
+text as written. A draft is drawn with the simpler formatting Body gives text without HTML
+(paragraphs, code, mentions), because the engine renders inside a repository and a draft has none.
+Only someone who can't edit the draft sees that; lists and tables stay raw there. Missing: a render
+that needs no repository.
