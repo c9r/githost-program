@@ -814,8 +814,12 @@ lives; nothing is copied.
   rows by the push that changes them, as issue files are.
 - **Its number** is given at the push that first brings the file, and kept in the Repo by path. A push that renames the
   file carries the number with it where git sees the rename, and a file may name its number in its front matter.
-- **A push** reads the issue files it changed and updates their rows: per file changed, what opening or editing an
-  issue costs (≤ 30 R, ≤ 15 W, plus its event), so its writes follow what arrived.
+- **A push** is answered at once and reads nothing of its issue files. It leaves one pending row on the Repo's queue (the
+  last commit read and the new tip, one per branch, so pushes in quick succession coalesce). The queue then asks the
+  engine for the changed issue and comment files a page at a time, at most 100 files and one engine call a step, and
+  updates their rows: per file, what opening or editing an issue costs (≤ 30 R, ≤ 15 W, plus its event). Moving a folder
+  of 400 issues, a script relabeling them all, or a repository's first push is 4 steps, never 400 calls in one
+  request. Until a file's step runs, its issue shows as of the commit it was last read at, and says so.
 - **An edit through the API** (title, body, state, labels) is committed to the file as the caller, under the default
   branch's own rules, against the blob it was read at, so a change made since comes back as an edit conflict with both
   versions. Where those rules ask for a pull request, the API refuses in a sentence that names the file, and the change
@@ -826,9 +830,10 @@ lives; nothing is copied.
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
-**Replaces:** issue files' rules of their own (`next`, `goal_closed`, the confirmer) and the file board's separate UI.
-Issue files stay, as issues (above), and so does the board built from them: its columns from the files' states, its views
-from `views.yaml`, drawn with a Project's components (design-chief, views-work's file-board.md). Also replaced: the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
+**Replaces:** issue files' rules of their own (`next`, `goal_closed`, the confirmer) and the file board's own separate
+pages. The board itself stays, drawn with a Project's parts: its columns from `schema.yaml` (the states a project's issues
+move through, edited as commits from the column menu), its views from `views.yaml` (design-chief, views-work's
+file-board.md). Issue files stay, as issues (above). Also replaced: the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
 not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
 the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
 everyone had to learn it. What an object could still add is a question whose answer githost must enforce, and that's a
@@ -1756,8 +1761,8 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
   API and webhooks). A run's page updates while someone watches it, as a running job's log does.
-- **Go once the replacement is live and used:** the file-backed record's rules of its own and the file board's separate
-  UI, once issue files are issues and the board is drawn as a Project (every row re-checked, nothing dropped); the per-path overlap index, overlap
+- **Go once the replacement is live and used:** the file-backed record's rules of its own and the file board's own
+  separate pages, once issue files are issues and the board is drawn with a Project's parts (every row re-checked, nothing dropped); the per-path overlap index, overlap
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
