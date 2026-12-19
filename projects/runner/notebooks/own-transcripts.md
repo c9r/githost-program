@@ -64,6 +64,18 @@ Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person
 - Counting script: `projects/runner/tools/transcript-rows.ts`, sent to lead.
 - Checks: land with plain `away` (runs only what the change reaches); no hand-picked suites (runner-lead, lead, platform-head).
 
+**Closing a computer's run (decided 2026-12-19):** Claude Code closes its connection to githost before `session.end`
+runs (agent-programs' terminal run: `end_session` called at exit never left), and `$.session.waitUntil` holds only
+headless runs. So githost, not the plugin, says when a computer's run has ended: nothing listening for five minutes
+puts it to sleep (the gone branch), a reopened conversation wakes the same run, and the next session there sends the
+last piece and closes it (`catchUp`). At exit the plugin only marks the conversation ended; at /clear (still connected)
+it ends and closes the old run. `fix/plugin-closes-at-exit` = 9ea9cd9ed1, on 404ce555a7. Still to do: the page saying
+"ended, last heard …" for a computer's run asleep a long while. Before the consent page goes live, a real run shows
+the close.
+
+**Edits on a person's computer (own-runner, main dd33f4e33c):** Write/Edit are off there, so agents edit through Bash;
+the plugin sends those as tool steps like any other (masked), and the page shows them as Bash steps with no diff.
+
 **Kept off the repositories until the page fix is live:** `$TMPDIR/transcript-rows.ts`, which compares the page's old and
 new reader over transcript files and prints counts only (rows reading differently, rows that showed less before,
 sessions with any). lead runs it over our own program's agents' sessions once ad731c32c6 is live; tried on made-up
