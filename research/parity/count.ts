@@ -14,7 +14,7 @@ const AREAS: [string, string][] = [
 ];
 const KINDS: [string, RegExp][] = [
   ["Works", /^works/],
-  ["Partial", /^partial/],
+  ["Partial", /^(partial|broken)/],
   ["Missing", /^(missing|never)/],
   ["On main, not used yet", /^(on main|new)/],
   ["Not exercised", /^(not exercised|blocked)/],

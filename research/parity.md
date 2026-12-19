@@ -26,13 +26,13 @@ been used again on a later main.
 |---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
+| Issues, pull requests, conversation | collab.md | 65 | 48 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 438 | 372 | 27 | 9 | 0 | 4 | 26 |
+| **All** | | 439 | 373 | 27 | 9 | 0 | 4 | 26 |
 
-Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
+Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row. "Partial" includes rows that are on main but break when used.
 
 Work that was built on branches and wasn't on main at the baseline is in `branches.md` (39 capabilities). Much of it has
 landed since, and each row says what's on main now and whether that was read or used. A row that still gives a bare "No"
@@ -58,10 +58,10 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** a public Project's Archived items and its ⋯ menu open signed out on main (`fac5ae6550`), not used by the audit yet. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | projects-list |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
-| **Diffs:** split view works on a commit and a comparison at `28346c7423`, but a pull request's files page in split view breaks off with no response, signed in or out, and someone who chose Split meets that on every pull request until they switch back; marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `40a6adf7ab`. Neither path had them (githost/githost#294) | reach-review |
+| **Diffs:** split view works on a commit and a comparison at `28346c7423`, but a pull request's files page in split view breaks off with no response, signed in or out, and someone who chose Split meets that on every pull request until they switch back (reach-review's fix is landing); marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `40a6adf7ab`. Neither path had them (githost/githost#294) | reach-review |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page, the Fork button and the fork count work (at `042b467822`, `0775b1932d` and `28346c7423`); a private repository's count leaves out its forks, and parents whose forks were deleted before the count was kept still need recounting. Moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
-| **`gh`:** `search code` and `issue lock` still to come. `pr view --json commits` works at `4829581567`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
+| **`gh`:** `search code` still to come. `issue lock` and `pr lock`, with a reason, and their unlocks work at `28346c7423`, GraphQL reading the reason. `pr view --json commits` works at `4829581567`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 5233b54af7). The team's page gives maintainers these controls since 4b74a0a4b6. | api-green |
