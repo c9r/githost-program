@@ -110,3 +110,15 @@ before it lands.
 - **Word forms only within one wiki.** The search across wikis matches words as typed, as the stores do, and
   says so on its page, since the same words can find different pages in the two places. No stemmer of our own.
 - The two sections on old words and on pages already there are as platform-head asked.
+
+## What the pages and MCP need from the read within one wiki (wiki-pages, 2026-12-19)
+
+- Each result: the page's name and file, and a few matching lines, each with its line number, text and the
+  ranges to mark. Word forms mean the ranges come from the index's own match (FTS5's `highlight`), not from
+  looking for the typed word in the text.
+- `incomplete`, and a different answer for a wiki with no rows yet.
+- A word typed with punctuation in it (`save_wiki_page`, `away.ts`, `#395`, `feat/395-x`) is a phrase: the
+  tokenizer splits it, and its parts must be found together and in order. To test on those four.
+- The last word typed also matches as the start of a word, if measuring shows it's cheap. Matching inside a
+  word ("deploy" finding "redeploy") goes: a fair trade for word forms.
+- Quoted phrases, NOT and OR stay. Regexes and `path:` go, and the docs say so.
