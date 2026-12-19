@@ -53,6 +53,11 @@ const api = async (w: Who, method: string, path: string, body?: unknown) => {
 };
 const web = (w: Who, path: string, form?: Record<string, string>) =>
   answered(path, { method: form ? "POST" : "GET", headers: { accept: "text/html", ...(w.session ? { cookie: `githost_session=${w.session}` } : {}), ...(form ? { origin: base, "content-type": "application/x-www-form-urlencoded" } : {}) }, ...(form ? { body: new URLSearchParams(form).toString() } : {}) });
+/** An agent's tool, called as `w`. */
+const tool = (w: Who, name: string, args: object) => {
+  const V = "2026-07-28";
+  return answered("/mcp", { method: "POST", headers: { ...(w.token ? { authorization: `Bearer ${w.token}` } : {}), accept: "application/json, text/event-stream", "content-type": "application/json", "mcp-protocol-version": V, "mcp-method": "tools/call", "mcp-name": name }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args, _meta: { "io.modelcontextprotocol/protocolVersion": V, "io.modelcontextprotocol/clientCapabilities": {} } } }) });
+};
 const remoteOf = (w: Who, repo: string) => { const u = new URL(`${base}/${repo}.git`); if (w.token) { u.username = w.name; u.password = w.token; } return u.href; };
 const clones = async (w: Who, repo: string): Promise<boolean> => {
   const dir = mkdtempSync(join(tmpdir(), "acc-"));
@@ -70,13 +75,13 @@ const probe = async (w: Who, repo: string, word: string) => {
     ["wiki repo page", web(w, `/${W}`)], ["blob page", web(w, `/${W}/blob?path=Home.md`)], ["raw", web(w, `/${W}/raw?path=Home.md`)], ["commits page", web(w, `/${W}/commits`)],
     ["REST repo", api(w, "GET", `/api/v3/repos/${W}`)], ["REST contents", api(w, "GET", `/api/v3/repos/${W}/contents/Home.md`)], ["REST commits", api(w, "GET", `/api/v3/repos/${W}/commits`)],
     ["code search", api(w, "GET", `/api/v3/search/code?q=${q(`${word} repo:${W}`)}`)], ["commit search", api(w, "GET", `/api/v3/search/commits?q=${q(`${word} repo:${W}`)}`)],
-    ["search page", web(w, `/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["wiki search", web(w, `/${repo}/search?q=${q(word)}&type=wiki`)], ["named from another repository", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["named in another's wiki search", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=wiki`)], ["repo search", api(w, "GET", `/api/v3/search/repositories?q=${q(repo.split("/")[1]!)}`)],
+    ["search page", web(w, `/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["MCP search", tool(w, "search", { repo, query: word })], ["MCP search of the wiki by name", tool(w, "search", { repo: W, query: word })], ["MCP wiki_pages", tool(w, "wiki_pages", { repo })], ["MCP read_file", tool(w, "read_file", { repo: W, path: "Home.md" })], ["wiki search", web(w, `/${repo}/search?q=${q(word)}&type=wiki`)], ["named from another repository", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["named in another's wiki search", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=wiki`)], ["repo search", api(w, "GET", `/api/v3/search/repositories?q=${q(repo.split("/")[1]!)}`)],
   ];
   const out: Record<string, { status: number; shows: boolean }> = {};
   for (const [k, p] of gets) {
     const r = await p;
     // The search page says the query back, so only text around the word counts there.
-    const shows = k === "repo search" ? ((r as any).json?.items ?? []).some((i: any) => i.full_name === W) : r.text.replace(/<[^>]+>/g, "").includes(`${word} is the word`) || (k === "commit search" && ((r as any).json?.total_count ?? 0) > 0) || (k === "commits page" || k === "REST commits" ? r.text.includes(`says ${word}`) : false) || (k === "REST contents" && r.status === 200) || (k === "REST repo" && r.status === 200);
+    const shows = k === "repo search" ? ((r as any).json?.items ?? []).some((i: any) => i.full_name === W) : r.text.replace(/<[^>]+>/g, "").includes(`${word} is the word`) || (k === "commit search" && ((r as any).json?.total_count ?? 0) > 0) || (k === "commits page" || k === "REST commits" ? r.text.includes(`says ${word}`) : false) || (k === "REST contents" && r.status === 200) || (k === "REST repo" && r.status === 200) || (k === "MCP wiki_pages" && r.text.includes("Home.md"));
     out[k] = { status: r.status, shows };
   }
   const g = await clones(w, W); out["git clone"] = { status: g ? 200 : 404, shows: g };
@@ -95,7 +100,7 @@ const closed = async (w: Who, repo: string, word: string, when: string) => {
   }
 };
 const open = async (w: Who, repo: string, word: string, when: string) => {
-  const need = ["page", "page by name", "raw", "git clone"];
+  const need = ["page", "page by name", "raw", "git clone", ...(w.token ? ["MCP wiki_pages", "MCP read_file"] : [])];
   let p = await probe(w, repo, word); let miss = need.filter((k) => !p[k]!.shows); const first = miss;
   if (miss.length) { await sleep(8000); p = await probe(w, repo, word); miss = need.filter((k) => !p[k]!.shows); }
   must(first.length === 0, `${when}: ${w.name} reads the wiki${first.length ? ` -- NOT by ${first.map((k) => `${k} (${p[k]!.status})`).join(", ")}; 8 s later not by ${miss.join(", ") || "none"}` : ""}`);
@@ -142,6 +147,7 @@ await step("public made private", async () => {
   const ways = ["wiki search", "named from another repository"]; let found: string[] = [];
   for (let i = 0; i < 12 && ways.some((k) => !found.includes(k)); i++) { await sleep(5000); found = showing(await probe(stranger, repo, word)); }
   must(ways.every((k) => found.includes(k)), `public: search finds it, by ${found.filter((k) => /search|named/.test(k)).join(", ") || "nothing"}`);
+  const told = showing(await probe(sam, repo, word)); must(told.includes("MCP search") && told.includes("MCP search of the wiki by name"), `public: an agent's search of the repository finds its wiki's page (${told.filter((k) => /MCP/.test(k)).join(", ") || "nothing"})`);
   await write(stranger, repo, false, "public"); await write(sam, repo, false, "public"); await write(rhea, repo, true, "public");
   const made = await change(repo, { private: true }, "made private");
   await closed(stranger, repo, word, "made private"); await write(stranger, repo, false, "made private");

@@ -9,7 +9,12 @@
 - **A save keeps its text when the wiki can't be read:** the editor reopens with the words and says they aren't saved. Still the plain error page, without the text: when the repository itself can't be read, or the writer can no longer see it. work-pages' middleware is to cover those.
 - **A wiki follows its repository** (wiki-platform): who can read and write it (df6078e374), and deleting, restoring and purging (d76c0cac9b).
 - **Search is on main** (a1a4d61380): a field over the wiki's pages and a Wiki tab on the repository's search. A wiki is a repository, so this is its code search, asked for `.md` files less the wiki's own three. The index follows a save after about ten seconds.
-- **Next for search** (githost/program#442): wiki-platform builds a full-text index of wiki pages and the read over it, for one wiki or all. Code search reads one repository's index at a time, so it can't serve a githost-wide search, and by its code it ranks long, repetitive pages high and doesn't match word forms. wiki-pages does MCP's `search`, the githost-wide Wikis tab, and moving the repository's tab onto that read. Then try it with a few hundred pages: does the short page about a thing come above the long log that mentions it? No REST endpoint: GitHub has none.
+- **Next for search** (githost/program#442): wiki-platform builds a full-text index of wiki pages and the read over it, for one wiki or all. Code search reads one repository's index at a time, so it can't serve a githost-wide search, and by its code it ranks long, repetitive pages high and doesn't match word forms. wiki-pages does MCP's `search`, the githost-wide Wikis tab, and moving the repository's tab onto that read. Then try it with a few hundred pages: does the short page about a thing come above the long log that mentions it? No REST endpoint: GitHub has none. The design is `projects/platform/notebooks/wiki-search.md`.
+- **What the githost-wide tab may say** (access-set reads that piece before it merges):
+  - "More" only for confirmed results beyond the page. When the search stopped at its cap on candidates, one fixed sentence, the same whether or not any were withheld; otherwise it tells a reader that pages they can't see match their words.
+  - That it matches words as typed, if the search within one wiki knows word forms and this one doesn't.
+  - No date beside a result, and no `updated:`, until each page's own time is known.
+  - Checks to add to `access.ts`: a token without contents on a private repository, an agent not given it, and a wiki turned off or a repository made private while the store still has its rows.
 - **Not done:** pages named `.markdown` (the rule is shared with apps/repo and MCP); bringing a wiki over from GitHub by git push, untested and so undocumented; `issues/wiki-anyone-can-edit.md`; `issues/wiki-gollum-webhook.md`.
 
 ## Checks
@@ -24,7 +29,8 @@ Run on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <branch> -- '<c
   - Without the fix (9065fe39f1, run 50426221401): 68 ok, 35 FAIL. The wiki never heard of a change. Four of the 35 were the check's own.
   - With it (902e682eb3, runs 50426871510 and 50427018841): 98 ok and 4 FAIL, then 12 of 12 for the retired agent. The 4 are one finding: a stranger asking REST for a deleted repository's wiki gets 404, where one that never was answers 401. wiki-platform has that.
   - With deleting and purging too (a4be1ab9c6, run 50430392537): 114 ok, 0 FAIL.
-  - Not covered by it: a transfer (nothing in the product causes one today; wiki-platform's object test covers it), MCP, the web's search page beyond the repository's own wiki, notifications, and a suspended agent.
+  - With agents' `search`, `wiki_pages` and `read_file` asked as each person too (run 50440530788, on the branch that gives `search` the wiki's pages): passes.
+  - Not covered by it: a transfer (nothing in the product causes one today; wiki-platform's object test covers it), saving through MCP, a token without contents, the web's search page beyond the repository's own wiki, notifications, and a suspended agent.
   - A limit's refusal looks like "closed". Each request comes from an address of its own, and a 429 is asked again or stops the step as UNTESTED.
 - **`unasked.ts`, a wiki whose repository can't be asked what it is:** the words survive a save, and no page reads as an empty or missing wiki (run 50426523912, 0 FAIL; `walk/u1-*`, `walk/u2-*`). It needs a branch where `GET /wiki/state` throws while the repository's description is "unasked".
 
