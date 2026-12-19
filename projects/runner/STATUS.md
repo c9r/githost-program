@@ -87,8 +87,11 @@ Each worker writes its rows' outcomes in its notebook here.
     start it. Under Remote Control githost wakes it once, if a crash can be told from a person ending it in the app.
   - own-runner: git in a sandboxed session on Linux reaches githostd's helper (proposal/runner-cloud/sandbox-helper).
   - Not runner's: githost's devcontainer images (codespaces, after ssh and cp), and the monthly limit in money on what an
-    account's cloud machines cost (requirements.md §3 on project/product; platform-head says who builds it). githostd's
-    part is ending the turn, saving and sleeping with that as the cause.
+    account's cloud machines cost (requirements.md §3 on project/product; platform builds it). githostd's part is ours:
+    at the limit, ten minutes to finish the turn, then save and sleep with that as the cause. Time the save of a large
+    checkout then, since ten is a guess. The page says "estimate": Cloudflare bills CPU by what's used, and calls its own
+    usage figures (`containersUsageAdaptiveGroups`) an estimate. The limit counts as it runs, from the clock, the size
+    and the CPU githostd reads. Not checked: how late Cloudflare's figures come, and whether `start()`'s labels split them.
 - **Agents on a person's own computer are kept apart** (own-runner, fix/own-computer-reads, ahead of its other work):
   githostd let an agent there read githostd's own folder, with the computer's credential and the other agents' folders.
   Containers aren't affected, by reading. walls.yml proves the fix with a real Claude Code on Linux and a Mac; it merges
@@ -152,4 +155,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$478. own-runner $60, githostd-edge $55, cold-start $45, goal-hook $30, own-transcripts $45, model-choice $45.
+$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $30.
