@@ -20,7 +20,7 @@
   - TeamAgent's `standing` is its `condition` (type `Condition`, `conditionOf`).
   - Removed, since only the Standing page drew it: the count of who's on the first card (`standingOf` and its types), `run.ts`, and `askedBy`, with their tests.
 
-## The links in a status (feat/status-links, not merged yet)
+## The links in a status (merging with the new /agents, by team-pages)
 
 An issue or pull request a status names is linked in its words, and has a row with its title, its number and whether it's open, closed or merged.
 
@@ -29,6 +29,9 @@ An issue or pull request a status names is linked in its words, and has a row wi
 - **A bare `#12`** goes to the repository of the issue the status is indexed by, and only when the first one it names is itself bare. Otherwise it stays words: a link to the wrong repository is worse than none.
 - **Where the rows go** follows the width of the box named `status` that holds the words and the rows. From 44rem they're beside the words, four at most, and below that under them, two at most. The rest are a press away, without a script. This is the form team-pages drew for /agents. The first version put three full rows under every status, which outweighed a one-sentence one.
 - **An agent's page makes 21 calls, one more than web's limit was.** tests/web/budget.ts says why, and that it goes back to 20 when the page stops reading the owner's Claude login. "What it may do" takes that freed call.
+- **Looked at signed in** on the made-up team, 390 and 1440, light and dark, with no link, one and seven: `shots/`. The words come first, and a reference nobody can see stays plain words. Not looked at: a reader who can see the status but not one repository it names. The read's test covers that.
+- **For visitors** (feat/status-links-visitors, merges after): someone who isn't signed in gets what public repositories' references point to. `readStatusLinks(s, said, { as: "anyone" })` asks the same for everyone, for a page that must not differ by reader.
+- **A status's `issue` comes from the owner's Tenant unfiltered,** so a page sets it to null where the reader can't read its repository. Otherwise a row could name a private one.
 - **It replaces** `lib/account/issue-titles.ts` and `titles-ask.ts`, which read titles a repository at a time.
 
 ## What I decided on top of back-word's /19
