@@ -193,9 +193,8 @@ Built on `feat/235-what-ran`, waiting for settings-pages' `choose-model-form` to
   effort at medium as 2.1.348 does. The walk renews an agent at `hihg` and reads `effort: "hihg"` with
   `ran.effort: "medium"`, then renews with `effort: null` to choose none again.
 - Passed on GitHub with strict Clippy and githostd's suite (run 50449923035). The first run failed:
-  auth's Session insert lists every column by position, and two new ones had no value there. Auth's own
-  tests didn't catch it until a start was walked whole, which says the session tests insert sessions some
-  other way.
+  auth's Session insert lists every column by position, and two new ones had no value there. Auth's
+  test run on that commit was stopped before it finished, so whether they'd have caught it isn't known.
 
 Not yet: the walk's rows (away.ts keeps only failed runs' logs, and GitHub's log isn't reachable from
 the sandbox), subagents' lines, and real Claude Code on this branch.
