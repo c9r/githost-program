@@ -854,8 +854,12 @@ project/platform, measured on githost/githost's shape):
     engine read. So the delta goes in a form an older engine refuses, and the engine's report names the base it read and a hash
     of the delta it applied. The swap compares both with what the job was given, and refuses a report without them. This holds
     for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
-  - **The first rewrite in each repository that was there before the change replaces nothing.** It logs what it would drop, and a
-    later run goes ahead. *(These two are being built, before step 2b lands.)*
+  - **Starting this on repositories that already exist.** The checks share their queries with the code before them, so a mistake
+    in those shows only from outside. The first rewrite in each repository replaces nothing: it logs what it would drop, and
+    a later one goes ahead after a day at least, or is held if it would drop clearly more than the last scan found. Every pack
+    listed at the change is kept for a week after it's first replaced, and a command puts one back. What someone asked to have
+    removed is the exception: a kept pack that holds it goes on time, and can't be put back.
+    *(This and the rule above are being built, before step 2b lands.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
