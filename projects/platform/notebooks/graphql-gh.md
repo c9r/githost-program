@@ -153,7 +153,7 @@ post, which work-pages read; the search docs page doesn't list the filters. Noth
 one, what happens with a loop, or what a reader who can't see the blocker gets.
 
 **Decided, and why:**
-- Adding and removing take triage, as sub-issues do. Assumed, not GitHub's documented rule.
+- Adding and removing take triage, as sub-issues do. GitHub documents triage for both.
 - A loop is allowed, since GitHub documents no check for one.
 - Counts (open and total, each way) are kept on the issue's row, moved by the same update that closes
   or reopens an issue, so a list's read counts nothing. Blocked is `blockedBy > 0`.
@@ -269,3 +269,14 @@ access-set read the design, not code, and reads the change before it lands.
 **Tests this asks for:** each rule above as a reader who can open the other repository and as one who can't; access
 taken away between two reads of the same timeline and list; a repository made private between the link and the webhook;
 a queue message and a failed call's log holding no title or name.
+
+### What GitHub documents (read on docs.github.com, 2026-12-18)
+
+- Triage or more "for a repository" adds sub-issues, and the same for dependencies. Neither page says which repository
+  when the two issues are in different ones, so triage on both is our choice, not GitHub's stated rule.
+- REST's `sub_issue_id`: "must belong to the same repository owner as the parent issue". The dependencies pages name no
+  such limit, so a blocker may be in any owner's repository as far as they say.
+- At most 100 sub-issues a parent and 8 levels. The pages I read don't say what someone who can't open the other
+  repository is shown, or what a move to another owner does to a link.
+- `gh` has `--parent`, `--remove-parent`, `--add-sub-issue` and `--remove-sub-issue`, which need GraphQL's sub-issue
+  mutations. The pinned 2.107 has them, and `tests/gh/cmd-issue.ts` on `feat/206-issue-ids` walks them.
