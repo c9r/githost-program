@@ -161,12 +161,68 @@ for (const theme of ["light", "dark"] as const)
       await page.waitForURL(/\.\.\./, T);
       must((await page.locator("h1").first().innerText()).includes("Two versions"), `${v} two versions compare`);
       await shot("20-two-versions");
+      // The edit before the last changed the line the last one changed too: it can't come out alone.
+      await page.goto(`${wiki}/Architecture/_history`);
+      await page.locator(".wk-msg").nth(1).click();
+      await page.getByRole("button", { name: "Undo this edit" }).click();
+      await page.locator(".wk-moved").waitFor();
+      must((await page.locator(".wk-moved").innerText()).includes("Later edits changed the same lines") && (await body(page).inputValue()).includes("## The parser"), `${v} undoing an edit a later one overlaps opens the editor, with both`);
+      await shot("23-undo-overlap");
       await page.goto(`${wiki}/_history`);
       must((await page.locator(".wk-edit").count()) > 3, `${v} the wiki's recent edits are listed`);
       await shot("21-recent");
       await page.goto(`${wiki}/_pages`);
       must((await page.locator(".wk-edit").count()) > 4, `${v} every page is listed`);
       await shot("22-all-pages");
+      // A page renamed, its old address, deleted, and brought back; the sidebar written here.
+      const mine = `Notes ${theme} ${String(width)}`, to = `Field ${mine}`;
+      const slug = (t: string) => t.replaceAll(" ", "-");
+      await page.goto(`${wiki}/_new?name=${slug(mine)}`);
+      await body(page).fill("## Where\n\nThe ridge.\n\n## When\n\nAt dawn.\n");
+      await save(page);
+      await page.waitForURL(new RegExp(`/${slug(mine)}$`), T);
+      await page.locator(`a[href$="/${slug(mine)}/_edit"]:visible`).first().click();
+      await body(page).fill("## Where\n\nThe ridge.\n\n## When\n\nAt dusk.\n");
+      await shot("24-edit-with-name");
+      await save(page);
+      await page.waitForURL(new RegExp(`/${slug(mine)}$`), T);
+      await page.goto(`${wiki}/${slug(mine)}/_history`);
+      must((await page.locator(".wk-msg").first().innerText()).endsWith(": When"), `${v} an edit left unnamed says which section it changed`);
+      await page.goto(`${wiki}/${slug(mine)}/_edit`);
+      await page.locator('.wk-name input[name="name"]').fill(to);
+      await save(page);
+      await page.waitForURL(/renamed=1$/, T);
+      must((await h1()) === to, `${v} renamed, it's "${await h1()}"`);
+      await shot("25-renamed");
+      await page.goto(`${wiki}/${slug(mine)}`);
+      must(new URL(page.url()).pathname.endsWith(`/${slug(to)}`), `${v} its old address leads to ${new URL(page.url()).pathname}`);
+      await page.goto(`${wiki}/${slug(to)}/_history`);
+      await shot("31-history-renamed");
+      await page.getByRole("link", { name: "See its earlier edits" }).click();
+      await page.waitForURL(new RegExp(`/${slug(mine)}/_history`), T);
+      must((await page.locator(".wk-edit").count()) > 2 && (await page.locator("main").innerText()).includes(`now called ${to}`), `${v} its history before the rename is one link away`);
+      await shot("32-history-before");
+      await page.goto(`${wiki}/${slug(to)}/_edit`);
+      await page.locator(".wk-remove > summary").click();
+      await shot("26-delete");
+      await page.getByRole("button", { name: "Delete page" }).click();
+      await page.waitForURL(/deleted=1/, T);
+      await shot("27-deleted");
+      await page.locator(".wk-msg").first().click();
+      await page.getByRole("button", { name: "Bring this page back" }).waitFor();
+      await shot("28-the-deletion");
+      await page.getByRole("button", { name: "Bring this page back" }).click();
+      await page.waitForURL(/undone=1$/, T);
+      must((await page.locator("main").innerText()).includes("At dusk."), `${v} deleted, then brought back from its history`);
+      await shot("29-brought-back");
+      await page.goto(`${wiki}/_Sidebar/_edit`);
+      must((await body(page).inputValue()).includes("[["), `${v} the sidebar opens in the editor`);
+      await shot("30-sidebar-edit");
+      for (const q of ["gazetteer repo:geo/atlas.wiki", "gazetteer"]) {
+        const r = await fetch(`${base}/api/v3/search/code?q=${encodeURIComponent(q)}`, { headers: { authorization: `Bearer ${seed.token}` } });
+        const j = (await r.json()) as { items?: { path: string; repository: { full_name: string } }[] };
+        note(`     code search "${q}" answers ${String(r.status)}: ${(j.items ?? []).map((i) => `${i.repository.full_name}/${i.path}`).slice(0, 6).join(", ") || "nothing"}`);
+      }
       // Someone who can only read: every page, and nothing that would be refused.
       const reader = await as(sam);
       const controls = reader.locator('main a[href*="/_edit"], main a[href*="/_new"], main a:text-is("Edit"), main a:text-is("Start it")');
