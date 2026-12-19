@@ -360,3 +360,41 @@ GitHub against the exact commit it pushes. away.ts takes a single `--ref`. Two a
 together can collide on fetching main ("cannot lock ref"), so start the second a little later.
 The lint step's "FAIL lint" says nothing more. `pnpm exec oxlint <files>` in an away run prints
 the reason; today it was `a - b || c` in a sort, which it rejects as a number used as a condition.
+
+**Later the same day: the sorts, and iterations kept as a window.**
+
+- The three sorts landed (72c1fd4928). The archive's repository list (`GROUP BY repo_id ORDER BY
+  max(archived_at)`) is still on row-meter's plan list, and it's mine to fix.
+- Iterations (58a988447f, Project migration 0012, an index on `field_iterations (field_id,
+  start_date, iteration_id)`). While awake, a Project keeps for each iteration field the active
+  ones, the next 50 upcoming and the last 3 completed. That's two reads on the index with a LIMIT:
+  upcoming `start_date > today`, and the latest 8 started `start_date <= today`, from which the
+  active ones and the last 3 completed are taken. The kept copy is refilled when the UTC day
+  changes.
+- Older iterations: a response's fields gain the older iterations its items name, in one read
+  that seeks the primary key by (field, iteration) pairs (`fieldsNaming`, used through
+  `framed(ctx, items)` and wherever the grid, filters and charts get fields). This is the
+  response-carries approach. architect preferred it to each value carrying its iteration, which
+  would have touched 33 places in four packages.
+- Writes: setting a value by id accepts any of the field's iterations (`hasIteration`).
+  **You edit what you see:** PATCH /fields deletes only today's window plus the ids it names, then
+  writes its list, so an iteration the client never saw can't be dropped. A test covers 10
+  completed iterations saved through an editor that sees 3. backup-proof read it: export and
+  restore need nothing for an index-only migration.
+- Known limits:
+  - An iteration still active that started before 8 later ones isn't listed while it's active.
+  - "Last 3 completed" means last to start among the ended ones.
+  - GraphQL `completedIterations` lists only the window plus the ones named; the full history
+    needs a paged read.
+  - A saved filter naming an old iteration's title sees only the window.
+  - An upcoming iteration past the 50th that slides into the window between a client's read and
+    its save would be replaced.
+- A test that makes an "export from before projects/N" has to drop N and every later Project
+  migration from the manifest. The restore rightly refuses a gap ("skip projects/11 yet name
+  projects/12").
+- The build was delegated to a fresh subagent with a full brief, then reviewed and finished here:
+  its wake read was still the whole field, and needed the index.
+- Home's "What comes first" (top 3 of a record's order) is home-feed's to build and mine to
+  review. The order isn't on any index today: `issues.board_rank` is TEXT compared as a number
+  when it looks numeric, and issue files keep their rank in front matter. A LIMIT read needs a
+  stored numeric sort key with an index.
