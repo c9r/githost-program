@@ -36,6 +36,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `collab-issue-pages.ts`, `collab-pull-pages.ts` | the issue and pull request pages, on a repository it makes (`ines/pages-check`, or `CHECK_REPO`) | collab.md, Issues, Pull requests, Search |
 | `collab-attention-pages.ts` | Notifications and Home; marks one notification done, so run it last | collab.md, Attention |
 | `wiki-pages.ts` | a wiki started, edited by two people, read by a reader and a stranger; needs `GITHOST_TREE` and a `CHECK_REPO` with no wiki | branches.md, row 1 |
+| `wiki-walk.ts` | the same wiki steps as checks, for githost's `scripts/look.ts` on the harbor demo; its opening notes say what it needs | branches.md, row 1 |
 
 `file-issue-and-project.ts` ends on Project 1, so its last two steps need `project-new.ts` and
 `project-model.ts` run first. `runner.ts` plays the seeded runner's side of the protocol, as the seed
