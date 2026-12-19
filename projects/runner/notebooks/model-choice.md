@@ -129,8 +129,16 @@ From the container test with choosing, the container fix and `feat/unknown-model
 - githostd already reads that file when a turn ends, so it can report both, with no change to the plugin.
   The file's format isn't documented, though, and the hooks' is.
 
-Not checked: this was `claude -p`. githostd runs sessions in the background, and whether those files have
-`api-request` lines is the first thing to look at.
+**Background sessions have the same lines** (the container test printing them under githostd, run
+50417618643), and they say which to read:
+
+- A request of the main conversation has `querySource: repl_main_thread`. Every request in these files did,
+  so Claude Code's own small calls, such as its state summary, aren't in them. No subagent ran here, so
+  what one's lines look like isn't checked.
+- A resumed conversation's file starts with the old answers copied in, without their requests. So an answer
+  counts only when the request its `requestRef` names is in the same file. Reading the last answer alone
+  would report the model from before the change.
+- What Claude Code writes itself is an answer from `<synthetic>`, with no `requestRef`: skipped.
 
 Held to, when it's built (runner-lead):
 
