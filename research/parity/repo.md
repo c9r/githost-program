@@ -28,7 +28,7 @@ to a test receiver, but no row here depends on either.
 - **New since the audit began, and used:** drafting, publishing, editing and deleting a release from its pages
   (30c0596262), at 61dc267b6a.
 - **New since the audit began, and used:** a fork's page and a repository's rules page (042b467822), at 042b467822.
-- **Never landed, on either path:** you can't fork from a page. Transfer and topics also never landed. A diff can't hide
+- **Never landed, on either path:** transfer and topics. A diff can't hide
   whitespace changes or show the two sides beside each other.
 
 ## How the inventory was made
