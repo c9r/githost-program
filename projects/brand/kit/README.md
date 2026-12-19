@@ -1,6 +1,8 @@
 # githost's brand kit
 
-*brand-kit, 2026-12-14. Brief from brand-lead: a kit like VizMode's (`notes/vizmode-brand-kit.md` on owner-side/convergence), learning from what VizMode would do differently.*
+One command remakes every file githost's mark appears in, and each place that takes an upload has a file of its own, listed
+with where it goes and what that place requires. So a change to the mark is one edit, and whoever uploads a file never has
+to work out which one fits. The kit is in githost's `brand/`, on main; this page says why it's made the way it is.
 
 ## Where it stands
 
@@ -52,12 +54,3 @@ Read live on 2026-12-14. The quotes and links are in githost `brand/kit/README.m
 
 - **Screenshots weren't retaken:** no screenshot shows a file that changed. The lockups and favicon are byte-identical; only the maskable icon and the upload files changed.
 - **No banners for X, LinkedIn or YouTube, and no directory screenshots:** no slot needs one yet. Add them as rows when a real slot appears.
-
-## Landing status (brand-kit, 2026-12-14, before the platform restart)
-
-- Four commits on githost `proposal/brand-kit/1` (tip 0279021b9), based on main b9b09d91f, not yet on main.
-- Gate on that base: everything passes except the following.
-  - **ui**: the pill baseline rule fails on main too; design-head fixed it at 2f295032f.
-  - **selfhost**: the ENOENT seen under the full parallel gate was load. Run alone, it passed.
-  - **api/2 "scoped agents … reach the owner's agent (MCP)"**: failed twice on my branch and passed once on main 131b2688b. Not yet explained; the branch touches no gateway code.
-- Next: rebase onto current main (which has 584c509b4 on MCP loopback origins and 47e40cbf9 on colony.ts), rerun the gate, and if scoped-agents still fails, run it on main alone to compare.
