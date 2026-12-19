@@ -59,12 +59,12 @@ await part("REST", async () => {
 
 await part("GraphQL", async () => {
   const add = await gql("ines", "mutation($p:ID!,$c:ID!){addSubIssue(input:{issueId:$p,subIssueId:$c}){issue{number} subIssue{number}}}", { p: issue[1].node_id, c: issue[4].node_id });
-  check("addSubIssue puts #4 under #1", add.json?.data?.addSubIssue?.subIssue?.number === 4, short(add.json, 300));
+  check("addSubIssue puts #4 under #1", add?.data?.addSubIssue?.subIssue?.number === 4, short(add, 300));
   const read = await gql("ines", `query{repository(owner:"ines",name:"${N}"){issue(number:1){subIssues(first:10){nodes{number}} subIssuesSummary{total completed}} child:issue(number:4){parent{number}}}}`);
-  const d = read.json?.data?.repository;
+  const d = read?.data?.repository;
   check("subIssues, subIssuesSummary and parent agree", JSON.stringify(d?.issue?.subIssues?.nodes?.map((x: any) => x.number)) === "[3,4]" && d?.issue?.subIssuesSummary?.total === 2 && d?.child?.parent?.number === 1, short(d, 300));
   const rm = await gql("ines", "mutation($p:ID!,$c:ID!){removeSubIssue(input:{issueId:$p,subIssueId:$c}){issue{number}}}", { p: issue[1].node_id, c: issue[4].node_id });
-  check("removeSubIssue takes it off", rm.json?.data?.removeSubIssue?.issue?.number === 1 && JSON.stringify(await subs(1)) === "[3]", { said: short(rm.json, 200), now: await subs(1) });
+  check("removeSubIssue takes it off", rm?.data?.removeSubIssue?.issue?.number === 1 && JSON.stringify(await subs(1)) === "[3]", { said: short(rm, 200), now: await subs(1) });
 });
 
 await part("MCP", async () => {
@@ -77,7 +77,7 @@ await part("MCP", async () => {
 });
 
 await part("gh", async () => {
-  say("  gh:", gh("--version").out.split("\n")[0]);
+  
   const a = gh("issue", "edit", "4", "--parent", "1");
   check("gh issue edit --parent", a.ok && (await parentOf(4)) === 1, short(a.out, 200));
   const b = gh("issue", "edit", "1", "--add-sub-issue", "2");
