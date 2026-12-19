@@ -5,22 +5,55 @@ requirement is requirements.md §1 and §7 on project/product. The earlier plan,
 worth reading for its causes table and the githostd boundary. This notebook holds what the code showed, what was
 measured, and what was decided. Newest first within each part.*
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-18, evening)
 
-- **agent-life-1** (runner report 0 W): in platform/train-1, which isn't on main yet. Not walked on a page: a runner's
-  "last seen" and disk after the change still need a look on a served githost.
-- **fix-retire-hand-back**: the retire fixes alone, on main. Landing. Its notification tests pass, and the retire shard's walk
-  shows the creator hearing of each item with the right reason. No migration, nothing stored dropped.
-- **The retire notice was never built.** The shard's one red case waits for it: "<agent> was retired: N open items were
-  handed to you". The hand-back's answer has `handed` and `unreached`, and auth keeps only the first. It's a change of
-  its own, after the landing; docs/api/accounts.md says it isn't sent yet.
-- **agent-goal**: the goal record at the agent's Account (apps/auth/src/goal), its REST routes, client, docs and a `goal`
-  shard that walks it. Auth's suite passes. The walk found the REST paths answering 404 ("goal" was missing from
-  service.ts UNDER_USER), fixed since. One migration, two new tables, nothing dropped. Not in it: the `account/goal` fact.
-- **agent-goal-rest**, cut from agent-goal: `POST /goal/turn` and `POST /goal/rest` (below), written; the goal walk and the tests
-  it touches are queued on GitHub.
-- **Next, in order:** land those; the `account/goal` fact; run transitions; the transcript append's third row; parity
-  rows #9, #18 and #19.
+**On main:**
+- **Retire** (76dc447f08): retiring a person answers 404, retiring again answers as the first time, REST's events carry
+  `handed_from`, and the creator hears of each item plus one notice that sums it up. What the creator couldn't be given is
+  counted in a table of its own, `HandBack` (aspect `hand-back`). The same landing keeps what's spent on a goal its
+  repository refuses under that goal.
+- **The goal record and a turn's end** (157f1d3365): below, with the rows measured.
+- **A limit that had already reset** when githost heard of it wakes the agent a minute later (same landing).
+- **Stopping under GitHub's names** (same landing): `PUT/DELETE /users/<agent>/suspended` with `reason`,
+  `POST …/sessions/<id>/cancel`; MCP `cancel_session`, `suspend_agent`, `unsuspend_agent`.
+
+**Written, not on main:**
+- `goal-listing`: the goal, its claim and its last call on the owner's listing row (fact `account/goal`, aspect
+  `listing-goal`). Read as `held` on the row, withheld with the status. agents-routes writes what reads it.
+- `one-causes-table`: packages/lib/src/causes.ts is the one table of causes; the Claude-named ones are gone.
+- `platform/agent-life-1` (a runner's unchanged report writes nothing), in the train.
+
+**Not walked on a page by anyone yet:** the retire notice, an agent's goal, and a runner's "last seen" and disk once
+agent-life-1 is in.
+
+**Next, in order:** land those two; run transitions, on top of Home's landing, which changes the same functions of
+session-ops.ts; the transcript append's third row; parity rows #9, #18 and #19.
+
+## The goal's rows, against its budgets
+
+Counted for a whole request at the agent's Account, past what any request there reads (goal.test.ts asserts them):
+
+| Act | Budget R/W | Measured R/W | With `account/goal` |
+|---|---|---|---|
+| set | 10/6 | 23/14 | 34/16 |
+| claim | 15/4 | 13/5 | 23/7 |
+| call | 30/8 | 27/14 | 38/16 |
+| a plain turn ends | | 0/0 | 0/0 |
+| a rest | 3/1 | 2/1 | 2/1 |
+| the same rest again | | 2/0 | 2/0 |
+
+Set and call miss their write budgets because of the audit entry: 12 of the 14 rows, as for every audited act
+(notebooks/rows.md, "What an audited act writes"). The goal's own rows are 2. The budgets stay as they are. Claim is one over, for
+its queued message. The fact adds 2 W wherever the goal changes, and the reads that go with it.
+
+## Landing without land.ts: what was missed
+
+- **The source scan.** Typecheck, lint, format and tests all passed, and main still refused every landing afterwards,
+  because only `node scripts/gate.ts --preflight` runs scripts/sources.ts, which refuses lint directives. Run the preflight too.
+- **The suites of every app whose files change,** docs included: web's tests read docs/api and check each address they
+  name, and api's unit tests were not run on the retire change, which left one red on main.
+- **Searching for a renamed address** by its whole path misses callers that build it from parts (`${sessionsPath}/…/stop`).
+  Search for the last segment alone as well.
 
 ## A turn's end, at the agent's Account
 
@@ -40,6 +73,9 @@ Only the agent itself may say either.
 
 ## Promised to others, not built
 
+- **A harness that died** (runner-lead, githostd-edge): githostd will report it as `harness-failed`. The causes table needs
+  that row, and the agent's page should say it stopped, why, and offer a wake, for every agent. One wake by itself, under
+  Remote Control only, if githostd-edge finds that a crash can be told from a person ending the session in the app.
 - **agents-routes**, with the run transitions: an optional `about: {kind, id}` on a run (the repository of a failed fetch,
   once githostd sends it as a field), and the cause waiting-for-answer, after an hour resting on a person alone, with
   one message to the supervisor.
