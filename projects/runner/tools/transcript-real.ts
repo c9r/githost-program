@@ -5,16 +5,18 @@
 //   node projects/runner/tools/transcript-real.ts <a clone of githost, on the branch to test> [case …]
 //
 // The cases, each a conversation or two, all of them when none is named: plain (with again and fork),
-// died, quit, killed, reloaded, cleared, commands, compacted, failed.
+// died, quit, killed, reloaded, cleared, commands, compacted, failed; and terminal, Claude Code at a real
+// terminal through tmux (the only way a `!` command runs: `-p` sends it to the model as words), which
+// needs tmux and a signed-in Claude Code.
 //
 // githost is a stand-in on loopback (the clone's plugins/githost/test/stub.ts behind this file's own
 // begin_session and append_transcript), so nothing goes to githost. The conversations are made up, in
 // a fresh folder under the system's temp folder, without user settings. It prints counts, statuses,
 // line types and the names of their fields, and no text of any line.
 import assert from "node:assert/strict";
-import { spawn, spawnSync } from "node:child_process";
+import { execFileSync, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { homedir, tmpdir } from "node:os";
@@ -200,6 +202,8 @@ interface How {
   before?: (index: number) => void;
   from?: string;
   model?: string;
+  /** At a real terminal (tmux), where `!` runs a command: each of `say` typed once the one before is answered. */
+  terminal?: string[];
 }
 
 /**
@@ -212,6 +216,93 @@ const COMMAND_OUTPUT = "made-up-output-" + "7731-wren";
 /** How long a person's own command is given to end in a `result`. */
 const COMMAND_WAIT_MS = 30_000;
 
+const sh = (s: string): string => `'${s.replaceAll("'", `'\\''`)}'`;
+const tmux = (...a: string[]): string => execFileSync("tmux", ["-L", "transcript-real", ...a], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+const pause = (ms: number): Promise<void> => new Promise((ok) => setTimeout(ok, ms));
+/** Claude Code at a real terminal: what a person types, `!` commands run, then /exit. Reports as `claude` does. */
+async function atTerminal(name: string, id: string, args: string[], how: How, debug: string, before: number, began: number): Promise<void> {
+  const argv = [
+    "claude",
+    ...args,
+    ...["--model", how.model ?? MODEL, "--setting-sources", "project,local", "--strict-mcp-config"],
+    ...["--mcp-config", JSON.stringify({ mcpServers: { githost: { type: "http", url } } })],
+    ...["--plugin-dir", how.from ?? plugin, "--debug-file", debug],
+  ];
+  // Only names go in the script, never a value: what it mustn't inherit is unset.
+  const unset = Object.keys(process.env).filter((k) => /^(CLAUDECODE|AI_AGENT|ANTHROPIC_API_KEY|CLAUDE_CODE_.*|TMUX.*)$/.test(k));
+  const script = join(dir, `${name}.sh`);
+  writeFileSync(script, `exec env ${unset.map((k) => `-u ${k}`).join(" ")} ${argv.map(sh).join(" ")}\n`);
+  tmux("new-session", "-d", "-s", name.replace(/\W/g, "-"), "-x", "180", "-y", "50", "-c", dir, `bash ${sh(script)} 2>${sh(script + ".err")}; sleep 20`);
+  const pane = (): string => tmux("capture-pane", "-p", "-t", name.replace(/\W/g, "-"));
+  const type = (t: string): void => {
+    tmux("send-keys", "-t", name.replace(/\W/g, "-"), "-l", t);
+    tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Enter");
+  };
+  // Ready once its prompt shows; a folder's trust question is answered yes.
+  for (let i = 0; i < 60; i++) {
+    await pause(1000);
+    const p = pane();
+    if (/Trust this folder/.test(p)) {
+      // Its default is "No, exit": move to "Yes, I trust this folder" first.
+      tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Down");
+      await pause(300);
+      tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Enter");
+      continue;
+    }
+    if (/^\s*❯\s*$/m.test(p) && !/Trust this folder/.test(p)) break;
+  }
+  const answeredAt: number[] = [];
+  let answers = 0;
+  for (const t of how.terminal ?? []) {
+    const at = linesOf(id).length;
+    type(t);
+    // Answered once a line for it is written: an assistant reply, or a command's output.
+    for (let i = 0; i < 90; i++) {
+      await pause(1000);
+      const fresh = linesOf(id).slice(at);
+      if (fresh.some((l) => l.includes('"type":"assistant"') || l.includes("bash-stdout") || l.includes("local-command-stdout"))) {
+        answers++;
+        answeredAt.push(Math.round((Date.now() - began) / 1000));
+        break;
+      }
+    }
+    await pause(2000);
+  }
+  // Long enough for what's written after the answer to go.
+  await pause(10_000);
+  type("/exit");
+  for (let i = 0; i < 30; i++) {
+    await pause(1000);
+    try { tmux("has-session", "-t", name.replace(/\W/g, "-")); } catch { break; }
+  }
+  try { tmux("kill-server"); } catch { /* ended */ }
+  await pause(10_000);
+  const file = linesOf(id);
+  const run = [...runs.values()].find((r) => r.native === id);
+  const log = existsSync(debug) ? readFileSync(debug, "utf8") : "";
+  console.log(
+    JSON.stringify({
+      name,
+      exit: "terminal",
+      began: run !== undefined,
+      heldSaid: [...new Set([...log.matchAll(/githost: transcript[^\n"]{0,400}/g)].map((m) => m[0]))],
+      linesBefore: before,
+      fileAfter: kinds(file.slice(before)),
+      ...went(id, run?.text ?? ""),
+      closed: run?.final === true,
+      seconds: Math.round((Date.now() - began) / 1000),
+      answers,
+      answeredAt,
+      ourSecretSent: (run?.text ?? "").includes(OURS_SECRET),
+      // The pass: what a `!` command printed never goes as its line. Claude's answer may repeat it,
+      // as the consent page says (decided), so COMMAND_OUTPUT anywhere sent isn't a failure alone.
+      commandOutputLineSent: /<bash-stdout>(?!<\/bash-stdout>)/.test(run?.text ?? ""),
+      commandOutputSent: (run?.text ?? "").includes(COMMAND_OUTPUT),
+      commandOutputInFile: file.some((l) => l.includes(COMMAND_OUTPUT)),
+    }),
+  );
+}
+
 async function claude(name: string, id: string, args: string[], how: How = {}): Promise<void> {
   const { killWhen, say } = how;
   const before = linesOf(id).length;
@@ -221,6 +312,7 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
   const answeredAt: number[] = [];
   atBegin = [];
   const debug = join(dir, `${name}.debug.log`);
+  if (how.terminal !== undefined) return atTerminal(name, id, args, how, debug, before, began);
   const child = spawn(
     "claude",
     [
@@ -361,6 +453,11 @@ try {
       // Expected: a second run in `others`, with its own lines sent.
       const c = randomUUID();
       await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
+    },
+    terminal: async () => {
+      // A person at a terminal: a `!` command runs, and what it printed was theirs.
+      const t = randomUUID();
+      await claude("terminal", t, ["--session-id", t], { terminal: ["!echo " + COMMAND_TYPED, "Reply with the one word finch."] });
     },
     commands: async () => {
       // What the person's own commands print, which was said to them and not to the agent.
