@@ -71,8 +71,7 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Recording githost.ai's deploys on githost (githost#268):** on main at 26fd7dd4ef, not used yet. It records nothing until the account that deploys may write deployments, which is a person's to grant. Until
   then, sign-in is checked by hand after each deploy. The automatic
   rollback stays off too. outside-watch ran older code on data that main had migrated, with every Worker going back
-  together: it works, but it stores again some text the migrations removed, and only a new migration clears that. Still
-  to test: auth back on the old version with the rest on the new one, which is what the guard would do.
+  together: it works, but it stores again some text the migrations removed, and only a new migration clears that.
   The deploy's sign-in guard has its witness: githost/guard-witness, an agent with no grant, whose token agent-programs
   keeps only in the deploy environment (12-19). The split-version run then passed on test data (the step from
   f81c061096 to 26fd7dd4ef with auth, repo and engine kept new: reads unchanged, six writes worked, nothing left
