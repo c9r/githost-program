@@ -18,13 +18,14 @@ open branch changes the same files. Every read answers from the same rows, one p
 - **The check run** (first piece): on githost `hooks/land`, being landed by hooks-lead. Not on main yet.
 - **Rows, reads and backfill** (second piece): githost `hooks/overlap-2`, one commit on the first.
   Every read above uses the rows; the path index's `overlap:` push line is gone.
-  - Nothing has run on its latest commit, the refs page fix below: no types, lint or tests.
-  - On the commit before it: overlaps tests, apps/repo types and lint passed. tests/system/overlaps.test.ts's
-    first half passed on a running githost: the push line and commit_files name the other branch, two pull
-    requests' checks name each other, the tool answers by path, and after one merges the other's check stops
-    naming it. Its second half, rows with 500 branches, failed on the test's own limit (see "Rows measured").
-  - Never run: tests/api/overlap.ts (`COLLAB_ONLY=overlap node tests/api/run.ts --serve --shard collab`), and
-    export, restore, workflows, merge and the other apps/repo suites it touches.
+  - Run whole on GitHub (run 50428873686). Passed: types, 642 of 643 apps/repo tests in the suites it touches,
+    the MCP tools' 114, the overlap API checks, and tests/system/overlaps.test.ts. On a running githost the push
+    line and commit_files name the other branch, two pull requests' checks name each other, the tool answers by
+    path, and after one merges the other's check stops naming it.
+  - Its two failures: a lint error in the refs test, already right on fix/refs-page-reads, and merge.test.ts's
+    list of what a push to the default branch queues, which now has the sweep. The list is corrected; that test
+    hasn't been rerun.
+  - It lands after the check run is on main, rebased onto it.
 - **Removing the path index** (third piece): not started in code.
 
 ## How it works
@@ -66,24 +67,26 @@ flight and what had already been told; nothing replaces them. All of it was deri
 
 ## Rows measured
 
-On a running githost with 500 branches open, before the refs page fix.
+On a running githost with 500 branches open (tests/system/overlaps.test.ts).
 
 | Use | overlap_branches rows read | Whole use, read / written |
 |---|---|---|
 | The tool, by path or by ref | 101 | 838-840 / 0 |
 | A push's commit | 101, for the line's page | 1672-1725 / 58-59 |
-| A pull request's whole check | 508 | 533 / 40 |
-| A whole sweep | not separated | 6794 / 74 |
+| A pull request's whole check, 5 steps | 508 | 533 / 40 |
+| A whole sweep, 19 steps | not separated | 1569 / 74 |
 | The path index's own fold, one new branch | none | 892 / 365 |
+
+The whole-use figures for the tool and the push are from the run before the paging fix; the rest are from the
+run after it.
 
 - The reads hold to one page of 100 and one more, which is one over §5's 100 rows a page. The other 740 or so
   rows of GET /overlaps aren't overlaps' own; starting a push, which reads no overlaps, costs 746.
-- **The meter adds up every step of one message type that an alarm ran.** 508 is the whole check, about five
-  pages. It counts the runs now, so the test can hold each step's mean.
-- **The sweep's steps grew with the number of branches.** `RefsSql.selectMany` gave SQLite two lower bounds on
-  the name, and it seeks with one, the prefix, so each page read every earlier one again. In SQLite alone, a
-  page of 25 after the 450th branch read 475 rows, and 26 with the bounds made one. Every ref listing by name
-  used it. Not measured on githost since the fix.
+- A check's step reads about 107 rows, and a sweep's about 83. The row meter adds up every step of one message
+  type that an alarm ran, and now counts them, so the test holds each step's mean to 160.
+- **The sweep's steps used to grow with the number of branches:** the same sweep read 6794 rows.
+  `RefsSql.selectMany` gave SQLite two lower bounds on the name, and it seeks with one, the prefix, so each page
+  read every earlier one again. Every ref listing by name used it. fix/refs-page-reads makes the bounds one.
 
 ## Next
 
