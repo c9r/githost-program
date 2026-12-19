@@ -91,4 +91,39 @@ does. `brew upgrade` itself was run only with no session going (below).
 - **`brew upgrade` deleted the old version on Linux.** On the Mac both versions stayed, and `brew uninstall` then removed
   only the newer. Not looked into; that machine may have cleanup turned off.
 - 4 MB to download on a Mac and 4.6 MB on Linux; about 10 and 12 MB installed.
-- **Not shown:** that the static Linux build runs on older systems. The trial's output was cut before the program's own.
+- **Older Linux systems:** the static build starts on Debian 11, Ubuntu 20.04 and Alpine 3 (a second trial; the first cut off
+  its own output). Only its usage line was run there.
+
+### As a service, with an agent in the middle of a command
+
+A real Claude Code session, the model and githost made up, the service started by launchd on GitHub's Mac and by systemd on its
+Ubuntu. The agent's command writes a number each second, so it shows whether it's still going.
+
+| | Service file | Stopped | Started again |
+|---|---|---|---|
+| Mac | as Homebrew writes it | command goes on | goes on |
+| Mac | with `AbandonProcessGroup` | goes on | goes on |
+| Linux | as Homebrew writes it | **killed, with Claude Code's daemon** | session reported asleep |
+| Linux | with `KillMode=process` | goes on | goes on |
+
+- **So `join` writes the service file itself,** not `brew services`: on Linux every restart of the runner, an upgrade's
+  included, would end everyone's agents. A Mac doesn't need it, because Claude Code's daemon leaves the service's process
+  group, but that's Claude Code's doing and could change. `AbandonProcessGroup` costs one line.
+- **systemd's user services end when the person signs out,** unless lingering is on (`loginctl enable-linger`; the trial had
+  it on). Not tried without it.
+
+**A restart of the computer** was simulated: every process killed at once, then the service started. On the Mac, twice:
+
+- The conversation is kept, and the session is woken with the same id.
+- **githostd tells githost the session is `asleep`, `waiting`.** That's what it says of an agent that finished its turn, so
+  nobody can tell this one was cut off in the middle, and nothing starts it again.
+- A `wake` from githost was answered `ok` and `running`, but the model wasn't asked anything in the next 40 seconds. The
+  made-up githost had no message waiting for it, so this doesn't show what a real one would do.
+- What it would take: githostd knows at start which sessions were working when it last looked and whose processes are gone. It
+  would have to say "cut off" rather than "waiting", and githost would wake them with a message saying so.
+- The Linux run with our file doesn't count: some of Claude Code's processes outlived the kill.
+
+## Decisions
+
+- **Homebrew first, then a script with curl. No browser download until it's signed** (runner-lead agrees).
+- **The first release waits for own-runner's fix to what agents on one computer can reach** (runner-lead).
