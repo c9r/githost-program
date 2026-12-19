@@ -215,8 +215,9 @@ Each worker writes its rows' outcomes in its notebook here.
     was used with every part together before the merge; still to see on main's own build: an upload refused, nothing stored.
     Nobody can use it until the plugin and the page are in.
   - Ending a run when its machine goes: on githost main at d0e126d093. The agent's Inbox tells auth once nothing has
-    listened for five minutes, and the session sleeps until a message wakes it. Live with the next deploy; still to see
-    against a served githost.
+    listened for five minutes, and the session sleeps until a message wakes it. Used against a served githost on GitHub
+    (run 50478471198): the plugin's own listener killed, the session still running at 4 minutes and asleep at 5, and a
+    message then woke it within seconds of a listener coming back (tests/system/machine-quiet.test.ts, run by name).
   - The plugin (githost/githost#231): on githost main at 9f1e27f746. Only the conversation's lines leave the computer, with
     email addresses masked, and only once the person asked has chosen githost for that machine; until then links say
     "Kept on <machine>". Used in real Claude Code runs against a stand-in githost. Since 722bd458ad the plugin calls
