@@ -2,7 +2,8 @@
 
 *2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
 Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
-menu, and linked pull requests and reviewers. The heading menu's links to a field's settings are being merged.
+menu with links to a field's settings, linked pull requests and reviewers, and the archive for signed-out visitors. Reviewers who only
+commented, and templates in New project, are being merged.
 
 ## Where it stands
 
@@ -15,9 +16,10 @@ menu, and linked pull requests and reviewers. The heading menu's links to a fiel
 | A board column's menu (githost/program#104) | on main (bb9f8c660e, c4bb3ed20c, d1c0d52f58) | Walked; issue closed |
 | A table heading's menu (githost/program#109) | on main (535da16277) | Walked; issue closed |
 | Linked pull requests and Reviewers (githost/program#105) | on main (c1753a92d6) | Walked; issue closed. Migrations issues/0022 (an index) and project-items/0005 (one facts message per item) |
-| Field settings and Delete field from a heading; an empty select keeps its dot's room; docs for both menus | `feat/heading-field-links` | Being merged |
-| The archive list for signed-out visitors | not started | Next: middleware.ts projectRead, with a web check |
-| Templates in New project, `is:template` (P27) | `feat/project-templates`, on an older archive | Needs rebasing and its web check. Put back the settings page's wording that templates are offered |
+| Field settings and Delete field from a heading; an empty select keeps its dot's room; docs for both menus | on main (205fb04135) | Web-checked |
+| The archive for signed-out visitors, and the "⋯" menu for them (no Make a copy) | on main (fac5ae6550) | Web-checked |
+| Reviewers who only commented ("Commented", as GitHub's field has them) | `fix/reviewers-commented` | Its own checks pass. Waiting on main's web red (upload/file.ts never requested), told to repo-actions and gate-green |
+| Templates in New project, `is:template` (P27) | `feat/project-templates-2` | Its web checks and gate pass. Lands after the reviewers fix |
 | The Deployments pages | not started | The API is on main. Source: the web half of `feat/deployments-whole-commit-id` |
 
 **The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
