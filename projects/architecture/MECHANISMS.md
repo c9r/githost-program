@@ -744,7 +744,7 @@ one row, read in one step.
 | Save a Project view (its layout, filter, sort, order) | ≤ 20 | ≤ 8 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
-| Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
+| Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97. The files are read once however many projects they're in, githost 3d6a5640b6; before that, 1,000 files in 200 projects read 204,501); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
 
 **A Project's fields and views are read once per wake, not on every request** (githost main f60c146ce7). The Project's
 object keeps them in memory while it's awake, and a write updates or drops only what it changes. Before this, every request
@@ -1589,8 +1589,8 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | Stops by cause: the first 20 incidents, what each is about, and how many more | ≤ 45 | 0 |
 | …an agent goes into or out of a stop nobody chose | ≤ 10 | ≤ 5 |
 | …an agent has rested an hour on a person's answer alone | ≤ 5 | ≤ 5 + one notification |
-| Spend: the whole, and 15 leads an owner, 8 of the reader's days: one row each, holding its 9 days | ≤ 20 an owner | 0 |
-| …the 5-minute step, per agent that spent (its row, rolled forward in place; its listing row, marked and cleared) | ≤ 5 | ≤ 3 |
+| Spend: the whole, and 15 leads an owner, 8 of the reader's days: one row each, holding its 9 days | ≤ 20 an owner (measured 17, 21 with the access check, in the 300-agent all-leads world; githost 68ba488b14, from 182) | 0 |
+| …the 5-minute step, per agent that spent (its row, rolled forward in place; its listing row, marked and cleared) | ≤ 5 (measured 2) | ≤ 3 (measured 1.3) |
 | …and once per step for each agent above one that did | ≤ 3 | ≤ 1 |
 | Default branches, 20 repositories | ≤ 40 | 0 |
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
