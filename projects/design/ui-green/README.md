@@ -25,11 +25,20 @@ Kept from main: the 429 page, whose clock is in the reader's zone; and `/500` lo
 
 **Left out: "a page draws each creature once"** (6d2bb96371). Refitted to today's pages and tried in Chrome and WebKit, it works: every mark finds its drawing. But gzip already removes the repetition. Issues went from 19.4 to 19.7 KB, /agents 16.6 to 16.8, an issue 21.3 to 20.8. Only a simulated list of 124 marks gained (27.5 to 9.7 KB with gzip, 13.4 to 9.3 with brotli). Against that, marks arrive after the rest of the page, and each script that swaps in markup has to carry the drawings along.
 
-**Used** (GitHub run 50433005967: main of 2026-12-18 with the seeded team, Chrome and WebKit, 390 and 1440, light and dark): signing in from a link to an issue, an ended session, `/join` signed in, signing out to use another account, a wrong token and then a right one, a refusal, and the error page. Each step went where it said it would, and every page fit its width. Pictures: `sign-in-*.webp`.
+**Used** (GitHub run 50433005967: main of 2026-12-18 with the seeded team, Chrome and WebKit, 390 and 1440, light and dark): signing in from a link to an issue, an ended session, `/join` signed in, signing out to use another account, a wrong token and then a right one, a refusal, and the error page. All of these went where they said they would and fit their width. Pictures: `sign-in-*.webp`.
+
+**The run itself is marked failed, with nine failures:**
+
+- Four (both browsers, both widths): the walk expected "Not yours to see" for an agent at /settings/runners. The page says "Runners belong to harbor", which is better; the walk was wrong.
+- Two measured nothing: the agent page it opened showed no message, and `/-/front` has no written text signed out. So the space under a message, and the front page's, are unconfirmed; `walk/ends` measures them again.
+- Two timed out: the first row of /agents and of the issues list, on a simulated slow phone, on a branch that also had the creature change. Cause unknown; `walk/lost` times both again on main's code.
+- One was the walk posting comments faster than the limit allows (429), so "load more" wasn't tried.
+
+**"Not yours to see" was opened directly at `/-/refused`.** No page is known to lead to it by a link: what someone may not read answers 404, and the settings pages catch refusals and say something more exact. It's what the middleware and `500.astro` show for a 403 no page caught, where the alternative is "This page didn't load", so it stays as that fallback.
 
 **Not seen on a running githost:** "githost is updating" shows only during a deploy; the web tests cover it.
 
-**Still wrong** (from reading the code, not tried): forms sent by script (moving a board card, for one) say "Couldn't reach githost" when the session has ended.
+**Boards after the session ends** (`fix/board-session-ended`, not merged): a card dropped then isn't saved, and the message about it was only for screen readers, so it looked saved. The branch says it on the page, with "Sign in again".
 
 ## Shots (the serve's demo seed, reduced motion)
 
