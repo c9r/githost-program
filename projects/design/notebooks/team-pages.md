@@ -11,6 +11,7 @@
 
 ## Decided for goals, and why
 
+- **Every row shows its goal, whoever set it** (design-chief, in goals/README.md): the goal is what the agent is for.
 - **A goal that's only the issue its words already name has no line.** The seeded sessions set their goal to an issue alone, and nearly every row read "harbor/host#3" under words that name #3, with #3 beside them. That says nothing more. A goal that's only an issue the words don't name says the issue's title, as the agent's page does.
 - **"Not yet" needs its reason,** since the agent acts on it. With none, the page says so on the row and keeps the box open.
 - **The setter's buttons are the loud ones.** Answering for someone you stand above is allowed, and quiet.
@@ -55,7 +56,6 @@ The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 n
 
 ## Open
 
-- Whether people want to see goals they didn't set (design-chief's drawing leaves it open). On a large team most come from leads. If the line is noise there, show only the goals you set.
 - After "Done" the row says the goal is done and offers "Set its next goal…", which leads to the agent's Change goal form. That form needs a live session today.
 - Signed in on githost.ai, nobody has looked yet.
 
