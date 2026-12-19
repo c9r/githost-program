@@ -60,9 +60,9 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | provenance line on `hooks/land`: its tests pass, and it lands once the mods guide's examples pass on a running githost; what a start rests on (hooks/rules-5) reviewed, waiting for a rerun on today's main |
+| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment is on main (513d5d5fad), to be seen on githost.ai after the next deploy; hooks/rules-5 is on main; next the job mention fix, what a start rests on, then the mods bot |
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | check run on `hooks/land`: its tests pass, and it lands with the provenance line; push line, tool, route and `e.work` built (hooks/overlap-2) and used for real on a local githost, waiting for its suites and rows at 500 branches |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | the check run is on main (77dad04b02), to be seen on githost.ai after the next deploy; push line, tool, route and `e.work` built (hooks/overlap-2), used on a running githost and measured at 500 branches; hooks-overlap rebases and lands it |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
@@ -76,7 +76,9 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
-- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts. The server's answer to what an agent is waiting
+- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts. The real Claude Code run is asked for on
+  githost a2f56fc1db (feat/goal-check-and-transcripts), a branch only for that run; register.ts on main stays as it is
+  until the run is back. The server's answer to what an agent is waiting
   on (feat/waiting-on) is reviewed and ready to land. The plugin's module (hooks/goal-1) waits until a real Claude Code
   has been seen to load it, because one refused line would take budgets, deliveries and wakes down with it.
 
@@ -89,10 +91,11 @@ No row is done until it has been used on a running githost and the row says so.
   Claude Code has to load it, in the same run hooks-goal needs.
 
 ## Where hooks writes for others
-- **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. A page on
-  overlaps follows once the check is on main. Change the page when the thing it describes changes.
-- **The roadmap** is the githost organization's Project 3. Hooks has three lines there (mods, overlaps, goals), and each
-  piece is a sub-issue in githost/program. hooks-lead keeps their status and dates.
+- **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. The
+  Overlaps page beside it says what counts as a change and what made overlaps noisy. Change a page when the thing it
+  describes changes.
+- **The roadmap** is the githost organization's Project 3. Hooks has three lines there, githost/githost#168
+  (mods), #169 (overlaps) and #170 (goals), and each piece is a sub-issue of one in githost/githost. hooks-lead keeps their status and dates.
 - **The program's own mods** (githost/program#357): the daily status clerk (#368) has never been started by its schedule,
   and its agent is suspended. The table of project leads in `.githost/register.ts` is out of date for platform and design.
 
