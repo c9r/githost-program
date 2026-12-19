@@ -62,6 +62,9 @@ changes it.
   call fewer.
 - **Tests:** auth (claude, runner, session, claude-login, start-secrets, fixtures), the engine's container and egress
   tests, and api's pass on one GitHub machine (2026-12-18).
+- **Waits for an organization's model login to be held back.** A person's new ANTHROPIC_API_KEY is held back to Anthropic
+  by default (lib's `personDefaults`); an organization's isn't, so its value would be in its agents' environments, where
+  the old key never was. Until then an organization's key is given under Where agents run, which /4 removes.
 - **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
 - **Not yet:** rebasing onto `fix/start-form-secret`, and squashing its commits into one.
 
@@ -72,12 +75,13 @@ changes it.
 3. `fix/start-form-secret`, right after the pages and in the same deploy. Without them, someone with no credential would
    get a dead link where today they can paste a key and start.
 
-### Walk of the form, before it lands
+### Walk of the form, before it lands (`secrets-walk/start-form.ts`)
 
 On a running githost, secrets-pages/1 with `fix/start-form-secret` on top, so its links are followed for real:
 
 - **Kept:** it starts, with no key asked for.
-- **Not for this agent:** it names the secret, and the link opens that secret's "Which of your agents".
+- **Not for this agent:** it names the secret, and the link opens that secret's "Which of your agents". Choose it
+  there, come back, and it starts, with what was typed still there.
 - **Neither:** type a message, an issue and an amount; follow the link; set the secret in the other tab; come back. What
   was typed is still there, and Start works without a reload. From the code it should: the start decides afresh and
   doesn't go by what the form was drawn with.
