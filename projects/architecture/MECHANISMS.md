@@ -242,8 +242,9 @@ tight on W and loose on R.
    is priced with them. They're measured as SQLite's `total_changes()` across the statement, less its own changes, never
    as the index tables' growth: FTS5 rewrites and merges in place, so growth undercounts (a probe: 300 inserts, 600
    counted, 2,874 changed, 24 rows of growth). The meter adds them as `fts`, inside the W a ceiling holds.
-   A full-text index's page size is what multiplies them: every FTS5 table sets `pgsz` 64000, which cut a long commit
-   message's writes from 61 rows to 12.
+   A full-text index's page size is what multiplies them: every FTS5 table sets `pgsz` 64000 (as a literal in the
+   config INSERT: a bound JavaScript number arrives as a REAL and FTS5 refuses it), which cut a long commit message's
+   writes from 61 rows to 12. The tables: commits, wiki pages, reviews and involved.
 
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
    uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
