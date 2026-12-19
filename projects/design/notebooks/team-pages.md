@@ -11,6 +11,10 @@
 
 ## Decided for goals, and why
 
+- **Change goal… and Set its next goal… work in place,** with or without a live session (merged at a5e8b5f107). The form says when the agent reads it, per agent-life: after the step it's on (running), woken to it (asleep), or when it's next started. A session a person's own machine opens (begin_session) starts with no goal. A change keeps the brief and issue, read with GET /goal at submit.
+- **Done asks what shows the goal is met,** as Not yet asks what's missing. auth requires a reason with every call, since a goal is met when its supervisor says so, with why. The first merge sent none and was refused on every Done. The mock didn't check for a reason; the walk on the seeded team caught it. The mock now requires one.
+- **The walk (tests/ui/walk-goals.ts) is the check against real auth.** Pictures in built/goals/walk/.
+
 - **Every row shows its goal, whoever set it** (design-chief, in goals/README.md): the goal is what the agent is for.
 - **A goal that's only the issue its words already name has no line.** The seeded sessions set their goal to an issue alone, and nearly every row read "harbor/host#3" under words that name #3, with #3 beside them. That says nothing more. A goal that's only an issue the words don't name says the issue's title, as the agent's page does.
 - **"Not yet" needs its reason,** since the agent acts on it. With none, the page says so on the row and keeps the box open.
@@ -56,7 +60,6 @@ The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 n
 
 ## Open
 
-- After "Done" the row says the goal is done and offers "Set its next goal…", which leads to the agent's Change goal form. That form needs a live session today.
 - Signed in on githost.ai, nobody has looked yet.
 
 - `homeStops` counts an agent whose own budget is spent whatever its session is doing (agents-routes). The page still adds one from its newest page where no budget stop is counted yet for that owner, which now never happens on the seeded team; it can go once that's sure.
