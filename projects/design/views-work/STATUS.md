@@ -32,6 +32,12 @@ a title search, Open/Closed/All, a checkbox each, up to 50), one write through p
 column or group the items take its value; the line leaves out counts of 0. After adding, the first new item is
 marked and the board's or table's own scrolling brings it into view, the page staying put so the line stays in
 sight (7be07fd1f3). A table title's `#n` follows its last word when it wraps (49ec85e9f8).
+The chooser then took design-chief's notes: each row's issue or pull request icon in its state's color, Open/Closed/All
+as plain choices that stay with an empty list, the Repository field suggesting as you type from the `#` picker's read
+(7c6438ec28, Safari baseline fix fa2b830a6d), and items already in the Project ticked, disabled and "Already added",
+through projects-api's `ProjectsClient.contains` (2d7fe48de4; the page makes 6 subrequests). design-chief counts
+"Add item from a repository" done; its parity row is with parity-audit. Known gap: an issue from another account's
+repository isn't shown as already added (githost/githost#88); re-adding it returns the existing item.
 
 ## Written, not on main
 

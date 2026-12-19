@@ -535,6 +535,11 @@ try {
 
   // Add item from repository: several of a repository's issues at once, from a table and a board's column.
   await section("addrepo", async () => {
+    // A draft pull request beside the issues, so the chooser shows that kind too (#7, newest first).
+    const tip = (await api("GET", "/repos/rhea/harbor/git/ref/heads/main")).object.sha;
+    await api("POST", "/repos/rhea/harbor/git/refs", { ref: "refs/heads/manifest", sha: tip });
+    await api("PUT", "/repos/rhea/harbor/contents/MANIFEST.md", { message: "The manifest, as text", content: Buffer.from("# Manifest\n").toString("base64"), branch: "manifest" });
+    await api("POST", "/repos/rhea/harbor/pulls", { title: "Manifest as text", head: "manifest", base: "main", draft: true });
     const p0 = await newProject("Harbor batch", []);
     await page.goto(`${BASE}${p0.path}/views/1`);
     const d = page.locator("details[data-pj-add]").last();
@@ -544,15 +549,27 @@ try {
     await page.locator("a", { hasText: "rhea/harbor" }).first().click(); await page.waitForURL(/repo=/); await page.waitForLoadState("load");
     const rows = page.locator(".pjr-rows li");
     check("choosing a repository lists its open issues", (await rows.count()) >= 4, await rows.allInnerTexts());
+    check("each row shows its kind and state, named", (await page.locator(".pjr-rows li .pj-state").count()) === (await rows.count()) && (await page.locator(".pjr-rows li .pj-state [aria-label], .pjr-rows li .pj-state title, .pjr-rows li .pj-state .sr-only").count()) > 0, await page.locator(".pjr-rows li .pj-state").first().innerHTML());
+    await page.locator(".pjr-states a", { hasText: "Closed" }).click(); await page.waitForURL(/state=closed/); await page.waitForLoadState("load");
+    check("Closed is a plain choice, and from an empty list Open is still there", (await page.locator(".pjr-states a", { hasText: "Open" }).count()) === 1 && (await page.locator(".pjr-states a[aria-current=page]").innerText()).trim() === "Closed", await page.locator("main").innerText().then((t) => t.slice(0, 300)));
+    await page.locator(".pjr-states a", { hasText: "Open" }).click(); await page.waitForURL(/state=open/); await page.waitForLoadState("load");
+    await page.locator(".pjr-find input[name=repo]").fill("rhea/har");
+    await page.waitForFunction(() => [...document.querySelectorAll("#pjr-recent option")].some((o) => (o as HTMLOptionElement).value === "rhea/harbor"), undefined, { timeout: 5000 }).catch(() => undefined);
+    check("the Repository field suggests the viewer's repositories as they type", await page.locator("#pjr-recent option[value='rhea/harbor']").count() === 1, await page.locator("#pjr-recent option").evaluateAll((os) => os.map((o) => (o as HTMLOptionElement).value)));
+    await page.locator(".pjr-find input[name=repo]").fill("rhea/harbor");
     await four("add-from-repo", page.url().replace(BASE, ""));
     for (const n of [0, 1, 2]) await rows.nth(n).locator("input[type=checkbox]").check();
     await picture(page, "add-from-repo-ticked.desk-light");
     await page.getByRole("button", { name: "Add selected items" }).click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
     check("Add selected items adds them all, and says so on the view", (await api("GET", p0.rest + "/items")).length === 3 && /Added 3 items/.test((await flash(page)).join(" ")), await flash(page));
     await page.goto(`${BASE}${p0.path}/views/1/add?repo=rhea%2Fharbor`);
-    for (const n of [0, 3]) await page.locator(".pjr-rows li").nth(n).locator("input[type=checkbox]").check();
+    const here = page.locator(".pjr-rows li.pjr-is");
+    check("those already in the Project are ticked, disabled and say so", (await here.count()) === 3 && (await here.locator("input:checked:disabled").count()) === 3 && (await here.locator(".pjr-already").allInnerTexts()).every((t) => t.trim() === "Already added"), await here.allInnerTexts());
+    check("a draft pull request shows as one", (await page.locator(".pjr-rows li .pj-state [aria-label='Draft pull request']").count()) === 1, await page.locator(".pjr-rows li .pj-state [aria-label]").evaluateAll((e) => e.map((x) => x.getAttribute("aria-label"))));
+    await picture(page, "add-from-repo-already.desk-light");
+    await page.locator(".pjr-rows li:not(.pjr-is)").first().locator("input[type=checkbox]").check();
     await page.getByRole("button", { name: "Add selected items" }).click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
-    check("one already there is said, not added twice", (await api("GET", p0.rest + "/items")).length === 4 && /Added 1 item\. 1 item was here already/.test((await flash(page)).join(" ")), await flash(page));
+    check("one more is added, and nothing is said of the others", (await api("GET", p0.rest + "/items")).length === 4 && /^Added 1 item\.$/.test((await flash(page))[0] ?? ""), await flash(page));
     const b = await newView(p0.path, "board");
     // From the last column, at 390 dark: where you land after adding, and whether the column and
     // the line saying what happened are both in sight.
