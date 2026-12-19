@@ -215,3 +215,13 @@ repository's direct pushes), holding its counts by quarter hour as JSON, kept ni
 
 **Merging main into a chain of branches:** tests/parity clashes every time, because its citations move. Take the incoming
 side of the clashing parts only, then `node scripts/parity-repoint.ts`. Taking a whole file from one side lost main's rows.
+
+**Filling read 6's tables happens outside the migration.** The first version scanned the feed in the migration: it has no
+index by time, so the cost grew with the feed, and a migration that throws leaves the account's object answering nothing.
+Now the migration notes the feed's last seq, and `landed/fill` messages count back from there, 500 events each, until a
+page is older than nine days. A page that fails is the queue's to retry, and reads say `partial` until it's done.
+
+**Home's stops and spend are on main** (ce17401d4a), so `home-landed` now holds the route for what was merged as well.
+
+**A git clean-up replaced this clone's shared pack with private copies of 2.8 GB.** `gc.auto 0` and a `.keep` beside the
+shared pack prevent it. `cp -c` of the shared pack, then `git repack -a -d -k`, undoes it.
