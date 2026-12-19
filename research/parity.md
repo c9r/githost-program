@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 44 | 6 | 0 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 80 | 2 | 1 | 0 | 2 | 3 |
+| People, organizations, agents | accounts.md | 89 | 80 | 2 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 437 | 370 | 29 | 8 | 0 | 4 | 26 |
+| **All** | | 438 | 371 | 28 | 9 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -66,6 +66,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
 | **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member (fixed on main at 5233b54af7). The team's page gives maintainers these controls since 4b74a0a4b6. | api-green |
+| **Deleting an organization:** neither path had it, and GitHub has `DELETE /orgs/{org}` and "Delete this organization". product-head decides what happens to its repositories, agents, Projects and credentials, then floor-schema builds it after githost/githost#305 | platform |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
