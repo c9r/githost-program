@@ -54,7 +54,7 @@ the database issues; issue files are in `record-projects.md`.
 |---|---|---|---|---|---|
 | Open from compare, or from "recently pushed" (page) | compare, RecentPushes | works | Pulls page listed my two recently pushed branches with "Compare & pull request"; the compare page's form opened #7 with title and body; "Create draft" is offered. | | collab |
 | Open (REST, gh) | pulls routes | works | REST POST on an agent token opened #4; `gh pr create` opened #5. | | collab |
-| Overlaps on the merge box | MergeBox | works | #7's merge box showed "Other branches changing these files: collab-auditor · feat-c · #5 · README.md". | | collab |
+| Overlaps on the merge box | MergeBox | works | #7's merge box showed "Other branches changing these files: collab-auditor · feat-c · #5 · README.md". Since `77dad04b02` each pull request also has an `overlaps` check, never a failure: read on main, not yet used by the audit. | | collab |
 | Files, commits, diff (REST, gh) | pulls routes | works | `/pulls/4/files` and `/commits` answer as GitHub does; `gh pr view` and `gh pr diff` show #5. | | collab |
 | Line comment with a suggestion, review with inline comments (REST) | pulls comments, reviews | works | An agent posted a line comment carrying a ```suggestion block on fold.ts:7, then a REQUEST_CHANGES review with an inline comment on line 2; both came back in `/reviews`, `/comments` and `/threads`. | | collab |
 | Request a reviewer (REST) | requested_reviewers | works | One agent requested another; the sidebar shows it, and the timeline says "requested a review from". | | collab |

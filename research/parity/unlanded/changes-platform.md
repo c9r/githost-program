@@ -1,6 +1,6 @@
 # Changes to answer: platform
 
-257 changes whose lines main has never had, compared on December 18 with everything main has ever held, so rebased, reworked and squashed changes are already out. One line per change, newest first in each area. "Lines new" is how many of the change's lines main has never had. Use this to settle the branches in [platform.md](platform.md); what main has gained since the comparison still has to be checked.
+260 changes whose lines main has never had, compared on December 18 with everything main has ever held, so rebased, reworked and squashed changes are already out. One line per change, newest first in each area. "Lines new" is how many of the change's lines main has never had. Use this to settle the branches in [platform.md](platform.md); what main has gained since the comparison still has to be checked.
 
 Each change gets one answer: **on main** another way (where), **to land** (who), or **not wanted** (why, on its merits). Changes that share an answer can share its wording.
 
@@ -27,10 +27,13 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `7cafd33d73` | Parity: a token's name is required, at most 100 and without "/" (A-82, different); citations re-pointed; the stream's mock note through a program | 23 of 28 | `platform/parity-10` and 2 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
 | Dec 16 | `475e97fa05` | Draft: what the viewer may see spent on a repository's issues (program #389; not wired, per-agent asks to be replaced by the bulk check) | 39 of 103 | `proposal/prod-budget/21` | **not wanted**: an unwired draft; an issue's sidebar shows what was spent on it (apps/web/src/components/spend/IssueSpent.astro) |
 
-## apps/repo (109)
+## apps/repo (112)
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
+| Dec 18 | `2b37bf8aa3` | wip: the refusal's test and what the guide says of it | 14 of 25 | `feat/mod-start-credential` | **to land**: hooks-lead. Finished as `751fdbcc03` on that branch: a mod starts an agent only where whoever landed it was signed in, was an agent, or used a token with no limits of its own. It lands once it's known which working mods it would stop |
+| Dec 18 | `29078c54e5` | wip: a mod's start is refused when the credential it landed with couldn't start an agent | 4 of 5 | `feat/mod-start-credential` | **to land**: hooks-lead. In `751fdbcc03`, as above |
+| Dec 18 | `84526c46d0` | hooks: the record says whether a token was limited, and the listing why its hooks couldn't start an agent | 82 of 121 | `hooks/rules-5` and 1 more | **on main** as `24199ebf84`. A repository's list of mods says why the credential a mod was landed with couldn't start an agent |
 | Dec 18 | `783d9d8589` | Repositories have wikis: <name>.wiki, pages saved by name, merged three ways | 1523 of 1921 | `proposal/wiki-pages/1` and 2 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 18 | `4696e6a41b` | projects: views saved whole through the API, and MCP tools for Projects, items and views | 1111 of 1494 | `project-views-api` | **to land**: projects-api. Project views saved whole, and MCP tools for Projects |
 | Dec 18 | `0ba3565325` | repo tests name the caller's teams; the parity record points at the moved lines | 70 of 92 | `platform/api-green-5` and 1 more | **to land**: api-green. Goes with its branch |
@@ -174,8 +177,8 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `f3b181ecaa` | rows: rows.json after the per-wake schema check (each Repo/Tenant use about 600 R less, Account 430) | 22 of 32 | `platform/agent-containers-1` and 13 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `2b41e66b01` | backup suites: a failed fetch names its request, its wait and its cause | 28 of 37 | `proposal/port-backup-auth/fetch-says` | **on main** (1c470bc2ed): a failed fetch in the backup suites names its request, its wait and its cause |
 | Dec 17 | `915ef40e9b` | Parity: citations re-pointed past landing 2's can() and acting changes | 13 of 46 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
-| Dec 15 | `cb28e76864` | tests/signin: WebKit presses from the keyboard, since its mouse misses on this macOS | 7 of 9 | `wip/plat-webhooks/signin-webkit-1` | **to land**: gate-green, sent to judge. Main's sign-in suite still clicks with the mouse in WebKit, which missed on this macOS |
-| Dec 15 | `379bc117f2` | tests/signin: a stalled press says what the page's console said | 5 of 7 | `wip/plat-webhooks/signin-webkit-1` | **to land**: gate-green, sent to judge. Main's sign-in suite still clicks with the mouse in WebKit, which missed on this macOS |
+| Dec 15 | `cb28e76864` | tests/signin: WebKit presses from the keyboard, since its mouse misses on this macOS | 7 of 9 | `wip/plat-webhooks/signin-webkit-1` | **not wanted**: it pressed from the keyboard in WebKit to get around one macOS machine's mouse misses. The sign-in check would then pass on a button the mouse can't press |
+| Dec 15 | `379bc117f2` | tests/signin: a stalled press says what the page's console said | 5 of 7 | `wip/plat-webhooks/signin-webkit-1` | **on main** as `afbda12219` |
 | Dec 15 | `95b3ac23c9` | tests/web: the system's routes for record, contents, events, repos and org members; forks read where they land | 4 of 75 | `proposal/plat-webhooks/web-serve-system-1` | **on main**: tests/web/run.ts |
 | Dec 14 | `10956dcba7` | wip: usage check as the runner session's own token; docs | 1 of 47 | `notify/plugin-messages` | **on main**: `send` over MCP takes several recipients, and the plugin reports usage |
 
