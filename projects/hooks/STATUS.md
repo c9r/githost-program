@@ -82,13 +82,16 @@ No row is done until it has been used on a running githost and the row says so.
   through a compaction) passed on an earlier commit that also held the transcript upload. That run used a stand-in for
   githost, so a real session on a running githost is still to do. It is also trying the plugin for a person signed in as
   themselves. githost/githost#282, led by product-head, will make an agent's own lasting goal the only one.
+  After it, the plugin asks a githost that isn't answering less and less often, up to 30 seconds apart, in place of
+  every second (fix/held-session-asks; waiting for a run with a real Claude Code).
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts; design in projects/runner/notebooks/own-transcripts.md on
   project/runner) isn't landing yet. I passed it by reading, and the run with a real Claude Code then showed three faults:
   it sent more kinds of line than the conversation, it didn't hold back a forked session, and it did hold back
-  `/clear` and an ordinary quit. own-transcripts is changing it, then asks hooks-lead and runner-lead to read it again, then
-  for another real run.
+  `/clear` and an ordinary quit. All three are fixed on its branch, and runner-lead and I have read that. Before another
+  real run, finding its place again after an over-long line needs a fix, and the run should show whether `system`
+  lines and the output of a person's own commands carry things that were never said to the agent.
 
 ## Where hooks writes for others
 - **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. The
@@ -97,8 +100,8 @@ No row is done until it has been used on a running githost and the row says so.
 - **The roadmap** is the githost organization's Project 3. Hooks has three lines there, githost/githost#168
   (mods), #169 (overlaps) and #170 (goals), and each piece is a sub-issue of one in githost/githost. hooks-lead keeps their status and dates.
 - **The program's own mods:** the routing and main-moved ones work on real events. The daily status clerk
-  (githost/program#368) has never been started by its schedule, and its agent is suspended. The table of project leads in
-  `.githost/register.ts` is out of date for platform and design.
+  (githost/program#368) has never been started by its schedule, and its agent is suspended. When a project's lead
+  changes, change its line in `.githost/register.ts`, which says who hears of a new issue.
 
 ## Not hooks' now
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.

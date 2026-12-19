@@ -26,10 +26,11 @@ const namesAHome = (line) => HOME_PATH.test(line) && HOME_PATH.test(line.replace
  */
 const LEADS = {
   brand: "githost/brand-lead",
-  design: "githost/design-head",
+  design: "githost/design-chief",
   hooks: "githost/hooks-lead",
-  platform: "githost/platform-lead",
+  platform: "githost/platform-head",
   product: "githost/product-head",
+  runner: "githost/runner-lead",
   selfhost: "githost/selfhost-lead",
 };
 const PROGRAM_LEAD = "githost/lead";
