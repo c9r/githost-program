@@ -205,3 +205,13 @@ really ran. Every field `harness::ran` reads is Claude Code's own and undocument
 has written them so far. Because a missing field gives a null `ran`, not a wrong one, it fails safe but
 also fails silently. So look at this first once the image is live and record it in #235's row. If `ran`
 stays null, find which field moved before building anything on it.
+
+**Checked on real files (2026-12-19, agent-programs, Claude Code 2.1.353, counts and field names only):**
+three conversation files from real runs, two headless with `-p` and one at a terminal, plus one `claude --bg`
+session. Every answer had `requestRef`, `message.model` (a model name) and `isSidechain: false`. Every request
+had `id` and `params.output_config.effort` (`medium`), and every distinct `requestRef` matched a request.
+One request can be answered in several lines, one per content block. **`querySource` is `repl_main_thread` at a
+terminal and under `--bg`, which is how githostd starts agents, but `sdk` with `-p`.** So main read nothing for a
+headless run. `fix/235-ran-headless` names both as the main thread and leaves everything else out, since
+Claude Code's side sources aren't documented. So `ran` works on a real 2.1.353 file. Its use on githost.ai
+waits for a real turn there, which runs on the owner's own Claude secret, the owner's call.
