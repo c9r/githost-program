@@ -127,6 +127,10 @@ the pack count, which repack bounds; the simulation runs no repack, so its pack 
 githost main **47ae896316** (platform-head, 2026-12-17, a fast-forward from 6cdc83225e). Checked on it: the repo suite
 (132 files, 2,636 tests), repo typecheck, lint, and format.
 
+githost main **a1f90d7f53** (2026-12-19, land.ts --away): a merge never mixes packs the scan's set
+judged with packs listed since it (the wiki save's 409; see "The wiki save's 409" below). Checked on
+the merged commit on GitHub; reclaim.test.ts's new case failed against the old src.
+
 ## The fetch stall under load (2026-12-17)
 
 product-head's load (projects/product/notebooks/judged.md on project/product: 4 writers, about 85 pushes a minute, 8
@@ -541,7 +545,7 @@ gap. Two passes on the same commit (wiki-platform's runs) just mean the race did
 Ruled out: #442's index step and push-scan's receive change, neither of which was in the failing
 commit.
 
-Fix (branch fix/merge-keeps-reads-by-id): a plan holding both sides merges one of them, the newer
+Fix (landed a1f90d7f53): a plan holding both sides merges one of them, the newer
 when it's as many packs, and packs on neither side go with either. A side of one pack that
 overlaps nothing isn't worth a merge (repackPlan's rule). With neither side worth one, nothing
 merges until the next scan, marked due now; after that scan the newer packs are on the older side,
@@ -552,6 +556,12 @@ reclaim.test.ts forces the merge between the save and the read, and checks reada
 **packs/commits' rows, measured.** At the worst case (a whole page of 500 messages, each 16 KiB of
 distinct words, into an index already a page deep), one step read 2,011 rows and wrote 2,503:
 about 4 and 5 a commit, with FTS5's pending terms flushed inside insertCommits' statements so the
-meter sees them. The step is now priced per commit at 5 and 6 plus a fixed 60 and 40, a ceiling of
-2,560 and 3,040. That replaces the old fixed 32 (later 40), which was read off one run and broke
-whenever a slower machine batched one more push into a step.
+meter sees them. That replaces the old fixed 32 (later 40), which was read off one run and broke whenever a slower
+machine batched one more push into a step.
+
+The cursors don't see FTS5's writes. In the same step commits_fts_data grew 2,108 rows, and an
+'optimize' reported 1 row written. Growth undercounts too: row-meter's probe found total_changes()
+moving about 7.6 rows per insert into a full-text table while its data table grew much less. The
+step took 558 ms at 500. Per architect (MECHANISMS.md §5): PAGE 250, priced at 5 R / 10 W per commit
+plus 60 / 40, and the test holds cursor W plus total_changes()' movement to the ceiling. If that
+figure is over 10 a commit, the price moves before landing.
