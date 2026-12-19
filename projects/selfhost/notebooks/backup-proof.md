@@ -16,10 +16,10 @@ and image tags are named beside them. An image tag hashes file contents, so a re
 - **Runs read so far (from gh-engine's log, 12-18):** 14:17Z → 15:21Z and 20:17Z → 21:15Z succeeded, both on
   cf6e22d31165; their reports (checksums, read-back) are not read yet. The 12:17Z run failed at 12:40Z, its cause not in the
   log line.
-- **The next run will fail unless a fix goes out first:** githost.ai has run fda2bceae0 since 22:13Z, and the first backup
-  on it is due at the 02:17Z tick. On that code a repository's export counts the `acts` row with id 0 but never serves it
-  (see "Row zero" below), so every repository fails the count check. The fix is secrets-held's fix/backup-row-zero, in
-  gh-repo. The 21:15Z backup stays the newest good one until the fix is live.
+- **On main, waiting for a deploy (12-19 00:30Z):** row zero (4e02e04ddc), tables githost doesn't know (ddbeb925ed,
+  which contains 2cf51826a3), repeat backups that reuse packs (3fa2d059d3), and a test fake's missing field (b81ca58873).
+  The 02:17Z run needs gh-repo at 2cf51826a3, or at least 0b382f8570, for row zero. Without it the run fails and retries
+  every 2 h, and the 21:15Z backup stays the newest good one. Nothing stored is lost.
 - **Next:**
   1. Read the runs since that deploy: checksums, what was already there, the read-back, how long it took, and the engine's
      CPU time hashing the largest pack; and two runs 6 hours apart on the schedule.
@@ -124,10 +124,34 @@ the Container would have been stopped as idle in the middle of proving its copy.
   read. `acts` holds only id 0 and is counted 1, served 0. Every other table matched. A throwaway test file, deleted after.
 - Only the rowid branch of `selectPage` is affected. The "copied" branch reads a CREATE TABLE AS copy, whose rowids start
   at 1.
-- **Doesn't fit yet:** the 12-17 run (0 failed) and the 14:17Z and 20:17Z runs on 12-18 succeeded. At c3cd3775f263 (the
-  12-17 run's commit) the acts migration, export-sql.ts and export-http.ts have the same blob ids as on main. Either the live
-  gh-repo was older than the commit a backup names, or the live Repos don't hold row 0. A count of acts rows with id 0 in the
-  12-17 copy decides it, and restore-proof has been asked for it.
+- **Fixed in 4e02e04ddc** (secrets-held): the first page starts below every rowid, and no page ends at or below 0, which as
+  `after` would mean the first page again.
+
+## Tables githost doesn't know (2026-12-18)
+- The export threw on any table export-tables.ts doesn't name, so one such table cost a repository its whole backup. As a
+  check while developing that's right, and export.test.ts keeps it. On a live instance it trades every known row for nothing.
+- **Now (2cf51826a3):** a site administrator's export, which the scheduled backup is, carries the rows and marks the table
+  `unknown`. A restore leaves them in the copy, since no migration makes a table to put them in. A repository admin's own
+  export leaves the table out and names it in `unlisted`: nobody has judged whether those rows may be handed out, and some
+  tables are kept out on purpose, such as what each agent spent.
+- A virtual table (a search index) is always left out and named: it takes no triggers, so it has no snapshot.
+- A run with carried tables is a success, because the copy holds the rows. With an older backup image the mark is in
+  manifest.json and gh-repo's log, not in the backup's own.
+- An id column the classification names and the table lacks is named in `missing_ids`: a restore can't map ids it isn't told
+  about. Reading such a column failed the export before.
+- The manifest type is also used by apps/api's test fake. A new required field there needs every package's typecheck, not
+  only apps/repo's: `node scripts/astro-types.ts`, then `pnpm -r typecheck`.
+
+## A repeat backup reuses packs (2026-12-19)
+- A backup into a folder that already holds one hard-links a pack when its length matches the manifest, its sha256 the
+  recorded one, and git's own SHA-1 at its end holds. Size alone would pass one damaged pack into every later copy.
+- **Why git's checksum too:** the recorded sha256 is of the bytes that came, so it vouches for a pack that came damaged.
+- Every fetched pack is checked against it, in the scheduled backup as well. One that fails is kept, logged, and listed in
+  contents.json's `damaged`; the run is still a success, because a retry would fetch the same bytes.
+- **Next:** put that in the run's report, under a name that can't be mistaken for the report's own `damaged`, which is
+  about copies in the bucket. This one means the live store's pack is damaged.
+- Not checked: a real disk without hard links (the test makes the link impossible another way), and whether git's checksum
+  would have caught the selfhost-check pack under Open.
 
 ## Open
 - **githost.ai's newest backup isn't whole.** In the 13:07Z backup of 12-17, downloaded on 12-18, one selfhost-check pack
