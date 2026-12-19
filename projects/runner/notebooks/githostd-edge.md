@@ -112,7 +112,7 @@ traced, so it's not put down to this change.
 | budget-hold | Done. A refusal at the budget is a wait, the agent sleeps, and funding wakes it. The cause is `budget-spent` until `fix/cause-names` | this walk; tests/system/agents.test.ts for the funding |
 | renewal | **Part.** The old session isn't ended before githostd has answered. When githostd never answers, putting it back is `runner/renewal-unanswered`, not on main | this walk, the first half only |
 | idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
-| rc-awake | **Part.** githostd obeys the timeout a job carries. The rule that sets none under Remote Control is codespaces' `remote-control-stays-up`, not on main yet | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
+| rc-awake | Done in code: githostd obeys the timeout a job carries, and every job for an agent under Remote Control carries 0 (codespaces' ef431ac124, main 138f0ffa59). Not yet checked with the real Claude app on githost.ai | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
 
 **Walked again with the save fix and owed-answers** (run 50438007159): all 6 checks, and all 14 of
 tests/runner/githostd.ts. An idle computer wrote nothing in 30 s, where the run above counted 1: the asking for work over
