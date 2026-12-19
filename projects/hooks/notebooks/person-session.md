@@ -18,7 +18,15 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
   them, not when it takes them. Unacknowledged, the lease runs out and the next prompt anywhere takes them again. So a
   repeat is possible, when a session dies between the answer and the acknowledgment, and a loss isn't.
 - **Who gets in is decided by githost, at delivery.** A message comes with its words only if its sender answers to this
-  person now. Otherwise it's only counted. If that can't be read, it's counted. Which read to use: asked of access-set.
+  person now. Otherwise it's only counted. If that can't be read, it's counted.
+  The read (access-set's advice, and they'll review it): one directory query beside `answersFor` in
+  packages/directory/src/read.ts, taking the person and up to 20 agent ids, on the primary. The sender is the id stored
+  with the message, never a name in its words, nor the chain in a token or on the message, which are from back then. It
+  stays right after githost/githost#198, which changes what an agent may do and not who it answers to.
+- **A move that hasn't reached the directory yet.** A reassign answers 202 and is carried out after, so for a moment the
+  directory shows the old manager. From reading tree-ops.ts, that can't show a message to the wrong person: an agent is
+  handed only to another agent of the same maker, and a retired maker's agents go up to its own maker, so the person at
+  the top stays the same. Not tested. A kind of move that changes the person would have to be looked at again.
 - **Shown, not read.** Taking a message marks it shown, so it comes once. Its notice stays unread on the web until it's
   opened there or answered.
 - **The line:** `$.ui.status` pins "price-tables asked you something" under the prompt until it's dealt with. It
