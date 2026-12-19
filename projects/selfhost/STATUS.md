@@ -74,8 +74,11 @@ break, with more care where it touches stored data; full runs happen on main.
   together: it works, but it stores again some text the migrations removed, and only a new migration clears that. Still
   to test: auth back on the old version with the rest on the new one, which is what the guard would do.
   The deploy's sign-in guard has its witness: githost/guard-witness, an agent with no grant, whose token agent-programs
-  keeps only in the deploy environment (12-19). The guard stays off until that split-version run passes, then lead,
-  live-ops and selfhost-lead agree on the first deploy that uses it, and that deploy is watched.
+  keeps only in the deploy environment (12-19). The split-version run then passed on test data (the step from
+  f81c061096 to 26fd7dd4ef with auth, repo and engine kept new: reads unchanged, six writes worked, nothing left
+  behind going forward; engine going back untested). lead and selfhost-lead agreed: the guard goes on for the next
+  deploy of main, which live-ops watches to the end with outside-watch. If it does anything but pass, nobody
+  deploys again until we've talked.
 - **A merge is one event (#34):** done. Main covers it with 7c14194049, and a real merge on githost.ai gave one
   PullRequestEvent.
 - **Open:** the backup bucket's S3 key gets 401 from R2, so downloading a newer backup needs a new key from
