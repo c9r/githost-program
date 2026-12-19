@@ -11,14 +11,17 @@ says so.
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost 85d5f77732 (all eight Workers and every image from that commit, live-ops, about 07:00Z on
-  12-19). It carries the queue change, so nothing goes back below it: the way back is a fix forward, or a restore of
-  the 05:48Z backup, asked of selfhost-lead first.
+- **githost.ai** runs githost 403172c620 (all eight Workers and both organizations' Tenants, live-ops, about 07:45Z on
+  12-19; engine, runner and backup images unchanged). It was the first deploy with the sign-in guard armed: both
+  logins named, the floor at the queue change, no failure after any upload, sign-in held through the changeover.
+  Nothing goes back below the queue change, and gh-repo not below 403172c620 (record-credit/0001 rewrites credit):
+  the way back is a fix forward, or a restore of the 05:48Z backup, asked of selfhost-lead first.
 - **Backups: the newest good one finished at 06:41:52Z on 12-19,** started by hand at 05:48:46Z on 26fd7dd4ef, before
   the queue change (9fc2c64a57). It exited 0, which needs a whole read-back and nothing failed. Once the queue change is
   live it's the only way back past it, because older code can't read the Account's rebuilt table (outside-watch's run).
-  The one before, 03:17Z to 04:12Z, carried on through three deploys and was verified again by a separate download. The
-  next scheduled run can start at the 13:17Z tick; it has to start by itself, and then row #32 is done. Restoring is
+  The one before, 03:17Z to 04:12Z, carried on through three deploys and was verified again by a separate download. agent-programs
+  started another by hand at about 07:10Z (end and counts not yet reported), which moves the next scheduled run to the
+  first :17 tick 6 h after it ends, about 14:17Z; it has to start by itself, and then row #32 is done. Restoring is
   moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
