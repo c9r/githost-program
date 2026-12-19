@@ -157,3 +157,16 @@ have answered and none differs.
 - A page for githost's own wiki, `projects/platform/wiki/How-An-Agents-Role-Is-Worked-Out.md`, then tell platform-head,
   who puts it up. Written once the new rule decides, since today's is about to go. It's public: the work only, and
   nothing a stranger could use against githost.ai as it runs.
+
+## A withdrawal could take what was given just after it (found 2026-12-18, access-1 not landed)
+
+An organization's agent whose grant went from every repository to named ones lost those too. One act wrote the mark
+"everything withdrawn below this path" and then the new rows, all at one millisecond, and a mark takes what was given
+at its own time or before. The Tenant's test of grants caught it.
+
+- **The rule now:** what's written while marks are live (a row given, or another mark) is dated past the latest live
+  mark (`timeAfterMarks`, access-set-sql.ts). So a row given after a mark is always later, and a mark after that
+  takes it. It costs one read of the live marks, usually none.
+- **Not chosen:** dating a mark a millisecond back would have let a row given just before it survive.
+- Two tests of a mentioned agent expected it to work wherever its maker does. That's the rule access-1 ends, so they
+  now say it works only where it was given a role itself.
