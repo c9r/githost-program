@@ -26,3 +26,4 @@ and offers ending the sessions first, and ending them pushes their work before t
   computer can read; docs/using/agents.md says it with that fix. Not built, and no owner yet:
   runner-lead is finding one. Not checked: how long a running session's token really keeps working
   after the removal, beyond the hour the code gives it.
+- 2026-12-18, runner-lead: it's githost/githost#245 on githost.ai now, with design-chief. Follow it there.

@@ -41,7 +41,7 @@ serve:system); runner uses it rather than building another.
 
 ## Where each row stands
 
-On githost.ai's Roadmap each piece is a sub-issue in githost/githost: #223 to #243, under #163 (the cloud limit), #164 (your own
+On githost.ai's Roadmap each piece is a sub-issue in githost/githost: #223 to #245, under #163 (the cloud limit), #164 (your own
 computer and the cloud), #165 (there when you need it), #166 (model and effort) and #167 (your own transcripts). When one
 lands, close its issue with what was used, and send lead its row for Project 3, which runner-lead has no tool to write.
 
@@ -94,10 +94,15 @@ Each worker writes its rows' outcomes in its notebook here.
     at the limit, ten minutes to finish the turn, then save and sleep with that as the cause. It counts running time at
     githost's own hourly rate for each size, so it needs nothing from githostd for that. Prices, rates and what isn't
     checked: notebooks/cloud-money-limit.md.
-- **Agents on a person's own computer are kept apart** (own-runner, fix/own-computer-reads, ahead of its other work):
-  githostd let an agent there read githostd's own folder, with the computer's credential and the other agents' folders.
-  Containers aren't affected, by reading. walls.yml proves the fix with a real Claude Code on Linux and a Mac; it merges
-  when both pass. Then githostd sends its version, so githost can say which computers need updating.
+- **Agents on a person's own computer are kept apart:** on githost main at 29aade1454 (own-runner; crates/githostd/src/walls.rs).
+  An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. A real
+  Claude Code on Linux and a Mac now tries 80 ways and none gets out (walls.yml). Containers weren't affected.
+  - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
+  - Not tried: a link swapped between the guard's check and the read.
+  - To fix before a new githostd image is deployed: a clone is now staged where an agent's saved memory includes it.
+  - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
+    the site. Warning at the remove button is #245, design-chief's.
+  - Then githostd sends its version, so githost can say which computers need updating.
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
   says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
   - First, another of the owner's computers, at most 3 handovers in all. The session's row and the owner's placement move
