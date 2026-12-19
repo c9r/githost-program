@@ -68,17 +68,19 @@ Each worker writes its rows' outcomes in its notebook here.
     by an agent in a container, can't end that agent's session; and an error names the right setting.
   - runner/model-choice-1 is on githost main at 56124b5c6b: choosing a model and effort. Its walk passed with a stand-in for
     Claude. It adds the auth migration model-choice/1, and needs a new agent image.
-  - Next under crates/githostd, in this order: runner/owed-answers, runner/cold-start, then runner-download's fix for an
+  - Next under crates/githostd, in this order: runner/cold-start, then runner-download's fix for an
     upgrade under a running githostd. Each lands on Clippy and githostd's suite with main merged in, and its walk may
     finish on main.
-  - runner/owed-answers (githostd-edge) holds two pieces. own-drop: a person's computer holds a socket, jobs come down it, a
-    silent death is seen. owed-answers: one mechanism for answers githost never heard. It also ends a start nobody takes,
-    which waits for ever on main today. Read and right; own-runner walks it on main.
+  - runner/owed-answers is on githost main at 6d56363657, two pieces. own-drop: a person's computer holds a socket, jobs
+    come down it, and a silent death is seen. owed-answers: an answer githost never heard is given again, after a restart
+    too. A start no runner takes now fails, where it waited for ever. Both walks passed just before model-choice was
+    merged in, and are going again on main. An image with it can't simply be swapped for an older one: the answers still
+    owed would be forgotten.
   - feat/job-exit-reason is on main at 088752b6fe (a CI job whose machine ends says why at once). Then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
-  - After owed-answers, the renewal: githost puts the old session in `stopping`
+  - The renewal (runner/renewal-unanswered, next for githostd-edge): githost puts the old session in `stopping`
     when a renewal is asked, and nothing brings it back if the runner never answers. #35's renewal row waits for that.
   - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
     While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
