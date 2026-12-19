@@ -353,10 +353,30 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   if (Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS) rmSync(at, { recursive: true, force: true });
 }
 
-/** githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit. */
-const checked = (...flags: string[]): Promise<boolean> =>
+/**
+ * The web checks that request the pages this change reaches, as githost's gate plans them (scripts/gate.ts --plan:
+ * WEB_FOR, or the whole web suite where a change reaches too many pages or none it can name): none where it reaches
+ * no page. Only with --away; here, serving githost for the web suite is what a loaded machine can't spare.
+ */
+function webChecks(): string[] {
+  if (!away) return [];
+  const files = changed(`${main}...${mine}`);
+  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan"], {
+    encoding: "utf8",
+    maxBuffer: 1 << 26,
+    env: { ...process.env, GATE_FILES: files.join(",") },
+  });
+  const last = r.stdout.trim().split("\n").pop() ?? "";
+  if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed:\n${r.stderr}${r.stdout}`);
+  return (JSON.parse(last) as string[]).filter((c) => /--only web\b/.test(c));
+}
+/**
+ * githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit.
+ * `web`: with it, on machines of their own at the same time, the web checks of the pages the change reaches.
+ */
+const checked = (flags: readonly string[], web: readonly string[] = []): Promise<boolean> =>
   away
-    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim()], {}, AWAY_CEILING_MS)
+    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim(), ...web], {}, AWAY_CEILING_MS)
     : check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
 /** The files a range changes, words aside. */
 const changed = (range: string): string[] =>
@@ -385,7 +405,7 @@ let tested: string[] = chosen;
 /** The look after a merge: the types of the two together, on the commit that would be pushed. */
 async function lookAgain(): Promise<void> {
   if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
-  if (!(await checked("--types"))) stop("With main's newest commits merged in, the types don't hold; see above.");
+  if (!(await checked(["--types"]))) stop("With main's newest commits merged in, the types don't hold; see above.");
   remember({ main, tests: tested, owed: false });
 }
 /** Merge in what main gained since `before`, and look again at the types if it changed any code. */
@@ -421,7 +441,7 @@ if (before === undefined) {
     await check("install", "pnpm", ["install", "--frozen-lockfile"]),
     await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
     await repoint(),
-    await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
+    await checked(chosen.length > 0 ? ["--no-tests"] : [], webChecks()),
   ];
   if (quick.includes(false)) stop("A check failed; its log is named above.");
   for (const [i, command] of chosen.filter((c) => c !== "none").entries())
