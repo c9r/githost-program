@@ -620,3 +620,12 @@ After the mod's mention the Inbox asked auth to cover it (`cover` → `letIn: tr
 wake, which auth skipped as `running`: the try's runner had acked the earlier wake job, so the session was running.
 The whole path works. For a clean "woke for the mention", the try now has a woken session take, ack what waits and sleep
 again before the mention.
+
+**Seen: a mod's mention wakes an asleep agent (2026-12-19, try/mods-4 on feat/mod-mentions merged with main).** The
+mention's issue labeled alone, the notice's 30 s later. harbor/bounds-audit asleep, its Inbox listened to once:
+- label `mod` → 8 s later auth was asked to cover it (`letIn: true`, only the mods bot asking), then `woke` its session
+  with a runner job. The woken session heard exactly one line: `mention, ready_for_you, issue "Try mod"`. It acked and
+  slept.
+- label `tell` → the same for the hook's `$.notify`: cover, `woke`, one line `hook, in_it, "A labeled issue waits for
+  you"`.
+Log: away's run of d76c662526 (scripts/try/try-mods.ts), kept only on this machine.
