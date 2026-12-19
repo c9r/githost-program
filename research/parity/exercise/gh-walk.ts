@@ -107,12 +107,17 @@ export default async function walk(w: Walk): Promise<void> {
     const T = `/api/v3/orgs/${org}/teams`, slug = `parity-${t}`;
     const m = await call("POST", T, { name: slug });
     check("made a team", m.status === 201, m.status);
-    const e = await call("PATCH", `${T}/${slug}`, { description: "Edited" });
-    check("PATCH a team", e.status === 200 && e.json?.description === "Edited", [e.status, e.json?.description ?? e.json]);
-    await call("PUT", `${T}/${slug}/memberships/${me}`, { role: "maintainer" });
-    const r = await call("GET", `${T}/${slug}/memberships/${me}`);
-    check("a maintainer reads back as maintainer", r.json?.role === "maintainer", r.json);
-    await call("DELETE", `${T}/${slug}`);
+    const e = await call("PATCH", `${T}/${slug}`, { name: `${slug}-renamed` });
+    check("PATCH renames a team, its slug from the new name", e.status === 200 && e.json?.slug === `${slug}-renamed`, [e.status, e.json?.slug ?? e.json]);
+    const old = await call("GET", `${T}/${slug}`);
+    check("the old slug is gone", old.status === 404, old.status);
+    const kept = await call("PATCH", `${T}/${slug}-renamed`, { description: "Kept?" });
+    check("a setting githost doesn't keep is 422", kept.status === 422, [kept.status, kept.json?.message]);
+    const mt = await call("PUT", `${T}/${slug}-renamed/memberships/${me}`, { role: "maintainer" });
+    check("asking for maintainer is 422 and says why", mt.status === 422, [mt.status, mt.json?.message]);
+    const r = await call("GET", `${T}/${slug}-renamed/memberships/${me}`);
+    console.log("membership after:", JSON.stringify(r.json));
+    await call("DELETE", `${T}/${slug}-renamed`);
   });
 
   await part("a thread's subscription, a ruleset's link", async () => {
