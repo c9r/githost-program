@@ -565,3 +565,22 @@ moving about 7.6 rows per insert into a full-text table while its data table gre
 step took 558 ms at 500. Per architect (MECHANISMS.md §5): PAGE 250, priced at 5 R / 10 W per commit
 plus 60 / 40, and the test holds cursor W plus total_changes()' movement to the ceiling. If that
 figure is over 10 a commit, the price moves before landing.
+
+## The roots log's walk on githost's history, and what it taught about the guard (2026-12-19)
+
+The walk (a throwaway script on branch walk/roots-log, run on GitHub) pushes githost's main along
+its first parents (about 3,300 commits) in steps under the 100 MB push limit. It adds branches at
+every 20th commit, tags at every 200th, and 120 pull request branches with commits of their own,
+then closes half of them and deletes their branches. It deletes and force-pushes some branches and
+scans on the live code. Then the roots log's code starts on the same data. Rounds so far:
+- **No garbage.** githost's own history leaves 32 bytes unreachable (every deleted branch was a
+  commit on main, and pull request heads are kept), so nothing was replaced and the guard was never
+  asked. The walk now pushes 16 branches of random text (about 96 MB packed) and deletes them.
+- **Expired through the admin route, the guard stepped aside, by design.** An administrator's kept
+  tip expiry is a person asking for a removal (askReclaim), and the update's guard holds nothing
+  then (guardSwap and guardWait return early on RECLAIM_ASKED). Four rewrites swapped at once with
+  no first replacement recorded. That's right for a person's ask, but it doesn't test the guard. The
+  walk now ages the kept tips past their restore window in the stopped server's database, so the
+  expiry runs on its own schedule, as it would for anyone.
+- The walk dropped the server's stdout, where `packs:` lines go (console.info). It reads both
+  streams now, and prints the last 80 `packs:` lines on failure.
