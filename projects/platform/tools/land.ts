@@ -19,10 +19,12 @@
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
-// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again. It checks again, without
-//   the tests, only where main's news meets this change: the same file, or one that imports what the other changed.
-//   That happens once at most. After it, a clean merge goes straight in, so a busy main can't keep a change out, and
-//   what two changes break together is found by main's full run.
+// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again at once. Only where main
+//   changed a file this change did too does it look again, at the types alone, and once at most: a clean merge goes
+//   straight in, so a busy main can't keep a change out. What two changes break together is found by the check of
+//   each push to main and by main's full run.
+// - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
+//   it, with the same --tests or `--tests none`, and it goes on from there.
 // - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
@@ -299,35 +301,90 @@ const checked = (...flags: string[]): Promise<boolean> =>
 /** The files a range changes, words aside. */
 const changed = (range: string): string[] =>
   must("diff", "--name-only", "--no-renames", range).split("\n").filter((f) => f !== "" && !f.endsWith(".md"));
-/** Where main's news meets this change: a file both changed, or one of either's that imports what the other changed. A crate counts whole. */
-async function meets(ours: readonly string[], theirs: readonly string[]): Promise<string[]> {
-  const { importersOf } = (await import(join(process.cwd(), "scripts/bearing.ts"))) as {
-    importersOf: (root: string, files: readonly string[]) => string[];
-  };
-  const crates = (files: readonly string[]): string[] => files.flatMap((f) => /^crates\/[^/]+\//.exec(f)?.[0] ?? []);
-  const reach = (files: readonly string[]): Set<string> => new Set([...files, ...importersOf(process.cwd(), files)]);
-  const [a, b] = [reach(ours), reach(theirs)];
-  const [ac, bc] = [new Set(crates(ours)), new Set(crates(theirs))];
-  return [...new Set([...theirs.filter((f) => a.has(f)), ...ours.filter((f) => b.has(f)), ...[...ac].filter((c) => bc.has(c))])];
+/** What's left to do for a commit whose checks have passed, so a run that was stopped needn't begin again. */
+interface Passed {
+  /** The main it was merged with. */
+  main: string;
+  tests: string[];
+  /** Whether the one look after a merge has been used. */
+  again: boolean;
+  /** Whether that look is still owed. */
+  owed: boolean;
+}
+const passedAt = (sha: string): string => join(LAND_LOGS, `passed-${sha}.json`);
+const remember = (p: Passed): void => writeFileSync(passedAt(mine), JSON.stringify(p));
+function remembered(): Passed | undefined {
+  try {
+    const p = JSON.parse(readFileSync(passedAt(mine), "utf8")) as Passed;
+    const same = chosen.join("\n") === p.tests.join("\n") || (chosen.length > 0 && chosen.every((c) => c === "none"));
+    return same ? p : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+let again = false;
+let tested: string[] = chosen;
+/** The one look after a merge that met this change: the types of the two together. */
+async function lookAgain(): Promise<void> {
+  again = true;
+  if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
+  if (!(await checked("--types"))) stop("With main's newest commits merged in, the types don't hold; see above.");
+  remember({ main, tests: tested, again, owed: false });
+}
+/** Merge in what main gained since `before`, and look again if it changed a file this change did. */
+async function catchUp(before: string): Promise<void> {
+  // The parity record's pointers move with every change; the repoint settles those and checks the record itself.
+  const ours = new Set(changed(`${before}...${mine}`).filter((f) => !f.startsWith("tests/parity/")));
+  const met = changed(`${before}..${main}`).filter((f) => ours.has(f));
+  mergeMain();
+  if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
+  const owed = met.length > 0 && !again;
+  remember({ main, tests: tested, again, owed });
+  console.log(
+    `land: main moved to ${main.slice(0, 9)}, ` +
+      (met.length === 0
+        ? "in no file this change touches: pushing"
+        : `and changed ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} too: ${owed ? "checking the types again" : "checked again once already, so pushing"}`),
+  );
+  if (owed) await lookAgain();
 }
 
 readMain();
-mergeMain();
-const quick = [
-  await check("install", "pnpm", ["install", "--frozen-lockfile"]),
-  await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
-  await repoint(),
-  await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
-];
-if (quick.includes(false)) stop("A check failed; its log is named above.");
-for (const [i, command] of chosen.filter((c) => c !== "none").entries())
-  if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
+if (git("merge-base", "--is-ancestor", mine, main).ok) {
+  console.log(`landed already: main holds ${mine}`);
+  process.exit(0);
+}
+const before = remembered();
+if (before === undefined) {
+  mergeMain();
+  const quick = [
+    await check("install", "pnpm", ["install", "--frozen-lockfile"]),
+    await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
+    await repoint(),
+    await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
+  ];
+  if (quick.includes(false)) stop("A check failed; its log is named above.");
+  for (const [i, command] of chosen.filter((c) => c !== "none").entries())
+    if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
+  unmoved();
+  remember({ main, tests: tested, again, owed: false });
+} else {
+  console.log(`land: ${mine.slice(0, 9)} passed its checks in an earlier run; going on from there`);
+  ({ again, tests: tested } = before);
+  const newest = main;
+  if (before.owed) {
+    main = before.main;
+    await lookAgain();
+    main = newest;
+  }
+  if (newest !== before.main) await catchUp(before.main);
+}
 
-let again = false;
 for (let i = 1; i <= TRIES; i++) {
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
-  const before = main;
+  const was = main;
   if (!git("merge-base", "--is-ancestor", PIN, mine).ok) stop(`${mine.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
     console.log(`could land ${mine}`);
@@ -342,26 +399,13 @@ for (let i = 1; i <= TRIES; i++) {
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
-  if (main === before) {
+  if (main === was) {
     // Main stood still, so githost refused it (a hook, a grant, a rule), or the connection dropped.
     if (!/unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out)) stop(`githost refused the push:\n${pushed.out}`);
     console.log(`land: the connection dropped; trying again:\n${pushed.out}`);
     await new Promise((done) => setTimeout(done, 15_000));
     continue;
   }
-  const ours = changed(`${before}...${mine}`);
-  const theirs = changed(`${before}..${main}`);
-  mergeMain();
-  if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
-  // The graph is read once, from the merged tree.
-  const met = again ? [] : await meets(ours, theirs);
-  console.log(
-    `land: main moved to ${main.slice(0, 9)}, ` +
-      (again ? "and this was checked again already: pushing" : met.length === 0 ? "nowhere this change meets: pushing" : `and meets this change at ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""}: checking again without the tests`),
-  );
-  if (met.length > 0) {
-    again = true;
-    if (!(await checked("--no-tests"))) stop("With main's newest commits merged in, the check didn't pass; see above.");
-  }
+  await catchUp(was);
 }
 stop(`Main moved through ${String(TRIES)} tries. Run this again.`);

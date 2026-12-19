@@ -25,7 +25,8 @@
 //   and never one it can't tell: those it lists, for you to cancel. --keep leaves yours alone.
 // - Asked again for the same commit and commands, it follows the run already going: after a restart, or
 //   a background limit that stopped this command, just run it again. (Give it the longest background
-//   limit you have: the line counts toward it.)
+//   limit you have: the line counts toward it.) One stopped while still in line keeps its place for an hour:
+//   ask again on the same branch, without --keep.
 //
 // - Run it in your githost clone, with what you want to test committed. No turn, and no local push needed.
 // - It puts the commit on a branch of the public mirror (try/<you>-<commit>), starts
@@ -304,7 +305,16 @@ git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q
 }
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
-    if (mine !== undefined) rmSync(mine, { force: true });
+    // Its place in line is kept for who asks again for the same branch (a restart stops every ask at once), but
+    // counts no more, so nobody waits behind it.
+    if (mine !== undefined && !sent) {
+      try {
+        utimesSync(mine, new Date(), new Date(Date.now() - STALE - 1_000));
+      } catch {
+        // Replaced already.
+      }
+      mine = undefined;
+    }
     if (sent && !ended) giveUp();
     ended = true;
     process.exit(1);
@@ -316,7 +326,7 @@ async function inLine(): Promise<void> {
   writeFileSync(file, JSON.stringify({ at: place, who, work, commands }));
   mine = file;
   process.on("exit", () => {
-    rmSync(file, { force: true });
+    if (mine !== undefined) rmSync(file, { force: true });
   });
   setInterval(() => {
     try {
