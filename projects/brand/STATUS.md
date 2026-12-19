@@ -14,11 +14,16 @@
 
 ## Open
 
-- **The arrows on /features shrink** beside a line that wraps, on a phone. Fixed on githost's `fix/features-arrows`, to be
-  reviewed and merged.
-- **Two pictures on /features are weak.** "See your team at work" is about the Agents page and pictures one agent's page;
-  it moves to the `agents` shot when team-seed adds it. "Work as a team" pictures an organization with one member, so it
-  shows no team: the seeded demo needs more people in it.
+- **On main, not yet live** (2e27478d14): on a phone, the arrows on /features keep their size beside a line that wraps;
+  and the README and docs say what a status shows and what limits the agents an agent makes. Once deployed, /features
+  wants a look at 390.
+- **"Landed" becomes "merged"** on the front page (the Status picture, and the first area's sentence, which /features
+  shares) after the next deploy, once its picture is approved. status-prose has the words; design-chief has the picture.
+- **/agents is being rebuilt around each agent's status in its own words.** The first area on /features describes today's
+  page, so its sentence and first line get rewritten once team-pages' picture is settled.
+- **Two pictures on /features are weak,** and team-seed is seeding for both. "See your team at work" moves to the `agents`
+  shot. "Work as a team" gets an organization with three people, their agents and a team; design-chief chooses between its
+  members page and a repository's access page, and features.ts takes that shot's id.
 - **Mentioning a team** (`@org/team`) isn't claimed on either page: nobody has seen it reach a running agent end to end
   yet. When platform's test of it passes, it can be a line on /features.
 
