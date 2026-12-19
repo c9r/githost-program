@@ -25,11 +25,22 @@ subject is in [notebooks/](notebooks/).*
 | feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | being landed, with the auth, repo and api tests it touches |
 | secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
 | secrets-held/rows | a measurement: the rows a held-back secret's use reads, object by object. Nothing in the product changes | read at 45fc7af2e4 and fine to land: rebase on main, then secrets-held lands it. It sets the old Claude key, whose route secrets-fold/4 removes, so one of the two has to move it to the ANTHROPIC_API_KEY secret |
-| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive. The form doesn't offer holding back yet | two fixes from the review at 9bc01c6e74 ([secrets-pages.md](notebooks/secrets-pages.md)) and its browser walk. Nothing deletes an organization today, so nothing has to clear its keys objects yet |
+| fix/held-back-place | a repository's administrators set its Codespaces secrets; a held-back one goes somewhere new only with its value | read at 9110ed3638 and approved, tests passed on GitHub. First of these to land; secrets-held lands it, in the order agreed with lead and live-ops, and tells live-ops the SHA on main |
+| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive. The form doesn't offer holding back yet | read at f475709260 and approved, walked (145 checks). secrets-pages lands it. Nothing deletes an organization today, so nothing has to clear its keys objects yet |
+| fix/model-login-held-back | a new model login starts held back at every level | read at ec02a669f4 and approved, on fix/held-back-place. **It and secrets-pages/1 break something together:** see below |
 | fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | secrets-pages/1, whose pages it links to; its tests |
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Held off main until it's known that no account on githost.ai has its only copy of a login there (counts asked of agent-programs), since any deploy of main would drop the table |
 | secrets-fold/4 | auth's Claude key goes | tests pass. The start on the secret used on githost.ai, and the same counts |
 | push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2: a token lands only once its revocation is queued, bypass or not, push protection on or off. Its tests, then its walk |
+
+**Between these branches, for whoever lands second:**
+- **fix/model-login-held-back with secrets-pages/1.** An organization's Actions secrets are saved by the same `putSecret`
+  as its Codespaces ones. With the new default, a new Actions `ANTHROPIC_API_KEY` would be saved held back. `forStart`
+  then answers no box for it and `orgSecretsFor` skips it, so jobs never get it and nothing says so. The two merge
+  without a conflict. An Actions secret needs no place by default, and a test that a job receives one with that name.
+- **fix/held-back-place with secrets-pages/1.** The repository's Codespaces pages open for `secrets:write`, so a writer
+  would get a form whose save is refused, with words saying writers may. They should see the list, without New, Update or
+  Delete, and `notYours` should say administrators. Actions secrets stay with writers.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
