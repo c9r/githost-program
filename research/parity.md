@@ -67,7 +67,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
-| **Teams:** renaming one works at `348f41ea5b`. Team maintainers (adding and removing members, setting roles, renaming) are on main (`acbc0ad4ef`), not used by the audit yet | api-green |
+| **Teams:** maintainers work at `89092db493`: they add, remove and re-role members and rename the team, while deleting it and granting repositories stay the owners'. Making an agent a maintainer is refused, but the message says it isn't a member | api-green |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
 | **The outside watch of githost.ai:** GitHub starts its runs hours apart instead of every 5 minutes, so an outage could go unseen for hours | outside-watch |
