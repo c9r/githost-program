@@ -48,12 +48,8 @@ if (logPath === undefined) stop(`no log from the run:\n${away.out}`);
 // GitHub's log: each line after a timestamp.
 const lines = readFileSync(logPath, "utf8").split("\n").map((l) => l.replace(/^\S+Z /, ""));
 
-// The failures, once each: "FAIL <check>: <why>".
-const failed = new Map<string, string>();
-for (const l of lines) {
-  const m = /^FAIL (.+?): (.*)$/.exec(l);
-  if (m?.[1] !== undefined && !failed.has(m[1])) failed.set(m[1], m[2] ?? "");
-}
+// The failures, once each: "FAIL <check>: <why>", whole (a check's name holds colons too).
+const failLines = [...new Set(lines.filter((l) => l.startsWith("FAIL ")))];
 
 // The map, between its markers (the last pair: the command's own echo may hold the first).
 const begin = lines.lastIndexOf("--- tests/web/pages.json");
@@ -63,11 +59,21 @@ const kept = JSON.parse(git("show", `${main}:${PAGES}`)) as Record<string, strin
 const map = fresh ?? kept;
 
 const pagesOf = (check: string): string[] => Object.keys(map).filter((p) => map[p]?.includes(check));
+// Each failure's check: the longest name the map knows that the line begins with, else up to its first colon.
+const known = [...new Set(Object.values(map).flat())].sort((a, b) => b.length - a.length);
+const failed = new Map<string, string>();
+for (const l of failLines) {
+  const body = l.slice("FAIL ".length);
+  const name = known.find((n) => body.startsWith(`${n}: `)) ?? body.split(": ")[0] ?? body;
+  if (!failed.has(name)) failed.set(name, body.slice(name.length + 2));
+}
 const lastBy = (page: string): string => {
   const at = join("apps/web/src/pages", page);
   return run("git", ["log", "-1", "--format=%an, %ar", main, "--", at]).out || "nobody (not a page file)";
 };
 if (failed.size === 0) console.log("web-watch: every web check passed");
+// For land.ts: a web check that fails on main as well is reported in a landing, not held against it.
+writeFileSync(join(dirname(AWAY_TS), "web-reds.json"), `${JSON.stringify({ main, at: new Date().toISOString(), failing: failLines }, null, 2)}\n`);
 for (const [check, why] of failed) {
   console.log(`\nFAIL ${check}\n     ${why.slice(0, 400)}`);
   for (const p of pagesOf(check).slice(0, 8)) console.log(`     ${p}: last changed by ${lastBy(p)}`);

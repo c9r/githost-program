@@ -436,6 +436,42 @@ if (git("merge-base", "--is-ancestor", mine, main).ok) {
   console.log(`landed already: main holds ${mine}`);
   process.exit(0);
 }
+/** main's web failures in its last whole run, each its whole FAIL line (check and why): web-watch.ts writes them. */
+const REDS = join(dirname(AWAY_TS), "web-reds.json");
+function mainsReds(): Set<string> {
+  try {
+    return new Set((JSON.parse(readFileSync(REDS, "utf8")) as { failing: string[] }).failing);
+  } catch {
+    return new Set();
+  }
+}
+/**
+ * Whether the check failed only in web checks that fail on main too: each command away.ts marks FAIL is a web run,
+ * and every failure its log names failed the same way (the same line, check and why) in main's last whole run. Those are reported, not this change's to
+ * fix: only a check red here and green on main holds a landing back (platform-head, after keys-lead's fix waited).
+ */
+function onlyMainsReds(): boolean {
+  if (!away) return false;
+  const failed = readFileSync(join(LOGS, "check.log"), "utf8")
+    .split("\n")
+    .filter((l) => /^FAIL\s+\d+ s {2}/.test(l));
+  if (failed.length === 0) return false;
+  const reds = mainsReds();
+  const named = new Set<string>();
+  for (const line of failed) {
+    const log = /\s(\/\S+\.log)\s*$/.exec(line)?.[1];
+    if (!/--only web\b/.test(line) || log === undefined) return false;
+    const here = readFileSync(log, "utf8")
+      .split("\n")
+      .map((l) => /^(?:\S+Z )?(FAIL .+)$/.exec(l)?.[1])
+      .filter((n): n is string => n !== undefined);
+    if (here.length === 0 || here.some((n) => !reds.has(n))) return false;
+    for (const n of here) named.add(n);
+  }
+  console.log(`land: the web checks that failed fail on main too, in its last whole run: ${[...named].join("; ")}. Not this change's; going on.`);
+  return true;
+}
+
 const before = remembered();
 if (before === undefined) {
   mergeMain();
@@ -445,7 +481,8 @@ if (before === undefined) {
     await repoint(),
     await checked(chosen.length > 0 ? ["--no-tests"] : [], webChecks()),
   ];
-  if (quick.includes(false)) stop("A check failed; its log is named above.");
+  const mainsOnly = quick.slice(0, -1).every(Boolean) && quick.at(-1) === false && onlyMainsReds();
+  if (quick.includes(false) && !mainsOnly) stop("A check failed; its log is named above.");
   for (const [i, command] of chosen.filter((c) => c !== "none").entries())
     if (
       !(await (away
