@@ -168,6 +168,35 @@ tests and the walk before and after.
   The stranger walk on a running githost showed it, 5 checks of 5.
 - **Assumed:** a push already shown on a phone is out of reach; only one still queued changes.
 
+## A reference's line follows its text (2026-12-19, githost main b0ac4912dd)
+
+Taken from projects-api, agreed with events-log on the 18th. A line telling an issue's subscribers that
+another issue named it is held under `referenced:<source repo>.<source number>.<comment id | body>`, one
+facet per naming text; lines stored before keep the plain `referenced`, which still reads and is never
+rewritten. When that text is edited or deleted (`IssuesXref.rewritten`, from the body edit, the comment
+edit and the delete), each issue the *old* text named hears its words as they stand, or "" once it names
+the issue no more. An issue named only by the new text holds nothing yet; its first naming tells it.
+- **Here:** one `notify/named-page` per edit, carrying the named numbers; each turn tells one page (25)
+  of one issue's ever-subscribed, and passes over an issue whose line came from another of the source's
+  texts (`selectCrossReferenceText`, an index seek). A full page measured 134 R / 77 W, declared 160 / 100.
+- **Elsewhere:** the edit's `issues/xref-out` with `rewrite`, at most MAX_CROSS_REFS (3) targets, only from
+  a public repository (a private one's lines hold no words). The target records nothing and queues a
+  named page with the words sent. Sends now carry the comment's id, so new foreign lines are keyed per
+  comment too.
+- **Versions:** the target versions a rewrite by its own log's newest seq. Two edits from elsewhere with
+  no event between arrive at one version, so the Inbox's rewrite now applies at an equal version (it
+  skipped `>=`; now only `>`). An equal version is otherwise only the pages of one rewrite, which say the same.
+- **Not followed:** a restore. What was taken back stays taken back.
+- **On a running githost** (tests/api/edits.ts): said by someone outside the agent's tree where it only
+  takes part, the line waits for a turn (`turn=true`), which hands it over with only the new words.
+
+## A session asleep before it ever listened (2026-12-19, githost main e8dee4a9ed, live)
+
+Found by hooks-rules on a serve. The runner's `asleep` only updated the wake row a listen makes, and the
+judge says "none" without one, so a session that slept before its first take succeeded was never woken
+again. `slept` is now an upsert: a new row's last listen is 0, since the session took nothing, so what
+already waits (the mention that started it) wakes it on the usual backoff.
+
 ## Whether a message may wait (2026-12-18)
 
 On `say-when-a-message-waits`. A message to someone else's agent answers `uncertain`, and the site says so before
