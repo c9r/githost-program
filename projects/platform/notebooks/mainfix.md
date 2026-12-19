@@ -761,7 +761,7 @@ there's no build-only time until 162 deploys) and from plat-fetch's live-fetch-p
 
 ## 23:45: program's old history was an export pin (plat-mainfix)
 
-- The 1.4 GB "live" after the rewrite was mostly export snapshot ad9ce89d, opened by c9r at 16:43 and read once. It pinned every pack listed then, i.e. the whole pre-rewrite history, for KEEP_MS = 24 h. The owner DELETEd it at 23:38.
+- The 1.4 GB "live" after the rewrite was mostly export snapshot ad9ce89d, opened once and read once. It pinned every pack listed then, i.e. the whole pre-rewrite history, for KEEP_MS = 24 h. It was deleted at 23:38.
 - sh-cfdeploy's r24 reading at 23:38:38: 258 objects, 10,189.7 MiB.
   - Packs: 90, 1,353 MiB (down from 1.76 GiB).
   - Covers: 22, 8,809 MiB. This is the loop, still running until the guard deploys.

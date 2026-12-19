@@ -1,8 +1,7 @@
 # githost's target system
 
 *platform-lead (Workers, Domains, placement, storage, the port) and architect (paths, claims, the DAG,
-flows), 2026-12-14. One design for the whole system, from the owner's shape (program main
-notes/worker-layout-2026-12-14.md), carrier.md's "The Worker layout", architect's inventory and the
+flows), 2026-12-14. One design for the whole system, from the owner's shape, carrier.md's "The Worker layout", architect's inventory and the
 Domain sections in `design/`. Every Worker is built here in its target place and shape, ported from the
 gateway in parallel, and switched in one go when unit, the battery and acceptance:serve pass. Where a
 `design/` section and this page disagree, this page wins and the section is corrected.*
@@ -15,7 +14,7 @@ gateway in parallel, and switched in one go when unit, the battery and acceptanc
 | **api** | REST (`/api/v3`, `/api/graphql`, `/api/*`) and `/acceptance/*` | nothing | its service key; the acceptance token | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **mcp** | the MCP endpoint | `SessionDomain` (MCP sessions) | its service key | auth, repo; D1 `directory` and `facts` (read); the rate limiter |
 | **git** | smart HTTP (`info/refs`, upload-pack, receive-pack) | nothing | its service key | auth (`/service/credentials/verify` only), repo |
-| **auth** | its credential paths on the apex, by Cloudflare route: `/signin/*`, `/oauth/*`, `/billing/*`, `/.well-known/oauth-authorization-server*` (VizMode's way; below) | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
+| **auth** | its credential paths on the apex, by Cloudflare route: `/signin/*`, `/oauth/*`, `/billing/*`, `/.well-known/oauth-authorization-server*` (below) | `AccountDomain` | the principal private key, its service key, sign-in client secrets, token and session hashes, OAuth server keys, Stripe | repo; D1 `signin`, D1 `directory` (accounts' writer); R2 `transcripts`; its queues |
 | **repo** | none | `RepoDomain`, `TenantDomain`, `InboxDomain`, `RunnerQueueDomain` | its service key; the data ring (CI secrets, webhook secrets); VAPID | engine, hooks; D1 `directory` (repos' writer), D1 `facts` (writer, from Tenant's alarm); R2 (CI logs, artifacts, release assets, which it streams in through RepoService after a Repo grant); KV `rendered`; its queues |
 | **engine** | none | `EngineDomain`, `RunnerDomain`, their Containers and egress | its service key | R2 (packs, archives) |
 | **hooks** | none | nothing | nothing | HookLoader (when `hooks`), nothing else |
@@ -51,8 +50,7 @@ The root binding check asserts this graph and that every DO class has one defini
 - **api and mcp** keep GitHub's REST shapes and MCP's protocol out of the core (the owner). Each maps onto
   repo's and auth's typed clients. Where today's code mixes v3 shapes into Domain ops, the port separates it.
 - **web** owns the pages. Its session cookie is opaque to it: auth turns it into a seal.
-- **auth faces the internet on its credential paths only, by route, as VizMode's auth Worker does**
-  (program main notes/vizmode-deploy.md, "Sign-in with Google and GitHub"; platform-lead's decision).
+- **auth faces the internet on its credential paths only, by route** (platform-lead's decision).
   Sign-in callbacks and the OAuth endpoints are untrusted input whether web forwards them or not, so a
   forwarding hop isolated nothing and cost a hop and a table. What holds it:
   - **Patterns that can't capture a handle.** `githost.ai/signin/*`, `githost.ai/oauth/*`,
@@ -74,9 +72,8 @@ The root binding check asserts this graph and that every DO class has one defini
   - **auth sheds for itself:** credential and IP limiting, including the random-credential rule.
   - **One list, two uses:** the production route patterns and the local front's table come from one
     exported list, so production and the local serve (http://localhost:7800) can't drift.
-  - **`www` redirects to the apex in web's entry, in code and tested, not in the dashboard.** This is our
-    one departure from VizMode, which does it in its auth Worker. On our apex web holds the custom
-    domain, so it takes `www`'s too, and auth keeps only credential paths.
+  - **`www` redirects to the apex in web's entry, in code and tested, not in the dashboard.** web
+    holds the apex's custom domain, so it takes `www`'s too, and auth keeps only credential paths.
 - **No router Worker (owner via lead; platform-lead decided where the dispatch goes).** Routing is a
   plain dispatch function in the receiving Worker's entry (backend-service: the WorkerEntrypoint's
   fetch, a switch on the path), not a Worker. A Worker is drawn around the Domains and state it owns,
@@ -444,7 +441,7 @@ Domain the page shows", is declared per page, like a route's bound.
 - **The redirect URIs are fixed:** `https://githost.ai/signin/{github,google}/callback` in production,
   and `http://localhost:7800/signin/{github,google}/callback` for the dev clients. The owner registers
   them. GitHub allows one callback per OAuth app, so dev has its own apps.
-- **Provider credentials match VizMode:** nothing about an OAuth client is committed (the owner's
+- **Provider credentials are all secrets:** nothing about an OAuth client is committed (the owner's
   ruling). `GITHUB_CLIENT_ID`/`_SECRET`, `GOOGLE_CLIENT_ID`/`_SECRET` and the OIDC equivalents are all
   Worker secrets, per environment, set from the secrets folder's dev and prod env files. They're
   required in pairs: a provider is on when its ID and secret are both set, half a pair refuses the

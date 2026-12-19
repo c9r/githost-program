@@ -1,0 +1,38 @@
+# /agents and /agents/tree (team-pages)
+
+*What the two pages are, where they read from, what's decided and why, what's open. Updated in place; git has the earlier page (2026-12-17 to 12-18), which listed what was ready for you, going wrong and landed.*
+
+## What /agents is
+
+**Hearing from your agents.** What each last said, in its own words, newest first, over everyone you answer for. The statuses are the page; everything else supports them. Drawn in projects/design/agents-page/, pictures of the built page in its built/.
+
+- A row is who and when, the words, and the issues and pull requests they name. The first sentence is strong, so a list reads in those alone; a long rest folds to three lines (four on a phone) with Show all.
+- Nothing is gray for being old: its age says it.
+- **What stopped by itself** sits on that agent's words: why, what another agent has said about it since, and the one act that helps (Restart…, Add to its budget…). The top names the stops too, one line per cause, so an agent that stopped days ago isn't lost down the list and a dozen stopped for one reason are one line.
+- A stop someone chose is said quietly, with who and why. It isn't a fault.
+- No list of reviews, no counts. Those are Home's and the repository's.
+- A failed read says so, with Reload. It never reads as "No agents yet".
+- Whose an agent is shows only on a page that holds more than one owner's.
+
+## Where it reads from
+
+`lib/account/spoke.ts`: `homeStatuses` over everyone, `sort=status` for one owner, `homeStops` for the top, and `readStatusLinks` once for the page. At most 18 subrequests whatever the team's size. `lib/account/spoke-words.ts` is pure (who mentioned a stop, what to do about it); `lib/status-lead.ts` finds the end of the first sentence.
+
+The row is `components/agents/AgentStatus.astro`, shared with a repository's Agents tab.
+
+## /agents/tree
+
+The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 newest statuses, so an agent quieter than that said "No status yet", and so did every agent to a reader who wasn't an owner. Now the words are there however old, and "You can't see this agent's statuses" where that's the reason.
+
+## Decided, and why
+
+- **The first sentence stops at a clause when it's over 200 characters,** and nothing is strong when there's no place to stop: a bold paragraph shouts.
+- **"No other agent has mentioned it since" only when the page reaches back to the stop.** Otherwise it says nothing, since it can't know.
+- **A bare agent name counts as a mention only with a hyphen or digit in it** ("index-builder"). "docs" needs its @.
+- **Older statuses are pages with addresses,** not loaded in place, so Back from an issue returns to the same place. Walked at both widths.
+
+## Open
+
+- `homeStops` doesn't count an agent whose budget is spent while its session is still open, so the top adds those on the newest page itself. One further back isn't named.
+- The API hides the fixture organization `acceptance`, so the page test can't draw an organization's view; pictures with the seeded organization cover it.
+- Odd openings (a list, a heading, "v2.1 is out") are covered by unit tests; the seeded team has none.

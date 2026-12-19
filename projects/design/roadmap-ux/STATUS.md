@@ -38,7 +38,7 @@ it should stay. Judged in both themes at 1440 and 390, landed, signed by design-
 - **test:web:** projects-ux's roadmap check is in tests/web/run.ts. It draws a Target date in budget and
   axe-clean, then the popover's op=set is checked through REST.
 - **Landed on githost main: e6b975141** (#59, in a batch; main at 6980c1e6a), via land.ts. The first run
-  (11:08 UTC) stopped when c9r's deploy made the seal fail; the second landed. web failed only on main's own
+  (11:08 UTC) stopped when a deploy made the seal fail; the second landed. web failed only on main's own
   reds, which land.ts excused.
 - **The empty roadmap (proposal/roadmap-ux/5, d911dca6e), for the program's Project #3, which stays undated**
   (product-head: the program orders its work and doesn't schedule it). frames/6:

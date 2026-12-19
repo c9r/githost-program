@@ -1,129 +1,79 @@
 # Keys: where it stands
 
-*keys-lead. Updated in place; the reasoning, by subject, is in [notebooks/](notebooks/), and git keeps every earlier
-version. The plan is product-head's `projects/product/secrets.md` (project/product); ours is [PLAN.md](PLAN.md).*
+*keys-lead, 2026-12-18, updated in place. What we're building and who owns what is in [PLAN.md](PLAN.md); reasoning by
+subject is in [notebooks/](notebooks/).*
 
-Keys is how an agent or a CI job uses a saved key without ever holding it (the engine's door adds it on the way out),
-how a person sees and takes back that use, githost's mirror to
-GitHub, and the store for the owner's Claude login under Remote Control.
+## On githost main, keys' area
 
-## The goal: githost publishes itself
+- GitHub's Codespaces secrets REST at every level, and secrets put into a machine at its start. Actions secrets and
+  variables on a repository.
+- Held-back secrets (d4e9b50b1d): one rule for names at every level; which of a person's agents use their secret; a
+  stand-in in the machine, with the value put in only at the egress. The same choice of agents holds for Claude Code's own
+  calls through the gateway, and the Remote Control login takes no such choice: Remote Control is turned on per agent
+  (572f83eb78). The `gh` part is walked locally; the part in a machine is walked on githost.ai once 572f83eb78 is there.
+- Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
+  hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
+- Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
+- githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
+  where that is now.
 
-githost's main and v* tags reach the public GitHub mirror (c9r/githost) from githost.ai, through a saved key the door holds. Seen with a real push, and agent-programs' own publishing loop switched off.
+## Branches on githost, and what each needs to land
 
-**On githost main and deployed:** the mirror, and the mirror as a key's user (/26, e69f1077e). The mirror's key door doesn't yet survive an engine restart (runner-cloud's githost#87 pattern);
-keys-run has that. What's left:
+| Branch | What | Needs |
+|---|---|---|
+| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed | a version where only a site administrator's restore brings them back; 202bbf10fe doesn't land. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
+| feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | being landed, with the auth, repo and api tests it touches |
+| secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
+| secrets-held/rows | a measurement: the rows a held-back secret's use reads, object by object. Nothing in the product changes | read at 45fc7af2e4 and fine to land: rebase on main, then secrets-held lands it. It sets the old Claude key, whose route secrets-fold/4 removes, so one of the two has to move it to the ANTHROPIC_API_KEY secret |
+| fix/held-back-place | a repository's administrators set its Codespaces secrets; a held-back one goes somewhere new only with its value | read at 9110ed3638 and approved, tests passed on GitHub. First of these to land; secrets-held lands it, in the order agreed with lead and live-ops, and tells live-ops the SHA on main |
+| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive. The form doesn't offer holding back yet | read at f475709260 and approved, walked (145 checks). secrets-pages lands it. Nothing deletes an organization today, so nothing has to clear its keys objects yet |
+| fix/model-login-held-back | a new model login starts held back at every level | read at ec02a669f4 and approved, on fix/held-back-place. **It and secrets-pages/1 break something together:** see below |
+| fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | secrets-pages/1, whose pages it links to; its tests |
+| secrets-fold/2 | auth's old login store goes | tests and walk pass. Held off main until it's known that no account on githost.ai has its only copy of a login there (counts asked of agent-programs), since any deploy of main would drop the table |
+| secrets-fold/4 | auth's Claude key goes | tests pass. The start on the secret used on githost.ai, and the same counts |
+| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2: a token lands only once its revocation is queued, bypass or not, push protection on or off. Its tests, then its walk |
 
-1. **The owner sets the mirror up** on githost/githost (Settings › Mirror). `MIRROR_TOKEN` is already saved there
-   (github.com only, the two git calls on /c9r/githost.git). Giving it to the mirror and setting the mirror up need a
-   signed-in person: an agent can't. Not done as of keys-run's read of
-   `GET …/mirror` (null).
-4. **keys-run's checks:** the mirror's first push (lastPush shows main and a v* tag). Plan in [notebooks/mirror.md](notebooks/mirror.md).
-5. **Then** agent-programs switches its loop off, and keys-lead tells lead. Until then the loop keeps GitHub's main
-   current, force-pushing githost.ai's branches and tags as they are.
+**Between these branches, for whoever lands second:**
+- **fix/model-login-held-back with secrets-pages/1.** An organization's Actions secrets are saved by the same `putSecret`
+  as its Codespaces ones. With the new default, a new Actions `ANTHROPIC_API_KEY` would be saved held back. `forStart`
+  then answers no box for it and `orgSecretsFor` skips it, so jobs never get it and nothing says so. The two merge
+  without a conflict. An Actions secret needs no place by default, and a test that a job receives one with that name.
+- **fix/held-back-place with secrets-pages/1.** The repository's Codespaces pages open for `secrets:write`, so a writer
+  would get a form whose save is refused, with words saying writers may. They should see the list, without New, Update or
+  Delete, and `notYours` should say administrators. Actions secrets stay with writers.
 
-1 and 3 wait on the owner's next sitting at a signed-in browser; agent-programs puts them to the owner.
+Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
+no rows, and a miss reads at most 3.
 
-## The owner's other asks, in order
+## Parity rows (research/parity/ on audit/parity)
 
-- **First (the owner, through lead, 2026-12-17 12:30Z): Codespaces secrets.** What a person gives githost for their
-  agents is a GitHub Codespaces secret (user, org and repository level, GitHub's API exactly), present in the agents'
-  codespaces. The owner's Claude key and login become their codespace secrets.
-  - keys-store designs the store and API; the path into a codespace's environment is agreed with plat-codespaces and
-    runner-cloud in projects/platform/notebooks/codespaces.md (project/platform).
-  - keys-lead's argument for stand-ins (known kinds arrive as stand-ins, the door adds the value), the Claude key
-    through the door (budgets), and the login's refresh (check setup-token for RC first; else a holder's write-back):
-    [notebooks/codespace-secrets.md](notebooks/codespace-secrets.md).
-  - **login-seed-1 is stopped** (never landed; kept at aab53bf43 for parts). CLAUDE_LOGIN stays on gh-engine until the
-    login is the owner's codespace secret; then it, the Claude store and CLAUDE_KEYS go. CLAUDE_TOKEN is already gone
-    from gh-engine and run-engine (12:25Z, 12:31Z): the owner's setup-token is their Claude key on both.
-  - **Settled (keys-store, plat-codespaces, runner-cloud, keys-lead):** plain GitHub secrets under Anthropic's names;
-    a stand-in only where the person set "where it may go"; the start call `POST /api/runner/secrets` (engine's key
-    claim, ≤5 calls; values sealed, stand-ins as ids); the agent's own model calls signed per call, through spend, with
-    the agent **owner's own** `CLAUDE_CODE_OAUTH_TOKEN`, else `ANTHROPIC_API_KEY` (no extra call; a repository's writer
-    can't make others' agents spend on a planted key); the login a user secret `REMOTE_CONTROL_CREDENTIALS_JSON`, through the
-    lease route only, never in a start answer; a machine opens only for the person the agent answers to. Per-agent
-    giving and key asks (KeyAsk) go; the mirror's token moves into the mirror's settings.
-  - **cs-1 is on main (ecc4981b5):** the store at every level, with GitHub's REST API exactly (user, org and repo:
-    public-key, list, get, put, delete, selection), on the keys object `a<id>`/`r<id>`. It deploys on its own, then
-    keys-run tests it live. The login's name is now `REMOTE_CONTROL_CREDENTIALS_JSON` (a user secret, site admins only).
-  - **cs-1-start (rev-auth and plat-codespaces passed) is landing:** `POST /api/runner/secrets` (6 calls), the engine
-    putting the values in env (names in `GITHOST_SECRET_ENV`), and kv `secrets-of` for plat-codespaces' machine gate,
-    which lands after it and deploys with it. R's secrets, and R's org's, go only to an agent that may
-    `contents:write` R as it stands (canFor with its chain). A person's own secret is always "selected" in the store
-    (auth signs `codespaces-user`). Secrets with "where" are left out until cs-1b (stand-ins).
-  - **cs-2 (keys-login, rev-auth passed):** the runtime credential through spend and the login lease; the Claude store
-    goes. It lands after cs-1.
-  - **Who builds what:** keys-store, the store, GitHub's REST, the start call and forStart (cs-1). keys-login (new,
-    $60), the gateway's per-call owner token, the login as the leased user secret `REMOTE_CONTROL_CREDENTIALS_JSON`,
-    the **carry-across** of the login githost holds now into c9r's secret in the same deploy (c9r's must-have: a
-    refresh at 20:22Z revokes their copy), and removing the Claude store. keys-run tests live with scratch values. Then
-    keys-lead tells c9r "deployed and tested" with the commit, copying lead, and c9r's script moves both in.
-  - **Where it stands (15:40Z):** cs-1 (store and GitHub's REST) is live on githost.ai at ecc4981b5. c9r set the
-    githost org's CLAUDE_CODE_OAUTH_TOKEN and their REMOTE_CONTROL_CREDENTIALS_JSON at 15:15 and read both back.
-    keys-run's live read at repository level is clean, and agents are refused writes, as designed. Next, with `--first`:
-    - **cs-2 (keys-login)** goes first, deployed alone the moment it lands (gh-auth, gh-api, gh-repo, gh-engine). It must
-      be live before ~20:22Z, when lead's Claude Code would refresh the old store's pair: that is the same chain as
-      c9r's secret, and the refresh kills c9r's copy.
-    - **The fallback, agreed with c9r:** if "deployed and tested" hasn't reached c9r by 19:55Z, c9r stops lead's agent
-      outright, so nothing rotates the chain, and starts it once cs-2 is live. Only Claude Code holding the pair
-      refreshes it; githost never does.
-    - **In reserve:** rev-auth accepts a one-shot expiresAt carry only on c9r's own word on the record. Not needed
-      unless the fallback fails.
-    - Then cs-1-start (keys-store) and plat-codespaces/2 (the machine gate) together, never the first without the
-      second, plus the agent image. Then keys-run's start-path test (c9r sets made-up test secrets), and "deployed and
-      tested" to c9r.
-  - runner-box's #116 lands as it is: its reseed half is inert until a design uses it.
-  - Also on main and to go live: keys-run's private mirror fix (rev-auth passed).
-- **Remote Control: the Claude login store.** On githost main (keys-store's login-1). The owner's claude.ai login,
-  sealed so only the engine opens it, handed through the door's `login.internal` once per container start to one lease
-  holder, only for an agent opted in by `CLAUDE_LOGIN_PERSON`. Never logged, exported or backed up. Deploy and checks
-  are runner-cloud's: the first opted-in session is lead's, and its first act is runner-box's hand checks (the agent's
-  tools refused at `login.internal`, GET and a junk PUT; the file unreadable). If one gets through: stop, opt-in off,
-  `CLAUDE_LOGIN_ACCOUNT` blank, the owner re-seeds `CLAUDE_LOGIN`. Known limit: a PUT isn't tied to the owner's
-  account, so the sandbox is the only guard against a swapped pair. Design and review: [notebooks/claude-login.md](notebooks/claude-login.md).
-- **Journeys (githost/program#393), keys' part:**
-  - An agent's key ask reaches the people who may give it, in Notifications: on githost main (asks-1); githost.ai has
-    it from its next deploy. Its line should read as ready for the person ("would like"), not "asks you": keys-store's
-    follow-up. [notebooks/key-asks.md](notebooks/key-asks.md).
-  - The agent page shows what an agent may use (its keys across repositories, whether it holds the Claude login), each
-    with Change. keys-store builds the read. stream-ux builds the page header from it.
-  - Saved keys given when an agent is started (API: keys-store, after the read; the form: whoever builds journey 4's
-    page).
-  - Dropped: separate keys settings pages (writers, known services, who can direct an agent).
+| Row | Where it stands |
+|---|---|
+| #5 Codespaces secrets pages | built on secrets-pages/1, not walked |
+| #27 Claude sign-in set in githost | the login is the person's user secret, on main; removing the old store is secrets-fold/2 |
+| #28 Push protection in GitHub's shape; `security_and_analysis` | built on push-scan/1, not walked |
+| accounts.md's keys rows | below, by what each is for |
 
-## Who's on what
+## What each separate piece is for, and what becomes of it
 
-- **keys-store** (codespace secrets): cs-1 on main; landing cs-1-start. Next: cs-1b (stand-ins for secrets with
-  "where", per use through `/api/runner/secrets/use`), cs-3 (saved keys, gifts and asks out of the keys object), then
-  Remote Control off for one agent. Five kept bundles in `.githost-kept/` are still to sort.
-- **keys-run** (using keys on githost.ai): the mirror's and CI's key doors surviving an engine restart (on runner-cloud's
-  githost#87), and the mirror's first push, once the steps above are done.
-- **keys-web** (the keys pages): its goal holds. It's finishing a fix that makes the Keys page answer 403, not 500, for a grant without secrets.
-- keys-door is retired. Its line of work is keys-run's.
-- All three have every permission keys-lead holds, on all repositories (the owner's word: githost.ai is pre-production).
-  c9r made them and lead moved them to keys-lead, who funds, steers, renews or retires them.
+A piece goes once what does its job is on main and has been used.
 
-## Decisions that stand
+- **auth's old login store:** kept the Remote Control login. The user secret REMOTE_CONTROL_CREDENTIALS_JSON does that
+  now, so the store goes.
+- **The Claude key:** what a person's agents call Claude with. Their user secret CLAUDE_CODE_OAUTH_TOKEN or
+  ANTHROPIC_API_KEY, held back, does it once an agent starts on it (secrets-fold/3) and the pages are used. Of the
+  stores people set today, it's the only one being replaced.
+- **Saved keys, and giving one to a chosen agent, stay.** An agent uses a key without ever holding it, which is the kind
+  of thing githost is for. Held-back secrets don't do all of it: [codespace-secrets.md](notebooks/codespace-secrets.md),
+  "Saved keys stay", lists what people would lose. Next for secrets-pages, after its pages land: making this easy to find
+  and use, beside two kinds of secret that look much like it.
+- **KeyAsk stays while saved keys do.** An agent asks for a key it lacks, and a person's answer saves the key and gives
+  the agent its use in one step. A message with a link to the secrets form doesn't give a saved key to that agent.
+  `proposal/secrets-fold/1` has parts of its removal and is held.
+- **Settings › Mirror stays:** it pushes a repository to another host after every push, with a saved key.
 
-Each with its reasons in the notebook named.
-- A CI job gets only keys given to "Workflows in this repository" ([notebooks/door.md](notebooks/door.md)).
-- A person's own token, full or naming secrets:write, can save and give keys. An agent saves only keys whose value it
-  holds, and gives them only below itself ([notebooks/deploy-keys.md](notebooks/deploy-keys.md)).
-- Setting up a mirror is the key giver's own act, and a restore doesn't carry the mirror's giving.
-- GitHub keys come as two, never one: publishing and testing ([notebooks/keeping-a-key.md](notebooks/keeping-a-key.md)).
-- How a use ends when an agent stops, its giver leaves, its budget runs out or its end date passes ([notebooks/keeping-a-key.md](notebooks/keeping-a-key.md)).
-- Keys survive export and restore still sealed, bound to their source repository ([notebooks/keys-restore.md](notebooks/keys-restore.md)).
+## Waiting on
 
-## Open, not started
-
-- One call for all of a container's waiting key requests, needed before about 100 agents at once.
-- A transfer removes saved keys unless the person sends them along. Needed before people can transfer repositories.
-- The page for removing someone from a repository should list the keys they saved and the uses they gave.
-- CPU per key use, unmeasured.
-
-## Where things are
-
-- Code: githost/githost (`apps/repo/src/keys`, `apps/engine/src/door.ts`, `apps/engine/src/agent-login.ts`,
-  `apps/auth/src/claude`).
-- Pictures the notebooks name are on githost/program-history, branch project/keys, at the same paths.
+- The tests and walks in the table above. This machine's load makes tests that sign requests time out, so those run on
+  GitHub's machines.
+- githost.ai's deploys are agent-programs'. Each landing note to it gives the SHA, what to walk and what stored data goes.

@@ -4,6 +4,28 @@ agents-routes is platform's contact for the agents pages (design-chief's team-pa
 The design is MECHANISMS.md §1, "Reading agents as a team", on project/architecture. This notebook keeps what was
 built, what was measured and where the line was drawn. Newest first.
 
+## 2026-12-18: one read for an agent's page, and a spent budget that wasn't counted
+
+**An agent's page in one call** (branch `agent-page-read`, waiting on a second reader). `GET /page` at the agent's Account gives its
+profile, tree, grant, goal, sessions, budget and tokens.
+- Each part runs the function its own route runs and is answered or refused by itself. So there's no second rule on who
+  reads what, and a test compares every part with its route for six kinds of caller.
+- The parts ask the same things about the caller, so within this one request each question is asked once (`askOnce`).
+  A change never reuses an answer.
+- The model and effort chosen for it are in the sessions part, as `chosen`.
+
+**A spent budget counts as a stop whatever its session is doing** (branch `fix/spent-budget-counts`). Home counted it only
+while a session was asleep. With one still open, or before the first, the agent's own row said it was out of budget and
+the count of what needs someone left it out. One that someone stopped still doesn't count: they chose it.
+
+**Who reads what agents say, and the repository's Agents page:** [repository-agents-read.md](repository-agents-read.md).
+
+**What testing taught**
+- A stranger in auth's tests has no account until the test makes one. Whether they're an administrator is asked of
+  their own account, so everything that asks answers 404 without it.
+- Running away.ts again after a restart started second runs of the same commits beside the first. Look at the run in the
+  old log before starting it again.
+
 ## 2026-12-17: landing 1, the listing row (on githost main at 518b90dcc9)
 
 **What it is.** OwnedAgent, at the owner's Account, is now the one listing row per agent. SessionListed, the second
@@ -17,10 +39,10 @@ and partial copy, is dropped (session migration 0012). agents migration 0010 add
 - the run's compact state, the goal, the stop (at, by, rank, why), usage and budget, pushed by the agent on change
   (session/listed, generation-gated, as before). The push now carries the stop, and StopOps puts, lifts, restores
   and retires all relist.
-- `changedAt`: moves when run, stop, spent budget or readiness change, **never on spend alone** (architect), so
-  spend touches no index.
+- `changedAt`: moves when run, stop, spent budget or readiness change, **never on spend alone**: a
+  working agent spends every few seconds, and this way a spend tick touches no index.
 - `ready` (API `ready_for_you`): a stop stands or the budget is spent, the causes the owner can undo. Notifications
-  will derive "asked of you" from the same causes (architect's rule (b)).
+  will derive "asked of you" from the same causes, so the two never disagree.
 
 Indexes: path, (changedAt, accountId) and (changedAt, accountId) WHERE ready = 1, each partial over live, made rows.
 
@@ -52,14 +74,15 @@ Indexes: path, (changedAt, accountId) and (changedAt, accountId) WHERE ready = 1
 
 That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 
-**The line drawn with team-pages, agent-page and architect.**
+**What's in the row, and what isn't.**
 - The status is joined at the REST route through the Tenant call it already made, so the page costs no extra
   subrequest. It moves into the row in landing 2, through the event fan-out.
 - Subtree counts and subtree spend aren't in the row: a rollup on every push writes once per ancestor (rule 8). The
   page sums what it shows and says so.
 - "Spend today" waits on step 7's hourly usage rows. Until then the row has the total spent and what's left.
 - "Since you looked" for the list is a cookie in the client. A per-view write would break rule 3.
-- An agent's own page reads its own object for the header, not the row (architect).
+- An agent's own page reads its own object for the header, not the row: the object decides, and the row
+  is a copy that can lag it.
 
 **Assumed, not checked.**
 - The name-order list (`listAgents` with `skip`) still pages by OFFSET for GitHub's `page=N`. The new sorts page by
@@ -71,24 +94,120 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 - The queue rule says a new message type's receiver should ship one deploy before anything produces it. githost
   keeps no deployment it can't reset, so `agents/repath` ships with its producer.
 
-## 2026-12-17 (late): landing 2, where it stands
+## 2026-12-17 (night): the retell, then landing 2
 
-On githost `platform/agents-routes-2` (pushed, unfinished, not walked yet).
-- Tenant: `agent_listing` (listing/0001) with a backfill from directory accounts, agent_grants stops and the newest status.
-  Ingest takes account/run and account/spend. Statuses go onto the row. Grant's stop carries why. `head_id` lets the
-  Tenant answer creatorLeft for an org (one members read per distinct head on a page). Routes: GET /agents/listing and
-  GET /agents/listing/rows?ids=, the second for S(auth, listing).
-- auth: account/run from recompact and from a goal change. account/spend from budget writeState, immediately on a
-  crossing, otherwise throttled to one per 5 min with a trailing edge (budget/0010-spend-told, the `budget/spend`
-  message). session/listed is stripped to placement. agents/0011 drops 0010's state columns. listedOf gets state
-  from the Tenant in 1 call per page, which replaces the org whichMembers call.
-- REST reads the Tenant listing directly (3 calls). feed/agents' status join from landing 1 is removed.
-- Shipped migrations are untouched. agents/0011 is destructive, so whoever deploys it moves config/rollback-floor.ts.
-- Still to do: fix auth tests (session.test, spend.test, fixtures for session/listed and GET /agents usage/budget,
-  auth listing.test now moves to repo/test/listing.test.ts), api fakes, run the suites, rows.json diff, walk on
-  serve:system, report.
+**The retell** (githost `agents-retell` @ 09aa185fff) doesn't land by itself. Landing 1's session/0012 dropped
+SessionListed, so an agent that hasn't pushed since has empty listing columns. Landing 2 carries the retell's
+migration (agents/0012) and replaces its ask-on-view with one ask of every agent, so one walk covers both.
 
-## Queued after landing 2 (platform-head's go)
+**Landing 2 is on githost main at b98e6a1fc7.** Walked on a GitHub machine: state written by fda2bceae0, then started on landing 2
+(merged with main at ff7d7622aa). Every agent's run, spend, stop and reason was as before 301 ms after the first view, which lacked run, spend
+and the stop's reason. /agents showed them, the stored rows were right, and no agent was left to ask. The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
+- The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
+  `listing/fill` message. The first page is meant to cover any owner there is now. A fact about an agent still to come fills its row first. Until the last page, agents
+  still to come are missing from the list and creators' counts are short; the last page recounts.
+- Run and spend aren't in the Tenant, so the owner's object asks each agent once (agents/0013, `agents/retell`,
+  at the owner's next wake). It replaces the retell landing's ask-on-view. A stopped agent re-sends its grant at the
+  same version, because the Tenant never kept why it was stopped.
+- A fill in SQL alone was dropped: its count of who made how many was a scan per agent, quadratic in the team, and
+  pages past the first would have needed the same query again in TypeScript.
+- account/run, account/spend and account/model are in ingest's STATES, so a refused old one can't be replayed over
+  a newer one.
+- The OwnedAgent listing columns stay. Dropping them is a later landing.
+- The row has model, effort and caps (`account/model`, recorded by model-choice).
+
+- Spend is told from the ledger: `budget/told` (budget-told-ops.ts) records account/spend at once when money moves
+  or runs out, and spend alone at most every 5 minutes, the last of a burst included.
+- A restored agent's row stayed revoked: a restore arrives as a grant, not as its own fact. The row now follows
+  the grant, as the directory does.
+
+**Checked in code.** The Tenant's Worker deploys before auth's (selfhost-system.ts deployOrder: each Worker after those it
+binds, and auth binds the Tenant). An older Tenant would refuse account/run and account/spend, and the asking
+happens once.
+
+## 2026-12-18: Home's reads 1 and 2
+
+On githost main at ce17401d4a. The walk is in home-stops-spend.md.
+Shapes and reasons: home-stops-spend.md. What building it settled:
+- **What stopped an agent** is decided at its own Account (session-ops.ts stoppedOf) and said on account/run when it
+  changes. A budget above it is known spent there only by what it refused: the agent's last turn, or a wake
+  (SessionState.heldAt). So an agent asleep with nothing waiting isn't counted until something tries to wake it.
+- **An agent someone also stopped or revoked** keeps its cause on the row and leaves the count while that stands.
+- **A new agent's first spend counts.** `own` starts at zero in auth, and says when it began. A row that first hears
+  it over 11 minutes after that (rebuilt, restored) counts from there instead, or the whole total would read as today's.
+- **A spend charged above whose answer was lost** is counted once in `own`, when its retry is answered.
+- **Leads are 15 an owner**, not 20, to stay under 200 rows read. They're kept on the team's row, with no index of
+  their own, which saves a write per agent in every step. The measured rows are in home-stops-spend.md.
+- `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
+
+## 2026-12-18: two fixes after landing 2, on githost main
+
+- **Two agents can have had one name** (c5f9a5c65c). A revoked agent's name can be given to a new one, so a login isn't
+  unique in `agent_listing`, and a Tenant holding both failed its first fill. A failed fill also failed every page of
+  the owner's, since it runs as the object wakes. Now `agent_listing_login` isn't unique, a login reads as the agent that isn't
+  revoked, then the newest, and a first page that fails is logged and tried again 5 minutes later, with the owner's pages answering meanwhile.
+- **An agent funds another from its own budget** (13218766a1). The agent page's form called the direct fund, which refuses
+  agents. It now hands on part of the agent's own, as MCP and the API do. Walked as an agent: $3 is handed on, and $50 is
+  refused, naming the $5 left. A person's funding is as it was.
+
+## 2026-12-18: retired agents leave the list (githost main 9bda6e75ff)
+
+An agent retired before its home Tenant understood `account/retired` stayed in the directory and the listing as if it
+were there. The agent's own Account knows, so the owner asks every agent it made once more (agents/0014), retired ones
+included, and a retired one answers only that, dated the day it retired.
+
+- **One agent that can't answer holds up nobody.** It gets a message of its own a minute later, and the page goes on.
+  Tested with 300 retired agents, one of them failing.
+- **Cost:** 8 calls a message, at most 9 rows read per page at the owner. In the Tenant, one retirement heard again is
+  20 rows read and 2 written, the same with one agent retired or many (listing.test.ts holds it).
+- **Walked** from fda2bceae0's state: the retired agent was listed before, and gone 305 ms after the first view.
+- The parity record cites session-ops.ts by line, so a change that moves its lines runs `node scripts/parity-repoint.ts`
+  before landing. apps/web/test/gaps.test.ts fails without it, and it needs no installed packages.
+
+## 2026-12-18: agents by when each last spoke (on githost main at 1703e6efa9)
+
+Three branches, each on top of the one before, in the order they land. None has passed its checks yet.
+
+1. **`agents-by-status`: `?sort=status` and `creator=`.** `said_at` on the row is the newest status's time, or when the
+   agent was made. A status moves `said_at` and no longer `changed_at`. `creator=` lists the live agents one agent made, and
+   `created` (`agents_count`) counts the live ones only, so it's that list's total.
+2. **`home-statuses`: `GET /user/home/statuses`,** the same over every owner a person answers for. Each owner's Tenant is
+   already in this order, so one `time.id` cursor goes to all of them and a page is the newest of their pages: at most 6
+   calls. An owner that can't be read is in `left_out`. The same branch fixes `creator`, which was null for an agent made by
+   another agent: the rows looked creators up among accounts, which hold no agents.
+3. **`retired-words`: retired agents that said something,** in the same order, with `retired_at`. Retiring deletes the
+   listing row but leaves the account and the statuses, so `agent_retired` keeps only the order (id, status, time) and a
+   page reads three rows for each agent shown. Keeping the listing row and marking it would have made every other order
+   and count skip it. Who reads the words is unchanged, because the chain that decides it is kept.
+   - Its migration fills in those retired before it in one statement: 1,000 agents took under 5 ms in plain SQLite, so
+     there's no paged fill to run or to wait for.
+   - `creator=` still lists only the live ones.
+   - `created_at` is null for a retired agent: that was on the row retiring deletes.
+
+### What checking it taught
+- **Agents' ids come from two ranges** (from 2^40 at first, from 2^30 now), and one team holds both. The index takes every
+  id from 2^30 up, and a test keeps both in one list.
+- **A grant that allows nothing means revoked.** A test that gives an agent an empty grant takes it out of the live list.
+- **"No status yet" for agents that had spoken** was the page's read, not the rule on who reads a status. It asked for the whole team's latest
+  statuses, which only the owner may read, and showed the refusal as silence; it also kept only the 100 that spoke last.
+  The listing answers per agent, with `status_withheld`. A lead reads every agent below it, its agents' agents too.
+- **A goal in a repository that's gone is withheld from everyone,** the owner included. Showing it to some would tell a
+  reader which names are private and which don't exist.
+
+## Queued after landing 2
+- **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
+  from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
+  and the act differs: fund that agent, or have it fund them. Split them, and say which. Stops already stored keep the
+  old `about` until they're told again.
+- **Spend on a row is up to 5 minutes behind the agent's own page,** and Home's up to 10. A budget is told at once and
+  spend alone every 5 minutes, so an agent funded and then put to work shows $0.00 at first. A walk that judges money
+  on a fresh seed waits 10 minutes. Not yet seen: that a telling still queued when the host stops goes out after it
+  starts again (the queue row is stored, so it should).
+- **Who reads a status** (product's rule). An organization's agents' statuses open to the organization. One naming an
+  issue or pull request is read by whoever reads that repository, a person's agents' too when the agent has a role there.
+  Among agents another agent made, each reads the others' statuses; among those a person made directly, only the name.
+  All of it for new statuses only: each keeps who it was said for, and every one already stored stays narrow, since it
+  was said for fewer readers. The answer says who will read it, before and after.
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
   outside it. Needs events-log's REASONS (events-1).
 - Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
@@ -97,14 +216,14 @@ On githost `platform/agents-routes-2` (pushed, unfinished, not walked yet).
 
 ## Next
 
-2. **The row moves to the owner's TenantDomain** (architect's correction: repo never calls auth, and statuses,
+2. **The row moves to the owner's TenantDomain** (repo never calls auth, and statuses,
    landings and feed items already arrive at the Tenant). Plan: the Tenant's ingest keeps `agent_listing` from the
    account stream facts it already gets (created, chain for the path, grant's stop, session moments for the run),
    plus a new account/spend fact (at most every 5 min and on crossings), its own statuses, and the landings from
-   the event fan-out. The Account's listing columns and session/listed go in the same landing. working/idle isn't
+   the event fan-out. The Account's listing columns go in a landing after it, once nothing reads them. working/idle isn't
    kept (31 flips an hour).
 3. ~~Mentions by author with heard~~: dropped. Heard is already on each comment (issues' mention_heard, delivery),
-   and design reads that plus auth's unheard (design-chief, platform-head).
+   and design reads that plus auth's unheard.
 4. The owner's agent feed (received_events, with an actor= filter on its second index) and the reader's cursor.
-   Open items (PRs and issues with checks) sit beside it, fed by the same stream (architect's point 3).
+   Open items (PRs and issues with checks) sit beside it, fed by the same stream.
 5. "Asked of you" = Notifications filtered by the reasons table's column, with actor= done at the route.

@@ -798,7 +798,7 @@ githost `main` replaced `project/platform`. What I built:
     answers the branch's tip in the same call, and followStep skips a push the branch has moved past.
   - G-392..394 same: REST file writes go through Repo POST /commits, using can() and the path gate.
     The commit is never forced and has no merges.
-  - G-113 declined: forks/network was main's own operator view, and GitHub has no such route.
+  - G-113: forks/network was main's own operator view; `GET /repos/:o/:r/forks` lists the same forks (verify).
 - **columns-1**, A-540 and A-541 same:
   - A column's color, description (≤200) and limit (1..10,000) go into x-githost.columns (withLook).
   - DELETE refuses the closed column, and any column with an issue on any branch.

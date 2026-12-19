@@ -2,6 +2,129 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
+## Parity row #24: batches 2–3 onto today's main (repo-pages, 2026-12-17 night)
+
+The earlier work (proposal/repo-pages/three, ci-cancel, ended/githost/repo-pages/*) was 292
+commits behind main and merged with three conflicts. Rather than merging it whole, I took it
+over piece by piece onto main, judging each against today's design:
+
+- **Taken as built:** the phone Code menu, wrapped diff lines keeping their indent, branch
+  search ("Search branches..."), canceled checks counted in the roll-up (gray stop where
+  only canceled checks fail), why a run was canceled (ci migration 0030-cancel-why), the Releases empty state, the code-box fade and tag chips, and the Overview
+  and /repos rework (main's /repos already sorted by push; kept main's wording there).
+- **Not taken, and wrongly:** the commit page's weight work (DiffTable, deferred loads;
+  795e0b4ee9). Main folds long files, but a folded file's lines are all still in the page
+  (Diff.astro's `<details>`); only a file past the diff budget is left out with "Load diff". So a
+  big commit is as heavy as before. To do, below. The OnIt rework is the issue page's, which is work-pages',
+  and status-prose has since changed it.
+- **"Landed in" names the pull request.** Merges now come from the merge queue and pull
+  requests, so a commit a merge landed names the pull request that merged as it ("#123",
+  read in the Repo DO from pulls.merged_oid: one local read, no subrequest), else "merged
+  in <short sha>". On a phone the sha is left to the check mark, which links the merge's
+  checks.
+- **Fixed in the engine:** with merges hidden, the main-line side of a merge (its first
+  parent and everything behind it) was also said to have landed in the merge. Now only a
+  merge's other parents, and their history down to the line, are. That's the engine test
+  `log_leaves_merges_out_when_asked`, with a two-commit side.
+- **Branch search reads the existing page read** (code's branches with `q`). Architect's
+  answer was GraphQL `refs(query:)`, but githost's GraphQL has no `refs` yet, so serving
+  the filter there is owed: when Repository.refs lands, it takes `query` and the page can
+  read it.
+
+**Where it stands (2026-12-18).** Row #24 is on githost main at 77c435aeb0. It isn't done: nobody
+has used the pages in a browser yet.
+
+- Read against main after the merge: every line this stack added outside tests/parity is there.
+- On that commit, run here: web's types, the parity record (gaps) and budgets pass. The page tests
+  (apps/web/test/ui.test.ts) and the browser suite aren't through yet.
+- **ci/0030-cancel-why waits on a read of the deployed data.** An older backup of githost.ai has a
+  ci migration 30 recorded already. A repository with that record would skip this one, and the run
+  page and Actions read its columns. It must not be deployed before that's known; if it's so, it
+  takes a number above anything recorded there.
+- Next: the pages signed in on the shared :8823 at 390 and 1440, light and dark, with a scratch
+  repository under harbor whose run is canceled while queued. Then parity rows #24 and R1.
+- The first full run (628c0ed690) was red in five suites. Four reds were this stack's and are fixed:
+  the status line's byline skip (per line, and a wrapped paragraph too), the ci roll-up test's
+  `canceled: 0`, the web mock's `canceled: null` (Actions answered 500 without it, which also failed
+  axe), and the parity record's line numbers (scripts/parity-repoint.ts).
+- Its test:system and test:web reds weren't. All 630 subrequest-bound violations were the row
+  meter's `rows` span being counted, and test:web's was /standing's budget; main has since fixed both.
+  Kept tips' failures (tests/system/kept-removed.test.ts) are red on main at 4eaede09d4 too.
+- apps/repo/test/code.test.ts makes one seal in beforeAll, so on a loaded machine (about 4 s a test)
+  its second half fails with "The seal has expired". It's load, not the code: run it on GitHub.
+
+Next: use the pages signed in at 390 and 1440, light and dark, on a githost running main with the
+stack. harbor/host in the seeded team has merges, branches and no releases; a canceled run has to
+be made there, by canceling one while it's queued. Then parity rows #24 and R1.
+
+What this rests on, unchecked: that pulls.merged_oid holds the merge-queue's merge commit
+for a queue-merged PR (if it holds the PR's own merge instead, queue landings say "merged
+in").
+
+## Next, in order (2026-12-18)
+
+**Where it stands:** nothing from this round is on main yet. `fix/repository-pages-used` holds the
+branch picker, Load diff, the Activity page, Compare & pull request's narrower offer, the fixes from
+using the pages at 390 and 1440, and Repositories' recent activity (it read 8 events and dropped
+those it doesn't draw, so CI's alone could leave "No activity yet"; that cause is inferred, and the
+walk's next run checks it). It waits for its checks on GitHub; a local check hung after 30 minutes
+with `code.test.ts` failing on expired seals, taken for load until GitHub says. Next after it:
+`fix/unknown-author-mark` (an author who is no account here is a letter, not an agent's creature).
+
+1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
+2. **Activity page** (githost feat/repository-activity, not landed): the ref log at
+   `/<owner>/<repo>/activity`, the address GitHub uses and the REST route already has. Restoring a replaced
+   tip, removing one for good, Remove a commit, one ref's history, "Show all refs" and paging by `before`
+   are all on it. `/log` and the pages under it redirect, query kept, because pushes' messages and comments
+   link there. feat/repository-activity-page is work-pages' earlier version, left as it was.
+3. **Places to look at 390** from design-system's second pass (ee8cc56ce6), read against main
+   77c435aeb0 by its code only; look before changing any:
+   - Actions: do the status tabs wrap onto a second line? Is a filtered branch name cut in its field?
+   - A run: do the summary's facts line up from row to row, and does a long branch name fit? Are the
+     lines between stages visible in both themes? (repo-actions is changing this page: agree first.)
+   - Page headers: do the actions sit between the title and its description when they wrap?
+   - Already on main: a settings sheet's foot note on its own line, no second ring on a confirm, and
+     New repository's owner / name on one line (main's own version of it).
+
+4. **A folded file sends no lines** (githost fix/folded-diffs-load, not landed): it says why it's folded and
+   offers Load diff, filled in place from the page that shows that file alone; without script it's a plain
+   link. Files folded only for room load one at a time as they near the screen. The first automatic load that
+   fails stops the rest and leaves the links, because each load is a page view and a stranger has 60 a
+   minute; only a load somebody asked for may move them to another page.
+5. **Lists show what's current first, and say when they stop** (githost fix/picker-recent-branches, not
+   landed). The pickers took the first 100 refs by name, and Branches and Tags the first 5,000, without
+   saying so. Now `GET /refs?order=recent` gives the default branch, then refs moved in the newest 1,000 ref
+   log rows, then the rest by name: a bounded read, where sorting every branch by its last push would cost
+   more with each branch. Typing in a picker whose list is short offers a search of every branch. A repository whose last 1,000
+   log rows don't reach a branch still lists it by name, so a quiet branch can be past the cut. Commits and
+   Actions page newest first (read in the code, not tried with hundreds of rows).
+
+These three are on one stack for their tests. None has been used in a browser.
+
+## What's planned on these pages, and why (repo-pages, 2026-12-18)
+
+My pages are the repository Overview, the code views (tree, blob, blame, commits, commit, compare,
+branches, tags, releases, search), Actions and the ref log.
+
+- **Ref log and the Overview's Recent activity read the activity route** (architecture PLAN 9):
+  `GET /repos/{o}/{r}/activity` with `activity_type` and `ref`/`actor` filters, plus who it was for
+  and which run. Restores, removals and kept-tip expiry are activity types of their own. Why: an
+  agent and a person then read the same list, and leaving out bookkeeping refs becomes a query on
+  the route, not a filter only the page has (`workRef` today).
+- **Kept tips and `ended/…` branches are one thing, "archived refs"**, as the API already says. The
+  page uses that word and no other.
+- **Removing a commit for good** stays, and moves from Code › Ref log to Settings, beside the other
+  acts an admin takes on a repository, since it's destructive and admin-only.
+- **The Overview's record cards** (status, projects) are views of the repository's files, and stay.
+  Where the Overview shows a folder's board and the repository also links a Project, it shows the
+  Project's view instead, so there's one board to keep.
+- **The run page's cancel reason** (asked by / replaced by a newer run / its merge group went) is
+  worded from the one reasons table, so every page says it the same way.
+- **What a page asks of Repo, an agent can ask too.** The branch name filter and commits without
+  merges read Repo directly today. They should also be served where agents read: branch names
+  through GraphQL `refs(query:)` (substring) and REST `git/matching-refs` (prefix), commits without
+  merges through commit search's `merge:false`. GraphQL has no `refs` yet, so that part is owed.
+
 ## What each page is for, and what changed
 
 - **Repository overview.** Its reader wants what the repository is and where it stands. It opened
@@ -37,9 +160,8 @@
   repo-pages/three as land6. land5 failed on apps/api/test/fakes.ts, which lacked the new CI
   fields `canceled`; that's fixed now. To land, the landing clone's repo-pages/two was reset to
   three. land.ts commits its own parity repoint, so expect divergence after a failed run.
-- **"landed in" dropped** (design-head): it was land.ts showing through, and a product page
-  shouldn't know about it. Commits still hides merges by default (`git log --no-merges`). The
-  engine's `landedIn` is removed too.
+- **Commits hides merges by default** (`git log --no-merges`). What a row says about the merge that
+  landed it is at the top of this page.
 - **GitHub's strings.** The branch filter now reads "Search branches..." (checked on github.com).
   github.com's commit page is React, so its fold wording isn't in the HTML. "Large diffs are not
   rendered by default.", "This file was deleted.", "Some generated files are not rendered by
@@ -72,7 +194,7 @@
 ## Scope (design-head, PAGES.md)
 
 Mine: the repository overview, code (tree, blob, blame, commits, commit, compare, branches, tags,
-releases, search) and Actions. The issue page's three owner items land here, then the issue page
+releases, search) and Actions. The issue page's three items land here, then the issue page
 is work-pages'.
 
 ## Next, from walker's walk at a0f50309 (projects/design/notebooks/walk.md), worst first

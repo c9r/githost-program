@@ -14,9 +14,9 @@ it belongs in the store. If it would change only when the instance is set up or 
 
 ## Where it stands (2026-12-17, 12:31Z)
 
-- CLAUDE_TOKEN: deleted from gh-engine (12:25Z) and run-engine (12:31Z). The owner's setup-token is the githost org's
-  Claude key on githost.ai and their own on run.githost.ai, set by c9r and read back before each delete.
-- CLAUDE_LOGIN on gh-engine: the last person's credential in any Worker secret (c9r's inventory of all 16 Workers
+- CLAUDE_TOKEN: deleted from gh-engine (12:25Z) and run-engine (12:31Z). On each instance the
+  credential it held was first set in githost's own store, and read back before the delete.
+- CLAUDE_LOGIN on gh-engine: the last person's credential in any Worker secret (an inventory of all 16 Workers
   agrees). It moves the moment login-seed-1 is live.
 - Next: the Claude store folds into the general keys store, and CLAUDE_KEYS goes with it (STATUS).
 
@@ -30,9 +30,9 @@ gateway, hooks and build read none.
 
 | Worker | Name | Whose | Where it goes |
 |---|---|---|---|
-| engine | `CLAUDE_TOKEN` (secret) | the owner's subscription token, for the githost org's agents | **Already possible:** the githost org's Claude key (auth's claude-key aspect; a site admin may give a subscription token). A saved key wins over the secret. Remove the secret and its code path (`spendOf`'s `box === null` branch, `runsOnToken`). |
+| engine | `CLAUDE_TOKEN` (secret) | a person's token, for one account's agents | **Already possible:** that account's Claude key (auth's claude-key aspect; a site admin may give a subscription token). A saved key wins over the secret. Remove the secret and its code path (`spendOf`'s `box === null` branch, `runsOnToken`). |
 | engine, auth | `CLAUDE_TOKEN_ACCOUNT` (var) | names the account the token above is for | Goes with `CLAUDE_TOKEN`: the saved key's row says whose it is. |
-| engine | `CLAUDE_LOGIN` (secret) | the owner's claude.ai login, for Remote Control | **To build (keys-store):** the login set by the person through githost, sealed in auth's claude aspect beside its live pair, with who set it. Replaces the digest-seeding from the secret. |
+| engine | `CLAUDE_LOGIN` (secret) | a person's claude.ai login, for Remote Control | **To build (keys-store):** the login set by the person through githost, sealed in auth's claude aspect beside its live pair, with who set it. Replaces the digest-seeding from the secret. |
 | engine, auth | `CLAUDE_LOGIN_ACCOUNT` (var) | names the account whose agents may take the login | Goes with `CLAUDE_LOGIN`: the account it's set on says it. |
 | auth | `CLAUDE_LOGIN_PERSON` (var) | names the person whose login it is | Goes with `CLAUDE_LOGIN`: the person who set it is recorded. Only they may turn Remote Control on. |
 
@@ -66,9 +66,9 @@ So the only person's credentials set as Worker secrets on githost.ai are the Cla
 
 ## The rest of the account (sh-cfdeploy, 2026-12-17)
 
-- run.githost.ai runs the same Workers with the same secrets, except: run-engine has **CLAUDE_TOKEN** (the owner's, for
-  person 2's agents) and no CLAUDE_LOGIN; run-auth has OIDC in place of GitHub and Google. When main drops
-  CLAUDE_TOKEN, the owner gives that token as their own Claude key on run.githost.ai, and the secret is deleted there too.
+- run.githost.ai runs the same Workers with the same secrets, except: run-engine has **CLAUDE_TOKEN** and no
+  CLAUDE_LOGIN; run-auth has OIDC in place of GitHub and Google. When main drops
+  CLAUDE_TOKEN, its person saves it as a Claude key on run.githost.ai, and the secret is deleted there too.
 - run-signin (run.githost.ai's sign-in gate): CLIENT_SECRET, PASSPHRASE and SIGNING_JWK. These are the gate's own, not a
   person's, so they stay.
 - githost-probe-reliable: PROBE_KEY, the probe's own. githost-probe-standin: none.

@@ -4,8 +4,8 @@
 pack storage in R2 and its writer, and the pack jobs: repack, reclaim, collect and sweep. The Repo Domain
 itself (its Worker, aspects, other tables, routes and the delete saga) is plat-actors' `repo.md`, which
 lists the pack tables as this file's. Written as the target, not as today; "Moves" and "Dropped" at the
-end say what changes. Built on the owner's layout (program main `notes/worker-layout-2026-12-14.md`),
-platform-lead's draft in `carrier.md` "The Worker layout", and the backend skills (backend-domain,
+end say what changes. Built on the owner's layout, as platform-lead's draft has it in
+`carrier.md` "The Worker layout", and the backend skills (backend-domain,
 -actor, -routing, -client, -service and -queue, read in full for this). Open questions are at the end.*
 
 *Revised after platform-lead's answers and system-design.md (580f7d11), which wins where they differ. The DAG is final: router → {web, git}; {web, api, mcp, git} → {auth, repo}; auth → repo; repo → engine. So git and the other surfaces reach the engine only through repo, and engine calls nothing in the platform.*

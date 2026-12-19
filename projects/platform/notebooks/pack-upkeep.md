@@ -157,3 +157,220 @@ Measured with the same script, on main plus the fix (local, so only comparable w
 
 Push stayed under 1.6 s and clone under 5.1 s. The script stopped in the seventh minute: its storage walk met a pack
 that maintenance had just retired (a race in the script's `dirSize`, not in githost), so there's no "after" row.
+
+## A removed secret that wasn't split out in time (2026-12-17)
+
+tests/system/kept-removed failed on main after 2a: a commit force-pushed away for good was "not split three minutes
+on". 2a caused it.
+
+- A push that lands while a scan runs leaves marks the scan couldn't see, so reclaim has to scan again. Before 2a it did
+  so at once. 2a sent that rescan through `noteStray`, which waits for the stray cadence: the last scan plus 10 minutes.
+- The "under threshold" in the test's output was the earlier scan's verdict, still on show. The threshold doesn't
+  decide removals: anything marked for removal is split whatever its size.
+
+Fix (proposal/pack-upkeep/4): when marks were made after the scan's roots were copied, the next scan is due a minute
+later (`RECLAIM_COLLECT_MS`), the same wait a new mark gets, so pushes in that minute share one scan.
+
+Checked, on GitHub's machines:
+
+- kept-removed passes on the commit before 2a, and on the fix merged with main.
+- The new test in apps/repo/test/reclaim.test.ts, "scans again a minute after a scan that couldn't clear the marks made
+  while it ran", passes with the fix and fails with it reverted. Two earlier versions of it passed without the fix: one
+  started from a repository never scanned, the other had an upper bound too loose to tell a minute from ten.
+- The cost harness gives 2a's figures unchanged: 5 scans, 3,749 rows written and 2,364,552 read an hour.
+
+The flood test in the same file ("goes ahead of a flood") failed now and then for another reason: the object's own alarm
+took the reclaim message while the test was driving the queue by hand. The test now deletes that alarm first, and passed
+20 times out of 20.
+
+Landed on githost main as 0990915469 (platform-head, 2026-12-18), as one commit.
+
+**Walked on main (2026-12-18, at e2e8bc43d9, on a GitHub machine).** A password file pushed to a public repository, then forced
+away, with a branch pushed and deleted right after. It was in a hidden pack about 2 s after the last push. The later pushes
+had marked the packs again, so one more scan ran, and nothing was due after 64 s. A stranger's clone passed fsck without the
+secret commit.
+
+Walks run well on GitHub's machines when this one is short of disk: put the script on a throwaway commit (`git commit-tree`
+on the commit to walk) and pass it to away.ts with `--ref`.
+
+## Step 2b: the roots log (2026-12-18, not landed yet)
+
+Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
+what changed.
+
+- **The log.** Triggers on every table that holds a root (refs, kept_tips, pulls, merge_queue_entries, decisions,
+  releases, made_objects, commit_removals) write each changed id to `pack_roots_changed`. They're triggers so that no
+  write path can leave one out. A migration that rebuilds one of these tables drops its triggers: roots-log.test.ts
+  fails if a root table has none.
+- **The fold.** A job about to start folds the log into `pack_roots`, 512 changes a page, and deletes what it folded.
+  That's the prune: the log holds only what changed since the last job.
+- **The swap** asks the log whether a root moved, instead of comparing every root.
+- **The engine** gets the last full list in R2 plus the changes since. A new full list is stored once the changes pass
+  an eighth of the roots (at least 512, at most 4,096).
+- **The first sync** walks the roots there already are, with a cursor, at most 4,096 a step.
+
+Measured with the same simulated hour as 2a (148 pushes):
+
+| | 2a | 2b | 2b, a quarter of the roots |
+|---|---|---|---|
+| Rows read an hour | 2,364,552 | 70,267 | 70,262 |
+| Rows written an hour | 3,749 | 4,417 | 4,417 |
+| Read per rewrite (swapped / refused) | 53,441 / 44,306 | 1,653 / 1,220 | 1,655 / 1,220 |
+| Read per scan | not noted | 1,412 | 1,406 |
+
+Reads no longer grow with the roots. A push writes 17 rows in the harness, about 4.3 of them the log's. (An earlier
+figure, 1,194 rows read a push against 514 on the smaller repository, was the harness updating pulls without their index.)
+
+First sync of 20,000 roots: steps of 4,096 roots read about 24,600 rows and write about 12,300. The last step read
+161,838 and wrote 30,884, because it also stores the first full list. 200,000 roots took 2 alarms in one run and 4 in
+another: an alarm runs as many steps as it has room for, so it isn't one page an alarm.
+
+What went wrong on the way, worth knowing for any trigger:
+
+- **`rowsWritten` counts what triggers write.** `expireKept` used it as the number of kept tips deleted. With the log,
+  a pass of 500 read as 1,000, not a full page, so an ask to remove 1,201 tips stopped with 701 left. refs.test.ts caught
+  it. It now counts the rows returned. The other uses on these tables only ask whether it's above zero.
+- A step bounded by pages (8) rather than rows needed two steps for an empty repository, since there are 14 root
+  queries.
+- A rewrite already running when 2b deploys has no log of the pushes since its start, so with no base the swap takes
+  the roots as moved.
+
+Open:
+
+- Storing a full list reads every root in one alarm, for one R2 put.
+- Not tried on a copy of real data yet, and not walked.
+
+**The settle, paged (2026-12-18, architect's ask).** Storing the first full list marked every root in one UPDATE. It now
+settles 512 rows a transaction, and nothing folds or starts a job until it's done. 200,000 roots: the longest wait was
+14–22 ms over five runs, where one of two runs before had 282 ms. 20,000 roots: ten steps instead of five, at most 12,297
+rows written in one (30,884 before); the step that stores the list reads 105,944.
+
+**Backup (2026-12-18).** The backup check failed twice on 2b ("table acts: 4 rows read, the snapshot has 5"). It passes on
+GitHub at 7784328284, which has main's own fix for a table's row 0 merged in. Local restores are still to do.
+
+**Walked as a deploy meets it (2026-12-18, on a GitHub machine).** Main's code took a public repository with 2,500 branches, a
+pull request, a commit forced away and a branch deleted, then stopped. 2b's code started on the same data.
+- Every branch was listed and the pull request was open. The first push after the upgrade took 107 ms; ten later ones 77–90 ms.
+- The scan main had left running was refused once ("the engine doesn't know the job: it restarted") and started again by itself.
+- A secret pushed and forced away after the upgrade was in a hidden pack within 7 s, and everything was settled after 68 s.
+- A stranger's clone passed fsck and held neither that secret nor the commit forced away before the upgrade.
+- Read from the database at the end: 2,504 roots kept, the full list stored, and 20 changes not folded yet (the ten last pushes,
+  two each).
+
+**First sync on real data (2026-12-18).** restore-proof ran it on the tables of the 12-17 backup, in their own folder; only
+counts and times came out. Every one matched the root queries, with nothing left to settle.
+
+| Repository | Roots | Alarms | Most read in one | Most written in one | Longest wait |
+|---|---|---|---|---|---|
+| githost/githost | 10,010 | 5 | 63,483 | 12,908 | 271 ms |
+| githost/program | 105 | 1 | 1,948 | 449 | 212 ms |
+| the next by refs and kept tips | 593 | 1 | 9,596 | 2,402 | 260 ms |
+
+The waits are the machine's: its load was about 145, and 105 roots waited nearly as long as 10,010. That backup has refs,
+kept tips and pulls; it had no decisions, releases, queue entries, removals or made objects to try.
+
+**A list that goes missing.** A job that fails now has the next sync store the full list anew (`distrustRootsBase`). Before,
+a list that was gone (a database put back to an earlier time) would have failed every job until an eighth of the roots had
+changed. The daily orphan sweep isn't such a case: it collects only `.pack` files and cover parts.
+
+Main's newer restore code (a restore remakes what one aspect changes in another's table) fits 2b: each trigger is made by the
+aspect that owns its table, and the log is an aspect of its own.
+
+Next after 2b, agreed with architect: the delta as its own R2 object, in the full list's order, paged out of
+`pack_roots_delta`, so the engine merges two streams and holds neither. The bound can then stay at an eighth of the roots
+at every size.
+
+### The list is checked before every rewrite's swap (2026-12-18)
+
+**Why.** Main read every root for each job, so a missed root couldn't outlive one job. A kept list stays wrong until
+something reads the tables again. A root missing from it means its commits are left out of the next rewrite, and the old
+pack is deleted from R2 15 minutes after the swap. Getting them back then takes a scheduled backup or somebody's clone:
+Cloudflare's point-in-time recovery doesn't cover R2, and the 90 days a kept tip gets don't help, as it's a root itself.
+
+**What was considered.** Holding the old pack until a check once an hour (mine): it needs the pack put back, delays a
+removal, and misses a root that comes back in between. Checking before the swap (architect's) has none of those faults:
+nothing folds while a rewrite runs, so the list checked is the one the rewrite used, and the old pack never leaves the list.
+
+**What it does** (`wrongRoots`, `PacksSql.compareRootsPage`): walks the list and every root query side by side in id order,
+2,048 live roots a page, outside the transaction, leaving out what the log explains. Both directions, and which side
+(visible or kept) each is on. Wrong: the swap is refused, an error is logged, the list is made again, and the same rewrite is
+collected again 10 minutes on. Not checked is refused as well.
+
+**Two faults architect found by reading, both mine to have missed:**
+- **Main had gained a root the log didn't see** (a fork pull request's stored head). My trigger test read only each query's
+  FROM; it reads JOINs now. Two changes, each right alone, would have lost commits together.
+- **A deploy that changes a root query** left out the rows already there. The list keeps the queries' text and is made again
+  when it differs.
+
+**Cost,** measured in workerd:
+
+| Roots | Rows read | Whole check | Longest wait for another request |
+|---|---|---|---|
+| 20,000 | 55,000 to 60,000 | 40 to 45 ms | 6 ms |
+| 200,000 | 552,000 to 602,000 | 670 to 716 ms | 15 ms |
+
+About 2.8 to 3 rows a root. That needs `+head_repo_id` in visibleQueries: without it SQLite was expected to read every pull
+again for each page (architect's finding, on a cut-down table).
+
+| The simulated hour (148 pushes, about 5,300 roots) | 2a | 2b | 2b with the check |
+|---|---|---|---|
+| Rows read an hour | 2,364,552 | 70,267 | 306,846 |
+| Rows written an hour | 3,749 | 4,417 | 4,423 |
+| Read per rewrite swapped | 53,441 | 1,653 | 12,416 |
+
+**So the cost per swap isn't independent of history:** it's a few rows for each root. On githost.ai, githost/githost completes
+2 to 13 rewrites in an active hour, 38 in its busiest and 82 in a day (live-ops, from a day's logs, perhaps an undercount).
+At about 10,000 roots that's an estimated 30,000 rows a swap: 0.4 million in a full hour, 1.1 million in the busiest.
+
+**Next, to bound it** (architect's, design §5): a missing root can only lose something if it's itself among the objects the
+walk found unreachable. So ask the root queries about those ids, and compare the whole list once a day. Measure two things
+before building it: how many such ids githost/githost has, and what a lookup that finds nothing costs. Skipping the check for
+rewrites that drop nothing unreachable was considered and dropped: a root on the wrong side does harm too.
+
+**Not closed:** a repository whose branches move without any new pack runs no pack job, so its log still grows.
+
+## Four branches from the old gateway (2026-12-18, judged by reading)
+
+| Branch | Verdict | Why |
+|---|---|---|
+| proposal/plat-git/commit-cold | land | Main fills every pack for a cold commit page. Reviewed (review/engine.md), merges cleanly |
+| proposal/plat-pack/tail-stream | land | Main caps a clone's tail at 8 MiB. Reviewed, merges cleanly. A tail that fails partway now cuts the clone short |
+| proposal/plat-d1/crypto | redo on main | Conflicts, and githostd and workflow are on sha2 0.10 too. Keep its two tests |
+| proposal/plat-push/prewarm | redo on main | Written for the old gateway. Main has POST /warm and no caller, though the changelog says discovery prewarms |
+
+Order: 2b, commit-cold, tail-stream, prewarm, crypto, 2c.
+
+Unchecked: none of them has been built against today's main, and "merges cleanly" is git's word, not the tests'. What
+prewarming saves is only the time between a push's discovery and its POST; measure it before keeping it.
+
+commit-cold, checked by reading: main's check on what a reader may see by id (readable.rs) came after the branch, and it runs
+before by_range.rs picks an action, so a commit page read by range is refused the same way as a filled one.
+
+commit-cold, walked (2026-12-18). Three faults the tests and the review had missed:
+- **The walk itself was fooled.** The second version walked is answered from the first one's read cache (KV, in the served
+  state), so it looked fast without its engine being asked. Give each side its own copy of the state, taken before any page
+  is read, and fail the walk when the engine's log doesn't show the read.
+- **Half-highlighted pages kept for a day.** The branch stops waiting for highlighting after a second, and the Repo DO keeps a
+  code answer for a day. The engine now says `hlLate`, and the code cache doesn't keep that answer.
+- **A 500 on the first read by id, on main too.** A pack's index fetched from R2 was handed out under its `.part` name, gone by
+  then, so readable.rs couldn't open it. Reloading worked. Landed on main as 08dd767441. Walked with and without it, and
+  used on githost.ai once live: 18 pages of five public repositories, signed out, after half an hour's quiet, all 200 the
+  first time. Nobody signed in has tried it, and which engines had really slept can't be seen from outside.
+
+commit-cold against main, an engine with nothing cached, on githost's own history (one GitHub machine, R2 on its own disk, so
+the gain on Cloudflare is still to be seen):
+
+| Commit | Main: first, second, third view | Branch |
+|---|---|---|
+| 22 files | 6.9, 0.4, 0.4 s | 2.3, 0.9, 0.4 s |
+| 45 files | 4.9, 0.4, 0.4 s | 1.8, 1.4, 0.4 s |
+| 1 file | 1.9, 0.2, 0.2 s | 0.3, 0.1, 0.2 s |
+
+The text is the same, and every line main colors has the same colors on the branch. The branch colors more in the end: one
+answer highlights at most 512 KB, main keeps that answer for a day, and the branch keeps only the one that finished. The price
+is plain code on the first view, and a second view slower than main's.
+
+Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
+again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
+work). prewarm: measure, and delete /warm if it doesn't help. The changelog is corrected on docs/push-cold-start: discovery
+prewarmed up to v0.9.0, and stopped when apps/gateway went.

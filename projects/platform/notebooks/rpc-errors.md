@@ -1,8 +1,7 @@
 # What githost loses at its RPC boundaries (plat-d1, 2026-12-14)
 
 platform-lead asked: githost calls its Durable Objects through Cloudflare RPC. A thrown exception
-loses detail crossing that boundary, which is why the owner's the reference platform used HTTP routes with typed
-errors instead. What does githost actually lose? Read against githost main at 66213bd1.
+loses detail crossing that boundary, which HTTP routes with typed errors would keep. What does githost actually lose? Read against githost main at 66213bd1.
 
 ## What crosses, per Cloudflare's docs (read 2026-12-14)
 
@@ -39,7 +38,7 @@ errors instead. What does githost actually lose? Read against githost main at 66
   api/agents.ts, api/v3.ts, graphql/dispatch.ts) only ever see errors thrown in the Worker.
 
 So I found no expected 4xx that crosses a stub as a throw. The `Result`, `T | undefined` and
-`{$error}` conventions already do what the reference platform's typed HTTP errors did.
+`{$error}` conventions already do what typed HTTP errors would.
 
 **Where class identity is checked on something a DO can throw (one place):**
 - index.ts:596, the top-level catch, maps `instanceof BodyTooLarge` to 502 and

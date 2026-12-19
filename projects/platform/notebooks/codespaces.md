@@ -81,9 +81,9 @@ shell is one WebSocket held through the chain: a fixed count, whatever is typed.
 
 ## Codespaces secrets: the path (proposed by plat-codespaces, 2026-12-17; to agree with keys-lead and runner-cloud)
 
-The owner's first priority (lead, via platform-lead): GitHub's Codespaces secrets at the user, org and
+GitHub's Codespaces secrets at the user, org and
 repository levels, sealed like Actions secrets, with selected repositories, present as environment
-variables in every codespace they apply to. The owner's Claude login becomes their codespace secret
+variables in every codespace they apply to. A person's Claude login becomes their codespace secret
 (`CLAUDE_CODE_OAUTH_TOKEN`). Here a codespace is an agent's machine.
 
 1. **Where the sealed value is kept:** in the keys store, sealed to the engine like the keys agents use
@@ -136,7 +136,7 @@ login from `claude setup-token`, and that a container's start options can carry 
   - Whether the engine gets values from keys-store or opens sealed boxes itself.
   - Whether a secret with a "where" appears as a stand-in that the door swaps (keys-lead is arguing it
     separately).
-  - **The owner's Claude login.** The full login (Remote Control) rotates its refresh token about every
+  - **A person's Claude login.** The full login (Remote Control) rotates its refresh token about every
     8 h, so a static secret goes stale, and two containers rotate each other out. runner-cloud recommends
     two things. First, a setup-token (`CLAUDE_CODE_OAUTH_TOKEN`, a year, no rotation) as a plain secret
     for agents not under Remote Control. Second, the full login as a secret that seeds the login store,
@@ -221,7 +221,7 @@ login from `claude setup-token`, and that a container's start options can carry 
   agent owner's applicable `CLAUDE_CODE_OAUTH_TOKEN`, or else `ANTHROPIC_API_KEY`, from codespace secrets.
   It's chosen by GitHub's precedence for the agent's repository, and it replaces auth's claude-key store
   and CLAUDE_KEYS. Setting `CLAUDE_CODE_OAUTH_TOKEN` stays site-admin only, which is what keeps the
-  managed service on the owner's own subscription. **Engine side (plat-codespaces):** ContainerDomain
+  managed service within Anthropic's terms. **Engine side (plat-codespaces):** ContainerDomain
   stores the credential's sealed box for the start, never the opened value. ContainerEgress opens it with
   KEYS_PRIVATE_KEYS on each call to Claude's host, which is crypto, not a subrequest. Claude Code keeps
   its placeholder. Proposed answer shape:
@@ -254,35 +254,34 @@ login from `claude setup-token`, and that a container's start options can carry 
   plat-codespaces reviews. keys-lead found the keys ring isn't libsodium's sealed box, so each level gets
   its own libsodium pair, sealed to the ring as CI's secrets are.
 
-### The owner's Claude credentials as codespace secrets: names, and where each one goes (keys-lead, 2026-12-17)
+### Claude credentials as codespace secrets: names, and where each one goes (keys-lead, 2026-12-17)
 
-For agent-programs, which moves them in once codespace secrets are deployed and tested (c9r's standing order). The
+The
 design is keys-store's in projects/keys/notebooks/codespace-secrets.md on project/keys.
 
 | What | Secret name | Level, and where to PUT it | Who may set it |
 |---|---|---|---|
-| The setup-token (`claude setup-token`) | `CLAUDE_CODE_OAUTH_TOKEN` | **Org: githost.** Sealed to `GET /api/v3/orgs/githost/codespaces/secrets/public-key`, then `PUT /api/v3/orgs/githost/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN {encrypted_value, key_id, visibility}` | an owner of the org who is a site admin (Anthropic's subscription terms) |
-| The Remote Control login (`.credentials.json`'s text; the name is githost's, since Claude Code has no variable for the login, and deliberately not under Anthropic's `CLAUDE_CODE_` prefix) | `REMOTE_CONTROL_CREDENTIALS_JSON` | **User: c9r**, the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/REMOTE_CONTROL_CREDENTIALS_JSON {encrypted_value, key_id}` | the person themself, as for the setup-token |
+| The setup-token (`claude setup-token`) | `CLAUDE_CODE_OAUTH_TOKEN` | **Organization.** Sealed to `GET /api/v3/orgs/{org}/codespaces/secrets/public-key`, then `PUT /api/v3/orgs/{org}/codespaces/secrets/CLAUDE_CODE_OAUTH_TOKEN {encrypted_value, key_id, visibility}` | an owner of the org who is a site admin (Anthropic's subscription terms) |
+| The Remote Control login (`.credentials.json`'s text; the name is githost's, since Claude Code has no variable for the login, and deliberately not under Anthropic's `CLAUDE_CODE_` prefix) | `REMOTE_CONTROL_CREDENTIALS_JSON` | **User:** the person the agents answer to. Sealed to `GET /api/v3/user/codespaces/secrets/public-key`, then `PUT /api/v3/user/codespaces/secrets/REMOTE_CONTROL_CREDENTIALS_JSON {encrypted_value, key_id}` | the person themself, as for the setup-token |
 
 Both are sealed with GitHub's sealed box (libsodium `crypto_box_seal`) to that level's public key, as `gh secret set
 --app codespaces` does.
 
 **How each reaches an agent:**
 - `CLAUDE_CODE_OAUTH_TOKEN` signs **Claude Code's own model calls** at the engine's gateway: spend reads the agent
-  owner's own account's secret (the githost org's, for the program's agents) on every call, so a new value is used
+  owner's own account's secret on every call, so a new value is used
   from every running agent's next call. Claude Code's own process never gets it: it keeps its placeholder. The
   agent's commands get the org secret in their environment only if its selected repositories include the agent's
   repository (GitHub's rule), through `CLAUDE_ENV_FILE`.
 - `REMOTE_CONTROL_CREDENTIALS_JSON` is never an environment variable. githostd takes it through the container's login door
   (`login.internal`, the lease route, runner-box's #116) and writes it to `.credentials.json` under
-  `CLAUDE_CONFIG_DIR`, only when the agent has Remote Control on and `remoteControlBy` is c9r. A refreshed pair is
+  `CLAUDE_CONFIG_DIR`, only when the agent has Remote Control on and `remoteControlBy` is that person. A refreshed pair is
   written back to the same secret by the holder. A new value reaches a running RC session at its next lease renewal
   (within a minute).
 - A codespace running Remote Control never gets `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` in its environment.
 
 **After both are set and an agent is seen running on them:** delete `CLAUDE_LOGIN` from gh-engine, and the Claude-only
-store's entries (the githost org's Claude key: `DELETE /api/v3/orgs/githost/claude-key`; the owner's on run.githost.ai
-goes when run.githost.ai deploys the same code). The Claude store's code, its ring and `CLAUDE_KEYS` are removed in
+store's entries (an organization's: `DELETE /api/v3/orgs/{org}/claude-key`). The Claude store's code, its ring and `CLAUDE_KEYS` are removed in
 keys-store's change.
 
 **In the container, githostd's side (runner-cloud, 2026-12-17).** This is what each name becomes inside an agent's machine.

@@ -4,14 +4,30 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 (project/architecture). Code: `packages/lib/src/queue.ts`, `queue-sql.ts`, `queue-ops.ts`, migration
 `packages/lib/migrations/actor/0003-coalesced.sql`.
 
-## Where it stands (2026-12-17, evening)
+## Where it stands (2026-12-18)
 
-Branch platform/floor-queue at bb556ac8bd on :7711, everything pushed. Done: the coalesced queue,
-the in-between-time audit and its two fixes, and actor 0003 carrying waiting rows over (githost.ai
-keeps data now). Queue and packs suites pass locally (queue 23/23 after the migration change). Not
-done: the full gate on GitHub's machines (two runs lost to the disk filling and to platform restarts;
-a third started), the walk is done (below). Next: the gate result, and both to platform-head. It lands after main's gate is green, after floor-schema.
-Whoever deploys 0003 moves config/rollback-floor.ts (live-ops has been told).
+Branch coalesce-actor-queue, ea677dd85a: one commit, ready, not landed. It carries a migration older
+code can't read past, so it lands after the urgent fixes ahead of it have deployed, and they don't
+have to ship with it. The deploy that applies actor/0003 moves config/rollback-floor.ts once it holds.
+
+The migration, tried on GitHub's machines: fda2bceae0 seeded an instance, and this code served a copy
+of its data. 191 waiting messages in 45 objects, 0 wrong. With the new code serving, 10 objects
+migrated: 124 of their messages still wait, 4 had run, none early or overdue. A push to an existing
+repository, an issue and a comment then worked.
+
+Rows per use (read / written), both sides measured on main 77c435aeb0: a push's commit 1349/54 to
+1246/47, opening an issue 662/29 to 626/27, a comment 696/33 to 654/30, a repository's alarm 624/4 to
+576/1. Uses that grow with history: 13 to 3, all three the issue row's own reads. record/compute
+wrote 16 a message before and 22 after: a pass does what has gathered since the last, so probably
+timing, not shown. Left: the typecheck again on the landing commit.
+
+What checking it missed at first, so the next change to lib's queue doesn't:
+- `tsc -p .` covers only a package's main project. Its `typecheck` script covers the tests' too.
+- A vitest setup file that imports the queue needs a config that loads `.sql`; apps/git's doesn't, and
+  its files then fail to start, which reads as "no tests".
+- ROWS_UPDATE=1 drops uses its round didn't run (pack upkeep, settles). Put back the ones that went.
+- A pathspec like 'apps/*/src' matches no files in `git diff`, and says nothing. ':(glob)apps/*/src/**' does.
+- tests/parity cites lines by number: moving code in a Domain file can need its rows repointed.
 
 ## The walk (2026-12-17, on bb556ac8bd)
 
@@ -34,7 +50,7 @@ PushEvent check never matched it; the CreateEvent was there at the push's time.
 
 /settings/agents in Chrome then: the agent's row says "Reaches 1 repository · Last active just now"
 (shots/floor-queue-settings-agents.png). Not walked: a timer that runs later (a sweep, a purge),
-which the tests cover; and main for a baseline (usage is short), so "faster" is against the 15 s
+which the tests cover; and main for a baseline, so "faster" is against the 15 s
 wait, not against main.
 
 ## Measured: rows before and after

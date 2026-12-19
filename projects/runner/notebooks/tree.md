@@ -175,7 +175,7 @@ project/platform's land.ts. It holds:
    - stop P and see its reports pass to P's creator;
    - stop the probes afterwards.
 
-   Record it in switch.md's reassign row. Then c9r (or agent-programs with c9r's token) hands the moved leads to lead,
+   Record it in switch.md's reassign row. Then an owner of the organization hands the moved leads to lead,
    one call per lead, once lead is a githost agent beside them (runner-cloud's decision: reassign, no program-wide view).
 3. **The goal-line check** above, and the renew-starting check: an agent stuck `starting` renews.
 4. **Text goals** (product-head's decision): `start_agent`, `set_goal`, the start form and the API take a goal as plain
@@ -233,7 +233,7 @@ project/platform's land.ts. It holds:
   - noteFree takes the disk marks against it. The nominal size stands in when the total is missing, 0, or under what's free.
   - Needs the next agent image.
 - **The plugin at 00257f569:** a delivery line whose subject has no link (a CI run's `subject.url` is null, as GitHub sends it) leaves out "Read:". back-word is splitting `subject.url` (API) from a web-page field (#7); when it lands, the plugin's Read: moves to that field, and back-word may do it in the same landing.
-- **Still unseen: an actual compaction.** It needs a repository whose .githost/settings.json lowers CLAUDE_CODE_AUTO_COMPACT_WINDOW. My grant can't make repositories (403), and I've asked c9r.
+- **Still unseen: an actual compaction.** It needs a repository whose .githost/settings.json lowers CLAUDE_CODE_AUTO_COMPACT_WINDOW. My grant can't make repositories (403).
 
 **Test fixtures on run.githost.ai** (operator): agents rt-trio, rt-goal, rt-compact; the person rt-reader (signed up
 through the trial sign-in, read on operator/scratch) and their agent rt-reader/rt-mine; message f4a40590d786834c.

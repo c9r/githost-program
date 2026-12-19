@@ -6,11 +6,64 @@ each paired with design's Project pages (views-work, projects-list, project-tool
 measured. Parity rows: P8 (platform's half), P28, P29 (research/parity/record-projects.md on
 audit/parity).
 
-## Where it stands (2026-12-17)
+## Where it stands (2026-12-18, evening)
 
-Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
+**On githost main at 426c92788b:** views saved whole through GraphQL and REST, view order, the REST
+views routes, `Repository.projectsV2`, and five MCP tools (`projects`, `project_view`,
+`project_add_item`, `project_set_item`, `project_save_view`). No migrations.
 
-- **platform/projects-1**: a view saved whole through the API.
+Checked on the merge with floor-schema's train: types, lint, all of mcp, the Projects, Tenant and
+API tests, and the API walk (rows-actions with `ACTIONS=projects`). The signed-in browser walk passed
+on the same change before that merge. Three commits of others reached main after the last run, in none
+of these files; the landed commit itself had no run of its own. A second reader (access-set) read the
+access check and found no way for a caller under mcp to reach a Project they couldn't as themselves.
+
+Next, each on its own branch:
+
+| branch | what | state |
+|---|---|---|
+| `feat/project-field-tool` | MCP `project_add_field`: text, number, date, single select | checks running |
+| `gone-agent-roles` | githost#134: a retired or revoked agent's role comes off a Project when its collaborators next change | tests passed before a rebase; its walk on a running githost hasn't passed yet |
+| `fix/projects-keep-typing` | a refused or unanswered save keeps what was typed | written; no check or walk has finished |
+
+Then: GraphQL `projectsV2`, the REST lists and MCP `projects` move onto the directory's
+`listedProjects` (adding number order, and open with closed), and `ownerProjects`/`repoProjects` go.
+
+**Who may write an organization's Project.** Write on its repositories doesn't count. An agent the
+organization owns reads its Projects by default; its grant's `organization_projects: write` makes it
+a member here, and members write (the Project's base role). A collaborator's role is capped by the
+same permission, so adding an agent to one Project doesn't replace it.
+
+**Rows on the train's commit** (read/written): projects 15/0, project_view 155/4, project_set_item
+234/4, project_save_view 366/6, project_add_item 164/5, updateProjectV2View 226/2, view order 498/6,
+REST GET views 128/0, REST PATCH view 261/6, repository.projectsV2 30/0. project_view is a read and
+wrote nothing before; where its 4 come from isn't known yet. (The older table is below.)
+
+**What "a save is refused" costs a person.** Found by reading, 2026-12-18, in the item panel and the
+board: a refused draft save redirected, so the stored text was drawn over the typed one; Escape
+closed the panel with words in it; two people editing a draft, the last save won silently; and a
+board write that never reached githost said so only to a screen reader while the card sat in its new
+column. The fix redraws the page with the typed text in place of redirecting (so the item route's
+subrequest ceiling goes from 5 to 10), and tells an edit of the text from any other change to the
+item by posting back a digest of the text the form was drawn with: the item's `updatedAt` alone
+moves with its Status too.
+
+**The one-call cut.** GET /views/:n/items answers the view and every view's tab with the page, and
+view 0 is the first tab. An item's values can be set by field, option and iteration name inside the
+Project (`ItemPatch.named`). So `project_view` and `project_set_item` make one Project call each.
+`project_save_view` still reads the fields first: views are saved rarely.
+
+**Who may act under a service claim.** Only S(mcp, projects) acts for the person whose seal it
+carries. A test found that any service's claim on a person's seal (S(api, projects), or mcp's for
+another purpose) read that person's private Project: the read routes also take a signed-out caller,
+and `requireAccepted` lets any claims through a route that takes anonymous ones. So accepting a
+claim in the route table isn't enough to trust what it carries. `underMcp` (projects-routes.ts)
+names the issuer and purpose itself, for the Project and for the Tenant's POST /projects/standing.
+This was only ever on these branches, never on main.
+
+What each part holds:
+
+- **A view saved whole** (projects-1): a view saved whole through the API.
   - GraphQL: `ProjectV2ViewConfigurationInput` gains `groupByFieldIds`, `verticalGroupByFieldIds`
     and `sortByFields`, the names GitHub's ProjectV2View reads them by (GitHub's own input takes
     only `visibleFieldIds`). It also gains githost's `sliceByFieldId`, `fieldSums`, `roadmap`
@@ -25,7 +78,7 @@ Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
     sent `sliceBy: null`, which cleared every view's slice. Now a patch sends only what it changes.
   - `Repository.projectsV2` had a resolver, but the schema never declared it.
   - Tests: repo projects-domain (whole create, reorder), api projects-graphql plans and routes.
-- **platform/projects-2** (on top of 1): MCP tools `projects`, `project_view`, `project_add_item`,
+- **MCP tools** (projects-2): `projects`, `project_view`, `project_add_item`,
   `project_set_item` and `project_save_view`, with fields, options and iterations named as people
   see them. Each tool makes at most 3 subrequests.
   - The Project Domain accepts `S(mcp, projects)` and judges the principal under it. It passes the
@@ -35,10 +88,65 @@ Branches on githost (http://127.0.0.1:7711/git/githost.git), not yet landed:
   - tests/system/rows-actions.ts gains the Projects actions (`ACTIONS=projects`), which both walk
     them on a serve and price them.
 
-Not yet done: the walk on serve:system. Two platform restarts killed it mid-build. It's running
-again, with output in my agent folder's walk/. Rows per use come from that run. After the walk:
-merge with main, message platform-head the SHAs and rows, and send parity-audit the walk for P8,
-P28 and P29.
+Walked on serve:system, 2026-12-17 (rows-actions with `ACTIONS=projects`, run inside one `turn.ts
+--first`). Every action answered as it should. The first walk found the MCP `projects` list hiding
+an owner's private Project: TenantAuth.isPrincipal doesn't look under a service claim on a seal.
+standingWith now does. Sent to platform-head for landing as platform/projects-2 at 654e605a34, and
+the walk to parity-audit for P8, P28 and P29.
+
+Rows per use, read/written, measured on projects-3 with the one-call cut and train-1 merged
+(2026-12-17). Train-1 had floor-schema's counts, which take out the schema check described below;
+without them each Tenant, Account and Repo call costs about 400 to 530 R more.
+
+| use | rows |
+|---|---|
+| MCP projects | 12/0 |
+| MCP project_view | 129/0 |
+| MCP project_set_item | 236/4 |
+| MCP project_save_view | 366/6 |
+| MCP project_add_item | 148/5 |
+| updateProjectV2View | 226/2 |
+| updateProjectV2ViewPosition, plus a read of the order | 498/6 |
+| REST GET views | 128/0 |
+| REST PATCH view | 261/6 |
+| repository.projectsV2 | 32/0 |
+
+What's left is the Project's own: the field list's options, 39 R a read, twice in a write.
+
+Before the cut and before floor-schema (projects-2):
+
+| use | rows |
+|---|---|
+| updateProjectV2View | 1493/2 |
+| REST GET views | 1395/0 |
+| REST PATCH view | 1961/11 |
+| repository.projectsV2 | 2547/0 |
+| MCP projects | 1272/0 |
+| MCP project_view | 2171/0 |
+| MCP project_add_item | 1415/5 |
+| MCP project_set_item | 2274/4 |
+| MCP project_save_view | 2286/6 |
+| updateProjectV2ViewPosition, plus a read of the order | 3685/6 |
+
+Where the rows go. This comes from a third walk with `ROWS_DETAIL=1`, which prints each object's
+rows per action and its costliest statement:
+
+- **A fixed floor, removed by floor-schema.** `SELECT 1 FROM sqlite_master WHERE type = 'table' AND
+  name = ?` costs 472 R in each Tenant call, 528 R in each Account call (the rate charge) and 404 R
+  in each Repo call. It's a per-request schema check, not the actor queue: the Project's own
+  calls don't show it. With it gone, the Tenant's standing is about 180 R, the rate charge about
+  90 R, and the Repo's GET / about 215 R. Remeasure when floor-schema lands.
+- **The Project's own work is 120–260 R per call.** The largest statement is the field list's
+  options (`field_options … json_each`), 39 R per read, read once per call (78 R when a write
+  reads the fields before and after). The rest is the view, its items page and the write itself.
+- **Each Project call asks the owner's Tenant for the caller's standing** (POST /projects/standing).
+  So an action that makes two Project calls pays the standing twice:
+  - `project_view` makes GET /views, then GET /views/:n/items;
+  - `project_set_item` and `project_save_view` read the fields with GET /, then write;
+  - the view move in the walk is the mutation, then a separate read of the order.
+
+Decided: no kept standing. A Project could hold a caller's standing for a few seconds and save the
+Tenant call, but a role change should show on the next request.
 
 ## Next, agreed with design
 
@@ -49,14 +157,73 @@ P28 and P29.
    and the REST lists onto it. The MCP `projects` tool reads ownerProjects/repoProjects until then.
 3. Multi-select fields.
 4. GraphQL/REST over project-tools' Domain routes as they land: convertProjectV2DraftIssueItemToIssue
-   (POST /items/:id/convert, on proposal/project-tools/1), copyProjectV2, markProjectV2AsTemplate,
-   workflows.
+   (POST /items/:id/convert), copyProjectV2 (POST /copy), markProjectV2AsTemplate (template on
+   PATCH /), workflows (GET /workflows, PATCH /workflows/:n, PUT /workflows/auto-archive,
+   /workflows/auto-add[/:n]), insights (GET /insights, /charts[/:n]), access (GET /access, PUT
+   /base-role). Built on proposal/project-tools/1 to /5.
 5. Once design says the database page has everything, remove the file-backed board's backend.
 
 ## Assumed, not checked
 
-- MCP's service claim is checked by the Domain's route table alone. I assumed that
-  `getAuthClaims` opens the inner seal's claims with the same stopped-principal rules for
-  S(mcp, projects) as for the other S(mcp, …) purposes.
-- The fakes test which routes accept mcp's claim. Whether a Project and a Tenant really accept it
-  at runtime is what the walk checks.
+- I assumed that `getAuthClaims` opens the inner seal's claims with the same stopped-principal rules
+  for S(mcp, projects) as for the other S(mcp, …) purposes.
+
+## 2026-12-18: a Project keeps no copy of an issue's text (main 130724550f)
+
+A Project keeps what it sorts, filters and draws a card by (title, state, labels and the like), and
+never an issue's or pull request's text. A copy goes on saying what has since been edited out, and it
+would be judged by who reads the Project when it should be judged by who reads the repository. A draft's
+text lives only in its Project, so it stays.
+
+- **Where the text comes from:** the Project's `GET /items/texts?items=` asks each repository once, as the
+  caller (`GET /issues/texts?numbers=`). Issues and pull requests are judged apart, each by its own
+  permission: judging both by issues:read would have shown a pull request's text to a token without
+  Pull requests.
+- **The bound:** at most 20 repositories a call. A page that will need texts (`texts=1`) ends before it
+  holds items of more than 20, so the next page carries on from there. REST items cost 3 calls, adding 4.
+- **Text that can't be read** is null in REST and an error on the field in GraphQL, never "".
+- **Migration projects/0007** took 3.3 to 5.6 s for 50,000 items in SQLite on a Mac, not in an object.
+
+Copies of issue words elsewhere, as read on this date:
+
+- **Stale, being fixed:** the sentence a mention quotes (next), and unread notifications (delivery's).
+- **Stale, can wait:** a card's parent title, and label and milestone descriptions.
+- **Follow an edit already:** search, the organization's lists, the feed's opening words.
+- **Kept on purpose:** edit history, a title in an event, the webhook delivery log.
+
+## 2026-12-18: what an unanswered save may have done
+
+A write whose answer is lost may have landed. So Try again is offered only for a write that names the
+item's time (`expect`): if the first one landed, the second is refused and the view drawn as it stands.
+Adding an item names no time, so it has no Try again. A refused second try can't say "someone else
+changed this", because it may have been the first try. It has an outcome of its own (`stood`).
+
+## 2026-12-18: restoring a Project on another instance
+
+Read from the code, for githost#190. An item whose repository isn't there is hidden from everyone, the
+owner included. Keeping its old repository id isn't safe, though: ids count up on each instance, so the
+number may belong to an unrelated repository there. 2^40 plus the old id can never be one, because the
+directory caps ids below that.
+
+## 2026-12-18, evening: mentions, a route table, and Markdown in the panel
+
+**A mention keeps no copy of the sentence that made it** (githost main 7568aca9c3). An issue's
+timeline and the events behind it used to keep the sentence a mention was written in, so a comment
+that was edited or deleted went on showing its old words there. They now keep where the words are,
+and read them when shown. Used on a running githost with the change and without it: without it, the
+old words were still there after both an edit and a delete. A notification's own copy of the words
+is a separate piece: it waits for delivery's change that lets an unread notification follow an edit.
+
+**A route table imports only data and types.** `config` reads every route table in Node to check
+the subrequest bounds, so a value imported from a module that reaches for Workers' own modules
+breaks `pnpm check:workers`, and nothing else. Mine did, and main was red for it until fa90c3a48e.
+Run that check whenever a `*-routes.ts` changes. `const N: typeof Projects.N = 20` keeps a number
+tied to its source with only a type import.
+
+**Markdown in the item panel.** An issue's text is rendered as its own page renders it: the
+repository's link facts, the accounts it names, and the engine, 3 calls at most, so a view with the
+panel open goes from 6 calls to 9 at most. If the render is refused the panel still opens, with the
+text as written. A draft is drawn with the simpler formatting Body gives text without HTML
+(paragraphs, code, mentions), because the engine renders inside a repository and a draft has none.
+Only someone who can't edit the draft sees that; lists and tables stay raw there. Missing: a render
+that needs no repository.

@@ -1,14 +1,31 @@
 #!/usr/bin/env node
 // Run suites on GitHub's machines instead of this one: each command gets a machine of its own.
 //
-//   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] -- '<command>' ['<command>' ...]
-//   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] --all        (every suite below)
-//   node <program clone>/projects/platform/tools/away.ts [--ref <commit>] --gate [-- --all | -- --only a,b]
+//   node $CARGO_HOME/../away.ts                                   the suites your change reaches
+//   node $CARGO_HOME/../away.ts --gate -- --only web,ui           the gate's suites you name
+//   node $CARGO_HOME/../away.ts -- '<command>' ['<command>' ...]  your own commands, a machine each
+//   node $CARGO_HOME/../away.ts --gate -- --all                   every suite: 14 machines or so, so only for main
 //
-// --gate runs githost's gate (scripts/gate.ts) there instead of here: the suites your change reaches,
-// as `gate.ts --plan` cuts them into machines (unit in its parts, short suites together). That's how a
-// full gate runs now: this machine is shared by ~30 agents, and a full gate here loads it for an hour.
-// The plan is read from your checkout, so commit first. `-- --all` for every suite.
+// That copy, in the shared cache, is the current one; projects/platform/tools/away.ts is its source.
+// Options before `--`: --ref <commit>; --keep (below); --all (the deployed system's suites, listed below).
+// With no command it's --gate: githost's gate (scripts/gate.ts) there instead of here, as `gate.ts --plan`
+// cuts it into machines. The plan is read from your checkout, so commit first.
+//
+// THE LINE. GitHub runs 7 or 8 machines at once for all of us (measured 2026-12-18, since the
+// mirror moved to the githostai organization; 20 before, GitHub's documented limit), in the order asked, and can't put one run
+// ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, while at most
+// AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
+// straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
+// longer than LONGEST; after that GitHub's own order decides.
+// - We all ask GitHub as one account, 5,000 questions an hour, so everyone reads one shared answer
+//   (<cache>/away-runs.json), asked again by whoever first needs it newer. Don't poll beside it: `gh run
+//   watch` asks every 3 s, and a few of those leave none of us able to start or read a run.
+// - A run replaces your own older one, waiting or running, for the same git branch when it runs every
+//   command that one did. It takes over that one's place if it was still waiting. Never anyone else's,
+//   and never one it can't tell: those it lists, for you to cancel. --keep leaves yours alone.
+// - Asked again for the same commit and commands, it follows the run already going: after a restart, or
+//   a background limit that stopped this command, just run it again. (Give it the longest background
+//   limit you have: the line counts toward it.)
 //
 // - Run it in your githost clone, with what you want to test committed. No turn, and no local push needed.
 // - It puts the commit on a branch of the public mirror (try/<you>-<commit>), starts
@@ -19,17 +36,17 @@
 // - Each machine has Node 26, pnpm, Rust stable with wasm32, bubblewrap and Docker, with `pnpm install`
 //   and `pnpm build` done. It's Linux on x86; here is a Mac.
 // - A machine takes about half a minute to start, or about three when crates/ changed, since nobody has
-//   built that yet. So put short suites in one command, and split only what runs for minutes. About 20
+//   built that yet. So put short suites in one command, and split only what runs for minutes. Few
 //   run at once for all of us, so stop a run whose answer you no longer need (a newer commit, say):
-//   stopping this command cancels it there.
+//   stopping this command (Ctrl-C, TaskStop, a restart's SIGTERM) cancels it there and deletes its branch.
 //
 // platform-lead, 2026-12-15.
-import { spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { spawn, spawnSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, renameSync, rmSync, statSync, utimesSync, writeFileSync } from "node:fs";
 import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
-const REPO = "c9r/githost";
+const REPO = "githostai/githost";
 const MIRROR = `https://github.com/${REPO}.git`;
 const LOGS = join(tmpdir(), "away");
 
@@ -75,19 +92,19 @@ function gatePlan(gateArgs: readonly string[]): string[] {
   console.error(r.stdout.trim().split("\n").slice(0, -1).join("\n"));
   return JSON.parse(last) as string[];
 }
-const commands = options.includes("--gate")
+const gate = options.includes("--gate") || (dashes < 0 && !options.includes("--all"));
+const commands = gate
   ? gatePlan(dashes < 0 ? [] : argv.slice(dashes + 1))
   : options.includes("--all")
     ? ALL
     : dashes < 0
       ? []
       : argv.slice(dashes + 1);
-if (options.includes("--gate") && commands.length === 0) {
+if (gate && commands.length === 0) {
   console.log("away: the change reaches no suite beyond what the plan leaves out; nothing to run");
   process.exit(0);
 }
-if (commands.length === 0)
-  stop("usage: away.ts [--ref <commit>] -- '<command>' ...   |   away.ts [--ref <commit>] --all   |   away.ts [--ref <commit>] --gate [-- <gate.ts args>]");
+if (commands.length === 0) stop("no command after --");
 const refAt = options.indexOf("--ref");
 const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
 if (refAt < 0 && must("git", "status", "--porcelain") !== "")
@@ -95,27 +112,24 @@ if (refAt < 0 && must("git", "status", "--porcelain") !== "")
 
 const sha = must("git", "rev-parse", `${ref}^{commit}`);
 const who = /\/agents\/([^/]+)\//.exec(`${process.cwd()}/`)?.[1] ?? "unknown";
-const branch = `try/${who}-${sha.slice(0, 10)}-${Date.now().toString(36)}`;
-const title = `${who}: ${sha.slice(0, 10)} ${branch.slice(-8)}`;
+/** The git branch being tested, which is what makes a later run the same work; undefined on a bare commit. */
+const work = /^refs\/(?:heads|remotes\/[^/]+)\/(.+)$/.exec(run("git", ["rev-parse", "--symbolic-full-name", ref]).out)?.[1];
+let stamp = Date.now().toString(36);
+const tryBranch = (commit: string, at: string): string => `try/${who}-${commit}-${at}`;
+const title = `${who}: ${sha.slice(0, 10)} ${stamp}${work === undefined ? "" : ` ${work}`}`;
 
 // The record of this machine's folders is private; everything pushed here is public.
 must("git", "fetch", "-q", "origin", "main");
 if (must("git", "log", "-p", "--format=%B", `origin/main..${sha}`).includes(homedir()))
   stop("a commit that isn't on main names this machine's home folder. Take it out of the history first");
 
-const pushed = github("push", "-q", MIRROR, `${sha}:refs/heads/${branch}`);
-if (!pushed.ok) stop(`the push to GitHub failed:\n${pushed.out}`);
-const leave = (): void => {
-  github("push", "-q", MIRROR, `:refs/heads/${branch}`);
-};
-let going: number | undefined;
-for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
-  process.on(signal, () => {
-    // Nobody is waiting for the answer any more, so it gives up its machines.
-    if (going !== undefined) run("gh", ["run", "cancel", String(going), "-R", REPO]);
-    process.exit(1);
-  });
-process.on("exit", leave);
+// GitHub's machines hold one commit, so a check of the change can't work out what changed there: the files go along
+// (gate.ts's plan sends its own).
+const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `origin/main...${sha}`).split("\n").filter((f) => f !== "");
+commands.forEach((c, i) => {
+  const ofChange = /scripts\/check\.ts/.test(c) || (/scripts\/gate\.ts/.test(c) && !/ --(?:only|all|preflight|list|plan)\b/.test(c));
+  if (ofChange && !c.includes("GATE_FILES") && changed.length > 0) commands[i] = `export GATE_FILES='${changed.join(",")}'; ${c}`;
+});
 
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 interface Run {
@@ -123,6 +137,7 @@ interface Run {
   display_title: string;
   html_url: string;
   status: string;
+  created_at: string;
 }
 interface Job {
   id: number;
@@ -133,8 +148,217 @@ interface Job {
   completed_at: string | null;
 }
 
+const keep = options.includes("--keep");
+const covers = (mine: readonly string[], theirs: readonly string[]): boolean => theirs.length > 0 && theirs.every((c) => mine.includes(c));
+
+// --- The line: a file per ask, named by when it was asked for, touched every BEAT while its asker lives.
+const BEAT = 5_000;
+// Longer than one call to gh or git may take (run's timeout), which holds up the beat.
+const STALE = 240_000;
+const KEPT = 3_600_000;
+const LONGEST = 45 * 60_000;
+/** How many runs may wait at GitHub: enough that a machine coming free always has work, few enough that one that skips the line starts soon. */
+const AHEAD = 2;
+const cache = process.env.CARGO_HOME === undefined ? stop("CARGO_HOME isn't set, so the shared cache can't be found") : join(process.env.CARGO_HOME, "..");
+const LINE = join(cache, "away-line");
+mkdirSync(LINE, { recursive: true });
+
+const RUNS = join(cache, "away-runs.json");
+/** The latest runs as GitHub last gave them, no older than `age`; undefined while it won't say. */
+function runs(age: number): Run[] | undefined {
+  const read = (): { at: number; until?: number; runs: Run[] } => {
+    try {
+      return JSON.parse(readFileSync(RUNS, "utf8")) as { at: number; until?: number; runs: Run[] };
+    } catch {
+      return { at: 0, runs: [] };
+    }
+  };
+  const had = read();
+  if (Date.now() - had.at <= age) return had.runs;
+  // Out of questions until then (or, after any other refusal, for a few seconds).
+  if ((had.until ?? 0) > Date.now()) return undefined;
+  const lock = `${RUNS}.lock`;
+  try {
+    mkdirSync(lock);
+  } catch {
+    // Someone is asking now; one that died asking is cleared.
+    if (Date.now() - (statSync(lock, { throwIfNoEntry: false })?.mtimeMs ?? Date.now()) > STALE) rmSync(lock, { recursive: true, force: true });
+    return undefined;
+  }
+  try {
+    const at = Date.now();
+    const r = run("gh", ["api", "-i", `repos/${REPO}/actions/workflows/suites.yml/runs?per_page=100`, "--jq", "[.workflow_runs[]|{id,display_title,html_url,status,created_at}]"]);
+    const reset = /^x-ratelimit-remaining: 0\r?$/im.test(r.out) ? Number(/^x-ratelimit-reset: (\d+)/im.exec(r.out)?.[1] ?? 0) * 1000 : 0;
+    const now = r.ok ? { at, runs: JSON.parse(r.out.slice(r.out.lastIndexOf("\n[") + 1)) as Run[] } : { ...had, until: Math.max(reset, at + 10_000) };
+    if (!r.ok && reset > 0) console.error(`away: our GitHub account has no questions left until ${new Date(reset).toLocaleTimeString()}`);
+    writeFileSync(`${RUNS}.${String(process.pid)}`, JSON.stringify(now));
+    renameSync(`${RUNS}.${String(process.pid)}`, RUNS);
+    return r.ok ? now.runs : undefined;
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+/** The same, waited for: someone else may be asking, or GitHub refusing. */
+async function runsNow(age: number): Promise<Run[]> {
+  for (;;) {
+    const r = runs(age);
+    if (r !== undefined) return r;
+    await wait(2_000);
+  }
+}
+
+interface Ask {
+  file: string;
+  at: number;
+  who: string;
+  work?: string;
+  commands: string[];
+  live: boolean;
+  silent: number;
+}
+
+/** Everyone in line, those who go first ahead, then by when they asked. */
+function line(): Ask[] {
+  let first: string[] = [];
+  try {
+    first = readFileSync(join(cache, "away-first"), "utf8").split("\n").map((l) => l.replace(/#.*/, "").trim());
+  } catch {
+    // No such file: nobody goes first.
+  }
+  const asks: Ask[] = [];
+  for (const name of readdirSync(LINE)) {
+    const file = join(LINE, name);
+    try {
+      const silent = Date.now() - statSync(file).mtimeMs;
+      if (silent > 24 * KEPT) rmSync(file, { force: true });
+      else asks.push({ ...(JSON.parse(readFileSync(file, "utf8")) as Ask), file, silent, live: silent <= STALE });
+    } catch {
+      // Gone, or being written, since the folder was read.
+    }
+  }
+  const rank = (a: Ask): number => (first.includes(a.who) ? 0 : 1);
+  return asks.sort((a, b) => rank(a) - rank(b) || a.at - b.at || (a.file < b.file ? -1 : 1));
+}
+const goesFirst = (): boolean => {
+  try {
+    return readFileSync(join(cache, "away-first"), "utf8").split("\n").some((l) => l.replace(/#.*/, "").trim() === who);
+  } catch {
+    return false;
+  }
+};
+
+const asked = Date.now();
+let place = asked;
+let follow: Run | undefined;
+
+// What I already have going: follow it, replace it, or say it's there.
+if (!keep && who !== "unknown") {
+  for (const old of (await runsNow(15_000)).filter((x) => x.status !== "completed")) {
+    const named = /^(\S+): ([0-9a-f]{10}) (\S+)(?: (.+))?$/.exec(old.display_title);
+    if (named === null || named[1] !== who) continue;
+    const [, , oldSha, oldStamp, oldWork] = named as unknown as [string, string, string, string, string | undefined];
+    const j = run("gh", ["api", `repos/${REPO}/actions/runs/${String(old.id)}/jobs?per_page=100`, "--jq", "[.jobs[].name]"]);
+    const its = j.ok ? (JSON.parse(j.out) as string[]) : [];
+    if (follow === undefined && oldSha === sha.slice(0, 10) && covers(its, commands) && covers(commands, its)) {
+      follow = old;
+      stamp = oldStamp;
+    } else if (work !== undefined && oldWork === work && covers(commands, its)) {
+      if (!run("gh", ["run", "cancel", String(old.id), "-R", REPO]).ok) continue;
+      console.error(`away: replaces your older run for ${work}: ${old.html_url}`);
+      if (old.status === "queued") place = Math.min(place, Date.parse(old.created_at));
+      github("push", "-q", MIRROR, `:refs/heads/${tryBranch(oldSha, oldStamp)}`);
+    } else
+      console.error(`away: you also have ${old.html_url} (${oldSha}${oldWork === undefined ? "" : ` ${oldWork}`}, ${String(its.length)} machines). If you don't need it: gh run cancel ${String(old.id)} -R ${REPO}`);
+  }
+  for (const old of line()) {
+    if (old.who !== who || work === undefined || old.work !== work || !covers(commands, old.commands)) continue;
+    if (old.live || old.silent < KEPT) place = Math.min(place, old.at);
+    // Its asker, if it lives, sees its file gone and stops.
+    rmSync(old.file, { force: true });
+    console.error("away: takes the place of your older ask in line");
+  }
+}
+
+const leave = (): void => {
+  github("push", "-q", MIRROR, `:refs/heads/${tryBranch(sha.slice(0, 10), stamp)}`);
+};
+let going: number | undefined;
+let mine: string | undefined;
+/** Whether GitHub has been asked to start the run, though it may not have said its id yet. */
+let sent = false;
+let ended = false;
+/**
+ * Give up the machines and the branch: nobody waits for the answer any more. What stops this command kills it
+ * moments later, before gh could answer, so a process of its own does it, finding the run by its title when
+ * GitHub hasn't listed it yet.
+ */
+function giveUp(): void {
+  const find = `gh api 'repos/${REPO}/actions/workflows/suites.yml/runs?per_page=50' --jq '.workflow_runs[]|select(.display_title==env.TITLE)|.id'`;
+  const script = `id="$ID"; for i in 1 2 3 4 5 6; do [ -n "$id" ] || id=$(${find}); [ -n "$id" ] && gh run cancel "$id" -R ${REPO} && break; sleep 5; done
+git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q ${MIRROR} ":refs/heads/$BRANCH"`;
+  spawn("sh", ["-c", script], {
+    detached: true,
+    stdio: "ignore",
+    env: { ...process.env, ID: going === undefined ? "" : String(going), TITLE: follow?.display_title ?? title, BRANCH: tryBranch(sha.slice(0, 10), stamp) },
+  }).unref();
+}
+for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
+  process.on(signal, () => {
+    if (mine !== undefined) rmSync(mine, { force: true });
+    if (sent && !ended) giveUp();
+    ended = true;
+    process.exit(1);
+  });
+
+/** Waits until it's my turn to go to GitHub. */
+async function inLine(): Promise<void> {
+  const file = join(LINE, `${String(place)}-${who}-${String(process.pid)}`);
+  writeFileSync(file, JSON.stringify({ at: place, who, work, commands }));
+  mine = file;
+  process.on("exit", () => {
+    rmSync(file, { force: true });
+  });
+  setInterval(() => {
+    try {
+      utimesSync(file, new Date(), new Date());
+    } catch {
+      // Replaced, which the loop sees.
+    }
+  }, BEAT).unref();
+  for (let said = -1; ; ) {
+    if (goesFirst()) return;
+    const live = line().filter((a) => a.live);
+    const ahead = live.findIndex((a) => a.file === file);
+    if (ahead < 0) replaced();
+    if (Date.now() - asked > LONGEST) return;
+    if (ahead === 0) {
+      // Only the first in line asks GitHub, so the line costs one question at a time however long it is.
+      const waiting = runs(8_000)?.filter((x) => x.status === "queued").length;
+      if (waiting !== undefined && waiting <= AHEAD) return;
+      if (said !== 0) console.error(`away: next to go, once at most ${String(AHEAD)} wait at GitHub (${String(waiting ?? "?")} now)`);
+    } else if (ahead !== said) console.error(`away: number ${String(ahead + 1)} in line`);
+    said = ahead;
+    await wait(ahead === 0 ? 8_000 : 4_000);
+  }
+}
+function replaced(): never {
+  console.log("away: replaced by a newer run of yours for the same branch; its answer is the one to read");
+  process.exit(2);
+}
+
+if (follow === undefined) {
+  await inLine();
+  sent = true;
+  const pushed = github("push", "-q", MIRROR, `${sha}:refs/heads/${tryBranch(sha.slice(0, 10), stamp)}`);
+  if (!pushed.ok) stop(`the push to GitHub failed:\n${pushed.out}`);
+}
+process.on("exit", () => {
+  if (!ended) leave();
+});
+sent = true;
+
 // We all ask GitHub as one account, whose 5,000 questions an hour can run out: the start waits for more.
-for (;;) {
+while (follow === undefined) {
   const r = run("gh", ["workflow", "run", "suites.yml", "-R", REPO, "-f", `title=${title}`, "-f", `sha=${sha}`, "-f", `commands=${JSON.stringify(commands)}`]);
   if (r.ok) break;
   if (!r.out.includes("rate limit")) stop(`gh workflow failed:\n${r.out}`);
@@ -146,26 +370,49 @@ for (;;) {
 async function ours(): Promise<Run> {
   for (let i = 0; i < 30; i++) {
     await wait(4_000);
-    const r = run("gh", ["api", `repos/${REPO}/actions/workflows/suites.yml/runs?per_page=50`, "--jq", ".workflow_runs"]);
-    const found = r.ok ? (JSON.parse(r.out) as Run[]).find((x) => x.display_title === title) : undefined;
+    const found = (await runsNow(3_000)).find((x) => x.display_title === title);
     if (found !== undefined) return found;
   }
   return stop("GitHub never listed the run");
 }
 
-const started = await ours();
+const started = follow ?? (await ours());
 going = started.id;
-console.log(`away: ${started.html_url}`);
+if (mine !== undefined) {
+  // A newer ask of mine took this one's place while GitHub was starting it.
+  if (statSync(mine, { throwIfNoEntry: false }) === undefined) {
+    run("gh", ["run", "cancel", String(going), "-R", REPO]);
+    replaced();
+  }
+  rmSync(mine, { force: true });
+}
+console.log(`away: ${follow === undefined ? "" : "follows the run you already have: "}${started.html_url}`);
 const told = new Set<number>();
 let failed = 0;
-for (;;) {
+let cancelled = 0;
+for (let looked = 0; ; ) {
+  // Its jobs are a question of its own, so they're asked when it ends, and now and then for an early red.
+  const mineNow = (await runsNow(30_000)).find((x) => x.id === started.id)?.status;
+  if (mineNow !== "completed" && (mineNow === "queued" || Date.now() - looked < 180_000)) {
+    await wait(10_000);
+    continue;
+  }
+  looked = Date.now();
   const r = run("gh", ["api", `repos/${REPO}/actions/runs/${String(started.id)}/jobs?per_page=100`, "--jq", ".jobs"]);
   // A refused or dropped answer is asked again: the run goes on without us.
-  const jobs = r.ok ? (JSON.parse(r.out) as Job[]) : [];
+  if (!r.ok) {
+    await wait(60_000);
+    continue;
+  }
+  const jobs = JSON.parse(r.out) as Job[];
   for (const job of jobs) {
     if (job.status !== "completed" || told.has(job.id)) continue;
     told.add(job.id);
     const took = Math.round((Date.parse(job.completed_at ?? job.started_at) - Date.parse(job.started_at)) / 1000);
+    if (job.conclusion === "cancelled") {
+      cancelled++;
+      continue;
+    }
     let log = "";
     if (job.conclusion !== "success") {
       failed++;
@@ -175,9 +422,12 @@ for (;;) {
     }
     console.log(`${job.conclusion === "success" ? "ok  " : "FAIL"} ${String(took).padStart(4)} s  ${job.name}${log === "" ? "" : `  ${log}`}`);
   }
-  if (told.size >= commands.length) break;
-  // One question each time, from everyone who waits: rarely while it's only in line.
-  await wait(jobs.some((job) => job.status !== "queued") ? 40_000 : 90_000);
+  if (jobs.length > 0 && told.size >= jobs.length) break;
+  await wait(10_000);
+}
+if (cancelled > 0) {
+  console.log(`away: ${String(cancelled)} of ${String(told.size)} were cancelled on GitHub (by a newer run of yours, or by hand), ${String(failed)} failed`);
+  process.exit(failed === 0 ? 2 : 1);
 }
 console.log(failed === 0 ? `away: all ${String(commands.length)} passed` : `away: ${String(failed)} of ${String(commands.length)} failed`);
 process.exit(failed === 0 ? 0 : 1);

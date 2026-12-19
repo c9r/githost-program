@@ -33,7 +33,7 @@ keys-store's tests, show otherwise, it goes to the top.
   rev-authority reads it. A person's computer also needs the sandbox to be there or the agent not to start, which is
   runner-cloud's.
 - **Whoever can deploy to our Cloudflare account can replace the engine,** and so read the Claude key or token it
-  holds. Every agent on the owner's machine can use that login today. What closes it: a deploy credential only the
+  holds. What closes it: a deploy credential only the
   deploying agent holds. selfhost-lead has it. It comes after the first run and after the record moves, and before
   a stranger signs up; sooner if it's small (lead).
 

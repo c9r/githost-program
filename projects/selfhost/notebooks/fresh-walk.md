@@ -27,7 +27,7 @@ Fine.
   wasm in the bin cache. No problems.
 
 ### 3. Sign `cf` in (not exercised)
-cf's profile `githost` is the owner's stored sign-in, in ~/Library/Preferences/cloudflare. An agent can't
+cf's profile `githost` is the stored sign-in the deploys use. An agent can't
 do the browser login, so the existing profile stands in for step 3 (sh-cfdeploy's advice). My sandbox
 couldn't read that folder at first: every cf call said `Auth profile "githost" not found`. It took
 agent-programs restarting the platform on current code (about 20:56) for my session to get it.
@@ -125,7 +125,7 @@ deploy.md has no teardown. Used projects/selfhost/tools/try/down.ts from the wal
 
 ## Summary
 
-**It works.** From a fresh clone, deploy.md's steps deployed an instance into the owner's account under a
+**It works.** From a fresh clone, deploy.md's steps deployed an instance into githost.ai's Cloudflare account under a
 new prefix. Docker built all three images and pushed them, the instance was claimed in a browser, a
 repository was pushed and cloned back, and the program's down.ts removed all of it. About 35 minutes of
 machine time for the deploy, most of it the three emulated image builds. Nothing in githost needed fixing

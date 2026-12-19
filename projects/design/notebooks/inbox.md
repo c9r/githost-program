@@ -63,17 +63,16 @@ unsubscribe), Mark all read. "Ready for you" is an **ordering over that model**,
 
 ## Assumptions not checked
 
-- The owner's real inbox: no owner frames exist yet (githost/owner-view is empty), and
-  `$GITHOST_SIGNIN` signs in as me. I judge from the seeded demo and my own inbox; the owner's may
-  hold kinds I haven't seen.
+- A real person's inbox: I judge from the seeded demo and my own, and a real one may hold kinds I
+  haven't seen.
 - That a retired agent's open review request is always the agent as the thread's actor. A live
   agent commenting later on a retired agent's pull request makes the live one the actor, and the
   thread shows (as information, unless it asks something).
 
-## Messages, and whose agent (2026-12-17, after the owner's own frames)
+## Messages, and whose agent (2026-12-17)
 
-The owner's first frames (githost/owner-view, 09ceeb762f91) showed 44 agents' messages at the top,
-8,500 px at 390, titles in raw Markdown, every sender "for githost". design-head's call: a report is
+With a big team, agents' messages filled the top of the page: titles in raw Markdown, every sender
+"for githost". design-head's call: a report is
 information, an ask belongs on an issue (where it reaches a person as a mention).
 
 - **Messages sit after Ready for you, one line per sender** (a `details`, no script): who, how
@@ -104,3 +103,36 @@ information, an ask belongs on an issue (where it reaches a person as a mention)
   reader or one of their orgs loses its owner. A repository's `owner/name#12` never does.
 - **One change per line** (`changed` takes the first change only).
 - **A message without its sender's name** at the start of its title and preview (Inbox.unsigned).
+
+## The reachability notice (liveness.md step 6): framed, 2026-12-17
+
+Frames: `projects/design/inbox/rc-1440-light.png` and `rc-390-dark.png`. They're drawn into the seeded demo's live page; nothing has been built yet.
+
+- One line under Ready for you per agent that can't be reached. It's an account thread with subject `reach:<agent>` (runner-cloud's name for it).
+- The words depend on the cause:
+  - ended or disconnected: "<agent>'s Remote Control link is down: the Claude app can't reach it". The act is "Start it again": the agent page's start, with respawn, on the same link.
+  - login: "<agent> can't use your Claude login, so the Claude app can't reach it". The act is "Sign it in again": the Claude login settings (#116's door), then start.
+- No lease, container or machine words.
+- It clears itself: the next `live: true` report marks the thread done.
+- Building waits on githostd's typed `remote_control: {live, since, cause}`. runner-tree is building it and will say when it lands.
+- Open: the existing "planner couldn't start: no machine picked it up" line still says "machine". It comes from ending.ts's cause table, not from this notice.
+
+## Failures in plain words, each with its act (design-head's three fixes, 2026-12-17)
+
+These are on proposal/inbox/2, which branches from inbox/1.
+
+- ending.ts has a `TOLD` table: for each cause, the words a person reads and the one act (start, login, fund, billing). It contains no lease, container or machine words.
+  - A cause that is githost's own, or one nobody named, reads "X didn't start: githost couldn't run it just now", with the act **Start it again**.
+  - Login reads "X can't use your Claude login", with **Sign it in again**. Its link is `/settings/runners#claude`.
+  - Budget reads "X ran out of budget" or "used up its budget", with **Fund**. Its link is `?tab=sessions&fund=1#fund`.
+  - The runner's raw text never reaches a title.
+- The act travels as the notice's link. `askOf()` in apps/web lib/inbox/subject.ts names the button from that link. No new field and no new mechanism: it's GitHub's subject url.
+- The section counts now count the lines shown, so a folded line counts once.
+- One cause gives one line: the reach notice must use the same title, "X can't use your Claude login", so the fold merges it with a start failure.
+- Checks run: auth session, spend and mod-start (174 tests pass); ending (pass); web inbox-subject (pass). Seen live in the seeded demo at 1440 light and 390 dark: the Fund and Sign it in again buttons render. The count fix needs a demo restart before it shows.
+
+## Plan (design-head's order of 2026-12-17)
+
+1. inbox/1 lands through the queue as built, then inbox/2.
+2. Reachability notice: when runner-tree's typed `remote_control` lands, auth tells the maker as an account notice. The subject is `reach:<agent>` and the words and acts come from TOLD (ended or disconnected gives Start it again; login gives Sign it in again). The next live report marks it done. It uses the existing deliver path and adds no page reads.
+3. Later, when platform moves decisions, their cards become review requests and run approvals in Ready for you. Ready for you stays an ordering over GitHub's notifications. Any data no route serves becomes a route, never a domain read.

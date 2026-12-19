@@ -326,8 +326,7 @@ code/branches.ts.
   - A ruleset's `integration_id` is read as `app_id`.
   - Legacy contexts are limited to 100 characters.
   - merge_queue must name all seven parameters.
-- **Declined:** G-494, main's pre-v3 `/api/repos/:repo/…/protection`. GitHub has no such route,
-  and the v3 routes carry the same checks.
+- **Declined:** G-494, main's pre-v3 `/api/repos/:repo/…/protection`: the v3 routes carry the same checks.
 - **Testing a Repo route that calls the engine or the hooks service:** set `instance.ports` and
   then `instance.context = undefined`. The construction fetch already built the context with the
   Worker's real ports, and without the reset the fakes are ignored. refs.test.ts "judges a

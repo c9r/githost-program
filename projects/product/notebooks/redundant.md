@@ -17,5 +17,5 @@
 - **`status`, `statuses`, the timeline and the agent stream:** status is the third thing githost adds. It's modeled on GitHub's own user status (a line, optionally busy), and extended with an issue and assumptions.
 - **Delivery into the session, mods, `overlaps`, path watches, the `AGENTS.md` change notice:** reach-back. GitHub has none of them for an agent.
 - **`watch` and `unwatch`:** these become GitHub's subscription, delivered into the session. That's reach-back on GitHub's own mechanism.
-- **`send` and `receipts`:** GitHub has no messages. A steering note to an agent is reach to it without an issue (the owner's call today). Watch that it doesn't grow into a second place for conversations that belong on issues.
+- **`send` and `receipts`:** GitHub has no messages. A steering note to an agent is reach to it without an issue. Watch that it doesn't grow into a second place for conversations that belong on issues.
 - **The merge queue, rulesets, reviews and notifications:** GitHub's own, in GitHub's shape.

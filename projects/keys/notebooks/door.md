@@ -401,9 +401,9 @@ agent-programs: the earlier 403 on the git-test push was the grant without a rol
 
 **Cleaned up:** the keys, the repo, the agent (retired) and the tester's tokens on try (0 active); the Cloudflare token. agent-programs is asked to delete `githost/keys-door-push-scratch` and `githost/keys-door-gh-test`.
 
-Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, which is the owner's call, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
+Note on the 100 MB push cap (platform-lead, same day): it was already known and decided; see projects/platform/notebooks/push-limits.md and ssh-remote.md. Large histories come in by import, straight to R2 in parts. The cap goes with the zone's plan, or with SSH. githost won't ask git clients for stepped pushes. The door adds no limit of its own: up to 87 MB went through in one push.
 
-**Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed `~/.config/githost/run/signin.json`. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays on the owner's machine, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
+**Slip, 2026-12-16 (keys-door).** While looking for how to sign in on run.githost.ai, I printed run's sign-in secrets file. My filter hid only names containing PASS or SECRET, so `SIGNING_JWK`, with its private `d`, went into my session transcript. I told sh-cfdeploy and selfhost-lead at once. selfhost-lead decided not to rotate it: the transcript stays private, and every key is replaced before launch. It's in no file or commit. The rule I keep now: from a secrets file, read only the fields I name, and never print the object.
 
 ## 2026-12-16 06:54–06:58 UTC: a CI job with its workflow unchanged, on run.githost.ai (ea216f9a6): it held
 
@@ -467,3 +467,35 @@ id 4, was 13):
 - KEYS_PRIVATE_KEYS was unchanged, so sealed boxes would reopen if they were exported.
 - **Gap, raised with keys-lead for keys-store:** export the keys object's rows with boxes still sealed, plus their
   audit. Givings to agents need ids that survive a restore, and today account ids change.
+
+## Bodies with 4 KiB blocks out of place (keys-run, 2026-12-17 evening)
+
+**What was seen.** sh-sysdog paired two runs from one container in the same minutes, 17:31–17:45Z:
+- Unkeyed egress: 0 wrong of 15,536 bodies of 4 MiB.
+- Keyed, through the key door to api.cloudflare.com's R2 objects: 11 wrong of 2,638 bodies of about 1 MB, by Node and by curl.
+- Each wrong body had its right length, with 4 KiB blocks out of place.
+- BackupEgress, also an intercept but with no `starring`, damaged backup uploads at 07:20 and 10:09.
+- What the door and BackupEgress share is a FixedLengthStream inside an intercepted Container fetch (selfhost-lead).
+
+**The door's JavaScript doesn't reorder.**
+- `starring` copies each chunk into a fresh array and enqueues in order. plat-pack and runner-cloud read the same.
+- A local soak in workerd (Miniflare), `apps/engine/test/soak/door-soak.ts` on `proposal/keys-run/door-soak`, ran the real `keyEgress`, the stand-in sent so `starring` runs, `egressSend` and `FixedLengthStream`. The upstream sent 1.2 MB in uneven pieces, 16 lanes at once: **0 wrong of 3,000.**
+- What that soak lacks is production's container intercept and real network.
+
+**Next (plat-pack runs it, after the codespace deploy):**
+- The same R2 GETs through a bare intercepted host (`return fetch(req)`), beside the door's full path, under unkeyed load.
+- Then FixedLengthStream removed.
+- If the bare intercept damages too, it's a Cloudflare report, which goes through the owner.
+
+**Not done:** skipping `starring` for binary content types (keys-lead agreed). A key can sit in any body, and a content type is the service's word.
+
+**Whatever the cause,** end-to-end digests (R2's sha256, `Content-Digest`) make damage a retry rather than a stored fault (platform-lead).
+
+**Correction (plat-pack, later the same evening).**
+- The clean probe intercept did use FixedLengthStream, on a body the Worker made itself: 0 wrong of about 13,300. So FixedLengthStream alone isn't the common stage.
+- What the door and BackupEgress do, and the probe didn't, is pass back through the intercept a body fetched from the internet.
+- Probe v3 (project/platform tools/egress-probe) splits that three ways, with no githost code:
+  - relay-bare;
+  - relay-sized, the relay through FixedLengthStream;
+  - relay-star, a copying transform and then FixedLengthStream.
+- It's deployed after cs-2. The door switch I offered is needed only if v3 comes back clean.

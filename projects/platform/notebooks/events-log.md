@@ -25,8 +25,8 @@ so the page and the wake judge can't disagree by construction. The Inbox's `Reas
 slots' `kindOf`/`rank` and notify's told list read it. Changed on purpose: `key_ask` is ready for you (wakes);
 `key_ask`, `invitation`, `budget` rank with the asks; `ci_activity`, `subscribed`, `manual`, `account` have a rank.
 Left: the plugin's `TIER_OF` (hooks' code; the server sends `tier`, so it's only a fallback) and MCP's label map
-(a label, not a property). `account` stays machinery: whether an account notice (a leaked key) is "a failure in
-something they answer for" (requirements §6) is product's to say.
+(a label, not a property). `account` is ready for you (events-2): an agent stopped or failed, a plan notice and a
+database near its cap are each the person's to act on.
 
 ## Piece 2: the stream (design)
 
@@ -92,7 +92,7 @@ base main 518b90dcc9 against events-2 (main merged in). Rows written per use, ba
 Every other use is within a few rows read. Main's committed rows.json is stale (its record/compute
 reads 7 written, a fresh base run 24), so compare fresh base runs, not the committed file.
 
-githost.ai holds people's data again (platform-head, 2026-12-17), so a shipped migration is never
+githost.ai holds people's data, so a shipped migration is never
 edited and nothing may be dropped with its contents. replication's 0003 (unshipped, on events-2) no
 longer just drops `replication_out`: each destination's unacked items become `stream_held` rows,
 the destination is marked behind, and code migration replication/4 queues its retry once. The
@@ -105,17 +105,130 @@ senders' handling of it (auth stream-ops, replication-ops) are dead and can go i
 reclaim's "reported but not yet swapped" passed twice on the base and failed twice on events-2
 locally. The likely cause is the fan-out arming the alarm mid-test. Rerunning it on away.
 
-## 2026-12-18: where it stands (usage may stop us)
+## 2026-12-18: where it stands
 
-platform/events-2 is pushed at cee2d33db6, all of it: the log as the one outbox with sends computed at
-write time, one coalesced fan-out, per-destination cursors only for destinations behind, `account` →
-ready_for_you, and replication 0003 carrying the old outbox's unacked items over. `message` stays in
-REASONS: direct messages are kept (lead, from the owner). On away, the typecheck, replication.test
-and words.test pass, and the rows numbers are in the table above. Blocking review: reclaim.test's
-"counts a job reported but not yet swapped as running" fails on events-2 and passes on main. The job
-is already `swapped` right after its report, so something events-2 queues wakes the alarm, which
-drains the swap. A queue dump on both, from throwaway commits 51b6038f0b (main) and 89ba1f52cf
-(events-2), was running on away. Next: fix that, walk on serve:system (a comment reaches the
-Tenant's feed and the watcher's Notifications), and send to platform-head. After events-1 lands:
-webhook events for label, milestone, member and branch_protection_rule from the log's kinds
-(webhooks.ts), and a design for an actor index behind /users/{u}/events and /orgs/{o}/events.
+**events-1** (152001193e, the reasons table) lands with platform/train-1. No migration.
+
+**events-2** (platform/events-2, ea2f6f19e3) merges cleanly with the train. Before it lands: typecheck, the reclaim,
+replication and words tests, the rows suite on the merged commit, and the walk. All but rows are queued as one turn.
+
+- **Reclaim's "reported but not yet swapped" raced the alarm.** A report queues its swap due at once, and the queue
+  dump on events-2 showed the Repo's alarm already draining when the report came, so the swap ran before the test
+  looked. Swapping promptly is right. The test now records the report and takes the swap off the queue in one
+  synchronous step. Why main usually won isn't shown: probably because main's delivery waits on a call there, where
+  the fan-out only holds items for a destination it knows is behind.
+- **An upgraded repository would have stalled.** Main queues a `replication/deliver` per pending delivery, and events-2
+  has no receiver for it. A queued type without a receiver throws, which holds its lane with backoff, and the fan-out
+  and retries share that lane. Migration replication/4 now deletes them; what they were for is carried over as held.
+  Every test started from a fresh object, so none saw it. replication.test has one that starts from the old tables.
+- **The walk is an upgrade:** the train's code killed (SIGKILL) during a burst of comments, then events-2 on the same
+  storage: nothing lost, nothing twice, nothing left held.
+
+**Next, in order, and what's settled about each:**
+
+1. **Webhook events.** The log already records `issues.label_*`, `issues.milestone_*` and `protection.*`, so `label`,
+   `milestone` and `branch_protection_rule` need only the mapping and GitHub's body (github-shapes' webhooks.ts, the
+   Repo's webhooks-body.ts). They land first, on platform/webhooks-1, which doesn't need events-2. `member` isn't
+   recorded: collaborators change in the owner's Tenant, which tells the Repo nothing, so it needs that path.
+2. **Messages' storage** (MECHANISMS.md §6). A copy in both ends' Inboxes, 90 days in rows and then R2, and a `send`
+   use in rows. People and agents use `send` for quick questions and coordination, so it stays throughout: the Tenant
+   timeline's copy goes only once the Inbox copy serves what the agent page reads from it. delivery wakes the
+   recipient, carries the message, raises the cap to 20 and writes the heard mark on the sender's copy.
+   Readers: the two ends, and the chain above each end that's an agent, as it stands when they ask; full credentials
+   only; the same 404 for anyone else. Each copy holds the whole message, so a read checks one Inbox's account and
+   its chain: the caller's own Inbox, or for an agent's copy the chain as its home Tenant has it now (ChainSql in the
+   Inbox is the chain as the agent's credential last said it, and can lag). Not auth's requireReader, which refuses
+   anyone who isn't an agent. transcript-guard adds a message to transcript-private.test.ts.
+3. **Path watches' match,** paged off the push's event (≤100 watches a page, ≤5 pages), with
+   `GET notifications/threads/:id/subscription`. decisions-out keeps the rows and caps.
+4. **Repository watching's fan-out.** parity-land builds `repo_subscriptions (account_id PRIMARY KEY, at)` and the REST;
+   the fan-out pages it 100 at a time by key, as `subscribed`. The Repo holds it, not the Inbox, because recipients are
+   worked out in the write's transaction. An issue_subscriptions row with `subscribed` 0 wins. The fan-out doesn't check
+   read access: the Inbox's settle asks the Tenant for the reader's role on a repository that isn't public, and holds
+   or drops the line without one (slots-ops.ts).
+5. **/users/{u}/events and /orgs/{o}/events.** The log is per repository, so these need an index by actor whose reads
+   stay bounded. The design comes first.
+
+## 2026-12-18, later: the landing tree, webhooks, and Home's two reads
+
+Branches now: `one-event-log` (was events-1 and events-2), `webhooks-labels-milestones-protection`, and
+`home-ready-and-visits` on top of both. The entries above use the old names.
+
+**Rows on one-event-log against main** (both on GitHub's machines, written): a comment 33 → 12, an issue 29 → 15, a
+push 54 → 51, the fan-out 3 a message where a delivery was 10. Nothing else of the 41 uses moved beyond a few rows read.
+
+**Webhooks.** Three tests failed and the code was right each time. Naming an unknown label on an issue makes it, so
+`label created` is told between the issue's own events. And the tests deleted things at 1970 times: the aspect's clean-up
+then purged the row before its delivery was prepared, and the body fell back to the raw event. Date what a test deletes now.
+
+**Home's read 4, what's asked of you** (`GET /api/v3/user/ready`). An ask is columns on its slot, derived from the facets
+in the same row write, with a partial index over the live ones.
+
+- **SQLite doesn't skip with `(ask, repo_id) > (?, ?)`** on a three-column index: it starts at the group it should pass and
+  reads it all (`.scanstats on`: 60 rows for 60 asks). Two seeks, the next repository of this kind and else the next
+  kind, read one row each. The plan says `SEARCH` either way, so only a count of rows shows it; the cost test did.
+- **One function answers the api route and the page** (`readyForYou` in @githost/rest). The architect asked for the check
+  in the api route with the page using that route; web has no binding to api and calls @githost/rest itself, so sharing
+  the function is the same check with one call fewer. The Tenant takes web's `reach` claim too, and bounds every
+  caller but repo's own `authorize` to what its viewer may see (it named api before, so a new caller would have been
+  unbounded).
+- **At most 7 owners a read:** 8 would have made it api's most expensive route (13 subrequests; the ceiling is 12).
+  `more` says some were left out. A Tenant that doesn't answer fails the read.
+- **What was asked before the columns existed** is read off the same facets by a migration. A review given left no mark on
+  the request then, so a request stands only when nobody has reviewed since: it can miss one, never offer an answered one.
+- Not in it yet: runs waiting for approval (the Inbox's `decisions`), and a team's review request, which tells no member.
+
+**Read 5, the visit.** The middleware's unread count becomes `POST /visit` when someone opens a page: a document request,
+not a prefetch, a post or an island. `Astro.locals.visit` is null when it's unknown.
+
+**Next:** land the first two together once the walks pass on GitHub's machines (an upgrade from what's deployed, cut off by SIGKILL;
+and a real receiver hearing eleven webhooks), then Home's reads, then read 6. After that the order above, from 2.
+
+## 2026-12-18, evening: checked, and waiting its turn on main
+
+Branches, each on the one before: `landing` (the log and the webhooks), `home-ready-and-visits`, `team-review-requests`,
+`home-landed`. They go to main in that order, after floor-schema's train and floor-queue's queue change. The log's
+migration drops tables older code reads, so its upgrade walk runs again from a server that has the queue change first.
+
+**The upgrade walk passed:** a server killed with four deliveries owed sent all four after the upgrade, the feed held
+three rows for three comments, and nothing was left held, behind or queued. **The webhooks walk passed:** a real receiver
+had 11 of 11 signed deliveries. **Home's walk passed** its 11 checks, the standing asks surviving the upgrade among them.
+
+**What checking found in Home's asks, all fixed with a test:**
+- Asking someone else to review marked the asker as asked too. `NotifyState.actorChange` takes who's named.
+- Edited words didn't reach the copy of a person who was asked and did the editing. Copies now go to everyone asked whom an
+  edit can reach. Someone asked through a team gets no words, since an edit couldn't find their copy to correct it.
+
+**A wiki sends nothing.** Its log is its own (wiki/wiki.ts): the Tenant doesn't list it, and its edits are its parent's to
+tell. In the old shape the notifying came after the recorder's wiki check. Here `sendsOf` does both before it, so the check
+is in `sendsOf` and in `put`, the two ways anything gets onto the log for sending.
+
+**Read 6, what was merged** (`home-landed`). One row per outcome (an issue closed by a merge, else the pull, else a
+repository's direct pushes), holding its counts by quarter hour as JSON, kept nine days.
+- **Why not a row per day:** a reader's day starts at their own midnight, and every zone's offset is a multiple of a
+  quarter hour. So quarters add up to anyone's day and UTC days don't.
+- **json_each's rows count as rows read** in a Durable Object's SQL. Adding the quarters up in SQL took a merge to 19 rows
+  read; adding them in code takes 6 read and 3 written, flat however long the history.
+- Pages and the API say "merged" and "pushed", never "landed", which stays a name in the code.
+- The route (`GET /user/home/merged`) uses the owner bounds in agents-routes' Home totals, so it lands after those.
+- Goals aren't in it: they wait for agent-life's goal record.
+
+**Merging main into a chain of branches:** tests/parity clashes every time, because its citations move. Take the incoming
+side of the clashing parts only, then `node scripts/parity-repoint.ts`. Taking a whole file from one side lost main's rows.
+
+**Filling read 6's tables happens outside the migration.** The first version scanned the feed in the migration: it has no
+index by time, so the cost grew with the feed, and a migration that throws leaves the account's object answering nothing.
+Now the migration notes the feed's last seq, and `landed/fill` messages count back from there, 500 events each, until a
+page is older than nine days. A page that fails is the queue's to retry, and reads say `partial` until it's done.
+
+Timed on GitHub's machines on a feed of 300,000 events, all of them inside the nine days and 120,000 of them landings, far
+more than any account has: the migration took under a millisecond, a page 58 ms on average and 122 ms at worst, and all
+601 pages 35 s, between which the account answers as usual. A test makes a page fail, and the account still answers.
+
+**A blocker's hint names people by id** (`fix/blockers-name-who`). The merge gate runs in the Repo, which holds no logins,
+so its hints had lost who reported a check and who owns the code. The blocker carries ids, and the API and MCP add logins.
+
+**Home's stops and spend are on main** (ce17401d4a), so `home-landed` now holds the route for what was merged as well.
+
+**A git clean-up replaced this clone's shared pack with private copies of 2.8 GB.** `gc.auto 0` and a `.keep` beside the
+shared pack prevent it. `cp -c` of the shared pack, then `git repack -a -d -k`, undoes it.

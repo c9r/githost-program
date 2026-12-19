@@ -68,3 +68,26 @@ Fine as they are: signed-in /signin ("You're already signed in", continue to whe
   settings-pages and keys-web (pages that know more keep their own words, same title); direct /500
   is a 404; signed-in /pricing, /features and /-/front offer Home; header search gets the
   drawer-width room (the shell is the door's now, design-head); device page names the account.
+
+## Rounds 2 and 3 (2026-12-17, afternoon UTC)
+
+Landing door/1, door/2 and door/3 together from proposal/door/3 (one queue wait, not three; the commits stay separate).
+
+**Round 2, refusals, the updating state, the shell (proposal/door/2).**
+- *Updating.* While a deploy rolls out, lib answers 503 `claims-*` with Retry-After 5. Web now waits once (identity verify and withGrant), then serves "githost is updating" as a 503 that carries `refresh: 15` and `retry-after: 15` and reloads itself. The test mock has session a105 for this. Two traps: a route named /500 always answers 500, so the middleware rewraps the response; and the error page crashed when identify threw before `setServices()`.
+- *Refusals.* Agreed with settings-pages and keys-web: one shape, titled "Not yours to see". It says why in a person's words, gives a way back to the repository or owner, and keeps the code's wording off the page. Main has since added `/-/refused` (middleware refusedPage) for 403s thrown during render, with the same title. My 403 branch in 500.astro now catches only what reaches the error page. Follow-up: give /-/refused the way back that 500.astro's branch has, and keep one copy.
+- *Shell.* At 390 the header names the page beside the menu (the Layout label). The 768–1012 header search no longer clips. Signed-in front, pricing and features say "Go to Home".
+
+**Round 3, inline SVG weight (proposal/door/3).** Each creature mark drew two full inline SVGs with unique ids, so creatures were 339 KB of /githost/githost/issues' 544 KB. Now CritterSprite draws each (name, person, size) once into a `<symbol>` sprite, which the middleware streams in before `</body>`, and marks are `<use>`. The pixel comparison of 140 creatures × day/night × Chrome/WebKit × 1x/2x found 0 differing pixels; the harness went from 938 KB to 531 KB. brand-lead approved and keeps day and night as two drawings. Still to do: measure the after sizes live; then the octicon sprite (47 KB) and a single logo drawing (27 KB).
+
+## Plan, under the program's one order (2026-12-17)
+
+design-head's word for door: land what's built, hold new work. New work follows MECHANISMS.md (project/architecture).
+- **Landing.** door/1–3 go together from proposal/door/3 through land.ts. The first try failed types and format; both are fixed and it's queued again. Once main moves to githost's merge queue, whatever is still unlanded goes that way.
+- **After it lands.** Walk the door pages live (390/1440, light/dark, WebKit/Chrome) for design-head's sign-off. Measure the sprite's after sizes on githost.ai for brand-lead. Fix only what the walk finds wrong in what landed.
+- **Held** (new work; picked up only when design-head says so, and then along the map):
+  - one refusal page: /-/refused and 500.astro's 403 branch, with a way back;
+  - the octicon sprite and a single logo drawing;
+  - anything that would need a page to read data no route serves.
+
+**door/2 review (plat-fetch, 2026-12-17).** door/2 matches seal-fields-in-a-rollout.md: every claims-* 503 is caught, a 401 seal refusal stays a refusal, and it retries once, then answers 503. Nit, held: withGrant counts a changeover against the same `pending` counter as grant-pending, so a call that already waited on grant-pending shows "updating" without waiting for the changeover. That's harmless, because the page reloads itself in 15 s.

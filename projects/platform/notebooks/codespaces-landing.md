@@ -6,19 +6,29 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 ## Where it stands
 
-**2026-12-17, evening (usage may stop):** Both branches are pushed. Landing 1 (`platform/codespaces-1`) has passed
-typecheck and lib's tests. Its repo vitest and its walk (tests/system/walk-devcontainer.ts on `platform/agent-containers-1`,
-with the Linux githostd from scripts/agent-githostd.ts) were queued, and platform restarts killed them twice. **Next:** run
-both, then send landing 1 and the stand-in to platform-head with the walk. After that comes landing 2, the server side
-of `machine` and `idle_timeout_minutes` and the Codespaces REST, once agent-life-1 is on main.
+Five branches on githost, each holding only its own change. Nothing has landed yet.
 
-- **Landing 1, `platform/codespaces-1` (githost):** cs-devcontainer/1 merged onto main. Pushed, **not yet tested.**
-  The machine's disk filled (2026-12-17), so pnpm install and tests are held until there's space.
-- **The agent-container stand-in, `platform/agent-containers-1` (githost):** pushed and typechecked, not walked yet.
-  It exists because "done" now means used for real, and nothing local ran githost's own agent container. Both the
-  devcontainer walk (tests/system/walk-devcontainer.ts) and every later codespace walk need it. See below.
-- Landing 1's typecheck and lib tests pass (12/12). Repo's vitest is queued for a machine turn.
-- Landings 2 and 3 are planned below and not started.
+| Branch | What it is | Passed | Still to pass |
+|---|---|---|---|
+| `devcontainer-on-start` (on main e431048e63) | Landing 1, row #3: the devcontainer reader | on the older base: typechecks, its tests and the walk | the same again on this main; then it lands |
+| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for walks, and the walk script | the walk, end to end | the same rerun |
+| `remote-control-stays-up` (on main) | The idle timeout set as a job is taken: never shut down for idleness under Remote Control | repo's typecheck and runner-queue tests | lands together with githostd-edge's side, after one walk of both ends: the machine stays up while idle, and stops once its session ends or its agent is stopped, so "never" can't leave one running and billing |
+| `codespaces-rest` (on landing 1's older base) | Row #2: the API, the recorded state and tunnel tokens | REST 14 tests; engine 38; repo's runner-queue 88; api's routes 658; auth's codespace tests but for the row limit since changed | auth's other suites after the row change; a walk with `gh codespace` |
+| `codespace-ssh` (on `codespaces-rest`) | githostd's tunnel for `gh codespace ssh` and `cp` | compiles; githostd's tunnel and machine door tests | a walk with `gh codespace ssh` and `cp` |
+
+- **Rebasing `codespaces-rest`:** take out its copy of the idle timeout commit, which lands by its own branch.
+- **Rows of a transition at the Account:** 6 read, 4 written, the telling of the owner's list included. §8 says 5 and 4; 6 is
+  accepted, and MECHANISMS.md §8's number changes with the landing. The queue's insert is 3 and 3; the rest is one read of
+  SessionState and one update, which counts 2 read. It was 10 and 5: the state and the list's mark were separate updates,
+  and ensureState tried an insert before every read.
+- **Before landing:** rebase onto main once the train is on it. On `codespaces-rest`, run `scripts/parity-repoint.ts` and
+  reword the idle timeout's commit message; on `codespace-ssh`, reword the first commit's.
+- **The idle timeout:** RunnerQueue stamps `idle_timeout_minutes` on a start, fresh, resume or wake job as githostd takes it
+  (jobs/idle-timeout.ts): 0 under Remote Control, otherwise absent, githostd's default. Set at the take because wakes are
+  queued from several places, one of which (boot/cut-ops.ts) bypasses JobsOps.enqueue. A caller's own value is dropped.
+- **Walking locally:** build `githost-agent:walk` from crates/githostd/Dockerfile, then
+  `GITHOST_AGENT_IMAGE=githost-agent:walk node tests/system/walk-devcontainer.ts`, in a turn. Don't switch branches in a
+  checkout that a walk or test is using: it builds from the working tree.
 
 ## Landing 1: the devcontainer reader (row #3)
 
@@ -33,15 +43,16 @@ producer. cs-devcontainer/1 is the producer, and it merges cleanly onto today's 
 - RunnerQueue: `spec.devcontainer`, and `container.sizeAtLeast` raises a container's size and never lowers it.
 
 **Judged against §8:** it's read once per start, never per wake (a codespace keeps its config until it's rebuilt).
-It writes nothing: the job carries the result, and githostd keeps it with the folder. Its own rows are ≤ 2 R and
-0 W beside the route's per-wake floor, held in apps/repo/test/record.test.ts. The JSON shape was checked field by
+It writes nothing: the job carries the result, and githostd keeps it with the folder. Its own rows are 4 R and
+0 W at its worst layout (the ref, and one live pack read by each of three engine calls' grants), beside the route's
+per-wake floor. apps/repo/test/record.test.ts holds it. It grows with live packs, never with history. The JSON shape was checked field by
 field against githostd's `Devcontainer` struct, and they match.
 
 **Kept unchanged.** Nothing in it contradicts the design.
 
 **Not measured yet:** the whole start's rows with a devcontainer. The rows suite's agents are acceptance agents
 with no container runner, so serve:system never takes the container path. The route adds one RepoDomain fetch to
-a start (its floor plus ≤ 2 R, 0 W), and §8's start budget is ≤ 20 R / ≤ 10 W *beyond the floor*.
+a start (its floor plus 4 R with one live pack, 0 W), and §8's start budget is ≤ 20 R / ≤ 10 W *beyond the floor*.
 
 ## The plan for rows #2 (the API) and step 6
 
@@ -75,6 +86,58 @@ comparison; (3) Dev Tunnels and ssh/cp; (4) the idle timeout and ContainerDomain
 - Its users: agent-life (step 5 walks), runner's githostd-edge (who writes the fake `claude` against the
   `GITHOST_AGENT_CLAUDE` mount) and cold-start.
 
+## The API over recorded transitions (`codespaces-rest`)
+
+Built 2026-12-17 on landing 1. It brings the old branches' REST and tunnel tokens onto today's main, with the
+machine's state recorded instead of asked for.
+
+- **Who says what.** RunnerQueue's machine-ops.ts: a boot's ask says `Starting`, a githostd's report says `Available`
+  (or what its `machine` field says), `POST /ended` says `Shutdown`, or `Failed` when nobody asked for the end. It
+  compares with what it last told, held in memory, so an unchanged report reads and writes nothing for this.
+- **Send first, then record.** One queue send and one row at the runner per transition. Only a failed send is queued
+  for retry. The outbox wasn't used: its rows are sessions' moves, and a machine can change with no session moving.
+- **Order is by time.** The Account drops a word older than the one it keeps. The time is the RunnerQueue's, since a
+  container's clock can be off; githostd's own `since` isn't read.
+- **The owner's list.** SessionListed is gone from main, so the machine's columns are on OwnedAgent (agents v12), with a
+  partial index that changes only when an agent gains or loses a machine. `total_count` is counted only when the first
+  page doesn't hold the whole list.
+- **Removed:** the engine's `/machine/state`, and `machineWokenAt`. Nothing asks a container on a read.
+- **`idle_timeout_minutes`** was a fixed 10. It's now what githostd says, and null until it does or when the machine
+  never shuts for idleness.
+
+Migrations: auth's agents 0012 and session 0014, the runner queue's 0009. Each was tried on an in-memory copy filled with
+rows, before auth's two were renumbered: every row was kept, the new columns were null, and the list read by its index.
+None was tried on a copy of githost.ai's data.
+
+Assumed, not checked: that a report can't arrive after the engine's word that its container is gone. One that did would
+leave the codespace saying `Available` until its next start.
+
+## The walk of landing 1
+
+- First try, on GitHub: the script named its goal in a way start_agent refuses, so no agent started. The script now makes
+  an issue and names that.
+- Second try, on GitHub (run 50208824106): start_agent answered `state: starting`, but the machine door answered 409
+  `not-running` and the container host never logged a container, so the boot never reached Docker. Why isn't known: the
+  script kept no serve log. It now prints the last 200 lines when a walk fails.
+- Why no boot reached Docker (found by cold-start): the stand-in's host made its scratch folder, then deleted it while
+  clearing up before it listened, so every start failed writing the container's environment. Fixed. The host also logs a
+  failed call now, and removes only its own checkout's containers, where before it removed every walk's on the machine.
+- Third try, on GitHub (run 50412599805): the container started and githostd took the job, then its clone of the repository
+  was refused within a second, so the devcontainer wasn't applied. Why isn't known yet. githostd keeps reasons out of its
+  output, which counts as published, and in `~/.githostd/records.jsonl`; a failed walk now copies that file and the
+  creation log out of the container. Not the cause: githostd's git allows plain `http`.
+- Why the clone was refused: git answered 404. The walk gave its agent a grant, which only bounds it, and no role on the
+  repository, which an agent a person makes needs (githost's docs/using/agents.md). The walk now gives it one.
+- Fifth try, on GitHub (run 50417260872): **passed.** A real container, the clone, the config applied, and the file its
+  postCreateCommand wrote read back through the machine page. On main fda2bceae0; it runs again on the rebased branch.
+
+## After these landings
+
+- **The common devcontainers bases** (proposal/runner-box/devcontainers): taken on here. It builds and pins five images.
+  Nothing on it picks one at a start, and `devcontainer.ts` has an empty table waiting for them.
+- **Snapshots** (proposal/runner-kit/codespace-snapshot): the next start restores a container already set up. Worth it only
+  if it makes a start noticeably faster, so measure first. Who builds it is to settle with runner-lead.
+
 ## Seams agreed
 
 - **agent-life (2026-12-17):** doesn't touch tellPrepare or the job shape. Codespace transitions ride
@@ -93,3 +156,57 @@ comparison; (3) Dev Tunnels and ssh/cp; (4) the idle timeout and ContainerDomain
   the whole start can be measured.
 - That ContainerDomain's stop event (`onStop`) arrives reliably enough to mark `Shutdown`/`Failed` with no heartbeat
   (MECHANISMS "rests on").
+
+## Whose devcontainer.json is applied (2026-12-18)
+
+Decided in access-set's review, before landing. The file's commands run as the agent before the agent has read
+anything. githostd clears their environment, but nothing found runs them as another user, so they're assumed to reach
+the agent's login, and through it the rest of its owner's work.
+
+- **Applied only where the agent's owner owns the repository and it isn't a fork.** Elsewhere none of it is applied
+  (commands, environment, features, size, image), and the creation log says why. The rule is `devcontainerFor` in
+  githost's `record-devcontainer.ts`.
+- **A write role isn't enough.** A role here takes effect when an owner gives it, with nothing to accept, so it doesn't
+  show that its holder trusts the repository.
+- **A fork's files are its parent's,** whoever made the fork. `parent_id` is set when the fork is made, and nothing found
+  clears it. Mirrors only push outward, so they bring nothing in.
+- **The agent must be able to read the repository itself,** as well as whoever started it.
+- **It rests on** there being no way to hand someone a repository. A transfer has to need the new owner's acceptance.
+- **Left out that shouldn't have to be:** a person's agent in their organization's repository, and a fork of the owner's
+  own. Piece 4 is the answer.
+- **Walked on GitHub (run 50434265884):** applied in the owner's repository; withheld in an organization's the owner can
+  write to, with the log saying so and nothing from the file running. The fork case is a test, not a walk.
+
+## Piece 4: approving a repository once (not started)
+
+Agreed with access-set and platform-head. Kept on the person's own account, one per repository, by the repository's id,
+so a new repository under an old name isn't trusted. Given and withdrawn only by the person signed in: never by an agent,
+nor with a token an agent could hold. It says "run this repository's commands" and nothing about access, so it needs no
+access tables. Read first how GitHub treats a codespace's trusted repositories. What would change the place: an
+organization wanting to approve its own repository for everyone's agents. access-set reads the branch.
+
+## The machines list moves to the home Tenant (2026-12-18)
+
+`codespaces-rest` kept each machine on the owner's `OwnedAgent` row. An agent's state for lists is now its home Tenant's
+listing row, and no field goes back on the old one. Agreed with agents-routes, whose listing it is:
+
+- **`account/machine`,** an event on the agent's stream, sent only when something in it changes: size, whose Claude login
+  it runs on, state, since, idle timeout, and the repository's **id**. Null when there's no machine.
+- **Not the row's `goal` for the repository:** a goal can be plain words, goes when it's cleared while the machine stays,
+  and is withheld from those who can't read that repository, which a filter on it would give away.
+- **Aspect `listing-machine`,** from version 1, with a partial index that has the repository in it, so "codespaces in this
+  repository" is one range and its pages are full. It doesn't move `changed_at`.
+- **Whose login** is kept as an id, and answered only as whether the reader may open it.
+- **Agents that already have a machine** say nothing until it changes: `POST /session/retell` sends it too, and a
+  migration in auth's `agents` asks again, as 0015 does.
+- **REST's `machine: null`** placeholder in `packages/rest/src/agents.ts` is filled from it.
+- A person's agents are in that person's Tenant and an organization's in its own, so a list is one call an owner;
+  `homeStatuses` in `packages/rest/src/home.ts` reads several owners in a fixed number of calls.
+- The session's and the RunnerQueue's columns become aspects of their own too. Rows per transition are to measure again.
+
+## The idle timeout under Remote Control
+
+`remote-control-stays-up` was walked together with githostd's side (run 50423318088): without Remote Control the container
+was gone after 25 s idle; with it, still up after 150 s at timeout 0, and gone within 26 s of a stop or of its process
+dying. Not shown: the Claude app reaching an idle agent, which needs a real login. githostd's side is on main at
+e383332ad5, so this one can land.

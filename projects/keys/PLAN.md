@@ -1,43 +1,46 @@
 # Keys: what we're building, and why in this shape
 
-*keys-lead, 2026-12-15. What's here is the split and what crosses it. How each half works is its owner's to decide, and
-they say so in a notebook here.*
+*keys-lead, 2026-12-17. The design is MECHANISMS.md §9 (secrets) and §2 (authority) on project/architecture, and access.md
+§5 on project/product.*
 
-## Two halves and what passes between them
+## What keys is now
 
-- **Keeping a key** (keys-store): saving one and where it may go, who may use it, asking for one, the record of use,
-  taking it away, and the API under the pages design-head drew (`projects/design/picture/pages/key*.html`, project/design).
-- **Using a key** (keys-door): what happens to a request on its way out of a container, and what a container needs so that
-  ordinary programs go that way without knowing.
-- **Between them, one question, asked on every request:** may this caller use this key now, and if so, where may it go,
-  where in the request does it belong, and what is it (sealed, so only the engine opens it)? The answer is never kept, so
-  a key taken away stops at the next request. The two owners settle its exact form with each other.
+GitHub's secrets, Codespaces and Actions, at user, org, repository (and environment) level, with one rule set, one
+resolver, one sealing key per purpose, and githost's single addition: a secret can be **held back**, so an agent uses
+it without the value entering its machine (a stand-in inside; the egress swaps the value in for the hosts the secret
+names). A person's own secrets also say **which of their agents** use them (access.md §5). Push protection speaks
+GitHub's secret scanning.
 
-The page in web starts when the API has a shape. hooks-lead's mods use the same door later.
+Codespaces secrets take over from the Claude-only stores: the Claude key and the old login store, with their ring. Each
+goes once what does its job has been used. Names follow one rule at every level. Saved keys, giving one to a chosen agent,
+and an agent's ask for one stay; STATUS.md says what each is for. A person's Claude sign-in is their own user secret (`CLAUDE_CODE_OAUTH_TOKEN` or
+`ANTHROPIC_API_KEY`, and `REMOTE_CONTROL_CREDENTIALS_JSON`), so there's one place to set it and take it back.
 
-## What both rest on
+## The goal
 
-- **Who's calling comes from how the container was started,** never from anything the request says.
-- **One intercept per host a caller's keys go to,** with the host in its props, so the door can compare it with the
-  `Host` header. Everything else a container calls keeps its own TLS. Cloudflare allows 64 hosts a container.
-- **A fixed number of calls for each request,** whatever the number of keys, users or uses.
-- **Nothing is kept for old data.** The Claude key's row can be dropped and asked for again.
+Every keys capability in parity-audit's inventory (research/parity/ on audit/parity: branches.md #5, #27, #28, and any
+keys rows elsewhere) is on githost main in this design, and each has been used
+for real on a running githost, with its row saying so.
 
-## Order
+## Who owns what
 
-Agents' sessions or jobs first, whichever has its containers on main first. Made-up keys until one container per job is
-live. The first real deploy is a small Worker with no containers (selfhost-lead). Then the rule for handed-over keys and
-agents' pushes, with environments; then mods; then the rest of product-head's list.
+| Worker | Owns | Parity rows |
+|---|---|---|
+| secrets-held | §9's mechanism: secret-names.ts, sealed PUT only, held back, selection by agent, the egress's use, rings by purpose | (under #5, #27) |
+| secrets-fold | replacing the Claude-only stores; a person's Claude sign-in as their user secret | #27 |
+| secrets-pages | Settings › Secrets and variables pages at user, org, repo | #5 |
+| push-scan | push protection in GitHub's shape, `security_and_analysis` | #28 |
+
+## Where keys meets others
+
+- **access-set** (platform): "never more than it has" covers secrets when an agent makes an agent; the agent page's
+  "uses your Claude login, held back, and …" sentence reads keys' model. secrets-held agrees the read.
+- **codespaces** (platform) and runner: the start path into a machine. The egress is the engine's.
+- **design-chief / agent-page**: where pages sit; the agent page's "What it may do".
 
 ## Assumed, not checked
 
-- That githost can put stand-ins into a session that is already running, when a key is given while the agent works.
-- What the real door costs on each request. The probe on Cloudflare measures the intercept's share of it.
-
-## To find out, later
-
-- **Does a second copy of a key bother people?** (lead, 2026-12-15, from the owner.) A careful person keeps keys in a
-  password manager and none in files, so saving one in githost makes another copy to look after and to replace when it
-  changes. If it matters to them, githost could keep a reference and fetch the value from the manager when it's used. That
-  needs a credential to the manager, which is worth more than any one key in it, and another call on each use. Nobody has
-  been asked yet. product-head has the same note.
+- That no account has its only copy of a login in auth's old store on githost.ai. Dropping the table would lose it, so
+  it's checked before that deploy.
+- That a job in an organization's selected repository receives the organization's Actions secret, with the repository's
+  own winning on the same name. secrets-pages' walk shows it.

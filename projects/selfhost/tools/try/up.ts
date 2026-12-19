@@ -1,4 +1,4 @@
-// Stands up the program's own githost on the owner's Cloudflare account, or brings it to the
+// Stands up the program's own githost on the account githost.ai is deployed to, or brings it to the
 // checkout's commit, with the same command a stranger runs (pnpm selfhost) and a sign-in provider of
 // our own (./signin). From the githost checkout to deploy:
 //   NODE_USE_ENV_PROXY=1 node <program>/projects/selfhost/tools/try/up.ts [signin] [deploy] [claim]
@@ -17,7 +17,7 @@ const NAMES: Record<string, number> = { try: 3101, run: 3201 };
 const name = process.env.TRY ?? "try", namespace = NAMES[name];
 if (namespace === undefined) throw new Error(`TRY is one of ${Object.keys(NAMES).join(", ")}`);
 const host = `${name}.githost.ai`, base = `https://${host}`;
-/** try's folder is everyone's; run's is open only to whoever deploys it, since its administrator can spend the owner's Claude token. */
+/** try's folder is everyone's; run's is open only to whoever deploys it, since its administrator can spend the Claude token set there. */
 const folder = join(homedir(), name === "run" ? ".config/githost-prod/run" : `.config/githost/${name}`), at = (f: string) => join(folder, f);
 const steps = process.argv.slice(2).length > 0 ? process.argv.slice(2) : ["signin", "deploy"];
 const save = (f: string, text: string) => writeFileSync(at(f), text, { mode: 0o600 });
