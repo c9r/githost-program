@@ -402,6 +402,7 @@ per agent.
 | Use | R | W |
 |---|---|---|
 | Agents page or `GET /user/agents` (or an org's), per page of 100 | ≤ 110 | 0 |
+| …read by someone other than the agents' owner (a member, or the public tab): which agents they may see, judged on each agent's chain | measured 15 an agent at one link above, 1,500 a page; ceiling 15 + 12 a link, 10,000 a page. Target ≤ 5 an agent + ≤ 15 for each distinct chain above on the page, by judging each shared chain once per page and access-set's root-person read | 0 |
 | The tree, or a subtree, per page of 100 (path order) | ≤ 110 | 0 |
 | An agent's page: its own object (header, current run, budget), plus its first page of statuses and runs | ≤ 30 + 2 pages | 0 |
 | A listing row pushed (state change, status, landing) | ≤ 3 | ≤ 5 (the row, `changed_at`'s index, the needs partial index) |
