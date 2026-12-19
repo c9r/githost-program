@@ -57,3 +57,12 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
 - A message arriving while nobody is there starts nothing.
 - In a real Claude Code: an agent's question arriving with an unrelated prompt, several times, counting how often Claude
   passes it on. This decides when the line goes.
+
+## The trial: a person signed in, today (2026-12-18, a local githost, the plugin's code with a stand-in Claude Code)
+
+- Signed in (OAuth): 17 tools, the connector's; none of the plugin's but `send`, and no `whoami`. Nothing reached the
+  session; the plugin asked `session` 7 times and `take_delivery` 5, all "unknown tool", and logged once "githost
+  unreachable: ProtocolError: unknown tool: take_delivery", which is wrong. No session or status on githost.
+- With the person's own token: what reaches the session is with hooks-lead, and goes here once it's fixed and live.
+- Neither the person's profile page nor `/agents` shows the messages; `/inbox` is 404. They're in the notifications API.
+- Not tried: Claude Code's own sign-in, and how the log line is drawn.
