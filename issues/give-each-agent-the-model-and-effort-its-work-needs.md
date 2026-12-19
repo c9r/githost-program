@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Give each agent the model and effort its work needs
 
