@@ -160,13 +160,42 @@ Held to, when it's built (runner-lead):
 - Where the file doesn't say, githost shows only what was chosen. "This model has no effort setting" (a
   request with no effort in it) must not read the same as "we couldn't tell" (no request line).
 
-## For the cap
+## For the cap (#236): the plan, 2026-12-19
 
-- It's two values beside the choice: what the agent may give, and the bound it was started under. They
-  need names of their own, since an agent can run on one model under a bound that allows others.
-- Lowering what an agent may give leaves its own model alone, and has to reach the bound copied to
-  every agent below it.
-- A choice in a start can be refused in the start's answer. A role file's can only fail the start.
+**Fields of the grant, not a value of its own.** product's models.md puts the limit in the grant, beside
+"May start other agents", and the grant already does what the limit needs:
+
+- It's at the agent's own Account (`AgentGrant`). A person's choice for it (`chosen`) is the bound, and
+  when that changes it's pushed down to every agent below, `RECHAIN_PAGE` (8) a step from the agent's
+  queue (`TreeOps.queueNarrow` and `narrow`). So "nobody here uses Fable", said once, holds all the way
+  down, with nothing new to cascade.
+- What an agent makes is held within its person's choice (`TreeOps.startMaking`, lib's `excessOf`), and
+  an agent may narrow a grant but never widen one.
+
+So lib's grant gets two fields, `models` (names, null for any) and `effort` (the most, null for any).
+`excessOf` and `withinGrant` learn them (narrowing a list intersects it, and an effort takes the lower).
+Wire: `models` and `max_effort` beside the grant's other fields in REST and MCP.
+
+**Checked where it was decided, at the start, and only for what the holder gives:**
+
+- The starter's grant is already read at every start by an agent (`requireStartsAgents`, 1 call), so a
+  model or effort named in the start and outside it is a 422 naming what's allowed, at no new cost.
+- What nobody named is filled in as the start is prepared (role file, then maker). So the starter's
+  limit is kept on the session at the start, and a filled-in value outside it ends the start `failed`
+  with the same sentence, as a role file's bad word does. githost never picks another.
+- It doesn't bind the agent holding it (a lead on Fable may run on Fable), and a person starting an agent
+  isn't held by any agent's grant.
+- On a person's own computer it's checked at the start only, and so is effort everywhere, until the door
+  checks each call. The page says so.
+
+**Shown:** the listing row's `models_allowed` and `effort_max` (account/model, already there), from
+the agent's grant. Page sentence: "Can start agents on Opus 5.5, Sonnet 5.5 and Haiku 5.5, up to high."
+
+Not decided: whether Claude Code's own small calls (a smaller model) need to be on the list. They aren't
+checked at the start, so not yet.
+
+Superseded: the earlier note here had two values of the cap's own (what an agent may give, and the
+bound it was started under) with a cascade of their own. The grant's `chosen` is that bound already.
 
 ## Dead ends
 
