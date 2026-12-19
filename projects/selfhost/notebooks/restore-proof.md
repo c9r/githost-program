@@ -11,9 +11,9 @@
 - **Also on main** (38c0761780, b556818661, be413543e7): retired agents keep their names. transcript-guard
   read the auth part: only a site administrator can make a placeholder, and one can't be revived or replaced.
   The backup round trip passed on it.
-- **Wikis and publishing:** `feat/395-publish-restored` brings wikis back with their repositories, and lets
-  an administrator make restored repositories public again by name. The full round trip passed with both in
-  it, a repository deleted with its wiki included. It has been rebased since and is being run once more.
+- **Wikis and publishing, on main** (3d12629b6b, 1b436ec473, 6d1496f034): wikis come back with their
+  repositories, and an administrator can make restored repositories public again by name. The full round trip
+  passed on GitHub, a repository deleted with its wiki included. Not yet used on real data.
 - **Waits for the whole restore:** `pnpm demo:system <workdir> --empty`, a claimed, empty instance to restore
   onto, on `proposal/restore-proof/2`. It lands once the restore has used it for real.
 - **The real restore** has no result yet. Its check is written: every repository exported again and compared
@@ -124,7 +124,7 @@ backup knows only what was public when it was taken, and publishing a repository
 taken back, while one left private is fixed in a minute.
 
 **Publishing again is asked for by name, and stops once anyone has worked in the repository**
-(`feat/395-publish-restored`). restore-all lists what the backup had public;
+(6d1496f034). restore-all lists what the backup had public;
 `backup publish <dir> --only …` publishes those named. The instance decides, not the script, and refuses:
 - one the backup didn't have public, or that its owner made and the restore only filled;
 - one anyone has acted in since. *Changed:* at first only a change of visibility or owner stopped it, so a
