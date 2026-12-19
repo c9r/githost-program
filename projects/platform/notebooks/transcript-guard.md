@@ -5,16 +5,15 @@ of it, is read only by the agent itself, its person owner and its chain. A trans
 the agent saw, ran and was told, so no one else reads it: not someone signed out, a stranger or a site
 administrator, and never because a repository is public. A refusal reads like a session that doesn't exist.
 
-## Where it stands (2026-12-17, evening)
+## Where it stands (2026-12-18)
 
-- **Fixes and test:** `platform/transcript-guard-1` (15421af0f7), in `platform/train-1`, which is landing.
-- **The system test passed** twice on a running githost: locally (3,025 answers to 6 outsiders held no
-  part of the transcript, and the chain still read it), and on GitHub against the train at 8c2e34fd40. No
-  gate suite runs `tests/system`, so run it by name after changing anything that reads a transcript.
-- **Follow-up:** `platform/transcript-guard-2`. The runner queue turns a failed turn's words into a cause
-  itself, because a computer running an older githostd still sends the raw text. And an agent's messages
-  in its timeline are read by the agent, its person owner and its chain alone.
-- **Next:** give the system test a direct message's marker once messages move to the Inboxes (events-log).
+- **On githost's main: 2fe98c8c8e**, fixes and system test together, not deployed yet. The test passed on a
+  running githost on the change merged with main shortly before it landed; main as it landed is being run.
+- **No gate suite runs `tests/system`,** so run `tests/system/transcript-private.test.ts` by name after
+  changing anything that reads a transcript, a message, a brief or a goal. It takes about 8 minutes.
+- **Next:** an adopter reads only what comes after the adoption (requirements.md section 7); a sentence
+  wherever words are left out, saying who can read them; a direct message's marker in the system test once
+  messages move to the Inboxes (events-log).
 
 ## What the code read found (from 2026-12-17)
 
@@ -28,14 +27,24 @@ What did reach past the chain, now fixed on the branch:
    holding the URL could use signed out. It kept working after the issuer lost access, and the MCP
    tool printed it into the supervisor's own transcript. Removed. The download is now the caller's
    own request, checked when it's made. MCP save hands back a curl that signs in as the caller.
-   Migration transcript/0004 drops the columns, which is destructive, so the rollback floor moves
-   after deploy.
+   The link's two columns stay in the table, unused, until a later migration drops them.
 2. **Site administrators** read every transcript. They're now out, and so is any fine-grained token
    (it names repositories and permissions, never a transcript).
 3. **A failed turn's raw API error text** (up to 200 characters of the transcript), carried by
    githostd's failed_turn into failed.detail, wake_refused and the Tenant timeline. Org owners and
    deputies outside the chain could read it there. It's now one of a fixed set of causes in
-   githost's own words.
+   githost's own words (packages/lib `failed-turn.ts`), applied wherever a why is received, because an
+   older githostd on someone's computer still sends the raw text. Stored rows are rewritten by
+   session-causes/1, timeline-causes/1 and queue-causes/1.
+4. **The brief.** A start's message is the first thing in the transcript, and it was served with the
+   session to whoever may see the session. The system test then found the same words a second time, as the
+   goal's `body`, in the goal and its history. Both are null now for anyone outside the chain, except the
+   person who wrote them (`readsBrief`). Whoever last set the goal is its author, not whoever started it.
+5. **The MCP save command** had the caller's token in curl's arguments, where any process on the machine
+   could read it. curl now takes it on stdin.
+
+What found 4 was putting the marker in the start message too. The lesson: mark everything the agent is told,
+not only what the transcript file holds, because the same words are kept in several places.
 
 ## The test, and why it's shaped so
 
@@ -62,9 +71,8 @@ the transcript (REST, page, download, MCP).
 
 ## Still open
 
-- Rows githost.ai stored before the fix (`Session.wakeRefused`, `timeline_session.detail`) may hold a
-  failed turn's raw text. Its readers are the agent's chain, its organization's owners and, in the
-  session's own record, deputies; never the public.
+- An adopter joins the chain and reads what came before. The limit is the next piece of work.
+- The chain can't read an agent's Inbox (below, 3).
 
 ## Who reads a direct message (from the code, 2026-12-17; not tried live)
 
@@ -75,7 +83,7 @@ Tenant, and only the Inbox, REST, MCP and the agent's page read those. A strange
 Where the code differed, and what became of each:
 
 1. A fine-grained token not narrowed to some repositories read message words in the timeline. Closed in
-   transcript-guard-2 (`readsWords` in views-ops.ts): words take a full credential, as a transcript does.
+   `readsWords` (views-ops.ts): words take a full credential, as a transcript does.
 2. Every owner of an organization read its agents' messages, in the chain or not. Closed there too: they
    keep the rest of the timeline, and their own messages with the agent.
 3. The chain can't read an agent's Inbox, only its timeline, so "what was this agent told" covers
