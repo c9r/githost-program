@@ -739,9 +739,11 @@ one row, read in one step.
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
-| Add a Project field | ≤ 40 (measured 36) | ≤ 6 (measured 4) |
-| Add a draft item to a Project | ≤ 30 | ≤ 15 |
-| Save a Project view (its layout, filter, sort, order) | ≤ 20 | ≤ 8 |
+| Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
+| Add a draft item to a Project | ≤ 30 (measured 27 whole, the same at 100 items) | ≤ 15 (measured 6) |
+| Add items in a batch, per item (the Project and the Repo) | ≤ 20 | ≤ 8 |
+| Save a Project view (its layout, filter, sort, order) | ≤ 20 (measured 15) | ≤ 8 (measured 6) |
+| A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
 | Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97. The files are read once however many projects they're in, githost 3d6a5640b6; before that, 1,000 files in 200 projects read 204,501); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
@@ -751,8 +753,9 @@ object keeps them in memory while it's awake, and a write updates or drops only 
 read them whole, about 100 to 150 rows before any work. Measured with the Projects rows actions, before → after: a view's
 page 119 → 7, setting two fields 224 → 31, archiving then restoring 474 → 60, adding a field 195 → 36, adding a draft 207 → 30,
 saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. A Project's item counts
-(open and all) are columns on its row, changed by the add, archive, restore or delete that changes them, never counted on
-an add. Counting them read every item, so adding an item grew with the Project. What setting fields still
+(open and all) are columns on its row (githost 6bfb701f7b), changed by the add, archive, restore or delete that changes them, never counted on
+an add. Counting them read every item, so adding an item grew with the Project. Completed iterations aren't kept for the
+wake, since they grow with time; one a value names is read by its id. What setting fields still
 reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
