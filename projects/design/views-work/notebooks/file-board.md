@@ -104,6 +104,17 @@ ProjectView, TableLayout, BoardLayout and RoadmapLayout, so a repository shows o
   as `assignee:`, `label:`, `status:`, `is:open`). An inherited views.yaml shows as the views it gives, with its
   warnings. A repository with no views.yaml gets one Board view by Status.
 
+**What it reads: the derived rows, never the files (agreed with architect, 2026-12-19).** The grid read
+(`apps/repo/src/record/record-grid-read.ts`, GET /record/board/grid) reads the record's index:
+`record_files`, which the push step writes from each push, through the same `BOARD_ALL` query the old
+board and the roadmap list already use. It never opens an issue file itself. So the record keeps one reader
+of issue files, the push step, and every page reads what that step derived. Three reasons: a page read has
+to stay a fixed number of subrequests, and reading files through the engine grows with how many there
+are; the index already settles what a page can't (parents resolved across folders, numbers reserved,
+branch state); and when §4 adds the file issue's typed rows (issue, field, value, named by schema.yaml),
+`readCards`/`factsOf` is the one place that changes from `front` to those rows. Nothing above it changes.
+The only engine read is views.yaml, which the index doesn't hold, as RecordViews already does.
+
 **Writes stay commits by their author.** The page posts the same ops; for a file-sourced board the page's
 writer turns them into the record's existing writes, and refuses what a file board can't hold:
 

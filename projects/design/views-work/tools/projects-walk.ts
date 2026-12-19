@@ -235,6 +235,15 @@ try {
     await page.locator(".rm-newfield input[name=name]").fill("Kickoff");
     await page.locator(".rm-newfield button").click(); await page.waitForURL(/done=/); await page.waitForLoadState("load");
     check("the Date fields menu adds another, and the bar stays", same(await bars(page), before), await flash(page));
+    await open();
+    await page.locator(".rm-newiter").click(); await page.waitForLoadState("load");
+    check("New iteration field… opens the field page with Iteration chosen", await page.locator('input[name=type][value="ITERATION"]').isChecked(), page.url());
+    await picture(page, "roadmap-newiteration.desk-light");
+    await page.locator("#pfn-name").fill("Sprint");
+    await page.getByRole("button", { name: "Add field" }).click(); await page.waitForLoadState("load");
+    check("adding it comes back to the roadmap", new URL(page.url()).pathname === v, page.url());
+    await open();
+    check("and the Date fields menu offers the new iteration", (await page.locator(".rm-menu .menu-list a").allTextContents()).some((t) => t.includes("Sprint")), await flash(page));
     await page.goto(BASE + v); await open();
     await page.locator(".rm-menu ul").first().locator("a", { hasText: "Kickoff" }).click();
     await page.waitForURL(/start=/); await page.waitForLoadState("load");
