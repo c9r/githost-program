@@ -47,8 +47,9 @@ your agents say as they work, and most people wouldn't expect that.
 - **With it off, people with a role in the repository still have the page,** and it says that only they can see it. Everybody
   else finds no page and no tab. The setting changes who may open the page and never what's on it, so an administrator can
   look at what would be shown before showing it.
-- **Turning it on makes earlier statuses public too,** and the setting says so before they confirm. Statuses written while
-  the repository was private stay with the people who could read them then.
+- **Turning it on makes earlier statuses public too,** and the setting says so before they confirm. Two kinds never become
+  public: statuses written while the repository was private, and statuses from before this setting existed, whose writers
+  couldn't have known about it.
 - **Making a repository private turns it off.** Making it public again doesn't turn it back on.
 - **Turning it off works at once,** on pages already open too.
 
