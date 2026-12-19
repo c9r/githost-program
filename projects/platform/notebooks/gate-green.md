@@ -166,12 +166,29 @@ those that import what changed: 0 to 42 in apps/web's last twelve changes, mostl
 
 **`land.ts` has no line, lock or batches.** A plain fast-forward push is as good a way in, so a run that waited its turn
 lost every race to one that didn't: secrets-held's passed every check and lost five tries. When main moves meanwhile it
-merges it in and pushes again, checking again without the tests only where main's news is in a package the change
-touches. I tried both cases against a throwaway server whose hook moved main mid-push. `--first` went with the line.
-Assumption: two changes in different packages seldom break together, and main's full run finds it when they do.
+merges it in and pushes again. It checks again, without the tests, only where main's news meets the change (the same file,
+or one that imports what the other changed), and once at most. Counting all of `tests/` as one place kept a small merge
+out for 30 minutes: every recheck took 140 s and main moved during each. I tried the cases against a throwaway server
+whose hook moved main mid-push. `--first` went with the line.
+
+**Trips to the git server are most of a landing on a busy day.** With the load average at 264 each took 14 to 45 s, and
+a landing made about fifteen: 9 min 24 s for 90 s of checks. It now makes one to read main and one to push, per try.
+
+Assumption: two changes that don't meet this way seldom break together, and main's full run finds it when they do.
 
 Left open:
 - The parity record's line pointers. `land.ts` rewrites them (`parity-repoint`); a merged pull request or a plain push
   doesn't, so main's `gaps.test.ts` can go red after one. It did today, for A-300 and A-301.
 - githost's `scripts/turns.ts`, which nobody waits on any more.
 - `land.ts` merges main in, so its landings leave merge commits where a rebase wouldn't.
+
+## Every suite on main c90632e021 (2026-12-18): 12 of 16 parts green, in 12 minutes
+
+GitHub run 50429827232, then api/2 and gh again on d31608962e (50431634481). The 22 API reds of ff7d7622aa came down to
+5, none a fault in githost: two stale checks of protection, and three setups refused 429. With api/2 on a machine of its
+own, the test administrator passed its own 80 writes a minute while lifting everyone else. Behind those, three lists of
+MCP tools lacked the project tools. The rest: two h1s on the front page (fixed, b36fdf5719), 0.64 px there (kept until
+design-chief says), two small tap targets on /notifications (inbox-page), and a wiki comparison at 12 subrequests against
+our ceiling of 11 (wiki-pages raised it: each is needed).
+
+The full run now includes `config` and `clippy` (d71a00b483). Nothing had run either on main, and clippy was red on Linux.

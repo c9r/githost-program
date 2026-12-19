@@ -19,8 +19,10 @@
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
-// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again, and checks again, without
-//   the tests, only where main's news is in a package this change touches too.
+// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again. It checks again, without
+//   the tests, only where main's news meets this change: the same file, or one that imports what the other changed.
+//   That happens once at most. After it, a clean merge goes straight in, so a busy main can't keep a change out, and
+//   what two changes break together is found by main's full run.
 // - Once main holds it, the branch is deleted on githost: a branch is one change. One whose tip there isn't in
 //   what landed is kept, and said.
 //
@@ -314,14 +316,20 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
 /** githost's check of the change on HEAD against main. */
 const checked = (...flags: string[]): Promise<boolean> =>
   check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
-/** The parts of the tree a change is in: a package, a crate, or a folder at the top. */
-const parts = (range: string): Set<string> =>
-  new Set(
-    must("diff", "--name-only", range)
-      .split("\n")
-      .filter((f) => f !== "" && !/\.md$/.test(f))
-      .map((f) => /^(?:apps|packages|crates)\/[^/]+/.exec(f)?.[0] ?? f.split("/")[0] ?? f),
-  );
+/** The files a range changes, words aside. */
+const changed = (range: string): string[] =>
+  must("diff", "--name-only", "--no-renames", range).split("\n").filter((f) => f !== "" && !f.endsWith(".md"));
+/** Where main's news meets this change: a file both changed, or one of either's that imports what the other changed. A crate counts whole. */
+async function meets(ours: readonly string[], theirs: readonly string[]): Promise<string[]> {
+  const { importersOf } = (await import(join(process.cwd(), "scripts/bearing.ts"))) as {
+    importersOf: (root: string, files: readonly string[]) => string[];
+  };
+  const crates = (files: readonly string[]): string[] => files.flatMap((f) => /^crates\/[^/]+\//.exec(f)?.[0] ?? []);
+  const reach = (files: readonly string[]): Set<string> => new Set([...files, ...importersOf(process.cwd(), files)]);
+  const [a, b] = [reach(ours), reach(theirs)];
+  const [ac, bc] = [new Set(crates(ours)), new Set(crates(theirs))];
+  return [...new Set([...theirs.filter((f) => a.has(f)), ...ours.filter((f) => b.has(f)), ...[...ac].filter((c) => bc.has(c))])];
+}
 
 readMain();
 mergeMain();
@@ -335,6 +343,7 @@ if (quick.includes(false)) stop("A check failed; its log is named above.");
 for (const [i, command] of chosen.filter((c) => c !== "none").entries())
   if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
 
+let again = false;
 for (let i = 1; i <= TRIES; i++) {
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
@@ -361,11 +370,19 @@ for (let i = 1; i <= TRIES; i++) {
     await new Promise((done) => setTimeout(done, 15_000));
     continue;
   }
-  const ours = parts(`${before}...${mine}`);
-  const met = [...parts(`${before}..${main}`)].filter((p) => ours.has(p));
-  console.log(`land: main moved to ${main.slice(0, 9)}${met.length > 0 ? `, in ${met.join(", ")} too: checking again without the tests` : ", nowhere this change is"}`);
+  const ours = changed(`${before}...${mine}`);
+  const theirs = changed(`${before}..${main}`);
   mergeMain();
   if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
-  if (met.length > 0 && !(await checked("--no-tests"))) stop("With main's newest commits merged in, the check didn't pass; see above.");
+  // The graph is read once, from the merged tree.
+  const met = again ? [] : await meets(ours, theirs);
+  console.log(
+    `land: main moved to ${main.slice(0, 9)}, ` +
+      (again ? "and this was checked again already: pushing" : met.length === 0 ? "nowhere this change meets: pushing" : `and meets this change at ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""}: checking again without the tests`),
+  );
+  if (met.length > 0) {
+    again = true;
+    if (!(await checked("--no-tests"))) stop("With main's newest commits merged in, the check didn't pass; see above.");
+  }
 }
 stop(`Main moved through ${String(TRIES)} tries. Run this again.`);
