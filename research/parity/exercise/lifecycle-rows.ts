@@ -7,6 +7,9 @@ const N = process.env.NAME ?? `pf-life-${Math.floor(Date.now() / 1000) % 100000}
 const R = `ines/${N}`, lead = `${N}-lead`, rep = `${N}-report`, idle = `${N}-idle`;
 const L = `ines/${lead}`, P = `ines/${rep}`, I = `ines/${idle}`;
 let token = "", runner = "", kept = 0;
+// ONLY=30,18 runs just those rows' parts (setup and the cleanup always run).
+const only = process.env.ONLY?.split(",").map((x) => x.trim());
+const step = (what: string, f: () => Promise<void>) => (only === undefined || only.some((o) => what.startsWith(`${o}:`) || what.startsWith(`${o} `)) ? part(what, f) : Promise.resolve(say(`\n== ${what}: skipped`)));
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const run = async (method: string, path: string, body?: unknown) => {
@@ -54,7 +57,7 @@ await part("setup", async () => {
   check("the runner reports", (await report()).status < 300);
 });
 
-await part("8: an issue assigned to an agent with no session", async () => {
+await step("8: an issue assigned to an agent with no session", async () => {
   const i = await rest("ines", "POST", `/api/v3/repos/${R}/issues`, { title: "Tidy the field notes", assignees: [I] });
   say("  assigned:", i.status, i.json.assignees?.map((a: any) => a.login));
   let job: any = null;
@@ -67,7 +70,7 @@ await part("8: an issue assigned to an agent with no session", async () => {
   say("  timeline:", tl.json.map?.((e: any) => e.event), "reactions:", i.json.reactions?.total_count);
 });
 
-await part("30: a report's spend, whose reach is its maker's, on the issue its goal names", async () => {
+await step("30: a report's spend, whose reach is its maker's, on the issue its goal names", async () => {
   const s = await started("ines", P, { repo: R, number: kept });
   const u = await fetch(`${B}/api/v3/user/sessions/${s.session}/usage`, {
     method: "POST", headers: { authorization: `Bearer ${s.token}`, "content-type": "application/json" },
@@ -83,7 +86,7 @@ await part("30: a report's spend, whose reach is its maker's, on the issue its g
   check("the issue's page says what was spent on it", /\$\s?0?\.\d\d|\$\d/.test(shown), island === undefined ? "no island in the page" : shown.slice(0, 300));
 });
 
-await part("18: a lead funds its own report from the agent page's form", async () => {
+await step("18: a lead funds its own report from the agent page's form", async () => {
   const s = await started("ines", L, { text: "Look after the report" });
   const w = await fetch(`${B}/api/v3/user/sessions/${s.session}/web-session`, { method: "POST", headers: { authorization: `Bearer ${s.token}`, "content-type": "application/json" }, body: "{}" });
   const { url } = (await w.json()) as any;
@@ -109,7 +112,7 @@ await part("18: a lead funds its own report from the agent page's form", async (
   say("  the lead's:", short((await rest("ines", "GET", `/api/v3/users/${L}/budget`)).json, 300));
 });
 
-await part("2 and 4: codespaces", async () => {
+await step("2 and 4: codespaces", async () => {
   for (const p of ["/api/v3/user/codespaces", `/api/v3/repos/${R}/codespaces`, `/api/v3/repos/${R}/codespaces/machines`, `/api/v3/repos/${R}/codespaces/devcontainers`, "/api/v3/user/codespaces/secrets"]) { const r = await rest("ines", "GET", p); say("  GET", p, r.status, short(r.json, 160)); }
   const c = await page(`/agents/${L}/codespace`);
   say("  the codespace page:", c.status);
@@ -117,7 +120,7 @@ await part("2 and 4: codespaces", async () => {
   say("  opened on a computer:", o.status, short(await o.text(), 300));
 });
 
-await part("10: a comment through a named token", async () => {
+await step("10: a comment through a named token", async () => {
   const t = await rest("ines", "POST", "/api/v3/user/tokens", { name: "Field notes app", permissions: { issues: "write" }, repositories: [R] });
   const secret = t.json.token?.token ?? t.json.token ?? t.json.secret;
   say("  token:", t.status, t.status < 300 ? "" : short(t.json, 200));
@@ -129,7 +132,7 @@ await part("10: a comment through a named token", async () => {
   for (const s of ["field-notes-app", "githost"]) say("  GET /apps/" + s, (await rest("ines", "GET", `/api/v3/apps/${s}`)).status);
 });
 
-await part("11: GitHub's user status", async () => {
+await step("11: GitHub's user status", async () => {
   say("  read:", short(await gql("ines", "{ viewer { login status { message emoji } } }"), 300));
   say("  write:", short(await gql("ines", 'mutation { changeUserStatus(input: {message: "Away"}) { status { message } } }'), 300));
   const s = await rest(idle, "POST", "/api/v3/user/statuses", { text: `Reading ${R}#${kept}. I'm taking it that the notes are in English.` });
@@ -138,7 +141,7 @@ await part("11: GitHub's user status", async () => {
   say("  with an assuming list:", a.status, short(a.json, 200));
 });
 
-await part("13: an agent taken off a repository", async () => {
+await step("13: an agent taken off a repository", async () => {
   // First the report, whose only access is its maker's; then the maker.
   for (const gone of [P, L]) {
     const d = await rest("ines", "DELETE", `/api/v3/repos/${R}/collaborators/${gone}`);
