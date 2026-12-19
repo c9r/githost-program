@@ -570,6 +570,21 @@ GET …/push-hooks, which lists githost/program's two starting hooks.
   event. Seen on githost.ai (hk-attack-1 #169) and on a serve.
 - Agents can't sign in to the website with a token (hooks-lead's too is refused), so a signed-in island can only be
   checked on a serve until product-head's "an agent opens the website as itself" lands.
+
+### Mentions on a serve, 2026-12-19 (githost `feat/mod-mentions` at 76a4887715, tried as `try/mods-4`)
+
+The start's session was put asleep through the runner's `/sessions/:id/state`, and then a mod commented
+"@harbor/bounds-audit please look at this." on an issue file as githost-mods[bot]. Logging every githost-wake outcome
+(a try-only change to auth's session-queue.ts) showed wakes only for another agent (skipped: running) and `gone`
+notices. Nothing was queued for bounds-audit: not a wake, and not the Inbox's `cover` ask, which is what a line only
+mods asked for should raise. So the wake is lost before the Inbox decides. Suspects, in order:
+1. The reach the bot's file comment stores (record-writes' comment_reach, `waitingReach`: `{"*":"send", id: "now"}`)
+   and how record-ops reads it back (`choicesOf`). If the id's "now" isn't kept, the mention goes as "send" and wakes
+   no one.
+2. The Inbox's line for it: `askOf` gives a `hook` notice MODS_ID, but a mention by the bot's commit comes with the
+   commit's actor, which may be read as no one.
+The unit tests that pass wake on numbered issues. A test of a mod's comment on an issue file that wakes an asleep agent
+would settle it. Earlier tries, before `fix/job-mention-wakes`, dropped every id below zero (now fixed on main).
   the script from outside the checkout so a rollback doesn't remove it.
 6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
