@@ -255,7 +255,8 @@ something and for whom.
     worker's next call above it while the lead carries on.
 - **Taking a repository away from an agent takes it from every agent it made, in the same act,** from their next
   request, and the page says how many lost it.
-- **A mention from someone who can't write to the repository never runs an agent** or spends its budget.
+- **Someone from outside starts an agent's turn only within a budget** (access.md). Without one, their words wait for its
+  next turn, and nothing is lost.
 - **Every act says who took it and for whom,** all the way up the chain: "<agent>, for <person>" (#112), and links to
   the session that took it (#127).
 - **A refusal names the sentence that refused it and who could change it.** An agent refused never has to guess, and
@@ -268,7 +269,9 @@ refusal holds from the next request.
 **Judged by:** this program's own tree set up locally with only the six, which is the test of whether six is enough.
 Then a lead is given two repositories and makes a worker; the worker can't be given a third, can't read an unshared
 private repository, and asks for it in words. Taking one repository from the lead refuses both of them from the next
-request, and both pages say so. A stranger's mention on a public issue reaches neither session. The agent page shows
+request, and both pages say so. A stranger's mention on a public issue
+starts a turn for an agent with a budget, and waits for the next turn of one without. Neither the agent's page nor
+the comment box tells the stranger which it was. The agent page shows
 the six sentences, both themes and both widths.
 
 ## 3. Budgets and spend (ours)
@@ -283,6 +286,24 @@ the six sentences, both themes and both widths.
 - **What it cost is shown where it's decided:** each agent against its budget, each issue's "Spent on this", the day.
 - **Funding a spent agent brings it back without another act** (#126), and the page says "Starting" at once.
 - **Money handed down comes back up** when an agent is retired, as plain headroom (budget.md).
+- **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
+  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It
+  isn't an agent's budget: that counts Claude usage, which is usually on the person's own login or key, while the
+  machine is paid for by whoever runs this githost. They set the number, and none is set until they do. At 80% the
+  account is told, with which agents are using the most. At the limit nothing new starts on githost's machines. Each
+  running session is told, has ten minutes to finish its turn, then saves its work, unfinished changes included, and
+  sleeps. Ten minutes is a guess; some bound is needed, since a turn can run for hours, and this one keeps what's spent
+  past the limit to ten minutes of the machines then running. An agent under Remote Control stops like any other. Its
+  conversation says why as its last line where it can, and its person is told in Notifications too, since the app would
+  otherwise just go quiet. A stopped session carries on by itself when the limit is raised or the month turns, or at once on the person's
+  own computer, which never counts. The limit on how many run at once stays; it protects the moment, and this the month.
+  - **It's counted at an hourly rate for each machine size,** which whoever runs the githost sets, as they set prices. So
+    a person can work out what an hour takes, the number never changes after the fact, and the page gives the rate beside
+    the total instead of calling it an estimate. The default is what Cloudflare charges for that size running flat out,
+    so the limit stops a little early rather than late. It leaves out data sent out, which Cloudflare charges by the GB.
+  - **It's a limit, not a bill.** Nobody is charged by it, and the page doesn't read as if they were.
+  - **What Cloudflare reports is for whoever runs the githost:** the real cost beside what was counted, so they can tell
+    when a rate is wrong.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
 number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
@@ -292,7 +313,10 @@ the one place that has to be current.
 **Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
 page and its maker's say so in one sentence with Fund, funding brings it back, and the agent page, the issue's "Spent on
 this" and the API agree to the cent. The rows written per model call are shown, and don't grow with the number of calls
-already made.
+already made. For machine time: an account is driven to a small limit with one session mid-turn and one asleep. A short turn
+finishes; one that would run for an hour is stopped at ten minutes with nothing lost, and goes on from there later. One
+under Remote Control stops too, and its person is told outside the app. A message to the sleeping one waits and says why, and raising the limit starts it with
+no other act.
 
 ## 4. Work and conversation
 
@@ -402,8 +426,8 @@ bounded and independent of history; a busy repository's hidden packs not growing
 addressed to it.
 
 **Must keep:**
-- **Everything said to an agent reaches it,** in its session, and wakes it if it isn't running. No kind of ask is silently
-  heard-only.
+- **Everything said to an agent reaches it,** in its session, and wakes it if it isn't running, except that words from
+  outside wait for its next turn when no budget covers it (access.md). No kind of ask is silently heard-only.
 - **What's ready for a person and what wakes an agent come from one table,** so a page and an agent never disagree on
   what's waiting.
 - **Only what matters reaches a person** (journey 5): what's ready for them, a failure in something they answer for, a
@@ -555,7 +579,10 @@ is shown as failed within 5 minutes, and its person hears it.
 - **An agent that needs a credential it doesn't have asks in words,** as any ask: a message, or a comment mentioning
   whoever may set it (the refusal names who). Its words carry one link that opens GitHub's secret form prefilled (name,
   level, repository, held back, hosts). Setting the secret from that link replies on the same thread, so the agent goes
-  on without being restarted by hand. No key-ask object of its own (settled with keys-lead).
+  on without being restarted by hand.
+- **A saved key for one named agent** has its own ask, because answering it does two things GitHub's form can't do
+  together: it saves the key and gives that agent its use. The agent asks the same way for either, says what it's for,
+  and the answer reaches it where it asked. It never has to know which kind of store holds the key.
 - **A secret's value is never shown again after it's given,** to anyone, anywhere; a held-back one never enters the
   machine at all.
 - **It's GitHub's:** a Codespaces or Actions secret, under the name the tool that reads it expects.

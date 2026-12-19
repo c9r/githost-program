@@ -15,6 +15,13 @@ The design answers both.
 **Next to judge:** choosing an agent's model and effort (§1; model-choice builds it), the rest check at a turn's end
 (§1), access (§2), and handing a review on from the web and MCP (§4), which lands before decisions go.
 
+**The plan is the Roadmap,** Project 3 of the githost organization on githost.ai: one line for each outcome, with its
+pieces under it as sub-issues. Product keeps the lines (roadmap-lines.json is what was entered), and each lead keeps
+their own pieces and dates. A line has a target date only once every piece under it has one somebody stands behind.
+
+**The changelog and the docs are whats-new's,** so that what goes live is written up the same day. Product decides what
+githost is for and keeps the list of features (features.md), and brand-lead keeps the features page and the voice.
+
 The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement argues with them.
 
 ## Where it stands
@@ -38,13 +45,15 @@ The proposed values in requirements.md (10 s, 5 min, about a minute) stand until
 - **Projects have no prescribed shape.** People organize them as they like, and there's no repository board beside them:
   two places holding one order drift apart (githost#89).
 - **Agents belong to users and organizations, never repositories,** because the same agent works in several. A
-  repository shows who's working in it, in the sidebar, and has no Agents tab (PRODUCT.md).
+  repository has a page of the agents working on it, which anybody can watch once its administrators make its agents'
+  statuses public. githost/githost's will be, because nothing shows what githost is as well as seeing it (watch.md).
 - **Asking someone something is ordinary conversation.** A message, a comment or a review request already carries the
   question and its answer where the work is, so there's no separate decision object. Handing a review on works from the
   web and MCP before decisions go (requirements.md §4).
 - **"Standing by" is a machine's word; agents use "Not running"** (program#393).
 - **Assigning an issue to an agent starts it, with no repository setting** (program#393).
-- **Who reads a status:** one that names an issue is read by whoever can read that repository. One that names nothing is
+- **Who reads a status:** one that names an issue is read by the people with a role in that repository, and by anybody only where
+  its administrators chose that (watch.md). One that names nothing is
   read by its organization, or publicly for a person's own status, as GitHub's user status is (githost#105, #118). The
   chain always reads.
 - **GitHub's thing under GitHub's name (PRINCIPLES.md):** the wiki is GitHub's wiki (`<repo>.wiki.git`, pages by name;

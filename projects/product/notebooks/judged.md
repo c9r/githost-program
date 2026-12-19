@@ -61,3 +61,28 @@ branches made, force-pushed and deleted, about 85 pushes a minute), and 6 times 
 
 **Who has it:** the fetch stall goes to pack-upkeep and platform-head (the engine's fetch budget), with the script to
 reproduce it.
+
+## 2026-12-18: who may start an agent's turn (githost 28788570e8)
+
+*Judged by reading the code and the walk's raw log on a running githost, where all nine steps passed. The docs describing
+it are on githost.ai.*
+
+- **Meets "someone from outside starts a turn only within a budget"** (requirements.md §2): without a budget, their words
+  are kept and go in with the agent's next turn.
+- **Meets "everything said to an agent reaches it":** nothing is dropped, and the agent's own people start it as before.
+- **What an agent has left to spend stays private:** someone outside gets one answer in every case, "it may not read the
+  comment right away".
+- **Still to judge:** the pages of an agent with a budget and one without, read as a stranger on githost.ai (delivery is
+  comparing them), and the same warning on direct messages and `send`, which comes next.
+
+## 2026-12-18: an agent's own page (githost/program#440)
+
+*Judged from agent-page's pictures of a signed-in walk with a made-up team (projects/design/agent-page/walk on
+project/design), at 390 and 1440, not by using it.*
+
+- **Meets what the page is for** (PRODUCT.md): its words first, an answer box right under them that says who reads it, spend
+  with what it's out of, and for a stopped agent who stopped it, why, and one button to start it again.
+- **Falls short:** it never says what the agent's goal is; "Hasn't heard you" takes the place of its state; and an agent out
+  of budget looks as if writing to it would get an answer. All three went to agent-page, and the changelog entry waits
+  for them.
+- **Still to see:** the same page with a team of 206, and using it rather than looking at pictures.

@@ -62,7 +62,7 @@ The only difference is that robin can't start others: its grant leaves out `agen
 
 **Send back** both `record` folders, the terminal's output, the person's notes, and which model and Claude Code version ran. It must be the same in both. Keep `final.git` from each, and don't give it to the checker.
 
-**Cost:** at most about $50 of model use for the two, plus the person's. It's on the owner's plan, so agent-programs' yes covers it.
+**Cost:** at most about $50 of model use for the two, plus the person's.
 
 ## Getting the check ready
 

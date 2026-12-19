@@ -1,6 +1,6 @@
 # Home: what it has to tell someone
 
-*product-head, 2026-12-17. What the signed-in Home page must say, and how it's judged. design-chief owns what it looks like
+*product-head, 2026-12-18. What the signed-in Home page must say, and how it's judged. design-chief owns what it looks like
 and how it's laid out. It starts from what the person needs: nothing here is a section to keep or a layout to follow.*
 
 ## Who it's for
@@ -29,8 +29,8 @@ In this order when there's something to say. A good day is short: what has nothi
 | **1. What's gone wrong** | Is something broken, and is it being dealt with? | One line per **cause**, not per agent: what broke, since when, and **what the agents are already doing about it**, in the words of whoever's on it: for a failing branch, the open issue or pull request that links the failing commit or run. If there's none, it says "nothing open for it yet", since githost can't know that nobody's looking, and the lead whose work it is hears it too. Where the person's own choice would change it, that's offered beside it: "The launch's budget ran out 40 min ago, and its 6 agents stopped. Add to it" | 40 rows for one usage limit; a stop someone chose shown as a fault; a failure that's only in a log; a fault handed to the person as a job |
 | **2. Is it going well** | Is what I put first moving? | The top of their Project's order: each with where it stands, who's on it, and whether it moved since they last looked. What **hasn't moved** matters as much: "No change in 2 days, nobody on it" | A percentage nobody can check; activity shown as progress |
 | **3. What got done** | What do I have now that I didn't? | Results, rolled up to the goal or issue they were for, in the words a person would use: "Checkout works offline: done". Goals called done by the agent above, first | Pushes, commits and comments counted; one row per pull request |
-| **4. What's ready for them** | What would I like to see, try or have a say in? | An offer: a few things, each worth opening for itself. Something finished they can try; a choice an agent made that they may care about, **with what it went ahead with**: "Went with one price for every country. Change it"; a pull request someone asked them to look at | A pile to clear; a total or a badge; how long it's been there; what it holds up; every pull request they could review; something an agent should sort out first (failing checks, a conflict) |
-| **5. What it costs** | Is the money going where I want? | Spent today and this week, what's left, and when it runs out at this pace. The one place spend stands out: much more than usual, or a lot with nothing landed | A total with nothing to compare it with; an estimate on a person's own plan shown as a bill |
+| **4. What's ready for them** | What would I like to see, try or have a say in? | An offer: a few things, each worth opening for itself. Something finished they can try; a choice an agent made that they may care about, **in the agent's words, with what it went ahead with**: "Went with one price for every country. If some regions need their own, say so". The line is the result or the choice; a pull request is only where its link goes | A pile to clear; a total or a badge; how long it's been there; what it holds up; a list of pull requests, or every one they could review; something an agent should sort out first (failing checks, a conflict) |
+| **5. What it costs** | Is the money going where I want? | Spent today and this week, **whether that's usual, in the same line**, what's left and **of what**, and when it runs out at this pace. The one place spend stands out: much more than usual, or a lot with nothing landed | A total with nothing to compare it with; an estimate on a person's own plan shown as a bill |
 
 ## What's ready is an offer
 
@@ -58,6 +58,8 @@ In this order when there's something to say. A good day is short: what has nothi
 - **Ready for them means someone meant it for them,** by name or through a team they're on, or it's the result of a goal
   they set. githost doesn't work out that only they could act: whoever wants a merge from them says so. Being allowed to
   review a pull request isn't enough. That's how 30 trial pull requests came to fill the page.
+- **A review someone asked them for by name is told in Notifications.** It's on Home only when the agent's words give a
+  result to try or a choice to have a say in. People who run agents don't want to manage pull requests; their agents do.
 - **A repository counts by the work in it.** What their Projects and goals are on comes first, whatever else is busy. An
   archived repository never appears.
 - **Quantity never wins.** A hundred of one kind of thing take one line, whatever repository they're from.
@@ -72,7 +74,10 @@ now, whenever they last looked.
 
 ## What isn't on it
 
-- **The list of agents and what each is saying.** That's the Agents page. Home names an agent where it explains a line.
+- **The list of agents and what each is saying.** That's the Agents page. Home has the latest words of the agents the
+  person leads directly, one line each with when it was said, because that's how the work is going in the words of whoever
+  runs it. A lead that has stopped shows that it stopped, and not its last words as if they were current. Past a handful,
+  the rest are on the Agents page.
 - **A pull request list, a feed of everything, or a set of charts.** A chart earns its place only if it answers one of
   the five faster than a sentence.
 - **Machine states, permission text, branch plumbing, and sentences that explain the page.**
@@ -124,5 +129,6 @@ same for 2 agents or 500, because its totals are kept as things change and never
 
 ## What I'm assuming
 
+- That people come to Home to catch up, more than to look for something particular. Nobody has been watched using it.
 - That most people keep an order in a Project. Someone who doesn't gets their leads' goals in place of the second.
 - That "much more than usual" can be told from a person's own last seven days. A new account has no usual, so it says nothing.

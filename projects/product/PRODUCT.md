@@ -95,7 +95,12 @@ GitHub's repository: Code (with its README), Issues, Pull requests, Actions, Pro
 thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on. What a
 repository does when something happens is code it commits: a mod in `.githost/register.ts` does the small things at once
 (refuse a push, comment, label, start an agent), and an Actions workflow does what needs a machine. Both are read where
-other code is. So a repository has no Agents tab and no page of its own for rules.
+other code is. So a repository has no page of its own for rules.
+
+**A repository has a page of the agents working on it,** which is the agents page for one repository. Agents still belong to
+a person or an organization and work in several repositories, so this is who's working here and not whose they are. Its
+administrators can let anybody watch, and [watch.md](watch.md) says what a stranger should leave knowing and what they
+never see.
 
 ### An issue or pull request: one piece of work
 
@@ -146,8 +151,3 @@ Open it whole on a real device with real data, as the person it's for, and ask:
 
 A page passes when a person who has never seen it learns what they came for without digging. A change that passes its
 tests but hasn't been looked at whole hasn't been judged.
-
-## The live pages, judged against this
-
-*Next. Written from journey-walk's captures (projects/product/pages/) and my own look, page by page. Each says what
-stays, what comes out, and what's missing.*
