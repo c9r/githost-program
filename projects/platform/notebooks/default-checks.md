@@ -35,6 +35,8 @@ push that turns the branch reads 216 and writes 91, the whole push and 50 links 
   with `INDEXED BY`, because SQLite preferred the primary key.
 - **A wiki is a repository object too**, and its owner's Tenant doesn't list it. The first save of one
   would have sent a value there, so a wiki keeps none (`tipMoved`, `recordChecks`).
+- **Passing needs one check that succeeded.** The `overlaps` check is always `neutral`, so counting neutral as
+  passing would have turned every branch green that had nothing else.
 
 ## Repositories from before this
 `directory/12` starts the Tenant's one-time pass again (`directory-archived-ops.ts`), which asks each
