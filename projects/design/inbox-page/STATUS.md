@@ -1,8 +1,8 @@
 # inbox-page: Notifications (J5), parity row #21
 
 *2026-12-18.* On githost main since 77c435aeb0, with the rest of design's merged branches. **Nobody has used it on a
-running githost yet**, so row #21 isn't done. Two follow-ups are on branches: New message
-(`feat/new-message-agent-box`) and failed reads (`fix/failed-read-says-so`).
+running githost yet**, so row #21 isn't done. Three follow-ups are together on `fix/failed-read-says-so`, checked and not
+landed: New message, failed reads, and Ready for you read separately.
 
 ## What it does
 
@@ -27,16 +27,24 @@ running githost yet**, so row #21 isn't done. Two follow-ups are on branches: Ne
    `proposal/home-feed/1`, so either can land first. It's used on the agent page. Notifications says when the
    reader's access holds some back, and no longer says "You're caught up" when a page held only hidden threads and
    older ones remain.
+6. **What's ready is read separately** (same branch). Threads come newest first, 50 to a page, and Ready for you was
+   picked out of that page, so a review request fell off it once 50 newer threads arrived. The Inbox's list takes
+   `ready` (READY_FOR_YOU and the account's notices, messages aside) and the first page reads it as well. No number
+   beside the heading, since it's an offer and not a backlog; past 50, "More that's ready for you" opens the rest. The
+   page's subrequest ceiling goes from 10 to 14.
 
 ## Checked, and not
 
 - On main: every change of this work is there after the merge, compared line by line. Types, the Astro check, the parity
   rows and `merge-queue.test.ts` (retire's hand-back) pass.
-- New message: types, the Astro check, lint and the parity rows pass. `pnpm test:web` on it failed three checks, none
-  naming Notifications: the reviewers sidebar (pull 8), deleting a Project (`/pt-tools`), and the subrequest check's
-  list of unrequested pages (`users/[user]/projects/[n]/copy.astro`). Whether main fails them too isn't checked.
-- Failed reads: nothing has been run on it, not even the types. The agent page's two lines have a test; the two new
-  Notifications lines have none, because the mock's Inbox never holds anything back or has a second page.
+- `fix/failed-read-says-so`, merged with main: `land.ts` passed its scans, types, lint, format and parity rows, and then
+  the Inbox domain, rest notifications, and Notifications and agent page tests. It was stopped in the landing line to
+  free the disk, so run `land.ts --tests` again.
+- No page test covers "More that's ready for you", the held-back line or the "older ones are on the next page" line:
+  the mock's Inbox has one short page and holds nothing back. The Inbox's `ready` filter has a domain test.
+- The full web suite hasn't run on these follow-ups. On New message alone it failed three checks, none naming
+  Notifications; main has since fixed one (deleting a Project), and the other two (the reviewers sidebar on pull 8, the
+  unrequested `copy.astro`) aren't checked against main.
 - Not yet: any of it in a browser. The unit test's mock has few threads, so expect the look to turn things up.
 
 ## Decided, and why
@@ -54,7 +62,8 @@ running githost yet**, so row #21 isn't done. Two follow-ups are on branches: Ne
 
 ## Next
 
-- Run the checks on both follow-ups, then land them.
+- Land `fix/failed-read-says-so`, then delete it and `feat/new-message-agent-box`, which it contains.
+- On the demo, judge whether Ready for you reads as a queue to work through; it shouldn't.
 - Use the page on the demo, fix what's wrong, then send parity-audit row #21 with the SHA and shots.
 - `notifications/[id].astro`: "<person> via <token name>" through `Who` once `platform/parity-10` is on main.
 - The decision line leaves `lib/ready.ts` once `platform/decisions-out` is on main.
