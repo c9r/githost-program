@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Mods: a repository's own code runs on githost when something happens there
 
