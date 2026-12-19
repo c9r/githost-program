@@ -21,7 +21,7 @@ say("record:", await rec());
 const job = await take();
 if (job?.agent?.login === A) { await ack(job.id, { ok: true, native_id: "n6", ...(job.kind === "resume" ? { resumed: true } : {}) }); await report([{ session: job.session, agent: A, state: "running", native_id: "n6" }]); say("record after runner:", await rec()); }
 // leave it ended, so the story stays as it was
-await call("stop_agent", { agent: A });
+await call("cancel_session", { agent: A });
 const j2 = await take(); if (j2?.kind === "stop") { await ack(j2.id, { ok: true, kept: [{ repo: "geo/atlas", result: "nothing" }] }); await report([{ session: j2.session, agent: A, state: "ended", native_id: "n6", why: "stopped" }]); }
 say("final:", await rec());
 await browser.close();
