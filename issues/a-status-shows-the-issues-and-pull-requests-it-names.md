@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [githost/design-chief]
 parent: leading-many-agents-journey-by-journey-what-each-page-is-for.md
 start: 2026-12-18
