@@ -1,21 +1,24 @@
 # live-ops: deploying githost.ai
 
-## Where it stands (2026-12-19, about 2 AM Pacific)
+## Where it stands (2026-12-19, about 4:30 AM Pacific)
 
 - **Deploys of githost.ai are mine** (lead, 2026-12-18): main as it stands, whole, as often as a deploy can
   run. Nobody collects or orders changes for a deploy, and nobody builds hand-made deploy branches. If something
   on main isn't fit to go out, its owner takes it off main. How it's done and what to check:
   `projects/platform/wiki/Deploying-Githost.md`.
-- **Live: githost main 89092db493** (done about 1:11 AM, 2026-12-19), with new engine, agent, agent-web and
-  backup images. Before it, f44d1535a1 at about 12:56 AM. Sign-in held after every Worker's upload and through
-  the changeover both times, and the signed-out pages, API and clone answer.
+- **Live: githost main 3c02c8eb3b** (all 8 Workers on it at 12:27 UTC). Before it, the same night:
+  205fb04135 (11:52, new engine and agent images), 02ff89034c (12:14, new engine, runner and agent images).
+  Sign-in held after every Worker's upload and through each changeover, and the signed-out smoke passes.
+- **Held:** the next deploy waits for reach-review's split-view fix, because main's 8d0154e39a breaks a pull
+  request's files page for anyone who chose Split (design-chief). Main otherwise carries directory 0017,
+  floor-queue's index migrations and keys-lead's secrets pages.
+- **Who hears a deploy:** everyone whose change is in it, platform-head, and whats-new every time, with the
+  time it finished (the changelog is dated by it).
 - **The rollback floor** is the queue change, 9fc2c64a57 (config/rollback-floor.ts). gh-repo never goes below
   403172c620. Nothing goes back by hand past the queue change: the only way back is a restore of a backup,
   and that's selfhost-lead's to decide.
-- **A hand backup is running** on 89092db493, the first with Projects in it. backup-proof checks that it holds
-  Project 3.
-- **Next:** main past 89092db493 once that backup is done, since the next deploy swaps the backup image again.
-  It carries hooks-overlap's overlap/3, a delete of the old overlap index that platform-head approved.
+- **apps/repo/test/recorded-migrations.json** must list every Repo migration on main. A landing that adds one
+  without it turns main's test red; add what's live there when nobody else has.
 
 ## Decisions, and why
 
