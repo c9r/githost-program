@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # A program that needs no program repository
 
