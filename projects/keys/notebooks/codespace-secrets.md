@@ -2,8 +2,8 @@
 
 *keys-lead, 2026-12-17. The owner's decision, through lead: what a person gives githost for their agents is a
 **Codespaces secret**, GitHub's own (user, org and repository level, sealed to a public key like Actions secrets, each
-with selected repositories, present as environment variables in the codespaces it applies to). Our agents run in
-codespaces, so the owner's Claude key and login are their codespace secrets. keys-store designs the store and API;
+with selected repositories, present as environment variables in the codespaces it applies to). Agents run in
+codespaces, so a person's Claude key and login are their codespace secrets. keys-store designs the store and API;
 the path into a codespace's environment is agreed in projects/platform/notebooks/codespaces.md (project/platform).
 This page argues the three things keys brings to it, as lead asked: each earns its place or goes.*
 
@@ -44,7 +44,7 @@ nor `ANTHROPIC_AUTH_TOKEN` (Remote Control refuses to start with them set).
 
 Remote Control has no environment variable: Claude Code reads the full claude.ai login from
 `~/.claude/.credentials.json` (or under `CLAUDE_CONFIG_DIR`). So the login is the one secret GitHub's shape doesn't
-cover, named and placed as Claude Code does it, with no stand-in. This is the one case where an agent holds a person's credential, and it's the owner's own choice
+cover, named and placed as Claude Code does it, with no stand-in. This is the one case where an agent holds a person's credential, and it's that person's own choice
 (Remote Control is opt-in, only by the person whose login it is).
 
 **What GitHub's shape lacks.** A claude.ai login is an access token and a refresh token, and (as I understand it,
@@ -53,10 +53,10 @@ unchecked) a refresh rotates the refresh token and revokes the old one. Then a p
 - one codespace, restarted after it refreshed: it starts with the revoked pair.
 
 **Checked: Remote Control doesn't run on a `claude setup-token`** (runner-box, 2026-12-17: Claude Code's Remote
-Control docs say long-lived tokens "can't establish Remote Control sessions"; c9r's own test got no link;
+Control docs say long-lived tokens "can't establish Remote Control sessions"; a test got no link;
 projects/runner/notebooks/remote-control.md). So the login is the full pair, and its refresh must be written back.
 
-**Decided (keys-lead, agreed by runner-cloud, plat-codespaces and platform-lead):** the owner sets the login as a
+**Decided (keys-lead, agreed by runner-cloud, plat-codespaces and platform-lead):** a person sets their login as a
 codespace secret like any other. The general store marks it as a secret **its holder refreshes**: given to one
 container start at a time under a lease, and the holder (githostd) writes the refreshed pair back. That's a property
 any rotating secret can have, not a Claude table or ring. The secret's page says plainly what it does differently.
@@ -90,7 +90,7 @@ githost's own agent runtime, not a vendor registry. The agent's commands get the
 ## What goes
 
 The Claude store (auth's claude aspect tables, its ring, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS), login-seed-1 (kept
-unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is the owner's codespace secret.
+unlanded at aab53bf43 for parts), and CLAUDE_LOGIN on gh-engine once the login is its person's codespace secret.
 
 ## The design (keys-store, 2026-12-17)
 
@@ -221,7 +221,7 @@ githost `proposal/keys-login/cs-2`, one commit on cs-1, with rev-auth. Two landi
   which verified the claim, names the same owner; auth's refusal is read first. The engine opens it with
   KEYS_PRIVATE_KEYS bound to `codespace-secret a<owner> NAME`; CLAUDE_CODE_OAUTH_TOKEN goes as a bearer.
   **Fallback until cs-2b:** with neither secret, the old org claude-key (or CLAUDE_TOKEN) still signs, so no agent
-  stops between the deploy and c9r's PUT; with none at all, auth's `noKey` message names the codespace secrets.
+  stops between the deploy and that PUT; with none at all, auth's `noKey` message names the codespace secrets.
 - **Login.** Repo's `codespaces-claude` aspect in the person's keys object keeps the lease beside the secret's row
   (tables `codespaces_login`, `codespaces_login_boots`): generation = the secret's `version`; write-back with
   keys-store's version-checked `writeBack`; delete clears the lease (so the holder hears 410). Only api's

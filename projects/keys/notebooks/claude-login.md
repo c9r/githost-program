@@ -1,7 +1,7 @@
 # The Claude login store (keys-store, 2026-12-17)
 
 What it's for, and the whole of the agreed shape: projects/runner/notebooks/remote-control.md on project/runner, top
-section. In brief: an agent the owner opts in to Remote Control has to hold the owner's real claude.ai OAuth login
+section. In brief: an agent a person opts in to Remote Control has to hold that person's real claude.ai OAuth login
 (`claudeAiOauth`: access token, refresh token, `expiresAt`) in its container, because Remote Control won't go through
 the door. This store keeps that login and hands it to the one container allowed to hold it. runner-box builds
 githostd's side, runner-kit the owner-only `remote_control` flag, and runner-cloud leads.
@@ -27,11 +27,11 @@ and `setAt`). What the build added or changed:
   (`remote-control-person-only`). The login is given only when `remoteControlBy === setBy`, and the link shows only
   to `remoteControlBy`. With no CLAUDE_LOGIN_PERSON, the toggle has no one person to check against. This is told to
   rev-auth.
-- **Deploy.** Migration claude 0004 drops any login already kept, so a live RC session gets `gone`. The owner pastes
-  the sign-in once after the deploy and restarts RC sessions. Only then does sh-cfdeploy delete CLAUDE_TOKEN and
+- **Deploy.** Migration claude 0004 drops any login already kept, so a live RC session gets `gone`. Whoever
+  set the sign-in sets it once more after the deploy and restarts RC sessions. Only then does sh-cfdeploy delete CLAUDE_TOKEN and
   CLAUDE_LOGIN on gh-engine and CLAUDE_TOKEN on run-engine.
 
-The owner's ask, through lead and keys-lead, is first priority for keys. Rotating the owner's Claude account today
+The ask, through lead and keys-lead, is first priority for keys. Rotating the Claude credentials agents run on today
 means a `claude setup-token` pasted as the org's Claude key (or `CLAUDE_TOKEN`), plus `wrangler secret put CLAUDE_LOGIN`,
 plus stopping and starting every Remote Control session. It should be one step on githost.ai: paste the new token
 and the new login in one place, and every session picks them up, a live Remote Control session included, with no renew.
@@ -148,9 +148,8 @@ as a login, or a login as a key.
 ### 2. Whose account: the one the deployment names
 
 The seed is an operator secret, like `CLAUDE_TOKEN`, so it's paired the same way. The engine has the secret
-`CLAUDE_LOGIN` and the var `CLAUDE_LOGIN_ACCOUNT`, which is the id of the account whose agents may hold it (githost,
-the org that owns the program's agents). The login is the owner's (c9r's). What makes using it the owner's choice is
-the opt-in, which only the owner can set (runner-kit). The store's own rule is narrower: only a container whose
+`CLAUDE_LOGIN` and the var `CLAUDE_LOGIN_ACCOUNT`, which is the id of the account whose agents may hold it.
+What makes using a login its person's choice is the opt-in, which only that person can set (runner-kit). The store's own rule is narrower: only a container whose
 agent belongs to `CLAUDE_LOGIN_ACCOUNT` and is opted in.
 
 ### 3. Seeding, and knowing a newer `CLAUDE_LOGIN`: by digest
@@ -160,11 +159,11 @@ the SHA-256 of the `CLAUDE_LOGIN` text it was seeded from. On every `GET`, the e
 `seedBox` (the secret's `claudeAiOauth`, sealed) along with the request. auth, in the same call:
 
 - with no row, or `seed` different from the row's, replaces `box` and `expiresAt` with the seed's and sets `seed`.
-  The secret changed, so the owner re-seeded.
+  The secret changed, so the operator re-seeded.
 - otherwise it keeps the row, which is the refreshed, live pair.
 
 So seeding takes no extra call, and setting a new `CLAUDE_LOGIN` and deploying is all a re-seed takes. That's also how
-the owner recovers after a restore, or after a revoked login. A SHA-256 of a JSON holding two high-entropy OAuth
+the operator recovers after a restore, or after a revoked login. A SHA-256 of a JSON holding two high-entropy OAuth
 tokens says nothing about them.
 
 ### 4. The lease: one holder, renewed while the session lives
@@ -218,7 +217,7 @@ The engine checks a PUT's body: it must be `claudeAiOauth` with string `accessTo
   plan, rate, identities, grant, tree; `admin-account-backup.ts`), and none of them reads the claude aspect, which is
   why the Claude key isn't backed up either. A test names `ClaudeLogin` and checks that no export or backup read
   returns it. It's sealed besides, so a mistake there leaks nothing usable. After a restore the row is gone, and the
-  next `GET` seeds again from `CLAUDE_LOGIN`. If that's older than the last refresh, it's stale, and the owner
+  next `GET` seeds again from `CLAUDE_LOGIN`. If that's older than the last refresh, it's stale, and the operator
   re-seeds.
 - `GET /claude-key` and every other route of the aspect never mention it. No page shows it.
 
@@ -266,18 +265,18 @@ Built on `proposal/keys-store/login-1`. Where this differs from the design above
   which `startContainer` calls once per start for all hosts, and never for a container already running. So a
   rebuilt ContainerDomain (deploy, eviction) keeps the running start's boot. Tested in container-start.test.ts.
 - **Only the login's person may turn Remote Control on.** Without this, any owner of the org could put an agent on
-  the owner's personal login. The single source is auth's var `CLAUDE_LOGIN_PERSON`, the person account whose
+  someone else's personal login. The single source is auth's var `CLAUDE_LOGIN_PERSON`, the person account whose
   claude.ai login `CLAUDE_LOGIN` is. The seed can't carry it, since no person is recorded with an engine secret.
   runner-kit's set-on check requires that person. `/session/ends` carries `remoteControlBy`, and `standing` requires
   it to equal `CLAUDE_LOGIN_PERSON`. Unset or empty refuses everywhere. A change of person refuses every old flag.
 - The door's wire is #56's: GET `{claudeAiOauth, generation}`, PUT 204 kept / 200 `{kept: false}` / 409 lost,
   lease 204 / 409 / 404, DELETE 204. The engine sets `GITHOST_LOGIN_DOOR=http://login.internal` in agent containers.
 
-### For the runbook (c9r and runner-cloud)
+### For the runbook (the operator and runner-cloud)
 
 - Seeding: set the engine secret `CLAUDE_LOGIN` (`.credentials.json`'s JSON), the vars `CLAUDE_LOGIN_ACCOUNT` (the
-  agents' owner, githost) on auth and the engine, and `CLAUDE_LOGIN_PERSON` (c9r's account id) on auth. Then turn
-  Remote Control on for the agent, as c9r.
+  agents' owner) on auth and the engine, and `CLAUDE_LOGIN_PERSON` (the account id of the person whose login it is) on auth.
+  Then that person turns Remote Control on for the agent.
 - **A re-seed isn't given to a start that already took the login.** After setting a new `CLAUDE_LOGIN`, the
   holder's container needs a fresh start to pick it up. Its githostd hears `lost` at its next renew or PUT.
 - **During a rollout, two engine versions with different `CLAUDE_LOGIN` digests flip the generation** on each
@@ -286,11 +285,11 @@ Built on `proposal/keys-store/login-1`. Where this differs from the design above
 - A githostd restarted in the same container gets 404 (once per boot). Claude Code still has the file, so githostd
   mustn't treat that as fatal (platform-lead).
 
-### Known limit, said plainly: a PUT isn't tied to the owner's account
+### Known limit, said plainly: a PUT isn't tied to the seeded account
 
 The holder can PUT any well-formed pair with a later `expiresAt`. Something in the container that reaches the route
-could replace the owner's live chain with another claude.ai account, or with a dead pair. The owner's working login
-is lost then (they re-seed), and with another account, the next session runs under it. Today the network filter
+could replace the live chain with another claude.ai account, or with a dead pair. The working login
+is lost then (its person re-seeds), and with another account, the next session runs under it. Today the network filter
 is the only guard, and with one opted-in agent the reach is that agent's own sessions. Before a second holder exists
 (section 7), a PUT must be tied to the seeded account: the engine reads which account the new access token answers
 to and compares it with the seed's, kept beside `seed`. Or githost refreshes the pair itself and containers never

@@ -152,7 +152,7 @@ use. I'd accept the gap. rev-authority's to weigh.
 2. The list for a container's start.
 3. The record, then asking.
 4. CI's secrets move here, when a job has its own container. Until then they stay as they are.
-5. The Claude key, once the owner's first run is done.
+5. The Claude key, once its first run is done.
 
 ## Assumed, not checked
 
