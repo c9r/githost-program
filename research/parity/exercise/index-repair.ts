@@ -1,7 +1,8 @@
 // A parity check by use, not for main: does a repository's code index come back when its stored file is gone or
 // damaged? It seeds an instance, makes four repositories, stops the instance, breaks three of their indexes in
-// its own R2, starts it cold, and searches: first as it is, then after a push to each.
-import { type ChildProcess, spawn } from "node:child_process";
+// its own R2, starts it cold, and searches: first as it is, then after a push to each. Before that, on the same
+// instance, it uses the deployments API with gh.
+import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -53,6 +54,48 @@ const api = async (method: string, path: string, body?: unknown): Promise<{ stat
   return { status: r.status, json, text };
 };
 const b64 = (s: string): string => Buffer.from(s).toString("base64");
+/** Deployments, their statuses and environments with `gh api`, as docs/api/deployments.md has them. */
+async function deployments(): Promise<void> {
+  say("## deployments, with gh api");
+  const r = await api("POST", "/api/v3/user/repos", { name: "deploys", auto_init: true });
+  const R = `repos/${String(r.json.full_name)}`;
+  const env = { PATH: process.env.PATH ?? "", HOME: work, GH_HOST: "github.localhost", GH_TOKEN: token, GH_ENTERPRISE_TOKEN: token, HTTP_PROXY: B, GH_CONFIG_DIR: join(work, "gh"), GH_PROMPT_DISABLED: "1", GH_NO_UPDATE_NOTIFIER: "1" };
+  const gh = async (want: string, method: string, path: string, body?: unknown): Promise<any> => {
+    if (method !== "GET") await pause(800);
+    const x = spawnSync("gh", ["api", "-i", "-X", method, path, ...(body === undefined ? [] : ["--input", "-"])], { env, encoding: "utf8", timeout: 30_000, ...(body === undefined ? {} : { input: JSON.stringify(body) }) });
+    const [head = "", ...rest] = x.stdout.split(/\r?\n\r?\n/);
+    const status = /^HTTP\/\S+ (\d+)/.exec(head)?.[1] ?? "none";
+    const text = rest.join("\n\n").trim();
+    say(`${status === want ? "ok  " : "FAIL"} ${status} (want ${want}) ${method} ${path.replace(R, "…")}`, text.slice(0, 260), status === "none" ? x.stderr.slice(0, 200) : "");
+    try { return JSON.parse(text); } catch { return null; }
+  };
+  const one = await gh("201", "POST", `${R}/deployments`, { ref: "main", environment: "staging", description: "first", payload: { build: 1 }, required_contexts: [] });
+  const s1 = await gh("201", "POST", `${R}/deployments/${String(one?.id)}/statuses`, { state: "success", environment_url: "https://example.com", description: "up" });
+  await gh("200", "GET", `${R}/deployments/${String(one?.id)}/statuses/${String(s1?.id)}`);
+  const two = await gh("201", "POST", `${R}/deployments`, { ref: "main", environment: "staging", required_contexts: [] });
+  await gh("201", "POST", `${R}/deployments/${String(two?.id)}/statuses`, { state: "success" });
+  const list = await gh("200", "GET", `${R}/deployments?environment=STAGING`);
+  say("newest first:", list?.[0]?.id === two?.id && list?.[1]?.id === one?.id);
+  const states = await gh("200", "GET", `${R}/deployments/${String(one?.id)}/statuses`);
+  say("the first went inactive when the second succeeded:", states?.[0]?.state);
+  await gh("422", "DELETE", `${R}/deployments/${String(two?.id)}`);
+  await gh("204", "DELETE", `${R}/deployments/${String(one?.id)}`);
+  await gh("404", "GET", `${R}/deployments/${String(one?.id)}`);
+  await gh("422", "POST", `${R}/deployments`, { ref: "no-such-branch" });
+  const head = await api("GET", `/api/v3/${R}/git/ref/heads/main`);
+  await gh("201", "POST", `${R}/statuses/${String(head.json?.object?.sha)}`, { state: "failure", context: "build" });
+  await gh("409", "POST", `${R}/deployments`, { ref: "main" });
+  await gh("200", "GET", `${R}/environments`);
+  await gh("200", "PUT", `${R}/environments/${encodeURIComponent("qa/eu")}`, {});
+  await gh("200", "GET", `${R}/environments/${encodeURIComponent("qa/eu")}`);
+  await gh("422", "PUT", `${R}/environments/staging`, { wait_timer: 30 });
+  await gh("204", "DELETE", `${R}/environments/${encodeURIComponent("qa/eu")}`);
+  await gh("404", "GET", `${R}/environments/${encodeURIComponent("qa/eu")}`);
+  const signedOut = await fetch(`${B}/api/v3/${R}/deployments`);
+  say("signed out, on a private repository:", signedOut.status);
+}
+await deployments().catch((e: unknown) => { say("FAIL deployments stopped:", String(e).slice(0, 300)); });
+
 const kinds = ["control", "missing", "unreadable", "quiet"] as const;
 type Kind = (typeof kinds)[number];
 const made: Record<string, { full: string; id: number }> = {};
