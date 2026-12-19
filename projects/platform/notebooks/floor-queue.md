@@ -265,3 +265,12 @@ both versions, a message asked for again while it runs: the queue's rows inside 
 (again for now), 4 to 3 (enqueue for later), 4 to 2 (ensure for later), 1 to 1 (not asked); the claim outside it 5/1
 to 2/0. So the extra rows are the receivers' own in the recorded run, probably more work gathered. Not proved: the
 counting serve's per-statement list (rows.top) for those three would show it.
+
+## The backup test that came and went with it (2026-12-18)
+
+"a repeat export linked 0 of 5 packs" failed on some runs with the queue change and on none seen without it. Logged
+on both 26fd7dd4ef and 9fc2c64a57 (every message the queue ran): the exported repository's pack upkeep was the same
+on both, in the same order, at the same moments to within 0.1 s: one repack for the seed's pushes, two swaps, covers
+chained one after another. Upkeep is still swapping 2–3 s after the last push, when the two exports run, on both
+commits; the seed waits for CI, not packs. So it was timing, not the queue. The test now exports until two in a row
+match (backup-proof's fix). Each cover-swap starts the next cover at once; whether that chain ends is pack-upkeep's.
