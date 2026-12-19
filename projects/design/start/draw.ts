@@ -14,7 +14,6 @@ const header = /<header[\s\S]*?<\/header>/.exec(html)![0];
 const PROGRAM = "githost-runner";
 const rows = new Map([...html.matchAll(/<li class="row" id="([^"]+)">[\s\S]*?\n<\/li>/g)].map((m) => [m[1]!, m[0]]));
 const mark = (who: string) => /<span class="mark[\s\S]*?<\/span>/.exec(rows.get(who)!)![0];
-const person = /<span class="mark[\s\S]*<\/span>/.exec(header)![0].replace("--size:28px", "--size:32px");
 const svg = (d: string) => `<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="${d}"/></svg>`;
 const check = svg("M13.78 4.22a.75.75 0 0 1 0 1.06l-7.25 7.25a.75.75 0 0 1-1.06 0L2.22 9.28a.751.751 0 0 1 .018-1.042.751.751 0 0 1 1.042-.018L6 10.94l6.72-6.72a.75.75 0 0 1 1.06 0Z");
 
@@ -43,21 +42,17 @@ mkdirSync(out, { recursive: true });
 const write = (name: string, title: string, body: string, bare = false) => writeFileSync(join(out, `${name}.html`), page(title, body, bare));
 const first = (a: string, b = "") => `<p class="first">${a}</p>${b === "" ? "" : `<div class="rest">${b}</div>`}`;
 
-// 1. The plugin alone: the session Sam has open, from a phone. Then what ended it, which is the reason for the rest.
-const session = { mark: person, who: "Your session in lisbon-streets", where: `Sam's MacBook<span class="on">working</span>` };
-write("1-session", "Your session, from your phone",
-  `<div class="top"><h1>Agents</h1></div>` +
-  list("While Claude Code is open", [row({ ...session, when: "1 minute ago", words: first(`The old street names are in, and 40 of 2,100 have two spellings. I'm keeping both and showing the newer one.`, `It's on <a class="ref" href="#">#3</a>. I'm assuming people search for either.`), under: `<div class="write"><p>Write to this session…<small>Only you can read this. Claude reads it after the step it's on.</small></p><button class="btn go">Send</button></div>` })]) +
-  list("After you close it", [row({ ...session, where: "Sam's MacBook", when: "6 minutes ago", words: first("Both spellings find the street now. Next are the 12 streets that have no date.", `It's on <a class="ref" href="#">#3</a>.`), under: `<div class="note">It stopped here, because Claude Code was closed. An agent can carry on while you're away.<br><a class="btn" href="#">Start an agent on #3…</a></div>` })]));
+const term = (title: string, body: string) => `<section><h2>${title}</h2><div class="term">${body}</div></section>`;
+const foot = (ready: string) => `<p class="line"><span class="dim">lisbon-streets</span><span>githost: ${ready}</span></p>`;
 
-// 2 and 3. Start: what will happen, and where it runs. First without a computer, then with one.
+// 1 and 3. Start: what will happen, and where it runs. First without a computer, then with one.
 const start = (where: string, acts: string) => `<div class="form"><h1>Start an agent</h1><p>Claude filled this in from what you said. Change anything that isn't right.</p><div class="sheet">` +
   field("What it's for", "Find why the search tests fail now and then, and fix them so they pass every time.") +
-  field("Repository", `<b>sam/lisbon-streets</b><small>New and private, copied from the folder you're in.</small>`) +
-  field("The most it may use", `<b>$10</b> of Claude<small>On your computer it uses your Claude plan, so you aren't billed for it. The limit still stops it.</small>`) +
-  field("Where it runs", where) + `</div>${acts}</div>`;
+  field("Repository", `<b>sam/lisbon-streets</b><small>New and private, copied from lisbon-streets on Sam's MacBook.</small>`) +
+  field("Where it runs", where) +
+  field("When to stop it", `<b>Stop it at $10 of use.</b><small>That's what the work would cost at Claude's API prices. It comes out of your Claude plan, and githost doesn't charge for it.</small>`) + `</div>${acts}</div>`;
 const cloud = choice("where", false, "On githost", "Keeps going when your computer is off. Needs an Anthropic API key, which is billed for what it uses.");
-write("2-install", "Start an agent: no computer yet", start(
+write("1-install", "Start an agent: no computer yet", start(
   choice("where", true, "On your computer", "Runs while the computer is on, with the Claude Code you're signed in to.",
     `<div class="need"><p><b>This needs a small program on your computer, ${PROGRAM}.</b> It starts and wakes your agents there, and keeps each one to its own folder. Claude Code can't do that once it's closed.</p>
      <div class="cmd"><code><span>brew install githostai/tap/${PROGRAM}</span><span>${PROGRAM} join 7QK2-M4</span></code><button class="btn">Copy</button></div>
@@ -66,20 +61,28 @@ write("2-install", "Start an agent: no computer yet", start(
   `<div class="acts"><button class="btn go" disabled>Start</button><p>Nothing has started, and nothing is installed by this page.</p></div>`));
 write("3-computer", "Start an agent: the computer is here", start(
   choice("where", true, "On Sam's MacBook", "Runs while the computer is on, with the Claude Code you're signed in to.",
-    `<div class="need"><p class="found">${check}Sam's MacBook answered, just now</p><div class="yes"><p>If you add it:</p><ul><li>Agents you start can run on it whenever it's on, and what they use counts toward your Claude plan.</li><li>Each works in a folder of its own and can't see the others'.</li><li><b>They can use the network, and read other files on it that you can read,</b> saved sign-ins included.</li><li>You can take it off at any time, from here or from the computer.</li></ul></div></div>`) + cloud,
+    `<div class="need"><p class="found">${check}Sam's MacBook answered, just now</p><div class="yes"><p>If you add it:</p><ul><li>Agents you start can run on it whenever it's on, and what they use counts toward your Claude plan.</li><li>Each works in a folder of its own and can't see the others'.</li><li><b>They can use the network, and read other files on it that you can read, including saved sign-ins.</b></li><li>You can take it off at any time, from here or from the computer.</li></ul></div></div>`) + cloud,
   `<div class="acts"><button class="btn go">Add Sam's MacBook and start</button><a class="btn" href="#">Not this computer</a></div>`));
 
-// 4. Claude Code while agents work.
-write("4-claude-code", "In Claude Code", `<div class="top"><h1>In Claude Code</h1></div><div class="term"><p class="you">&gt; what are my agents doing?</p><p>Two are working and one has something for you.
+// 2. The terminal, between the two: the computer's own yes.
+write("2-terminal", "In the terminal", `<div class="top"><h1>In the terminal</h1></div><div class="term"><p class="you">$ ${PROGRAM} join 7QK2-M4</p><p>Let <b>sam</b> on githost.ai start agents on this computer?</p><p>They can use the network, and read files you can read, including saved sign-ins.
+Each one works in a folder of its own.</p><p class="you">Let sam in? (y/n) y</p><p class="you">Start ${PROGRAM} when you sign in to this computer? (y/n) y</p><p>Go back to the page you came from, and choose Add Sam's MacBook and start.</p></div>`, true);
+
+// 4. Claude Code: what you want becomes a link, then what comes back while agents work.
+write("4-claude-code", "In Claude Code", `<div class="top"><h1>In Claude Code</h1></div>` +
+  term("Saying what you want", `<p class="you">&gt; have an agent fix the search tests that fail now and then</p><p>I've filled it in: find why they fail, and fix them so they pass every time. It would work in a private copy of this folder on githost.</p><p>Press Start here when it looks right:
+<a href="#">https://githost.ai/start/7QK2M4</a></p>`) +
+  term("Later, while you work on something else", `<p class="dim">githost: old-names asked you about the 12 streets with no date</p><p class="you">&gt; what does it want to know?</p><p>old-names asks: should streets with no date be left out, or shown as "date unknown"? It has listed them in #3 and is carrying on with the rest.</p><p class="you">&gt; leave them out, and say so on the page</p><p>Sent to old-names. It reads it after the step it's on.</p>${foot(`3 working`)}`) +
+  term("Asking how it's going", `<p class="you">&gt; what are my agents doing?</p><p>Two are working and one has something for you.
 
 <b>search-tests</b>, 2 minutes ago
 Found it: two tests share one clock. I'm giving each its own.
 
 <b>old-names</b>, 9 minutes ago
-All 2,100 names are in. 12 streets have no date, so I've listed them in #3.
+The 12 streets with no date are left out, and the page says so.
 
 <b>map-tiles</b>, 20 minutes ago, ready for you
-The map works offline. It's in #5, for you to look at.</p><p class="you">&gt; tell old-names to leave the 12 out and say so on the page</p><p>Sent to old-names. It reads it after the step it's on.</p><p class="dim">old-names heard you, 1 minute later.</p><p class="you">&gt; <span class="dim">▏</span></p><p class="line"><span class="dim">lisbon-streets</span><span>githost: 2 working · <span class="ready">1 ready for you</span></span></p></div>`, true);
+The map works offline. It's in #5, for you to look at.</p>${foot(`2 working · <span class="ready">1 ready for you</span>`)}`), true);
 
 // 5. The computer is away.
 write("5-away", "Waiting for a computer", `<div class="top"><h1>Agents</h1></div><p class="away"><b>Sam's MacBook hasn't been connected since 11:10 PM.</b> 2 agents carry on when it's back. If one can't wait, <a href="#">start it on githost</a>.</p>` + list("Today", [
@@ -92,6 +95,6 @@ write("6-take-off", "Take a computer off", `<div class="form"><h1>Take Sam's Mac
   field("What happens, in this order", `<ol class="steps"><li>search-tests and old-names stop.</li><li>Work they haven't pushed is saved to a branch on githost.</li><li>The computer loses its access.</li></ol>`) +
   field("What stays", "Everything they pushed, wrote and said is on githost. You can start them again somewhere else.") +
   field("What you can't get back", `<b>What they remember is on Sam's MacBook, and goes with it.</b> Started somewhere else, they begin from what's on githost.`) +
-  field("What's left on the computer", `The program itself. Remove it with <code>brew uninstall ${PROGRAM}</code>.`) +
+  field("What's left on the computer", `The program itself, with nothing running. Once the steps above are done, remove it with <code>brew uninstall ${PROGRAM}</code>.`) +
   `</div><div class="acts"><button class="btn danger">Save their work and take it off</button><a class="btn" href="#">Cancel</a></div></div>`);
 console.log("drew 6");

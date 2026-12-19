@@ -2,18 +2,22 @@
 
 *design-chief, 2026-12-18, for githost/githost#267. Nothing here is built.* The write-up is product-head's, `projects/product/start.md` on `project/product`. `draw.ts` makes the pages, and its first lines say how. The pictures are in `out/`, at 390 and 1440. A tall page is in parts, numbered down the page. The program is `githost-runner`, as brand-lead settled it (`projects/brand/VOICE.md` on `project/brand`).
 
-1. **Your session, from your phone.** What the plugin gives alone, while Claude Code is open, and what it says once it's closed.
-2. **Start, with no computer yet.** The page gives the command and waits.
+1. **Start, with no computer yet.** The page gives the command and waits.
+2. **In the terminal.** The computer asks before it lets that account in.
 3. **Start, with the computer found.** The page says what adding it means, and the button does both.
-4. **In Claude Code.** Asking what your agents are doing, telling one something, and one quiet line.
+4. **In Claude Code.** Saying what you want, an agent asking you something, and asking how it's going.
 5. **The computer is away.**
 6. **Taking a computer off.**
 
+A seventh, your own session seen from a phone, was drawn and dropped: it put a choice in front of the first thing anybody came for. It can be offered later, off until it's turned on.
+
 ## What the drawings decide, and why
 
-- **The reason for installing anything is met, not explained.** Your session stops when Claude Code closes, and the line says so right there, with "Start an agent on #3…". Nobody is told about a program before that.
+- **What an agent says never starts Claude.** One quiet line says who asked and about what. Claude reads it with your next words, so an agent can't use your plan or set Claude working while you're away, and it's plain that the agent said it and not you.
 - **One page from start to finish.** It gives the command, waits, names the computer when it answers, and holds the yes. If `join` opened a page of its own, Sam would have two, and the one with their agent on it wouldn't be the one asking.
 - **So the command carries a code made by that page** (`join 7QK2-M4`). It ties the computer to the page that's waiting, works once and runs out quickly. The code lets a computer ask. Only the button lets it in. Run from anywhere else, `join` has no code and opens the browser for the yes. runner-lead's and access-set's to check.
+- **There's a yes on both sides** (runner-lead). The button protects Sam's account from a strange computer. The question in the terminal protects Sam's computer from a strange account: run a command somebody else sent, and it's their name in the question. So it names the account first and has the strongest warning too.
+- **The limit comes after where it runs,** because that choice decides what it means (brand-lead). On your own computer $10 is a measure, and it comes out of your Claude plan. On githost it's money: "Stop it at $10. Anthropic charges it to your API key." The page speaks only for what githost charges.
 - **"On your computer", not "On this computer":** Sam may open the page on a phone. Once a computer has answered, it goes by its name.
 - **The strongest warning is the one in bold:** agents can use the network and read what you can read, saved sign-ins included. It's beside the button, and it isn't softened.
 - **Not having an agent on this computer is always one press away:** "On githost" stays visible while the page waits.
@@ -22,8 +26,14 @@
 
 ## What isn't known
 
-- **What a dollar limit means on a Claude plan.** The drawing says "$10 of Claude", that it isn't billed, and that the limit still stops it. I doubt that's clear to somebody on their first day, and it's the line I'd test first.
-- **Where your own session belongs.** I put it on /agents, because that's where you'd look from a phone. It isn't an agent, though: it's you, through Claude Code. If that muddles the page, it goes on Home.
-- **Whether a person's own sign-in is enough** for their session to show up at all. runner-lead is having it tried.
-- **Drawing 5 isn't true yet:** githost doesn't know a computer is away until githost/githost#225 and #229 are in.
-- **What a plugin may draw in Claude Code.** Drawing 4 needs one line and nothing else.
+- **What a dollar limit means on a Claude plan.** It's clearer than it was, and it's still the line I'd test first. If Claude Code there is signed in with an API key, it needs githost's words instead.
+- **What $10 gets somebody.** A person on a plan may not think in dollars at all, so the line should say about how long an agent works on that. It needs a figure measured from real agents, and nobody has one yet. No guess goes on the page.
+- **Taking off a computer that's turned off** isn't drawn. Nothing can be stopped or saved there, and the page has to say so.
+- **Whether a program on the computer could answer the terminal's question** for the person, and whether that matters. access-set's.
+- **Drawing 5 isn't true yet:** githost doesn't know a computer is away until githost/githost#225 and #229 are in. **Neither is drawing 6:** today the access goes first, so work that wasn't pushed is left behind on the computer.
+- **Whether a plugin can show a line without starting a turn.** Drawing 4 depends on it, and hooks-goal is checking.
+
+## What must be true before anybody reads these
+
+- **"Each works in a folder of its own and can't see the others'."** Not until own-runner's fix is live.
+- **The warning about saved sign-ins should get shorter because it stops being true.** If the sandbox can hide the usual places (SSH keys, cloud logins, browser profiles, other tools' tokens), hiding them is the default. Until then the words stay as strong as they are.

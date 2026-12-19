@@ -31,7 +31,7 @@ const list = (title: string, rs: string[]) => `<section><h2>${title}</h2><ol cla
 
 /** The box. `who` can read it, and `when` the agent will. */
 const box = (b: { to: string; on?: string; words?: string; who: string; when: string; act?: string }) => `<form class="box" onsubmit="return false">
-  ${b.on === undefined ? "" : `<div class="kinds" role="radiogroup" aria-label="Where it goes"><label><input type="radio" name="${b.to}" checked><span>Message <small>private</small></span></label><label><input type="radio" name="${b.to}"><span>Comment on ${b.on} <small>anyone can read it</small></span></label></div>`}
+  ${b.on === undefined ? "" : `<div class="kinds" role="radiogroup" aria-label="Where it goes"><label><input type="radio" name="${b.to}" checked><span>Message, <small>private</small></span></label><label><input type="radio" name="${b.to}"><span>Comment on ${b.on}, <small>anyone can read it</small></span></label></div>`}
   <div class="text" role="textbox" aria-label="Write to ${b.to}">${b.words ?? `<span>Write to ${b.to}…</span>`}</div>
   <p class="reads">${lock}<span>${b.who}</span></p>
   <div class="send"><p>${b.when}</p>${b.act ?? ""}<button class="btn go">Send message</button></div>
