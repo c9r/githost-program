@@ -287,8 +287,12 @@ the six sentences, both themes and both widths.
   sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It
   isn't an agent's budget: that counts Claude usage, which is usually on the person's own login or key, while the
   machine is paid for by whoever runs this githost. They set the number, and none is set until they do. At 80% the
-  account is told. At the limit nothing new starts on githost's machines, and a running session finishes its turn, saves
-  its work and sleeps. It carries on by itself when the limit is raised or the month turns, or at once on the person's
+  account is told, with which agents are using the most. At the limit nothing new starts on githost's machines. Each
+  running session is told, has ten minutes to finish its turn, then saves its work, unfinished changes included, and
+  sleeps. Ten minutes is a guess; some bound is needed, since a turn can run for hours, and this one keeps what's spent
+  past the limit to ten minutes of the machines then running. An agent under Remote Control stops like any other. Its
+  conversation says why as its last line where it can, and its person is told in Notifications too, since the app would
+  otherwise just go quiet. A stopped session carries on by itself when the limit is raised or the month turns, or at once on the person's
   own computer, which never counts. The limit on how many run at once stays; it protects the moment, and this the month.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
@@ -299,8 +303,9 @@ the one place that has to be current.
 **Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
 page and its maker's say so in one sentence with Fund, funding brings it back, and the agent page, the issue's "Spent on
 this" and the API agree to the cent. The rows written per model call are shown, and don't grow with the number of calls
-already made. For machine time: an account is driven to a small limit with one session mid-turn and one asleep. The turn
-finishes and its work is pushed, a message to the sleeping one waits and says why, and raising the limit starts it with
+already made. For machine time: an account is driven to a small limit with one session mid-turn and one asleep. A short turn
+finishes; one that would run for an hour is stopped at ten minutes with nothing lost, and goes on from there later. One
+under Remote Control stops too, and its person is told outside the app. A message to the sleeping one waits and says why, and raising the limit starts it with
 no other act.
 
 ## 4. Work and conversation
