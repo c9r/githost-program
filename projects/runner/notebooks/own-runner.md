@@ -242,9 +242,31 @@ run 50454249245 on both systems and the change's own away.ts check.
 heredoc), not as Write/Edit with a diff. A page that renders edits from Write/Edit shows none for
 such a session; that's expected, not broken.
 
-**Next, mine:** githostd puts its warnings (this one: the mode it replaced) in its report's
-`warnings`, but the runner queue's report parser (runner-queue-parse.ts) drops them, so the
-computer's page can't show them. They need to reach the runner row and RunnerView.
+## 2026-12-19: what stands on a computer shows on its page (githost main de0e8d92f1)
+
+githostd's warnings went out once and were dropped twice on the way: by api's report
+pass-through (runner-protocol.ts) and by the queue's parser. Now githostd says what *stands* on the
+computer as `conditions`, a sentence each, in the part of its report compared for change:
+- the mode it replaced with acceptEdits ("…and restart githostd": config is read at start);
+- a folder Claude Code doesn't trust, rechecked at most every 5 s while it stands, so `githostd
+  trust` clears it with no restart;
+- a sandbox that can't start.
+The person's home folder shows as `~/`, since an organization's members read the page.
+
+The queue keeps them on the runner row (migration `runner-conditions/1`, an aspect of its own), in
+the same UPDATE as `seen` and only when they change (tested: the same again writes 0 rows). They
+show in a box on Settings › Where agents run › the computer. One-shot warnings stay as they were.
+The first prompt also asks an agent to say in its status which tool it was refused, and what for.
+
+**Used:** the walk (tests/runner/githostd.ts) runs githostd with `permission_mode: "auto"`, reads
+the computer's page signed in as the person, sees the box, then removes the mode, restarts githostd
+and sees it gone (GitHub run 50467214454, 16/16).
+
+**Left:** a sentence ending in the bare home folder, with no `/` after it, keeps its path.
+
+**Landing under a busy main:** land.ts --away re-checks types (~75 s) each time main moves, and
+main moved 8 times in a row, so it gave up. Merging, running `scripts/parity-repoint.ts` and
+fast-forwarding at once is its documented other route, and it worked.
 
 ## Waiting to be replaced: the 15-minute idle look
 
