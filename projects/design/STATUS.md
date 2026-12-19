@@ -8,9 +8,9 @@
 
 ## The order
 
-1. **The wiki.** Reading, starting, editing, history and undo are live on githost.ai (495128d2a0), and the docs are on main. Renaming, deleting and editing the sidebar in the browser are built and being checked. Finding a wiki's pages from search comes after. Don't delete a repository on githost.ai that has a wiki until wiki-platform's change is live: by its reading of the code, later backups would count as failed.
+1. **The wiki.** Reading, starting, editing, history and undo are live on githost.ai. Renaming, deleting and the sidebar editor are on main (63fd798bb4) and go out with the next deploy. Finding a wiki's pages from search is built and being tested. A page renamed with git or an agent's tool doesn't lead on from its old address yet. Don't delete a repository on githost.ai that has a wiki until d76c0cac9b is live: by wiki-platform's reading of the code, later backups would count as failed.
 2. **Projects, whole, with the Roadmap.** See below.
-3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. The design is drawn ([agents-page/](agents-page/)), and team-pages is building it. It merges when team-pages has used it with a team of about 200 and judges it good.
+3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. It's built ([agents-page/](agents-page/) has the design) and nobody has looked at it yet: two signed-in runs on the 206-agent team are waiting for GitHub's machines. It merges after agents-routes' reads and status-prose's links, when team-pages judges it good.
 4. Everything else. Finished work keeps merging to main, whatever it is.
 
 ### Projects
@@ -21,31 +21,34 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 
 | Still to do | Worker |
 |---|---|
-| Choosing a start date drops the target date shown; an empty Roadmap offers only Target date | views-work |
+| Reach every group past the 20th (githost/program#468), then empty groups as GitHub shows them (#469). First, because the program's own Roadmap has more than 20 | views-work |
+| Choosing a start date drops the target date shown; an empty Roadmap offers only Target date (#443) | views-work |
 | Walk table, board, Roadmap (as a reader, by keyboard, on a phone) | views-work |
 | Reordering views; then removing the file-backed board, once nothing it did is missing and stored boards carry over | views-work |
-| Walk the lists, New project and linking; archive and the archived list; templates in New project; unlinking | projects-list |
+| Public Projects without signing in (#445); archive and the archived list (#444). Unlinking is on main (5604264dfb) | projects-list |
+| A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. The file-backed board has the column menu, so #104 comes before removing that board | projects-list |
+| Templates in New project | projects-list |
 | Finish and merge insights, automations and access (feat/project-insights-automations-access, four migrations); walk settings, the item panel, workflows, copy | project-tools |
 
 ## Who has what
 
 | Pages | Worker | Now |
 |---|---|---|
-| /agents, /agents/tree | team-pages | the new /agents: picture first |
+| /agents, /agents/tree | team-pages | the new /agents: built, waiting to be looked at; the tree's false "No status yet" fixed on a branch of its own |
 | Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links first |
-| An agent's page | agent-page | words first; transcripts of ended sessions open at the latest; "What it may do" |
-| Home | home-feed | building the chosen direction: the opening line, what's gone wrong and spend first |
+| An agent's page | agent-page | status and conversation first is live; its second part is on main (d6a075cc4e); next, faults from its walk, a long transcript, and "What it may do" |
+| Home | home-feed | the chosen direction is built, in 21 calls at most; timing and pictures with the 206-agent team are waiting on GitHub |
 | Notifications | inbox-page | failed reads say so; two small tap targets at 390 |
-| Settings, org People and Teams | settings-pages | on main, not used signed in; an agent's model and effort waits for runner's half |
+| Settings, org People and Teams | settings-pages | walk waiting on GitHub; an old tab overwriting Access or the default branch; what removing a computer leaves behind (githost/githost#245); then model and effort (#234), after runner's #232 |
 | Wiki | wiki-pages | above |
 | An agent's machine; then a repository's Agents tab | machine-page | the file digest made real, or taken out |
-| Issues and pull requests | work-pages | fix/account-links; Update branch |
+| Issues and pull requests | work-pages | no form loses what's typed; readers not offered Approve until the API takes it; then blocked by and blocking (githost/githost#182) |
 | Repository pages | repo-pages | three branches to check and merge: pickers, folded files, Activity |
 | Branches, files, releases and Actions runs | repo-actions | creating and deleting branches, then editing and uploading files |
-| Sign-in and error pages | ui-green | walk; one title on the front page, after the wiki deploy |
+| Sign-in and error pages | ui-green | walked, nothing to fix ([ui-green/](ui-green/)); "Page not found" at a repository's settings is corrected on a branch |
 | Who a review comment reaches | reach-review | on main; row #36 waits for a browser |
 | Deployments and environments | projects-list | after Projects; parity-land's API first |
-| The seeded team, and one command for walks on GitHub | team-seed | the command, then about 200 agents |
+| The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main (7ebda8d8e0); a long transcript next |
 
 The API halves are platform's: projects-api for Projects, agents-routes for the agent lists (`sort=status` is the new /agents' read), events-log for what was merged, access-set for access.
 
@@ -60,7 +63,7 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 ### The front page, compared with the live one
 
-After both deploys of December 18 (0fa2519e1f, then 495128d2a0), githost.ai's front page is identical, pixel for pixel, to the one before them at 390 and 1210. At 744 the three product pictures are identical, and the page differs only in tiny text edges. That's Safari's engine, in light mode; dark mode and Chrome weren't compared.
+githost.ai's front page at aa993a6396 matches the deploy before it pixel for pixel, light at 390, 744 and 1210 and dark at 390 and 1440. Against the one from before the wiki, 390 and 1210 in light are identical, and 744 differs only in tiny text edges. That's Safari's engine; Chrome wasn't compared.
 
 ## What the pages are built around
 
@@ -74,7 +77,7 @@ After both deploys of December 18 (0fa2519e1f, then 495128d2a0), githost.ai's fr
 
 ## Open
 
-- The work under way has issues in githost/program on githost.ai, #406 to #418. They move under product-head's top lines when those have numbers.
+- The work under way has issues on githost.ai, under githost/program#111 (Projects), #392 (every page), #393 (agents), #395 (wikis) and githost/githost#157 (Home). They show on the [roadmap](https://githost.ai/orgs/githost/projects/3/views/5). Lead enters its dates, because design can't write to that Project: when a piece is finished, close its issue and send lead the days.
 - Pull requests in archived repositories still show in Ready for you until the review index carries `archived` (platform).
 - Goal state, "Said to it" and how far a change got (merged, deployed) wait for platform's routes.
 - A team inside a team waits for a way to set a parent team.
