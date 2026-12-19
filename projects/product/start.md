@@ -37,8 +37,10 @@ Sam chooses "On this computer", and the page shows what that takes:
 > **Agents here need a small program on your computer.** It starts them, wakes them when there's something to do, and keeps each one to its own folder. Claude Code can't do that once it's closed.
 >
 > `brew install githostai/tap/githost-runner && githost-runner join`
+>
+> To remove it later: `githost-runner leave && brew uninstall githost-runner`
 
-Sam runs it in the terminal that's already open: in Claude Code, `!` in front of it. Or Sam asks Claude to run it. `join` asks whether to start by itself when Sam signs in to the computer, and opens the browser for the yes. The Start page is still there, has noticed the computer, and now offers:
+Sam runs it in a terminal, or asks Claude to do the installing. `join` first checks that the computer has what it needs, and says what's missing. Then it asks whether to start by itself when Sam signs in to the computer, and opens the browser for the yes. *(Whether `join` can ask its question inside Claude Code, with `!` in front, hasn't been tried.)* The Start page is still there, has noticed the computer, and now offers:
 
 > **Add Sam's MacBook and start**
 > Agents will run on this computer while it's on, with your Claude sign-in, and what they use counts toward your Claude plan. They work in folders of their own and can't see each other's. They can use the network, and read other files here that you can read. You can take this computer off at any time.
@@ -85,7 +87,7 @@ githost never keeps a laptop awake. Nor can it stop what's running on a computer
 
 - **Pause this computer:** nothing new starts here until you say so.
 - **Take it off,** from the computer or the web. The order matters: agents stop, their unfinished work is saved to githost, and only then does the computer lose its access. The page says what can't be undone: **what they pushed stays. What they remember is on this computer, and goes with it.** If the computer is off, it says that unsaved work is still there.
-- **Remove the program** the way it was installed: `brew uninstall githost-runner`. Nothing may be left running behind it.
+- **Remove the program:** `githost-runner leave`, then `brew uninstall githost-runner`. `leave` does all of "take it off" and undoes what `join` set up on the computer. Homebrew only deletes the program's files, so without `leave` the agents would be left running. That's why the page shows both commands at the start, before anybody installs anything. *`leave` isn't built yet.*
 - **Remove the plugin** the way any plugin is removed. It leaves the program alone, because Sam installed that separately.
 
 ## Who decides what
@@ -100,11 +102,11 @@ githost never keeps a laptop awake. Nor can it stop what's running on a computer
 
 githost shows what a computer allows, so nobody has to go and look.
 
-## What to call the program
+## What the program is called
 
-Its name matters now: people type it, see it in their process list and look it up. **I'd change `githostd` to `githost-runner`.** The name should answer "what is this doing on my computer?", and this one does, for anybody who has met a self-hosted runner at GitHub or installed `gitlab-runner`. The "d" only tells you it runs in the background, and only if you know the custom. Plain `githost` would be confused with githost itself, which people can also run.
+**`githost-runner`** (brand-lead, in VOICE.md on project/brand). People type it, see it in their process list and look it up, so the name has to answer "what is this doing on my computer?". This one does, for anybody who has met a self-hosted runner at GitHub or installed `gitlab-runner`. Where people read about it, say what it does before its name. It's free on Homebrew (runner-download).
 
-The cheapest time to change it is before the first download. brand-lead has the last word on it. I haven't checked that the name is free on Homebrew.
+It's called `githostd` today, and it changes before the first download.
 
 ## How Claude Code does each of these
 
