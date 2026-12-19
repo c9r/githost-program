@@ -23,8 +23,7 @@
 //   the tests, only where main's news meets this change: the same file, or one that imports what the other changed.
 //   That happens once at most. After it, a clean merge goes straight in, so a busy main can't keep a change out, and
 //   what two changes break together is found by main's full run.
-// - Once main holds it, the branch is deleted on githost: a branch is one change. One whose tip there isn't in
-//   what landed is kept, and said.
+// - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
@@ -278,25 +277,6 @@ const PIN = must("rev-parse", "HEAD");
 /** The branch this run lands, by its full ref, or "" detached. */
 const LANDS = git("symbolic-ref", "-q", "HEAD").out;
 let mine = PIN;
-/**
- * Delete the landed branch on githost, as delete_branch_on_merge does for a pull request's: a branch is one change,
- * so once main holds it nobody needs it. Only a tip that landed, and leased on it: a commit pushed there since keeps
- * it. Never main. The local branch stays, checked out as it is. What can't be deleted is said, never a failed landing.
- */
-function dropLanded(): void {
-  if (LANDS === "" || LANDS === "refs/heads/main") return;
-  const name = LANDS.replace("refs/heads/", "");
-  const drop = (tip: string): { ok: boolean; out: string } => git("push", "-q", `--force-with-lease=${LANDS}:${tip}`, "origin", `:${LANDS}`);
-  let gone = drop(PIN);
-  if (!gone.ok && /does not exist/.test(gone.out)) return;
-  if (!gone.ok) {
-    // Its tip there may be an earlier commit of this change.
-    const tip = /^[0-9a-f]{40}/.exec(git("ls-remote", "origin", LANDS).out)?.[0];
-    if (tip === undefined) return;
-    if (tip !== PIN && git("merge-base", "--is-ancestor", tip, mine).ok) gone = drop(tip);
-  }
-  console.log(gone.ok ? `land: deleted ${name} on githost` : `land: kept ${name} on githost: its tip there isn't in what landed`);
-}
 /** Stop, pushing nothing, if anything but this run moved HEAD or switched the checkout. */
 function unmoved(): void {
   const now = git("rev-parse", "HEAD").out;
@@ -359,7 +339,6 @@ for (let i = 1; i <= TRIES; i++) {
   // Read again on a failure: a connection can drop after githost took the push.
   if (pushed.ok || git("merge-base", "--is-ancestor", mine, main).ok) {
     console.log(`landed ${mine}`);
-    dropLanded();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }

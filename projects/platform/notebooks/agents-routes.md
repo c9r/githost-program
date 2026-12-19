@@ -142,7 +142,7 @@ included, and a retired one answers only that, dated the day it retired.
 - The parity record cites session-ops.ts by line, so a change that moves its lines runs `node scripts/parity-repoint.ts`
   before landing. apps/web/test/gaps.test.ts fails without it, and it needs no installed packages.
 
-## 2026-12-18: agents by when each last spoke (built, not on main yet)
+## 2026-12-18: agents by when each last spoke (on githost main at 1703e6efa9)
 
 Three branches, each on top of the one before, in the order they land. None has passed its checks yet.
 
@@ -161,6 +161,16 @@ Three branches, each on top of the one before, in the order they land. None has 
      there's no paged fill to run or to wait for.
    - `creator=` still lists only the live ones.
    - `created_at` is null for a retired agent: that was on the row retiring deletes.
+
+### What checking it taught
+- **Agents' ids come from two ranges** (from 2^40 at first, from 2^30 now), and one team holds both. The index takes every
+  id from 2^30 up, and a test keeps both in one list.
+- **A grant that allows nothing means revoked.** A test that gives an agent an empty grant takes it out of the live list.
+- **"No status yet" for agents that had spoken** was the page's read, not the rule on who reads a status. It asked for the whole team's latest
+  statuses, which only the owner may read, and showed the refusal as silence; it also kept only the 100 that spoke last.
+  The listing answers per agent, with `status_withheld`. A lead reads every agent below it, its agents' agents too.
+- **A goal in a repository that's gone is withheld from everyone,** the owner included. Showing it to some would tell a
+  reader which names are private and which don't exist.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend

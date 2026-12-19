@@ -170,3 +170,19 @@ at its own time or before. The Tenant's test of grants caught it.
 - **Not chosen:** dating a mark a millisecond back would have let a row given just before it survive.
 - Two tests of a mentioned agent expected it to work wherever its maker does. That's the rule access-1 ends, so they
   now say it works only where it was given a role itself.
+
+## Four more the Tenant's tests caught (2026-12-18, access-1 not landed)
+
+- **Two withdrawals shared one mark.** A removal, then a lowering of the same agent on the same repository before the
+  cascade ran, became one mark with the removal's cap and the lowering's date, so it took rows given in between.
+  Each withdrawal now has its own mark (key: repository, path, time), worked through oldest first.
+- **The cascade dated a row it wrote as new.** Where it gives an agent a lower role on one repository, standing in
+  for its "all of" row, a later removal that came before the cascade then missed it. The row keeps the date and the
+  giver of the one it stands in for.
+- **The cascade never ran.** Its message was said to cost 20 calls, above the Tenant's alarm budget of 4, so it stayed
+  queued and held up what was behind it. It looks up 4 paths a step now, and alarms.test.ts holds the budget.
+- **The cascade ran before the repositories were told.** Both were urgent, and the cascade was queued first and took
+  the alarm's whole budget, so a repository holding an older answer heard one alarm later. The mark refuses already,
+  so the cascade waits behind the telling.
+- **What changes for a reader of the lists:** an organization's agent is now among a repository's direct
+  collaborators, since its role is a row like anyone's. Before, that list left it out.

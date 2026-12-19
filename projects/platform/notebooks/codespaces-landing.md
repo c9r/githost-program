@@ -156,3 +156,57 @@ leave the codespace saying `Available` until its next start.
   the whole start can be measured.
 - That ContainerDomain's stop event (`onStop`) arrives reliably enough to mark `Shutdown`/`Failed` with no heartbeat
   (MECHANISMS "rests on").
+
+## Whose devcontainer.json is applied (2026-12-18)
+
+Decided in access-set's review, before landing. The file's commands run as the agent before the agent has read
+anything. githostd clears their environment, but nothing found runs them as another user, so they're assumed to reach
+the agent's login, and through it the rest of its owner's work.
+
+- **Applied only where the agent's owner owns the repository and it isn't a fork.** Elsewhere none of it is applied
+  (commands, environment, features, size, image), and the creation log says why. The rule is `devcontainerFor` in
+  githost's `record-devcontainer.ts`.
+- **A write role isn't enough.** A role here takes effect when an owner gives it, with nothing to accept, so it doesn't
+  show that its holder trusts the repository.
+- **A fork's files are its parent's,** whoever made the fork. `parent_id` is set when the fork is made, and nothing found
+  clears it. Mirrors only push outward, so they bring nothing in.
+- **The agent must be able to read the repository itself,** as well as whoever started it.
+- **It rests on** there being no way to hand someone a repository. A transfer has to need the new owner's acceptance.
+- **Left out that shouldn't have to be:** a person's agent in their organization's repository, and a fork of the owner's
+  own. Piece 4 is the answer.
+- **Walked on GitHub (run 50434265884):** applied in the owner's repository; withheld in an organization's the owner can
+  write to, with the log saying so and nothing from the file running. The fork case is a test, not a walk.
+
+## Piece 4: approving a repository once (not started)
+
+Agreed with access-set and platform-head. Kept on the person's own account, one per repository, by the repository's id,
+so a new repository under an old name isn't trusted. Given and withdrawn only by the person signed in: never by an agent,
+nor with a token an agent could hold. It says "run this repository's commands" and nothing about access, so it needs no
+access tables. Read first how GitHub treats a codespace's trusted repositories. What would change the place: an
+organization wanting to approve its own repository for everyone's agents. access-set reads the branch.
+
+## The machines list moves to the home Tenant (2026-12-18)
+
+`codespaces-rest` kept each machine on the owner's `OwnedAgent` row. An agent's state for lists is now its home Tenant's
+listing row, and no field goes back on the old one. Agreed with agents-routes, whose listing it is:
+
+- **`account/machine`,** an event on the agent's stream, sent only when something in it changes: size, whose Claude login
+  it runs on, state, since, idle timeout, and the repository's **id**. Null when there's no machine.
+- **Not the row's `goal` for the repository:** a goal can be plain words, goes when it's cleared while the machine stays,
+  and is withheld from those who can't read that repository, which a filter on it would give away.
+- **Aspect `listing-machine`,** from version 1, with a partial index that has the repository in it, so "codespaces in this
+  repository" is one range and its pages are full. It doesn't move `changed_at`.
+- **Whose login** is kept as an id, and answered only as whether the reader may open it.
+- **Agents that already have a machine** say nothing until it changes: `POST /session/retell` sends it too, and a
+  migration in auth's `agents` asks again, as 0015 does.
+- **REST's `machine: null`** placeholder in `packages/rest/src/agents.ts` is filled from it.
+- A person's agents are in that person's Tenant and an organization's in its own, so a list is one call an owner;
+  `homeStatuses` in `packages/rest/src/home.ts` reads several owners in a fixed number of calls.
+- The session's and the RunnerQueue's columns become aspects of their own too. Rows per transition are to measure again.
+
+## The idle timeout under Remote Control
+
+`remote-control-stays-up` was walked together with githostd's side (run 50423318088): without Remote Control the container
+was gone after 25 s idle; with it, still up after 150 s at timeout 0, and gone within 26 s of a stop or of its process
+dying. Not shown: the Claude app reaching an idle agent, which needs a real login. githostd's side is on main at
+e383332ad5, so this one can land.
