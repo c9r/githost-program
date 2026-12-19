@@ -306,6 +306,12 @@ try {
     const up = await page.locator(".pj-row").evaluateAll((rs) => rs.map((r) => r.querySelector<HTMLInputElement>("input[type=number]")?.value ?? ""));
     const nums = up.filter((x) => x !== "").map(Number);
     check("Sort by orders the rows", nums.length === 5 && nums.every((n, i) => i === 0 || nums[i - 1]! <= n), up);
+    await choose(page, "vt-sort", "Priority");
+    const thenBy = async () => { await menu(page, "vt-sort"); const was = page.url(); await page.locator("#vt-sort ul").nth(1).locator("a", { hasText: "Estimate" }).click(); await page.waitForURL((u) => u.href !== was); await page.waitForLoadState("load"); };
+    await thenBy(); await thenBy();
+    const pairs = await page.locator(".pj-row").evaluateAll((rs) => rs.map((r) => [r.querySelector<HTMLSelectElement>("select.pj-set-s[aria-label^=Priority]")?.selectedOptions[0]?.text ?? "", Number(r.querySelector<HTMLInputElement>("input[type=number]")?.value ?? "")] as const));
+    check("Then by orders the rows that tie, here Estimate descending within a Priority", pairs.length >= 5 && pairs.every((x, i) => i === 0 || pairs[i - 1]![0] !== x[0] || pairs[i - 1]![1] >= x[1]) && /then Estimate ↓/.test(await page.locator("#vt-menu").innerText()), pairs);
+    await picture(page, "table-then-by.desk-light");
     await choose(page, "vt-sort", "Manual");
     check("and Manual puts them back", same(await titles(), manual), await titles());
     await choose(page, "vt-group", "Priority");
