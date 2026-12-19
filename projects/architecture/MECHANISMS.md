@@ -726,7 +726,8 @@ on every spend; the plugin's per-turn `report_usage` beside the egress meter (me
 ### 4. Work and conversation
 
 **GitHub's, entire:** issues, sub-issues, issue types, labels, milestones, assignment, comments, mentions, reactions,
-pull requests, reviews, review requests, Projects (v2), Discussions where built. An issue is a conversation, never a file.
+pull requests, reviews, review requests, Projects (v2), Discussions where built. An issue is a conversation, and its text
+may be kept as a file in the repository (below); there's one kind of issue either way.
 
 **Approvals are GitHub's three:** a pull request's review, an environment's required reviewers, a workflow run's
 approval. githost adds nothing to them: **there is no decision object and no delegation.** Handing an ask to someone
@@ -799,11 +800,28 @@ was said instead. Whoever assigned the issue is subscribed to it at the assignme
 so the close reaches them with its link, through ordinary notifications. No new state: the closing reference and the
 subscription are GitHub's.
 
+**Work kept as files is an issue like any other** (product's decision, requirements.md §5). A plan written as a Markdown
+file on the default branch lives with the code: cloned, branched, reviewed and reverted with it, every change a commit by
+its author, readable by an agent with no API. It's an issue everywhere: numbered, reached by `gh issue` and the API,
+mentioning and notifying as an issue does, a sub-issue or a Project item. One board shows both, read from where each
+lives; nothing is copied.
+- **What lives where:** the file holds the plan: its title, body and the fields its front matter already carries. The
+  conversation (comments, reactions, the timeline) lives in the Repo, as any issue's does.
+- **Its number** is given at the push that first brings the file, and kept in the Repo by path. A push that renames the
+  file carries the number with it where git sees the rename, and a file may name its number in its front matter.
+- **A push** reads the issue files it changed and updates their rows: per file changed, what opening or editing an
+  issue costs (≤ 30 R, ≤ 15 W, plus its event), so its writes follow what arrived.
+- **An edit through the API** (title, body, state, labels) is committed to the file as the caller, under the default
+  branch's own rules. Where those rules ask for a pull request, the API refuses in a sentence that names the file, and
+  the change is made there.
+- **No rules of its own:** `next`, `goal_closed` and the confirmer go. What it costs beyond any issue is a second place
+  its text can be written, the number kept by path, and API edits made as commits.
+
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
-**Replaces:** issue files (about 440 in githost/program), `schema.yaml`, `views.yaml`, the folder→Project bridge and their
-reasons; the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
+**Replaces:** issue files' rules of their own (`next`, `goal_closed`, the confirmer), `schema.yaml`, `views.yaml`, the
+folder→Project bridge and their reasons (issue files stay, as issues: above); the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
 not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
 the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
 everyone had to learn it. What an object could still add is a question whose answer githost must enforce, and that's a
@@ -1731,8 +1749,8 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
   API and webhooks). A run's page updates while someone watches it, as a running job's log does.
-- **Go once the replacement is live and used:** the file-backed record and board (every row re-checked, the MCP tools
-  on database Projects, this program's issue files moved with nothing dropped); the per-path overlap index, overlap
+- **Go once the replacement is live and used:** the file-backed record's separate board and rules of its own, once issue
+  files are issues on the one board (every row re-checked, nothing dropped); the per-path overlap index, overlap
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
@@ -1754,7 +1772,7 @@ what every other mechanism calls daily; then what's contained in its area.
 | 6 | **Machines**: codespaces with githost-set idle timeout decided in githostd; transitions only; silent death without heartbeats; jobs pushed to self-hosted runners. | §8 | **runner**, with **platform** for the codespace resource | Follows 5: a session's run is what runs in a codespace. |
 | 7 | **Budgets**: reservation; meter once at the egress; hourly usage rows; one transfer; Codespaces compute apart from CI. | §3 | **platform**; **runner** removes the plugin's usage report | The per-call writer (30–40 W per model call) and the chain walk. |
 | 8 | **Secrets**: one rule set and resolver; held back as an attribute; one sealing key per purpose; `ClaudeKey` and the login lease go; saved keys and `KeyAsk` stay, with their record of use and last-used reads indexed. | §9 | **keys** | Contained in its area; it rides on 6's start path and 7's egress. |
-| 9 | **Work and the record**: issue files into issues; overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
+| 9 | **Work and the record**: issue files behave as issues everywhere (numbered, `gh issue`, notifications, Project items; API edits committed through the branch's rules); overlaps as per-branch path sets read by an `overlaps` check run; issue counts as columns; (decisions are removed now, by platform's own worker, ahead of this step); provenance as activity; `.githost/config` into repository settings. | §4, §5 | **platform**; **hooks** for overlaps | Contained; its per-push cost (overlaps) is small once step 2 is in. |
 | 10 | **Mods**: rebuilt onto the backend patterns with rows per use, whole (every event, schedules, pre-receive), acting as the repository's mods identity; no githost workflow steps (a workflow assigns an issue). | §7 | **hooks** | Needs 5's runs. |
 | 11 | **One API**: pages and MCP tools read through routes; `/api/*` takes `/api/v3`'s conventions; doubles go. Page by page, what agents need to see first. | surfaces | **platform** with **design** | Largest, and each page moves alone; meanwhile no new page reads an object directly. |
 | 12 | **Authority and the instance**: (product's access set, §2, runs now beside the other steps, because every step builds against today's grant machinery until it's gone, and agents reporting into githost.ai must read only what they're given) GitHub's token prefixes and checksum, one prefix table; connector grants at consent; settings as one resource; acceptance as an ordinary org; Deployments; backups. | §2, §10 | **platform** (authority); **selfhost** (instance) | Small and contained. |
