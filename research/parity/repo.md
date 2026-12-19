@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-80 rows: **65 work, 3 partial, 0 missing, 10 never landed, 2 removed.**
+82 rows: **65 work, 3 partial, 0 missing, 5 on main and not used yet, 7 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -23,9 +23,10 @@ to a test receiver, but no row here depends on either.
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
 - **The partial rows:** rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
   couldn't be pushed through from here.
-- **Never landed, on either path:** most authoring from the pages. You can't edit a file, create or
-  delete a branch, draft a release, rename, or fork from a page, and a fork's page doesn't say what
-  it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
+- **On main since, and not used here yet:** editing, creating and uploading files from the pages
+  (4a6091c89d), and creating and deleting branches there (838f2d859e).
+- **Never landed, on either path:** you can't draft a release, rename, or fork from a page, and a
+  fork's page doesn't say what it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
   or `releases` connection. Transfer and topics also never landed.
 
 ## How the inventory was made
@@ -90,7 +91,9 @@ to a test receiver, but no row here depends on either.
 | `DELETE contents` | `code/files.ts` | works | 200, a commit removing the file on `feature`. | | code |
 | `POST /files`: several edits in one commit, each with the blob it read (githost's own, used by the record and board) | `code/files.ts` | works | 201 with two new files in one commit. The body is `edits`, not `files`; a `files` body gets 422 "edits must be a non-empty list". Kept rather than marked remove, though not clear-cut: GitHub's `createCommitOnBranch` (with the head it expects) and the git data API cover a multi-file commit, but neither lets two agents commit to different files of the same branch without one of them rebasing, which a per-file `base` does. | | code |
 | Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. "Coming from GitHub" used to call this missing; since 5c01587d06 it says it works. parity-land's served run on GitHub (50412356694) passed 6 of 6: a branch made over REST, then an open pull request moved onto it. **At 28788570e8:** over REST, made a branch, a tree on the base tree and a commit, moved the branch to it, and read the new file back at that branch. | | platform |
-| Editing or creating a file from its page (GitHub's pencil, "Add file") | never on the old path | never landed | No edit control on the file or tree pages, then or now. **At 28788570e8:** still none on the file, tree or home page. | The whole capability: an editor on the file page that commits as the signed-in person, to the branch or a new one. Being built on `feat/edit-files`. | design |
+| Editing a file from its page (GitHub's pencil), to the branch or a new one | never on the old path | on main, not used by the audit yet | Landed at 4a6091c89d, after the build the other rows were used on (28788570e8), which had none of it. | One commit from the page holds at most 1 MiB, where GitHub takes 25 MB a file. To try: two people changing the same line and different lines, a draft that outlasts leaving the page, someone who can't write, and an archived repository. | design (repo-actions) |
+| Creating a file from the page ("Add file", Create new file) | never on the old path | on main, not used by the audit yet | Landed at 4a6091c89d, after the build the other rows were used on (28788570e8), which had none of it. | One commit from the page holds at most 1 MiB, where GitHub takes 25 MB a file. | design (repo-actions) |
+| Uploading files from the page ("Add file", Upload files) | never on the old path | on main, not used by the audit yet | Landed at 4a6091c89d, after the build the other rows were used on (28788570e8), which had none of it. | One commit from the page holds at most 1 MiB, where GitHub takes 25 MB a file. To try: a file over it, and what the page says. | design (repo-actions) |
 
 ### Branches and tags
 
@@ -98,8 +101,8 @@ to a test receiver, but no row here depends on either.
 |---|---|---|---|---|---|
 | Branches page: default first, each branch's last commit, ahead/behind the default, its pull request | `branches` page | works | Listed `main` (default) and `feature` "0 behind, 1 ahead", "no PR". | | design |
 | Deleted branches kept 90 days and restored from the page | `branches` page, `archived-refs` | works | After my agent deleted `gd-branch` over the API, it showed under Deleted branches ("Deleted by ines/parity-repo-agent (agent)", kept until March 17); Restore… then the confirm brought it back at the same commit. | | design |
-| Creating a branch from the page (GitHub's branch picker "Create branch", or the branches page's "New branch") | never on the old path | never landed | No control on the branches page or the branch picker, then or now. Over the API it now works (`POST git/refs`, above). **At 28788570e8:** still none. It landed after that build, at 838f2d859e, in the branch picker and on the Branches page. | Landed at 838f2d859e; open until it's used on a build that has it. | design |
-| Deleting a branch from the page | never on the old path | never landed | The branches page has no delete control, then or now. Over the API, `DELETE git/refs/heads/<b>` 204, and deleting the default branch is refused (422). **At 28788570e8:** still none. Delete and Restore on the Branches page landed after that build, at 838f2d859e. | Landed at 838f2d859e; open until it's used on a build that has it. | design |
+| Creating a branch from the page (GitHub's branch picker "Create branch", or the branches page's "New branch") | never on the old path | on main, not used by the audit yet | No control on the branches page or the branch picker, then or now. Over the API it now works (`POST git/refs`, above). **At 28788570e8:** still none. It landed after that build, at 838f2d859e, in the branch picker and on the Branches page. | Landed at 838f2d859e; open until it's used on a build that has it. | design |
+| Deleting a branch from the page | never on the old path | on main, not used by the audit yet | The branches page has no delete control, then or now. Over the API, `DELETE git/refs/heads/<b>` 204, and deleting the default branch is refused (422). **At 28788570e8:** still none. Delete and Restore on the Branches page landed after that build, at 838f2d859e. | Landed at 838f2d859e; open until it's used on a build that has it. | design |
 | Tags page, with each tag's commit, date, release and downloads | `tags` page | works | v0.1 and v0.2 listed with zip and tar.gz links. | | design |
 | The ref log: every ref update with who made it, kept tips, restore and remove-for-good from it | `log` page | works | Fourteen updates with my agent and ines attributed; the deleted branch's row offered "Restore…" and "Remove tip…". | | design |
 | Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | works | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". | | code |
