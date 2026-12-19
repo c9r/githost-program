@@ -186,3 +186,31 @@ at its own time or before. The Tenant's test of grants caught it.
   so the cascade waits behind the telling.
 - **What changes for a reader of the lists:** an organization's agent is now among a repository's direct
   collaborators, since its role is a row like anyone's. Before, that list left it out.
+
+## The comparison, made to agree on made-up Tenants (2026-12-19, nothing landed yet)
+
+What decides now and the conversion that replaces it (access-1) agree, pair by pair, on 60 made-up Tenants
+(2,100 agent and repository pairs, organizations and people's own). Three things had to change:
+
+- **An organization's own agent was converted to its grant alone.** Today it is also held to a person's agent
+  above it that made it, which isn't another organization agent. Converted without that, it gained the
+  difference. The conversion and the comparison's SELECT now take the lowest over the chain for every agent,
+  with an organization agent's own link counted as its grant. In the migration and in
+  test/role-compare/access-set.sql alike (the test holds them to each other).
+- **Who gave a role** (`giver_root`): any agent in the chain counts as the agent's own tree, not only the root.
+- **The comparison counted what can't matter:** a pair where the grant doesn't name the repository (can()
+  refuses it by either rule), and branch and path limits where neither rule lets it write.
+
+Shapes no real Tenant should hold (repositories owned by someone else, or by an agent) still differ; the test
+makes some on purpose, keeps the SELECT faithful to the conversion on them, and leaves them out of the totals.
+The test now fails unless all three totals are 0, and a conversion that forgets organization agents' grants
+has to show on more than 20 of the 60.
+
+**Driving it on real data** (branch feat/compare-roles): auth's every-minute cron asks up to 3 Tenant pages a
+run, in the order of the directory's accounts, keeping its place in D1 signin `role_compare`. A Tenant that
+fails 3 runs running is logged as unanswered and passed. Pages that differ log their counts; past the last
+account it logs one "role compare: done" line with totals, and asks nothing more until `RUN` goes up.
+Tenants answer counts only, to S(auth, role-compare). All of it goes when the new rule decides.
+
+Not checked: real Tenants' shapes the generator doesn't make; how long a real Tenant's page takes (it's
+bounded by pairs, 200, not time).
