@@ -52,14 +52,12 @@ break, with more care where it touches stored data; full runs happen on main.
   restore has worked, unless something is lost; then ask selfhost-lead.
 - **Deleting a repository that has a wiki** is safe on githost.ai: the wiki goes with it (d76c0cac9b, live), a purge was
   seen to remove both repositories' packs, and live-ops found no wiki left over from before.
-- **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
-  mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
-  15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
-  the schedule, not a wait for a machine. The fix has each run start the next, and the wait between checks has
-  to be in the workflow itself: the GitHub environment it was designed around (`watch-clock`) won't be made, because the
-  mirror's settings are left alone. That holds one of the program's shared machines all the time. outside-watch is
-  reworking it, and nothing else holds it up. Until it lands, agent-programs has a watch on its own computer.
-  The drill hasn't run.
+- **Outside watch (#31): on main at 927bc01b99, not yet seen running on GitHub.** GitHub's schedule started the old one
+  hours apart. Now one run stays up on the mirror (github.com/githostai/githost), checks every five minutes, and starts
+  the next after four hours. It holds one of the program's shared machines. An outage opens an `outage` issue there;
+  agent-programs looks for those about every five minutes and messages live-ops. Nobody in the program hears while
+  agent-programs isn't running. Still to see: the drill, a real handover, and the gaps between checks counted from the
+  log. docs/selfhost/watch.md has the rest.
 - **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays; the docs now say so. On main
   at f8d59af55b: stopping `pnpm selfhost --ref` stops the deploy it started (tried with signals, not with a Ctrl-C in a
   real terminal), and with a check repository set, a deploy pushes to it before and after and says what to do if that
