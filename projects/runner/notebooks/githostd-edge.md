@@ -88,6 +88,34 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 - **What follows**, each on main already and pushed: `fix/claude-daemon-own-folder`, then `fix/cause-names` once
   agent-life's one-causes-table is on main, then `runner/owed-answers` after own-drop.
 
+## On main, and what #35's rows may say
+
+`runner/githostd-edge-1` is on githost main at e383332ad5. The walk (tests/runner/githostd-edge.ts, a fake Claude Code
+against a served, row-counting githost) passed all 6 checks on GitHub with this code, after clippy and githostd's suite
+(2026-12-18, run 50436610517). That run is from before the save fix (99a0dcaf1f), which touches runner.rs; the run on
+`runner/owed-answers` walks with it.
+
+| Use | Read | Written |
+|---|---|---|
+| start, one long turn, its transcript | 2,265 | 358 |
+| the transcript saved at the turn's end | 363 | 7 |
+| an idle computer, 30 s, nothing changing | 28 | 1 |
+| a wake, its turn held at the budget, asleep | 854 | 162 |
+| a wake, its turn ended on a limit, asleep | 1,218 | 171 |
+| a renewal answered | 1,541 | 209 |
+
+These were counted on a newer main than the rows above, whose reads were ten times as high. What lowered them wasn't
+traced, so it's not put down to this change.
+
+| #35 row | Outcome | Used |
+|---|---|---|
+| budget-hold | Done. A refusal at the budget is a wait, the agent sleeps, and funding wakes it. The cause is `budget-spent` until `fix/cause-names` | this walk; tests/system/agents.test.ts for the funding |
+| renewal | **Part.** The old session isn't ended before githostd has answered. When githostd never answers, putting it back is `runner/renewal-unanswered`, not on main | this walk, the first half only |
+| idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
+| rc-awake | **Part.** githostd obeys the timeout a job carries. The rule that sets none under Remote Control is codespaces' `remote-control-stays-up`, not on main yet | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
+
+The whole transcript isn't only written at turn ends: while someone may be watching, it still goes up every 30 s.
+
 ## Decisions
 
 - **Base: proposal/runner-tunnel/3** (typed report, cause.rs, harness.rs `turn_end`). It already made a budget
@@ -168,11 +196,8 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
    that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
 
 3. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
-   `helper` named in the error. Goes ahead of the renewal. Not built yet.
-4. `feat/machine-door-digest`. By reading, main's check of a codespace page's digest works in neither direction: each
-   hop between the Worker and the machine drops `content-digest`, the door doesn't look for it, and `digestHolds` is
-   true when there's none. The branch passes it on at every hop, both ways. To be used with an upload damaged on
-   purpose, which should get the 422 and be sent again. Not built yet.
+   `helper` named in the error. Goes ahead of the renewal. Passed on Linux before its last rebase; to run again.
+4. `feat/machine-door-digest` is machine-page's now.
 
 5. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
    main), one rule on one clock.
