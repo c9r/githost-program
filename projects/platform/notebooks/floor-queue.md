@@ -304,3 +304,31 @@ moved per use is how many messages main's round runs (reclaim 1 → 2, record/co
 Two things learned running it. On main the probe first returned nothing: the rows suite then stopped at a
 ceiling (packs/commits 34 of 32 W) before the probe's step printed. And main's rows world was rate-limited
 until row-meter paced it.
+
+## Every dispatch exhaustive; an unknown type is kept (2026-12-19)
+
+The class: a receiver's `switch (message.type)` with no `default` returns quietly for a type it doesn't
+list, the drain acks it, and the message is deleted with no trace. Its type is in the Domain's union and
+policies, so nothing else catches it.
+
+Survey (main, 2026-12-19): 26 switches over message.type, 7 in auth and 19 in repo. 24 had no default.
+Tenant's already had a `never` default, and runner-queue's threw a plain error. The Repo's prefix dispatch
+cast into each aspect's switch and threw on an unknown prefix. About 40 receivers are if/else chains ending
+in a narrowed `else`, or take one type: the compiler already keeps them whole, so they're unchanged.
+
+With `default: return Queue.unknownMessage(message)` (parameter `never`) everywhere, the type check found
+exactly one live loss: Account's switch had no case for transcript/leaked. transcript-guard's change fixed
+that before this one landed. Nothing else failed to compile. Credential's last case fell through once a
+default followed it, and now returns. Nothing was lost there.
+
+Runtime (lib queue-ops): a type with no policy, or one whose receiver throws UnknownQueueMessage, is
+*kept*, never dropped. It's postponed UNKNOWN_HOLD_MS (6 h), off its lane's hold so lane-mates run, and
+its attempts aren't counted, not even on a retried alarm. Each look logs `NEVER RUNS …`, which live-ops'
+post-deploy count reads. Keeping it rather than dropping it after a day is deliberate: a loud drop is still
+a loss. So a change that retires a type on purpose carries a migration deleting its queued rows (queue.ts
+says so). The Repo's prefix is typed as the union's aspects, so an aspect missing there doesn't compile
+either. Watches catches inside its switch to re-queue, and rethrows UnknownQueueMessage instead.
+
+Test: apps/repo/test/queue-unknown.test.ts. The check's source scan refuses `@ts-expect-error`, so the
+missing-case check is a type assertion: `Exclude<union, listed>` is `never` only when every type is
+listed.
