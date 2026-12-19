@@ -181,6 +181,33 @@ Step 3, the floor, removes most reads. Every action above pays 610–690 rows pe
 invocation, and rate/charge plus reach checks put about 1,250 rows under even the cheapest call. Writes belong to
 steps 4 (events and delivery) and 5 (an agent's life).
 
+## After the schema check left every request (2026-12-18, evening)
+
+The `rows` suite and rows-actions.ts on a counting serve, main 3595db0460 plus /2 (Projects priced on 426c92788b). On a
+fresh repository, the most one use read and wrote, first uses included:
+
+| Use | Read | Written | 12-17, read |
+|---|--:|--:|--:|
+| RepoDomain POST /git/receive/commit (a push) | 379 | 65 | allowed 1,850 |
+| RepoDomain POST /commits | 314 | 69 | |
+| RepoDomain POST /wiki/pages (a save) | 312 | 58 | 832 |
+| ProjectDomain PATCH /views/:n | 249 | 6 | |
+| ProjectDomain PATCH /items/:id | 225 | 8 | |
+| RepoDomain POST /issues/:n/comments | 160 | 33 | |
+| RepoDomain GET /wiki/pages | 102 | 1 | 680 |
+| RepoDomain GET /record | 78 | 1 | 647 |
+| AccountDomain GET /whoami | 10 | 0 | 439 |
+
+- **A Repo request's floor is now the queue's scans:** the next alarm (about 46 to 62 rows) and the oldest claimed
+  message (23 to 32), over the messages waiting. After 24 pushes, issues and comments they're most of every growth still
+  in rows.json. floor-queue's change is what removes them; lower `OBJECT_ROWS` and drop those `grows` when it lands.
+- **A Project request reads every field, option and iteration it has,** 96 rows on a Project with three added fields and
+  twice that on a write (before and after). No index would help: they're all wanted. One read of them per write would.
+- **A held-back secret's use is 58 or 59 rows read, none written:** the agent's role at the Tenant is 34 of them.
+- **Ceilings go stale downward.** Set on 12-17 against a floor of 640 rows, they'd have let a push cost five times what
+  it does. Nothing says when a ceiling is far above its use; ROWS_CEILINGS=1 prints what the run would declare, so
+  compare after any change that lowers a floor.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
