@@ -452,8 +452,11 @@ and CODEOWNERS.
     leaves the agent out of the collaborators and answers `none` for its permission. Today's `shut_out` rows are these
     rows and stay where they are: dropping them would let back in agents people had kept out.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
-  writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
-  recent reviewable push" is on by default (`lastPush`). Once someone else has approved what's being merged, anyone who can
+  writer. Agents are never on a bypass list unless named. GitHub's "require approval of the most recent reviewable push"
+  (`lastPush`) is there to turn on, and off by default as on GitHub. A default that depended on whether an agent pushed
+  would be a second rule to keep in mind, met as an approval that didn't count for a reason nobody set. Where someone
+  turns on required approvals, the page says in a line what this adds when agents push to each other's branches: without
+  it, whoever pushed last can give the approval that counts. Once someone else has approved what's being merged, anyone who can
   write may merge it, as on GitHub: the approval is what protects the branch, and the merge records who did it. A pull
   request whose base changes loses its approvals, because each was given to what it changed on the old base.
 - **May start agents:** one field, on by default.
@@ -1204,11 +1207,12 @@ person's or organization's); a repository's Actions secrets are in its RepoDomai
 **The record of use** is one row per key, user, hour, host and call, kept 90 days and then cleared a few rows at a
 write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repository and 3 an agent.
 
-**To change in today's code,** read on main and not yet measured:
-- Counting a use moves an index entry each time, because the record is indexed by when it was last used. Indexed by key
-  and hour instead, which is the order its page shows, a repeat within the hour writes its one row.
-- The list of keys and a key's own page find "last used" by reading the whole 90 days. They find it by an index instead.
-- What an agent may use is found by reading every giving in the repository; an index by agent answers it.
+**How the record stays cheap** (secrets-held, waiting for review):
+- It's indexed by key and hour, the order its page shows, so a repeat within the hour writes its one row.
+- "Last used" is found by an index, never by reading the 90 days. The one exception is a key whose latest hours were all
+  refused: those are read past, at most the 90 days' worth. An index without them would cost a second write on every use,
+  and the page that pays for it is seldom opened.
+- What an agent may use is found by an index on the agent.
 
 | Use | R | W |
 |---|---|---|
@@ -1219,13 +1223,15 @@ write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repositor
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 | Save, change, give or take back a saved key, with its audit entry | ≤ 20 | ≤ 12 |
-| Saved keys an agent holds, as its machine starts (32 at most) | ≤ 80 | 0 |
-| Use a saved key on a request: the keys object, and the Tenant that answers for the agent | ≤ 20 | ≤ 1; the first of its kind in an hour ≤ 10, with its share of clearing |
-| List of saved keys (100 at most) | ≤ 10 a key, and 1 for each agent given it | 0 |
+| Saved keys an agent holds, as its machine starts (32 at most) | ≤ 80; measured 5 for an agent with few | 0 |
+| Use a saved key on a request: the keys object, and the Tenant that answers for the agent | ≤ 20; a repeat measured 5 in the keys object | ≤ 1; the first of its kind in an hour ≤ 10, clearing up to 3 old rows |
+| A key's own page | ≤ 25, and the refused hours above | 0 |
+| List of saved keys (100 at most) | ≤ 10 a key, and a few for each agent given it (100 a key at most); it grows with givings, never with time | 0 |
 | Ask for a key, with the two people told at most (§6) | ≤ 60 | ≤ 30 |
 | Answer or decline an ask, telling the agent and settling each line | ≤ 60 | ≤ 40 |
 
-The saved-key rows are ceilings set from reading the code; none is measured yet.
+The figures for using a saved key and for its page were measured with 90 days of hourly use and 2,000 givings of other
+keys. The other saved-key rows are ceilings set from reading the code.
 
 **Why the cache fill may read 70.** The secret asked about most is an agent's model login, at most once per model call:
 110 an active hour, so under 8,000 rows read, in a budget of 50,000 with under 40,000 spoken for. A machine using a
