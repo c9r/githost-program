@@ -16,7 +16,7 @@
 - **Read:** `brew upgrade` removes the old version by default. The guard's command ends in `|| exit 2`, so with the program
   gone every tool call is refused. The walls hold and the agent can't work, and its git has no credential.
 - **Fix:** it names itself by the path it was run as, when that leads to the same program. Branch
-  fix/githostd-outlives-its-upgrade on githost; its tests haven't finished yet.
+  fix/githostd-outlives-its-upgrade on githost (tried below).
 - **Follows from it:** a new version's `guard` and `credential` are run by sessions an older one started. The rules file and
   those arguments have to stay readable from one version to the next.
 
@@ -63,3 +63,32 @@ them inside the program, so nobody sets `plugin_dir` and the two can't be of dif
 ### Open
 
 Windows; how someone hears they need an update; proof that a download is ours; the first trial on clean machines.
+
+## 2026-12-19: the first trials
+
+### The upgrade, under a real session
+
+The walls proof (crates/githostd/tests/walls.rs: a real Claude Code, with a made-up githost and model) now runs githostd
+from a Homebrew-style link, and upgrades it partway with the old version deleted.
+
+| | Agent's own work | Its push after the upgrade |
+|---|---|---|
+| Linux, without the fix | stuck: the proof fails | never arrived |
+| Linux, with it | all 16 checks work | arrived, as the agent |
+| Mac, with it | all 16 checks work | arrived, as the agent |
+
+Nothing hidden was read in either run with the fix. The upgrade here moves a link and deletes a folder, as `brew upgrade`
+does. `brew upgrade` itself was run only with no session going (below).
+
+### Installing unsigned (GitHub's Mac and Ubuntu, a local tap, the program built from the fix branch)
+
+- **Mac, Homebrew 7.0.21:** `brew install githostai/tap/githost-runner` said "Trusted formula" and asked nothing. The program
+  has no quarantine mark, and it ran with no warning.
+- **Mac, curl and tar:** no quarantine mark either, and it ran.
+- **Mac, as a browser's download: not shown.** Marked the way Safari marks one, it ran there without a dialog. That Mac
+  doesn't behave as Apple describes a person's, so it can't show what they'd see. `spctl` does say "rejected".
+- **Linux, Homebrew:** it brought bubblewrap and socat with it, and `brew uninstall` took them away again.
+- **`brew upgrade` deleted the old version on Linux.** On the Mac both versions stayed, and `brew uninstall` then removed
+  only the newer. Not looked into; that machine may have cleanup turned off.
+- 4 MB to download on a Mac and 4.6 MB on Linux; about 10 and 12 MB installed.
+- **Not shown:** that the static Linux build runs on older systems. The trial's output was cut before the program's own.
