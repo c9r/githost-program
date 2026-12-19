@@ -467,6 +467,8 @@ and CODEOWNERS.
   that's the review that matters most. The merge panel names whom each approval counted as.
   - **Stored** beside each role: the first agent of its giver's tree, empty when a person gave it. Roles given before
     this was kept were filled in from the audit log. (On githost main, 03ec994c98.)
+  - **Each act keeps whom the agent counted as when it acted,** so giving it a role later never turns an approval it has
+    already made into a second reader's. That's why a write by an agent looks it up, and a read doesn't.
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
@@ -579,8 +581,8 @@ row names the owner); all but one repository, for an agent and for those it make
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
-| Whom a reviewer counts as, when a review is counted (its chain, ≤ 8 levels) | ≤ 30, not yet measured | 0 |
+| Permission check (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
+| …and for a write by an agent, whom it counts as (its chain, ≤ 8 levels), kept on the act | ≤ 30 more, to be set from access-set's measurement | in the act's own row |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
