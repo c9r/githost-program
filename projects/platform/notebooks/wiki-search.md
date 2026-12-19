@@ -200,3 +200,47 @@ wiki-routes.ts and wiki-actor.ts, and check wiki/index's {20, 10} against them.
 - The branch's first rows round failed only on a stale rows-plans.json entry (overlap_pending, which main's overlap delete removed). Merging main fixed it.
 - land.ts gave up twice because main moved 8 times while it checked. The third run landed.
 - **Push-name check on githost.ai (1e154c6189):** a 256-byte name, then `git~1/config`, then `.git/config` were each refused at receive with "unpacker error"; no try branch was left. agent-programs' stored count found 0 of 77 repositories holding such a name. Public page: githost/githost wiki "What-names-a-push-may-not-store".
+
+## Across wikis: the route, and what one request costs (2026-12-19, before building)
+
+Agreed with design-chief, wiki-pages and platform-head: `GET /api/v3/search/wikis?q=&cursor=`, 10 a page,
+`items[]` (repository, name, path, title and ranges, up to 5 lines, page URL, `updated_at` and `updated_by`,
+null where not yet true), `next` and `prev` cursors, `ignored`. No count. `repo:` redirects to the wiki's own
+search. The hint carries the fixed sentence about the cap on candidates.
+
+**How it reads, built on repository search's pieces** (search-ranking.md):
+
+- Public pages: rows in the fact stores (new `wiki_facts` with an FTS5 table over public rows only, and its
+  own `fts_stats`), read by the ranked tree (`/rank/search` gains a wikis kind). The same writer as repository
+  facts: the Tenant's outbox and `facts/write`.
+- Pages the reader can see that aren't public: a `wiki_text` FTS5 table in each Tenant, read through
+  `/reads/sources` like issue text. At most 100 matches from at most 16 sources, as repository search.
+- **One live check per request** (access-set's conditions 2 and 3): the page's candidates go through
+  `/reads/readable` on the reader's seal, which gains whether each repository's wiki is on (the Tenant's
+  directory entry gets `has_wiki`, replicated with the repository's facts). Today it doesn't know.
+
+**What one request costs** (MECHANISMS.md: each invocation fixed, and the tree's depth grows as log₈ of stores):
+
+| Invocation | Subrequests | Grows with |
+|---|---|---|
+| api `GET /v3/search/wikis` | the caller's own, + 1 (`/reads/wikis`) + 1 (names for `user:`/`org:`) | nothing |
+| `/reads/wikis` | 1 tree root, 1 `/reads/sources`, 1 `/reads/readable` | nothing |
+| `/reads/readable` | ≤ 6, as now (one batch of ≤ 100 repositories) | nothing |
+| a tree node or leaf store | ≤ 8, as repository search | nothing; depth log₈ F |
+
+**Why the check can't grow with failing candidates:** a page checks one window of candidates, at most
+100 in one `/reads/readable` call, starting at the cursor's offset. It shows the first 10 confirmed and sets
+`next` only when an 11th is confirmed in the window (access-set's condition 1: "more" means confirmed). If
+fewer than 11 are confirmed, `next` is null even if later candidates might pass. A reader who can see 1 of
+5,000 public matches sees that 1 only if it's in the window. That's acceptable: public candidates fail only
+while the stores are behind (just made private, or wiki just turned off), and the reader's private matches
+come from their own Tenants, which already rank for them. `prev` reads the window before the cursor's offset
+the same way, backward, so it never depends on history. A cursor is the candidate offset and a direction,
+signed like repository search's.
+
+Rows: a leaf reads at most W = 5,000 candidate rows and returns K = offset + 100 ≤ 1,000. So, as GitHub,
+pages stop at 1,000 candidates. Each write path is measured with `rows` before it lands.
+
+**updated_at:** the step records the commit that brought a page's blob, with its time and author, only
+where that's the page's own last edit: a save, or a push of one commit. Otherwise null, until finding it
+inside a push is measured.
