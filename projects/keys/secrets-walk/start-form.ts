@@ -135,6 +135,7 @@ try {
   await look(set, "new-secret");
   check("the link opens the new secret's form, its name filled in", (await set.inputValue("#secret-name")) === "ANTHROPIC_API_KEY", set.url());
   check("the form there says agents never see it", (await set.locator("form.secret-form").innerText()).includes("they never see it"));
+  check("it shows what saving will do: all her agents", await set.getByLabel("All your agents").isChecked());
   const value = set.locator("form.secret-form textarea:visible, form.secret-form input[type=password]:visible, form.secret-form input:not([name]):visible").first();
   await value.fill(KEY);
   await set.getByRole("button", { name: "Add secret" }).click();
@@ -154,6 +155,11 @@ try {
   await type();
   await begin("kept: it starts");
   await rest();
+
+  // The same link once it's set, from a form left open since before.
+  await page.goto(`${base}/settings/codespaces/secrets/new?name=ANTHROPIC_API_KEY&held=1&hosts=api.anthropic.com`);
+  check("the link for a key that's set opens that secret instead", new URL(page.url()).pathname === "/settings/codespaces/secrets/ANTHROPIC_API_KEY/edit", page.url());
+  await look(page, "link-when-set");
 
   // Kept, for another agent only.
   const others = await call("GET", "/api/v3/users/ines/other");
