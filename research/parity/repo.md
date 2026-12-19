@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-80 rows: **64 work, 4 partial, 0 missing, 10 never landed, 2 removed.**
+80 rows: **65 work, 3 partial, 0 missing, 10 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -21,8 +21,7 @@ to a test receiver, but no row here depends on either.
   diagnostic (removed: no operator sees it; it is machinery that lets forks share packs).
 - **Several capabilities are new since the old path** and work: renaming a repository (the old path
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
-- **The partial rows:** archiving now shows on every page, but its buttons aren't tried yet; rulesets link to a
-  page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
+- **The partial rows:** rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
   couldn't be pushed through from here.
 - **Never landed, on either path:** most authoring from the pages. You can't edit a file, create or
   delete a branch, draft a release, rename, or fork from a page, and a fork's page doesn't say what
@@ -139,7 +138,7 @@ to a test receiver, but no row here depends on either.
 | Editing settings by API: description, homepage, default branch, merge options, visibility (`PATCH repos/:o/:r`) | `api/v3-repos.ts` | works | 200 for each; visibility public 202 then public. | | platform |
 | Renaming a repository by API and `gh repo rename`; the old name redirects | old path refused it ("rename not supported yet") | works | Renamed by API: the old name's API 301s to `/repositories/:id`, its page 301s to the new name, and git still answers at the old URL. `gh repo rename` worked too. New since the old path. | | platform |
 | Renaming from the page | never on the old path | never landed | Settings › General shows the name with no control to change it. **At 28788570e8:** the same. Over REST a rename works, and the old name still clones. | A rename control on Settings › General. | design (settings-pages) |
-| Archiving a repository (`archived: true`) | not on the old path | partial | `PATCH {archived: true}` 200, and a push is then refused ("Repository was archived so is read-only"). **At 28788570e8:** the repository's pages now say so: a "Private archive" badge by the name and a banner, "This repository has been archived by the owner. It is now read-only." Settings has "Archive this repository…" and "Unarchive this repository…" under Danger zone. Archived and unarchived over REST, with pushes refused and then taken again. | The page's own Archive and Unarchive buttons are there but not pressed yet. In that build the banner sat hard against what's under it; the space landed after it, at 96926d3f5e, and waits to be seen. | design |
+| Archiving a repository (`archived: true`) | not on the old path | works | `PATCH {archived: true}` 200, and a push is then refused ("Repository was archived so is read-only"). **At 28788570e8:** the repository's pages now say so: a "Private archive" badge by the name and a banner, "This repository has been archived by the owner. It is now read-only." Settings has "Archive this repository…" and "Unarchive this repository…" under Danger zone. Archived and unarchived over REST, with pushes refused and then taken again. Then the same with the page's own buttons, on an organization's repository: each asks first, saying what stops and that it can be undone, and did it; the badge and banner came and went. | In that build the banner sat hard against what's under it; the space landed after it, at 96926d3f5e, and waits to be seen. | design |
 | Moving a repository to another owner (`POST transfer`) | never on either path | never landed | 404. The docs list it as missing. **At 28788570e8:** still 404. | The transfer route and a Settings control. | platform |
 | Topics (`GET`/`PUT topics`) | never on either path | never landed | 404. The docs list topics as missing. **At 28788570e8:** `GET topics` still 404. | Topics on the API and pages. | platform |
 
