@@ -2,28 +2,44 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
-## Where it stands (2026-12-19, morning UTC)
+## Where it stands (2026-12-19, 10:15 UTC)
 
-**On githost main at 3b33e0a035:** the branch picker (latest pushed first, says when it stops at 100,
-searches every branch), Load diff in place, the repository Activity page, Compare & pull request's
-narrower offer, diff lines wrapping with indent at every width (pull requests too), /repos reading 50
-events and showing 8, and an author who is no account here drawn as a letter. Its GitHub run on a main
-from an hour earlier: types, lint, format, parity, repo tests and web units passed. The web suite failed
-only main's own three (the Issues tab's board-column check, -/kept.astro never requested, a refused save
-answering 422), which gate-green sent to work-pages. Landing needed three merges of main in a row; the
-last was checked here (types, astro check, gaps), not on GitHub.
+**On githost main:**
+- 3b33e0a035: the branch picker (latest pushed first, says where it stops), Load diff in place, the
+  Activity page, a narrower Compare & pull request, diff lines wrapping with indent, /repos reading 50
+  events and showing 8, a non-account author drawn as a letter.
+- e0243f9ff9: design-chief's eight points. Past the latest 100, the picker asks the server
+  (`/<owner>/<repo>/branches.json?q=`, one bounded read, up to 30 names) and says "Searched all
+  branches" once it has answered; zero counts dropped everywhere through the shared
+  `components/LineCounts.astro` (home-feed and agent-page use it too); /repos shows a pull request
+  count only when there are some and wraps descriptions to two lines; an unkept Activity row is empty
+  (screen readers hear "nothing kept").
+- **042b467822: forks and the rules page** (githost/githost#281 and program#481 closed).
+  - A fork says "forked from owner/name" in its header; Overview and Code say how its branch stands
+    against the parent (repo `GET /forks/upstream`, +3 subrequests on both); Sync fork (writers only,
+    `sync.ts`) fast-forwards or merges, or says why not; the outcome shows once, as a flash.
+    `/<owner>/<repo>/forks` lists the forks the reader may see ("No forks you can see" otherwise; a
+    private fork is listed to its owner and maker only). Docs: docs/using/repositories.md, "Forks".
+  - `/<owner>/<repo>/rules` and `/rules/<id>` put rulesets in words (lib/rule-words.ts); the API's
+    `_links.html` for a ruleset now opens. Docs: docs/using/access.md.
+  - Faults found on the way, fixed: a fast-forward sync wrote no pack, so the push hooks were asked
+    for one that didn't exist and the page answered 500 (judgeWrite now passes no pack key; an API
+    check covers it); an acceptance repository's forks page 404'd because those repositories are
+    named bare (forks.ts prefixes ACCEPTANCE).
+  - Checked: walks at 390 and 1440, light and dark (forks 34 pictures, rules 18), the API forks shard,
+    and the whole web suite on the merged branch twice, failing only on main's own checks at the time
+    (Hide whitespace's signed-out form, projects pages, issue dependencies' error class). Landed by
+    fast-forward with gate-green's go after land.ts --away passed all but those.
 
-**Waiting (githost branches):**
-- `feat/fork-pages`: "forked from" on the Overview and Code, how far ahead and behind, Sync fork, a
-  repository's forks list, docs. Pictures looked at (390/1440, light/dark): right. Two open faults:
-  - **The first Sync fork, on a fork only behind, never answers** (90 s) in the walk; a later sync
-    that merges does. Cause unknown; the walk now prints the POST's answer and serve's log.
-  - The web suite's "parent lists its fork" asked as ada, but the Repo lists a private fork only to
-    its owner and maker (forks-sql selectForks), so the check now asks as critic. ada got a **404** on
-    /acceptance/atlas/forks rather than the empty page, though she reads atlas: if that holds, it's mine.
-- `feat/rules-page` (on forks): /<owner>/<repo>/rules and /rules/<id>, the API ruleset link's target.
-  Walk passed, 18 pictures looked at: right. Lands after forks; then tell unlanded-gateway.
-- githost/githost#114 (RulesHere): hooks-rules has it (beside About, their hooks/rules-6) and closes it.
+**Landing, as it works now:** `node <program clone>/projects/platform/tools/land.ts --away` from the
+githost clone, on project/platform's current copy (it refuses a copy run from elsewhere, and swaps in
+the current one if the clone's is stale). It runs the change check and the web checks for the pages
+the change reaches on GitHub; a change reaching index.astro runs the whole web suite (~7 min). Merge
+conflicts in tests/web/budget.ts and run.ts are left to you: take main's lines, keep your additions.
+
+**Next:** the list check (does each list show current first and say where it stops); the 390 places
+below; GraphQL `Repository.refs(query:)` for branch search when GraphQL has refs. Unchecked still:
+`pulls.merged_oid` for queue-landed merges; R1's "Assigned to you" with due dates.
 
 ## Parity row #24: batches 2–3 onto today's main (repo-pages, 2026-12-17 night)
 
