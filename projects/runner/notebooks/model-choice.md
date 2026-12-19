@@ -331,3 +331,14 @@ on branch test/236-walk-cap.
 
 Not done: githost.ai. model-choice has no `agents: write` there, so it can't make a capped agent.
 The agent page doesn't yet say an agent's cap.
+
+## The agent page says its cap, 2026-12-19
+
+On main at f248641ef1, agreed with agent-page. The header shows a quiet line under "Uses …":
+"Can start agents on Sonnet 5.5 and Haiku 5.5, up to high effort." With only one limit set, it reads
+"Can start agents up to high effort." or "Can start agents on Sonnet 5.5."
+- It comes from the page read's grant part, so there's no new subrequest (the page's ceiling is 21).
+- Only readers of the grant see it (refused means no line), it's left out once the agent is gone, and
+  there's no line when the grant limits neither.
+- Efforts are shown raw ("xhigh effort"), as the Renew/Start fields show them: githost has no effort
+  labels yet.
