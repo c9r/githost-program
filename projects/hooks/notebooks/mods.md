@@ -528,6 +528,29 @@ and pre-receive. What the rebuild builds on:
    Found on the way: the wake queue and the wake check took only accounts' ids, and githost's bots' are below zero, so a
    wake for what a workflow job wrote was dropped, with anyone else's it named. Fixed by itself in githost
    `fix/job-mention-wakes`, to land first.
+
+### Real use on a serve, 2026-12-19 (GitHub machines; `scripts/try/try-mods.ts` on githost `try/mods-3`, never to land)
+
+The bot, rules-6, the job-files fix and mentions together on `scripts/demo-team.ts`, driven over the API as mara and
+the team's runner, with Chrome screenshots kept in the run's `web-logs` artifact. Four runs; what the last two showed:
+- **Comment and start:** labeling an issue made the mod comment as `githost-mods[bot]` (its own picture; the name isn't a
+  link, since there's no account), with "mod tryIt in harbor/host, on issues.labeled by mara · mara answers for it", and
+  start harbor/bounds-audit with the hook's message. The runner took the start, and $1.50 of usage put the Overview's
+  Starts agents here at "on issues labeled → harbor/bounds-audit · $1.50 this week · tryIt".
+- **Pre-receive, api-git 171:** a forbidden.txt push was refused, with the hook's message on `remote:`, both for mara (an
+  admin) and for harbor/lead (write, not admin). harbor/lead's contents API write was refused too: 422, naming the hook.
+  Pushes without the file passed. harbor/lead's token reads the runs.
+- **Rollback** to the commit before the bot and forward again, over the same data: the old code serves every page,
+  and shows the bot's acts as "-3" with a placeholder picture, since it doesn't know the id. Forward again, the bot
+  comments as before. Worth a line in the deploy message.
+- **Participants call githost-mods[bot] an "agent"**, as they do github-actions[bot]: `kindOf` (web `lib/collab.ts`)
+  makes every `type: "Bot"` an agent. It predates the bot, and isn't fixed in it.
+- **No wake** for a mod's mention: no wake message reached the queue. `fix/job-mention-wakes` isn't on main, so ids
+  below zero are still dropped. Land it before mentions, then try again.
+- **The workflow** ran and failed: the local runner's job sandbox has no network, so `curl` to the API can't work there.
+  A job's writes to issue files need another way to try them (a runner with network, or githost.ai).
+- Lessons for the script: wait for the engine before the first write (the web answers 15 s before it does), and run
+  the script from outside the checkout so a rollback doesn't remove it.
 6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and

@@ -5,22 +5,21 @@ projects/runner/notebooks/goal-hook.md. This page holds how it's built, why, and
 
 ## Where it stands
 
-Not landed, in two parts: the home's half on githost `feat/waiting-on`, which can land alone, and the plugin's half with
-its tools on `hooks/goal-1`, on top of it. The tools wait with the plugin because it is what hides them: before it, every
-agent would be offered them, and one that called `turn_rest` would record a rest that never happened.
-- **The plugin's half:** a `classic.Stop` hook in `plugins/githost/hooks/register.ts` (`GoalCheck`, `continueOrRest`).
-  The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32 and 34.
-- **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Its test passes, and
-  reads 15 rows (5 pull requests, 8 messages, 2 mentions) against a budget of 30. The test's first run found the route
-  answering 501: the table gave it an aspect the dispatch didn't know. Types and lint had both passed.
-- **The tools between them:** `turn_end` and `turn_rest` (`apps/mcp/src/tools/goal-check-tools.ts`), over the Account's
-  goal routes, which are on main. Tested against stand-ins for the Account and the home, never yet on a running githost.
-- **Run in a real Claude Code** (2.1.353, `tools/goal-real/run.ts`, githost a stand-in): the module loads; an agent
-  that stopped with work left was nudged once, worked, then rested idle; one waiting on a review rested without a
-  nudge; one with a background task rested until it finished; a changed goal was still there after a compaction. The
-  `register.ts` that landed is the file that ran. Not yet with a real githost behind it.
-- **Both halves land together**, the home's commits first. They were to be two landings only while `register.ts` was
-  kept still for the run.
+On main and live on githost.ai, both halves together: the home's `GET /waiting` and the plugin's `classic.Stop` check
+(`GoalCheck`, `continueOrRest`), with `turn_end` and `turn_rest` between them. githost/githost#155 and #249 are closed
+(2026-12-19).
+- **Seen on a locally served githost** (2026-12-19, today's main, `node tests/api/run.ts --serve --shard goal`, 5 of 5
+  pass): the plugin's own `GoalCheck`, over a real MCP session as the agent. With no goal it stops; with a goal and
+  nothing pending it's nudged once, naming the goal, then rests idle; after mentioning a person it waits on
+  `mention`, until they reply; after asking for a review it waits on `review`, until the pull request merges; then
+  nothing pending again. Each rest recorded what it waited on.
+- **Seen in a real Claude Code** (2.1.353, `tools/goal-real/run.ts`, githost a stand-in): nudged once and worked, then
+  rested idle; rested while waiting on a review; rested while a background task ran; kept a changed goal through a
+  compaction. The `register.ts` that landed is the file that ran.
+- **Not seen on githost.ai itself.** No trial agents were started there (that spends money, and isn't ours to start).
+  The first program agent there that stops with work left, or asks for a review, will show it; #250 counts nudges.
+- The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32, 34.
+- Next on the plugin: the nudge names `goal_done` once agent-life's tools land (a branch is ready, needs a real run).
 
 ## Decisions, and why
 
