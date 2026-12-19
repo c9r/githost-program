@@ -99,12 +99,19 @@ From the container test with choosing, the container fix and `feat/unknown-model
 - **An effort that doesn't exist** (`hihg`) runs at medium, and nothing says so, while githost shows
   `hihg`. That's the quiet fallback this design rules out, and it's a change of its own after choosing.
 
-For that change, agreed with runner-lead:
+**What to do about effort: record what ran, and don't check names.** From Claude Code's docs
+(code.claude.com/docs/en, model-config, hooks and statusline, read 2026-12-18 through a summary):
 
-- Refusing a name Claude Code doesn't know is only right if the names come from Claude Code itself. A
-  list kept in githost would go stale and refuse a level that works.
-- Test a real level that one model lacks first. If that falls back quietly too, checking names won't
-  catch it, and reporting the effort a session really ran at would cover both.
+- A real level that a model lacks also falls back, to the highest one it has at or below it (`xhigh` runs
+  as `high` on Opus 4.6). So checking names would miss half of this.
+- They give no machine-readable list of levels, so refusing would need a list kept in githost, which would
+  go stale and refuse a level that works.
+- Hooks with a tool or a turn's end (`PreToolUse`, `PostToolUse`, `Stop`) are given `effort.level`, and the
+  docs say it's the level that ran when the model lacks the one asked for. githost's plugin already has
+  hooks, so it can report it, and githost can show it wherever it differs from what was chosen.
+
+Not checked: what `effort.level` says for a name that doesn't exist. The docs only cover real levels. The
+container test should print it for `hihg`, and for a real level on a model without it, before this is built.
 
 ## For the cap
 
