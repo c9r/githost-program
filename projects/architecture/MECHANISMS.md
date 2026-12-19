@@ -1002,7 +1002,7 @@ project/platform, measured on githost/githost's shape):
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
-| Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286 ms a step at the cap) | ≤ 5 | ≤ 17, the full-text index's rows included |
+| Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 the index's part is 10.7, and with the commit row and its three indexes (id, author date, committer date) a commit writes 15.7 (pack-upkeep, counted by total_changes; 286–329 ms a step at the cap; githost main a3f917d4c8) | ≤ 5 | ≤ 17, the full-text index's rows included |
 | …amortized per push | ≤ 5 per commit it brings | ≤ 17 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
 | Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
