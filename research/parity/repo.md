@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-84 rows: **75 work, 3 partial, 0 missing, 0 on main and not used yet, 4 never landed, 2 removed.**
+84 rows: **75 work, 4 partial, 0 missing, 0 on main and not used yet, 3 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -22,14 +22,14 @@ to a test receiver, but no row here depends on either.
 - **Several capabilities are new since the old path** and work: renaming a repository (the old path
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
 - **The partial rows:** a rule that requires pull requests also stops a matching branch from being made; the mirror
-  couldn't be pushed through from here; a fork's page works, but a repository's page has no Fork button.
+  couldn't be pushed through from here; a fork's page works, but a repository's page has no Fork button; hiding whitespace works on a pull request and a commit, and a comparison is still to check.
 - **New since the audit began, and used:** editing, creating and uploading files from the pages
   (4a6091c89d), and renaming from Settings (a819db3ea5), at 348f41ea5b. Creating, deleting and restoring branches there works (838f2d859e).
 - **New since the audit began, and used:** drafting, publishing, editing and deleting a release from its pages
   (30c0596262), at 61dc267b6a.
 - **New since the audit began, and used:** a fork's page and a repository's rules page (042b467822), at 042b467822.
-- **Never landed, on either path:** transfer and topics. A diff can't hide
-  whitespace changes or show the two sides beside each other.
+- **Never landed, on either path:** transfer and topics. A diff can't show the two sides
+  beside each other.
 
 ## How the inventory was made
 
