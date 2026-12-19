@@ -1144,6 +1144,27 @@ one call to the machine's object (≤ 4 W). On a person's own machine githost's 
 the harness's sandbox to apply the same list, and the setting says "asked of the sandbox on your machine, not enforced by
 githost".
 
+**A codespace its person signed in to** (scope: projects/product/codespaces.md; githost/program#474; not started). It's a
+codespace like any other, with one agent on it, and Claude Code uses the person's own plan. githost never holds that
+sign-in, so it departs from the rules here in four ways:
+- **Its calls to the model pass through githost's egress unopened.** The egress reads a request to meter it or to swap in a
+  held-back secret (§9), and a request made with a sign-in carries it. So on this machine the hosts Claude Code signs in
+  to and calls are never intercepted. Other hosts are, as anywhere.
+- **Its spend is what Claude Code reports at the end of each turn,** because nothing else sees it. The budget is checked
+  between turns, so it can be passed by up to one turn, and the cap on models (§2) is set at the start but can't be refused
+  per call. The page says the figure measures the work, and that the agent stops after the turn that passes its budget. It's one write a turn in the agent's Account (≤ 3 W).
+- **Work that arrives while it's asleep doesn't start it.** It couldn't act without its person, and would run up machine time
+  waiting. The work waits, the person is told once for all of it, and opening the machine starts it and then
+  hands the work over. This is the one exception to "everything that reaches it starts it".
+- **Only the person who signed in opens it.** Whoever is above the agent can give it work, message it and stop it, and can't
+  open its shell or files while it's signed in.
+
+Its idle timeout is GitHub's 30 minutes, changed where GitHub has the setting and not asked when the machine is made: each
+sleep costs its person a sign-in, so a trial counts how often that happens. A turn running, or a person connected, isn't idle.
+
+*Not settled, and it decides whether this is built:* whether the agent's own tools can be kept from the sign-in with Claude
+Code unmodified. If they can't, none of this is built.
+
 **Liveness without heartbeats.** The machine decides idleness itself (githostd, from the timeout it was started with),
 and reports transitions only: `Available`, `ShuttingDown`, `Shutdown`, `Failed`. A silent death is seen without a
 heartbeat row: a githost container's stop is an event the Container's object receives, and a self-hosted runner holds a
