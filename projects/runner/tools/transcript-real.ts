@@ -202,6 +202,11 @@ interface How {
   model?: string;
 }
 
+/** What a `!` command prints: made up, and found nowhere else. */
+const COMMAND_OUTPUT = "made-up-output-" + "7731-wren";
+/** How long a person's own command is given to end in a `result`. */
+const COMMAND_WAIT_MS = 30_000;
+
 async function claude(name: string, id: string, args: string[], how: How = {}): Promise<void> {
   const { killWhen, say } = how;
   const before = linesOf(id).length;
@@ -226,6 +231,8 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
     { cwd: dir, stdio: ["pipe", "pipe", "ignore"], timeout: 300_000 },
   );
   let answers = 0;
+  // A person's own command (/… or !…) may never end in a `result`: after this long, the next is said.
+  const unanswered: number[] = [];
   const next = (): void => {
     const text = say?.[answers];
     if (text === undefined) {
@@ -235,6 +242,15 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
       return;
     }
     how.before?.(answers);
+    if (text.startsWith("/") || text.startsWith("!")) {
+      const at = answers;
+      setTimeout(() => {
+        if (answers !== at) return;
+        unanswered.push(at);
+        answers++;
+        next();
+      }, COMMAND_WAIT_MS);
+    }
     child.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: text } }) + "\n");
   };
   let partial = "";
@@ -274,13 +290,15 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
       ...went(id, run?.text ?? ""),
       closed: run?.final === true,
       seconds: Math.round((Date.now() - began) / 1000),
-      ...(say === undefined ? {} : { answers, answeredAt }),
+      ...(say === undefined ? {} : { answers, answeredAt, unanswered }),
       // Runs begun for other conversations meanwhile (/clear), with how much of each went.
       others: [...runs]
         .filter(([k, r]) => !runsBefore.has(k) && r.native !== id)
         .map(([, r]) => went(r.native, r.text)),
       ourSecretSent: (run?.text ?? "").includes(OURS_SECRET),
       theirSecretSent: (run?.text ?? "").includes(THEIRS_SECRET),
+      commandOutputSent: (run?.text ?? "").includes(COMMAND_OUTPUT),
+      commandOutputInFile: file.some((l) => l.includes(COMMAND_OUTPUT)),
     }),
   );
 }
@@ -342,7 +360,10 @@ try {
     commands: async () => {
       // What the person's own commands print, which was said to them and not to the agent.
       const m = randomUUID();
-      await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "/no-such-command", "Reply with the one word finch."] });
+      // `!` runs a command for the person, whose output was theirs: COMMAND_OUTPUT must never be sent.
+      await claude("commands", m, ["--session-id", m], {
+        say: ["Reply with the one word robin.", "/status", "/no-such-command", "!echo " + COMMAND_OUTPUT, "Reply with the one word finch."],
+      });
     },
     compacted: async () => {
       // Summarized while it's open, and once it's opened again. Expected: both go on.
