@@ -470,8 +470,8 @@ and pre-receive. What the rebuild builds on:
      Not a fine-grained token, a connected app, or a landing by no one githost knows.
    - `GET .../push-hooks` says why a mod's credential couldn't, as `landed.start_problem`. Landing the file again with a
      whole credential clears it.
-4. **The switch to the mods identity** (githost `feat/mods-bot`, local until the two pieces under it land; written
-   2026-12-18, its tests running, not yet used on a serve). Each repository gets its own mods bot, `githost-mods[bot]`, as a
+4. **The switch to the mods identity** (githost `feat/mods-bot`, pushed for review, on the two pieces under it; written
+   2026-12-18. Its tests passed before its last rebase, over two runs; not yet used on a serve). Each repository gets its own mods bot, `githost-mods[bot]`, as a
    workflow has `github-actions[bot]`.
    - `export const permissions = {issues: "write"}` in register.ts says what it may do: `contents`, `issues` and
      `pull_requests`, each read, write or none, and what's left out is none. A file that declares nothing gets write on
@@ -488,7 +488,8 @@ and pre-receive. What the rebuild builds on:
 
    What changes for a mod already landed:
    - its comments are the bot's, with "· ada answers for it" on their first line;
-   - a schedule goes on when whoever landed it loses their role here (before, its runs were skipped);
+   - a schedule goes on when whoever landed it loses their role here or is suspended (before, its runs were skipped, and
+     comments refused). Whether a suspension should still stop them is asked of hooks-lead;
    - a comment on an issue file is refused where the default branch takes only pull requests, even if an admin landed the
      mod: the bot has write, not admin;
    - a mod's comment starts no workflow listening for `issue_comment`, as a job's doesn't;
@@ -501,17 +502,25 @@ and pre-receive. What the rebuild builds on:
    - a start refused because whoever landed the mod couldn't make it;
    - a mod landed through the merge queue and one through auto-merge, each starting an agent, then changed and landed again.
    Revisit when assignment starts an agent: `start: {assignee|reviewer}` may become plain assignment.
-5. **A mod's @mention wakes an agent.** Today it doesn't (read in the code, not run): a hook's comment is written
-   with no mentions and stored as waiting, and a notice is sent with reach `send`, which the wake query leaves out.
-   The plan: both count as a mention and wake, as anyone's does, with nothing asked about who answers for the mod,
-   since anyone who can comment can already wake an agent by mentioning it (auth's wakeCheck asks only about its
-   session, its budget and its owner's Claude limit). A wake spends the agent's budget, and two hooks could have two
+5. **A mod's @mention wakes an agent** (githost `feat/mod-mentions`, on the bot; 2026-12-18. Its own tests passed here
+   before its last rebase; not yet used on a serve). An agent a notice is to, or a comment mentions (the first 5 in
+   each), is asked to look now, as anyone's mention asks. Nothing asks who answers for the mod, since anyone who can
+   comment can already wake an agent by mentioning it. A wake spends the agent's budget, and two hooks could have two
    agents wake each other all day, which hooks not hearing hooks doesn't stop. So:
    - never the agent that set the hook off;
-   - at most 10 an hour for each hook, then they wait for the agent's next pause;
-   - never an agent with no budget, as for a start, so a budget always ends it. The mention is delivered, and the run
-     says "delivered; didn't wake <agent>, which has no budget". The guide says so too, since anything else
-     addressed to an agent wakes it.
+   - at most 10 an hour for each hook, an agent counting once each time the hook runs; past that they hear it at their
+     next pause. Counted in a table that keeps an hour (pushhooks 9, `wakes`);
+   - never an agent with no budget when only mods are asking, as for a start. The Inbox marks such a wake (`mods`) and
+     the agent's account refuses it.
+   - Everyone else the comment reaches hears it at their next pause. Teams it mentions aren't told: missing, not decided.
+
+   The run doesn't say an agent wasn't woken for want of a budget; the guide does. The Inbox decides a wake later, from
+   everything waiting, and the account knows the budget; neither answers the repository, and an answer built for one
+   line isn't worth it.
+
+   Found on the way: the wake queue and the wake check took only accounts' ids, and githost's bots' are below zero, so a
+   wake for what a workflow job wrote was dropped, with anyone else's it named. Fixed by itself in githost
+   `fix/job-mention-wakes`, to land first.
 6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
