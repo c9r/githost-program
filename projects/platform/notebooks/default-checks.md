@@ -1,12 +1,11 @@
 # Whether the default branch passes (Home, read 3)
 
-The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/` on
-`feat/default-checks`, one commit on main.
+The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/`.
 
-**Where it stands (2026-12-18, evening):** tested, walked, measured and upgraded, and not on main yet. On
-the train's commit (c90632e021) every suite of repo, api, mcp and web passed, with rows, backup, an upgrade
-from 495128d2a0 and the walk (GitHub run 50430256631). Main has since changed `repo-domain.ts`, so what
-meets that is being run again before it lands.
+**Where it stands (2026-12-19):** on githost main at c63f434e46, not deployed yet. Its gate passed on the
+main before it (GitHub run for 6db40bf615), and the upgrade walk and repo tests passed on an earlier main.
+What came in after that run touched only another part of the mcp test and parity's line numbers, so it
+landed without another run. Next: see it on githost.ai's Home once it's deployed, then the 30-minute notice.
 
 **Rows:** a check that changes nothing reads 6 and writes 0, however many checks and links there are. A
 push that turns the branch reads 216 and writes 91, the whole push and 50 links cleared included.
