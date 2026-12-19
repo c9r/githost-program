@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [githost/design-chief]
 parent: wikis-and-a-program-that-needs-no-program-repository.md
 start: 2026-12-18
