@@ -808,8 +808,10 @@ lives; nothing is copied.
 - **What lives where:** the file owns what it says: its title, body, state, labels and assignees. The Repo keeps a row
   derived from it, written only by the push that changes the file (and so by an API edit, which is a commit), never on
   its own, so lists, search, counts and the issue page read rows and never open files, and the two can't disagree. The
-  row carries the file's path and the commit it was read at. The conversation (comments, reactions, the timeline's
-  events) lives in the Repo, as any issue's does.
+  row carries the file's path, the commit it was read at and the body as of then. New comments, reactions and the
+  timeline's events live in the Repo, as any issue's do, which keeps a conversation out of the code's history. Comment
+  files already in a repository stay files and show in the conversation once, in order, with their authors, read into
+  rows by the push that changes them, as issue files are.
 - **Its number** is given at the push that first brings the file, and kept in the Repo by path. A push that renames the
   file carries the number with it where git sees the rename, and a file may name its number in its front matter.
 - **A push** reads the issue files it changed and updates their rows: per file changed, what opening or editing an
@@ -824,8 +826,9 @@ lives; nothing is copied.
 Bounds: all of it is the record. An issue's counts (comments, sub-issues open and closed) are columns on its row, set
 in the update a change already makes, never counted on read. Counts on cards are rollups recomputed lazily (rule 7).
 
-**Replaces:** issue files' rules of their own (`next`, `goal_closed`, the confirmer), `schema.yaml`, `views.yaml`, the
-folder→Project bridge and their reasons (issue files stay, as issues: above); the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
+**Replaces:** issue files' rules of their own (`next`, `goal_closed`, the confirmer) and the file board's separate UI.
+Issue files stay, as issues (above), and so does the board built from them: its columns from the files' states, its views
+from `views.yaml`, drawn with a Project's components (design-chief, views-work's file-board.md). Also replaced: the decision object, its routes, tables, events, feed items, GraphQL field, MCP tools and docs, removed and
 not replaced. Asking someone something is ordinary conversation: a message, a comment or a review request already carries
 the question, the answer and who gave it, where the work is. A separate object split that conversation in two, and
 everyone had to learn it. What an object could still add is a question whose answer githost must enforce, and that's a
@@ -1753,8 +1756,8 @@ someone who sees a reason they can't has a chance to say so early. For what's in
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
   API and webhooks). A run's page updates while someone watches it, as a running job's log does.
-- **Go once the replacement is live and used:** the file-backed record's separate board and rules of its own, once issue
-  files are issues on the one board (every row re-checked, nothing dropped); the per-path overlap index, overlap
+- **Go once the replacement is live and used:** the file-backed record's rules of its own and the file board's separate
+  UI, once issue files are issues and the board is drawn as a Project (every row re-checked, nothing dropped); the per-path overlap index, overlap
   notifications and `e.work` (the push line, the check run and the tool on per-branch rows, §5); `watch_done`;
   `report_usage` (meter once, §3); each `/api/*` route; the keys items in keys-lead's order; the `assuming` field, folded
   into the status's text by the tool, once nobody sends it (§4).
