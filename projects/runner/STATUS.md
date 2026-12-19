@@ -126,15 +126,18 @@ Each worker writes its rows' outcomes in its notebook here.
   online. The page must read the socket before the report can go.
 - **Starting with githost from Claude Code** (githost/githost#267, product-head's; the draft is projects/product/start.md on
   project/product). The plugin installs nothing.
-  - Installing what runs agents with one command, openly and by name: #269, runner-download. The name is brand-lead's to
-    decide, and nothing is published before that. A Homebrew formula should work before the Mac build is signed; not yet
-    shown on a clean Mac.
+  - Installing it with one command, openly and by name: #269, runner-download. It will be called `githost-runner`
+    (brand-lead; projects/brand/VOICE.md), because that says what it's doing on someone's computer. Nothing is published
+    under the old name. A Homebrew formula should work before the Mac build is signed; not yet shown on a clean Mac.
+  - The rename is runner-download's, after owed-answers and cold-start: crates/runner gives up the name first, then
+    githostd takes it. Moving ~/.githostd may lose conversations, which Claude Code files by folder, so it's tried first.
   - Upgrading with Homebrew on Linux deletes the path a running githostd gave its sessions, so by reading the code their
     tool calls and pushes would fail until it restarts. runner-download fixes that first.
   - Two trials: the plugin for a person signed in as themselves (hooks-goal), and whether the plugin alone can start an
     agent and keep it apart from others (own-runner).
-  - Without an owner: an agent going on after its computer restarted or slept mid-turn, and taking a computer off in the
-    order that saves work first.
+  - Taking a computer off in the order that saves work first is runner-download's too. `brew uninstall` only deletes
+    files, so a command of ours has to stop the agents and save their work before it.
+  - Without an owner: an agent going on after its computer restarted or slept mid-turn.
 - **An agent that runs outside the sandbox on a person's own computer,** by that person's choice. Nothing is built.
   own-runner has designed it and access-set has read it; the next version goes back to access-set first. Settled so far:
   - The choice is made at that computer's own terminal, for one agent, and is never inherited. githost only shows it.
