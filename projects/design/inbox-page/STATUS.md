@@ -1,69 +1,51 @@
 # inbox-page: Notifications (J5), parity row #21
 
-*2026-12-18.* On githost main since 77c435aeb0, with the rest of design's merged branches. **Nobody has used it on a
-running githost yet**, so row #21 isn't done. Three follow-ups are together on `fix/failed-read-says-so`, checked and not
-landed: New message, failed reads, and Ready for you read separately.
+*2026-12-19.* Notifications is on githost main (88cfc78956, with follow-ups 9e13df98b8, 868a880e14 and 6a06869f5e),
+and has been looked at signed in on team-seed's made-up team at 1440 and 390, in light and dark. The pictures are on the
+`shots/inbox-page` branch of this repository, in `projects/design/inbox-page/shots/`. Not landed yet: githost/program#185
+(below).
 
 ## What it does
 
-1. **The page.** Ready for you comes first, led by account notices and incidents. Messages follow, one line per
-   sender, then what's said where you take part. Repeats fold into one line with a count. Each line opens its one
-   act through its thread: a review opens the changes, a mention opens its comment.
-   - Overlap notices, watches' rings and retired agents' threads stay out of Unread and Participating, and show
-     under All, so nothing is out of reach.
-   - Every unread line keeps Mark as read. Done, Mute, Mark all read and the filters stay.
-   - A review, mention or assignment reads as it does on /agents: same verb, same button, from
-     `apps/web/src/lib/ready.ts`. /agents doesn't import it yet; team-pages can.
-   - A mention from another repository names that repository and the issue's title (`referencedWords` in
-     github-shapes).
-2. **Failures in plain words.** The causes table in `apps/auth/src/session/ending.ts` gives each cause its words and
-   its one act: sign the Claude login in again, fund, start again, or billing. agent-life moves it to
-   `packages/lib/src/causes.ts` as the one causes table; don't add a second list.
-3. **Retiring an agent ends the review requests it made** on its own pull requests.
-4. **New message** (not on main yet): `/notifications/new?to=<agent>` opens the two-tab box on that agent's
-   page. With no agent named, the page is a message box.
-5. **A read that fails says so** (not on main yet; from `proposal/plat-walkfix/6`): `CouldntRead.astro`, "Couldn't
-   read <what> just now." with Reload, where a section would otherwise look empty. The file is the same as the one on
-   `proposal/home-feed/1`, so either can land first. It's used on the agent page. Notifications says when the
-   reader's access holds some back, and no longer says "You're caught up" when a page held only hidden threads and
-   older ones remain.
-6. **What's ready is read separately** (same branch). Threads come newest first, 50 to a page, and Ready for you was
-   picked out of that page, so a review request fell off it once 50 newer threads arrived. The Inbox's list takes
-   `ready` (READY_FOR_YOU and the account's notices, messages aside) and the first page reads it as well. No number
-   beside the heading, since it's an offer and not a backlog; past 50, "More that's ready for you" opens the rest. The
-   page's subrequest ceiling goes from 10 to 14.
+1. **What's ready for you comes first**, worst first: an Incident, then a failure in what you answer for (an agent out of
+   budget, a Claude login to sign in again, a build of yours), then what's asked of you by name. It's read separately
+   from the newest-first list (the Inbox's `ready` filter), so a request stays first however many newer threads arrive.
+   It has no count beside it, because it's an offer and not a backlog. Past 50, a plain "More that's ready for you" opens
+   the rest.
+2. **Hidden from Unread and Participating, shown under All:** agents' bookkeeping (overlaps, watches' rings) and
+   anything from an agent that has since retired.
+3. **Folding:** messages fold into one line per sender, and the same subject repeated folds into one line with a count.
+4. **One action per line**, as a button that says it: Review, Open #n, Fund, Sign it in again, See your open work. A
+   review, mention or assignment reads as /agents says it (`apps/web/src/lib/ready.ts`).
+5. **Failures in plain words:** the causes table (`apps/auth/src/session/ending.ts`) gives each its words and its act. A
+   read that fails says "Couldn't read … just now. Reload" (`CouldntRead.astro`) on Notifications and the agent page.
+6. **A retired agent's notice:** one that left you nothing is information (`state_change`); one that handed you work is
+   ready for you (`account`) and opens your open work (`/search?type=issues&q=is:open`). Threads migration 4 updates the
+   notices already stored. Which notices count as the account's own is now `reason = 'account'`, not a list of subject
+   types.
+7. **On a phone:** a line that asks something has its buttons in words on a line of their own, every target is at least
+   24px, and the Repositories and Organizations headings stay above their chips.
+8. **Elsewhere:** `/notifications/new?to=` opens the agent's own write box. A list narrowed to one repository names it
+   when it's empty, with "Show every repository" (#94). Watching is said one way and has the eye (#126). Home doesn't say
+   an agent "Hasn't said what it's on" unless it read that agent's words (githost/githost#135).
 
-## Checked, and not
+## In hand
 
-- On main: every change of this work is there after the merge, compared line by line. Types, the Astro check, the parity
-  rows and `merge-queue.test.ts` (retire's hand-back) pass.
-- `fix/failed-read-says-so`, merged with main: `land.ts` passed its scans, types, lint, format and parity rows, and then
-  the Inbox domain, rest notifications, and Notifications and agent page tests. It was stopped in the landing line to
-  free the disk, so run `land.ts --tests` again.
-- No page test covers "More that's ready for you", the held-back line or the "older ones are on the next page" line:
-  the mock's Inbox has one short page and holds nothing back. The Inbox's `ready` filter has a domain test.
-- The full web suite hasn't run on these follow-ups. On New message alone it failed three checks, none naming
-  Notifications; main has since fixed one (deleting a Project), and the other two (the reviewers sidebar on pull 8, the
-  unrequested `copy.astro`) aren't checked against main.
-- Not yet: any of it in a browser. The unit test's mock has few threads, so expect the look to turn things up.
+- **githost/program#185: your replies stay under a message.** Committed on `feat/185-sent-copy`, its web tests passing
+  here, and not landed, because the git server stopped answering. Rather than a new copy in the sender's Inbox (the
+  issue's first design), the message page reads the agent's own timeline at its home with `with` set to the reader.
+  That timeline already keeps every message to and from an agent, so it's 2 more calls (the directory and the timeline)
+  and no new record. Messages between two people have no timeline, so they aren't covered.
+- **Unchecked on main:** no browser check of the 24px targets has passed on main yet. gate-green's run that failed on
+  them predates the fix. The seed has no retired agent's notice, no "More that's ready" (past 50) and no failing read,
+  so those are tested but not seen.
 
-## Decided, and why
+## Known small faults
 
-- **Mark all read doesn't move Home's marker** (plat-record's caught-up-1 is left out). It's the marker behind "since
-  you last looked", so marking notifications read would hide landings that never made a notification. Home reads
-  nothing from Notifications, and nothing would read the new `caughtUpAt`.
-- **Which reasons are ready for you** is the reasons table's to say (`platform/events-1`). `account` becomes
-  ready_for_you there with events-2; until then the page puts account notices first itself (`isNotice`).
-- **`?to=` goes to the agent's page** because that page already knows what the agent is working on. A box here would
-  need a second copy of that rule.
-- /agents' Ready for you reads pull request lists (`lib/account/team.ts`), not notifications. The two agree by sharing
-  words and buttons, so they can still list different things: an open pull request you may review shows on /agents
-  without anyone having asked you, and makes no notification.
+- A message line says "for harbor" to a member of harbor. Fixing it costs two reads.
+- No page test for the held-back line or "Older notifications are on the next one".
 
-## Next
+## Waiting on others
 
-- Land `fix/failed-read-says-so`, then delete it and `feat/new-message-agent-box`, which it contains.
-- On the demo, judge whether Ready for you reads as a queue to work through; it shouldn't.
-- Use the page on the demo, fix what's wrong, then send parity-audit row #21 with the SHA and shots.
-- `notifications/[id].astro`: "<person> via <token name>" through `Who` once `platform/parity-10` is on main.
-- The decision line leaves `lib/ready.ts` once `platform/decisions-out` is on main.
+- `via` in `notifications/[id].astro` and NoticeRow once platform/parity-10 lands.
+- Taking the decision kind out of `lib/ready.ts` once platform/decisions-out lands.
