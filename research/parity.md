@@ -81,6 +81,6 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 
 | Row | Outcome | Landed | Owner's walk | The audit's check |
 |---|---|---|---|---|
-| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. Open: a card moved after the session has ended, on main since `ebecb7a8b6` for file boards and not used yet |
+| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. A card moved after the session has ended: used at `348f41ea5b` on both kinds of board, in Chrome and by keyboard in Safari's engine. **Done** |
 | #34, a merge is one event | on main, by another route: the close is the one PullRequestEvent, `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: one event for a merge, and no second | Not used yet |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |
