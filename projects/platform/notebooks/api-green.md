@@ -99,3 +99,38 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - **Not from memory:** GitHub's contract is from its OpenAPI description, and gh's from its source.
   The 422 texts other than the conflict's are recalled, not checked.
 - **Heavy runs take a turn** (`tools/turn.ts`). Three of mine skipped it once, at a load over 220.
+
+## Merge queue: the check timeout starts with the runner
+
+- **What was wrong.** A group's timeout ran from when it was built. With the account's jobs all taken,
+  a pull request could be dropped for checks that had never started.
+- **Now** it runs from when the last of the group's required jobs gets its place, and doesn't run while
+  one waits for a place or its concurrency group. The queue page says "Waiting for a runner". A required
+  job that `needs` others counts its run's jobs until it's ready.
+- **Alternative left:** a separate, longer limit on waiting. A group can wait as long as the account is
+  full; nobody asked for a limit, and the queue page shows why it waits.
+- **To see it happen:** set the account's jobs to 0 (`PUT /api/v3/admin/accounts/:login/places`), queue a
+  pull request with a one-minute timeout, wait, then give them back. tests/system/merge-queue.test.ts does.
+
+## Possible duplicates (`similar`)
+
+- A route of its own, `GET /issues/similar?title=&except=`: open issues and pull requests titled alike,
+  out of the newest 500, five at most. `open_issue` (MCP) answers with them; a failure there never fails
+  the issue.
+- Rarer shared words count for more. Files are compared only for a caller who can read contents, and what
+  a caller can't read changes neither the answer nor its order.
+
+## A fork's pull request keeps its head
+
+- The base stores the head itself (`fork_pull_heads`, an aspect of its own) when the pull opens and after
+  each push it follows, at most 100 MB a pull. A burst of pushes is one or two copies.
+- **After a merge it asks for a copy** where it used to mark the head held: with a squash the head isn't
+  in the base, so marking it held was untrue and reclaim could drop it.
+- Removing a commit for good drops the pull's stored head too, or the copy would undo the removal.
+- Pulls opened before this are copied when next read.
+- tests/system/fork-pulls.test.ts: author removed, branch deleted, fork deleted, twenty pushes.
+
+## Who may merge
+
+- The rule that the merger must be an approver left the code before this; the docs still promised it.
+  Corrected on main (e77fdd791d). Parity row A-484 says why it's declined.
