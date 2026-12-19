@@ -637,8 +637,9 @@ row names the owner); all but one repository, for an agent and for those it make
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
 | …then per agent below, once, in pages | ≤ 5 | ≤ 4 |
 | Mint or revoke a token | ≤ 5 | ≤ 4 |
-| An agent's repository count (administrators' list of agents): the act that gives, excepts or takes one repository adjusts its counters | ≤ 5 | ≤ 2 |
-| …the queued write of a page of changed counts (≤ 50 agents) | ≤ 20 + 10 an agent | ≤ 2 an agent |
+| An agent's repository count (administrators' list of agents): the act that gives, excepts, takes or receives one repository adjusts its counters | ≤ 5 (measured 1–5, the same at 10 and 1,000 repositories) | ≤ 2 |
+| …a repository unlisted or listed again: the act, then its agents moved on the queue, a page of 50 at a time | ≤ 2, then ≤ 12 an agent (measured about 10) | ≤ 2, then ≤ 3 an agent (measured 2) |
+| …the queued write of a page of changed counts (≤ 50 agents) | ≤ 30 + 4 an agent | ≤ 14 + 1 an agent |
 
 **An agent's repository count is kept, never counted on a grant change.** As built (views/agent-reach), every change that
 marks an agent recounts everything it reaches: its own access, its teams' grants and grants it received, with a
@@ -652,7 +653,9 @@ apply, and counting it here would recount every agent below a person on each of 
 is a counter on the agent's row, moved by the act that changes it. A withdrawal from a subtree reaches each agent below in
 pages already, and moves its counter there; until its last page, the count may run ahead by what's left, which a list can show. A ±1 count drifts without anyone seeing it, so the full count stays in the
 tests as the check: a randomized run compares the two after every step. It's built on the access rows access-1 and
-access-2 leave, not on today's team paths.
+access-2 leave, not on today's team paths, and lands after access-2. Grants from other owners count through the
+home's record of them, so the figure is as complete as that record. Checked against the full count over 3,000 random
+steps, 463 of them landing while a cascade was moving.
 
 No credential use writes (no "last used" row per request); last use, where shown, is recorded at most once an hour.
 A path is one shared encoding (`packages/lib` `creator-path.ts`: owner first, then the chain root first, then the agent,
