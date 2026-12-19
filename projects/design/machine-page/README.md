@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-**Landed on githost main at 3e70a2d37c; not yet looked at signed in, so not done.** It's the codespace page from
+**Merged to githost main at 3e70a2d37c; not yet looked at signed in, so not done.** It's the codespace page from
 `proposal/machines/2` (and /1), ported onto today's main and judged against the redesigned agent page.
 
 **Suites:** `away.ts --all` (GitHub run 50198748668) ran on the commit before the last rebase, and wasn't all green.
@@ -14,7 +14,7 @@ Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
 - test:system: the reclaim tests (kept tips), which also failed in two other runs of the same hour (50198562102,
   50198451792). Not traced to a cause, and not run on main alone.
 
-**Two defects found by reading, fixed on githost `proposal/machine-page/3` (on design's train), not on main yet:**
+**Two defects found by reading, fixed on githost `proposal/machine-page/4`, not on main yet:**
 - *An agent on someone's own computer.* The agent page offered its codespace, and the codespace page told the agent's
   owner it wasn't theirs to open, because the runner's queue answers 404 for a computer. The queue now answers auth
   409 `own-computer`, the page says the files are on that computer, and the button is left out where the owner's
@@ -22,8 +22,15 @@ Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
 - *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer has, and nothing on main
   read its `?draft=`. WriteBox takes an optional `draft` (agent-page agreed), and the link is `?draft=…#write`.
 
-**Next:** look at the page signed in, with both fixes, at 390 and 1440, light and dark; fix forward what looking
-finds; land once WriteBox is on main; then send design-chief and parity-audit the SHA and shots.
+**The digest check, on the same branch, written and not yet run.** The page has always sent and checked a
+`Content-Digest`, and main drops the header on the way, so nothing is checked there. The branch carries it through auth,
+repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. Each hop has a test
+meant to fail when the header is dropped; a run on GitHub deletes the header at each hop in turn to see that it does.
+
+**Next:** the run above, and a signed-in walk (githost branch `look/machine-page`, for looking only); fix what they show;
+merge main again once runner/stuck-cause and runner/githostd-edge-1 are on it, with clippy and the Rust tests; runner-lead
+reads the githostd part; merge; tell codespaces, whose branch edits the same relays; send design-chief and parity-audit
+the SHA and shots. Then the repository's Agents tab.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
@@ -49,21 +56,23 @@ finds; land once WriteBox is on main; then send design-chief and parity-audit th
     agent's name.
   - `machine.css` was imported into `global.css`, so every page carried 850 lines for one page. The codespace page
     imports it itself.
-- **Content-Digest stays in the island, and isn't carried by the chain.** The island sends and checks RFC 9530
-  digests. Main's relay drops the header, so reads pass unchecked and writes aren't refused. Carrying it is row 2's
-  work (plat-codespaces/4, platform). Nothing breaks either way.
+- **Content-Digest is made real rather than taken out.** Files go through four relays, and a check that can't fail says
+  something untrue. The page takes a read with no digest as good, so a dropped header looks like success there; the hop
+  tests and the walk are where a drop is meant to fail.
 - **The visit line gives its window** ("from 10:02 to 10:14 AM"), not only its length: a shell there acts with the
   agent's own token, so a reader needs the times to tell the visit's acts from the agent's (rev-auth, in the
   machines notes).
 
 ## How to look at it whole
 
-No Container runs locally, so nothing reaches a door through the real chain. `tools/door-proxy.ts` serves a local
-githost and answers `/-/machine/*` from a real githostd door on a real folder (githost's
-`crates/githostd/examples/door.rs`). The page, the island, the files, the log and the shell are all real; only
-auth's decision and the relay between are skipped. The seeded team runs on a computer ("studio"), so no agent there
-has a codespace until its session's runner, in a copy of the seeded state, is an id the owner's list doesn't hold. `REFUSE=403:machine-login-person-only` and the like show the
-refusals.
+From the githost branch `look/machine-page`: `node $CARGO_HOME/../look.ts --mine --walk tests/look/machine-walk.ts`. No
+Container is bound there, so on that branch alone the engine has a stand-in for it (`container-stand-in.ts`): it plays
+githostd in the runner protocol, and its port is a real githostd door the walk runs. Web, auth, repo and the engine's
+relay, seals, start and door key are the real ones. The walk's proxy in front of the door damages uploads and reads when
+asked. Not covered: a Container's own start, image and network.
+
+Before that, `tools/door-proxy.ts` and `tools/look.ts` served the page from a door directly, skipping auth, repo and the
+engine. `REFUSE=403:machine-login-person-only` and the like show refusals the walk doesn't reach.
 
 ## What it rests on that I haven't checked
 
