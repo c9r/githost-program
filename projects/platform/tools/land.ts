@@ -22,10 +22,12 @@
 //   A run on any other commit doesn't count, and a look after main moves goes there too.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
-// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again at once. Only where main
-//   changed a file this change did too does it look again, at the types alone, and once at most: a clean merge goes
-//   straight in, so a busy main can't keep a change out. What two changes break together is found by the check of
-//   each push to main and by main's full run.
+// - Nobody waits in line. When main moved meanwhile, this merges it in, checks the types of the exact commit it
+//   will push, and pushes. Types are a whole-program check: two changes that touch no file in common can still
+//   break them together (a message type one adds, a dispatch the other makes exhaustive), so every move that
+//   changed code is checked, however many came before. Main moving faster than that check means trying again
+//   (up to TRIES), never pushing unchecked. What the types can't see two changes break together is found by the
+//   check of each push to main and by main's full run.
 // - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
 //   it, with the same --tests or `--tests none`, and it goes on from there.
 // - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
@@ -332,9 +334,7 @@ interface Passed {
   /** The main it was merged with. */
   main: string;
   tests: string[];
-  /** Whether the one look after a merge has been used. */
-  again: boolean;
-  /** Whether that look is still owed. */
+  /** Whether the types of the merge with `main` are still to be checked. */
   owed: boolean;
 }
 const passedAt = (sha: string): string => join(LAND_LOGS, `passed-${sha}.json`);
@@ -349,29 +349,30 @@ function remembered(): Passed | undefined {
   }
 }
 
-let again = false;
 let tested: string[] = chosen;
-/** The one look after a merge that met this change: the types of the two together. */
+/** The look after a merge: the types of the two together, on the commit that would be pushed. */
 async function lookAgain(): Promise<void> {
-  again = true;
   if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
   if (!(await checked("--types"))) stop("With main's newest commits merged in, the types don't hold; see above.");
-  remember({ main, tests: tested, again, owed: false });
+  remember({ main, tests: tested, owed: false });
 }
-/** Merge in what main gained since `before`, and look again if it changed a file this change did. */
+/** Merge in what main gained since `before`, and look again at the types if it changed any code. */
 async function catchUp(before: string): Promise<void> {
   // The parity record's pointers move with every change; the repoint settles those and checks the record itself.
   const ours = new Set(changed(`${before}...${mine}`).filter((f) => !f.startsWith("tests/parity/")));
-  const met = changed(`${before}..${main}`).filter((f) => ours.has(f));
+  const moved = changed(`${before}..${main}`);
+  const met = moved.filter((f) => ours.has(f));
   mergeMain();
   if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
-  const owed = met.length > 0 && !again;
-  remember({ main, tests: tested, again, owed });
+  const owed = moved.length > 0;
+  remember({ main, tests: tested, owed });
   console.log(
     `land: main moved to ${main.slice(0, 9)}, ` +
-      (met.length === 0
-        ? "in no file this change touches: pushing"
-        : `and changed ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} too: ${owed ? "checking the types again" : "checked again once already, so pushing"}`),
+      (!owed
+        ? "in words alone: pushing"
+        : `changing ${String(moved.length)} file${moved.length === 1 ? "" : "s"}` +
+          (met.length > 0 ? `, ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} among this change's` : "") +
+          ": checking the types again"),
   );
   if (owed) await lookAgain();
 }
@@ -399,10 +400,10 @@ if (before === undefined) {
     )
       stop(`Your tests failed: ${command}`);
   unmoved();
-  remember({ main, tests: tested, again, owed: false });
+  remember({ main, tests: tested, owed: false });
 } else {
   console.log(`land: ${mine.slice(0, 9)} passed its checks in an earlier run; going on from there`);
-  ({ again, tests: tested } = before);
+  ({ tests: tested } = before);
   const newest = main;
   if (before.owed) {
     main = before.main;
