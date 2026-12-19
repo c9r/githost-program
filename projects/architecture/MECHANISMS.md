@@ -1518,7 +1518,9 @@ owners it left out, and the page's first line says so and doesn't say all is wel
    - The value goes to the owner's Tenant, on the repository's row, only when it or the title it shows changes. Home reads
      it with the repositories' names, so it's no call of its own, for the repositories its orders and goals name, at most 20.
    - **As built, not on main:** it was taken off main before a deploy, and comes back as one change with the links fix below
-     once its figures are in. Neither of its migrations has run anywhere. A check that changes nothing reads 6 rows and writes none.
+     once its gate passes. Neither of its migrations has run anywhere. A check that changes nothing reads 6 rows and writes none.
+     A push that turns the branch reads 62 and writes 36, the push's own ref, ref log and provenance included (86 before
+     the links fix; the 50 gone were link deletes). The test holds the turn there.
      Passing needs at least one check that succeeded. The quiet repositories' one-time pass is the Tenant's existing paged
      pass, which runs when something wakes the Tenant; until then the value reads "not known yet". The 30-minute notice
      is next.
