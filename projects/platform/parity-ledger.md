@@ -83,7 +83,7 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | REST › Users and tokens | done; `GET /users/:login/repository_invitations` unproven → verify | unstaffed | — |
 | REST › Agents: `/user/agents`, sessions, budget, reach, retire, adopt, messages | done; `/users/:login/messages` **stays**: direct messages are their own mechanism again (MECHANISMS §6 2749491fe): both ends' Inboxes, 90 days then R2, ≤20 recipients | events-log (storage), delivery (wake, carry), transcript-guard (readers); agent-life (retire) | agent-life-retire |
 | REST › Push devices, plan, sessions usage | done | — | — |
-| REST › Search (`user:`/`org:` qualifier refused) | build: the `user:`/`org:` qualifiers `gh --owner` sends | unstaffed (search is dormant) | — |
+| REST › Search (`user:`/`org:` qualifier) | done (githost 00e1d4eadca8); `gh search repos --owner @me` isn't served | graphql-gh | — |
 | REST › Search index admin | **stays**: an operator needs a way to fix a stale index; verify it works on main | parity-land (verify) | — |
 | REST › Admin: plan, notification-stats, rate_limit | done | — | — |
 | REST › `GET /rate_limit` | done | — | — |
@@ -100,7 +100,7 @@ branches from Dec 10 are left out: their work is superseded). "—" means nobody
 | GraphQL › Label and assignee mutations together | build: gh's batched edit refused by the issue file's compare-and-set; goes away when issue files become issues (step 9) | projects-api (step 9 nearest) | — |
 | GraphQL › create PR, review, merge (collab) | done | — | — |
 | GraphQL › auto-merge, close PR, enqueue/dequeue | verify | api-green (holds the merge queue's tests) | — |
-| GraphQL › gh commands never on either path (`release list`, `label list`, `pr view`, `pr view --json files`, `pr status`, `repo list`, `search`) | build: the fields gh asks for (`Repository.releases`, `labels(query:)`, `Commit.authors`/`messageHeadline`, `PullRequest.files`, `baseRef`, `Query.search`, `RepositoryPrivacy`, `repositoryOwner`) | unstaffed (nobody holds GraphQL now) | — |
+| GraphQL › gh commands never on either path (`release list`, `label list`, `pr view`, `pr view --json files`, `pr status`, `repo list`, `search`) | done (githost 00e1d4eadca8), walked with real gh | graphql-gh | — |
 | Git › Discovery, v0/v2, clone, fetch, shallow, deepen-not, partial, push, size limit, ref checks (code) | done | — | — |
 | Git › `refs/for/*` pull requests, push options; `session=`, `githost.hooks=` (collab) | done | — | — |
 | Git › Branch protection at push (code) | done | — | — |
@@ -217,7 +217,7 @@ line, silent failures) are design's and not staffed here.
 | Branches › Branch protection by API (code) | done | — | — |
 | Branches › Rulesets read (html link 404, no ruleset writes) | build: GitHub's ruleset create and update, which §2 relies on to replace ref and path limits; the ruleset page is design's | access-set | — |
 | Releases › create, upload, download, edit, delete (code) | done | — | — |
-| Releases › `gh release list` | build: see api-git › GraphQL › gh commands | unstaffed | — |
+| Releases › `gh release list` | done (githost 00e1d4eadca8) | graphql-gh | — |
 
 ## Counts
 
@@ -243,13 +243,12 @@ is live and used.
 | wiki-platform | 1 |
 | transcript-guard | 1 |
 | floor-*, pack-upkeep | 0 (no parity row is theirs) |
-| unstaffed | 32 |
+| unstaffed | 29 |
 
 ## Unstaffed, and what would staff them
 
-- **GraphQL for gh** (the biggest gap an agent meets): the agent `databaseId` overflow that breaks `gh issue view`, and
-  the fields behind `gh release list`, `label list`, `pr view`, `pr status`, `repo list` and every `--search`. Nobody
-  holds GraphQL. One worker would close all of it.
+- **An agent's `databaseId` in GraphQL** was too big for a 32-bit integer, which broke `gh issue view`. New agents' ids
+  start at 2^30 and fit; whether any older, larger id can still be met isn't checked.
 - **Account and org rows not yet exercised** (sign-in by token, sign out, unlink, role change, remove member, cancel
   invite, team member remove, delete team, deleted repositories, repo invitations, team CRUD, legacy session/admin):
   parity-audit exercises; whoever owns accounts fixes. No platform worker holds accounts outside §2.

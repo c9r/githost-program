@@ -174,3 +174,26 @@ issue's limit. Someone with triage on the blocker can remove the link too. A blo
 exist and one the caller can't read get the same answer. No webhook, notification or timeline entry
 names a private repository on the other side. The fact is sent again when a blocker elsewhere closes,
 reopens or is deleted.
+
+### Landed, 2026-12-18
+
+On githost's `main` at `00e1d4eadca8`: landings 1 and 2, issue dependencies inside one repository, and Projects'
+copy, templates, draft to issue and workflows. This replaces the "not yet on main" notes above.
+
+**Checked:** at `a4ceb77b8a`, every type check, lint, all api, mcp, rest and repo tests, the gh walk (repo, pr, issue,
+project), the served MCP tests and the row budgets. At `fcabace180`, all of those but the walk, the served MCP tests and
+the row budgets, with a subset of the repo tests. Two clean merges of main came after that, so the full check was
+started again on the landed commit.
+
+**Merging main was where things broke,** four times, and git reported no conflict for any of them: a field main had made
+required, an aspect missing from the test's list, an import added twice, and two `baseRef` methods on a pull request,
+where the later one hid main's `compare` and `gh pr update-branch` did nothing. Type checks catch three of the four; the
+gh walk caught the last one's effect.
+
+**Next:** sub-issues across repositories (lead, for the Roadmap), with GraphQL's `addSubIssue`, `removeSubIssue` and
+`reprioritizeSubIssue`, none of which is served. Then blockers across repositories, then the four search filters.
+
+**The trap in REST ids:** an issue's REST `id` is its number in its own repository, so `sub_issue_id: 276` sent for an
+issue in another repository attached the parent repository's own 276 and answered 201. `issue_id` for "blocked by" has
+the same trap. GitHub's ids are unique across the site. Making ours unique changes a value callers may have stored, so
+what depends on it has to be read before that's decided.
