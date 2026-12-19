@@ -6,12 +6,47 @@ each paired with design's Project pages (views-work, projects-list, project-tool
 measured. Parity rows: P8 (platform's half), P28, P29 (research/parity/record-projects.md on
 audit/parity).
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-18, evening)
 
-One branch on githost to land, **platform/projects-4**: everything below plus the one-call cut,
-merged with main. Not landed yet: its checks and a walk of the merged branch come first. projects-1
-to -3 are contained in it, except projects-3's merge of train-1, which brought in branches that had
-since come off the train.
+**On githost main at 426c92788b:** views saved whole through GraphQL and REST, view order, the REST
+views routes, `Repository.projectsV2`, and five MCP tools (`projects`, `project_view`,
+`project_add_item`, `project_set_item`, `project_save_view`). No migrations.
+
+Checked on the merge with floor-schema's train: types, lint, all of mcp, the Projects, Tenant and
+API tests, and the API walk (rows-actions with `ACTIONS=projects`). The signed-in browser walk passed
+on the same change before that merge. Three commits of others reached main after the last run, in none
+of these files; the landed commit itself had no run of its own. A second reader (access-set) read the
+access check and found no way for a caller under mcp to reach a Project they couldn't as themselves.
+
+Next, each on its own branch:
+
+| branch | what | state |
+|---|---|---|
+| `feat/project-field-tool` | MCP `project_add_field`: text, number, date, single select | checks running |
+| `gone-agent-roles` | githost#134: a retired or revoked agent's role comes off a Project when its collaborators next change | tests passed before a rebase; its walk on a running githost hasn't passed yet |
+| `fix/projects-keep-typing` | a refused or unanswered save keeps what was typed | written; no check or walk has finished |
+
+Then: GraphQL `projectsV2`, the REST lists and MCP `projects` move onto the directory's
+`listedProjects` (adding number order, and open with closed), and `ownerProjects`/`repoProjects` go.
+
+**Who may write an organization's Project.** Write on its repositories doesn't count. An agent the
+organization owns reads its Projects by default; its grant's `organization_projects: write` makes it
+a member here, and members write (the Project's base role). A collaborator's role is capped by the
+same permission, so adding an agent to one Project doesn't replace it.
+
+**Rows on the train's commit** (read/written): projects 15/0, project_view 155/4, project_set_item
+234/4, project_save_view 366/6, project_add_item 164/5, updateProjectV2View 226/2, view order 498/6,
+REST GET views 128/0, REST PATCH view 261/6, repository.projectsV2 30/0. project_view is a read and
+wrote nothing before; where its 4 come from isn't known yet. (The older table is below.)
+
+**What "a save is refused" costs a person.** Found by reading, 2026-12-18, in the item panel and the
+board: a refused draft save redirected, so the stored text was drawn over the typed one; Escape
+closed the panel with words in it; two people editing a draft, the last save won silently; and a
+board write that never reached githost said so only to a screen reader while the card sat in its new
+column. The fix redraws the page with the typed text in place of redirecting (so the item route's
+subrequest ceiling goes from 5 to 10), and tells an edit of the text from any other change to the
+item by posting back a digest of the text the form was drawn with: the item's `updatedAt` alone
+moves with its Status too.
 
 **The one-call cut.** GET /views/:n/items answers the view and every view's tab with the page, and
 view 0 is the first tab. An item's values can be set by field, option and iteration name inside the
