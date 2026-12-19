@@ -106,7 +106,20 @@ the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need fo
   didn't happen, so it can't spin, and leaves it to a newer run when there is one, so there's one chain.
 - **Against the others:** a job that loops holds a machine all day. A Worker cron shares the instance's Cloudflare account.
   A timer on someone's computer stops when the computer does; it's the fallback if the chain doesn't hold.
-- **Weak spot:** if a run fails to start the next after 5 tries, only the schedule restarts the chain, hours later.
+- **Weak spot:** if a run fails to start the next after 5 tries, the chain stays broken until the next push to main
+  or the schedule, whichever comes first. A push to main starts a run, so landing the branch starts the chain too.
+- **Machines:** the watch shares GitHub's limit, now 8 jobs at once, with the program's suites. Each link needs a
+  machine twice, about 10 s each, so time both waits beside the gaps between runs. If they're long, the watch needs a
+  repository whose account doesn't share the limit.
 - *Rests on, unchecked until it runs live:* that the wait timer applies with `deployment: false` (used so the
   repository's page doesn't gain a deployment every five minutes), that waiting holds no machine (the docs say only
   that it isn't billed), and that a waiting run counts as in progress for concurrency (if not, the second guard covers it).
+
+## Two deploy changes, on branches and not landed (2026-12-18)
+Neither is on githost main. Both wait on a check that they bring back nothing that was removed on purpose.
+- `fix/selfhost-ref-stop`: stopping `pnpm selfhost --ref` also stops the deploy it started; on main the deploy carries
+  on. Typecheck, lint, format and 117 tests pass. Tried with signals: SIGINT stops everything in 0.1 s; after kill -9
+  the deploy stops when its current step ends. *Unchecked:* a Ctrl-C typed in a real terminal.
+  The server's copy of this branch is older than the one tested, which is only in outside-watch's clone.
+- `feat/deploy-push-check`: adds to main's `--check-repo` a saved setting, a push before the upload, and what to do
+  next when it fails. Typecheck, lint, format and 118 tests pass. *Unchecked:* a real deploy.
