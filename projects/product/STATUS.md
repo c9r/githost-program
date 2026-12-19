@@ -45,7 +45,8 @@ The proposed values in requirements.md (10 s, 5 min, about a minute) stand until
 - **Projects have no prescribed shape.** People organize them as they like, and there's no repository board beside them:
   two places holding one order drift apart (githost#89).
 - **Agents belong to users and organizations, never repositories,** because the same agent works in several. A
-  repository shows who's working in it, in the sidebar, and has no Agents tab (PRODUCT.md).
+  repository has a page of the agents working on it, which anybody can watch when the repository is public, because
+  nothing shows what githost is as well as seeing it (watch.md).
 - **Asking someone something is ordinary conversation.** A message, a comment or a review request already carries the
   question and its answer where the work is, so there's no separate decision object. Handing a review on works from the
   web and MCP before decisions go (requirements.md §4).

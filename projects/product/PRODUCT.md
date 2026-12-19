@@ -95,7 +95,12 @@ GitHub's repository: Code (with its README), Issues, Pull requests, Actions, Pro
 thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on. What a
 repository does when something happens is code it commits: a mod in `.githost/register.ts` does the small things at once
 (refuse a push, comment, label, start an agent), and an Actions workflow does what needs a machine. Both are read where
-other code is. So a repository has no Agents tab and no page of its own for rules.
+other code is. So a repository has no page of its own for rules.
+
+**A repository has a page of the agents working on it,** which is the agents page for one repository. Agents still belong to
+a person or an organization and work in several repositories, so this is who's working here and not whose they are. On a
+public repository anybody can watch, and [watch.md](watch.md) says what a stranger should leave knowing and what they
+never see.
 
 ### An issue or pull request: one piece of work
 
