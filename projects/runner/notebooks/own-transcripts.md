@@ -223,6 +223,10 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 
 ## Log
 
+- 2026-12-18: **the server part is on main, 77ccfa47b3.** On that build, served whole on GitHub's machine, an upload
+  nobody has agreed to is refused (`not-chosen`) with no text, a line, and a last line; the transcript reads back as 0
+  bytes to its owner and the agent (`tools/transcript-refused.ts`). Merging, main's new count of agents something
+  stopped would have counted a person closing Claude Code; it doesn't, with a test.
 - 2026-12-18: the store race closed on `runner/own-transcripts-plugin`, its test failing when the record is read once
   instead of fresh; 119 plugin tests (the goal's check merged in), types and lint pass. `tools/transcript-real.ts` is the run a real Claude Code
   has to do; tried only against a made-up `claude` so far.
