@@ -67,8 +67,7 @@ Each worker writes its rows' outcomes in its notebook here.
     merged, checked and walked again.
   - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
     seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
-  - On their own: runner/own-transcripts-server-flat, the server half of own-machine transcripts (its walk passed);
-    feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
+  - On their own: feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
@@ -135,7 +134,9 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
   server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
   say yes, held until transcript-guard is live on githost.ai.
-  - Server part (runner/own-transcripts-server-flat): reviewed by runner-lead and agent-life, fixes made, landing.
+  - Server part: on githost main at 77ccfa47b3. The person is asked at every upload, and anything but a yes is refused. It
+    was used with every part together before the merge; still to see on main's own build: an upload refused, nothing stored.
+    Nobody can use it until the plugin and the page are in.
   - Ending a run when its machine goes (runner/own-transcripts-gone): the agent's Inbox tells auth once nothing has
     listened for five minutes, and the run sleeps until something listens again. Reviewed; lands once its tests pass, and
     before any plugin can begin a session.
