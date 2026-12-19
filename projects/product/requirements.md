@@ -548,7 +548,10 @@ own or another's run; a program's workflows.
     - Handing an agent to another lead works the same: the new lead reads from then on, and whoever is still above it
       reads all of it. What a new lead needs to carry on belongs in the issues and the record.
     - A session already running at the adoption began before it, so the adopter reads none of it, and the page says why
-      and how to get a next one. Messages go by their own time. A later session never brings the earlier words with it.
+      and how to get a next one. Messages go by their own time. A later session that goes on with
+      the same conversation, resumed or copied, counts as from before too: Claude Code can write a summary of all of it
+      there, and an agent that remembers what was said can repeat it. So the adopter reads its transcript only once
+      it's renewed, which starts it again without that memory, and the offer to renew says so before the press.
     - Told: the agent's direct maker and the person at the top of the chain it had, except the adopter. Today adopting
       is done through the API or Claude, so the sentence about what they'll read is on the agent's page and in the tool.
   - **One answer per machine, changeable per agent.** Later agents on that machine follow the answer, and each agent's
