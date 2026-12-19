@@ -1,22 +1,22 @@
-# First deploy: githost's path, judged against VizMode's
+# First deploy: githost's path to a running instance
 
 ## 2026-12-13, selfhost-lead
 
-Lead asked for githost's path from the repository to a staging instance at a githost.ai subdomain, judged against how VizMode deploys (owner-side/convergence: notes/vizmode-deploy.md). The brief is one project's experience, to be taken under advisement. Where githost's situation differs, githost's judgment wins. The owner's page is projects/selfhost/first-deploy.md.
+Lead asked for githost's path from the repository to a staging instance at a githost.ai subdomain, and what could go wrong on the way. The owner's page is projects/selfhost/first-deploy.md.
 
-**Where githost already does as well or better, kept as is:**
-- *Ids out of the repository.* VizMode copies each config to an ignored `wrangler.deploy.jsonc` so that wrangler's write-back stays out of git. `pnpm selfhost` renders `apps/gateway/wrangler.selfhost*.jsonc` from the committed template plus `githost.*.jsonc`, and all of these are gitignored. Resources are found by name on every run, and the committed production template carries only a placeholder database id. A half-failed first run is handled by design: every step finds before it creates.
-- *Secrets.* VizMode keeps a folder of env files and runs `secret put` once per name. Its first `put` creates an empty Worker, which it lists among the things that tripped it up. `pnpm selfhost` generates its own secrets, puts them with `wrangler deploy --secrets-file`, and never stores them on the machine. Provider secrets come from the environment or a hidden prompt. So githost has no secrets folder and no empty-Worker trap.
-- *workers.dev and preview URLs* are off in both rendered Workers (render.ts), the same as VizMode.
+**What the deploy already does, kept as is:**
+- *Ids out of the repository.* wrangler writes ids back into the config it deploys, so that config can't be a committed file. `pnpm selfhost` renders `apps/gateway/wrangler.selfhost*.jsonc` from the committed template plus `githost.*.jsonc`, and all of these are gitignored. Resources are found by name on every run, and the committed production template carries only a placeholder database id. A half-failed first run is handled by design: every step finds before it creates.
+- *Secrets.* Running `secret put` before a Worker exists creates an empty one. `pnpm selfhost` generates its own secrets, puts them with `wrangler deploy --secrets-file`, and never stores them on the machine. Provider secrets come from the environment or a hidden prompt. So githost has no secrets folder and no empty-Worker trap.
+- *workers.dev and preview URLs* are off in both rendered Workers (render.ts), so the instance answers only on its own host.
 - *env.production inheritance* (a binding missing from production) can't happen here: the rendered config is flat, made from the production template, and the gate's dry run puts it through `wrangler deploy --dry-run`.
 - *Routes that miss a query string* don't apply. githost serves the whole host as one custom domain and has no route patterns.
 - *A smoke test after deploy:* githost has a stronger one. The battery runs against the deployed URL with the acceptance token (`BATTERY_URL`), and the acceptance battery takes the same URL and token.
 - *A rehearsal:* `--dry-run` runs every step against a recording stand-in, keeps its pretend account between runs, and runs in the gate on every change.
-- *Order:* the gateway is deployed without the web binding, then web, then the gateway again. That is built in, as VizMode's ordering is.
+- *Order:* the gateway is deployed without the web binding, then web, then the gateway again, because a binding to a Worker that doesn't exist yet is refused. That is built in.
 
-**Taken in:**
-- *Read-only preflight before anything is built or created* (VizMode: "a deploy says what is missing rather than failing halfway"). Today, missing R2, a taken hostname, or an inactive zone show up only after the build, resource creation and image copy. Each rerun is safe, but the owner would discover these mid-deploy. sh-preflight is adding: a dirty checkout refused, an existing DNS record on a first deploy refused, R2 not enabled refused, and warnings for a non-release HEAD and a zone not on Cloudflare's nameservers.
-- *A deploy only of what was tested* (VizMode gates on a clean, pushed tree with green CI). githost's version of this is release tags, which are cut only on commits that passed the battery. Refusing a dirty tree also keeps the version record honest.
+**Added:**
+- *Read-only preflight before anything is built or created* so a deploy says what's missing instead of stopping halfway. Today, missing R2, a taken hostname, or an inactive zone show up only after the build, resource creation and image copy. Each rerun is safe, but the owner would discover these mid-deploy. sh-preflight is adding: a dirty checkout refused, an existing DNS record on a first deploy refused, R2 not enabled refused, and warnings for a non-release HEAD and a zone not on Cloudflare's nameservers.
+- *A deploy only of what was tested* so what's live is always something that passed. Release tags do this: they're cut only on commits that passed the battery. Refusing a dirty tree also keeps the version record honest.
 - *GitHub's single callback per OAuth app:* staging needs its own app. The owner's page says so; signin.md should too (small docs fix, below).
 - *Setting up the dashboard-only things first* (Workers Paid, enabling R2, the zone). These now head the owner's page, and the preflight checks the ones it can.
 

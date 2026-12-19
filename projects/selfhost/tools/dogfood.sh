@@ -125,9 +125,8 @@ release_script() { for x in ts mjs; do [ -f "$R/release/scripts/$1.$x" ] && { ec
 area_of() { # DIR: the agents' area DIR is inside, or nothing
   case "$1/" in */runs/*/agents/*) echo "${1%%/runs/*}" ;; */agents/*) echo "${1%%/agents/*}" ;; esac
 }
-# Sign-in with real providers: the owner's Dev OAuth apps, in the auth Worker's dev env file
-# (~/.config/githost/secrets/githost-auth.dev.env, the same folder the deploy reads; VizMode's
-# layout). DOGFOOD_SECRETS_DIR overrides the folder. Values are read here and handed to the
+# Sign-in with real providers: the development OAuth apps, in the auth Worker's dev env file
+# (~/.config/githost/secrets/githost-auth.dev.env, the same folder the deploy reads). DOGFOOD_SECRETS_DIR overrides the folder. Values are read here and handed to the
 # serve; they're never printed or written anywhere else.
 signin_file() { echo "${DOGFOOD_SECRETS_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/githost/secrets}/githost-auth.dev.env"; }
 envval() { # FILE KEY: KEY's value from an env file (KEY=value, optional quotes), not sourced
@@ -453,7 +452,7 @@ start)
     export PORT PUBLIC_ORIGIN GITHOST_STATE_DIR="$R/state"
     ACCEPTANCE_TOKEN="$(cat "$R/secrets/acceptance-token")"; AUTH_SECRET="$(cat "$R/secrets/auth-secret")"
     export ACCEPTANCE_TOKEN AUTH_SECRET
-    # The auth Worker's names (VizMode's) onto the ones this release's gateway reads (AUTH_*).
+    # The auth Worker's names onto the ones this release's gateway reads (AUTH_*).
     F=$(signin_file)
     case " $ON " in *" github "*)
       AUTH_GITHUB_CLIENT_ID=$(envval "$F" GITHUB_CLIENT_ID); AUTH_GITHUB_CLIENT_SECRET=$(envval "$F" GITHUB_CLIENT_SECRET)
