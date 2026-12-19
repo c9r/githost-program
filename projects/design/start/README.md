@@ -8,8 +8,9 @@
 4. **In Claude Code.** Saying what you want, an agent asking you something, and asking how it's going.
 5. **The computer is away.**
 6. **Taking a computer off.**
+7. **Transcripts from a computer.** Asked once, the first time one of your agents connects from it.
 
-A seventh, your own session seen from a phone, was drawn and dropped: it put a choice in front of the first thing anybody came for. It can be offered later, off until it's turned on.
+Another, your own session seen from a phone, was drawn and dropped: it put a choice in front of the first thing anybody came for. It can be offered later, off until it's turned on.
 
 ## What the drawings decide, and why
 
@@ -27,6 +28,12 @@ A seventh, your own session seen from a phone, was drawn and dropped: it put a c
 - **Not having an agent on this computer is always one press away:** "On githost" stays visible while the page waits.
 - **A computer that's away is said once, at the top,** with how many agents wait for it, however many that is. Each of their lines says only what it's waiting for.
 - **Taking a computer off lists what happens in its real order,** then what stays, then what's lost for good. The button says the saving as well as the taking.
+
+- **Transcripts: the three facts come before the choice** (product-head, `projects/product/requirements.md` section 7): what's sent, that Claude may repeat what a command you typed printed, and that hiding secrets isn't certain. The last is in bold, because it's the one that could change the answer.
+- **Neither button is the loud one.** The page is asking whether something private may leave Sam's computer, so it doesn't lean. Keeping them on githost comes first, and the line under the buttons says what that's for.
+- **Until Sam chooses, and after "Only on Sam's MacBook",** a link to a session says "Kept on Sam's MacBook". It doesn't say anything is waiting for an answer.
+
+- **The page isn't shown until a transcript can be deleted for good** (githost/githost#242, own-transcripts), because it promises that. settings-pages builds it, and own-transcripts checks its words against the code.
 
 ## What isn't known
 

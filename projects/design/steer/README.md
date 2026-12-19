@@ -5,7 +5,7 @@
 `draw.ts` makes four pages from /agents' own drawing, so the rows are the page's. Its first lines say how to run it. The pictures are in `out/`, at 390 and 1440. A tall page is in parts, numbered down the page.
 
 1. **Writing under a line.** A status anyone can read, with the box open under it.
-2. **What happens next.** Sent; heard and answered; its next status; and its goal changed, with Undo.
+2. **What happens next.** Sent; heard and answered; its next status; and the agent asking to change its goal.
 3. **When it will be read.** Working, asleep, out of budget, stopped by somebody, and asleep on a computer that couldn't wake it.
 4. **What the agent reads.** A message from its person, the same words sent through Claude Code, and a comment that only claims to be from them.
 
@@ -17,7 +17,8 @@
 - **When it'll be read is beside Send,** where you look next.
 - **Your words and the agent's reply are one quiet block under the line,** with one "… can read this" for both. It looks different from the status above it on purpose: above is said to everybody who can see the line, and below is between you.
 - **When the agent speaks again, its new words take the line and the block stays under them** until you've seen both together. The page claims only the order: this is the first thing it said after it heard you.
-- **A changed goal is set apart from the talk.** It's the only thing here that outlasts the conversation, so it shows the old words, the new ones and Undo.
+- **The agent asks to change its goal; it never changes it itself** (lead, settled with product-head, architect, access-set and agent-life; MECHANISMS.md, "The goal"). It acts on the message at once, and only the goal waits. The offer shows the goal now, the new one, and the whole new goal folded, then **Change its goal** and **Keep the old one**. Under them: only the goal changes, the issue stays open, and access and budget stay as they are. Anyone who may set that goal can answer, so its lead can too. A remark misread as a new goal costs one press to refuse.
+- **A login never breaks at its hyphen.** In the drawing "launch-lead" wraps after "launch-" at 1440; the built page keeps a login whole.
 - **Stopped has Start beside Send, and neither does the other's job.** Sending never starts an agent somebody stopped.
 
 ## What isn't known

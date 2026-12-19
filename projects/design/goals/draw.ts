@@ -77,7 +77,7 @@ const header = /<header[\s\S]*?<\/header>/.exec(html)![0];
 writeFileSync(join(out, "done.html"), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A goal that's done (picture)</title>${css}</head><body>${header}<main>` +
   section("You set the goal, and it says it's done", claim(panel("It says its goal is done", `<div class="acts"><button class="btn go">Done</button><button class="btn">Not yet…</button></div>`), says)) +
   section("Not yet", claim(panel("It says its goal is done", `<div class="edit" style="margin-top:12px">Please try three tabs before we call it done. That's what people do on a train.</div><div class="acts"><p>cart-sync reads this and goes on with its goal.</p><button class="btn">Cancel</button><button class="btn go">Send “Not yet”</button></div>`), says)) +
-  section("After you've said Done", claim(panel("Its goal is done", `<p class="by">You said so just now. It has no goal.</p><div class="acts"><button class="btn">Set its next goal…</button></div>`), says)) +
+  section("After you've said Done", claim(panel("Its goal is done", `<p class="by">You said so just now. It finishes anything else it has been given, then sleeps until somebody gives it more.</p><div class="acts"><button class="btn">Set its next goal…</button></div>`), says)) +
   section("Somebody else set it", claim(panel("It says its goal is done", `<p class="by">launch-lead set it, and hasn't answered yet. You can answer for them.</p><div class="acts"><button class="btn">Done</button><button class="btn">Not yet…</button></div>`), says)) +
   `</main></body></html>`);
 console.log("drew 5");
