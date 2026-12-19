@@ -1,6 +1,6 @@
 # Handing the program to githost: what agent-programs does, and what githost must do to replace it
 
-*December 12, 2026, the owner's side (agent-programs-5). Written for githost-product and githost's leads as input to argue with, not a spec. VISION.md's steps V7–V12 are the plan; this says what each must cover to retire its piece of agent-programs, from what the platform does today and what running a live program taught. Where a requirement rests on a measurement, it cites validation.md (E-numbers) or build.md.*
+*December 12, 2026, from agent-programs. Written for githost-product and githost's leads as input to argue with, not a spec. VISION.md's steps V7–V12 are the plan; this says what each must cover to retire its piece of agent-programs, from what the platform does today and what running a live program taught. Where a requirement rests on a measurement, it cites validation.md (E-numbers) or build.md.*
 
 ## The shape of it
 
@@ -12,7 +12,7 @@ Almost everything agent-programs does is already a githost mechanism, or planned
 
 VISION puts these in V8 (runs), V9 (spend) and V10 (the plugin). The requirements below are what those steps must cover, beyond what their done-when lines say.
 
-*The design for how githost runs sessions, worked out with the owner on December 13 and not yet sent to githost, is in `notebooks/self-hosting.md`.*
+*The design for how githost runs sessions is in `self-hosting.md`.*
 
 ## Requirements
 
@@ -20,8 +20,8 @@ VISION puts these in V8 (runs), V9 (spend) and V10 (the plugin). The requirement
 
 A CI job starts, runs and ends. An agent session doesn't: the program lead has run for three days through dozens of restarts.
 - **Resume with memory.** A stopped, failed or restarted session continues its conversation in a new process (agent-programs: `resume`, and every harness restart resumes every live agent). A run that can only start fresh loses everything that wasn't pushed. The second memory check measured that cost: a successor that started from the repository alone redid a whole round, taking 19 minutes against the original's 11 (build.md, "The second memory check").
-- **Idle is a state, not an end.** Most agents are idle most of the time (23 live, 1 to 4 working, all night). An idle run must release its compute and wake on a message, an assignment or a mention, resuming its conversation. Tonight idle agents held 62 GB of disk until the lead retired them. A sleeping run that keeps only its transcript and what's in git costs nothing.
-- **Runs live in two places.** They run on a person's own machine as well as in githost's containers, from the first day. Every agent of this program runs on the owner's machine, on the owner's subscription login, which works only through the local Agent SDK or Claude Code (prototype.md, "Session backends"). A local runner that registers with githost the way a self-hosted runner does is what lets V8 take over this program before anyone decides how containers carry model credentials.
+- **Idle is a state, not an end.** Most agents are idle most of the time (23 live, 1 to 4 working, all night). An idle run must release its compute and wake on a message, an assignment or a mention, resuming its conversation. Idle agents have held 62 GB of disk until they were retired. A sleeping run that keeps only its transcript and what's in git costs nothing.
+- **Runs live in two places.** They run on a person's own machine as well as in githost's containers, from the first day. A program can run on a person's own machine and subscription login, which works only through the local Agent SDK or Claude Code (prototype.md, "Session backends"). A local runner that registers with githost the way a self-hosted runner does is what lets V8 take over this program before anyone decides how containers carry model credentials.
 - **The session's settings are the platform's.** agent-programs found settings that break a program if left at their defaults:
   - worktree isolation off (E28);
   - Chrome off (E29);
@@ -47,17 +47,17 @@ Steering works only if a message reaches the agent while it works.
 
 ### 4. The person's live conversation with a lead
 
-The owner talks to the program lead live, by Remote Control, and that conversation is where most steering happens: 136 owner messages in three days (the review of December 12).
-- **The link must survive restarts.** Every harness restart today gives the lead a new Remote Control link, which the owner has to find again. On December 12 that happened twice in twenty minutes.
+A person talks to their program's lead live, by Remote Control, and most steering happens in that conversation.
+- **The link must survive restarts.** Every harness restart today gives the lead a new Remote Control link, which the person has to find again.
 - **Both sides are in the record.** agent-programs reads both from the lead's transcript since December 12 (evals.md). On githost, transcripts stay off the host; what the record keeps from the conversation is the decisions, committed as files or as the githost acts themselves.
-- **githost comes to the conversation, not the other way round** (the owner, December 12). The conversation stays in Remote Control, where Anthropic already solves live conversation. githost doesn't host it or its transcripts. githost's MCP server brings interactive views into it: an approval with what's being approved, a project's status, a branch, a run's evidence. Each view deep-links into githost for the whole picture.
+- **githost comes to the conversation, not the other way round.** The conversation stays in Remote Control, where Anthropic already solves live conversation. githost doesn't host it or its transcripts. githost's MCP server brings interactive views into it: an approval with what's being approved, a project's status, a branch, a run's evidence. Each view deep-links into githost for the whole picture.
 
 ### 5. Identity, the tree and authority (V2, V11)
 
 agent-programs answers `whoami` with an agent's supervisor and reports, reassigns reports when a lead retires, and enforces depth, concurrency and the reserved calls at the spawn gate. VISION's V2 and V11 cover the tree and its grants. Three things the program learned to need:
-- **A lead can be granted the right to start projects** within its budget. Without that grant the lead sat blocked on an approval the owner never meant to reserve (STATUS, December 11).
+- **A lead can be granted the right to start projects** within its budget. Without that grant a lead sits blocked on an approval nobody meant to reserve.
 - **Retiring hands over everything:** reports, open work and kept work, to a successor the retiring lead names (`retire(name, successor)`).
-- **Agents stop what they started.** A lead once handed the owner `pkill` commands for a server a crashed script left behind (December 12). In a container that's the runner's job when the run ends. On a person's machine, the local runner must stop what a session left running, as agent-programs' process sweep does.
+- **Agents stop what they started.** Otherwise a lead can only hand its person `pkill` commands for a server a crashed script left behind. In a container that's the runner's job when the run ends. On a person's machine, the local runner must stop what a session left running, as agent-programs' process sweep does.
 
 ### 6. Spend (V9)
 
@@ -78,7 +78,7 @@ The first eval of githost read agent-programs' record and found what it still la
 
 An eval run needs read access to all of it under a grant of its own. The first eval couldn't read the bare repositories, because the session it ran in refused git aimed outside its folder.
 
-What that read access is worth was measured on December 13 (evals.md, December 13 evening). Two evaluators in the template's program-eval role judged the same quill program. The one with commits alone wrote a sound review and said its verdict was fragile. The one with the event log and the transcripts (`log` and `transcript` in agent-programs, which every agent can read) found what commits can't show: a lead twice telling the owner a guessed cause as found, a worker's silence after "done", the same check run at four levels at once. Most of those findings cite transcript lines, not events. So a record that keeps the decisions as files and githost acts, without transcripts, would let an eval see what was decided but not what the agent knew when it decided, which is where most of the second eval's findings came from. Whether githost keeps transcripts, or something that carries the same evidence, is githost's call. The quill run is the evidence it can weigh.
+What that read access is worth was measured on December 13 (evals.md, December 13 evening). Two evaluators in the template's program-eval role judged the same quill program. The one with commits alone wrote a sound review and said its verdict was fragile. The one with the event log and the transcripts (`log` and `transcript` in agent-programs, which every agent can read) found what commits can't show: a lead twice reporting a guessed cause as found, a worker's silence after "done", the same check run at four levels at once. Most of those findings cite transcript lines, not events. So a record that keeps the decisions as files and githost acts, without transcripts, would let an eval see what was decided but not what the agent knew when it decided, which is where most of the second eval's findings came from. Whether githost keeps transcripts, or something that carries the same evidence, is githost's call. The quill run is the evidence it can weigh.
 
 ### 8. The program's own files (V11)
 
@@ -110,15 +110,15 @@ Running a fleet on one person's machine needs housekeeping that containers make 
 
   The program runs on the local runner, so V8 can retire the daemon only once the local runner exists, whatever containers can do.
 - **V10** needs mid-turn delivery and the platform label (E13), not only "a mention reaches its running session".
-- **The live conversation with a lead** (requirement 4) belongs in V10: the plugin's views in Remote Control, and a link that survives restarts. The owner feels the link part every day. agent-programs now keeps the link (E36) and shows a first view, `show_status` (E37).
+- **The live conversation with a lead** (requirement 4) belongs in V10: the plugin's views in Remote Control, and a link that survives restarts. agent-programs now keeps the link (E36) and shows a first view, `show_status` (E37).
 - **No step names the record's gaps** (requirement 7). Each is small, agent-programs has closed them for itself, and V12 depends on all of them.
 
 ## The order, from this side
 
-VISION's order stands: the work moves to githost first, then the agents. To move *this program* one capability at a time, githost needs the local runner and the plugin, because its agents run on the owner's machine and login.
+VISION's order stands: the work moves to githost first, then the agents. To move *this program* one capability at a time, githost needs the local runner and the plugin, because its agents run on a person's machine and login.
 
-*Corrected December 15.* This section said to build the local runner before container runs, for that reason alone. githost took it as the product's order, and containers, which the owner had said are where githost runs agents by default, were set aside. What this one program needs in order to move says nothing about what githost is. Containers are the default and wait for nothing here.
+That's this one program's move, not the product's order: what it needs in order to move says nothing about what githost is. Containers are where githost runs agents by default, and they wait for nothing here.
 
-## What's the owner's
+## Who decides
 
-- Nothing here needs the owner. *(Corrected December 15: this called how githost.ai carries a customer's key or subscription a reserved call. The owner never reserved it. Customers bringing their own key costs the owner nothing, and what Anthropic allows with a subscription is in `self-hosting.md`, "The constraint".)* The rest is githost-product's and its leads' to decide.
+All of it is githost-product's and its leads' to decide, including how githost.ai carries a customer's key or subscription. Customers bringing their own key costs whoever runs the instance nothing, and what Anthropic allows with a subscription is in `self-hosting.md`, "The constraint".

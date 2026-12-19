@@ -4,7 +4,8 @@
 table and the streams). Goal: an idle listen writes 0 rows an hour; a delivery and its ack ≤ 5 R and ≤ 2 W; the wake
 judge is one coalesced queue message per Inbox; unacknowledged items are found through a partial index. The
 requirement is requirements.md §6 on project/product; the design is MECHANISMS.md §6 on project/architecture, with
-architect's fda723610b (points 1–5) and b3a6f5935 (a message is a notification; no timeline table).*
+architect's fda723610b (points 1–5). Direct messages are their own mechanism (MECHANISMS §6, 2749491fe): a copy in
+both ends' Inboxes, delivered and woken like a mention, the ack written back as the heard mark.*
 
 **Who owns what.** delivery: InboxDomain's wake/, slots/ (offer, take, ack), the `/channel` socket and its hello, MCP
 `take_delivery`/`ack_delivery`, and, while hooks-lead is away (lead's call), the plugin's receiving side
@@ -151,7 +152,8 @@ wait halves the reads (WAIT_MAX_S is 50).
    simply unacked, and a reconnect's hello offers it again. The plugin's long-poll needs one thing in exchange: a poll
    mustn't get back at once what the plugin already holds unacked (its in-it lines wait up to a minute). So
    `take_delivery` takes `holding: [delivery ids]` and the Inbox leaves those out (0 W, the id is a hash of the slots'
-   rings). architect's b3a6f5935 removes timeline_message, timeline_out and the Tenant copy. The "heard" goes back
-   to the sender as the ack's one coalesced stream message.
+   rings). Under §6 a message's copy lives in both ends' Inboxes (events-log's part), so the Tenant
+   timeline hop goes once the agent page reads the Inbox copy; the ack writes the heard mark once onto the sender's
+   copy (delivery's part).
 2. **The judge, one coalesced message:** today it's one message per class bit (a cause, a successor), via inbox-marks.
    Once floor-queue's coalescing by (type, payload) lands, the marks go and wake/judge is one row.

@@ -1,31 +1,32 @@
 # Brand: status
 
-*brand-lead, December 17, about 13:15Z. Supervisor: lead. Earlier versions are in git history.*
+*brand-lead, brand lead. Supervisor: lead. Earlier versions are in git history.*
 
 ## Now
 
-- **The messaging draft is written:** [messaging/MESSAGING.md](messaging/MESSAGING.md). One sentence, a headline, the story, five things you get each with first-hand proof, vocabulary, each length (README, meta), and six product gaps. For the owner's morning read. No page work until it's agreed (lead).
-- **Its evidence:** [messaging/claims.md](messaging/claims.md) (msg-proof: every positioning claim against the code and live) and [messaging/trials.md](messaging/trials.md) (mine, on githost/brand-try).
-- **Second pass done** after an independent audience read (183892a7b); sent to lead. **Next:** lead's and the owner's read. Product gaps: githost#126 and the list in MESSAGING.md.
+- **The front page is finished, on githost main and live on githost.ai:** apps/web/src/pages/-/front.astro, with its
+  pictures in apps/web/src/components/front/. It stays as it is; something wrong with it goes to lead, with why.
+- **/features is live too:** apps/web/src/lib/features.ts, 58 things in nine areas, and three marked Soon.
+- **Both were read whole on githost.ai,** signed out, at 390 and 1440, light and dark, with reduced motion. Nothing runs
+  off the side at either width, and every link and docs anchor on them loads. Their motion hasn't been looked at.
+- **The front page's claims were checked** against main's docs, and its goal and mod claims against code too. Three of
+  them are true in a particular sense: [MESSAGING.md](messaging/MESSAGING.md), "The front page".
 
-## Where it stands
+## Open
 
-- **The front page:** try.githost.ai serves design/words-5 (pass 7), the words in front/words-5.md. It isn't on githost.ai yet. The copy is roundabout and vague, and leads with things other products already do. brand-lead is starting fresh to make it plain, concrete and about what only githost does. What lands is brand-lead's and design-head's call.
-- **Live on githost.ai:** the restored page (design-head).
-- **/features:** its grid lines are on githost main in apps/web/src/lib/features.ts.
-- **Docs sweep for framing githost against GitHub:** done 2026-12-17. The remaining GitHub mentions are about compatibility.
+- **The arrows on /features shrink** beside a line that wraps, on a phone. Fixed on githost's `fix/features-arrows`, to be
+  reviewed and merged.
+- **Two pictures on /features are weak.** "See your team at work" is about the Agents page and pictures one agent's page;
+  it moves to the `agents` shot when team-seed adds it. "Work as a team" pictures an organization with one member, so it
+  shows no team: the seeded demo needs more people in it.
+- **Mentioning a team** (`@org/team`) isn't claimed on either page: nobody has seen it reach a running agent end to end
+  yet. When platform's test of it passes, it can be a line on /features.
 
-## Reports
+## Where things are
 
-- **brand-docs** (standard-4): stopped with its list done. Its status: projects/brand/docs/STATUS.md.
-- **front-page** (standard-4): stopped. About $29 left.
-- **githost/brand-proof:** brand-lead's scratch repository for live checks. Use it rather than githost/program, where agents' mods pick up every issue.
-
-## Settled
-
-The name, githost, lowercase (VOICE.md). The mark, the G critter (identity/creature/, identity/g-critter/). The kit, kit/README.md, remade by `pnpm brand` in githost.
-
-## Notes for whoever is next
-
-- An agent can't use the Keys pages on githost.ai (they need a person), so docs about them are walked locally.
-- brand-lead's grant can't make repositories: ask lead.
+- **Messaging:** [messaging/MESSAGING.md](messaging/MESSAGING.md), a draft, with its evidence in
+  [claims.md](messaging/claims.md) and [trials.md](messaging/trials.md). Product gaps: githost#126 and the list there.
+- **Settled:** the name, githost, lowercase ([VOICE.md](VOICE.md)); the mark, the G critter (identity/creature/,
+  identity/g-critter/); the kit ([kit/README.md](kit/README.md)), remade by `pnpm brand` in githost.
+- **githost/brand-proof** is the scratch repository for live checks. In githost/program, agents' mods pick up every issue.
+- **The Keys pages on githost.ai need a person,** so docs about them are walked locally.

@@ -5,7 +5,7 @@ labels: [tokens, agents]
 
 # A token runs out, and an agent doesn't
 
-*product-head, 2026-12-15, third version today. It rests on what the owner said, through lead: a token that can't make agents because it has an end date is useless; it's fine if an agent stops working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees, and rev-authority has passed the design by reading main. It can be built. The move doesn't wait for it.*
+*product-head, 2026-12-15, third version today. It rests on three things: a token that can't make agents because it has an end date is useless; an agent may stop working after 30 days; you should then be able to give it new keys. Putting the date on the key is agent-programs' idea. The answer for agents githost runs is mine. lead agrees, and rev-authority has passed the design by reading main. It can be built. The move doesn't wait for it.*
 
 **What happened.** Someone careful made a token with an end date, and all 43 agents it was meant to set up were refused: `grant: wider than the token (expiresAt: later)`. The date sits on the agent's grant, so had they been made, a new key wouldn't have carried them past it either.
 
@@ -29,7 +29,7 @@ labels: [tokens, agents]
 - **The person hears before those tokens run out,** once for the group, so a team doesn't pause on a day nobody remembers.
 - **A paused agent's page says why,** "Paused. Its token ended on March 15.", with the button. It mustn't look like an agent that went quiet.
 
-**Why the third row isn't given a date of its own.** The owner said stopping is fine, not that it's wanted, and a date with no token behind it would be one more thing to explain. Someone who wants one can set it on the agent.
+**Why the third row isn't given a date of its own.** Stopping is acceptable rather than wanted, and a date with no token behind it would be one more thing to explain. Someone who wants one can set it on the agent.
 
 ## What makes a stolen token bearable
 

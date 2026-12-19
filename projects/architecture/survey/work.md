@@ -31,7 +31,7 @@ Verdicts: `github`, `github-renamed`, `duplicate`, `per-case`, `addition` (per B
    on a branch, and "wait for one thing" (once-watches). The MCP `watch` tool additionally means GitHub's issue
    subscription. GitHub's actual repo watching (`subscribed: true`) isn't served; only `ignored` (mute) is.
 5. **A built-in, hard-coded watch**: `overlap/overlap.ts WATCHED = [AGENTS.md, CLAUDE.md, .github/AGENTS.md, CODEOWNERS]`
-   notifies every agent with open work, under reason `subscribed` rather than `watch`. A per-case of path watches.
+   notifies every agent with open work, under reason `subscribed` rather than `watch`. In the design it's a default path watch each agent can see and remove (MECHANISMS.md §6).
 6. **Issue files have their own notification rules** (`record/record-ops.ts tellsOf`): `goal_closed` to the
    "confirmer" on close, `next` to the assignees of a card that reaches the top of a column, `state_change`
    on reopen. Database issues use GitHub's rules (`notify/notify-recipients.ts`). Same concept, two rule sets.
@@ -137,14 +137,14 @@ security_alert, security_advisory_credit, state_change, subscribed, team_mention
 | `account` | auth notices, retention | none | `addition`; account notices (billing, agents stopped en masse, folded) |
 | `watch` | path watches | none (GitHub's "watching" is `subscribed`) | `addition`; name clashes with GitHub's "watch" |
 | `watch_done` | once-watches | none | `addition` |
-| `hook` | register.ts push hooks' comments (`pushhooks-*`) | none (an Action would comment as a bot → `comment`/`mention`) | `per-case`: a channel (hook) given its own reason; GitHub's model would be a comment by the hook's identity |
+| `hook` | register.ts push hooks' comments (`pushhooks-*`) | none (an Action would comment as a bot → `comment`/`mention`) | `addition`: a mod's comment or notice, by the repository's mods identity (MECHANISMS.md §7) |
 | `next` | issue-file board (`record-ops.ts`) | none | `per-case`: issue files only |
 | `goal_closed` | issue-file close (`record-ops.ts`) | `state_change` | `per-case`: issue files only; DB issues send `state_change` for the same event |
 | `goal` | auth session (goal set) | none | `addition` (agents) |
 | `message` | Inbox messages | none | `addition` |
 | `budget` | auth budget | none | `addition` (agents) |
 | **`key_ask`** | `keys/keys-asks-tell.ts` | none; GitHub's nearest is `security_alert`-style feature reasons | **`per-case`**: one feature's reason and subject type (`KeyAsk`); a case of "something is asked of you" (`delegated`/`review_requested`) or of a `message` |
-| `subscribed` for guidance change | `overlap/overlap-ops.ts` (built-in watch) | `subscribed` | `per-case`: it's a path watch ringing; it should be `watch` |
+| `subscribed` for guidance change | `overlap/overlap-ops.ts` (built-in watch) | `subscribed` | a default path watch ringing; its reason should be `watch` (MECHANISMS.md §6) |
 | `mention` for merge/run decision ask | `decisions-ops.ts:289` | `approval_requested`/`review_requested` | `per-case` misuse |
 
 Other reason-like strings seen in `reason: "…"` literals across apps are a different enum family (merge
@@ -195,7 +195,7 @@ nine.
 |---|---|---|---|
 | Path watch (`PUT /api/v3/repos/:o/:r/watches/:id`, `/user/watches`, MCP `watch`/`unwatch`/`watches`) | ≤10 globs on a branch; rings once (reason `watch`, subject `Commit`) until read, re-arms | none (GitHub's "watch" is repo subscription; CODEOWNERS + review requests cover some) | `addition`, general; **name collides** with GitHub's watching |
 | Once-watch / "wait for one thing" (`{commit|run|issue|pull_request, why}`) | tell me once when done, reason `watch_done`, wakes; 30-day expiry | none | `addition`, general; overlaps issue subscription for issue/pull (subscribe gets every change; once gets the end) |
-| Built-in guidance watch (`overlap.ts WATCHED`) | agents with open work hear AGENTS.md/CLAUDE.md/.github/AGENTS.md/CODEOWNERS changes, reason `subscribed` | none | `per-case`: a hard-coded path watch for every active agent; CLAUDE.md is Anthropic's convention |
+| Built-in guidance watch (`overlap.ts WATCHED`) | agents with open work hear AGENTS.md/CLAUDE.md/.github/AGENTS.md/CODEOWNERS changes, reason `subscribed` | none | `addition`: guidance reaching every agent working in the repository; in the design, default path watches (MECHANISMS.md §6) |
 | MCP `watch` with only `issue`/`pull_request` | subscribe | `PUT /notifications/threads/:id/subscription` / issue "Subscribe" | `github-renamed` (folded into the watch tool) |
 | Repo subscription (`/repos/:o/:r/subscription`) | only `ignored` = mute | GitHub's watching/ignoring | `github-renamed`, partial (no "watch all activity") |
 

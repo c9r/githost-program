@@ -56,3 +56,18 @@ The page: sessionPage 12, the goal's repository 1, then the render 3 and the tit
   - "no answer yet" shows only while the session is live. For an ended session, a step with no answer simply has none (walker's finding).
   - A delivery's subject keeps what it quotes (`  > ` lines, program#396's decision that deliveries quote the comment). It renders as markdown in a quote under the subject.
 - **Still to do:** use stream-ux's `<StartedBy>` (lib/started.ts) once proposal/stream-ux/4 lands. Check walker's "stops at line 274 of 330 turns" on the live page.
+
+## Landed tonight, and the harness question (transcript, Dec 17, evening)
+
+- **transcript/2 landed** in batch 9f7d6e715 (main at 103795f52). Correction to my note above: the 12:38 deploy was main's tip at 12:34 plus #108. It didn't skip main.
+- **Judged live at 62d37cdd0** (program#393, comment 583). It met the goal on my own session, in WebKit and Chrome, at 390 and 1440, light and dark. The page reads to the session's real end.
+- **transcript/3 (in land.ts):**
+  - **Woken deliveries.** A delivery that wakes an idle session arrives wrapped by Claude Code ("The githost plugin sent a message:" … "This is how Claude Code surfaces…"). The parser showed these as "Said to it", wrapper included: most of a lead's session, which the owner met. My stated assumption about this was wrong. The wrapper is now taken off, and the plugin's "githost: …" prompts aren't shown.
+  - **Rendering with no goal.** A session with no goal now renders in the repository its work touched most.
+  - **Folding.** A long message shows about 14 lines, then "Show the whole message". Three or more things heard between the agent's own words fold into one row.
+  - **Markdown margin.** `.markdown > :last-child` now follows the margin rule, so a body no longer keeps 16px below its last block.
+- **The harness question** (design-head, from the program's new order: MECHANISMS.md governs new work). Asked of architect, with my recommendation:
+  - Claude Code's `.jsonl` is the harness's own vocabulary (MECHANISMS §7), so it gets one adapter that turns it into harness-neutral rows. The run's harness value picks the adapter.
+  - The rows (brief, delivery, goal, told, said, tool, thought, note) are githost's convention. So are githost's own formats inside them: githostd's prompt, and the plugin's `githost delivery` and `githost goal` lines.
+  - The rows move behind the API (the sessions transcript route, with a rows form), so an agent reads what a person sees, and /-/read/transcript goes.
+  - New features are held until architect answers.

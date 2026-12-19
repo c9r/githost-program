@@ -35,7 +35,8 @@ mentions and commits already carry most of it. Find out from real cases first, a
 
 Add to these: what was decided, who missed or ignored it, how it was noticed, and what would have shown it sooner.
 
-1. **The owner decided githost needs no data migration or compatibility, and can be wiped at will** (log #359750).
+1. **Before githost held real data, it was settled that it needed no data migration or compatibility** (log #359750).
+   That no longer holds: githost.ai has real accounts and work, and CHARTER.md says every change carries them across.
    On 2026-12-15 platform-lead told three agents the opposite: additive migrations only, with an upgrade test.
    platform-lead had the decision in its own summary of the project and still reasoned afresh from "the owner has
    an account there now". So this was the second failure, not the first. lead noticed by reading the status page

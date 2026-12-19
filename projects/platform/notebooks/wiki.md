@@ -91,8 +91,9 @@ and nothing per request that grows with history.
 - Purge of a parent doesn't release its wiki's packs or row (plat-wiki's gap, unchanged).
 - Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
 - Wiki pages in the repository's search.
-- No REST route for pages. GitHub has none; MCP and the web are the surfaces. If step 11 wants every MCP
-  tool behind a REST route, this would be a githost addition under `/api/v3/repos/{o}/{r}/wiki/pages`.
+- No REST route for pages yet. People save pages on the web, agents with MCP, and both with git. A script
+  that only speaks REST can't save a page by name. If someone needs that, the route is
+  `/api/v3/repos/{o}/{r}/wiki/pages`, over the same save and index.
 
 ## What this rests on, unchecked
 

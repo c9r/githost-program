@@ -66,6 +66,7 @@ isn't a hole:
   before any container, secret or key;
 - a person's run uses the repository's token, as on GitHub.
 
+
 ## Where it ended
 
 - **Landed:** proposal/hooks-build/22 is on githost main at 8b9e7f1cc (main 103795f52). The fix

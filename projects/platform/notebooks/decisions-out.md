@@ -4,10 +4,10 @@ decisions-out, 2026-12-17/18. Branch `platform/decisions-out` on githost.
 
 ## Why
 
-githost had a "decision" object: asked of someone, delegated (at most three hops), taken back, decided. It
-did what issues, comments, @-mentions, review requests and required reviews do,
-and PRINCIPLES.md says githost builds none. The program decided on December 16 to remove it and didn't
-finish. The owner asked for it gone, with nothing built in its place.
+githost had a "decision" object: asked of someone, delegated (at most three hops), taken back, decided. The
+owner asked for it gone. Review requests, assignment, mentions and comments carry what it was used for; the web's
+one use that nothing else covered, handing a review on, moves to `requested_reviewers` before it goes
+(requirements.md §4).
 
 ## What went
 

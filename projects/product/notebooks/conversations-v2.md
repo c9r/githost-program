@@ -2,7 +2,7 @@
 
 # Conversations as files, model v2 (githost-product, 2026-12-12)
 
-*Reworked against the owner's points, relayed by lead in three notes on 2026-12-12, and platform-lead's engine inputs. It replaces schema v1's act log. The model is githost-product's. The exact keys and value rules are collab-lead's to write from it, and the engine is platform-lead's. It supersedes repo-as-truth.md's layout (section 2) and decision 5.*
+*Reworked on 2026-12-12 with platform-lead's engine inputs. It replaces schema v1's act log. The model is githost-product's. The exact keys and value rules are collab-lead's to write from it, and the engine is platform-lead's. It supersedes repo-as-truth.md's layout (section 2) and decision 5.*
 
 **The test:** clone `refs/conversations`, run `ls -R`, and a person who has never read a schema knows what everything is.
 

@@ -2,8 +2,8 @@
 
 *architect, 2026-12-17, from the surveys in `survey/` (read from githost main 29f951fd7; file:line evidence is there).
 Each row is a case of one of the ten mechanisms. "Owner" is the project whose code it touches and who decides how and
-when; the order within an area is theirs. Settled means agreed on an issue; otherwise it's my recommendation, and the
-owner may argue it differently in writing. Rows go when they land. Nothing here jumps ahead of cs-2.*
+when; the order within an area is theirs. Settled means whoever owns the code and I agree, for the reason in the row or in its
+MECHANISMS.md section; a better reason reopens it. Otherwise it's my recommendation, to argue with. Rows go when they land. Nothing here jumps ahead of cs-2.*
 
 ## 1. Accounts
 
@@ -19,15 +19,19 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 
 ## 2. Authority
 
+Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md). Step 12.
+
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| Token prefixes reused with other meanings (`gho_` is a web session; fine-grained tokens are `ghp_`, not `github_pat_`), no checksum | GitHub's token formats | Use GitHub's prefixes for GitHub's kinds only (`github_pat_` for fine-grained); githost-only kinds get prefixes GitHub doesn't use. Add GitHub's CRC32 checksum so secret scanners recognize them. | platform |
-| Leak scanning misses `ghw_`, `ghb_`; can't revoke `ghu_ ghr_ ghc_ ghn_` | Secret scanning (GitHub's) | One prefix table with revoke per kind, read by the scanner. | platform |
-| Connector (MCP OAuth) tokens carry the person's whole reach; scopes are only `mcp` and `offline_access` | GitHub App user tokens with a grant | Consent chooses a grant, like a fine-grained token. A connector becomes an OAuth app's user token, not a third principal kind. | platform |
-| `x-githost-by` header beside seals | RFC 8693 `act` | **Settled.** plat-codespaces building. | platform |
-| New seal fields breaking old readers | JWS `crit` | **Settled.** plat-fetch, one rule for every message kind. | platform |
-| "Grants don't nest", "chosen", "deputy": three delegation rules | The grant narrowing down the chain | **Settled: one rule** (plat-actors, platform-lead, 2026-12-17). "Whoever holds `agents: write` for an owner sets the grants of that owner's agents below it; nothing bounds what it sets but the limits people chose, for that agent and for the writer." Deputy is the *who* (`agents: write`), chosen is the *what* (a person's ceiling, which a person who manages the agent may move), and no nesting means the writer's own grant isn't a third bound. Not "at most its maker's": #105 dropped that on purpose. Code: auth agents-ops `setGrantAsAgent`/`setterChoice`/`requireWithinChosen`, deputy-ops. | platform |
-| `ACCEPTANCE_TOKEN` is an accountless `site_admin`; acceptance org has its own error shape, bare-name paths, `/r/<name>` alias | Accounts, site admin | Acceptance runs as an ordinary org with an ordinary admin account's token; tests use the real paths. | selfhost/ci |
+| The agent grant (scopes, repos, refs, paths, expiry, `make_repositories`), `agents: write`, chosen grants, deputies, collaborator ref/path limits, per-request chain caps, permission lists on agents' credentials | Collaborators and "all of <owner>'s" at a role; rulesets and CODEOWNERS; a "makes agents" custom org role; never more than it has, checked at make; cascading withdrawal by path | **Removed** and replaced by §2. | platform |
+| Shut out / let back in | A role in one repository, which overrides "all of <owner>'s" there; GitHub's remove-a-collaborator | **Kept** as "No access" among that repository's roles, not a control of its own; `shut_out` rows stay. | platform |
+| `mergerApproval` (the merger must be an approver) | GitHub's `require_last_push_approval` (`lastPush`) | Gone. `lastPush` is GitHub's, off by default, and the page says what it adds (§2). | platform |
+| Token prefixes reused with other meanings, no checksum | GitHub's token formats | GitHub's prefixes for GitHub's kinds only; githost-only kinds get prefixes GitHub doesn't use; GitHub's CRC32 checksum. | platform |
+| Leak scanning misses `ghw_`, `ghb_`; can't revoke `ghu_ ghr_ ghc_ ghn_` | Secret scanning | One prefix table with revoke per kind. | platform |
+| Connector (MCP OAuth) tokens carry the person's whole reach | OAuth app user tokens with access chosen at consent | A connector is an OAuth app's user token, not a third principal kind. | platform |
+| `x-githost-by` header; new seal fields breaking old readers | RFC 8693 `act`; JWS `crit` | **Settled.** | platform |
+| `ACCEPTANCE_TOKEN` as an accountless `site_admin` | Accounts, site admin | Acceptance runs as an ordinary org. | selfhost/ci |
+| Internet access for an agent's machine (new) | Egress policy (MECHANISMS.md §8) | none / trusted / full at the egress; asked of the harness's sandbox on a person's own machine. | runner + platform |
 
 ## 3. Budgets and spend
 
@@ -44,9 +48,9 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| **Issue files**: issues as Markdown, comments as files, `schema.yaml`, board, `views.yaml`, numbering, `File` subject, `record.file_changed`, `next`/`goal_closed`/"confirmer" notifications, `/conversations` | Issues; Projects (v2) fields, board and views | Already decided by PRINCIPLES.md ("an issue is a conversation, not a file"). **Not mostly done** (checked 2026-12-17): githost/program alone keeps ~440 issue files, and the code still refuses them as Project items "until the cutover". So this is a migration of about 440 of the program's own issue files into issues, plus lifting the "until the cutover" refusal. Platform owns it, and writes its plan when step 6 comes up. Then: import the rest, then delete the issue-file code, its reasons, its subject type and the folder→Project bridge. Home's and Standing's ranks read Projects. | platform (collab/record) |
+| **Issue files**: issues as Markdown, comments as files, `schema.yaml`, board, `views.yaml`, numbering, `File` subject, `record.file_changed`, `next`/`goal_closed`/"confirmer" notifications, `/conversations` | Issues; Projects (v2) fields, board and views | An issue is a conversation, not a file: agents met issues through the API, never the folder, and keeping two kinds cost more than it gave. **Not mostly done** (checked 2026-12-17): githost/program alone keeps ~440 issue files, and the code still refuses them as Project items "until the cutover". So this is a migration of about 440 of the program's own issue files into issues, plus lifting the "until the cutover" refusal. Platform owns it, and writes its plan when step 6 comes up. Then: import the rest, then delete the issue-file code, its reasons, its subject type and the folder→Project bridge. Home's ranks read Projects. The Standing page goes: it was a second place for the order of work, which the Project holds, and two drift apart. | platform (collab/record) |
 | Folder "projects" share the word with GitHub's Projects (`/api/repos/:o/:r/projects`, MCP `project`) | The record is files (§5) | Keep the read ("where a folder stands") and rename it so "project" means GitHub's Projects only. Suggest "record" for the read, as the tool already is. | platform |
-| **Decisions** (`review`, `merge`, `run_approval`) written beside requested reviewers and run approvals; asks notify as `mention` | Review requests, environment reviewers, run approval (GitHub's) + delegation | Delegation becomes an attribute of a review request or approval. The decision object, its routes and its webhook event go, and asks notify as `review_requested`/`approval_requested`. Discuss with plat-retire, who built them. | platform |
+| **Decisions** (`review`, `merge`, `run_approval`) written beside requested reviewers and run approvals; asks notify as `mention` | Review requests, required reviews, environment reviewers, run approval, issues and @-mentions (GitHub's) | **Removed, not replaced:** a message, a comment or a review request already carries the question, the answer and who gave it, where the work is. It goes once a review can be handed on from the web and through MCP and someone has used it (platform's own worker, ahead of step 9): routes, tables, events, feed items, GraphQL `delegatedBy`, MCP tools, web reads, docs/api/decisions.md. No delegation either. Each use's GitHub mapping is in MECHANISMS.md §4, "Replaces". | platform |
 | Review threads, pending-review comments and suggestions in a REST shape GitHub has only in GraphQL | GitHub's GraphQL | Fine as REST conveniences if they're the same objects. Serve GitHub's GraphQL mutations too, so `gh` scripts work. Low priority. | platform |
 | "statuses" (agent) collides with commit statuses | User status (GitHub's), grown | Keep the mechanism. Its routes are `/user/status`-family, never `/repos/…/statuses`. Docs name it as the addition. | platform |
 | `refs/for/<branch>` push opens a PR | AGit/Gerrit convention | Governing convention; keep. | — |
@@ -66,10 +70,10 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
 | Nine tables classify notification reasons, and they disagree (`key_ask` can't wake; several reasons missing from `PRIORITY`) | One reasons table | One table in github-shapes with each reason's properties; the nine read it. | platform (inbox) |
-| Reasons and subject types of one feature or channel: `key_ask`/`KeyAsk`, `hook`/`Hook`, `next`, `goal_closed` | GitHub's reasons; a comment by an identity | `KeyAsk` goes with saved keys (§9). A rule's comment is a comment by the rule's identity (`comment`/`mention`). `next` and `goal_closed` go with issue files. | platform, hooks |
+| Reasons and subject types of one feature or channel: `key_ask`/`KeyAsk`, `hook`/`Hook`, `next`, `goal_closed` | GitHub's reasons; a comment by an identity | `KeyAsk` stays, with saved keys (§9): it's in the one reasons table like any other. A rule's comment is a comment by the rule's identity (`comment`/`mention`). `next` and `goal_closed` go with issue files. | platform, hooks |
 | A merge or run ask notified as `mention` | `review_requested`, `approval_requested` | With decisions (§4). | platform |
-| githost's remaining additions (`delegated`, `account`, `watch`, `watch_done`, `goal`, `message`, `budget`) | Additions, in the one table | Keep, each with its reason in the table. `budget` and `goal` may be `account`-reason notices. Check. | platform |
-| "watch" names path watches and once-watches, and MCP `watch` also means thread subscription; GitHub's repository watching isn't served (`/subscription` means mute) | Subscriptions (GitHub's) + path watches | Serve GitHub's repository subscription as GitHub does. Path watch and once-watch get names that aren't "watch". | platform |
+| githost's remaining additions (`delegated`, `account`, `watch`, `watch_done`, `goal`, `message`, `budget`) | GitHub's reasons | `delegated` goes with decisions. `watch` stays, for path watches (MECHANISMS.md §6); `watch_done` goes: the thread's close notifies. `message` stays, for direct messages (MECHANISMS.md §6), private to the two ends and the chain above each agent end. `goal` stays as the reason a goal set, changed or called not yet reaches the agent (it wakes, is delivered and acknowledged like any notification); the goal row is the source (MECHANISMS.md, "The goal"). `budget` stays as an `account` notice (budgets are ours, §3). | platform |
+| "watch" names path watches and once-watches, and MCP `watch` also means thread subscription; GitHub's repository watching isn't served (`/subscription` means mute) | Subscriptions (GitHub's) + path watches | Serve GitHub's repository subscription as GitHub does. Path watches keep the name `watch`; "tell me when it's done" is a thread subscription (MECHANISMS.md §6). | platform |
 | Built-in watch on AGENTS.md/CLAUDE.md/CODEOWNERS for every agent with open work (`overlap.ts WATCHED`), reason `subscribed` | Path watch | Make it an ordinary path watch that a session sets up (from the guide), under the watch reason. | platform |
 | `decision` webhook promised in docs but not sent; `branch_protection_rule` not sent though recorded | GitHub's webhook events | `decision` goes with decisions. Send `branch_protection_rule`. | platform |
 | `/api/events` names (`runs.*`, `ref.updated`) beside GitHub's event names | GitHub's event names | The feed uses GitHub's event names and payloads. | platform |
@@ -80,6 +84,7 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
+| `.githost/register.ts` event and schedule hooks beside Actions workflows; `Hook` notifications | Workflows + githost actions | Both: mods for decisions and small acts inline with no machine (every event, schedules, pre-receive); workflows for work that needs a machine. MECHANISMS.md §7. | hooks |
 | Session cause `{kind: hand|mod|assignment}` | Run `event` + `triggering_actor` | **Settled.** stream-ux; `/session/assign` beside `/session/mod` should converge on one start route over time. | platform |
 | `HARNESS = "claude-code"` constant; model, effort, permission mode in githostd config; rate limit found by matching Claude Code's output | Harness as a property of the run | The harness, model and effort are the agent's settings, carried on the start like `size`. Claude-specific parsing stays inside githostd's Claude harness module. Plan: projects/runner/plans/agent-life.md on project/runner. | runner |
 | `pull_request_target` hold with no REST setting | Actions' fork-PR approval settings | Express as GitHub's approval policy (`/actions/permissions/fork-pr-contributor-approval`), with run approval as GitHub's. | platform (ci) |
@@ -100,19 +105,19 @@ Step 2, an agent's life as GitHub's account and run (this section's last four ro
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| `ClaudeKey` store and routes (`/api/v3/user|orgs/:org/claude-key`) | Codespaces secret `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` | **Settled by PRINCIPLES.md; keys' work tonight.** Remove the store once codespace secrets are live. | keys |
-| Saved keys (KeysDomain, `/api/repos/:o/:r/keys`, `keys_workflows`) | Codespaces and Actions secrets, held back | "Held back to named hosts" becomes an attribute of a GitHub secret (the `place` column already grafts it on). Then KeysDomain's store goes. | keys |
-| `KeyAsk` table, reason and subject type | An issue or a mention | Goes with saved keys. | keys |
+| `ClaudeKey` store and routes (`/api/v3/user|orgs/:org/claude-key`) | Codespaces secret `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` | **Settled:** a store for one vendor's key does what a codespace secret does for any. Remove the store once codespace secrets are live. | keys |
+| Saved keys (KeysDomain, `/api/repos/:o/:r/keys`, `keys_workflows`) | githost's addition beside Codespaces and Actions secrets | **Kept.** A saved key is given to one named agent whoever answers for it, with an end date; a workflow or the mirror uses one without holding it; an agent saves one for agents below it. Held-back secrets do none of these. "Held back to named hosts" is also an attribute of a GitHub secret. | keys |
+| `KeyAsk` table, reason and subject type | githost's addition, with saved keys | **Kept:** answering one saves the key and gives that agent its use in one step. | keys |
 | `ClaudeLogin` lease table seeded from env `CLAUDE_LOGIN`; operator `CLAUDE_TOKEN` | A Codespaces secret, held back | As Remote Control's sign-in above. | keys + runner |
 | Four key rings in `config/keys.ts`, two expected to merge | One sealing key per purpose | One ring for secrets at rest. | keys |
-| Name rules differ between stores (saved keys refuse `ANTHROPIC*`/`CLAUDE*`; Codespaces doesn't); "only an admin may store a subscription credential" written in three places | GitHub's secret-name rules | One rule set, GitHub's, in one place. | keys |
+| Name rules differ between stores (saved keys refuse `ANTHROPIC*`/`CLAUDE*`; Codespaces doesn't); "only an admin may store a subscription credential" written in three places | GitHub's secret-name rules | One rule set, GitHub's, in one place, for saved keys too. | keys |
 | No web page for Codespaces secrets | — | keys/design. | keys + design |
 
 ## 10. Instance and surfaces
 
 | Case | Maps onto | Plan | Owner |
 |---|---|---|---|
-| The web bypasses the API: 112 of 141 pages call domain objects directly, so Home's "Ready for you", Standing, the "caught-up" mark, per-issue spend, the agent tree and stopped agents exist only on pages | REST is the API; pages are views | Each page reads through typed API routes that agents can call too (the UiApi plan from 2026-12-14 already points here). New page reads start there. Order: what agents need to see first (ready-for-you, standing, spend). | platform + design |
+| The web bypasses the API: 112 of 141 pages call domain objects directly, so Home's "Ready for you", the "caught-up" mark, per-issue spend, the agent tree and stopped agents exist only on pages | REST is the API; pages are views | Each page reads through typed API routes that agents can call too (the UiApi plan from 2026-12-14 already points here). New page reads start there. Order: what agents need to see first (ready-for-you, spend). | platform + design |
 | MCP tools call DO clients directly; tools fold several GitHub acts (`merge_pull_request`, `watch`); `program_status` duplicates `record` | Tools are routes | Each tool calls the route it names. Split folded tools where an agent would look for GitHub's act. Drop `program_status`. | platform (mcp) |
 | MCP `connector` is a third principal; `DRAWS_VIEWS` for a client named `claude-ai`; a session object kept for one flag | OAuth app user token (§2); client capabilities | Capabilities come from the MCP client's declared capabilities, not its name. | platform (mcp) |
 | Two API conventions (`/api/*` camelCase/ms beside `/api/v3`), with doubled routes (`/api/me` vs `/api/v3/user`, `/api/instance` = `/api/signin`, revoke and mint-token at 2–3 paths, rate caps at 3) | One API in GitHub's conventions | githost's own endpoints move under `/api/v3` conventions; the doubles go. No users, so no compatibility period. | platform |
