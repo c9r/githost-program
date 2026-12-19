@@ -201,7 +201,7 @@ tight on W and loose on R.
 ### The rules
 
 1. **Every use declares its rows, and a test holds it there.** Each route and each kind of queued message declares a
-   ceiling (R, W) beside its subrequest number in its Worker's `routes.ts`. The ceilings are constants: a use that
+   ceiling (R, W), by use, in `tests/system/rows.json`. The ceilings are constants: a use that
    touches a list is budgeted per page of fixed size, never per item in history. The counter (row-meter's, landing in
    platform) sums each invocation's rows (fetch, alarm, WebSocket message, RPC) under `pnpm serve:system` and in tests,
    and fails a use that goes over its ceiling. It also fails a use whose rows rise as history grows, so a growth nobody
@@ -452,10 +452,23 @@ and CODEOWNERS.
     leaves the agent out of the collaborators and answers `none` for its permission. Today's `shut_out` rows are these
     rows and stay where they are: dropping them would let back in agents people had kept out.
 - **What may land without a person:** the repository's own rulesets, branch protection and CODEOWNERS, as for any
-  writer. Agents are never on a bypass list unless named. Where an agent pushes, GitHub's "require approval of the most
-  recent reviewable push" is on by default (`lastPush`). githost's own "the merger must be an approver"
-  (`mergerApproval`) stays until a before-and-after over real repositories shows `lastPush` refuses every merge it
-  refused.
+  writer. Agents are never on a bypass list unless named. GitHub's "require approval of the most recent reviewable push"
+  (`lastPush`) is there to turn on, and off by default as on GitHub. A default that depended on whether an agent pushed
+  would be a second rule to keep in mind, met as an approval that didn't count for a reason nobody set. Where someone
+  turns on required approvals, the page says in a line what this adds when agents push to each other's branches: without
+  it, an agent can push to another's pull request and give the approval that counts, so one required approval doesn't
+  mean a second reader. Once someone else has approved what's being merged, anyone who can
+  write may merge it, as on GitHub: the approval is what protects the branch, and the merge records who did it. A pull
+  request whose base changes loses its approvals, because each was given to what it changed on the old base.
+- **Whose approval counts as someone else's.** An agent that another agent made counts as its maker, so a lead and the
+  agents below it approve as one, and can't approve their own work between them. An agent counts as itself once a
+  person, or an agent outside its group, gives it a role on the repository. A role from its own maker or a sibling
+  doesn't do it, or any group could make itself a second reader. A person approving their own agent's change does count:
+  that's the review that matters most. The merge panel names whom each approval counted as.
+  - **Stored** beside each role: the first agent of its giver's tree, empty when a person gave it. Roles given before
+    this was kept were filled in from the audit log. (On githost main, 03ec994c98.)
+  - **Each act keeps whom the agent counted as when it acted,** so giving it a role later never turns an approval it has
+    already made into a second reader's. That's why a write by an agent looks it up, and a read doesn't.
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
@@ -568,7 +581,8 @@ row names the owner); all but one repository, for an agent and for those it make
 | Use | R | W |
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
-| Permission check for a write (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
+| Permission check (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
+| …and for a write by an agent, whom it counts as (its chain, ≤ 8 levels), kept on the act | ≤ 30 more, to be set from access-set's measurement | in the act's own row |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
@@ -590,7 +604,7 @@ no path is ever cut short. That bounds the prefix check.
 
 **Replaces:** the agent grant (scopes, repositories, refs, paths, expiry, `make_repositories`), `agents: write`, chosen
 grants, deputies, collaborator ref and path limits (rulesets and CODEOWNERS instead), shutting out as a control of its own (now a role in one repository), chain caps
-evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` stays for now, above).
+evaluated on every request, permission lists on agents' credentials, and the three delegation rules (`mergerApproval` among them).
 
 ### 3. Budgets and spend (ours)
 
@@ -779,6 +793,19 @@ project/platform, measured on githost/githost's shape):
     was one statement over every root: 30,884 W at 20,000 roots in one go.) Measured with the settle paged: no step writes
     more than 12,297, storing the full list at 20,000 roots reads 105,944, and at 200,000 roots no request waited longer than
     22 ms in five runs (282 ms in one of two before).
+  - **A rewrite swaps only once the whole list has been checked.** A root missing from the list would have its commits
+    left out of the rewrite, and they'd be gone from R2 minutes later. So when nothing logged refuses the swap, every root the
+    queries find now must be live in the list or in the log, and every live entry must be found or explained by the
+    log. If not, the swap is refused, an error is logged, the list is built again and the rewrite runs again. The old pack
+    never left, so its commits read throughout. This comes before the swap and not before the deletion because then
+    nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
+    root per swap that goes ahead (to be measured), and can run in pages before the swap's transaction, since anything that
+    changes meanwhile is logged.
+  - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
+    too, and a test holds that. The list keeps which queries it was built from: when a deploy changes them, it's built again,
+    since rows that were already there were never logged.
+  - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
+    doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
   needs an object the rewrite drops. The engine knows both: the rewrite's dropped set is on its disk, and a push's
   connectivity check runs there. So the receive path flags a push that used a dropped object, and the swap refuses only
@@ -796,6 +823,7 @@ project/platform, measured on githost/githost's shape):
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
+| …checking the whole list before a swap that goes ahead | about 5 a root, from pack-upkeep's estimate; to be measured | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
@@ -874,6 +902,15 @@ adds because people and agents would miss it.
   things the repository already holds: its open work index, its open branches' rows (the overlap rows, which carry the
   pusher) and its newest status per account. An agent found twice costs a read, not a second notice: its Inbox
   coalesces the push's thread. Nothing new is stored, so no cap is touched.
+- **A list of what you watch or have muted names only what you can read now.** The Inbox's copies outlive access, so the
+  list asks as it's read: the directory once for each repository's owner, then each owner's Tenant for the reader's
+  role, at most 10 of them. A page that would need an eleventh owner ends there and its `Link` goes on from that point,
+  so the calls stay fixed however many owners someone watches. An owner's Tenant that doesn't answer fails the page:
+  nothing is named unchecked, and nothing is left out unsaid. A watch on a repository the reader can't see is left out.
+  A mute stays, so it can be lifted, under the name the repository had when it was muted. (On githost main, fe6a0cb01f.)
+  - **Next: leftover copies go without a timer.** When a delivery settles and finds the watcher has no role, the Inbox
+    deletes its copy and tells the Repo to delete its row, which ends those deliveries. The message names the version it
+    deletes, so one that arrives late never removes a watch made since. A quiet repository's leftover row costs nothing.
 - **What goes:** CODEOWNERS from the default set, and `watch_done` once thread subscriptions are live and used (the
   thread's close notifies under GitHub's own reasons).
 
@@ -925,6 +962,8 @@ idle hour):
 | A webhook delivery (attempt row; retries on failure only) | ≤ 5 | ≤ 4 |
 | Path watches matched, per default-branch push (one queued message; ≤ 100 watches per page, ≤ 5 pages) | ≤ 110 per page | ≤ 2, + a notification per matched watcher |
 | Make or end a watch or a subscription | ≤ 10 | ≤ 4 |
+| A page of what you watch or have muted (the Inbox, the directory, ≤ 10 owners' Tenants: ≤ 12 subrequests), not yet measured | ≤ 400 | 0 |
+| A watch found unreadable as a delivery settles: both copies deleted | ≤ 10 | ≤ 6 |
 | A guidance change (AGENTS.md or CLAUDE.md on the default branch), per page of 100 agents working there | ≤ 110 | + a notification per agent not opted out |
 | Activity feed, per event per Tenant | ≤ 5 | ≤ 3 |
 | Notifications page, per page | ≤ 100 | 0 |
@@ -1193,28 +1232,37 @@ person's or organization's); a repository's Actions secrets are in its RepoDomai
 **The record of use** is one row per key, user, hour, host and call, kept 90 days and then cleared a few rows at a
 write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repository and 3 an agent.
 
-**To change in today's code,** read on main and not yet measured:
-- Counting a use moves an index entry each time, because the record is indexed by when it was last used. Indexed by key
-  and hour instead, which is the order its page shows, a repeat within the hour writes its one row.
-- The list of keys and a key's own page find "last used" by reading the whole 90 days. They find it by an index instead.
-- What an agent may use is found by reading every giving in the repository; an index by agent answers it.
+**How the record stays cheap** (secrets-held, waiting for review):
+- It's indexed by key and hour, the order its page shows, so a repeat within the hour writes its one row.
+- "Last used" is found by an index, never by reading the 90 days. The one exception is a key whose latest hours were all
+  refused: those are read past, at most the 90 days' worth. An index without them would cost a second write on every use,
+  and the page that pays for it is seldom opened.
+- What an agent may use is found by an index on the agent.
 
 | Use | R | W |
 |---|---|---|
 | Set or delete a secret | ≤ 10 | ≤ 4 |
 | Resolve a machine's secrets at start | ≤ 50 (GitHub caps a level at 100) | 0 |
 | Egress swap on a request (cache hit) | 0 | 0 |
-| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 20, of which the keys object ≤ 3; not yet measured | 0 |
+| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 70. Measured about 63 (59 for a person's secret), once the schema checks every request still makes are left out: the Tenant's role query 39, the agent's Account 19, the Repo 4, the keys object 1 or 2 | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 | Save, change, give or take back a saved key, with its audit entry | ≤ 20 | ≤ 12 |
-| Saved keys an agent holds, as its machine starts (32 at most) | ≤ 80 | 0 |
-| Use a saved key on a request: the keys object, and the Tenant that answers for the agent | ≤ 20 | ≤ 1; the first of its kind in an hour ≤ 10, with its share of clearing |
-| List of saved keys (100 at most) | ≤ 10 a key, and 1 for each agent given it | 0 |
+| Saved keys an agent holds, as its machine starts (32 at most) | ≤ 80; measured 5 for an agent with few | 0 |
+| Use a saved key on a request: the keys object, and the Tenant that answers for the agent | ≤ 20; a repeat measured 5 in the keys object | ≤ 1; the first of its kind in an hour ≤ 10, clearing up to 3 old rows |
+| A key's own page | ≤ 25, and the refused hours above | 0 |
+| List of saved keys (100 at most) | ≤ 10 a key, and a few for each agent given it (100 a key at most); it grows with givings, never with time | 0 |
 | Ask for a key, with the two people told at most (§6) | ≤ 60 | ≤ 30 |
 | Answer or decline an ask, telling the agent and settling each line | ≤ 60 | ≤ 40 |
 
-The saved-key rows are ceilings set from reading the code; none is measured yet.
+The figures for using a saved key and for its page were measured with 90 days of hourly use and 2,000 givings of other
+keys. The other saved-key rows are ceilings set from reading the code.
+
+**Why the cache fill may read 70.** The secret asked about most is an agent's model login, at most once per model call:
+110 an active hour, so under 8,000 rows read, in a budget of 50,000 with under 40,000 spoken for. A machine using a
+secret without pause asks 360 times an hour, about 25,000 rows, and few do that for long. Cutting it further isn't worth
+work of its own. The Tenant's 39 is worth a look for another reason: the same query answers permission checks across
+githost, whose budget is 20 (§2).
 
 **Replaces:** `ClaudeKey` and the `ClaudeLogin` lease, each once no account depends on it (Codespaces secrets do what
 they did); four key rings; name rules that differ by store.
@@ -1424,7 +1472,7 @@ it" is a guess. Whoever decides that something in use goes says so in a line, wh
 someone who sees a reason they can't has a chance to say so early. For what's in use today:
 - **Kept or built in:** the line by the comment box saying when an agent will read it; a program acting under its owner's name shows as "<owner> via
   <program>", so readers can tell (provenance, §5); statuses readable by everyone an agent works with (§4); search
-  index admin (§10: an instance's operator fixes a stale index); `mergerApproval` (§2).
+  index admin (§10: an instance's operator fixes a stale index).
 - **Not offered, because what's there covers it** (requirements.md): choosing whether a mention lands now or at the next
   pause (one from someone who can write to the repository is heard at the agent's next step, and "no rush" is words);
   filing several issues in one call (several calls, or `commit_files` where issues are files); a CI event feed (the runs
@@ -1444,7 +1492,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `routes.ts` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings in `tests/system/rows.json` per route and message kind. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings next) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema, the coalescing queue, the alarm, rate buckets in memory, no schema for unmade objects. | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |

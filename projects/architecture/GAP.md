@@ -25,7 +25,7 @@ Rewritten to product's access set (MECHANISMS.md §2, projects/product/access.md
 |---|---|---|---|
 | The agent grant (scopes, repos, refs, paths, expiry, `make_repositories`), `agents: write`, chosen grants, deputies, collaborator ref/path limits, per-request chain caps, permission lists on agents' credentials | Collaborators and "all of <owner>'s" at a role; rulesets and CODEOWNERS; a "makes agents" custom org role; never more than it has, checked at make; cascading withdrawal by path | **Removed** and replaced by §2. | platform |
 | Shut out / let back in | A role in one repository, which overrides "all of <owner>'s" there; GitHub's remove-a-collaborator | **Kept** as "No access" among that repository's roles, not a control of its own; `shut_out` rows stay. | platform |
-| `mergerApproval` (the merger must be an approver) | GitHub's `require_last_push_approval` (`lastPush`) | Goes; `lastPush` on by default where an agent pushes. | platform |
+| `mergerApproval` (the merger must be an approver) | GitHub's `require_last_push_approval` (`lastPush`) | Gone. `lastPush` is GitHub's, off by default, and the page says what it adds (§2). | platform |
 | Token prefixes reused with other meanings, no checksum | GitHub's token formats | GitHub's prefixes for GitHub's kinds only; githost-only kinds get prefixes GitHub doesn't use; GitHub's CRC32 checksum. | platform |
 | Leak scanning misses `ghw_`, `ghb_`; can't revoke `ghu_ ghr_ ghc_ ghn_` | Secret scanning | One prefix table with revoke per kind. | platform |
 | Connector (MCP OAuth) tokens carry the person's whole reach | OAuth app user tokens with access chosen at consent | A connector is an OAuth app's user token, not a third principal kind. | platform |
