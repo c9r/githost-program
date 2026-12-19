@@ -1,6 +1,6 @@
 # Parity row #28: push protection in GitHub's shape, and `security_and_analysis`
 
-*push-scan, 2026-12-18. Built on githost `proposal/push-scan/1`; its walk isn't finished, and it isn't on main.*
+*push-scan, 2026-12-19. On githost's main at 294a138482; walked on a running githost. Not yet deployed to githost.ai.*
 
 ## What it does
 
@@ -18,7 +18,10 @@
   protection off). `leaked.rs` `Seen::refusing` decides.
 - **Repo:** the `secret-scanning` aspect, whose `push_bypasses` table holds a token's hash and place, never the token. The
   setting is in the repository's settings JSON, on by default, so it needs no migration.
-- **Cost:** no added subrequests on a push. At most 32 rows are read as it opens, and 32 written when it's refused.
+- **Cost:** no added subrequests on a push. At most 32 rows are read as it opens. A refusal writes up to 32
+  placeholders and prunes up to 32 expired ones (two statements of 16, each read through `push_bypasses_expiry`), so the
+  receive commit declares 200 rows written. That number and the two bypass routes' rows are worked out from the
+  statements, not measured: the rows suite's round pushes no token.
 
 ## Decisions, and what they rest on
 
@@ -34,15 +37,23 @@
 - **GH013's frame is from memory.** GitHub's docs show only the per-secret block, which matches. A real refusal from
   github.com would settle the rest.
 
-## The walk so far
+## The walk
 
-On a running githost on GitHub's Linux machine, with git, gh, curl and Chrome:
+On a running githost on GitHub's Linux machine, with git, gh, curl and Chrome, all of it passing:
 
-- **Seen working:** `git push` of a planted token refused with GH013; the unblock page, which is a 404 to the site's
-  administrator and to a signed-out visitor; the bypass taken there, and the same push then landing;
-  `security_and_analysis` read with curl and changed with gh; a 422 for disabling `secret_scanning`; a push landing with
-  push protection off.
-- **Not walked yet:** a live token let through and then failing a call; the settings page; the bypass with curl.
-- **What it found:** the refusal and the unblock page said `config.env`, not `config.env:2`. The Repo's parse of a
-  receive's outcome (`git-messages.ts` `tokensOf`) lists a token's fields one by one and left out `line`. The tests had no
-  line in the engine's answer, so they passed. The fix is committed, and neither its test nor the walk has run on it.
+- `git push` of a planted token refused with GH013, naming the commit and `config.env:2`, with its unblock URL.
+- The unblock page shows the pusher the type, commit, location and reasons; it's a 404 to the site's administrator and to
+  a signed-out visitor. Allowing it there, the same push then lands.
+- The REST bypass: 200 `{reason, expire_at, token_type}` for the pusher, 404 for anyone else, and the push then lands.
+- `security_and_analysis` read with curl and changed with gh; disabling `secret_scanning` is a 422; with push protection
+  off a push lands. Settings › Code security turns it back on, and curl agrees.
+- A live token let through answered 200 before its push and 401 once the push had landed.
+
+It found two bugs, both fixed with tests: the Repo's parse of a receive's outcome (`git-messages.ts` `tokensOf`) dropped
+`line`, so the refusal said `config.env`; and the API Worker didn't hand `secret-scanning` paths to the Repo, so the REST
+bypass was a 404 even for its pusher.
+
+## Next
+
+- Try it on githost.ai once it's deployed.
+- Recognizing other providers' tokens.
