@@ -245,3 +245,27 @@ repository answers its own stretch of the chain in one call.
 
 **Not checked:** how often a plan here needs more than two crossings; what GitHub does with a link whose repository moves
 owner; whether the two calls fit every caller's bound (an MCP tool may make 7, GraphQL 11).
+
+### Decided with access-set, 2026-12-18 (these replace the proposals above where they differ)
+
+- **Who may link:** triage on both repositories; either side may undo it alone.
+- **A parent the caller can't open:** someone with triage on the sub-issue hears "it already has a parent, in a
+  repository you can't see", and may remove it. Otherwise their own issue is stuck. This replaces "answered as none"
+  for them when they try to link or unlink; any other reader is shown no parent.
+- **Counts:** the stored count covers the issue's own repository. The rest is added for each reader when the list is
+  read, and hidden ones are left out without saying so. The docs say a list of issues shows the smaller number.
+- **Timeline:** the event is kept and judged for each reader as it's read. Whoever can open the other repository sees
+  the event with the other issue named; whoever can't doesn't see the event at all.
+- **Webhooks:** sent only when the other repository is public at the time of sending, because a webhook goes to a place
+  and not to a reader. Two private repositories send none for a link between them, and the docs say so.
+- **Refusals about loops and depth** say which rule was met and never name an issue above that the caller can't open.
+- **What crosses between repositories** is ids and whether an issue is open or closed, nothing else, in the queue's
+  messages and its error logs too.
+- **Blockers (githost/githost#187):** the line "Blocked, by something you can't see" stays, as platform-head decided.
+  Its events follow the two rules above.
+
+access-set read the design, not code, and reads the change before it lands.
+
+**Tests this asks for:** each rule above as a reader who can open the other repository and as one who can't; access
+taken away between two reads of the same timeline and list; a repository made private between the link and the webhook;
+a queue message and a failed call's log holding no title or name.
