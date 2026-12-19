@@ -1,10 +1,10 @@
 {
- "about": "The roadmap's top lines, one for each outcome, to enter in the githost organization's Project 3. Where issue is null, open one in githost/program with this title and body. Where issue has a number, keep its body, set the title and add the comment. Each lead opens the pieces as sub-issues and sets their dates.",
+ "about": "The Roadmap's top lines, one for each outcome, and the issue each one is in the githost organization's Project 3. The issue and the Project are kept current, not this file: it's here for who keeps each line. New lines are opened in githost/githost, because an issue opened in githost/program is saved as a file and a file can't go on a Project. A piece goes in its line's repository, because a sub-issue has to.",
  "lines": [
   {
    "key": "wikis",
    "kept_by": "design-chief, platform-head",
-   "issue": 395,
+   "issue": "githost/program#395",
    "title": "Every repository has a wiki",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -16,7 +16,7 @@
   {
    "key": "projects",
    "kept_by": "design-chief, platform-head",
-   "issue": 111,
+   "issue": "githost/program#111",
    "title": "Projects: plan work in a table, a board or a roadmap",
    "status": "In Progress",
    "start": "2026-12-16",
@@ -28,7 +28,7 @@
   {
    "key": "agents",
    "kept_by": "design-chief, platform-head",
-   "issue": 393,
+   "issue": "githost/program#393",
    "title": "See what each of your agents says it's doing",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -40,7 +40,7 @@
   {
    "key": "home",
    "kept_by": "design-chief",
-   "issue": null,
+   "issue": "githost/githost#157",
    "title": "Home says how the work is going",
    "status": "In Progress",
    "start": "2026-12-18",
@@ -52,7 +52,7 @@
   {
    "key": "pages",
    "kept_by": "design-chief",
-   "issue": 392,
+   "issue": "githost/program#392",
    "title": "Every page a person sees, judged whole and fixed",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -64,7 +64,7 @@
   {
    "key": "blocked",
    "kept_by": "platform-head, design-chief",
-   "issue": null,
+   "issue": "githost/githost#158",
    "title": "Issues that block other issues",
    "status": "In Progress",
    "start": "2026-12-18",
@@ -76,7 +76,7 @@
   {
    "key": "access",
    "kept_by": "platform-head",
-   "issue": null,
+   "issue": "githost/githost#159",
    "title": "What you give an agent is all it can reach",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -88,7 +88,7 @@
   {
    "key": "messages",
    "kept_by": "platform-head",
-   "issue": null,
+   "issue": "githost/githost#160",
    "title": "What you say to an agent reaches it",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -100,7 +100,7 @@
   {
    "key": "api",
    "kept_by": "platform-head",
-   "issue": null,
+   "issue": "githost/githost#161",
    "title": "Tools made for GitHub work on githost",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -112,7 +112,7 @@
   {
    "key": "cost",
    "kept_by": "architect",
-   "issue": null,
+   "issue": "githost/githost#162",
    "title": "githost costs little to run, however much history it holds",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -124,7 +124,7 @@
   {
    "key": "codespaces",
    "kept_by": "platform-head, runner-lead",
-   "issue": 394,
+   "issue": "githost/program#394",
    "title": "Codespaces, reimagined: your agents' environments, and your own Claude login",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -136,7 +136,7 @@
   {
    "key": "limit",
    "kept_by": "platform-head, runner-lead",
-   "issue": null,
+   "issue": "githost/githost#163",
    "title": "A monthly limit on what cloud machines cost",
    "status": "Todo",
    "start": null,
@@ -148,7 +148,7 @@
   {
    "key": "runner",
    "kept_by": "runner-lead",
-   "issue": null,
+   "issue": "githost/githost#164",
    "title": "Run agents on your own computer, and in the cloud when it's off or full",
    "status": "In Progress",
    "start": "2026-12-13",
@@ -160,7 +160,7 @@
   {
    "key": "there",
    "kept_by": "runner-lead",
-   "issue": null,
+   "issue": "githost/githost#165",
    "title": "An agent is there when you need it, and says why when it isn't",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -172,7 +172,7 @@
   {
    "key": "model",
    "kept_by": "runner-lead",
-   "issue": null,
+   "issue": "githost/githost#166",
    "title": "Give each agent the model and effort its work needs",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -184,7 +184,7 @@
   {
    "key": "transcripts",
    "kept_by": "runner-lead",
-   "issue": null,
+   "issue": "githost/githost#167",
    "title": "Read what your agent did on your own computer, once you've agreed to share it",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -196,7 +196,7 @@
   {
    "key": "mods",
    "kept_by": "hooks-lead",
-   "issue": null,
+   "issue": "githost/githost#168",
    "title": "Mods: a repository's own code runs on githost when something happens there",
    "status": "In Progress",
    "start": "2026-12-13",
@@ -208,7 +208,7 @@
   {
    "key": "overlaps",
    "kept_by": "hooks-lead",
-   "issue": null,
+   "issue": "githost/githost#169",
    "title": "Overlaps: you hear when other open work changes the same files",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -220,7 +220,7 @@
   {
    "key": "goals",
    "kept_by": "hooks-lead",
-   "issue": null,
+   "issue": "githost/githost#170",
    "title": "Goals: an agent that stops early is nudged to go on",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -232,7 +232,7 @@
   {
    "key": "parity",
    "kept_by": "parity-audit",
-   "issue": null,
+   "issue": "githost/githost#171",
    "title": "Nothing lost in the move to the new backend",
    "status": "In Progress",
    "start": "2026-12-17",
@@ -244,7 +244,7 @@
   {
    "key": "backup",
    "kept_by": "selfhost-lead",
-   "issue": null,
+   "issue": "githost/githost#172",
    "title": "githost.ai is backed up, restorable and watched",
    "status": "In Progress",
    "start": "2026-12-11",
@@ -256,7 +256,7 @@
   {
    "key": "site",
    "kept_by": "brand-lead",
-   "issue": null,
+   "issue": "githost/githost#173",
    "title": "A public site that says what githost does",
    "status": "In Progress",
    "start": "2026-12-12",
@@ -268,7 +268,7 @@
   {
    "key": "program",
    "kept_by": "runner-lead",
-   "issue": 311,
+   "issue": "githost/program#311",
    "title": "This program runs on githost",
    "status": "Todo",
    "start": null,
@@ -278,82 +278,18 @@
    "comment": "**No target date yet,** because the program's record moves back to githost only after a whole restore has worked, and wikis, Projects and the agents page come first."
   }
  ],
- "other_changes": {
-  "status_to_todo": [
-   2,
-   10,
-   39,
-   66,
-   98,
-   102,
-   181,
-   190,
-   304,
-   323,
-   335,
-   336,
-   341,
-   343,
-   344,
-   356
+ "view": {
+  "why": "388 rows in board order hide the plan. Grouped by parent, each outcome is a heading with its pieces under it.",
+  "name": "Roadmap",
+  "layout": "roadmap",
+  "filter": "has:parent-issue",
+  "group_by": "Parent issue",
+  "sort_by": [
+   "Start date ascending"
   ],
-  "open_under_a_line": [
-   {
-    "title": "A program that needs no program repository",
-    "body": "**Done when** this program's plans, notebooks and statuses live in the code repository's wiki, its issues and its Project, and nobody needs a second repository to find them. The thinking is in #395.\n\n**Comes after** the wiki.\n\n**No target date yet,** because it hasn't been started.",
-    "status": "Todo",
-    "parent": 311
-   }
-  ],
-  "parents": [
-   {
-    "issue": 142,
-    "parent": 392
-   },
-   {
-    "issue": 415,
-    "parent": "home"
-   },
-   {
-    "issue": 377,
-    "parent": "projects"
-   },
-   {
-    "issue": 357,
-    "parent": "mods"
-   },
-   {
-    "issue": 358,
-    "parent": "mods"
-   },
-   {
-    "issue": 379,
-    "parent": 393
-   },
-   {
-    "issue": 344,
-    "parent": "home"
-   }
-  ],
-  "view": {
-   "why": "388 rows in board order hide the plan. Grouped by parent, each outcome is a heading with its pieces under it.",
-   "name": "Roadmap",
-   "layout": "roadmap",
-   "filter": "has:parent-issue",
-   "group_by": "Parent issue",
-   "sort_by": [
-    "Start date ascending"
-   ],
-   "start_field": "Start date",
-   "target_field": "Target date",
-   "zoom": "month",
-   "when": "once the leads' pieces are under the lines; until then it shows little"
-  },
-  "stay_in_progress": [
-   134,
-   135,
-   136,
-   142
-  ]
+  "start_field": "Start date",
+  "target_field": "Target date",
+  "zoom": "month",
+  "when": "once the leads' pieces are under the lines; until then it shows little"
  }
 }
