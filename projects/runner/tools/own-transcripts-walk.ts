@@ -155,7 +155,8 @@ const REST = `/api/v3/users/${encodeURIComponent(bot.login)}/sessions/${id}/tran
 const PAGE = `/agents/${bot.login}/sessions/${id}`;
 const read = await http("GET", REST, { token: ada.token });
 assert.equal(read.status, 200, read.text);
-assert.ok(read.text.includes("more") && !read.text.includes("hunter2"));
+// A page ends where a stored part does, so the second turn's words are in the whole, not here.
+assert.ok(read.text.includes(MARK) && !read.text.includes("hunter2") && !read.text.includes(SECRET.slice(4, 47)), "the first page, scrubbed");
 const q = new URLSearchParams({ agent: bot.login, session: id });
 const tool = async (token: string, save: boolean): Promise<{ status: string; text: string }> => {
   const c = await liveTs.session(base, token);
@@ -193,6 +194,7 @@ for (const [who, reads, token, cookie] of [
     whole = await http("GET", REST.replace("/transcript?offset=0", "/transcript.jsonl"), { token });
   }
   saw("rest whole", whole.status, whole.text);
+  if (reads && !(whole.text.includes('"more"') && !whole.text.includes("hunter2") && !whole.text.includes(SECRET.slice(4, 47)))) wrong.push(`${who}, rest whole: not both turns, scrubbed`);
   if (token !== undefined)
     for (const save of [false, true]) {
       const t = await tool(token, save);
@@ -217,7 +219,7 @@ await step("the session's end", async () => {
   await shipper.ended(nativeId);
   await shipper.ship(nativeId);
 });
-assert.equal(await shipper.kept(nativeId), undefined, "closed and let go");
+if ((await shipper.kept(nativeId)) !== undefined) wrong.push("the end: not closed and let go");
 console.log("rows written, by use");
 console.log(JSON.stringify(measured, null, 1));
 await client.close();
