@@ -18,16 +18,17 @@ made, renamed, revoked, retired and deleted. `apps/repo/src/tenant/ingest/ingest
 
 ## Why a row's spend is behind the agent's page
 
-Telling every turn's spend would cost writes on every turn of every agent. So a change of budget is told at once, and
-spend alone at most every five minutes. Home then adds the team up every five minutes, so Home can be about ten minutes
-behind.
+Telling every turn's spend would cost writes on every turn of every agent. So three things are told at once: a change of
+budget, an agent's first spend, and what it has spent when its session ends. Between those, spend is told at most every
+five minutes. Home then adds the team up every five minutes, so Home can be about ten minutes behind.
 
 Don't put a row's figure beside the agent's own as if they were one number. And if you're testing with freshly made
-agents, wait ten minutes before you judge any money on a list.
+agents, wait ten minutes before you judge the money on Home.
 
 ## Every page is one range of one index
 
-Each order has an index of its own: the tree by `path`, changes by `changed_at`, the agents one cause stopped. A page
+Each order has an index of its own: the tree by `path`, changes by `changed_at`, who spoke last by
+`said_at` (the whole team, or the agents one agent made), the agents one cause stopped. A page
 reads about as many rows as it shows, whether the owner has ten agents or ten thousand. `listing.test.ts` counts the rows,
 so a new order without its index fails there.
 
@@ -48,7 +49,8 @@ If you add an event, add an ask too, and have `POST /session/retell` send it.
 
 **During a deploy, old and new code talk to each other.** An agent on new code can send an event its owner's Tenant, still
 on old code, can't read. The Tenant keeps what it refused, counts it as delivered, and nothing sends it again by itself.
-An ask that runs after both sides are on new code puts that right. One that runs during the deploy can be refused too.
+An ask that runs after both sides are on new code puts that right. One that runs during the deploy can be refused too, so
+an owner waits ten minutes after waking on new code before it asks.
 
 ## What stopped agents that nobody chose
 
@@ -66,4 +68,17 @@ as rows go in and out, so Home reads the counts and no agents.
   name means the one that isn't revoked, then the newest.
 - **A failure while filling the table must not fail the page.** The first page of old agents is filled in as the object
   wakes. When that threw, so did every other read of that owner. Now it's logged and tried again a few minutes later.
-- **Retiring deletes the row, not the agent.** Its account and everything it said stay in the Tenant.
+- **Retiring deletes the row, not the agent.** Its account and everything it said stay in the Tenant, and one that said
+  something moves to a table of its own, `agent_retired`. The list by who spoke last reads both, so a finished agent's
+  last words stay among the others'.
+
+## Who sees what on a row
+
+Everyone inside the owner's account can read the list, but not everything on each row.
+
+- **What an agent last said** goes to the agent itself, every agent and person above it, and the owner. For anyone else
+  `status` is null and `status_withheld` is true. A page must say which: "hasn't said anything" and "you can't read this"
+  are different.
+- **What it's on** (`goal`) follows the repository it's in, when that's one of the owner's own: whoever reads the
+  repository sees it. A goal in words, or in another owner's repository, goes to those who read what the agent says.
+  Otherwise `goal_withheld` is true.
