@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 42 | 7 | 1 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 42 | 8 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 73 | 3 | 6 | 0 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 63 | 45 | 9 | 4 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 78 | 3 | 2 | 0 | 2 | 3 |
+| Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 71 | 7 | 3 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 358 | 32 | 16 | 0 | 4 | 26 |
+| **All** | | 436 | 360 | 33 | 13 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -55,9 +55,10 @@ was last read at the baseline, so check main before building from it. Older unla
 | What | Who has it |
 |---|---|
 | **Wiki:** on main, and every piece used. Bringing a page back from Recent edits, refusing the title `.md`, and plain words in search results are fixed on main (`df49797ccc`) and not used by the audit yet. Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit | wiki-platform |
-| **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | project-tools, after charts, auto-add and who has access |
-| **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
-| **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
+| **Projects:** making, renaming or deleting a field on the page (githost/githost#293). MCP makes fields and sets values by name at `348f41ea5b`; iterations, renaming and deleting are GraphQL's only | project-tools |
+| **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
+| **Projects:** auto-archive, and a chart over time. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
+| **Projects:** clicking an issue opens its own page, never the side panel; only drafts open there. Listing archived items over MCP or REST | projects-api |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
