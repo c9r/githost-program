@@ -123,7 +123,7 @@ Each worker writes its rows' outcomes in its notebook here.
 - **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
   online. The page must read the socket before the report can go.
 - **Starting with githost from Claude Code** (githost/githost#267, product-head's; the draft is projects/product/start.md on
-  project/product). Ours: githostd as a download (#269, runner-download), then starting it when the person signs in to
+  project/product). Ours: githostd installed openly, by name, with one command (#269, runner-download; the plugin installs nothing), then starting it when the person signs in to
   the computer, an agent going on after its computer restarted or slept mid-turn, and taking a computer off in the order
   that saves work first. None of the last three has an owner yet.
 - **An agent that runs outside the sandbox on a person's own computer,** by that person's choice: own-runner designs it,
@@ -181,4 +181,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$549. own-runner $80,$1goal-hook $45, runner-download $30.
+$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $45, runner-download $30.
