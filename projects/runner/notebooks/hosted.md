@@ -41,7 +41,7 @@ runner-cloud's.*
 - Seen working on githost.ai: the budget stop with a $0.30 probe. It warned, said "used up its budget",
   refused a start with 422, slept about 3 min later, and went on when funded. It overran to $0.43. Places
   weren't checked, because only a site administrator can set them. All probes are retired.
-- Then: Remote Control on the owner's own githostd, which needs the owner's machine.
+- Then: Remote Control on a person's own computer.
 
 ## Before (runner-hosted, 2026-12-16, 20:40 UTC, on githost.ai)
 
@@ -59,7 +59,7 @@ runner-cloud's.*
   (f5f25b03b), seen whole on a fresh demo:system; platform-lead lands it after the two above. The builder role is
   left out until the system's seed has a program repository. Once start-deadline lands, the seeded planner ends
   as never started 15 minutes after seeding.
-- Then: Remote Control on the owner's own githostd, opt-in per agent (product-head; needs the owner's machine to try).
+- Then: Remote Control on a person's own computer, opt-in per agent (product-head).
 
 ## Then (runner-hosted, 2026-12-15, night)
 
@@ -69,7 +69,7 @@ runner-cloud's.*
   only when it's exactly `on`. Off, no key is taken (501), no start picks a container, `containers: false`
   in GET /claude-key, and `/claude/spend` refuses every container, the operator's token included. It
   matters because a deploy sets CLAUDE_PUBLIC_KEYS: without the switch, anyone who signed up on a deployed
-  main could start containers on the owner's account on their own key. githost.ai (d6d1f1518) predates
+  main could start containers on the deployment's account with a key of their own. githost.ai (d6d1f1518) predates
   containers, so it was never exposed. rev-authority's terms: githost.ai unset; run.githost.ai on
   (invite-only); try.githost.ai on only for the joint run below, with sign-up closed and no
   CLAUDE_TOKEN_ACCOUNT.
@@ -160,8 +160,7 @@ has. So auth can store it but not read it back, "never shown again" holds by con
 auth's storage reveals nothing. For each call to Claude the Worker asks githost "may this agent spend, and
 with what key?" and opens the answer in memory. A budget's refusal belongs in that answer (back-budget).
 
-**The operator's own Claude token** (the owner's decision, 2026-12-15: their agents, their deployment,
-their token). It's the engine Worker's secret `CLAUDE_TOKEN`, used only for agents of the one account in
+**A deployment's own Claude token.** It's the engine Worker's secret `CLAUDE_TOKEN`, used only for agents of the one account in
 `CLAUDE_TOKEN_ACCOUNT`, which auth and the engine each check. The container gets a stand-in. It isn't a
 feature of githost: nobody can give githost a sign-in token, and `PUT /claude-key` refuses one. Claude Code
 2.1.348, given a made-up `CLAUDE_CODE_OAUTH_TOKEN`, sends it to `ANTHROPIC_BASE_URL` as
@@ -209,7 +208,7 @@ can't do any of it for another agent.
 - runner-cloud is landing /2 with runner-reliable/save, as `runner-cloud/land2`.
 - **The cap.** plat-actors' places (jobs-apart, not yet on main) count `job` and `session` at once per payer, default 20. Over the number, work waits rather than being refused, and an admin sets it. That doesn't cover containers: a laptop session costs the owner nothing, and nothing measures hours. I proposed to plat-actors, platform-lead and rev-authority a third kind, `container` (default 2), plus a daily-hours limit in the same aspect (default 8 container-hours a day, 00:00 UTC), set through the same admin PUT. I'm waiting for plat-actors on whether jobs-apart lands first and who adds the kind.
 - platform-lead approved the shape. Two conditions:
-  - The owner's account and `githost` are set high at the deploy that brings the cap: up to 100 containers at once, all day. sh-cfdeploy is told. The exact fields go in the deploy notes.
+  - The accounts the program's agents run under are set high at the deploy that brings the cap: up to 100 containers at once, all day. sh-cfdeploy is told. The exact fields go in the deploy notes.
   - A start over the cap may wait, but whoever asked must see at once that it's waiting, why and until when, and must be able to cancel it. No quiet hang.
 - rev-authority passed the design. Waiting is fine on three conditions:
   - It answers at once with the words and the place in line.
@@ -230,7 +229,7 @@ can't do any of it for another agent.
 
 ## 2026-12-16, the shakedown on run.githost.ai (runner-hosted)
 
-Driven with `projects/selfhost/tools/agent-run.ts` (FOLDER=~/.config/githost/run, NODE_USE_ENV_PROXY=1, Bash allowed_domains api.run.githost.ai). My agents are rh-*. sh-cfdeploy handed the operator token to the runner team.
+Driven with `projects/selfhost/tools/agent-run.ts` (FOLDER=~/.config/githost/run, NODE_USE_ENV_PROXY=1, Bash allowed_domains api.run.githost.ai). My agents are rh-*.
 
 What worked:
 - A stop mid-turn: rh-stop2 ended "stopped" within 10 s, with its pushed work kept.
@@ -309,8 +308,8 @@ keep only top-level values that are small.
   login (not a setup-token, not a key) and a direct connection to api.anthropic.com (no
   ANTHROPIC_BASE_URL). Both would put a lasting credential in the container and bypass the door.
   Server mode also documents no --plugin-dir or --mcp-config, and no way to pre-accept its y/n
-  prompt. It could work only on the person's own computer with their own login. That is untested and
-  needs a real login, which only the owner can provide.
+  prompt. It could work only on the person's own computer with their own login. Later found to
+  work on githost's machines too (remote-control.md).
 
 **Update (runner-hosted, later 2026-12-16):** the minutes are complete on main (ab122845e, githost.ai).
 - (a) Once the owner's minutes are spent, the RunnerQueue's first boot ask for a waiting start, wake
@@ -368,8 +367,8 @@ rev-authority and platform-lead found that 605380aca failed open. When askPlaces
   goes to the agent's own container. It goes beside the starter's computer only when that computer is
   named, or when there's no container. A named computer still needs its owner's leave (registrant,
   list, or the starter's own session on it), and with nowhere to run the start answers 422.
-- *limit-wait* (branch runner-hosted/limit-wait). Tonight a weekly Claude
-  usage limit put agents to sleep as "failed for good", which nothing woke. githostd (runner-reliable's
+- *limit-wait* (branch runner-hosted/limit-wait). A Claude usage limit
+  put agents to sleep as "failed for good", which nothing woke. githostd (runner-reliable's
   runner-reliable/limits) now reports a 429 or 5xx failure as a plain sleep, plus `until` from the
   transcript's apiErrorParams.rate_limit_info.resetsAt. auth keeps Session.waitsUntil, holds wakes
   till then (wake check: "waiting"), and wakes the agent itself at until (session/waited). Its maker
@@ -430,6 +429,5 @@ which is what should clear prod-status's and prod-budget's hung stops on githost
 fixed on proposal/plat-md/charge-ran-1.
 
 **Open, mine:** show the cap's wait reason on a session; count non-streamed answers over 8 MiB with a
-bounded scan; an operator kill route for a container; the Remote Control computer-side test
-(rc-test.md). The land.ts stale-copy ReferenceError (release before init) isn't reported to
+bounded scan; an operator kill route for a container. The land.ts stale-copy ReferenceError (release before init) isn't reported to
 platform-lead yet.

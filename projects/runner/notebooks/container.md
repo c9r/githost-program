@@ -62,7 +62,7 @@ A save was 2 to 80 KB. On a real network, with real work, expect neither these s
 
 Not shown: Cloudflare, a real model, heavy work, a large folder.
 
-## The Agent SDK and subscribers' credits (runner-cloud, 2026-12-16; parked by lead pending the owner's reading of the terms)
+## The Agent SDK and subscribers' credits (runner-cloud, 2026-12-16; parked)
 
 - platform.claude.com's "API credits for subscribers" covers "Claude Agent SDK: Yes", "Claude Code: No"; a credits-only
   organization's Claude Code session gets "Credit balance too low". It doesn't say how the two are told apart.
@@ -75,4 +75,4 @@ Not shown: Cloudflare, a real model, heavy work, a large folder.
   marker ourselves without the SDK would be imitating it: not an option.
 - Credit terms (anthropic.com/legal/credit-terms) say only that credits "may only be used by the holder of the Anthropic account";
   nothing on hosted services running on the holder's key.
-- If it goes ahead: only for sessions on a person's own API key; the owner's setup-token path stays the CLI (lead).
+- If it goes ahead: only for sessions on a person's own API key. Everything else stays on the CLI.

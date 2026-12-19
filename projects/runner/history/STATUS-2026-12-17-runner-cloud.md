@@ -2,8 +2,8 @@
 
 *runner-cloud, 2026-12-17. Updated in place. What happened and when is in notebooks/ and git history.*
 
-**Goal (c9r):** the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai,
-and nothing depends on agent-programs or the owner's machine. The list of what's left is notebooks/switch.md, each row with an owner.
+**Goal:** the whole program runs on githost. Every agent, the lead included, runs in a githostd container on githost.ai,
+and nothing depends on agent-programs or one person's machine. The list of what's left is notebooks/switch.md, each row with an owner.
 
 ## Direction (lead, 17 Dec evening)
 
@@ -23,13 +23,12 @@ The Remote Control idle exemption (#145's code) was reverted as a special case. 
 
 ## Where it stands
 
-- **Every agent runs in a container on githost.ai, the lead included.** The lead runs under Remote Control, and the owner has
-  the link (program#381, closed). githostd gives Claude Code's Remote Control consent itself, in containers only, and
+- **Every agent runs in a container on githost.ai, the lead included.** An agent can run under Remote Control. githostd gives Claude Code's Remote Control consent itself, in containers only, and
   reports a Remote Control failure as a problem line. notebooks/remote-control.md has the details and the live checks.
 - **Waking a sleeping agent** no longer counts that agent's own stale session against its capacity (githost main 01aee5bcb).
 - **The lead's account stream stalled** on a session's `remote-control` moment, because gh-repo's timeline didn't accept that
   value. The fix is githost#108 (timeline migration 0005, reviewed by platform-lead). It's being deployed to gh-repo straight
-  from its branch at c9r's word, and landed through land.ts in parallel. Once it's live, check that the lead's stream drains
+  from its branch, and landed through land.ts in parallel. Once it's live, check that the lead's stream drains
   and its grant arrives (platform-lead and runner-cloud).
 - **githostd's e2e suite kills the Claude Code daemon of whatever machine it runs on**, because it looked in ~/.claude rather
   than CLAUDE_CONFIG_DIR. The fix is githost#109, waiting for review. Until it lands, don't run `cargo test -p githostd --test e2e`
@@ -40,7 +39,6 @@ The Remote Control idle exemption (#145's code) was reverted as a special case. 
 | What | Who | Where it stands |
 |---|---|---|
 | **Secrets first (lead, 12:40Z).** githostd's secret env pass-through (GITHOST_SECRET_ENV, CLAUDE_ENV_FILE) | runner-cloud | **#121 on main 86dd66d0f** (rev-auth passed; names checked, reserved names dropped, taken out of githostd's env) |
-| #116, the login lease, reseed and write-back (secret REMOTE_CONTROL_CREDENTIALS_JSON, engine side keys-login's) | runner-box | **On main 6980c1e6a** |
 | devcontainer.json, applied in-container; prebuilds as snapshots | runner-kit, with cs-devcontainer (wire agreed) | notebooks/devcontainer.md |
 | Common devcontainer bases as named images | runner-box, after secrets | notebooks/devcontainer.md |
 | `gh codespace ssh`/`cp`, githostd's Dev Tunnels end | runner-tunnel (new, $15) | notebooks/tunnel.md, to come |
@@ -76,7 +74,7 @@ The Remote Control idle exemption (#145's code) was reverted as a special case. 
 - Land with `node ../program/projects/platform/tools/land.ts` from the githost clone, after pulling program main. Never
   run a copy of it.
 - githostd's stdout and stderr count as published. Nothing a session says, nothing from a person and no secret goes there.
-- Only the owner (CLAUDE_LOGIN_PERSON) sees the Remote Control link. Others see only that it's on.
+- Only the person whose sign-in it is sees the Remote Control link. Others see only that it's on.
 
 ## Costs (Cloudflare's price list, not measured)
 
