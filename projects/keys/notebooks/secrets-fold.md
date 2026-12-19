@@ -16,16 +16,28 @@ commit, because dropped data can't be brought back.
 
 | What | Replaced by | State |
 |---|---|---|
-| Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `proposal/secrets-fold/2`, its tests pass. Lands once it is known that no account has its only login in ClaudeLogin, since a deploy drops the table. The local walk is in the queue |
+| Old login store: auth's ClaudeLogin and ClaudeLoginBoot, the one-time carry in api, repo and engine | The person's REMOTE_CONTROL_CREDENTIALS_JSON user Codespaces secret, on main | `proposal/secrets-fold/2`, its tests and local walk pass. Lands once nothing uses what's in ClaudeLogin, as below, since a deploy drops the table |
 | ClaudeKey: auth's table, `/api/v3/{user,orgs}/claude-key`, the runners page's section, the start form's key, CLAUDE_KEYS and CLAUDE_PUBLIC_KEYS | CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a Codespaces secret, what a model call prefers, and with `proposal/secrets-fold/3` what a start goes by | Being built on `proposal/secrets-fold/4`, stacked on /3 and /2. Lands once /3 and a Codespaces secrets page are on main and used, and once no account depends on its old key alone (counts asked for). Its migration `claude/0005-no-key` drops ClaudeKey, and nothing moves a key: only the engine could open one, so an account sets its secret first |
 | The lease on REMOTE_CONTROL_CREDENTIALS_JSON | Refresh at the egress (secrets-held) | Stays until then |
 
 Settings › Mirror stays.
 
-**No login lost.** Two counts on githost.ai decide it, before any deploy that has the migrations: accounts with a row in
-ClaudeLogin and no REMOTE_CONTROL_CREDENTIALS_JSON secret (/2), and accounts whose agents run on a ClaudeKey row or on
-the operator's token, with no CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret (/4). Each has to be zero. Nothing moves
-either one for an account: it sets its secret first.
+**No login lost.** A deploy that has the migrations drops both tables for good, so before it:
+
+- **/2, the old login store.** For each account with a row in ClaudeLogin: everyone who has Remote Control on for one of
+  its agents keeps REMOTE_CONTROL_CREDENTIALS_JSON, a Remote Control session has run on it, and the owner says the old
+  login can go.
+- **/4, the Claude key.** No account's agents run on a ClaudeKey row or on the operator's token without a
+  CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY secret. Counted again just before it lands.
+
+Why /2 doesn't wait for the table to be empty: a row usually stays once its person keeps the secret. A container's ask
+goes to the person's secret first (api's `claudeLogin`), and the carry, the one thing that deletes a row, starts only when
+there's no secret. The row also stays when the person isn't a site administrator, when the old login can't be opened, when
+the carry saves the secret and fails before the delete, and when no agent of the account starts under Remote Control. So a
+row says nothing about whether anyone still needs it. Nor does it say whose login it is, which is why its owner is asked.
+
+A carry puts an account's old login in the secret of whoever turned Remote Control on. So a start isn't a way to clear a
+row unless that login is theirs.
 
 ## A start goes by the secret (/3)
 
@@ -133,7 +145,7 @@ account is a site administrator's. Nothing here may bill an API key.
   in no answer.
 - **Not shown:** a Claude session running on it. serve:system runs no containers, so the walk asks for the login as
   githostd does, on the engine's claim. A real Remote Control session can only be seen on githost.ai.
-- **Before it lands:** the count of logins only in ClaudeLogin is zero.
+- **Before it lands:** nothing uses what's in ClaudeLogin ("No login lost", above).
 
 ## Found
 
