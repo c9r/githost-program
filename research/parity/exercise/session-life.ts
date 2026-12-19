@@ -1,5 +1,5 @@
 // A budgeted session's life on the seeded studio runner: goal (MCP and page), renew (page and MCP),
-// sleep and wake (page), end session (page) and stop_agent (MCP). The runner side is played as the
+// sleep and wake (page), end session (page) and cancel_session (MCP). The runner side is played as the
 // seed plays it; each step says what githost answered and what the agent's record says after.
 import { open, say, B, seed } from "./lib.ts";
 import { take, ack, report, R } from "./runner.ts";
@@ -93,7 +93,7 @@ await step("End session on the page", async () => {
   say("record after the runner answered:", await rec());
 });
 
-await step("start again over MCP, then stop_agent over MCP", async () => {
+await step("start again over MCP, then cancel_session over MCP", async () => {
   await call("start_agent", { agent: A, goal: { repo: "geo/atlas", number: 6 }, runner: seed.runners.runner });
   let job = await take();
   if (job?.kind === "start" || job?.kind === "resume") {
@@ -102,7 +102,7 @@ await step("start again over MCP, then stop_agent over MCP", async () => {
     await report([{ session: live, agent: A, state: "running", native_id: native }]);
   }
   say("record:", await rec());
-  await call("stop_agent", { agent: A });
+  await call("cancel_session", { agent: A });
   job = await take();
   if (job?.kind === "stop") {
     await ack(job.id, { ok: true, kept: [{ repo: "geo/atlas", result: "nothing" }] });
