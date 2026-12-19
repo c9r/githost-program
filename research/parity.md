@@ -45,7 +45,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
-| An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
+| An administrator naming an owner for an organization that has none who can act. On main (`b6f540a05b`, githost/githost#278), not used by the audit yet | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`042b467822`), not used by the audit yet | repo.md | repo-pages |
