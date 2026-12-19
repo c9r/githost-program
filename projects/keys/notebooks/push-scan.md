@@ -71,6 +71,10 @@ account has:
 - A new branch's first commit is compared with the default branch for the repository's own rules, so an orphan
   commit is refused there as changing `.githost/config`; a commit on main's tip isn't.
 
+- 2026-12-19, after 89092db493: a token's account id must be one an account can have (at most 2^53 - 1, as ids are
+  JavaScript numbers). Pushed beside a real-shaped token in one file, a value with a larger id isn't taken for a token,
+  and the push is refused naming only the real-shaped one (`keys.env:2`), so it's revoked.
+
 ## Next
 
 - Recognizing other providers' tokens.
