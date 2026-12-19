@@ -564,8 +564,14 @@ new instance in another account has nothing to read. So a second copy is needed 
   by a key that can read it, set as a secret at deploy, and the restore reads through the egress.
 - **Stronger:** a store with another provider, which also covers Cloudflare being down. It costs the same work and
   one more kind of key.
-- Either is billed to an account of the owner's, so **the choice is the owner's** (a reserved call). Until then the
-  only copies outside the account are the private ones on this machine, which aren't kept on purpose.
+- Either is billed to an account of the owner's, so **the choice is the owner's** (a reserved call). lead is asking
+  the owner for a second Cloudflare account, and the plan is written as if it exists. Until then the only copies
+  outside the account are the private ones on this machine, which aren't kept on purpose.
+
+**Losing the whole account.** Its own case, end to end: in the second account, deploy a new instance from main, claim
+it as above, and give its engine the key that reads the copy there. The restore Container reads that copy, not the
+lost account's bucket, and everything else is the same. Proving it is a drill in its own right: a throwaway instance in
+the second account, restored from the copy alone.
 
 **When it can't run on Cloudflare.** A githost restore needs a githost, so it runs on Cloudflare. The case outside it
 is getting at the code when no githost can run at all: a backup's packs are plain git packs, so a repository can be
