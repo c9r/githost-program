@@ -636,10 +636,13 @@ row names the owner); all but one repository, for an agent and for those it make
 
 **An agent's repository count is kept, never counted on a grant change.** As built (views/agent-reach), every change that
 marks an agent recounts everything it reaches: its own access, its teams' grants and grants it received, with a
-shut-out lookup each, so at least a row per repository, about 1,000 for an agent that reaches 1,000. With agents reaching
+shut-out lookup each. Measured on main's tables (floor-queue): one agent reaching 1,000 repositories reads 1,002 rows by
+its own access, 2,001 through a team, and 4,001 by all three paths, so a page of 50 agents reads up to about 200,000. With agents reaching
 repositories only as above (collaborator roles and one "all of <owner>'s" row, never teams), nothing needs a recount. The
 count is the owner's repository count, which the directory keeps, when the agent holds "all", less the repositories it's
-excepted from, plus its roles in repositories "all" doesn't cover. Without "all", it's the number of its roles. Each part
+excepted from, plus its roles in repositories "all" doesn't cover. Without "all", it's the number of its roles. An agent never owns a
+repository. The list shows what the agent has been *given*: the cap of the person it works for is the permission check's to
+apply, and counting it here would recount every agent below a person on each of that person's changes. Each part
 is a counter on the agent's row, moved by the act that changes it. A withdrawal from a subtree reaches each agent below in
 pages already, and moves its counter there; until its last page, the count may run ahead by what's left, which a list can show. A ±1 count drifts without anyone seeing it, so the full count stays in the
 tests as the check: a randomized run compares the two after every step. It's built on the access rows access-1 and
