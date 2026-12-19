@@ -1,7 +1,8 @@
 // The steps recheck-move.ts couldn't finish, with their selectors as the page draws them (a menu is a popover
 // opened by `.menu-btn`): P13's slice menu, P23's start chosen, P12's parent title on a view that shows Parent
 // issue (`TAG` is recheck-move.ts's tag), the conflicting save; and what pat, given Write, gets for a repository
-// they can't read: the chooser's words beside a missing one's, and a posted add of a new issue there.
+// they can't read: the chooser's words beside a missing repository's and owner's, and a posted add of a new issue
+// there.
 import { readFileSync } from "node:fs";
 import { api, gql, say, tmp, B, OWNER } from "./lib.ts";
 import { kit } from "./recheck-kit.ts";
@@ -69,6 +70,11 @@ await step("P19: pat, given Write, and a repository pat can't read", async () =>
   const secret = (await api("POST", `/api/v3/repos/${OWNER}/atlas/issues`, { title: `Not for pat ${tag}` })).json as any;
   const c = await browser.newContext(); await c.addCookies([{ name: "githost_session", value: pat, url: B }]);
   const words = async (repo: string, q = "") => { const r = await c.request.get(`${url}/views/1/add?repo=${repo}&state=all${q ? `&q=${q}` : ""}`); const h = await r.text(); return `${r.status()} | ${(h.match(/class="[^"]*blankslate[^"]*"[\s\S]{0,400}/i)?.[0] ?? h.match(/(There's no repository[^<]*|[^>]*has no issues or pull requests[^<]*)/)?.[0] ?? "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 160)} | rows ${(h.match(/name="n"/g) ?? []).length}`; };
+  // A repository pat can't read should answer as a missing one does, word for word.
+  say("pat, geo/atlas (exists, can't read):", await words(`${OWNER}/atlas`));
+  say("pat, geo/atlas searching our title:", await words(`${OWNER}/atlas`, tag));
+  say("pat, a missing repository:", await words(`${OWNER}/no-such-${tag}`));
+  say("pat, a missing owner:", await words(`no-such-${tag}/x`));
   say("pat, geo/orbit (can read):", await words(`${OWNER}/orbit`));
   const csrf = await (async () => { const pp = await c.newPage(); await pp.goto(`${url}/views/1`); const t = await pp.locator('form[data-pj-op="add"] input[name="_csrf"], input[name="_csrf"]').first().getAttribute("value").catch(() => null); await pp.close(); return t; })();
   const form: Record<string, string> = { op: "add-batch", repo: `${OWNER}/atlas`, n: String(secret.number) }; if (csrf) form._csrf = csrf;
