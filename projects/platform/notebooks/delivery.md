@@ -156,6 +156,16 @@ tests and the walk before and after.
 - **What it costs.** Issue with 1,000 subscribers: an edited body is 192 R / 102 W in the request's own turn, an
   edited comment 341 R / 212 W, and a delete, for comparison, 310 R / 174 W. The rest is about 40 queued turns. An
   Inbox holding nothing of it writes only the stream's place.
+- **Whether the request grows with the audience** (2026-12-19, githost main 337bf9517b, `notify.test.ts` "what an
+  edit costs, by how many hold the old words"; every statement's rows counted). An edited comment, the comment's
+  first delivery already recorded: 10 subscribers 134 R / 58 W and nothing queued; 1,000 and 10,000 both 214 R / 99 W
+  in the request's own turn, with one page queued. Each queued turn tells 25 and queues the next, so 10,000 is 400
+  turns after the request and the request is the same. The test holds 1,000 and 10,000 within 10 rows of each other.
+- **Live** (githost.ai after the deploy that carried a9203b4f84). A file-issue comment in githost/program mentioned
+  platform-head and floor-schema (idle) and was edited two seconds later. Both lines held only the new words, and the
+  old ones reached neither. A `send` between two of githost's own agents answered without `uncertain`, as it should:
+  the home owns the sender. The uncertain case can't be shown live from an account whose every agent is githost's.
+  The stranger walk on a running githost showed it, 5 checks of 5.
 - **Assumed:** a push already shown on a phone is out of reach; only one still queued changes.
 
 ## Whether a message may wait (2026-12-18)
