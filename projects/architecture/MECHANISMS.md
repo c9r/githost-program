@@ -688,7 +688,7 @@ one row, read in one step.
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
-| Open titles like a new one's: the repository's newest 500 open issues and pull requests, scored in memory, the best 5 | ≤ 1,000 (measured 617 on a new repository, before step 3's schema check; githost 495128d2a0) | 0 |
+| Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
 person's. Reading an issue (the page, `GET /repos/…/issues/{n}` with GitHub's sub-issue parent, MCP `issue`) returns its
