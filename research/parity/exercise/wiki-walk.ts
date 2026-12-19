@@ -8,7 +8,7 @@
 // Against a shared instance, wiki-shared.ts gives it the instance's own people (`w.people`) and the parts to
 // leave out (`w.skip`), for a commit that doesn't have them yet.
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -199,7 +199,7 @@ export default async function walk(w: any): Promise<void> {
     await go(mara, `${W}/Packing-List`);
     const old = await text(mara, "main");
     const toHistory = await mara.locator(`main a[href*="/Packing-List/_history"]`).count();
-    check("delete: its old address says it isn't there any more, and links to its history", /isn.t there any more|no longer|was deleted/i.test(old) && toHistory > 0, { says: old.slice(0, 300), toHistory });
+    check("delete: its old address says it isn't there any more, and links to its history", /isn.t (here|there) any more|no longer|was deleted/i.test(old) && toHistory > 0, { says: old.slice(0, 300), toHistory });
     await w.shot("wiki-deleted-address");
     // As docs/using/wikis.md says: from Recent edits, the edit that deleted it.
     await go(mara, `${W}/_history`);
@@ -232,6 +232,8 @@ export default async function walk(w: any): Promise<void> {
     };
     git("clone", "-q", url.href, ".");
     writeFileSync(join(dir, "Old-Notes.textile"), "h1. Old notes\n");
+    mkdirSync(join(dir, "Trips"), { recursive: true });
+    writeFileSync(join(dir, "Trips", "Lake-Day.md"), "Swim at noon.\n");
     git("add", ".");
     git("commit", "-qm", "Bring the old notes");
     git("push", "-q");
@@ -241,6 +243,17 @@ export default async function walk(w: any): Promise<void> {
     await w.shot("wiki-pages");
     const file = await press(mara, 'a.wk-msg:has-text("Old-Notes.textile")');
     check("all pages: and its link opens the file", (await text(mara, "main")).includes("Old notes"), file);
+    // Since 4a244d74f7: a page in a folder, deleted from its editor, leaves an old address that says so.
+    await go(mara, `${W}/Lake-Day`);
+    check("a page in a folder reads at its name", (await text(mara, BODY)).includes("Swim at noon"), mara.url().replace(base, ""));
+    await go(mara, `${W}/Lake-Day/_edit`);
+    await mara.locator(".wk-remove summary").click();
+    await press(mara, "button[value=delete]");
+    await go(mara, `${W}/Lake-Day`);
+    const gone = await text(mara, "main");
+    const toHistory = await mara.locator('main a[href*="/Lake-Day/_history"]').count();
+    check("a page deleted from a folder: its old address says it isn't there any more, and links to its history", /isn.t (here|there) any more/i.test(gone) && toHistory > 0, { says: gone.slice(0, 300), toHistory });
+    await w.shot("wiki-deleted-folder-address");
   });
 
   await part("who may only read: rename, delete, sidebar", async () => {
