@@ -320,6 +320,26 @@ await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/sec
     expect(may.status === 303 && may.kept, `the same form from an administrator is kept at ${path} (${may.status})`);
     await refuse("someone who only reads", rae.session, path, 404);
   }
+  // A writer sees a repository's Codespaces secrets and can't change them: the list, who can, and nothing to press.
+  {
+    const list = "/ines/orbit/settings/secrets/codespaces";
+    await refuse("a writer", wes.session, list, 200);
+    const at = (path: string) => fetch(BASE + path, { redirect: "manual", headers: { cookie: `githost_session=${wes.session}` } });
+    const html = await (await at(list)).text();
+    const offers = ["/new", "/CONTROL", "confirm=delete"].filter((x) => html.includes(`href="${list}${x}`) || html.includes(`?${x}`));
+    expect(html.includes("CONTROL") && html.includes("Only people who administer ines/orbit") && offers.length === 0, `a writer sees the list, who can change it, and no New, Update or Delete (${offers.join(" ")})`);
+    const statuses = [(await at(`${list}/new`)).status, (await at(`${list}/CONTROL`)).status];
+    expect(statuses.every((x) => x === 403), `a writer gets no form at its address (${statuses.join(", ")})`);
+    const gone = await fetch(BASE + list, { method: "POST", redirect: "manual", headers: { origin: BASE, cookie: `githost_session=${wes.session}`, "content-type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ action: "delete", name: "CONTROL" }) });
+    const kept = await api<{ secrets: { name: string }[] }>("GET", apiOf(list), ines.token);
+    expect(gone.status === 403 && kept.secrets.some((x) => x.name === "CONTROL"), `a writer can't delete one (${gone.status})`);
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addCookies([{ name: "githost_session", value: wes.session, url: BASE, httpOnly: true }]);
+    const p = await ctx.newPage();
+    await p.goto(BASE + list);
+    await frameOf(ctx, p, "wes-codespaces-list-1440-light");
+    await ctx.close();
+  }
   // An agent of the repository's owner may write there, but a Codespaces secret takes a person who signed in.
   await refuse("an agent", bot, "/ines/orbit/settings/secrets/codespaces", undefined);
   const may = await post(ines.session, "/settings/codespaces", "CONTROL");
@@ -461,10 +481,10 @@ await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/sec
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
   await ctx.addCookies([{ name: "githost_session", value: olga.session, url: BASE, httpOnly: true }]);
   const p = await ctx.newPage();
-  const set = async (list: string, value: string, repo?: string) => {
+  const set = async (list: string, value: string, repo?: string, name = "GREETING") => {
     await p.goto(`${BASE}${list}/new`);
     await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
-    await p.fill("#secret-name", "GREETING");
+    await p.fill("#secret-name", name);
     await p.fill("#secret-value", value);
     if (repo !== undefined) {
       await p.check('input[name="visibility"][value="selected"]');
@@ -474,9 +494,9 @@ await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/sec
     await p.waitForURL((u) => u.pathname === list);
   };
   let runs = 0;
-  const job = async (repo: string): Promise<string> => {
+  const job = async (repo: string, name = "GREETING"): Promise<string> => {
     const file = `.github/workflows/greeting-${++runs}.yml`;
-    const yml = `name: greeting-${runs}\non: push\njobs:\n  say:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          GREETING: \${{ secrets.GREETING }}\n        run: |\n          echo "it says [$GREETING]"\n          node -e 'console.log("hash " + require("crypto").createHash("sha256").update(process.env.GREETING).digest("hex"))'\n`;
+    const yml = `name: greeting-${runs}\non: push\njobs:\n  say:\n    runs-on: ubuntu-latest\n    steps:\n      - env:\n          GREETING: \${{ secrets.${name} }}\n        run: |\n          echo "it says [$GREETING]"\n          node -e 'console.log("hash " + require("crypto").createHash("sha256").update(process.env.GREETING).digest("hex"))'\n`;
     const made = await api<{ commit: { sha: string } }>("PUT", `/api/v3/repos/${repo}/contents/${file}`, olga.token, { message: `greeting ${runs}`, content: Buffer.from(yml).toString("base64") });
     for (let i = 0; i < 180; i++) {
       const { workflow_runs } = await api<{ workflow_runs: { id: number; path: string; status: string }[] }>("GET", `/api/v3/repos/${repo}/actions/runs?head_sha=${made.commit.sha}`, olga.token);
@@ -504,6 +524,18 @@ await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/sec
   const two = await job("lumen/site");
   expect(two.includes(`hash ${sha(repoValue)}`), "the repository's own secret of the same name wins");
   expect(!two.includes(repoValue) && !two.includes(orgValue), "its log shows neither value");
+  // The model login's name: a job reads an Actions secret's value, whatever its name; an agent's is held back.
+  const key = "made-up-key-" + randomBytes(8).toString("hex");
+  await set("/orgs/lumen/settings/secrets/actions", key, "lumen/site", "ANTHROPIC_API_KEY");
+  const three = await job("lumen/site", "ANTHROPIC_API_KEY");
+  expect(three.includes(`hash ${sha(key)}`) && !three.includes(key), "a job gets an organization's Actions ANTHROPIC_API_KEY, masked");
+  for (const list of ["/orgs/lumen/settings/secrets/codespaces", "/lumen/site/settings/secrets/codespaces"]) {
+    await p.goto(`${BASE}${list}/new?name=ANTHROPIC_API_KEY`);
+    const said = (await p.getByText("never see it").count()) === 1;
+    await set(list, key, list.startsWith("/orgs") ? "lumen/site" : undefined, "ANTHROPIC_API_KEY");
+    const kept = await api<{ held_back: { hosts: string[] } | null }>("GET", `${apiOf(list)}/ANTHROPIC_API_KEY`, olga.token);
+    expect(said && kept.held_back?.hosts.join(" ") === "api.anthropic.com", `${list}: a new model login is held back, and the form says so (${JSON.stringify(kept.held_back)}, said ${said})`);
+  }
   await ctx.close();
 }
 
