@@ -8,16 +8,14 @@
   - e727c8ac0c: the line under the review note, the line comment and the reply, and the marks on reviews and
     line comments.
   - 2333b48f66: "Woken by ines ‹time›" on a session page, from auth's wokenBy and wokenAt.
-- **The line doesn't show for any agent on main,** under any comment box. Found by reading the code; a browser hasn't
-  confirmed it. Two causes, each enough alone:
-  - The page asks api's `/api/v3/users/:agent/reach`, which reads no session cookie.
+- **The line shows for agents** since c4528dc0df, by its tests; nobody has seen it in a browser. Before that it showed for
+  none, under any comment box, for two reasons:
+  - The page asked api's `/api/v3/users/:agent/reach`, which reads no session cookie. It asks web's own
+    `GET /-/read/reach` now, which shares one read with api (`@githost/rest/reach`).
   - The mention pattern stopped at a slash, so `@owner/name` read nothing. The unit tests only named agents
     without an owner, so they passed. They name agents by the whole name first now.
-- **The fix** is on githost `fix/reach-line-for-agents`, written by hand from `proposal/plat-web/66`, whose
-  "now or send" choice main has dropped. Web's own `GET /-/read/reach` shares one read with api
-  (`@githost/rest/reach`).
-- **Who is told how an agent stands** changes with it, for api too. Main's api tells anyone signed in about any live
-  agent, named against any repository they can read: its state, its owner, and whose budget it spends. The fix
+- **Who is told how an agent stands** changed with it, for api too. It told anyone signed in about any live
+  agent, named against any repository they could read: its state, its owner, and whose budget it spends. Now it
   tells only someone who reads the repository, of an agent that was given a role there or whose sessions they may
   read. Anyone else gets the 404 a made-up name gets. access-set agreed the rule from a read of the code.
   - auth's `GET /session/reach` says `sees`, judged as `GET /session/list` is.
@@ -25,7 +23,7 @@
     drops other people's roles for a plain reader, rightly, and one call can't count a public repository's
     openness for the viewer and leave it out for the agent.
 - **Next:**
-  1. Land it once its suites pass.
+  1. In a deploy, the Tenant's and auth's Workers go before api's and web's: the read needs both.
   2. On the shared demo, signed in, at 390 and 1440, light and dark: send a review that mentions an agent, reply on a
      line thread, wake an asleep session by hand.
   3. Add "from her comment on ‹title›" to the session line, when the session read carries what woke it.
