@@ -223,6 +223,13 @@ tight on W and loose on R.
    declared is still caught. Local development doesn't bill rows, so this test is the only place an unbounded use shows up
    before production.
 
+   **A use that reaches several objects is also held as a whole.** Each object's ceiling has to allow for every caller of
+   that object, so their sum is looser than the use: a held-back secret's use reaches five objects whose ceilings add up to
+   about 130, where this design says 70. Where a figure here covers more than one object, the round holds that figure
+   too, as a ceiling on the whole action in `tests/system/rows-actions.ts`, which already measures these actions. The
+   per-object ceilings still catch a single object going wrong. The whole-action ceiling catches the case where each
+   object stays under its own ceiling but together they go over the design's figure.
+
    **When it runs.** The measured round runs on main, periodically, and no landing waits for it: a breach there is
    fixed on main by whoever is closest. Someone changing a route table, a `-sql.ts`, a `-actor.ts` or a migration can run
    it on their branch when that's the risk they see. What every change does get is the part that takes seconds and needs
