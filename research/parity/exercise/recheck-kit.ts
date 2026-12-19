@@ -1,4 +1,4 @@
-// What the re-check scripts share: their Project, short waits, a step that reports and goes on.
+// What the re-check scripts share: their Project, waits long enough for a loaded machine, a step that reports and goes on.
 import { readFileSync } from "node:fs";
 import { open, say, B, tmp, OWNER } from "./lib.ts";
 
@@ -6,7 +6,7 @@ export async function kit(name: string) {
   const all = JSON.parse(readFileSync(`${tmp}/recheck.json`, "utf8"));
   const p = all[name];
   const o = await open();
-  o.page.setDefaultTimeout(8000);
+  o.page.setDefaultTimeout(60_000);
   const url = `${B}/orgs/${OWNER}/projects/${p.number}`;
   const text = async (sel = "main") => (await o.page.innerText(sel)).replace(/\s+/g, " ");
   const flash = async () => (await o.page.$$eval(".flash", (e: Element[]) => e.map((x) => (x as HTMLElement).innerText.replace(/\s+/g, " ").trim()).filter(Boolean))).join(" | ").slice(0, 300);

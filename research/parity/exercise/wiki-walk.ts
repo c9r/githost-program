@@ -501,4 +501,27 @@ export default async function walk(w: any): Promise<void> {
       check(`${who}: a save and an undo sent anyway change nothing`, after.length === all.length && !(await text(mara, BODY)).includes("may not"), { sent, edits: [all.length, after.length] });
     }
   });
+
+  await part("names refused in a rename, and what an unnamed edit is called", async () => {
+    await go(mara, `${W}/_new`);
+    await mara.fill("input[name=name]", "Two Sections");
+    await mara.fill("#wk-body", "## Weather\n\nDry.\n\n## Supplies\n\nEnough.\n");
+    await press(mara, SAVE);
+    await go(mara, `${W}/Two-Sections/_edit`);
+    await swap(mara, "Enough.", "Running low.");
+    await press(mara, SAVE);
+    await go(mara, `${W}/Two-Sections/_history`);
+    const newest = (await mara.locator("a.wk-msg").first().innerText()).trim();
+    check("an unnamed edit: the list says which section it changed", newest.includes("Supplies") && !newest.includes("Weather"), newest);
+    for (const [what, name] of [["a title that's too long", "Far too long a title ".repeat(15).trim()], ["a page named .md", ".md"]] as const) {
+      await go(mara, `${W}/Two-Sections/_edit`);
+      await mara.fill("input[name=name]", name);
+      await mara.locator(SAVE).first().click();
+      await mara.waitForLoadState("load");
+      await mara.waitForTimeout(1500);
+      const says = await text(mara, "main");
+      const still = await go(visitor, `${W}/Two-Sections`);
+      check(`rename to ${what}: refused, and the page is where it was`, (await mara.locator("#wk-body").count()) === 1 && still.status === 200 && still.at === `${W}/Two-Sections`, { still, says: says.slice(0, 300) });
+    }
+  });
 }

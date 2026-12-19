@@ -27,7 +27,7 @@ await step("P16: field sum, on a grouped table and on a board", async () => {
 });
 await step("P15: show and hide a field", async () => {
   const heads = () => shown("main th[scope=col], main thead th");
-  say("before:", await heads());
+  await page.goto(`${url}/views/1`); say("before:", await heads());
   await pop("pj-fields"); say("offered:", await shown("#pj-fields a"));
   await go(page.locator("#pj-fields a", { hasText: "Estimate" }).first());
   say("after:", await heads());
@@ -61,7 +61,7 @@ await step("P7: reorder, by a control and by dragging a tab", async () => {
   say("a move control:", (await shown("#vt-menu a, #vt-menu button")).filter((x: string) => /move|left|right|order/i.test(x)));
   await page.keyboard.press("Escape");
   const before = await tabs(); const a = await page.locator('nav[aria-label="Views"] a').nth(2).boundingBox(), b = await page.locator('nav[aria-label="Views"] a').nth(0).boundingBox();
-  if (a && b) { await page.mouse.move(a.x + a.width / 2, a.y + 10); await page.mouse.down(); await page.mouse.move(b.x + 5, b.y + 10, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(1200); }
+  if (a && b) { await page.mouse.move(a.x + a.width / 2, a.y + 10); await page.mouse.down(); await page.mouse.move(b.x + 5, b.y + 10, { steps: 12 }); await page.mouse.up(); await page.waitForTimeout(8000); }
   await page.goto(`${url}/views/2`); say("tabs before:", before, "after a drag:", await tabs());
 });
 await step("P13: slice by, saved, and kept through a rename", async () => {

@@ -29,17 +29,23 @@ for (const name of ["views", "items", "roadmap", "admin", "agent"]) {
     f:createProjectV2Field(input:{projectId:$p,name:"Notes",dataType:TEXT}){clientMutationId}}`, { p: p.id }));
   const fields = must("read fields", await gql(`query($p:ID!){node(id:$p){... on ProjectV2{fields(first:30){nodes{... on ProjectV2FieldCommon{id databaseId name} ... on ProjectV2SingleSelectField{options{id name}}}}}}}`, { p: p.id })).node.fields.nodes;
   const F = Object.fromEntries(fields.map((f: any) => [f.name, f]));
-  const added = must("items", await gql(`mutation($p:ID!){${contents.map((c: any, i: number) => `i${i}:addProjectV2ItemById(input:{projectId:$p,contentId:"${c.id}"}){item{id}}`).join("\n")}
-    d:addProjectV2DraftIssue(input:{projectId:$p,title:"A draft to open",body:"Its body."}){projectItem{id}}}`, { p: p.id }));
-  const ids: string[] = contents.map((_: any, i: number) => added[`i${i}`].item.id);
+  // Two to a request: a request may make ten subrequests, and each item added counts several.
+  const ids: string[] = [];
+  for (let i = 0; i < contents.length; i += 2) {
+    const two = contents.slice(i, i + 2);
+    const r = must("items", await gql(`mutation($p:ID!){${two.map((c, k) => `i${k}:addProjectV2ItemById(input:{projectId:$p,contentId:"${c.id}"}){item{id}}`).join("\n")}}`, { p: p.id }));
+    two.forEach((_, k) => ids.push(r[`i${k}`].item.id));
+  }
+  must("draft", await gql(`mutation($p:ID!){addProjectV2DraftIssue(input:{projectId:$p,title:"A draft to open",body:"Its body."}){projectItem{id}}}`, { p: p.id }));
   const set = (k: number, i: number, f: string, v: string) => `s${k}:updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:"${ids[i]}",fieldId:"${F[f].id}",value:${v}}){clientMutationId}`;
   const opt = (f: string, n: string) => `{singleSelectOptionId:"${F[f].options.find((o: any) => o.name === n).id}"}`;
-  must("values", await gql(`mutation($p:ID!){${[
+  const values = [
     set(0, 0, "Status", opt("Status", "Todo")), set(1, 1, "Status", opt("Status", "In Progress")),
     set(2, 0, "Priority", opt("Priority", "P0")), set(3, 1, "Priority", opt("Priority", "P1")),
     set(4, 0, "Estimate", "{number:2}"), set(5, 1, "Estimate", "{number:5}"),
     set(6, 0, "Start", '{date:"2026-12-14"}'), set(7, 0, "Target", '{date:"2026-12-20"}'),
-  ].join("\n")}}`, { p: p.id }));
+  ];
+  for (let i = 0; i < values.length; i += 3) must("values", await gql(`mutation($p:ID!){${values.slice(i, i + 3).join("\n")}}`, { p: p.id }));
   out[name] = { ...p, fields: Object.fromEntries(fields.map((f: any) => [f.name, f.databaseId])), first: contents[0], second: contents[1], byRef: made[4]!.number, byAddress: made[5]!.number };
   say(`Recheck ${name}: ${OWNER}'s #${p.number}, ${ids.length + 1} items`);
 }

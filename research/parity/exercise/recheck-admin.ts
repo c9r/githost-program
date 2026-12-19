@@ -36,7 +36,7 @@ await step("P25: workflows, set and then watched", async () => {
   const made = (await api("POST", "/api/v3/repos/" + REPO + "/issues", { title: "Recheck: a workflow's issue" })).json as any;
   await gql(`mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`, { p: p.id, c: made.node_id });
   const status = async () => (await gql(`query($p:ID!){node(id:$p){... on ProjectV2{items(first:30){nodes{content{... on Issue{number}} fieldValueByName(name:"Status"){... on ProjectV2ItemFieldSingleSelectValue{name}}}}}}}`, { p: p.id })).data?.node.items.nodes.find((x: any) => x.content?.number === made.number)?.fieldValueByName?.name ?? null;
-  const until = async (want: string) => { const t0 = Date.now(); let s = await status(); while (s !== want && Date.now() - t0 < 12000) { await new Promise((r) => setTimeout(r, 800)); s = await status(); } return `${s} after ${Math.round((Date.now() - t0) / 1000)} s`; };
+  const until = async (want: string) => { const t0 = Date.now(); let s = await status(); while (s !== want && Date.now() - t0 < 60_000) { await new Promise((r) => setTimeout(r, 800)); s = await status(); } return `${s} after ${Math.round((Date.now() - t0) / 1000)} s`; };
   say(`#${made.number} added, Status:`, await until("Todo"));
   await api("PATCH", `/api/v3/repos/${REPO}/issues/${made.number}`, { state: "closed" }); say("closed, Status:", await until("Done"));
   say("auto-add or auto-archive offered:", (await text()).match(/auto-?\s?(add|archive)/gi));
