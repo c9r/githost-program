@@ -1294,6 +1294,14 @@ refresh; a held-back key used by many agents at once; the agent given a key is s
 request, and they're as they were when it's started), or retired (its uses end); the repository changes owner (every use
 and every ask ends).
 
+**Who sets what.** A repository's Codespaces secrets are set by its administrators, as GitHub's are. A model login an agent
+is given starts held back at every level, and a use that's refused says which call it refused. A held-back secret moves to
+new hosts only together with a new value, so nobody can point an existing secret at a host of their choosing.
+
+**Backup and restore.** A repository's backup carries its Codespaces secrets still sealed, each saying which repository it
+was sealed for. Only a site administrator's restore puts them back, and no step on the way opens one (on githost main,
+048f3521e7).
+
 **Where it lives:** Codespaces secrets and saved keys are sealed in the keys object of their level (a repository's, or a
 person's or organization's); a repository's Actions secrets are in its RepoDomain. How soon taking one back applies:
 - **A held-back secret, within 10 s.** The egress keeps each answer to "may this machine use this secret now" for 10 s,
@@ -1305,7 +1313,7 @@ person's or organization's); a repository's Actions secrets are in its RepoDomai
 **The record of use** is one row per key, user, hour, host and call, kept 90 days and then cleared a few rows at a
 write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repository and 3 an agent.
 
-**How the record stays cheap** (secrets-held, waiting for review):
+**How the record stays cheap** (on githost main, 048f3521e7):
 - It's indexed by key and hour, the order its page shows, so a repeat within the hour writes its one row.
 - "Last used" is found by an index, never by reading the 90 days. The one exception is a key whose latest hours were all
   refused: those are read past, at most the 90 days' worth. An index without them would cost a second write on every use,
