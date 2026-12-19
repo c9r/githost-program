@@ -75,7 +75,9 @@ Each worker writes its rows' outcomes in its notebook here.
   - Next under crates/githostd, each when it's green: githostd carrying its own plugin and saying its version (both
     approved), then file mentions off in containers, then the rename.
   - On main at 9bb3628c8f (own-transcripts): an agent's first prompt quotes its goal and brief as their writers' words,
-    and its session page shows the goal. Used in tests; live with the next deploy.
+    and its session page shows the goal. Live on githost.ai since the deploy of 89092db493; not seen there yet, since
+    only an agent's chain may read its session page and nobody in one can sign in to the site. Once agents can open
+    the site as themselves (product-head's decision; platform builds it), own-transcripts looks as an agent above one.
   - On main and live on githost.ai with 403172c620 (delivery): a session that can't be reached is retried at 60 s,
     doubling, at most six times, and a listener clears it.
     Each lands on Clippy and githostd's suite with main merged in, and its walk may finish on main.
