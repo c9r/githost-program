@@ -115,11 +115,13 @@ the repo's configs and pinned typescript, oxlint and oxlint-tsgolint: no need fo
   repository's page doesn't gain a deployment every five minutes), that waiting holds no machine (the docs say only
   that it isn't billed), and that a waiting run counts as in progress for concurrency (if not, the second guard covers it).
 
-## Two deploy changes, on branches and not landed (2026-12-18)
-Neither is on githost main. Both wait on a check that they bring back nothing that was removed on purpose.
-- `fix/selfhost-ref-stop`: stopping `pnpm selfhost --ref` also stops the deploy it started; on main the deploy carries
-  on. Typecheck, lint, format and 117 tests pass. Tried with signals: SIGINT stops everything in 0.1 s; after kill -9
-  the deploy stops when its current step ends. *Unchecked:* a Ctrl-C typed in a real terminal.
-  The server's copy of this branch is older than the one tested, which is only in outside-watch's clone.
-- `feat/deploy-push-check`: adds to main's `--check-repo` a saved setting, a push before the upload, and what to do
-  next when it fails. Typecheck, lint, format and 118 tests pass. *Unchecked:* a real deploy.
+## Two deploy changes, on main (2026-12-18)
+Neither has been through a real deploy yet.
+- **Stopping `pnpm selfhost --ref` stops the deploy it started** (3ae978c45a); before, the deploy carried on. Tried with
+  signals: SIGINT stops everything in 0.1 s; after kill -9 the deploy stops when its current step ends.
+  *Unchecked:* a Ctrl-C typed in a real terminal.
+- **The push check** (389b80d340) adds to `--check-repo` a saved `checkRepo` setting, a push before the upload, and what
+  to do next when it fails. The commands it prints to go back can't cover a Worker that served two versions when the
+  deploy began, or wasn't live, so it names those first: following the commands alone would leave the instance on
+  two versions. *Unchecked:* that a deploying agent's credential can push to the check repository on githost.ai.
+- The docs (f8d59af55b) say what the deploy does without a recent backup: it warns at the start and the end, and goes on.
