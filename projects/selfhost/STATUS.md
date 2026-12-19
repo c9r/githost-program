@@ -13,11 +13,12 @@ break, with more care where it touches stored data; full runs happen on main.
 
 - **githost.ai** runs githost 26fd7dd4ef (all eight Workers, live-ops, about 05:30Z on 12-19), with engine, runner,
   agent and backup images from that one commit. live-ops deploys main whenever something on it is worth having live.
-- **Backups: the newest good one finished at 04:12:58Z on 12-19,** 89 of 89 repositories, on aa993a6396. It started on
-  schedule at 03:17:52Z and carried on through three deploys. It ended with exit 0, which on that commit needs every file
-  read back from the bucket to match its sha256. A separate download with githost's own tools verified it
-  again: all 89 repositories, and all 10,928 files listed. The next is due at
-  the 10:17Z tick, the first on the new engine and backup images, which ask again for a cut-off download (90c1955a97). Nobody forces a run before backup-proof has read the log.
+- **Backups: the newest good one finished at 06:41:52Z on 12-19,** started by hand at 05:48:46Z on 26fd7dd4ef, before
+  the queue change (9fc2c64a57). It exited 0, which needs a whole read-back and nothing failed. Once the queue change is
+  live it's the only way back past it, because older code can't read the Account's rebuilt table (outside-watch's run).
+  The one before, 03:17Z to 04:12Z, carried on through three deploys and was verified again by a separate download. The
+  next scheduled run can start at the 13:17Z tick; it has to start by itself, and then row #32 is done. Restoring is
+  moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
 - **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
