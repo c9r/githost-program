@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/brand-lead]
 ---
 # A shared link to githost.ai shows no preview
