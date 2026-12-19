@@ -8,15 +8,18 @@
   organization comes back with its repositories, and `restore-all --only` takes part of a backup
   (bf427bb8d8, 58220ccc7d, 19f33e82cf). Only an administrator's own token restores, and backup.md says how
   to get one locally (d36386bab4).
-- **`proposal/restore-proof/2`:** retired agents keep their names, and `pnpm demo:system <workdir> --empty`
-  serves a claimed, empty instance to restore onto. transcript-guard read the auth part and found only a
-  site administrator can make a placeholder, and that one can't be revived or replaced. Typecheck and the
-  repo, auth and api tests passed. The backup suites are being run again on current main.
+- **Also on main** (38c0761780, b556818661, be413543e7): retired agents keep their names. transcript-guard
+  read the auth part: only a site administrator can make a placeholder, and one can't be revived or replaced.
+  The backup round trip passed on it.
+- **Wikis:** `feat/395-restore-wikis` brings them back with their repositories. Written; its tests haven't
+  passed yet.
+- **Waits for the whole restore:** `pnpm demo:system <workdir> --empty`, a claimed, empty instance to restore
+  onto, on `proposal/restore-proof/2`. It lands once the restore has used it for real.
 - **The real restore** has no result yet. Its check is written: every repository exported again and compared
-  row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs
-  on the newest githost.ai backup I can get a copy of.
-- **Then:** githost/selfhost-check from the first backup on the new backup code, row #33 on audit/parity, and
-  the copies and the restored state deleted.
+  row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs on
+  the next good githost.ai backup, taken by the new backup code.
+- **Then:** githost/selfhost-check from the first backup on the new backup code, making public again what a
+  backup says was public, and row #33 on audit/parity.
 
 ## What 12-17 showed, and why
 
@@ -53,9 +56,10 @@ refused as one no githost wrote.
 - *Rests on, unchecked:* the order the export's migrations replay in (the current list's, filtered)
   being one the old object could have had. A migration only ever depends on earlier ones of its own
   aspect or on aspects ahead of it in the list, and those were applied on the old object too.
-- *Rests on, unchecked:* no migration of an aspect that isn't rebuilt alters a rebuilt aspect's table.
-  Rebuilding drops and remakes the table from its own aspect's migrations only. This hazard predates the
-  change.
+- *Was wrong:* I assumed no aspect alters another's table. The wiki's migration adds its columns to `repo`,
+  and on its branch every restore failed with "no such column: wiki_of" and rolled back. Now an aspect that
+  only changes another's tables is rebuilt with them (floor-schema, fb202e51c9). One that also makes a
+  lasting table of its own isn't, so keep the two apart.
 
 **One mechanism for a gone aspect: keep its list, ending in a drop** (`apps/repo/src/retired-migrations.ts`).
 An aspect's migrations stay in MIGRATIONS after its code goes, with a last one that drops its tables. With
@@ -98,6 +102,22 @@ would keep more (who made them, when they retired), but helps no backup already 
   agent of that name.
 - *Left:* a person's retired agents have no placeholder, so they'd show the ghost. This backup has none.
 - *Inferred:* that the 204 are retired, from the accounts list leaving out only those. The export doesn't say.
+
+**A wiki is restored into its repository's wiki, never as a repository of its own.** A backup holds a wiki as
+`<name>.wiki`. Ordinary creates refuse that name, and the export's ids are the old instance's, so the tie to
+the repository has to be made new. restore-all does the repositories first, then asks each one's own object
+for an empty wiki, through the same `make` a first page uses, and restores into that.
+- An administrator's claim skips the writer check, the archived refusal and the turned-off refusal in `make`:
+  the repository may have been either when the backup was taken.
+- Who may read the wiki, and whether it's archived or turned off, stay what the repository here says,
+  whatever the export's row says. Otherwise a wiki exported a moment apart from its repository could show
+  what its repository hides.
+- A wiki whose repository wasn't restored in the same run is reported, not attached: a repository of that
+  name may be someone else's. The repository is found by its name now, never by an old one.
+- *Missing:* an owner who isn't an administrator can't restore a wiki.
+
+**A restored repository comes back private.** backup.md said its visibility comes from the export; no code
+does that. The page says so now. restore-all should make public again what the backup says was public.
 
 ## Tests (local, apps/repo)
 
