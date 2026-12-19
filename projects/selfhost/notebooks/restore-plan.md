@@ -520,6 +520,8 @@ This replaces every earlier way of restoring in this file.
 - **A restore never runs remotely, and nothing ever downloads a backup to restore it.** The backup is in R2. A
   restore is a Container beside the instance, reading that R2 through its binding and writing to githost through
   service bindings with typed clients. It's the backup's shape, with the same egress and client.
+- **Copies elsewhere are fine.** A backup may be copied out of R2 to keep somewhere else, and copied back in. A
+  restore reads only from R2, so a copy held elsewhere goes back into R2 first, and the Container restores from there.
 - **An administrator starts it,** naming a backup, and the instance reports its progress in counts and tells them
   when it's done. Everything comes back private, and publishing is a separate step, by name.
 - **A brand-new instance:** deploy it, claim it with the login you had in the backup, keep joining closed, start the
