@@ -18,8 +18,11 @@ else's Claude sign-in. So githost gives them a machine, and they sign in on it t
    The page says githost never has that sign-in.
 3. **Give it work,** now or later. The Claude on it is an agent of theirs, with its own name, statuses, budget and record,
    marked as running on their plan. Work reaches it as it reaches any agent: a mention, an assignment, a goal.
-4. **Come back to it.** It sleeps when idle and keeps its files. After it has slept, they sign in again, and what's
-   waiting for it waits until they do. That shows as ready for them, and says which machine.
+4. **Come back to it.** It sleeps when idle and keeps its files. After it has slept, they sign in again. Work that arrives
+   while it's asleep waits and doesn't start the machine, since it could do nothing but cost money. They're told once, for
+   all of it, that it's ready for them and on which machine. It sleeps after 30 idle minutes, GitHub's default, and they can
+   change that where GitHub has it. It's never asked when they make the machine. An agent at work, or a person talking to
+   it, isn't idle.
 5. **Delete it,** and its files go.
 
 ## What must hold
@@ -34,9 +37,18 @@ else's Claude sign-in. So githost gives them a machine, and they sign in on it t
 - **Claude Code is unmodified,** with githost's plugin installed the ordinary way, and every way of signing in that it offers
   still works. Anthropic's page asks for both.
 - **One budget, like every agent's:** dollars of work at API prices. The page says this measures the work, and that
-  githost doesn't bill their plan. Machine time counts against the monthly machine limit (requirements.md §3).
+  githost doesn't bill their plan. githost lets these calls to Claude through unread, because they carry the sign-in, so it
+  learns the spend at the end of each turn. The page says the agent stops after the turn that passes its budget. Machine
+  time counts against the monthly machine limit (requirements.md §3).
 - **It's a codespace in GitHub's sense:** GitHub's API, states and `devcontainer.json`. An agent of one's own on it is what
   githost adds.
+
+## The first thing to find out
+
+**Can a shell command the agent runs reach the sign-in, with Claude Code unmodified?** Nobody knows yet (architect,
+December 18). If it can, nothing else here should be built, so it comes before any page or API. A made-up sign-in file on
+the machine, with an agent trying hard to print it, settles the file without risking anyone's account. The running
+program's memory and environment need the same attempt, and that may take a real account whose owner agrees to the risk.
 
 ## The first version, and what waits
 
