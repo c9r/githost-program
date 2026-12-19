@@ -224,8 +224,14 @@ measurement; the others are decided where cited.
   - **Who:** an owner of the organization, signed in themselves, never through a token, a connector or an agent. The page
     says first, with numbers and names, what goes: its repositories, its agents and how many are working right now, its
     Projects, the computers that run its agents, and the money that goes back and to whom. Then they type its name.
-    Every other owner and every member is told at once, with how to stop it within the 90 days.
-  - **At once:** its agents stop, their sessions end, and their tokens and connections stop working. Its repositories,
+    Every other owner and every member is told at once, with how to stop it within the 90 days. A site administrator
+    may also delete one, for abuse or a dead account: a separate act with its own record and reason, and the owners
+    are told the same way.
+  - **"At once" is one mark, not a sweep.** One deletion mark, which every check reads from the next request, including
+    where an agent's own token is checked. The stopping, ending and refunding follow in fixed-size pieces from the
+    queue, so no request's calls grow with the size of the organization.
+  - **At once:** its agents stop, their sessions end, and their tokens and connections stop working. Members' own
+    tokens and connections are theirs and keep working. They only lose this organization's repositories. Its repositories,
     pages and Projects answer as deleted. Its computers are told to take no more of its work, and their pages say so.
     githost can't delete anything on someone's computer, and the page says that too. Its saved Anthropic keys and other
     secrets are destroyed at once and never kept for a restore, because a secret shouldn't outlive the decision to
@@ -233,7 +239,8 @@ measurement; the others are decided where cited.
   - **Kept for 90 days, then gone for good:** repositories with their history, issues and wikis, Projects, and its
     agents with their goals, statuses, messages and transcripts. An owner who deleted it, or a site administrator, can
     restore all of it at once, as it was, with every agent stopped until somebody starts it.
-  - **What isn't the organization's stays:** forks others own, agents of other accounts (they lose access to its
+  - **What isn't the organization's stays:** forks others own of its public repositories (a fork of a private one is
+    a copy of its private code, so it's treated as the organization's and goes with it, as GitHub does), agents of other accounts (they lose access to its
     repositories, and their pages say why), and each person's record of what they spent.
   - **Its name is held for 90 days,** so nobody else can take it and receive what was meant for it, as GitHub does.
   - **Where it differs from GitHub:** GitHub has no agents, budgets or computers to wind down, so stopping them first,
