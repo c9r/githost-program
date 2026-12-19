@@ -6,9 +6,11 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 
 ## Where it stands (2026-12-18)
 
-**On githost main since 9fc2c64a57, not deployed yet (githost/githost#208).** Branch coalesce-actor-queue, one commit. It carries a migration
-(actor/0003) that older code can't read past: the deploy that applies it takes a clean backup first and
-moves config/rollback-floor.ts once it holds.
+**Live on githost.ai since about 11:00 PM PT 2026-12-18 (deploy 85d5f77732), held its hour clean** (no queue,
+migration or storage errors, no DROPPED), and carried through the next deploy (403172c620). githost/githost#208 closed.
+The rollback floor names it (githost main 53b4246a29): going back past it, tried on test data, fails every signed-in
+write and signs nobody in, so the way back is a fix forward or a restore from before it.
+Open, not urgent: the three kinds that write 2 more rows, from the counting serve's per-statement list (below).
 
 **Stored data opens.** The upgrade walk (tools/upgrade-walk) from main d31608962e to this change had 0
 failures: 2,272 of 2,275 reads the same, 700 pages fine, no SQL or alarm error, unfinished runs and merges
