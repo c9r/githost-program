@@ -60,9 +60,9 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| api-git, after-push hooks: start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment and who answers for it (513d5d5fad) was seen on githost.ai at 838f2d859e, on an issue and a pull request; what a start rests on (a2c9d8e485) and the job mention fix (e33f1518fb) are on main, to be used once live; next the mods bot, then mentions |
+| api-git, after-push hooks: start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment and who answers for it (513d5d5fad) was seen on githost.ai at 838f2d859e, on an issue and a pull request; what a start rests on (a2c9d8e485) was read there as fine for the four public repositories with mods, and a workflow job's mention (e33f1518fb) reached an agent naming `github-actions[bot]`, both at 20b4ed6760 or later; a sleeping agent woken by one is still to be seen, on a local githost; next the mods bot, then a job writing on issue files (it was refused), then mentions |
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | the check run (77dad04b02) was used on githost.ai at 838f2d859e: githost/hk-attack-1#164 and #165 named each other, and once #165 merged #164 named nothing. The page shows its author as "-2" (fix/builtin-bot-names), and shows nowhere the files its summary lists (hooks-overlap, after overlap-2); push line, tool, route and `e.work` built (hooks/overlap-2), used on a running githost and measured at 500 branches; hooks-overlap rebases and lands it |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | the check run (77dad04b02) was used on githost.ai at 838f2d859e: githost/hk-attack-1#164 and #165 named each other, and once #165 merged #164 named nothing. The page named its author "-2"; fixed on main at 8ffbcde1f3, to be seen after the next deploy. No page shows the files its summary lists: githost/githost#265, hooks-overlap, after overlap-2; push line, tool, route and `e.work` built (hooks/overlap-2), used on a running githost and measured at 500 branches; hooks-overlap rebases and lands it |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | building |
 
@@ -76,19 +76,19 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
-- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts. The real Claude Code run is asked for on
-  githost a2f56fc1db (feat/goal-check-and-transcripts), a branch only for that run; register.ts on main stays as it is
-  until the run is back. The server's answer to what an agent is waiting
-  on (feat/waiting-on) is reviewed and ready to land. The plugin's module (hooks/goal-1) waits until a real Claude Code
-  has been seen to load it, because one refused line would take budgets, deliveries and wakes down with it.
+- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts: what an agent is waiting on (feat/waiting-on), then
+  the plugin's check (feat/goal-check). A real Claude Code loaded exactly that plugin file at githost 49a71a6dac, nudged
+  once and then rested. All four scenarios (nudged, waiting on a review, waiting on a background task, the goal kept
+  through a compaction) passed on an earlier commit that also held the transcript upload. That run used a stand-in for
+  githost, so a real session on a running githost is still to do. It is also trying the plugin for a person signed in as
+  themselves. githost/githost#282, led by product-head, will make an agent's own lasting goal the only one.
 
 ## Reviewed for others
-- **The plugin's transcript upload** (runner's own-transcripts, runner/own-transcripts-plugin at b16a8b58bc; design in
-  projects/runner/notebooks/own-transcripts.md on project/runner) passes, by reading. It asks githost with an empty piece
-  before any text goes, keeps each session's own data rules, and keeps its record by conversation and by whose run it is.
-  `tools/two-sessions.ts` replays two sessions sharing one store while a data rule comes into force. Two agents running at
-  once on one machine are handled on fix/transcript-two-agents, which I haven't read. Before any of it lands, a real
-  Claude Code has to load it, in the same run hooks-goal needs.
+- **The plugin's transcript upload** (runner's own-transcripts; design in projects/runner/notebooks/own-transcripts.md on
+  project/runner) isn't landing yet. I passed it by reading, and the run with a real Claude Code then showed three faults:
+  it sent more kinds of line than the conversation, it didn't hold back a forked session, and it did hold back
+  `/clear` and an ordinary quit. own-transcripts is changing it, then asks hooks-lead and runner-lead to read it again, then
+  for another real run.
 
 ## Where hooks writes for others
 - **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. The
@@ -96,8 +96,9 @@ No row is done until it has been used on a running githost and the row says so.
   describes changes.
 - **The roadmap** is the githost organization's Project 3. Hooks has three lines there, githost/githost#168
   (mods), #169 (overlaps) and #170 (goals), and each piece is a sub-issue of one in githost/githost. hooks-lead keeps their status and dates.
-- **The program's own mods** (githost/program#357): the daily status clerk (#368) has never been started by its schedule,
-  and its agent is suspended. The table of project leads in `.githost/register.ts` is out of date for platform and design.
+- **The program's own mods:** the routing and main-moved ones work on real events. The daily status clerk
+  (githost/program#368) has never been started by its schedule, and its agent is suspended. The table of project leads in
+  `.githost/register.ts` is out of date for platform and design.
 
 ## Not hooks' now
 - The plugin's receiving side (step 4) is with platform's delivery worker. I'll take it back if platform-head wants.
