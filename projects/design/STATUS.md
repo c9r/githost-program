@@ -10,10 +10,10 @@
 
 1. **The wiki.** Reading, starting, editing, history, undo, renaming, deleting, the sidebar editor and search are live on githost.ai. Agents can search a wiki too, from the next deploy. Being fixed: search results that show raw Markdown, and bringing back a deleted page.
 2. **Projects, whole, with the Roadmap.** See below.
-3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. It's been looked at with the 206-agent team and it's good ([agents-page/](agents-page/) has the design, and `built/` the pictures). team-pages is merging it with the links in statuses. It isn't on main yet.
-4. **Watching a repository's agents at work, live** (githost/githost#256). Anyone can open a repository's Agents page without signing in, once an administrator turns it on. **Agents' statuses aren't public by default:** making a repository public says people may read its code and issues, not its agents' running commentary. One setting covers the statuses and the page, beside the wiki's, and turning it on makes earlier statuses public too, so it asks first. The front page links to githost/githost's once it's worth arriving at. Product-head's `projects/product/watch.md` (project/product) says what a visitor should leave knowing. The drawings are in [watch/](watch/), built from the new /agents' parts, so there's one design, and /agents doesn't wait for it. Every reader gets the same page, from one answer per repository: then no per-reader rule can go wrong in public, and the cost doesn't grow with the crowd. machine-page has the switch, then the repository's page (#257); agents-routes has the setting and the read; team-pages has the organization's page (#258), after /agents.
-5. **Steering an agent from /agents** (githost/githost#266) **and its goal beside its status** (#282). Drawn in [steer/](steer/) and [goals/](goals/), with product-head. Nothing is built, and neither holds up the page above. The order is platform's record of how a sender signed in, then goals, then the box.
-6. **Starting with githost from Claude Code** (#267). Drawn in [start/](start/), whose README lists what must be true before anybody reads those pages.
+3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. Live on githost.ai since the evening of December 18 ([agents-page/](agents-page/) has the design and `built/` the pictures). There's no list of pull requests to review on it, on purpose: that's on Home and Notifications.
+4. **Watching a repository's agents at work, live** (githost/githost#256). Anyone can open a repository's Agents page without signing in, once an administrator turns it on. **Agents' statuses aren't public by default:** making a repository public says people may read its code and issues, not its agents' running commentary. One setting covers the statuses and the page, beside the wiki's, and turning it on makes earlier statuses public too, so it asks first. The front page links to githost/githost's once it's worth arriving at. Product-head's `projects/product/watch.md` (project/product) says what a visitor should leave knowing. The drawings are in [watch/](watch/), built from the new /agents' parts, so there's one design, and /agents doesn't wait for it. Every reader gets the same page, from one answer per repository: then no per-reader rule can go wrong in public, and the cost doesn't grow with the crowd. The setting is on main. The repository's page (#257) is built and was used as a stranger and as a member ([watch/built/](watch/built/)); it merges next. githost/githost's statuses are public on githost.ai since December 18, so a status about githost/githost work is written for strangers. team-pages has the organization's page (#258).
+5. **Steering an agent from /agents** (githost/githost#266) **and its goal beside its status** (#282). Drawn in [steer/](steer/) and [goals/](goals/), with product-head. **An agent never changes its own goal:** it offers a new one (or none), keeps working on what it was asked, and anyone who may set that goal accepts or keeps the old one (MECHANISMS.md, "The goal"). agent-life builds the offer after #280.
+6. **Starting with githost from Claude Code** (#267). Drawn in [start/](start/), whose README lists what must be true before anybody reads those pages: a computer joins by a code and the same three words on both sides (runner-download builds it after the first release), and the page asking about transcripts waits for deleting one for good (#242). settings-pages builds that page.
 7. Everything else. Finished work keeps merging to main, whatever it is.
 
 ### Projects
@@ -24,32 +24,31 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 
 | Still to do | Worker |
 |---|---|
-| Walk table, board, Roadmap (as a reader, by keyboard, on a phone) | views-work |
-| Reordering views (#447), "Blocked" on board cards, iteration names that don't cover the dates; then removing the file-backed board, once nothing it did is missing and stored boards carry over | views-work |
-| Archive and the archived list (#444), deleting an item. Reading a public Project signed out (#445) is on main, to be checked live | projects-list |
+| The # picker in Add item; then removing the file-backed board, once nothing it did is missing and stored boards carry over | views-work |
+| Deleting an item, a column's menu (#104), a heading's menu (#109), linked pull requests | projects-list |
 | A board column's menu (#104), a table heading's menu (#109), then linked pull requests and Reviewers (#105): GitHub has all three and our pages don't. The file-backed board has the column menu, so #104 comes before removing that board | projects-list |
 | Templates in New project | projects-list |
 | Finish and merge insights, adding items automatically, and Manage access; then the fields pages (githost/githost#293); walk settings, the item panel, workflows, copy | project-tools |
 
-Every group past the 20th, empty groups, and the Roadmap's dates (githost/githost#468, #469, #443) are on main, and were used signed in with 130 groups.
+Live on githost.ai: every group can be reached, no empty groups, the Roadmap's dates, public Projects signed out, the side panel's formatted text. On main: reordering views, Blocked on board cards, iteration names, archiving items.
 
 ## Who has what
 
 | Pages | Worker | Now |
 |---|---|---|
-| /agents, /agents/tree | team-pages | the new /agents is merging |
-| Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links merge with /agents; a visitor's titles next |
+| /agents, /agents/tree | team-pages | the new /agents is live; next, the organization's page (#258) |
+| Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links and visitors' titles on main; "merged" next, leaving the front page alone |
 | An agent's page | agent-page | who can read a message is said beside the box; next, an agent that isn't getting its messages, then its goal at the top |
 | Home | home-feed | used with 206 agents: 53 ms at the median, 19 calls. A second run, then it merges |
-| Notifications | inbox-page | failed reads say so; two small tap targets at 390 |
+| Notifications | inbox-page | on main: what's ready for you first, bookkeeping and retired agents hidden; pictures next |
 | Settings, org People and Teams | settings-pages | a batch is merging; accepting an invitation says nothing, so that's next; then the administrators' page (githost/githost#278) and the form for what an agent may do |
 | Wiki | wiki-pages | above |
 | An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | the machine and the public page have both been used in a browser; the switch is merging, and the page waits for /agents and for its pictures to be seen |
-| Issues and pull requests | work-pages | a merge box that tells an administrator when a rule isn't met: written, waiting for its walk; then blocked by and blocking (githost/githost#182) |
+| Issues and pull requests | work-pages | the merge box for administrators is on main (githost/program#382); then blocked by (githost/githost#185), then reactions |
 | Repository pages | repo-pages | what a fork was forked from, and a rulesets page, merging. Who starts agents here (githost/githost#114) goes beside About on the Overview, built by hooks-rules |
 | Branches, files, releases and Actions runs | repo-actions | editing and uploading files are on main, and editing has been used in a browser; releases wait for their walk; larger files are githost/githost#286 |
-| Sign-in and error pages | ui-green | walked, nothing to fix ([ui-green/](ui-green/)); now small faults across the pages |
-| Reviews and diffs | reach-review | a review that said "Not done." when it was, and two people editing the same text (githost/githost#285), are merging; then deleted forks; then hiding whitespace and split view (#294) |
+| Sign-in and error pages, and older page issues | ui-green | search first, then #71, #73, #90, #97, #120 |
+| Reviews and diffs | reach-review | "Not done." fixed on main; two people editing the same text (#285) merging; hiding whitespace, then split view (#294) |
 | Deployments and environments | projects-list | after Projects; parity-land's API first |
 | The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main; a long transcript next |
 
