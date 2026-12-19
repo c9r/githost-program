@@ -26,7 +26,7 @@
 //   will push, and pushes. Types are a whole-program check: two changes that touch no file in common can still
 //   break them together (a message type one adds, a dispatch the other makes exhaustive), so every move that
 //   changed code is checked, however many came before. Main moving faster than that check means trying again
-//   (up to TRIES), never pushing unchecked. What the types can't see two changes break together is found by the
+//   (for up to CATCHING_UP_MS), never pushing unchecked. What the types can't see two changes break together is found by the
 //   check of each push to main and by main's full run.
 // - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
 //   it, with the same --tests or `--tests none`, and it goes on from there.
@@ -39,8 +39,12 @@ import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, 
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-/** How often this merges main and pushes again before it gives up. */
-const TRIES = 8;
+/**
+ * How long this keeps merging main and pushing again before it gives up. A time, not a count: each look at the types
+ * takes about a minute, and with main this busy a count of 8 ran out on changes nobody else touched (own-runner,
+ * runner-download); a look that fast just tries again.
+ */
+const CATCHING_UP_MS = 60 * 60_000;
 /** How long one check may run before it's taken as hung: well past the slowest, so only a hang reaches it. */
 const CEILING_MS = 30 * 60_000;
 /** This run's logs, a folder of its own: kept when it stops, to be read; removed when it lands; swept after a day. */
@@ -504,7 +508,10 @@ if (before === undefined) {
   if (newest !== before.main) await catchUp(before.main);
 }
 
-for (let i = 1; i <= TRIES; i++) {
+const catchingUntil = Date.now() + CATCHING_UP_MS;
+let tries = 0;
+while (Date.now() < catchingUntil) {
+  tries++;
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
   const was = main;
@@ -531,4 +538,4 @@ for (let i = 1; i <= TRIES; i++) {
   }
   await catchUp(was);
 }
-stop(`Main moved through ${String(TRIES)} tries. Run this again.`);
+stop(`Main moved through ${String(tries)} tries in an hour. Run this again.`);
