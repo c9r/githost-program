@@ -181,6 +181,34 @@ Step 3, the floor, removes most reads. Every action above pays 610–690 rows pe
 invocation, and rate/charge plus reach checks put about 1,250 rows under even the cheapest call. Writes belong to
 steps 4 (events and delivery) and 5 (an agent's life).
 
+## What an audited act writes, and who reads it (2026-12-18)
+
+Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
+migrations, main e203fee141). `setAlarm` isn't included. goal.test.ts's 12 is an act made while the last delivery is
+still queued; with none queued it's 13, and 15 the first time an actor's name is noted.
+
+| Where | Rows written | What they are | Read by |
+|---|--:|---|---|
+| Account, the act in force (`audit_act`) | 2 | put in, taken out | the triggers that write entries |
+| Account, the entry (`audit_log`) | 6 | the row, AUTOINCREMENT's counter, the unique pair, three indexes (`who`, `on`, `act`) | only the sender, once, by `seq` |
+| Account, the copy to send (`audit_out`) | 2 | the row, its key's index | the sender |
+| Account, the queue | 3 (2 if one's queued) | the message, its index, the counter | the alarm |
+| Account, sending it | 3 | claim, outbox row out, message out | |
+| Tenant, the copy kept | 6 | as the entry | the organization's Audit log page and REST route (by `seq`), an agent's timeline (by `on`), the repeat check (the unique pair) |
+| **Whole** | **22** | | |
+
+- No query on main uses `audit_log_who` or `audit_log_act`. Two one-time migrations (reach 0019, 0020) filtered on
+  `who`. `audit_log_on` is used at the Tenant (timeline) and in an object's keys (`lastEnded`), not at an Account.
+- A goal act's entry says only its version and state. Who, when, the words and why are in `GoalAct`.
+
+**A smaller shape.** Each step stands alone:
+1. Drop `audit_log_who` and `audit_log_act` everywhere, and `audit_log_on` at the Account. `DROP INDEX` only, no entry
+   touched. Account 13 → 10 (measured), Tenant 6 → 4 (by subtraction): 22 → 17.
+2. Rebuild the tables: no AUTOINCREMENT (nothing is ever deleted from the log, so a `seq` can't come back), the unique
+   pair only where `origin` is set, the outbox `WITHOUT ROWID`. Account 10 → 7, Tenant 4 → 3: 17 → 13, from each table
+   measured alone. It copies the stored log, whose triggers refuse changes, so it needs a trial on a copy.
+3. The coalesced queue (floor-queue) takes one more row from the Account's write: 7 → 6.
+
 ## Not measured yet
 - How often the plugin reports usage (per turn: turns per hour isn't in the record), and how often a transcript is
   appended. Both are assumed above.
