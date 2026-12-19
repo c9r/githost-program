@@ -613,3 +613,10 @@ would settle it. Earlier tries, before `fix/job-mention-wakes`, dropped every id
   delivery took it (fix/wake-one-asleep-before-it-listened): the upsert, with a new row's last listen 0 so what
   already waited counts. A real session reaches this when it ends before its first take succeeds. The try keeps its
   own take either way.
+
+**The try with the take (2026-12-19, feat/mod-mentions merged with main).** The agent took once (200) and was put to
+sleep; at once it was woken (`woke`, a runner job of kind `wake`) for the start's lines it had taken but never acked.
+After the mod's mention the Inbox asked auth to cover it (`cover` → `letIn: true`, only mods having asked) and judged a
+wake, which auth skipped as `running`: the try's runner had acked the earlier wake job, so the session was running.
+The whole path works. For a clean "woke for the mention", the try now has a woken session take, ack what waits and sleep
+again before the mention.
