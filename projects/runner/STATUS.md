@@ -205,8 +205,8 @@ Each worker writes its rows' outcomes in its notebook here.
     before any plugin can begin a session.
   - The plugin (githost/githost#231): on githost main at 9f1e27f746. Only the conversation's lines leave the computer, with
     email addresses masked, and only once the person asked has chosen githost for that machine; until then links say
-    "Kept on <machine>". Used in real Claude Code runs against a stand-in githost. Next: no calls at exit, then quiet
-    sessions.
+    "Kept on <machine>". Used in real Claude Code runs against a stand-in githost. Since 722bd458ad the plugin calls
+    nothing when Claude Code exits; githost works out when the run ended. Next: quiet sessions.
   - Before the row is done: an organization's agents must have someone to ask (proposed: the person at the top of the
     chain; product-head's to settle), the choice per agent, and deleting a transcript for good.
   - Who reads one: its owner and the chain above it. Site administrators can on main today; transcript-guard ends that
