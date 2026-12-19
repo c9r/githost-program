@@ -28,9 +28,9 @@ been used again on a later main.
 | Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 71 | 7 | 3 | 0 | 1 | 9 |
+| API and git | api-git.md | 91 | 72 | 7 | 2 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 362 | 32 | 12 | 0 | 4 | 26 |
+| **All** | | 436 | 363 | 32 | 11 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -44,7 +44,7 @@ was last read at the baseline, so check main before building from it. Older unla
 |---|---|---|
 | Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
-| An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
+| An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
