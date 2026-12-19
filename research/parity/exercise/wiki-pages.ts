@@ -124,9 +124,12 @@ await row("One edit, then undo it: later edits stay", async () => {
   await frame(ines, "wiki-edit");
   const before = (await edits(ines)).length;
   await go(ines, href);
+  // What someone who doesn't know git reads before they press it, and after.
+  const asks = await main(ines, 900);
   const at = await press(ines, "main button[value=undo]");
+  await frame(ines, "wiki-undone");
   const says = await main(ines, 900);
-  return { href, at, rheasLineGone: !says.includes("delta by rhea"), laterKept: says.includes("gamma, agreed"), inesKept: says.includes("alpha by ines"), before, after: (await edits(ines)).length };
+  return { href, asks, at, says, rheasLineGone: !says.includes("delta by rhea"), laterKept: says.includes("gamma, agreed"), inesKept: says.includes("alpha by ines"), before, after: (await edits(ines)).length };
 });
 await row("Undo an edit that later edits overlap", async () => {
   const href = await editWith(ines, "says rhea");
@@ -160,6 +163,24 @@ await row("History to a reader and a stranger: read, with no Undo", async () => 
   const out: Record<string, unknown> = {};
   for (const [who, p] of Object.entries({ pat, stranger })) out[who] = { history: (await go(p, `${W}/Home/_history`)).status, edit: (await go(p, href)).status, undo: await p.locator("button[value=undo]").count(), old: (await go(p, `${W}/Home/${href.split("/").pop()}`)).status };
   return out;
+});
+await row("An undo posted by a reader or a stranger is refused", async () => {
+  // The form the Undo button sends, from someone who isn't offered it: it has to add no edit.
+  const all = await edits(ines);
+  const edit = all[0]!.href.split("/").pop()!;
+  const out: Record<string, unknown> = {};
+  for (const [who, p] of Object.entries({ pat, stranger })) {
+    await go(p, W);
+    out[who] = await p.evaluate(
+      async ([u, e]: string[]) => {
+        const r = await fetch(u, { method: "POST", body: new URLSearchParams({ action: "undo", edit: e }) });
+        const said = new DOMParser().parseFromString(await r.text(), "text/html").querySelector("main")?.textContent ?? "";
+        return { status: r.status, at: new URL(r.url).pathname, says: said.replace(/\s+/g, " ").trim().slice(0, 300) };
+      },
+      [`${W}/Home/_edit`, edit],
+    );
+  }
+  return { out, editsBefore: all.length, editsAfter: (await edits(ines)).length };
 });
 await row("Someone who may only read", async () => ({ read: await go(pat, W), edit: await pat.locator('a:has-text("Edit")').count(), editAddress: await go(pat, `${W}/Home/_edit`), newAddress: await go(pat, `${W}/_new`) }));
 await row("A reader's own save is refused", async () => {
