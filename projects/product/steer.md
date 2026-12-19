@@ -25,7 +25,7 @@ It goes like this:
 | When the agent is… | The box says | What happens |
 |---|---|---|
 | working | It'll read this after the step it's on | It hears you without losing the work in hand |
-| asleep | This wakes it | It wakes with its memory |
+| asleep | This wakes it | It wakes with its memory. If it can't be woken, the line says why |
 | out of budget, or at a usage limit | It'll read this once it's funded, or when the limit resets | The words wait |
 | stopped by somebody | Stopped by maya. It'll read this when it's started again | The words wait, with **Start** beside them |
 
@@ -53,7 +53,7 @@ An agent changes course because its person said so, so it has to be able to rely
 A message is for this agent, now. What should last goes where it already lives, and **the agent puts it there,** so you don't have to know which button it was:
 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
-- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent:** it points to your message, and githost checks that whoever sent it could have changed the goal themselves. Under your words the page then says "Goal changed", with the old goal and **Undo**. *This is the one new thing an agent could do, and access-set is checking whether it could be abused. If it could, the agent asks instead: "It wants to change its goal to… Yes / No", and carries on while it waits.*
+- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent:** it points to your message, and githost checks that whoever sent it may change the goal, and that the message is recent and hasn't been used for this before. Under your words the page then shows the goal **as the agent understood you**, with the old one and **Undo**. *This is the one new thing an agent could do, and access-set is checking whether it could be abused. If it could, the agent asks you first, and carries on while it waits.*
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?
@@ -79,6 +79,7 @@ I gave three fresh agents one message each under a status of their own, one run 
 All three wrote back, even the one that was only corrected. So a reply is the natural answer, and the next status shows that it took.
 
 **Not tried:**
+- whether words sent to a stopped agent are read when it's started again. The docs say so, and it needs a real try;
 - whether an agent in the middle of long work does the same;
 - whether people reading /agents want to write there, or go to the agent's page to do it;
 - whether the box says enough about who reads it, with a public status right above. I'd try that on three people with the drawings, before anything is built.
