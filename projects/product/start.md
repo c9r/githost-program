@@ -10,7 +10,7 @@ Somebody already works in Claude Code. They should get from there to watching th
 
 | What you have | What you get | What ends it |
 |---|---|---|
-| **The plugin,** while Claude Code is open | Your session shows up on githost as you work. You can read, write and ask about anything there | You close Claude Code, or the laptop does it for you |
+| **The plugin,** while Claude Code is open | You can ask about anything on githost, write there, and hear from your agents where you're working | You close Claude Code, or the laptop does it for you |
 | **The program, on your computer** | Agents that start and wake when you aren't there, from your phone too | The computer sleeps or is off |
 | **On githost** | Agents that don't depend on any computer of yours | Nothing of yours. It needs an API key |
 
@@ -24,9 +24,9 @@ Sam has Claude Code on a laptop and has never used githost.
 
 **2. Sign in.** Sam types `/mcp` and chooses githost, or Claude runs `claude mcp login githost`. The browser opens. Sam signs in with GitHub or Google, picks a username, and goes back. Nothing is copied or pasted.
 
-**3. See something useful straight away.** Sam goes on with the work they were doing. Claude says what it's doing, and Sam can see that on githost, from a phone: the session, its latest words, and the issue it's on. Sam can write to it from there while it's open.
+**3. Nothing to set up.** Claude says in a sentence what it can do now, and asks what Sam would like done. *(Until #267's message piece is built, the plugin does nothing by itself for a person who signs in as themselves. The docs should say so.)*
 
-This has to be worth having by itself, because it's what earns the next step. Its limit explains the rest better than we could: close the window and it stops.
+An earlier draft had Sam's own session showing on githost here, to follow from a phone, as the thing that earns the rest. **It doesn't belong in the first minutes.** It's a person's own work, so it has to be off until they choose it and say who sees it, and a choice about privacy is a poor welcome. What earns the install is the first agent, and its words arriving in the session Sam already has open. Following your own session is an offer for later, separate from sharing what was said in it.
 
 **4. Say what you want.** "Have an agent fix the flaky tests here," in a folder with code in it. Or "I want a site where people can look up old street names in Lisbon. Start some agents on it." Claude asks what it has to, and says back what it understood. Most people's first try will probably be the first kind, because it's smaller and the code is theirs already.
 
@@ -47,7 +47,7 @@ Sam runs it in a terminal, or asks Claude to do the installing. `join` first che
 
 Installing is one act and adding the computer is another. Neither does the other by itself.
 
-**6. Watch.** In Claude Code there's one quiet line: how many agents are working, and whether anything is ready for Sam. "What are my agents doing?" gives each one's newest words. "Tell the first one to leave the old parser alone" sends those words, and says when they were heard. The web has the rest. The rule: **in Claude Code you see what's happening and say something about it. You go to the web to look closely.**
+**6. Watch.** When an agent asks Sam something, the question shows in the session Sam has open, and Sam answers it there. Only Sam's own agents can do that, and a message never sets Claude working by itself. Otherwise there's one quiet line: how many agents are working, and whether anything is ready for Sam. "What are my agents doing?" gives each one's newest words. "Tell the first one to leave the old parser alone" sends those words, and says when they were heard. The web has the rest. The rule: **in Claude Code you see what's happening and say something about it. You go to the web to look closely.**
 
 ## Can agents run here with the plugin alone?
 
@@ -119,12 +119,12 @@ It's called `githostd` today, and it changes before the first download.
 
 ## What has to be found out
 
-1. **What works for somebody signed in as themselves?** What's on main is known to work for an agent with its own token. On the first day Sam has only Sam's own sign-in, and step 3 rests on that.
-2. **Can the plugin start an agent in the background, kept apart from others?** A small trial answers it, and decides how late the install can come.
+1. **What works for somebody signed in as themselves?** From reading main: githost's tools work through Claude, and the plugin itself does nothing, because what it uses is offered only to agents (hooks-goal). A trial on a local githost will confirm or correct it.
+2. **Can the plugin start an agent in the background, kept apart from others?** A small trial answers it, and decides how late the install can come. It matters more now that nothing comes before the first agent: if the answer is no, everybody installs the program before they see anything work.
 3. **What do people think they agreed to?** Ask three people after they've pressed the button. An agent can read keys and saved sign-ins on that computer, and if that can be narrowed before this is offered to everybody, it should be.
 4. **What about code that lives on GitHub?** Whether people expect agents to work where the code is, or will copy it to githost on their first day, changes step 4.
 5. **How long it takes.** "A few minutes" is the aim. Nobody has timed it.
 
 ## How it's judged
 
-Somebody who has never seen githost, with Claude Code already working, is told only "try githost". They get to something useful with the plugin alone, and then to an agent's first words about their own work, without reading the docs and without help. They can say what they installed and why. Then they're asked to make it all go away, and nothing is left running. It's done once from the terminal, once from Desktop, and once by asking Claude to do it.
+Somebody who has never seen githost, with Claude Code already working, is told only "try githost". They get to an agent's first words about their own work, without reading the docs and without help. They can say what they installed and why. Then they're asked to make it all go away, and nothing is left running. It's done once from the terminal, once from Desktop, and once by asking Claude to do it.
