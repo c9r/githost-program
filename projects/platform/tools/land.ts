@@ -173,6 +173,24 @@ function orphaned(): void {
 setInterval(orphaned, 5000).unref();
 
 /** Run one check with its output in a log; say how it went, and how long it took. */
+/** How often a running check looks at main for a commit this change can't merge with. */
+const WATCH_MS = 2 * 60_000;
+/**
+ * The files where main, as it is now, conflicts with this change (the parity record's aside, which a merge settles):
+ * empty where it merges, or hasn't moved. Read with merge-tree, so nothing here changes.
+ */
+function clashes(): { at: string; files: string[] } {
+  const ahead = `${MAIN}-ahead`;
+  if (!git("fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", `+refs/heads/main:${ahead}`).ok) return { at: "", files: [] };
+  const at = git("rev-parse", ahead).out;
+  if (at === main) return { at, files: [] };
+  const r = git("merge-tree", "--write-tree", "--name-only", "HEAD", ahead);
+  if (r.ok) return { at, files: [] };
+  const files = (r.out.split("\n\n")[0] ?? "").split("\n").slice(1).filter((f) => f !== "" && !f.startsWith("tests/parity/"));
+  return { at, files: [...new Set(files)] };
+}
+process.on("exit", () => git("update-ref", "-d", `${MAIN}-ahead`));
+
 async function check(
   name: string,
   cmd: string,
@@ -185,6 +203,15 @@ async function check(
   const fd = openSync(log, "w");
   const began = Date.now();
   let hung = false;
+  // A check that would pass on a merge main has since made impossible is time spent for nothing (own-runner's
+  // computer-conditions: 13 minutes on GitHub, then the conflict): look now and then, and stop at once.
+  let clash: { at: string; files: string[] } | undefined;
+  const watch = setInterval(() => {
+    const c = clashes();
+    if (c.files.length === 0) return;
+    clash = c;
+    end("SIGKILL");
+  }, WATCH_MS);
   const status = await new Promise<number>((done) => {
     const child = spawn(cmd, args, { stdio: ["ignore", fd, fd], env: { ...process.env, ...env }, detached: true });
     running = child;
@@ -202,7 +229,12 @@ async function check(
     child.on("exit", (c) => over(c ?? 1));
     child.on("error", () => over(127));
   });
+  clearInterval(watch);
   closeSync(fd);
+  if (clash !== undefined)
+    stop(
+      `Main moved to ${clash.at.slice(0, 9)} while ${name} ran, and conflicts with your change; it was stopped. Merge origin/main yourself, then run this again:\n  ${clash.files.join("\n  ")}`,
+    );
   const took = `${String(Math.round((Date.now() - began) / 1000))} s`;
   if (hung) {
     console.log(`HUNG ${name}  ${log}\n     ended after ${took}: that says nothing about your change yet; run this again`);
