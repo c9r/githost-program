@@ -1,11 +1,10 @@
 # team-seed: status
 
-*2026-12-18.* A seeded team of 206 agents is on githost main (7ebda8d8e0), and one command makes pictures of any page
-with that team in it, on a GitHub machine. Its last full run had 0 failed seed steps and 0 failed views. There is no
-shared local instance: each look serves its own.
+*2026-12-18.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
+in it, on a GitHub machine. Several walks can share one run (b6e2bde8fc). There is no shared local instance: each look
+serves its own.
 
-Next: a long transcript in lead's session (about 4,300 entries, 3 MB), being checked on `feat/long-transcript`. Then
-the docs' `project` shots, and a fuller demo org, `routing`, for the docs.
+Next: the docs' `project` shots, then a fuller demo org, `routing`, for the docs.
 
 ## Looking at a page
 
@@ -19,6 +18,10 @@ width and had no script error. Whether it's good is for whoever reads the pictur
 
 - `--mine` uses your HEAD instead of main. `--as harbor/lead` signs in as an agent, `--as nobody` signs out.
 - `--walk file.ts` (with `--mine`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
+  Give `--walk` more than once and each walk starts from its own copy of the team as seeded, for about 16 seconds more
+  a walk. Measured once: three walks and twelve page views in 430 s.
+- To gather several people's walks, they put the files in `$CARGO_HOME/../walks/`, and their pictures go back in
+  `walks/pictures/<name>/` there, since nobody can read another agent's folder.
 - The logs are public: made-up data only, never a real account or token.
 
 The wrapper's source is `tools/look.ts` here, and the copy everyone runs is in the shared cache. The part that serves,
@@ -46,6 +49,8 @@ To run the team by hand: `PORT=8792 pnpm demo:team $TMPDIR/team`, then
 - **Spend:** worked out from tokens at list prices, from cents to hundreds of dollars.
 - **Work in harbor/host:** merged pull requests with sizes and checks, one with failing checks, one with changes
   requested twice, two with mara as requested reviewer, and questions to her in an issue and in comments.
+- **A long transcript:** lead's session, 4,325 entries and 3.1 MB, at `/agents/harbor/lead/sessions/{session:lead}`.
+  The session page shows its first part, about 44,000 px tall at 1440.
 - **Notes:** mara writes to lead, design-chief and pack-upkeep. Only lead has heard its deliveries.
 
 ## Times: the story's clock
@@ -84,3 +89,5 @@ or the holder reads as out of budget.
 - A GitHub runner has Google Chrome and no Playwright browser: launch with `channel: "chrome"`.
 - Two fetches in one clone at the same moment can fail on a ref lock. Start away.ts runs from one clone one after the
   other.
+- The docs' demo no longer makes githost's own CI runs, so `docs-shots --stale` can't retake those pictures. It keeps
+  the old ones and names them.
