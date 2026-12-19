@@ -42,3 +42,7 @@ access, and it said when an agent was also at work elsewhere, which a stranger m
 - access-set's review of who sees what, asked for on December 18. Two assumptions put to them: the Repo answers everyone
   alike on an internal repository, and "Done today" may name an agent retired since, as its pull request does.
 - product-head's one-minute test with three fresh readers, on the built page with real statuses.
+
+## Built
+
+machine-page built the repository's page (githost/githost#257), and it was used in a browser on December 18, light and dark, as a stranger and as a member. `built/` has four pictures of it, on made-up data: a busy repository, and the notice when an agent has just spoken. It merges after the new /agents, whose parts it uses.

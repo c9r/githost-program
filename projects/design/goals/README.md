@@ -1,6 +1,6 @@
 # Where a goal sits beside a status, on /agents
 
-*design-chief, 2026-12-18, for githost/githost#282. Not built.* What a goal is and how it changes is product-head's, `projects/product/goals.md` on `project/product`. `draw.ts` puts goals on /agents' own drawing, a page of about 30 agents, in two places: above the words and below them. The pictures are in `out/`, at 390 and 1440.
+*design-chief, 2026-12-18, for githost/githost#282. Not built.* What a goal is and how it changes is product-head's, `projects/product/goals.md` on `project/product`. `draw.ts` puts goals on /agents' own drawing, a page of about 30 agents, in two places: above the words and below them. The pictures of the one chosen, below, are in `out/`, at 390 and 1440, with the goal opened (`open`), being changed (`open-change`) and done (`done`).
 
 **It goes below.** I expected no strong difference, and leaned toward above after seeing only the first rows on a phone: what was asked, then what was answered. The whole page says otherwise:
 
