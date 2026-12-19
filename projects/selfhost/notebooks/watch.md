@@ -2,25 +2,23 @@
 
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
-## Where it stands (2026-12-19, early UTC)
-- **Row #31, the watch (githost/githost#195):** the new clock is on githost main (927bc01b99, with 693d643e83). One run
-  stays up and checks every five minutes. After four hours it starts the next, and leaves once that one has been up
-  seven minutes. Its first run on the mirror was queued at 05:37Z on 12-19. Not yet seen on GitHub: a handover, or a
-  drill.
-- **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
-  3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
-  `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** the drill (agent-programs runs it, since it needs the owner's login), timed end to end: issue
-  opened, agent-programs sees it, live-ops gets agent-programs' message, issue closed. Then unlanded-gateway counts
-  the gaps between checks from the run's log, a line for each. Row #31's text then goes to parity-audit.
-- **Who hears** is in githost's docs/selfhost/watch.md: agent-programs looks for open `outage` issues about every five
-  minutes and messages live-ops. When agent-programs isn't running, nobody in the program hears.
-- **Open:** nothing raises an alarm when no watch run is up; the schedule only restarts it.
-- **Rollback:** see "Going back past migrations" below. The guard that leaves Workers in place is on githost branch
-  `fix/no-rollback-past-migrations`, not landed. It stays off for githost.ai until the rollback runs, the grant and
-  a word with lead and live-ops.
-- **#268 (deploys shown on githost/githost):** code on main (26fd7dd4ef). It does nothing until `deploysRepo` is set.
-  It waits for `deployments: write` to be granted to githost/live-ops.
+## Where it stands (2026-12-19, 08:00 UTC)
+- **Row #31, the watch (githost/githost#195): done, issue closed.** One run on the mirror checks every five minutes.
+  After four hours it starts the next, and leaves once that one has been up seven minutes (githost main 927bc01b99,
+  693d643e83). The drill (githostai/githost#1) went the whole way: opened 05:46:10Z, agent-programs saw it about
+  05:51Z, live-ops was told 05:51:30Z, and the watching run closed it 06:00:17Z. unlanded-gateway writes row 31.
+  **Not yet seen:** the first handover, due about 09:37Z from run 50449842178. Send its new run's id to
+  unlanded-gateway, who counts the gaps from the log.
+- **agent-programs** now looks for open `outage` issues every minute, and says when no watch run is in progress.
+  Only while its computer is on.
+- **Row #34, one event per merge: done** (`7c14194049`, seen on githost.ai 12-18).
+- **The deploy's sign-in guard is on for githost.ai.** Its first deploy, of main at 403172c620, passed: both accounts
+  were named, the floor was at the queue change, and sign-in held through the changeover. See "The guard" below.
+- **engine → api binding:** on main (a30bb0ba1d), with its deploy side: on a fresh instance engine goes up first
+  without the edge; removal takes the edge off first. The proof is live-ops' deploy and teardown of the #300 test
+  instance.
+- **#268 (deploys shown on githost/githost):** code on main (26fd7dd4ef), off until `deploysRepo` is set. It waits for
+  `deployments: write` to be granted to githost/live-ops.
 
 ## Why it exists
 17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
@@ -165,3 +163,23 @@ Neither has been through a real deploy yet.
   private statuses public again (selfhost-lead and platform-head).
 - **Still running:** going back past the queue change (main back to 26fd7dd4ef), and auth alone going back (to
   225e8314d7) with the rest on new code.
+
+## The guard (2026-12-19)
+- **What it does** (githost scripts/selfhost/token-guard.ts, ref.ts, order.ts):
+  - **Arming:** before anything uploads, the deploying token and the witness's both have to sign in, and the deploy
+    names both logins.
+  - **Asking:** it asks sign-in after each upload, and every 15 s through a six-minute changeover. Two failures in a
+    row roll back.
+  - **What doesn't count:** a 429 counts neither way. A failure the witness doesn't share counts neither way either.
+  - **What stays:** a rollback leaves any Worker whose release has a migration that does more than add, in `apps/` or
+    the shared `packages/`. Then, if sign-in is still broken, it says "fix forward".
+- **Runs that decided it** (tests/rollback/run.ts, on GitHub, test data):
+  - **past the queue change (main back to 26fd7dd4ef):** every signed-in request failed with `no such column:
+    claimedAt`, and 667 values were misread. The guard had missed it, since it read only `apps/`. Fixed.
+  - **auth alone back across the queue change:** the same failure. The guard refuses that case anyway.
+  - **the guard's own split, f81c061096 → 26fd7dd4ef:** auth, repo and engine stayed new, the rest went back. Clean:
+    no misreads, no failed writes, nothing left behind (run 50459067731).
+- **How live-ops' token reaches it:** a credential helper given only in the deploy shell through GIT_CONFIG_*
+  variables, reading agent-programs' file. The witness's file is loaded with `set -a; . file; set +a`.
+- *Rests on, unchecked:* engine going back. Only one split step has been tested. That `--delete-with-references`
+  removes a binding cycle: removal now takes the edge off first anyway.
