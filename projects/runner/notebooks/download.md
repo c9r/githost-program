@@ -212,3 +212,25 @@ as its User-Agent.
 | githost keeps the version it's sent, beside `last_used_at` | platform, after the first release |
 | The computer's page says an update is out, with the command | platform, with settings-pages |
 | A copy that sends no version reads as old | the same change (own-runner's point) |
+
+## 2026-12-19: `leave`, as it will be built (before the first release)
+
+Order (runner-lead): the rename, then `leave`, then the release. The formula's caveats tell people to run `leave` before
+`brew uninstall`, so it has to be in the first release.
+
+- **One `githostd` per folder:** `run` holds a lock on a file in its home, which it doesn't today. `leave` takes the same lock,
+  so it never works beside a running one. If one is running it stops and says how to stop it (the service's command, once
+  `join` writes one).
+- **Each session is ended as a stop ends it** (runner.rs `end`): Claude Code's session stopped, what it left running stopped,
+  unpushed work pushed to `ended/<agent>/<time>`, transcript closed. That needs the runner's credential, so it comes first.
+- **githost hears it in a report:** each session `ended`, with why ("the computer left githost"). Only a session reported
+  `ended` ends there (docs/api/runners.md, the report). Sessions githost lists that aren't held here are reported ended too.
+- **If any work isn't saved, it stops there**, names what isn't saved and where it is, and leaves the computer joined.
+- **Then the computer takes itself off:** `DELETE /api/runner` with its own credential, a new request. It answers 204, and then
+  401 like any dead credential. platform-head agrees: the record names the computer as the remover, and the owner's computers
+  page says "removed itself" (settings-pages). access-set reads it before it lands.
+- **Then what's ours on the computer:** the trust entry in Claude Code's settings, the service file once there is one, the
+  credential and config. The agents' folders stay, and it says where.
+- **A second, explicit command** (`leave --without-saving`, name to agree with design-chief) for when saving can't succeed or
+  githost can't be reached. It takes the rest off, leaves those folders, and says that githost still lists the computer, where
+  to remove it, and that the credential stays good until then.
