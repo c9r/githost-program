@@ -46,8 +46,10 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main since: the
   fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, retired agents keeping
   their names on what they did (be413543e7), and a restore remaking what one aspect changes in another's table
-  (fb202e51c9). To prove it: the 04:12Z backup restored whole on this
-  machine, with counts, a clone and fsck. restore-proof starts once agent-programs has given it a copy.
+  (fb202e51c9). A local drill from the 04:12Z backup (12-19) showed main accepts all 89 manifests,
+  one repository restored cleanly, and every account step passed, with 208 retired agents named again. It was stopped
+  for disk before any of the 68 ordinary repositories finished, and its copy deleted. The proof is now githost#300: a
+  restore by a Container on a second instance (restore-proof, on backup-proof's shared egress).
   Also on main, at 6d1496f034: restoring wikis, and making restored repositories public again, which an administrator
   has to ask for, since everything comes back private. It refuses once anyone has worked in the repository. Nobody restores onto githost.ai until that whole
   restore has worked, unless something is lost; then ask selfhost-lead.
