@@ -100,14 +100,66 @@ await row("Two people edit the same line", async () => {
   const then = await press(ines, SAVE);
   return { at, notice, rheasStandsMeanwhile: before, then, now: (await main(ines, 900)).includes("gamma, agreed") };
 });
-await row("History", async () => {
+/** Home's edits as its history lists them, newest first: each one's words and address. */
+const edits = async (p: any): Promise<{ says: string; href: string }[]> => {
+  await go(p, `${W}/Home/_history`);
+  return p.$$eval("a.wk-msg", (l: Element[]) => l.map((e) => ({ says: (e as HTMLElement).innerText.trim(), href: e.getAttribute("href")! })));
+};
+/** The edit whose change holds `words`, the newest of them. */
+async function editWith(p: any, words: string): Promise<string | undefined> {
+  for (const e of await edits(p)) {
+    await go(p, e.href);
+    if ((await main(p, 4000)).includes(words)) return e.href;
+  }
+}
+await row("A page's history, opened from the page", async () => {
   await go(ines, W);
   const at = await press(ines, '.wk-by a:has-text("History")');
+  await frame(ines, "wiki-history");
+  return { at, edits: await edits(ines), says: await main(ines, 700) };
+});
+await row("One edit, then undo it: later edits stay", async () => {
+  const href = await editWith(ines, "delta by rhea");
+  if (href === undefined) return "rhea's edit isn't in the history";
+  await frame(ines, "wiki-edit");
+  const before = (await edits(ines)).length;
+  await go(ines, href);
+  const at = await press(ines, "main button[value=undo]");
+  const says = await main(ines, 900);
+  return { href, at, rheasLineGone: !says.includes("delta by rhea"), laterKept: says.includes("gamma, agreed"), inesKept: says.includes("alpha by ines"), before, after: (await edits(ines)).length };
+});
+await row("Undo an edit that later edits overlap", async () => {
+  const href = await editWith(ines, "says rhea");
+  if (href === undefined) return "that edit isn't in the history";
+  await go(ines, href);
+  const at = await press(ines, "main button[value=undo]");
+  const stopped = await ines.locator(".wk-moved").count();
   const says = await main(ines, 700);
-  // GitHub's own addresses for a wiki's history and lists.
-  const github: Record<string, unknown> = {};
-  for (const path of ["Home/_history", "_pages", "_compare"]) github[path] = (await go(ines, `${W}/${path}`)).status;
-  return { at, says, github };
+  await go(rhea, W);
+  return { at, stopped, says, stillAgreed: (await main(rhea, 900)).includes("gamma, agreed") };
+});
+await row("Compare two versions, read an old one, and go back to it", async () => {
+  const all = await edits(ines);
+  const sha = (h: string) => h.split("/").pop()!;
+  const oldest = sha(all.at(-1)!.href);
+  const newest = sha(all[0]!.href);
+  const compare = { ...(await go(ines, `${W}/Home/_compare/${oldest}...${newest}`)), says: await main(ines, 500) };
+  const old = { ...(await go(ines, `${W}/Home/${oldest}`)), says: await main(ines, 400) };
+  await press(ines, 'main a[href*="version="]');
+  const editing = (await ines.inputValue("#wk-body")).slice(0, 200);
+  const at = await press(ines, SAVE);
+  return { compare, old, editing, at, edits: [all.length, (await edits(ines)).length], says: await main(ines, 400) };
+});
+await row("Recent edits and all pages", async () => {
+  const out: Record<string, unknown> = {};
+  for (const path of ["_history", "_pages"]) out[path] = { ...(await go(ines, `${W}/${path}`)), says: await main(ines, 400) };
+  return out;
+});
+await row("History to a reader and a stranger: read, with no Undo", async () => {
+  const href = (await edits(ines))[0]!.href;
+  const out: Record<string, unknown> = {};
+  for (const [who, p] of Object.entries({ pat, stranger })) out[who] = { history: (await go(p, `${W}/Home/_history`)).status, edit: (await go(p, href)).status, undo: await p.locator("button[value=undo]").count(), old: (await go(p, `${W}/Home/${href.split("/").pop()}`)).status };
+  return out;
 });
 await row("Someone who may only read", async () => ({ read: await go(pat, W), edit: await pat.locator('a:has-text("Edit")').count(), editAddress: await go(pat, `${W}/Home/_edit`), newAddress: await go(pat, `${W}/_new`) }));
 await row("A reader's own save is refused", async () => {
@@ -121,15 +173,15 @@ await row("Signed out", async () => ({ read: await go(stranger, W), says: await 
 await row("At 390 wide", async () => {
   const phone = await as(seed.session, 390);
   const out: Record<string, unknown> = {};
-  for (const path of [W, `${W}/Home/_edit`]) {
+  for (const path of [W, `${W}/Home/_edit`, `${W}/Home/_history`]) {
     await go(phone, path);
     out[path] = { wider: await phone.evaluate(() => document.documentElement.scrollWidth - innerWidth) };
-    await frame(phone, `wiki-390-${path.endsWith("_edit") ? "edit" : "read"}`);
+    await frame(phone, `wiki-390-${path.split("_")[1] ?? "read"}`);
   }
   return out;
 });
 await row("Private: the wiki goes with the repository", async () => {
   await must("PATCH", V, { private: true });
-  return { stranger: (await go(stranger, W)).status, reader: (await go(pat, W)).status };
+  return { stranger: (await go(stranger, W)).status, history: (await go(stranger, `${W}/Home/_history`)).status, reader: (await go(pat, W)).status };
 });
 await browser.close();
