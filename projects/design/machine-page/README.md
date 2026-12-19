@@ -4,8 +4,15 @@
 
 ## Where it stands
 
-**Merged to githost main: the page at 3e70a2d37c, and what its pictures showed, with the file-digest check, at
-69c6dd13cb (December 18).** Not yet used on githost.ai: every walk ran against a stand-in for the Container.
+**Merged to githost main: the page at 3e70a2d37c, its fixes and the file-digest check at 69c6dd13cb, and the
+notice and Shell bar fixes at 7921889efb (December 18).** githost.ai runs 403172c620, which includes 69c6dd13cb, so
+the deployed agent image checks uploads; 7921889efb goes out in the next deploy.
+
+**Used on a test githost only.** Every walk ran signed in against a real githostd with a stand-in for the
+Container. Looking at a real agent's codespace on githost.ai means running a real agent there on the owner's
+Claude credential, which waits on the owner (as githost/githost#228 does). So it isn't looked at there yet, by
+decision. If that changes, the states to look at, each at 390 and 1440 in light and dark: waking, running (the
+folder), a file open, the Shell docked saying whom it acts as, a log followed, an upload refused as damaged.
 
 **What the last walk showed** (GitHub run 50451760305, 46 pictures; `shots/` holds twelve):
 - Every check passed but one: "it says it's waking while it waits". The stand-in woke within five seconds, before
@@ -19,10 +26,7 @@
 **Suites:** web tests and types on the merge. Clippy and githostd's tests passed on the digest commits (GitHub run
 50446153409) before they were put on current main; runner-lead agreed to the githostd part.
 
-**Next:**
-- live-ops builds the agent image with githostd from 69c6dd13cb or later. Until then githost.ai doesn't check uploads.
-- After a deploy, someone opens a real agent's codespace once on githost.ai, signed in, at 390 and 1440.
-- Then whats-new's entry and guide, and parity-audit's row with that SHA and those pictures.
+**Next:** whats-new's entry and guide (it says what was used on a test githost only); parity-audit has the row.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
