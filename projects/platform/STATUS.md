@@ -33,18 +33,33 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Next onto main
-- **The train** (`platform/train-1`, 369a0f8b7e): types, lint, format, and the auth, MCP, ci and sub-issues tests pass on
-  GitHub. It lands once its migration numbers are confirmed; api-green's three branches, the held-run notice and others
-  land behind it. Its `agent-ids-int` becomes directory 15 if the wiki takes 14 first.
-- **Wiki** (wiki-platform, then wiki-pages' two): used signed in; being fitted to main. Needs a new engine image.
-- **Update branch:** api-green's API with the train, then work-pages' button in the merge box.
+**The wiki's deploy comes first.** githost.ai takes the first commit of main that holds these three; everything else on
+main goes with it, and nothing else holds it. live-ops picks the commit and keeps the list (notebooks/live-ops.md).
+- **The wiki:** wiki-platform's `repository-wikis`, then wiki-pages' two. Its walk passes every step on a running githost.
+- **`fix/cancel-why-aspect`** (floor-schema): a run's cancel reason moves to an aspect of its own, and a restore reruns
+  aspects that only change another aspect's table.
+- **The front page's two fixes** (design-chief).
+
+Then, in this order:
+- **The rest of Projects** (`project-views-api`, projects-api and views-work): the deploy after.
+- **One-way storage changes**, once the commit is picked, so that deploy can still be rolled back: floor-queue's queue
+  change, then events-log's event log with webhooks.
+- **The train** (`platform/train-1`, 723748f4f3; floor-schema finishes and lands it): settings' audit log, agent ids and
+  the branches waiting behind it.
+- **Update branch:** api-green's API, then work-pages' button.
 - **Deployments:** parity-land has the API and migration, projects-list the pages, selfhost-lead the record of our own
   deploys. Branch: feat/deployments-whole-commit-id.
-- **Codespaces from GitHub's tools:** after a walk has started its first container (codespaces).
+- **Codespaces** (codespaces): an agent's start reading its repository's devcontainer.json has passed a walk with a real
+  container; the API follows.
+- **Home** (agents-routes): the agents' listing rows are on main (b98e6a1fc7); Home's own reads are next.
+- **An agent's life** (agent-life): retirement is on main (76dc447f08); the goal's record, then run transitions.
 - **A repository's Agents tab** is machine-page's and browser editing repo-actions', both design's.
 - **Old branches** (parity-audit's research/parity/unlanded/): each row worth landing is with the worker who owns its code.
 
-Walks and tests run on GitHub's machines with away.ts wherever the commit may be public; this machine is kept free.
+A migration that only changes another aspect's table gets an aspect of its own, starting at 1, listed after that aspect in
+`MIGRATIONS`, and makes no table itself: a restore reruns it after remaking the table.
+
+Walks and tests run on GitHub's machines with away.ts wherever the commit may be public.
 
 ## Where each step stands
 
