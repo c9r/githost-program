@@ -48,21 +48,22 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after runs-on.
-- **Reviewed and landing now, in this order.** None was on githost main at d8a93348e0. A passing GitHub run of clippy and
-  the Rust tests counts for a landing while nothing under `crates/` and no Cargo file has changed on main since; the
-  first Rust build on a Mac afterward checks the rest. None of these is in the deploy picked at 9065fe39f1.
-  - runner/model-choice-1: choosing a model and effort. Its walk passed.
+- **Reviewed and landing now, in this order.** None was on githost main at cd510deb43. For the Rust, a passing GitHub run
+  of clippy and the tests counts. When main's `crates/` has moved since, and someone has read that the two changes don't
+  meet, the crate that moved is checked again on the merged tree; when they do meet, the whole run is.
   - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main. It needs a
     new engine image. Its migration is an aspect of its own, `job-cause`: ci's next number may already be recorded on a
     live repository, which would then skip it. Free on main doesn't mean free on the live site; floor-schema knows which.
   - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
-    and reported waiting/<cause>. Its walk passed, with funding alone waking an agent the model gateway had refused, and a
-    limit whose reset had passed waking it a minute later. Its checks are running again on a newer main.
+    and reported waiting/<cause>. Its walk passed, with funding alone waking an agent the model gateway had refused. A
+    small branch follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
   - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
     by an agent in a container, can't end that agent's session; and an error names the right setting.
+  - runner/model-choice-1: choosing a model and effort. Main's new goal and stop code conflicts with it, so it's being
+    merged, checked and walked again.
   - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
     seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
-  - On their own: runner/own-transcripts-server-flat, the server half of own-machine transcripts, once its walk passes;
+  - On their own: runner/own-transcripts-server-flat, the server half of own-machine transcripts (its walk passed);
     feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
@@ -75,14 +76,23 @@ Each worker writes its rows' outcomes in its notebook here.
     online for good.
   - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
 - **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
-  - githostd-edge, after the renewal: a digest on files going to and from a codespace's page. The page sends and checks
-    one, but nothing between it and the machine passes it on, so a damaged upload is kept unnoticed today.
+  - machine-page has it (feat/machine-door-digest): a digest on files going to and from a codespace's page. The page
+    sends and checks one, but nothing between it and the machine passes it on, so a damaged upload is kept unnoticed today.
   - An agent under Remote Control isn't put to sleep for being idle: githost can't hear the Claude app, so nothing would
     start it again. It takes both githostd-edge-1, which obeys the timeout a job carries, and codespaces' rule, which
-    sends 0 for these agents, on a person's own computer too. Until both are on main they're still put to sleep.
+    sends 0 for these agents, on a person's own computer too. The two passed
+    together in real containers. Until both are on main they're still put to sleep. Then: an idle one answers from the
+    Claude app, tried with a real login.
+  - After the renewal (githostd-edge, agent-life): a session whose process dies says so on its agent's page, with a way to
+    start it. Under Remote Control githost wakes it once, if a crash can be told from a person ending it in the app.
   - own-runner: git in a sandboxed session on Linux reaches githostd's helper (proposal/runner-cloud/sandbox-helper).
-  - Not runner's: githost's devcontainer images (codespaces has them, after ssh and cp), and a limit on cloud containers' time per payer
-    (product-head to decide hours, money or a spending limit).
+  - Not runner's: githost's devcontainer images (codespaces, after ssh and cp), and the monthly limit in money on what an
+    account's cloud machines cost (requirements.md §3 on project/product; platform-head says who builds it). githostd's
+    part is ending the turn, saving and sleeping with that as the cause.
+- **Agents on a person's own computer are kept apart** (own-runner, fix/own-computer-reads, ahead of its other work):
+  githostd let an agent there read githostd's own folder, with the computer's credential and the other agents' folders.
+  Containers aren't affected, by reading. walls.yml proves the fix with a real Claude Code on Linux and a Mac; it merges
+  when both pass. Then githostd sends its version, so githost can say which computers need updating.
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
   says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
   - First, another of the owner's computers, at most 3 handovers in all. The session's row and the owner's placement move
