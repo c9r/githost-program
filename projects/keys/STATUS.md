@@ -13,6 +13,11 @@ subject is in [notebooks/](notebooks/).*
   (572f83eb78). The `gh` part is walked locally; the part in a machine is walked on githost.ai once 572f83eb78 is there.
 - Saved keys, which stay: a repository's keys, given to chosen agents, its workflows or its mirror, none of which ever
   hold the value. With them, KeyAsk and the repository's Settings › Keys pages. Settings › Mirror stays too.
+- An agent starts in githost's containers on its person's own Claude secret, CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY,
+  when that secret is for the agent, and the API takes `"runner": "githost"` (d55a29f973). Not yet used on githost.ai.
+- Stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level; a
+  repeat use of a saved key writes one row; a repository's Codespaces secrets in its export, sealed, back only in a site
+  administrator's restore (secrets-held, 048f3521e7). Not yet used on githost.ai.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
@@ -23,12 +28,8 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 
 | Branch | What | Needs |
 |---|---|---|
-| feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | read; keys-lead is landing it |
-| fix/held-back-place, then fix/model-login-held-back | stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level | read and approved at 9110ed3638 and ec02a669f4, the first by access-set too. secrets-held lands both and tells live-ops the SHA |
 | secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | read at f475709260 and walked (145 checks). Two fixes for the branches above are written: an organization's Actions secret gets no default place, and a writer sees a repository's Codespaces secrets without New, Update or Delete. Rebase, tests and walk, then secrets-pages lands it |
 | fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | read at 348b7cc0ab. After the pages: send an organization to its secret form too, walk that, then secrets-fold lands it |
-| fix/saved-key-use-rows | a repeat use of a saved key writes 1 row, and its pages cost the same however long it's been used | read at 5e1e3292ac; secrets-held lands it |
-| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed, back only in a site administrator's restore | read at 43d55bd3a1; access-set's read. A secret restored once and not set again is left out of the next restore. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
 | push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2, changed since. Its last run on GitHub, then push-scan lands it |
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
@@ -83,4 +84,4 @@ A piece goes once what does its job is on main and has been used.
   should ask the same way whichever store holds the key.
 - The tests and walks in the table above. This machine's load makes tests that sign requests time out, so those run on
   GitHub's machines.
-- githost.ai's deploys are agent-programs'. Each landing note to it gives the SHA, what to walk and what stored data goes.
+- live-ops deploys githost.ai from main. Each landing note to it gives the SHA, what to walk and what stored data goes.
