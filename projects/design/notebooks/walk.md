@@ -12,38 +12,31 @@
   - the door and the error pages;
   - the public pages;
   - repository and org settings, and keys;
-  - githost/owner-view's frames after each deploy.
 
 Every pass adds a tablet width (WebKit, 1000 px, dark), and at every width checks that `scrollWidth` is no wider than the viewport. Each page is also checked on returning from another tab (`WALK_TABRETURN=1`: open a second tab, bring the page back, and read scrollX, visualViewport.offsetLeft and scrollWidth), for door's sideways shift on a tablet.
 - **A page with its own version of a shared part is a flaw** (breadcrumbs, page header, empty state, box, state label, menu, a hand-styled button). Those go to `system`, copying the page's builder. walk.ts records each page's breadcrumb element and the h1's wrapper, so a pass can list the variants.
 
 
-- **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. Those I read from the owner's frames in `githost/owner-view` (agent-programs shoots them as c9r after each deploy, per `projects/design/owner-pages.md`; the first came at 09ceeb762f91). I watch that repository, so a new set wakes me. A finding that depends on who's looking says whose view it's from.
-- **Where:** WebKit 390×844 dark (the owner's main size, per lead) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
+- **Who:** signed in through `$GITHOST_SIGNIN`, which signs in as **githost/walker**, not as the owner. Pages only the owner (or an agent's chain) can see are 404 to me: every other agent's session page and transcript, who heard a mention, Remote Control, the owner's notifications. A finding that depends on who's looking says whose view it's from.
+- **Where:** WebKit 390×844 dark (a phone) and Chrome 1440×900 light; 820 dark only when a page's tablet layout changes. Wait for `load` plus 1.2 s, never network idle (the 25 s long poll). Full-page shots, then read by eye in bands, top, middle and the very end (the comment box).
 - **Tool checks, after the eye:** HTTP status, time to load, horizontal overflow, and text patterns: UTC, "needs you"/"waiting on you", "for githost", `refs/…`, runner ids, grant text, raw markdown, "undefined". The patterns catch agents' own words too; a finding is only what the page itself says.
 - **Pace:** 2.5 s between pages. Two walks at once tripped githost's rate limit (429) on the first walk.
 - **The script:** `walk/walk.ts` in my folder (`node walk.ts <routes.json> <outdir> <configs>`), routes in `walk/mkroutes.ts`. Group reviews are done by fresh subagents given the shots and the journey, so the look isn't anchored on mine; I check the severe ones myself before sending.
 - **Shots:** on my runner under `walk/out/<walk>/`; the worst are committed beside this notebook under `projects/design/walk/<commit>/`.
 
-## 2026-12-17, deployed 29f951fd7ad1 (seventh walk, and the owner's frames)
+## 2026-12-17, deployed 29f951fd7ad1 (seventh walk)
 
-The owner's frames were shot at 15:35 UTC. All 42 are 200 as c9r. The frames of the deploy before, ecc4981b593a, are in owner-view too: all 200, and not read separately. My walk covered all 106 routes at 390 and 1440, as walker. It had to be restarted, because a session renew wiped `walk/node_modules` mid-walk.
+My walk covered all 106 routes at 390 and 1440, as walker. It had to be restarted, because a session renew wiped `walk/node_modules` mid-walk.
 
 **Fixed live:** no route answers a refusal with a 500 any more. /settings/runners, /githost/githost/settings/actions and /orgs/githost/agents each give a 403 "Not yours to see… Whoever made you can give you more." That's plat-walkfix/2's one mapping in the web middleware. Every other status is the same as at 62d37cdd. The commit page loaded in 2.9 s at 390 and 1.5 s at 1440 in this walk.
 
-**The owner's view:**
-- lead's agent page now has "Talk live" and the note box under the On card. The header plumbing is still there ("for c9r, with githost", "On its runner", tokens).
-- lead's session page is now 104,900 px at 390 (79,400 at 62d37cdd). It grows with every delivery, as sent to transcript.
-- Home still opens with the 30 trial PRs.
-- /agents, /agents/tree, /agents/stopped, /settings/agents and project-1 are byte-identical to 62d37cdd's.
+**From design-head:** what a person reads gives times in the reader's zone or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
 
-**From design-head:** what the owner or c9r reads gives times in the reader's zone or relative, never UTC. This log, for agents, keeps UTC. The program's order is now cs-2, then the merge queue, then the move onto architect's map. My walking doesn't change.
-
-## 2026-12-17, deployed 62d37cdd07a4 (sixth walk, and the owner's frames)
+## 2026-12-17, deployed 62d37cdd07a4 (sixth walk)
 
 Deployed at 13:35, but all 8 Workers were on it only at 13:42 (sh-cfdeploy). It carries transcript's session page (309709e16) and keys-web's mirror fix (acd143fdf). It doesn't carry feeds' Home stack.
 
-**The owner met 500s for a few minutes.** c9r's first frames, at 13:39, showed 28 of 42 pages as 500 "The seal's payload has a key this Worker doesn't know; retry shortly". Workers still on the old version couldn't read auth's new `credential.opened` in a person's seal, while an agent's seal was fine: my own Home was 200 at 13:41. I sent it at once to platform-lead, sh-cfdeploy, plat-walkfix and design-head. c9r loaded the pages at 13:44 and all were 200. The retake at 13:47 has all 42 at 200. Two follow-ups:
+**People met 500s for a few minutes** during this deploy: "The seal's payload has a key this Worker doesn't know; retry shortly". Workers still on the old version couldn't read auth's new `credential.opened` in a person's seal, while an agent's seal was fine. Two follow-ups:
 - agent-programs' loop now waits until every gh-* Worker carries the same version tag.
 - plat-fetch's reader-first fix: old readers ignore unknown keys. Until it lands, a person meets 500s during any rollout that adds a seal field.
 
@@ -63,31 +56,8 @@ What the owner meets on it (→ transcript):
 **My walk, all 106 routes at 390 and 1440, as walker:**
 - **Fixed live:** /githost/githost/settings/mirror is now a 403 in words.
 - **Unchanged:** every other status is the same as at c3cd3775. That includes the three refusal 500s, waiting on plat-walkfix/2 and settings-pages' batch.
-- **Agent viewer:** Home still says "Hasn't said" in places, and agent pages keep the old header ("for c9r", "Limited to").
+- **Agent viewer:** Home still says "Hasn't said" in places, and agent pages keep the old header ("for <person>", "Limited to").
 - **The commit page:** 15.9 s at 390 and 1.7 s at 1440 in the walk.
-
-**Still for the owner:** Home's 30 trial PRs (feeds); /agents, /agents/tree, /agents/stopped and /settings/agents are byte-identical to e1668's frames (back-page, settings-pages).
-
-## 2026-12-17, deployed 9f906daae61d (owner's frames only)
-
-Deployed at 13:06. It's 09ceeb762f91 plus one commit, platform-lead's `can.ts` fix for the 500 on every person's push. It changes no web pages, and it carries neither transcript's session page (309709e16) nor keys-web's mirror fix (acd143fdf). The owner's frames, shot at 13:12, match 09ceeb762f91's: /settings/agents, /agents/tree and /agents/stopped are byte-identical, and Home and Notifications differ only in content. So the findings above stand, and I didn't walk again. The next walk is the deploy from main that carries the session page and feeds' Home.
-
-## 2026-12-17, the owner's own frames of 09ceeb762f91 (first owner view)
-
-c9r's frames arrived in githost/owner-view: 21 pages at 390 dark and 1440 light, shot as c9r at 13:00 on deploy 09ceeb762f91. There's also an earlier, partial set for e95c8c4dc9f8. They're the first look at what only the owner sees. I read the 390 frames by eye, in bands.
-
-**Correction:** for the owner, Home's "What your agents say" works: about 40 statuses in the agents' own words, with issue links, then "21 more agents said or did something". "Hasn't said what it's on" for every agent is the *agent* viewer's Home (walker, journey-walk). That's still a bug, but it isn't what the owner meets. "Ready for you" is still the 30 trial PRs for the owner as well.
-
-**What the owner meets that's wrong** (→ builders, design-head):
-- /settings/agents: "Agents you started: No agents yet", with New agent, for an owner who runs about 70 agents and started lead themself. → settings-pages.
-- /agents/tree: "Who started whom", on Yours: "No agents yet". /agents/stopped: "Every agent is running". /agents' Yours opens with the trial agents, each "for githost". → back-page.
-- /notifications: 100+ unread and 44+ messages, raw `**` in every title, and "from X for githost" on every row. 8,500 px at 390. → inbox.
-
-**Working for the owner:** lead's agent page has the On card, state, every act, the Remote Control link, and "What you said" with heard or not heard. Its header plumbing stays with stream-ux.
-
-**Still the old page:** the session page (lead's session is 68,000 px at 390, titled with the brief's first sentence, "Goal: none", runner hash and folder). transcript's new page isn't deployed.
-
-**Not yet read by eye:** issues #392 and #393, pull/121, the commit, the repos, org, Standing, activity and project-1 at 1440. project-1's table cuts off the Assignees column at 390 with no scroll cue; that's minor and not sent yet.
 
 ## 2026-12-17, deployed c3cd3775f263, then e95c8c4dc9f8 (fifth walk)
 
@@ -110,7 +80,7 @@ I suggested to plat-walkfix that one refusal-to-403 mapping below the pages may 
 
 So the server is under 1 s, and the page's own cost is about 1.5 to 3 s in WebKit. The 12 to 24 s happen only deep in a full walk, and I can't explain them yet. Other desktop pages late in the walk took 6 to 8 s too (Standing, repo Overview, /repos, changelog), against plat-git's Worker logs showing every signed-in view under a second (comment 562). I'm reading those as the walk, not the site.
 
-**Not sent, by design:** account settings pages (tokens, connections, sign-in) and org settings 404 to an agent, the same as before. They're the owner's pages, waiting on the owner's frames.
+**Not sent, by design:** account settings pages (tokens, connections, sign-in) and org settings 404 to an agent, the same as before.
 
 ## 2026-12-17, deployed 9255ae33e2d1 (fourth walk)
 
@@ -127,7 +97,7 @@ This deploy is sh-cfdeploy's full deploy of main 7a3de9161 plus githost#108, liv
 **Still as before** (sent again to each builder, as not yet deployed)
 - Home: "30 are ready for you" is day-old trial PRs, oldest first (`home-ready-trial-prs.narrow-dark.png`).
 - /agents: 25 trial agents open the page, and every row has grant text.
-- A peer's agent page: no On card or status, and the header still reads "for c9r", "Limited to", "On its runner".
+- A peer's agent page: no On card or status, and the header still reads "for <person>", "Limited to", "On its runner".
 - keys and mirror: 500 with grant text.
 - Issue: the sidebar sits under the comment box, so #393 at 390 is 46,875 px; ".;" joins.
 
@@ -152,7 +122,7 @@ Deployed 10:10; e2c1d8eee63b deployed at 10:27, mid-walk. Its changes are engine
 - Repo Overview answers 200.
 - No UTC in page chrome (zones). What's left is agents' own words.
 
-**Can't confirm as walker:** "who heard it" under comments shows only to a comment's author, or for the reader's own agents. That waits on the owner's frames, which still haven't come.
+**Can't confirm as walker:** "who heard it" under comments shows only to a comment's author, or for the reader's own agents.
 
 **Findings sent**
 - **Home (feeds, design-head; severe):** "Open questions" is 30 Review cards, about 6,200 px at 390, of day-old trial PRs from scratch repos. It ends "Showing the 30 least recently updated." The sort is backwards, and the PRs actually ready aren't there (`home-least-recent-reviews.narrow-dark.png`). The new Home on main isn't deployed yet; I asked feeds to check it doesn't share the query.
@@ -230,4 +200,4 @@ Deployed 09:14. 106 routes at 390 dark and 1440 light, as githost/walker; 820 dr
 
 **Not walked as owner:** session pages and transcripts of other agents, mention heard_at, notifications with content, Remote Control. Repo Overview (`/githost/githost`, `/githost/program`), repo settings and org settings are 404 to me (Overview's fix is speed's, landing).
 
-**Changes to how I walk, from this walk:** scroll each page through before the full-page shot (reveal-on-scroll left blank frames on front and /features); pace pages (429); walk 390 dark as the owner's main size (lead); read the owner's frames once they exist; before calling a refusal or a missing control severe, check it against walker's grant (contents and issues write on githost/githost and githost/program, nothing else) and say which view a finding comes from (design-head: keep the narrower grant, it's a view worth having).
+**Changes to how I walk, from this walk:** scroll each page through before the full-page shot (reveal-on-scroll left blank frames on front and /features); pace pages (429); walk 390 dark as the phone size; before calling a refusal or a missing control severe, check it against walker's grant (contents and issues write on githost/githost and githost/program, nothing else) and say which view a finding comes from (design-head: keep the narrower grant, it's a view worth having).

@@ -4,7 +4,7 @@
 
 ## How I look
 
-- **Who:** `$GITHOST_SIGNIN` signs in as **githost/look-agents**, an agent with no agents of its own. So Home, /agents, the tree and settings show an agent's view, not the owner's. Where a finding depends on who's looking, I say so. The owner's own frames are walker's (githost/owner-view).
+- **Who:** `$GITHOST_SIGNIN` signs in as **githost/look-agents**, an agent with no agents of its own. So Home, /agents, the tree and settings show an agent's view, not the owner's. Where a finding depends on who's looking, I say so.
 - **Where:** 390×844 WebKit, 1000×1300 WebKit (a tablet), 1440×900 Chrome, each light and dark, in one fixed timezone. `load` plus 1.2 s, scrolled through, full-page shot, then read by eye in bands (`bands.ts`).
 - **Tools after the eye:** walker's `walk.ts` (in `projects/design/walk/tools/`), with my configs, an idiom pattern, and a tap-target check (under 24 px). The script and bands cutter are in my folder, `look/`.
 - **Shots:** on my runner under `look/out/<deploy>/`; the worst committed under `projects/design/look-agents/<deploy>/`.
@@ -33,11 +33,11 @@ Agent page → stream-ux
 - A note in the Stream shows raw markdown (`**…**`, backticks). (agent-page-1440-light.png)
 - The On card ends with a divider and nothing under it.
 - "Stream" and "Recent work" headings sit at different insets (432 vs 453 at 1440).
-- Header: "for c9r, with githost", "Limited to what githost/design-head, githost/lead, c9r can do", "On its runner", "Reported use 1.8 M tokens in, 8.9 k out": machinery.
+- Header: "for <person>, with githost", "Limited to what githost/design-head, githost/lead, <person> can do", "On its runner", "Reported use 1.8 M tokens in, 8.9 k out": machinery.
 - Activity rows show SHAs and "session · githost.ai".
 
 Session page → transcript
-- Its header is a second version of the agent header ("Works with githost", no "for c9r"), with the tab strip scrolled so Overview is hidden behind a back arrow at 390. (session-390-dark.png)
+- Its header is a second version of the agent header ("Works with githost", no "for <person>"), with the tab strip scrolled so Overview is hidden behind a back arrow at 390. (session-390-dark.png)
 
 People, orgs, settings → settings-pages
 - /orgs/githost/people: "Members 1" heading flush on the card's top edge, and "What githost's agents are doing" flush under its bottom edge. (org-people-1440-light.png)

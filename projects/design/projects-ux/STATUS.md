@@ -42,7 +42,7 @@
 - **#57 (3bfc0473a):** an issue file's refused write stays in its subrequest bound (sys-battery's red);
   plat-record fixes the stale index behind it (`own-write`).
 - **Import:** idb-fields/11 (step 3 placeholders, guard removed) and /12 (placeholder credit only for a push by
-  the owner or its agents, my ask, rev-auth's condition) passed; landing. The real import waits on c9r's mapping.
+  the owner or its agents, my ask, rev-auth's condition) passed; landing. The real import waits on a mapping of who is who.
 - **roadmap-ux #59** (RoadmapLayout on `/page`) awaits design-head; it and #62 touch the same three files.
 - **Next:** groups past 20 (`?after=`), Load more past page 2 without the gap, the issue picker for Add item,
   ViewMenu and Save, the repository's Projects tab.

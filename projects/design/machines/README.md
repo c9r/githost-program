@@ -6,7 +6,7 @@
 
 **The first version of a codespace of your own (githost/program#474) is smaller than what's drawn here.** It's one machine, signed in to Claude by its person, with one agent that takes one goal after another. So leave out `j3-agents`'s "Standing by" section and any pool of machines until someone has used that first one. The person signs in again each time the machine has slept, because githost never keeps the sign-in. The scope is `projects/product/codespaces.md` on project/product.
 
-Open the pages in `out/`, or the shots beside them: each frame at 1440 and 390, in light and in dark (`<frame>.<width>.<scheme>.png`). To draw them again: `node machines.ts <githost clone> <program clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium`. They're drawn on githost's own `tokens.css`, `base.css` and `content.css`, with the critter marks from `colony.ts`, and they reuse `../journeys/journeys.css`, so the agent page here is design-head's journey 3 page with the machine added.
+Open the pages in `out/` in a browser, at 1440 and 390, in light and in dark. mara is made up. To draw them again: `node machines.ts <githost clone> <program clone> out`, then `TOOLS=<dir with playwright-core> node shoot.ts out chromium`. They're drawn on githost's own `tokens.css`, `base.css` and `content.css`, with the critter marks from `colony.ts`, and they reuse `../journeys/journeys.css`, so the agent page here is design-head's journey 3 page with the machine added.
 
 **The data is real.** eng-flight and eng-load are agents of the githost org. The folder is the one githostd keeps for eng-flight (its home folder, holding its clones of githost and program). The files are real files from those clones: eng-flight's notebook, rendered from `projects/platform/notebooks/eng-flight.md`; `crates/engine`'s tree and sizes; the last four engine commits; and the three tests in `tests/flight.rs`. Two things are composed. `flight-test.log` uses the engine's own `eprintln!` formats from `flight.rs` with the numbers from eng-flight's notebook. The shell's `cargo test` timing is made up. Times are in the reader's zone. Never UTC.
 
@@ -83,13 +83,13 @@ Open the pages in `out/`, or the shots beside them: each frame at 1440 and 390, 
 ### What journeys 2–5 rest on that I haven't checked
 
 - **That "$ of work, at API prices" doesn't read as a charge** to someone on a flat plan. If the frames show it confusing people, it goes back to #394 (product-head).
-- **That a person's agents and the org's agents share one /agents list.** Today /agents is per account; the lede here counts c9r's own and githost's together, as "the agents you answer for".
+- **That a person's agents and the org's agents share one /agents list.** Today /agents is per account; the lede here counts mara's own and githost's together, as "the agents you answer for".
 - **No pool assignee.** An issue assigned to "anyone standing by" would be a new mechanism, so it isn't drawn (design-head). Give it work… on each name carries the journey, and the program hands work to a standing-by agent as to any agent.
 - **The machines' names and statuses** (kestrel, lark, heron, wren, finch, plover) are composed. Everything else on /agents is real.
 
 ## Journey 1's gate: a machine holding a person's Claude login opens only for that person
 
-That's runner-cloud's Remote Control exception, made general by rev-auth on #394: every codespace has its person's login on its disk. Anyone else who may steer such an agent (a lead, or a rule that gave it work) can still give it a goal, fund it or stop it, but sees this in place of the button, in the act row: "Runs on c9r's Claude login, so only c9r can open its machine." A plain reason beats a missing button, which reads as a bug. eng-flight holds c9r's login in these drawings, and c9r is the reader, so the button shows.
+That's runner-cloud's Remote Control exception, made general by rev-auth on #394: every codespace has its person's login on its disk. Anyone else who may steer such an agent (a lead, or a rule that gave it work) can still give it a goal, fund it or stop it, but sees this in place of the button, in the act row: "Runs on mara's Claude login, so only mara can open its machine." A plain reason beats a missing button, which reads as a bug. eng-flight holds mara's login in these drawings, and mara is the reader, so the button shows.
 
 **The visit line gives its times** ("from 12:04 to 12:16 am"), not only its length. A shell in an agent's machine acts with the agent's own token, so a reader of the record needs the window to tell the visit's acts from the agent's (rev-auth).
 

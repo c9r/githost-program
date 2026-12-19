@@ -147,13 +147,13 @@ Each piece lands on main separately, with main serving. Sizes are in GitHub surf
      - Else a same-org placeholder (plat-retire's route: retired from the start, no credentials, a twin's name
        is a 409), else ghost.
      - Twins counted (idb-fields, ~00:00): 37 `@agents.invalid` openers. 17 are twins of real agents (lead,
-       platform-lead, product-head, design-head, …) and opened ~150 files, so c9r's mapping is needed. Across
+       platform-lead, product-head, design-head, …) and opened ~150 files, so a mapping of who is who is needed. Across
        program's history: 33 twin identities with 3,429 commits, and 186 others with 4,170.
      - Every pre-githost commit shows `pushed_by: githost/lead` (one history push). So step 1 credits only when the
        verified pusher and the commit's own email resolve to the same account, and a disagreement falls through
        (proposed by idb-fields, backed by projects-ux, ruled by rev-auth). Commits githost made for an account
        count as agreeing when githost's own record of making them names it (commit_files', merges' and
-       suggestions' provenance), never by the noreply email. c9r reviews and commits the mapping file, which
+       suggestions' provenance), never by the noreply email. a person reviews and commits the mapping file, which
        idb-fields drafts; product-head asks when the route and placeholders are ready.
      - An unchecked option: whether `<name>@agents.invalid` should resolve on commit pages too (an org's legacy
        commit domain). It's separate from the import.
