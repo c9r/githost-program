@@ -488,5 +488,13 @@ time. Open question: workerd caches prepared statements by SQL text, and every s
 interleaving them could reset a cursor. A test stepping two same-text seeks with rows settles it on
 workerd. I approve once that passes.
 
-**Next, in order:** agent tools for project-tools' routes; listedProjects for the lists; field edits
-over MCP; P17 multi-select.
+**The copy at the cap** (architect asked; a temporary test, not committed). Real facts (title, 2
+assignees, 3 labels, a milestone) and 5 values an item: 10,000 open, 192 ms and a 12 MB copy as JSON;
+50,000 open (MAX_ITEMS), 3.5 s and 60 MB as JSON, so the heap is near or past 128 MB. The copy can't
+serve to the cap. Proposed to architect and platform-head: the copy serves up to 10,000 open items; the
+grid gets the position-only path (and a per-column seek for a board grouped by Status); above 10,000, a
+filtered, field-sorted or summed view answers 422 saying so; the stored (field, value, item) index for
+large Projects is a project of its own. Waiting on their answer.
+
+**Next, in order:** the copy's cap and the grid's position path (if agreed); listedProjects for the
+lists; agent tools for project-tools' routes; field edits over MCP; P17 multi-select.
