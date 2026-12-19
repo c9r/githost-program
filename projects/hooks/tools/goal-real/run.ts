@@ -11,6 +11,8 @@
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -22,6 +24,7 @@ interface Stub {
   url: string;
   setSession(s: Record<string, unknown> | null): void;
   setTurnEnd(a: Record<string, unknown>): void;
+  setBudget(b: Record<string, unknown> | null): void;
   readonly ends: unknown[];
   close(): Promise<void>;
 }
@@ -39,8 +42,14 @@ interface Call {
   stderr?: string;
 }
 
+/** Kept open for `ms` with a prompt on its input, as a runner keeps a session, in a runner's environment. */
+interface Kept {
+  prompt: string;
+  ms: number;
+}
+
 /** One `claude -p` run with the plugin and the stand-in, read from its stream. */
-async function claude(dir: string, label: string, url: string, args: string[]): Promise<Call> {
+async function claude(dir: string, label: string, url: string, args: string[], kept?: Kept): Promise<Call> {
   const mcp = { mcpServers: { githost: { type: "http", url } } };
   const child = spawn(
     "claude",
@@ -52,12 +61,23 @@ async function claude(dir: string, label: string, url: string, args: string[]): 
       ...["--strict-mcp-config", "--mcp-config", JSON.stringify(mcp)],
       ...["--plugin-dir", plugin, "--debug-file", join(dir, `${label}.debug.log`)],
     ],
-    { cwd: dir, stdio: ["ignore", "pipe", "pipe"], timeout: TIMEOUT_MS },
+    {
+      cwd: dir,
+      stdio: [kept === undefined ? "ignore" : "pipe", "pipe", "pipe"],
+      timeout: TIMEOUT_MS,
+      env: kept === undefined ? process.env : { ...process.env, GITHOST_SESSION: "s1" },
+    },
   );
+  if (kept !== undefined) {
+    const message = { role: "user", content: [{ type: "text", text: kept.prompt }] };
+    child.stdin?.write(JSON.stringify({ type: "user", message }) + "\n");
+    const over = setTimeout(() => child.stdin?.end(), kept.ms);
+    child.on("close", () => clearTimeout(over));
+  }
   let stdout = "";
   let stderr = "";
-  child.stdout.on("data", (d: Buffer) => (stdout += d.toString()));
-  child.stderr.on("data", (d: Buffer) => (stderr += d.toString()));
+  child.stdout?.on("data", (d: Buffer) => (stdout += d.toString()));
+  child.stderr?.on("data", (d: Buffer) => (stderr += d.toString()));
   const exit = await new Promise<number | null>((done, fail) => {
     child.on("error", fail);
     child.on("close", done);
@@ -79,6 +99,41 @@ async function claude(dir: string, label: string, url: string, args: string[]): 
   return call;
 }
 
+/** In front of the stand-in: for `ms`, githost refuses `report_usage`. When each was asked, in seconds. */
+async function refusing(stub: Stub, ms: number) {
+  const from = Date.now();
+  const asked: number[] = [];
+  const server = createServer((req, res) => {
+    void (async () => {
+      const parts: Buffer[] = [];
+      for await (const p of req) parts.push(p as Buffer);
+      const body = Buffer.concat(parts).toString();
+      const m = (body.startsWith("{") ? JSON.parse(body) : {}) as { id?: unknown; params?: { name?: string } };
+      if (m.params?.name === "report_usage") {
+        asked.push(Math.round((Date.now() - from) / 100) / 10);
+        if (Date.now() - from < ms) {
+          const result = { isError: true, content: [{ type: "text", text: "rate limited" }] };
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+          return;
+        }
+      }
+      const headers: Record<string, string> = {};
+      for (const h of ["content-type", "accept", "mcp-session-id", "mcp-protocol-version"])
+        if (typeof req.headers[h] === "string") headers[h] = req.headers[h];
+      const method = req.method ?? "GET";
+      const r = await fetch(stub.url, { method, headers, ...(method === "POST" ? { body } : {}) });
+      const back = Object.fromEntries([...r.headers].filter(([k]) => k === "content-type" || k.startsWith("mcp-")));
+      res.writeHead(r.status, back);
+      res.end(Buffer.from(await r.arrayBuffer()));
+    })().catch(() => res.destroy());
+  });
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  const url = new URL(stub.url);
+  url.port = String((server.address() as AddressInfo).port);
+  return { url: url.href, asked, close: () => void (server.closeAllConnections(), server.close()) };
+}
+
 const WORK = "notes.txt in this folder holds the word heron, committed with git";
 const goal = (sentence: string) => ({ sentence, url: "", version: 1, state: "working" });
 const session = (text: string, version: number) => ({
@@ -93,7 +148,7 @@ const session = (text: string, version: number) => ({
 });
 const REVIEW = [{ on: "review", what: "maya/notes#12", url: "" }];
 
-type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[] }>;
+type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[]; asked?: number[] }>;
 const scenarios: Record<string, Scenario> = {
   announce: async (dir, stub) => {
     stub.setTurnEnd({ goal: goal(WORK), waiting: [] });
@@ -118,6 +173,23 @@ const scenarios: Record<string, Scenario> = {
       calls: [await claude(dir, "run", stub.url, ["-p",
         "Run `sleep 20` with the Bash tool in the background, then end your turn at once with one line. Don't wait for it or check on it."])],
     };
+  },
+  held: async (dir, stub) => {
+    stub.setSession(session("Count the herons (GOAL-ONE)", 0));
+    stub.setBudget({ budget_usd: 10, spent_usd: 0, headroom_usd: 10 });
+    const down = await refusing(stub, 60_000);
+    try {
+      const args = ["-p", "--input-format", "stream-json"];
+      const prompt = "Reply with the one word HERON and end your turn.";
+      const call = await claude(dir, "run", down.url, args, { prompt, ms: 130_000 });
+      return {
+        expect: "held at first, with no answer from the model; `asked` further and further apart, never more than 30 s; then told to go on, and an answer",
+        calls: [call],
+        asked: down.asked,
+      };
+    } finally {
+      down.close();
+    }
   },
   compact: async (dir, stub) => {
     const id = randomUUID();

@@ -15,8 +15,12 @@ agent would be offered them, and one that called `turn_rest` would record a rest
   answering 501: the table gave it an aspect the dispatch didn't know. Types and lint had both passed.
 - **The tools between them:** `turn_end` and `turn_rest` (`apps/mcp/src/tools/goal-check-tools.ts`), over the Account's
   goal routes, which are on main. Tested against stand-ins for the Account and the home, never yet on a running githost.
-- **Not to land** until a real Claude Code has been seen to load the module: one refused line takes down budgets,
-  deliveries and wakes with it. `tools/goal-real/run.ts` is that run; it's with agent-programs.
+- **Run in a real Claude Code** (2.1.353, `tools/goal-real/run.ts`, githost a stand-in): the module loads; an agent
+  that stopped with work left was nudged once, worked, then rested idle; one waiting on a review rested without a
+  nudge; one with a background task rested until it finished; a changed goal was still there after a compaction. The
+  `register.ts` that landed is the file that ran. Not yet with a real githost behind it.
+- **Both halves land together**, the home's commits first. They were to be two landings only while `register.ts` was
+  kept still for the run.
 
 ## Decisions, and why
 
@@ -46,6 +50,21 @@ agent would be offered them, and one that called `turn_rest` would record a rest
 - **The budget's refusal is left alone.** A turn the plugin itself ended for a spent budget isn't nudged.
 - **Which fact it rested on** goes with every rest (`on`), so the "thanks" case can be counted.
 
+- **A hook that throws is skipped, not blocking** (the Claude Code docs): so a fault here costs the nudge, never a
+  session. `.catch` is for guards that should refuse when they fail, and this isn't one.
+- **A held session asks less and less often** (after the landing, on a branch of its own). A runner's session that never
+  heard its budget is held, and asked githost every second, so many held at once would keep a rate limit or an outage
+  going. Now at once, then after 2, 4, 8, 16 and 30 seconds, each cut by up to half at random so they don't ask
+  together. Half a minute, not the courier's whole one: a held session does nothing until it hears. A prompt asks at
+  once whatever the wait, so a person who's there doesn't wait for it.
+
+## Which goal, and what counts as met
+
+The agent's own (the Account's `Goal` row), never the session's. Only a call of "done" by whoever set it, or someone
+above, ends it. `says_done` rests, on "call"; "not yet" makes it working again. An agent has no tool to say it's done
+yet, so one that has finished is nudged once and then rests idle; the nudge should name that tool once there is one. An
+agent whose goal was only ever set on a session has no row, and is never nudged.
+
 ## Known gaps
 
 - Pull requests and mentions in another owner's repositories aren't at this home: one unneeded nudge. The open-work
@@ -57,5 +76,5 @@ agent would be offered them, and one that called `turn_rest` would record a rest
 
 - Whether `turn.complete` also fires when the Stop hook reopens the turn. The status reminder runs there, so an agent
   could get both at once.
-- `background_tasks` and `session_crons` in a real Stop event, beyond their types.
+- `session_crons` in a real Stop event, beyond its types (`background_tasks` has been seen there).
 - A Stop hook under githostd's `claude --bg` launch (goal-hook has asked for that run).
