@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 40 | 8 | 2 | 0 | 0 | 2 |
-| Repositories | repo.md | 82 | 65 | 3 | 7 | 5 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 62 | 43 | 10 | 4 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 77 | 4 | 2 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 67 | 7 | 4 | 3 | 1 | 9 |
-| MCP | mcp.md | 58 | 48 | 4 | 0 | 0 | 0 | 6 |
-| **All** | | 433 | 340 | 36 | 19 | 8 | 4 | 26 |
+| Record and Projects | record-projects.md | 52 | 42 | 7 | 1 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 73 | 3 | 6 | 0 | 0 | 2 |
+| Issues, pull requests, conversation | collab.md | 63 | 45 | 9 | 4 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 88 | 78 | 3 | 2 | 0 | 2 | 3 |
+| API and git | api-git.md | 91 | 71 | 7 | 3 | 0 | 1 | 9 |
+| MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
+| **All** | | 436 | 358 | 32 | 16 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -60,7 +60,6 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
-| **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
