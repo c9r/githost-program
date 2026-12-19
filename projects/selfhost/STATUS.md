@@ -7,32 +7,38 @@ selfhost capability in parity-audit's inventory (research/parity/branches.md on 
 githost main in the current design. Each has been used for real, and its row
 says so.
 
-## Where it stands (2026-12-18)
+## Where it stands (02:10Z on 2026-12-19)
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost fda2bceae0 (as of 00:08Z on 12-19). agent-programs deploys it from the main SHAs we give it. A deploy ask lists
-  every migration it carries that drops stored data, what that data was and where it is now.
-- **Backups: running, with a fix to deploy before the next run.** The newest good backup finished at 21:15Z on 12-18
-  (live-ops, from the engine's log). The export counted the acts table's row 0 and never served it, so the count check
-  failed every repository that has the table. Earlier runs passed because githost.ai had no acts table yet. The fix is on
-  main (4e02e04ddc). So is a second one (ddbeb925ed): a table or id column the export doesn't expect no longer stops a
-  backup, and a failed request says which it was, how long it waited and why. agent-programs is asked to deploy gh-repo,
-  gh-auth and gh-api from 2cf51826a3, which has both fixes, before the 02:17Z run on 12-19. At 00:25Z they weren't out, and
-  the git server and disk space come first, so that run will probably fail. A failed run is tried again 2 h later.
+- **githost.ai** runs githost 0fa2519e1f (all eight Workers, live-ops, about 02:03Z on 12-19), with the wiki, both export
+  fixes, pack reuse, the wiki's own backup and the restore fix. 495128d2a0 was uploading right behind it. live-ops
+  deploys main whenever something on it is worth having live, and asks nobody. The engine and the backup image still come
+  from the same commit.
+- **Backups: the first run on the fixed code is due at the next hourly tick, 02:17Z on 12-19.** The newest good backup
+  finished at 21:15Z on 12-18. live-ops reads the run's log and sends it to backup-proof. A failed run is tried again 2 h
+  later, or at the next tick once a different commit is live.
+- **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
+  its audit log, open invitations, usage and limits; agents' budgets, sessions, goals, transcripts, runners and inboxes;
+  webhooks and CI secrets. Who has access is in it: members and their roles, teams, repository grants, agents' grants.
+  For the rest the only way back is Cloudflare's 30 days, one object at a time, while the object exists (and `pnpm backup
+  pitr` offers only repositories and accounts). **Projects and statuses come first**, because they're people's own words
+  and Projects is live now; issue types, invitations and the audit log after. The first piece is a test that fails on
+  any Tenant or Project table nobody has sorted, so a new feature can't go live unbacked without anyone noticing.
 - **Integrity (#32):** on githost main at 4893d3dc58. A sha256 on every write, "already there" by checksum, each backup
-  read back before it counts, a run every 6 h. The engine and the backup image work only as a pair, so both are built
-  from the commit being deployed. An interrupted run can't count as good (read in the code at fda2bceae0). Still to see:
-  a run whole on the fixed code, with its read-back. On main since: a repeat local backup
-  fetches only new packs, and a pack that fails git's own checksum is named in the log and contents.json (3fa2d059d3).
-  Next: the run's report names it too.
+  read back before it counts, a run every 6 h. An interrupted run can't count as good (read in the code at fda2bceae0).
+  A repeat local backup fetches only new packs, and a pack that fails git's own checksum is named in the log and
+  contents.json (3fa2d059d3). Still to see: a run with nothing failed, read back, then the next one starting on schedule.
+  Next: the run's report names a damaged pack too.
 - **Restore (#33):** the last real restore, on 12-17, brought back 6 of 84 repositories. On githost main since: the
-  fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, and retired agents keeping
-  their names on what they did (be413543e7). To prove it: the first good backup on the fixed code restored whole, with
-  counts, a clone and fsck. The trial restore of the 12-17 backup is dropped in favor of that one. A restore now
-  also remakes what one aspect changes in another's table (fb202e51c9), which the wiki's columns need. Being built:
-  restoring wikis, which a backup takes and a restore can't bring back yet. Nobody restores a repository on githost.ai
-  until a version with fb202e51c9 is live there.
+  fixes that run led to, `restore-all --only <login|owner/name>` for a builder's local copy, retired agents keeping
+  their names on what they did (be413543e7), and a restore remaking what one aspect changes in another's table
+  (fb202e51c9). To prove it: the first good backup on the fixed code restored whole, with counts, a clone and fsck.
+  Read and waiting on its tests: restoring wikis. On a branch: making restored repositories public again, which an
+  administrator has to ask for, since everything comes back private. Nobody restores onto githost.ai until that whole
+  restore has worked, unless something is lost; then ask selfhost-lead.
+- **Deleting a repository that has a wiki (wiki-platform's fix, on a branch):** by reading, the wiki isn't deleted with
+  it, and its export then fails in every later backup. Nobody deletes such a repository on githost.ai until the fix is live.
 - **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
   mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
   15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
@@ -52,15 +58,15 @@ break, with more care where it touches stored data; full runs happen on main.
 - When work competes, integrity comes first, then the watch, then restore.
 
 ## Who's on what
-- **backup-proof:** #32, and the schedule on githost.ai.
-- **restore-proof:** #33, the whole restore, and builders' local copies.
+- **backup-proof:** #32 and the schedule on githost.ai, and getting Projects and statuses into the backup and back.
+- **restore-proof:** #33: the wiki restore, the whole restore, then publishing; and builders' local copies.
 - **outside-watch:** #31 and #34.
 - **selfhost-lead:** reviews and lands selfhost's work on githost main, keeps this file, and reports to lead.
 
 ## Testing on Cloudflare
 A test that needs real Cloudflare gets a name that says so (`probe-…`, never `gh-`), no binding to anything of
-githost's and no real keys. Delete everything afterwards, and list it to show it's gone. Keys, site admin and deploys
-go through agent-programs, in one line.
+githost's and no real keys. Delete everything afterwards, and list it to show it's gone. Keys and site admin go
+through agent-programs, in one line; deploys are live-ops'.
 
 ## Where to look
 - notebooks/durability.md, restore-plan.md, sh-sysdog.md: the backup's design, export integrity and the way back.
