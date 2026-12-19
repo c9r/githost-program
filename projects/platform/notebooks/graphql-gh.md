@@ -288,3 +288,27 @@ a queue message and a failed call's log holding no title or name.
   repository is shown, or what a move to another owner does to a link.
 - `gh` has `--parent`, `--remove-parent`, `--add-sub-issue` and `--remove-sub-issue`, which need GraphQL's sub-issue
   mutations. The pinned 2.107 has them, and `tests/gh/cmd-issue.ts` on `feat/206-issue-ids` walks them.
+
+### Where "one repository" is assumed today (read at main 37d8c7cee3, 2026-12-19)
+
+What links across repositories has to change. Line numbers are as of that commit.
+- **Storage:** `issues.parent` is the parent's number in this repository (issues/0013); counts `sub_total`,
+  `sub_closed` on `issues` (issue-counts/0001); `issue_dependencies(blocked, blocking)` numbers only. Counts move in
+  one DO's SQL: `setParent`, `updateIssue` (a parent's `sub_closed` on close), `countState`, `countLink` in
+  issues-sql.ts. Loop/depth checks are recursive CTEs over the local table (`selectAncestry`, `selectSubDepth`,
+  `blocksThrough`).
+- **Ops:** issues-subs.ts (`addSubIssue`, `removeSubIssue`, `moveSubIssue`) and issues-deps.ts (`changeBlockedBy`)
+  say the assumption in their headers; `linked()` writes both ends' timeline rows and events in one DO.
+- **API:** REST `numberIn` refuses another repository's id; GraphQL `besideOf`/`elsewhere()`/`subIssueAt` refuse it
+  too; web's collab-writes.ts and MCP's issue-tools.ts pass one `repoId` for both issues. `parent-issue:` search and
+  the Tenant's reviews index keep `parent` as a number in one repository.
+- **Reads:** `selectSubIssues`/`selectFamily` self-join `issues`; GraphQL builds every related node in the parent's
+  scope (`headNode`); web's `dependenciesOf` already marks other repositories' rows hidden.
+- **Timeline and webhooks:** event data is `{issue: number}`; EventRow links within this repository; webhooks-body
+  sets both `*_repo` to this repository.
+- **No issue delete or transfer exists**, so a link's far end only closes and reopens.
+
+**Patterns to build on:** cross-references (issues-xref.ts → `issues/xref-send`, one queued call per target,
+ports.ts crossRefsPort with a service seal, 404 taken as gone) for telling the other repository; and for "which of
+these can this reader open", `ReadsClient.readable` (≤100, the reader's role per repository) in the API worker, or the
+Inbox's `readableAmong` → `tenant.roles` (one call per Tenant; one owner is one Tenant).
