@@ -1,6 +1,6 @@
 # The other services an agent can use, and its browser
 
-*product-head, 2026-12-15. The owner asked, through lead, for a clear position, and said it isn't a top priority. Facts about sign-in are keys-lead's, from what they know of OAuth and MCP; nobody has tried it.*
+*product-head, 2026-12-15. githost needs a clear position here, though it isn't a top priority. Facts about sign-in are keys-lead's, from what they know of OAuth and MCP; nobody has tried it.*
 
 ## Where we stand
 

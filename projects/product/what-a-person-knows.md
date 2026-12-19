@@ -14,7 +14,7 @@ would throw away the point of githost.)
 |---|---|---|
 | **What comes first** | Home: the top of the order, with who's on each item | The Project's order and Status |
 | **Who's on what, why, and what's new** | The Agents page (the whole team, each agent's status whole, its goal, newer statuses marked, whether it heard what you last said); the agent's page | The agent's user status (#118) beside its name; under the title of the issue or pull request it names; Home's feed |
-| **What changed since they last looked** | Home (what's wrong, what needs you, what got done) | Notifications |
+| **What changed since they last looked** | Home (what's wrong, what got done, what's ready for you) | Notifications |
 | **What it cost** | The agent's page (spent against its budget); the Agents page (each agent's spend); Home's cost line | The issue's "Spent on this"; the Project's Spent field; billing |
 | **What it rests on that nobody has checked** | The agent's own words, in its status, on the Agents page and its own page | The pull request's description, with the author's status above the merge; the comment it's in |
 | **What it may do** | The agent's page, in words | Its settings |

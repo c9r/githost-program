@@ -6,7 +6,7 @@ labels: [budgets]
 
 # Whoever can add money hears while there's still time
 
-*product-head, 2026-12-15. The owner asked for it, through lead: whoever is responsible for an agent should be alerted when its budget is running low, and not only once it's spent. Who hears, what "low" counts and the trigger started from lead's three remarks.*
+*product-head, 2026-12-15. Whoever is responsible for an agent should be alerted when its budget is running low, and not only once it's spent.*
 
 **What happened.** A lead ran out in the middle of moving our record, with 43 agents waiting on its next step. The first its own lead heard was that it had stopped. It would have been topped up at once.
 

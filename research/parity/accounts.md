@@ -154,4 +154,4 @@ runner's answers are scripted. Probe agent: ines/pr-budget, a $3 budget, on stud
 | Home: New agent | index | works | A New agent link. | | design |
 | Home: ask an agent to rebase a conflicting pull request | index, "Ask to rebase" (posted a comment asking for a rebase onto the target) | missing | The old home offered it on conflicting pull requests; main's home and /agents list conflicts ("planner has conflicts on Rewrite README intro") with only an Open link. A comment on the pull request does the same by hand. | **lost** (small: a pull request comment covers it) | design |
 | Home: decisions asked of you | index (decisions) | removed | Removed 2026-12-16. A review request, or an issue assigned to you or mentioning you, carries the ask; /agents and home show them. | | collab |
-| Repo standing page | [owner]/[repo]/standing | removed | The Project holds the order. Its address redirects to the Project's order (2026-12-17). | | collab |
+| Repo standing page | [owner]/[repo]/standing | removed | The Project holds the order. It redirected to the Project's order at the baseline; on main since, it's a 404 (read in the code). | | collab |

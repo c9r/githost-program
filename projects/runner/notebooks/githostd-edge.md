@@ -32,6 +32,19 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
   A transcript upload writes 3 rows (`POST /transcripts/:session`), over the ceiling of 2. Main hasn't been measured the
   same way, so there's no "before" for any of these.
+- **Third walk (2026-12-18, GitHub's Linux machine): all five passed**, with githostd's own suite.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 138 | 55,101 | 360 |
+  | of which the transcript: 2 uploads, 26 reads by the walk | 28 | 9,894 | 7 |
+  | idle runner, 30 s | 3 | 584 | 1 |
+  | wake, a turn held at the budget, asleep | 51 | 15,346 | 151 |
+  | wake, a turn ended on a limit, asleep | 65 | 21,172 | 186 |
+  | renewal answered: old ended, new running | 47 | 20,080 | 209 |
+
+  The harness is a fake, so this shows githostd and githost, not how Claude Code itself ends a turn. The upload's rows
+  (3, and 4 for a session's first) are the server's, which this branch doesn't change; agent-life has them.
 - Until `platform/codespaces-2` lands (it sets `idle_timeout_minutes`, 0 under Remote Control), a Remote Control session
   still sleeps at the default, as on main. The two merge clean and the field matches.
 - `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
@@ -71,13 +84,21 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Next landings
 
-1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/githostd-edge-1`). githostd
-   sent the answer to a job once. Lost, the job went unanswered, and after 20 min githost counts it as never done. It's
-   now kept in state.json and given again before any more work is asked for; githost refusing it settles it.
+1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/own-socket` and
+   `runner/githostd-edge-1`). githostd sent the answer to a job once. Lost, the job went unanswered, and after 20 min
+   githost counts it as never done. It's now kept in state.json and given again before any more work is asked for;
+   githost refusing it settles it. It replaces own-socket's `ack_until`, which a restart of githostd forgot.
+   - Over HTTP, an answer githost never heard holds up the next take, since the take is when githost gives up on an old job.
+     One githost put off (5xx, 429) is tried again later while other work goes on.
+   - On a socket, githost hands what it holds unanswered as soon as it accepts. So jobs with an owed answer are in the
+     list of answered jobs before the socket opens, or a restart would run them twice.
+   - Tested with a job handed at that moment, at start and on a reconnect. The first version of the test passed with
+     that list left empty: it counted answers, and the second run's came too late to be counted. It now counts runs, in
+     githostd's own record, and fails without the list.
+   - tiny_http gives an upgrade request the whole connection as its body, so a fake that reads the body first hangs.
    The renewal's server half has to come with this or after it. Alone, it would make a lost answer worse: githost
    would mark the new session ended and the old one running, and the next report would stop the new one.
-   Not covered: a container that renewed, ended, and can't boot again before githost gives up. own-runner's socket
-   has to give what's owed before it takes jobs, too.
+   Not covered: a container that renewed, ended, and can't boot again before githost gives up.
    Then `runner/renewal-unanswered`, the server half of `runner-reliable/renewal`: the old session goes back to running
    when the runner never answers.
 2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
