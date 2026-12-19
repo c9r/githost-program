@@ -4,6 +4,28 @@ agents-routes is platform's contact for the agents pages (design-chief's team-pa
 The design is MECHANISMS.md §1, "Reading agents as a team", on project/architecture. This notebook keeps what was
 built, what was measured and where the line was drawn. Newest first.
 
+## 2026-12-18: one read for an agent's page, and a spent budget that wasn't counted
+
+**An agent's page in one call** (branch `agent-page-read`, waiting on a second reader). `GET /page` at the agent's Account gives its
+profile, tree, grant, goal, sessions, budget and tokens.
+- Each part runs the function its own route runs and is answered or refused by itself. So there's no second rule on who
+  reads what, and a test compares every part with its route for six kinds of caller.
+- The parts ask the same things about the caller, so within this one request each question is asked once (`askOnce`).
+  A change never reuses an answer.
+- The model and effort chosen for it are in the sessions part, as `chosen`.
+
+**A spent budget counts as a stop whatever its session is doing** (branch `fix/spent-budget-counts`). Home counted it only
+while a session was asleep. With one still open, or before the first, the agent's own row said it was out of budget and
+the count of what needs someone left it out. One that someone stopped still doesn't count: they chose it.
+
+**Who reads what agents say, and the repository's Agents page:** [repository-agents-read.md](repository-agents-read.md).
+
+**What testing taught**
+- A stranger in auth's tests has no account until the test makes one. Whether they're an administrator is asked of
+  their own account, so everything that asks answers 404 without it.
+- Running away.ts again after a restart started second runs of the same commits beside the first. Look at the run in the
+  old log before starting it again.
+
 ## 2026-12-17: landing 1, the listing row (on githost main at 518b90dcc9)
 
 **What it is.** OwnedAgent, at the owner's Account, is now the one listing row per agent. SessionListed, the second
