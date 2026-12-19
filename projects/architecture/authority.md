@@ -102,7 +102,7 @@ What HTTP gives that RPC doesn't, from the docs and the code:
   and githost uses that for the ref advertisement. Neither carrier wins here.
 
 What RPC gives, and whether it wins:
-- **Compile-checked signatures without boilerplate.** The owner's typed clients (`*-client.ts`, one
+- **Compile-checked signatures without boilerplate.** The backend skills' typed clients (`*-client.ts`, one
   typed function per route) give the caller the same check. The edge also validates at runtime,
   which RPC can't. RPC saves writing the client, and that is the whole of its win.
 - **Capability objects (RpcTarget).** A target returned after one check serves many calls with no
@@ -122,9 +122,9 @@ What RPC gives, and whether it wins:
   binding's `fetch`, so the UI uses the same interface, edge and errors as every other client.
 
 **This reverses my own departure.** do-structure.md listed "RPC, not HTTP" as a departure from the
-owner's skills, justified by compile-time types. I weighed types and nothing else. The owner's reason
-for avoiding RPC, which lead passed on early ("exceptions lose details"), was already the first of
-these costs, and I discounted it. I've corrected do-structure.md.
+backend skills, justified by compile-time types. I weighed types and nothing else. The skills' reason
+for avoiding RPC ("exceptions lose details") was already the first of these costs, and I discounted
+it. I've corrected do-structure.md.
 
 ## How authority reaches a Domain
 
@@ -181,7 +181,7 @@ passes an explicit `system` Access, and only inside its own Domain.
 
 ## One error model
 
-**The owner's pattern, as platform-lead described it:**
+**The backend skills' pattern:**
 - one `HttpError(status, type, message)`, thrown in ops;
 - `toHttpErrorResponse` at each Domain's edge;
 - `fromHttpErrorResponse` in each typed client;
