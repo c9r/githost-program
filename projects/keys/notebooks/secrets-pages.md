@@ -66,6 +66,10 @@ repository's. It also posts a whole, sealed form as each person who may not, bes
 
 ## The walk (2026-12-18)
 
+The commit that's proposed, f475709260: https://github.com/githostai/githost/actions/runs/50434169159. 145 checks pass,
+and web's own suite and `test:web` beside them. The run before it, below, also ran the api and repo tests; only the
+pages' wording and the form's markup changed between the two.
+
 At 7712f3e2d7, on a GitHub machine: https://github.com/githostai/githost/actions/runs/50428291864. Every check passed, no
 value was found in any answer, and `test:web` and the touched api, repo and web tests passed in the same run. Its
 screenshots are that run's `web-logs-0` artifact, kept 14 days.
