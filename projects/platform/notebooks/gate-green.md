@@ -146,13 +146,32 @@ GitHub run 50414249454. The first fourteen parts took 2 to 6 minutes; api/1 and 
 
 api/2 had 22 red on 0a42bfbf42 too, in these same areas. I haven't compared the two lists line by line.
 
-## One check for a landing and a pull request (2026-12-18, not on main yet)
+## One check for a landing and a pull request (2026-12-18, on main as 343ed15801)
 
-`feat/checks-that-bear-on-it`: githost's `scripts/check.ts`, the default of `gate.ts`. Tests are the nearest by imports plus
-those named for the file's part of the code (`scripts/bearing.ts` says why not all). Over main's last 40 changes the
-median runs 2 test files of 455, and one in ten runs 50 or more, all of them large merges. Its own change, 7 files: 46 s here, 83 s
-on GitHub. `land.ts` then runs it too, and no longer picks suites. **Order matters:** the check lands first, then land.ts is
-pushed, since every landing runs the pushed copy at once and would fail without `scripts/check.ts` on main.
+githost's `scripts/check.ts` is what `gate.ts` runs by default. Tests are the nearest by imports plus those named for
+the file's part of the code (`scripts/bearing.ts` says why not all). Over main's last 40 changes the median runs 2 test
+files of 455, and one in ten runs 50 or more, all of them large merges. A push to main chooses the same way, 20 files at
+most. `scripts/gate-reach.ts` is gone: it knew packages, not files, so three lines of CSS ran apps/web's whole suite.
 
-Left open: the parity record's line pointers. A landing rewrites them (`parity-repoint`); a merged pull request won't, so
-main's `gaps.test.ts` can go red after one.
+**Pages** have a type checker of their own that took 2 min 47 s here over all 338. It now reads the touched pages and
+those that import what changed: 0 to 42 in apps/web's last twelve changes, mostly 1 to 3. It calls
+`@astrojs/language-server` directly, because `@astrojs/check`'s wrapper can't be given files.
+
+| Change | Where | Time |
+| --- | --- | --- |
+| a page and a test file | GitHub, after setup | 8 s |
+| a page with a type error, caught | GitHub, after setup | 5 s |
+| the check itself: new dependency, so every type and every page | GitHub, setup included | 2 min 29 s |
+| one test file, whole `land.ts` dry run | this Mac, loaded | 70 s |
+
+**`land.ts` has no line, lock or batches.** A plain fast-forward push is as good a way in, so a run that waited its turn
+lost every race to one that didn't: secrets-held's passed every check and lost five tries. When main moves meanwhile it
+merges it in and pushes again, checking again without the tests only where main's news is in a package the change
+touches. I tried both cases against a throwaway server whose hook moved main mid-push. `--first` went with the line.
+Assumption: two changes in different packages seldom break together, and main's full run finds it when they do.
+
+Left open:
+- The parity record's line pointers. `land.ts` rewrites them (`parity-repoint`); a merged pull request or a plain push
+  doesn't, so main's `gaps.test.ts` can go red after one. It did today, for A-300 and A-301.
+- githost's `scripts/turns.ts`, which nobody waits on any more.
+- `land.ts` merges main in, so its landings leave merge commits where a rebase wouldn't.
