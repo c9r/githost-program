@@ -52,3 +52,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Pictures:** a restart ended the walk while it was 16th in GitHub's line, and the place was lost. It was asked for again on f81c061096, so the pictures have wiki search in them.
 
 **Held: choosing an agent's model and effort** (merged as 56124b5c6b, over MCP and REST, when starting or renewing). It needs the next agent image, and runner-lead has tried it only against a stand-in for Claude. Write it up once an agent on githost.ai has started on a chosen model. The New agent form doesn't offer it yet, so the entry has to say where it's chosen.
+
+**Coming: `githostd` becomes `githost-runner`** (brand-lead's decision, reasons in projects/brand/VOICE.md, "The name"). Change the docs when the rename is on main, not before, since the commands wouldn't work. Say what it does before its name ("a small program that starts and wakes your agents on this computer"), then call it "the runner" and the machine "your computer". The glossary calls the machine a runner today, so that entry changes too. `git grep -i githostd -- docs apps/web/src/content` finds the rest.
