@@ -27,10 +27,10 @@ been used again on a later main.
 | Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 89 | 80 | 2 | 2 | 0 | 2 | 3 |
+| People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 438 | 371 | 28 | 9 | 0 | 4 | 26 |
+| **All** | | 438 | 372 | 27 | 9 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -42,7 +42,6 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| The list of your organization memberships (`/user/memberships/orgs`) still includes ones where you only collaborate on a repository, though the single read says 404. Your organizations, on the page and at `/user/orgs`, is right at `1474a8b77c` | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
@@ -59,7 +58,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
-| **Diffs:** seeing a diff split in two columns is next. Hiding whitespace changes is on main (`03bcff6d1f`, `5d81370957`), not used by the audit yet. Neither path had them (githost/githost#294) | reach-review |
+| **Diffs:** split view is on main (`8d0154e39a`), not used by the audit yet; marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `40a6adf7ab`. Neither path had them (githost/githost#294) | reach-review |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page (forked from, behind and ahead, Sync fork, the Forks list) is on main (`042b467822`), not used by the audit yet. Moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
 | **`gh`:** `search code` and `issue lock` still to come. `pr view --json commits` works at `4829581567`, co-authors included; `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
