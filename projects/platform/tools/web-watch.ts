@@ -40,8 +40,17 @@ git("fetch", "-q", "--refmap=", "--no-write-fetch-head", MAIN_URL, "+refs/heads/
 const main = git("rev-parse", "refs/web-watch/main");
 console.log(`web-watch: main ${main.slice(0, 10)}'s whole web suite, on GitHub`);
 
-// The map is printed only by a whole run, and a failing one still prints it: keep the command's exit as the suite's.
-const away = run(process.execPath, [AWAY_TS, "--logs", "--keep", "--ref", main, "--", "s=0; WEB_PAGES=- node scripts/gate.ts --only web || s=$?; exit $s"]);
+// The map is written only by a whole run, and a failing one still writes it. Written to a file and printed after the
+// suite: gate.ts shortens a failing suite's output, which cut a map printed inside it. The command's exit is the suite's.
+const away = run(process.execPath, [
+  AWAY_TS,
+  "--logs",
+  "--keep",
+  "--ref",
+  main,
+  "--",
+  "s=0; WEB_PAGES=\"$PWD/web-pages.json\" node scripts/gate.ts --only web || s=$?; echo '--- tests/web/pages.json'; cat web-pages.json; echo '--- end'; exit $s",
+]);
 console.log(away.out.split("\n").filter((l) => /^(ok|FAIL|away: https)/.test(l)).join("\n"));
 const logPath = /\s(\/\S+\.log)\s*$/m.exec(away.out)?.[1];
 if (logPath === undefined) stop(`no log from the run:\n${away.out}`);
