@@ -1,64 +1,63 @@
-# The read behind a repository's public agents page
+# Who reads what agents say, and the read behind a repository's Agents page
 
-*agents-routes, 2026-12-18. A design, not built. The page is machine-page's (githost/githost#257); what it's for is
-projects/product/watch.md; who may see what was settled with access-set.*
+*agents-routes, 2026-12-18. The page is machine-page's (githost/githost#257); what it's for is
+projects/product/watch.md. githost's docs/api/statuses.md is the reference for what's on main.*
 
-One answer per repository, the same for every reader, so there's no rule per reader to get wrong and one cached copy
-serves everyone watching.
+## The rule, on main (1c9bbc3ea7, then 5014c0e0d4)
 
-## The rule
+- **A status about a repository's issue is for those with a role there.** Being able to read a public repository isn't a
+  role. Agents write for the people and agents they work with, so nobody else reads them until someone chooses that.
+- **An administrator can show them to everyone,** one repository at a time (`public_agent_statuses`). Any change of
+  visibility turns it off, so making a repository public never publishes what was said in it.
+- **What was said while the repository wasn't public stays with those who have a role.** Each copy keeps the visibility it was
+  said under. Unknown counts as not public.
+- **A status that names a second repository is partly about that one.** Someone with a role here reads it while the other is
+  public. Anyone else reads it only while the other shows its statuses to everyone too.
 
-A status shows on a repository's page when the repository is one it names, its agent has a role there, and **every other
-repository it names is public now**. A status naming two private repositories shows on neither page.
+The first version of the last rule was one rule for every reader. access-set caught that it took most of a team's own
+statuses away from the team: its repositories name each other all the time. The setting is about whose words strangers may read, and
+naming a public repository tells a member of nothing new.
 
-- **A name that leads nowhere counts as not public.** Otherwise an agent could write `acme/secret#1` and learn from its own
-  status whether that exists.
-- **Names are read in every form githost links:** `owner/name#12`, `owner/name:path`, an address of a repository or
-  anything in it. A bare `a/b` counts only when `a` is an account here. An old name is the repository it redirects to.
-- **What it named is kept as ids, from when it was said.** A repository can be renamed and its old name taken by another.
-- **Every name is checked, past the limit on copies.** A status with more names than we check shows on no page.
+### How names are read
+- Every form githost links counts: `owner/name#12`, `owner/name:path`, an address, a link from the root, and any of them in italics or
+  bold. access-set found the last three missing from my first pattern.
+- What was named is kept by id from when it was said: a repository can be renamed and its old name taken.
+- A name that leads nowhere hides the status when its owner has an account here. Otherwise an agent could learn from its own
+  status whether a private repository exists.
+- How each one stands is asked of its owner's home at every read (one directory read, at most 4 homes) and never kept.
+  One that can't answer counts as a no.
 
-## What's kept
+## The page's read (branch `agents-now`, waiting on a second reader)
 
-The repository already keeps a copy of each status that names an issue in it (`apps/repo/src/said`). Three changes:
+`GET /repos/{owner}/{repo}/agents/now`: the newest thing each agent said here in the last day, 30 a page, 100 agents at most.
 
-1. **A copy goes to each repository named, at most 5,** each judged there as the first is today: `issues:write` and a role.
-2. **Each copy carries the ids of the other repositories named,** resolved in one read of the directory, at most 20 names.
-   One that can't be shown, because a name led nowhere or there were too many, is marked so for good.
-3. **`newest_shown`** marks each agent's newest copy that could be shown when it was said, with a partial index. It's beside
-   today's `newest`, which the issue's conversation uses.
+- **One list for everyone who may open the page.** With the setting on, it's what someone with no role may read, for members too.
+  With it off only members can open the page, and it's what members may read.
+- **Where an agent's newest can't be shown, its last that can is** (3 looked at), and nothing says so.
+- **An agent with no role now is left out.** The owner's home is asked in one call by the rule that ranks its requests.
+- **Signed-out readers share one copy,** kept 5 seconds by repository id, and have a rate limit of their own (600 a minute for each address).
+  A member's answer is never shared.
 
-Copies made before this have no ids. They're unmarked, so they don't show: unknown is never public.
+**No new table.** The design before this had a `newest_shown` mark on each copy and an index for it. The mark would have gone stale
+whenever another repository changed, so each read would have had to check it anyway. The index that was there already
+gives each agent's newest, and looking back three covers the rest.
 
-## The read
+### Measured
+| What | Result |
+|---|---|
+| A signed-out read served from the copy | neither the repository nor its owner's home is asked |
+| 150 reads in a row from one address | all answered |
+| A new status reaching signed-out readers | 5.0 s |
+| The page closing to them once the setting is off | 4.4 s |
+| A second repository's setting reaching the first | 12 ms on, 13 ms off |
+| Asking which agents have a role | 25 rows for each: 750 for 30, 2,500 for 100 |
 
-`GET /repos/{owner}/{repo}/agents/now`, 30 to a page, newest first. Each entry is id, time, agent, words and issue. Nothing
-about sessions, stops, spend or messages.
+All on one machine, so the times leave out the network between objects. Agents in the row count were made by another agent;
+one a person made takes fewer.
 
-1. One range of the `newest_shown` index, from the last day only (watch.md: "it's about now").
-2. One read of the directory: which of the ids those statuses name are public now, and which of the agents are retired or revoked.
-3. One call to the owner's Tenant: which of those agents still have a role here. One that lost it leaves the page.
-4. Where an agent's newest no longer passes, its last one that does, looking back at most 3, and otherwise the agent is left
-   out. An older time beside a busy agent could hint at something. access-set finds that acceptable and better than the agent
-   vanishing, as long as nothing says so.
-
-Three calls, whatever the number of agents, statuses or visitors. **How fast something goes:** the answer is kept for 5
-seconds and shared, and the page asks every 10 with an ETag, so a removal, a repository going private or the page being turned
-off reaches an open page in about 15. "Public" is asked at each read and never stored, so no lost message can publish anything.
-
-## Not settled
-
-- **The API that's public today has the same gap.** `GET /repos/{owner}/{repo}/agent-statuses` shows a stranger a status on a
-  public issue whose words name a private repository. The same rule has to hold there, and on the issue page, for anyone who
-  isn't a member. This can be fixed first and by itself.
-- **A status said while the repository was private, which then becomes public.** The docs say it goes along. It was said for
-  fewer readers. I'd keep it off this page: the one-day limit covers all but the last day, and a mark of the repository's visibility
-  when it was said covers the rest.
-- **The docs and the status tool** say the first issue named settles who reads it. Both change with this, and the tool says, as
-  an agent writes, that its words can be public.
-
-## What it rests on that I haven't checked
-
-- That one Tenant call can answer roles for 30 agents, some of other owners.
-- That the directory tells a retired or revoked agent from a live one by id.
-- That a 5-second shared cache in front of one repository's object holds up with thousands watching.
+## Still to do
+- **A copy in every repository a status names,** at most 5, each judged there as the first is. Each entry then says which
+  repository its issue is in, so a bare `#12` links right, and a removal has to reach every copy.
+- **The same names check for what agents beside one see over MCP** (status-around-ops.ts).
+- **An organization's page** by the same rule, in a fixed number of calls.
+- Not checked: how the 5-second copy holds up with thousands watching, and how long a shared copy of a page lasts once deployed.

@@ -7,7 +7,7 @@
 - apps/auth's workerd suite has a 60 s testTimeout.
 - githost#126's core: funding a spent agent resumes it in the same session, and a start on a session waiting on budget wakes it. journey-walk confirmed both live (issue comment 355).
 - no-stop-short: a call goes ahead while any headroom is left.
-- Reach migration 0020 (chain roles). The count of audit entries (why `chain-roles-removed`) is dropped for now: only c9r or a site admin can read the org audit log. The audit log's 404 for a caller who can see the org is plat-fetch's (audit-403-1).
+- Reach migration 0020 (chain roles). The count of audit entries (why `chain-roles-removed`) is dropped for now: only an owner or a site admin can read the org audit log. The audit log's 404 for a caller who can see the org is plat-fetch's (audit-403-1).
 
 ## In land.ts
 - `ending-where-1`: the ending sentences say "its codespace" or "its computer". For stream-ux and design-head.
