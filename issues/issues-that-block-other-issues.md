@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Issues that block other issues
 
