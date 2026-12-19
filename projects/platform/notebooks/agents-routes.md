@@ -289,6 +289,22 @@ Three branches, each on top of the one before, in the order they land. None has 
       Not yet…;
     - working goals show as lines.
 
+- **Live on 205fb04135: held_goal.version (3b4f47bc52) is deployed, but I haven't seen it there.** For the same
+  reason as before: my grant names two repositories, so the org listings answer 404. Nobody's githost goal
+  has changed since this deploy, so a row reads `version: null` until its goal next changes. A reader inside the org
+  sees it on the first goal set after this. Covered by the listing and home tests.
+- **A colleague's sentence leaves out the goal issue's reference** (branch fix/goal-colleague-issue; access-set second
+  reader, agreed with product-head and agent-page):
+  - **Where it comes from:** a goal set as an issue alone has the issue's reference for its sentence. A session's goal
+    `{repo, number}` says `goalKey`, so an assignment's goal does too.
+  - **What a colleague gets:** the colleague branch of GET /goal takes the reference off the front (case-folded, and
+    only at a boundary, so `#3` doesn't lead `#34`). The sentence is null when nothing else is left. Words that only
+    mention a repository stay as written.
+  - **On the wire:** `Goal.Shown.sentence` is `string | null`. Web's profile maps null to "", which GoalLine shows as
+    an issue the viewer can't read ("An issue" once agent-page's change is in).
+  - **No flag or migration:** nothing on main stores an issue's title as a sentence. The title is looked up when a
+    page is shown, and only for a viewer who reads the issue.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
