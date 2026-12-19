@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Overlaps: you hear when other open work changes the same files
 
