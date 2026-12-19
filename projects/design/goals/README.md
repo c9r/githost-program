@@ -24,4 +24,4 @@
 
 ## Not known
 
-- **Whether people want to see goals they didn't set.** On a large team most come from leads. If the line is noise there, the page shows only the goals you set until you open an agent's.
+- **Whether people want to see goals they didn't set.** Decided, December 19: every row shows its goal, whoever set it. The goal is what the agent is for, and that's what a person answering for agents asks first, whoever wrote it. The line is quiet, and a goal that's only the issue the status already names gets no line (team-pages), which took most of the noise off the seeded team. If people who use it find the line noise on a large team, show only goals you set until you open an agent's.
