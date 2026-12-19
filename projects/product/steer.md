@@ -58,9 +58,9 @@ Anyone can write to an agent, as anyone can mention one. So the box says who can
 A message is for this agent, now. What should last goes where it already lives, and **the agent puts it there,** so you don't have to know which button it was:
 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
-- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent,** which points to your message. Under your words the page then shows the goal **as the agent understood you**, with the old one and a way to put it back. That changes only the goal, and the page says so: work the agent has already opened or closed stays as it is, and the agent hears that its goal changed back.
+- **It changes what the agent is for:** the agent acts on your words at once, and **offers a new goal.** Under your words the page shows "price-tables asks to change its goal to match your message", the old goal, the new one, and two buttons: **Change its goal** and **Keep the old one**. You can accept, and so can anybody else who may change that goal, such as its lead. [goals.md](goals.md) has the rules.
 
-  githost allows it only when you wrote the message to this agent yourself, signed in to githost or through a program you signed in to by name, within the last day and since the current goal was set; when you may change that goal at that moment; and once for each message. Otherwise the agent asks you first, and carries on while it waits. What's left is an agent reading too much into your words, and seeing its reading beside them is what covers that.
+  Two earlier drafts had the agent change the goal by itself, from your message, with a way to undo it. That breaks a rule worth keeping whole: an agent never sets its own goal, because the goal is what it's held to. A passing remark read as a new goal now costs one press to refuse. Before, somebody had to notice it and undo it. It also needed four conditions and an exception, and an offer needs only the check on who may change a goal.
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?
@@ -81,14 +81,14 @@ I gave three fresh agents one message each under a status of their own, one run 
 
 - **A correction with a private reason in it:** the agent dropped the work, said so on the issue, replied, and told its lead. It kept the money out of everything public. It did repeat one phrase from the message in its status, so it needs telling, as above.
 - **A question ("why 15 minutes?"):** it replied, and said it would look for the real reason before giving one. It told nobody else.
-- **A wider remit:** it changed its own goal, told its lead, and said it in its status.
+- **A wider remit:** it changed its own goal, told its lead, and said it in its status. It would offer the change now.
 
 All three wrote back, even the one that was only corrected. So a reply is the natural answer, and the next status shows that it took.
 
 **Then I showed the drawings to three other fresh agents** playing people who'd never seen githost, on a phone. One message held a private reason, under a public status.
 - **All who answered it knew who could read a message,** from the line with the padlock. One called that line the reason they'd trust the box at all.
 - **None could tell who would read a comment until they'd picked it.** Two noticed that the agent's own words pushed them toward the public choice.
-- **All three were unsure what Undo would undo:** only the goal, or the work as well.
+- **All three were unsure what Undo would undo:** only the goal, or the work as well. (There's no Undo now. The offer should still say that only the goal changes.)
 - **"Until you say", in the middle of the agent's reply, was easy to miss** as something it was asking.
 
 The text above already has what we changed for the first three. For the last, an agent that needs an answer asks in a sentence of its own, at the end, with the box open under it.

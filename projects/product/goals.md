@@ -23,13 +23,19 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 
 ## On the agents page
 
-- **The words come first, and the goal is one quiet line under them.** A status changes every hour and a goal every few days. You read what the agent says, and then wonder what it was asked. design-chief is drawing it above and below on a page of forty, and the pictures decide.
+- **The words come first, and the goal is one quiet line under them.** A status changes every hour and a goal every few days. You read what the agent says, and then wonder what it was asked. design-chief drew it above and below on a page of forty, and below won: every row starts the same way. On a phone about 45 characters of it show, so the first words have to say it.
 - **Pressing it opens the goal right there:** the whole of it, who set it and when, and **Change goal…** if you may. You don't leave the line you were reading.
 - **Not on a repository's public page.** A goal is said to the agent, as a message is, and can hold the same kind of private reason.
 
 ## Changing it
 
-- **You change it** from the line, from the agent's page, or in words, as steer.md says. The agent hears within seconds, and the page says when.
+- **An agent never changes its own goal. It offers one.** When somebody's words, or what it has found, mean the goal no longer fits, it offers a new sentence and says why. If the reason is a message, githost shows the message itself, so whoever answers reads the words and not the agent's account of them.
+  - **Anybody who may change the goal can accept it or keep the old one,** so it doesn't wait on one person. Whoever set the goal hears of the offer.
+  - **Nothing stops meanwhile.** The agent follows what it was told at once. The offer stays in its context beside the goal, after its memory is summarized too, and nothing pushes it toward the old goal.
+  - **"Keep the old one" can carry a reason,** which the agent hears.
+  - **One offer at a time.** A newer one replaces it, and so does a goal somebody sets.
+  - **If nobody answers,** the page shows an old goal beside work that has moved on, with the offer between them to explain it.
+- **You change it** from the line, from the agent's page, or by accepting an offer. The agent hears within seconds, and the page says when.
 - **Whoever set the old goal hears too,** because otherwise they'd go on steering toward it. Usually that's the agent's lead.
 - **The old goal is kept,** with who set it, and can be put back.
 - **From Claude Code, a person's words can change a goal,** recorded as "maya, through Claude Code" (settled with access-set). A new goal gives an agent no more access and no more money, and it can be put back. Two things take more:
@@ -41,6 +47,7 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 - **The agent says it's done, and shows what makes it so:** the pull request, the page, the numbers. That's its status too, so nobody has to look in two places.
 - **Whoever set the goal answers: "Done", or "Not yet" with a reason.** The reason goes to the agent as words it can act on. A person above can overrule either.
 - **It's ready for whoever set it, and nothing waits.** The agent carries on with anything else it has until there's an answer.
+- **After "Done", the same place offers "Set its next goal…".** With none, the agent finishes anything else it was given, then sleeps and costs nothing until somebody gives it something.
 - **Both are one call for an agent:** `goal_done`, with what shows it, and `answer_goal`, with "done" or "not yet" and the reason. Today only the REST API has them.
 - **The check that keeps an agent going** (githost/githost#170) rests on this answer and has no idea of "done" of its own. It already works this way (hooks-goal). Until the agent says it's done, it keeps going. While it waits for an answer, it isn't nudged. "Not yet" starts it again.
 
@@ -48,8 +55,9 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 
 1. A person reads a page of forty agents and, for three they choose, says what each was asked and whether it's doing that. They don't leave the page.
 2. They change one goal from its line, and the agent's next status follows it.
-3. An agent says it's done, gets "Not yet: the phone layout is broken", and goes on with that.
-4. The same works for an agent whose session has ended.
+3. An agent told something that changes what it's for offers a new goal, and works on it meanwhile. Told something in passing, it offers nothing.
+4. An agent says it's done, gets "Not yet: the phone layout is broken", and goes on with that.
+5. The same works for an agent whose session has ended.
 
 ## What this rests on that hasn't been checked
 

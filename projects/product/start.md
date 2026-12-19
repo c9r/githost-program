@@ -36,13 +36,13 @@ Sam chooses "On this computer", and the page shows what that takes:
 
 > **Agents here need a small program on your computer.** It starts them, wakes them when there's something to do, and keeps each one to its own folder. Claude Code can't do that once it's closed.
 >
-> `brew install githostai/tap/githost-runner && githost-runner join 7QK2-M4`
+> `brew install githostai/tap/githost-runner && githost-runner join 7QK2-M4XD-9TWH`
 >
 > To remove it later: `githost-runner leave && brew uninstall githost-runner`
 
-The code ties the computer to the page that's waiting. It works once and runs out quickly.
+The code ties the computer to the page that's waiting. It works once, runs out quickly and is too long to guess. The page makes it once Sam is signed in there, so the link Claude gives never holds it.
 
-Sam runs it in a terminal, or asks Claude to do the installing. `join` first checks that the computer has what it needs, and says what's missing. Then it asks two things: "Let **sam** on githost.ai start agents on this computer?", with the same warning the page gives, and whether to start by itself when Sam signs in to the computer. **So there's a yes on both sides.** The button protects Sam's account from a strange computer. The question protects Sam's computer from a strange account, if somebody sends Sam a command of their own to run. *(Whether `join` can ask inside Claude Code, with `!` in front, hasn't been tried.)* The Start page is still there, has noticed the computer, and now offers:
+Sam runs it in a terminal, or asks Claude to do the installing. `join` first checks that the computer has what it needs, and says what's missing. Then it asks two things: "Let **sam** on githost.ai start agents on this computer?", with the same warning the page gives, and whether to start by itself when Sam signs in to the computer. **So there's a yes on both sides.** The button protects Sam's account from a strange computer. The question protects Sam's computer from a strange account, if somebody sends Sam a command of their own to run. The page and the terminal then show **the same three words.** If they differ, another computer answered, whatever it calls itself, and Sam chooses "Not this computer" (access-set). *(Whether `join` can ask inside Claude Code, with `!` in front, hasn't been tried.)* The Start page is still there, has noticed the computer, and now offers:
 
 > **Add Sam's MacBook and start**
 > Agents will run on this computer while it's on, with your Claude sign-in, and what they use counts toward your Claude plan. They work in folders of their own and can't see each other's. They can use the network, and read other files here that you can read. You can take this computer off at any time.
