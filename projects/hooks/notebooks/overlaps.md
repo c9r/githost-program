@@ -90,7 +90,9 @@ run after it.
 2. Move the AGENTS.md watch, and see it tell a real agent on githost.ai, before the index goes.
 3. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
 4. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs.
-5. `rows` ceilings for overlaps/check and overlaps/sweep, once the queue policies have the field.
+5. `rows` ceilings: on main with the queue policies' field (fe2ea1bdd9). Per message, read / written: check 250 / 60, sweep 250 / 40,
+   measure 250 / 80, pulls 250 / 100. Check and sweep are about twice the 500-branch means per step; measure and pulls
+   are estimates from the code (25 branches or pull requests a step), to be measured by the rows suite.
 
 ## Worth knowing
 
