@@ -25,7 +25,9 @@
 
 ## Checks
 
-Run on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
+How a change is checked now: `bash runs.sh <branch>` runs `away.ts` with no command (the checks the change reaches) and the walk, signed in with pictures. `ACCESS=1` adds `access.ts`, only for a change to who reads or writes a wiki. GitHub's machines are shared, so whole packages and suites run only with a reason the change's own checks can't cover.
+
+Earlier runs, on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
 
 - `WEB_ONLY="sign-in with a human,wiki" pnpm test:web` (without the sign-in check, the wiki's setup is redirected to sign-in), `pnpm --filter @githost/web test`, `pnpm typecheck`, and `node tests/ui/run.ts --serve --rule all --every-page --only wiki,wiki-page,wiki-edit,wiki-new,wiki-missing,wiki-history,wiki-recent,wiki-pages`. All four passed on history and the kept-text fix together, on a main a few commits before they landed (run 50426649048).
 - **`walk.ts`, used signed in, at 390 and 1440, light and dark:** no failures with renaming, deleting, the sidebar editor and GitHub's names in it (run 50433025590). After that the change was only rebased before it landed. Shots in `walk/`.
