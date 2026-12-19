@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Home says how the work is going
 
