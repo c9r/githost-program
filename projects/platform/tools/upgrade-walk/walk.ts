@@ -190,19 +190,48 @@ async function more(): Promise<Any> {
   const halted = await must("POST", "/api/v3/user/agents", { name: "halted" });
   await must("PUT", `/api/v3/users/${String(seed.human)}/halted/budget`, { budget_usd: 2, was_usd: null });
   await must("POST", "/api/v3/user/statuses", { text: "Halfway through." }, halted.token);
-  await must("POST", `/api/v3/users/${String(seed.human)}/halted/stop`, { why: "wrong branch" });
+  // Stopping an agent is GitHub's suspension, and was a route of its own before.
+  const stop = await call("PUT", `/api/v3/users/${String(seed.human)}/halted/suspended`, { reason: "wrong branch" });
+  if (stop.status === 404) await must("POST", `/api/v3/users/${String(seed.human)}/halted/stop`, { why: "wrong branch" });
+  else say(stop.status < 300, `old: an agent is suspended: ${String(stop.status)}`);
   // A retired agent, and one that took its name since, if the old code allows it: two rows of one name.
   await must("POST", "/api/v3/user/agents", { name: "twice" });
   await must("POST", `/api/v3/users/${String(seed.human)}/twice/retire`, {});
   await sleep(3000);
   console.log(`     a retired agent's name taken again: ${String((await call("POST", "/api/v3/user/agents", { name: "twice" })).status)}`);
+  // A wiki the old code wrote, where it has one: a page edited once, another, and one by git.
+  const wiki = `${ORG}/atlas`;
+  if (noWiki((await tool("wiki_pages", { repo: wiki })).text)) console.log("     no wiki in the old code");
+  else {
+    const save = async (page: string, content: string, b: string | null, token?: string): Promise<void> => { const r = await tool("save_wiki_page", { repo: wiki, page, content, base: b }, token); say(!r.bad, `old: the wiki's ${page} saves${r.bad ? `: ${r.text.slice(0, 200)}` : ""}`); };
+    // The demo's wiki has a Home already: a new page is written twice, and Home edited.
+    await save("Old-Twice", "First words.\n", null);
+    await save("Old-Twice", "Second words.\n", blobOf(wiki, "Old-Twice"));
+    await save("Home", "# Home\n\nWritten before the upgrade.\n\nSee [[Old-Notes]].\n", blobOf(wiki, "Home"));
+    await save("Old-Notes", "Notes from before.\n", null);
+    const d = mkdtempSync(join(scratch, "old-wiki-"));
+    git(d, "clone", "-q", remote(`${wiki}.wiki`), ".");
+    put(d, { "Old-Pushed.md": "By git, before.\n" }, "a page by git"); git(d, "push", "-q", "origin", "HEAD");
+    w.wiki = { repo: wiki, head: git(d, "rev-parse", "HEAD").trim(), commits: git(d, "rev-list", "--count", "HEAD").trim() };
+  }
   await until("old: the agent's question is in Notifications", async () => ((await must("GET", "/api/v3/notifications?all=true&per_page=50")) as Any[]).some((n) => n.repository?.full_name === `${ORG}/walk-ci`));
   return w;
 }
 
+/** One call of an MCP tool. */
+const tool = async (name: string, args: unknown, token: string = seed.token): Promise<Any> => {
+  const v = "2026-07-28";
+  const r = await fetch(`${base}/mcp`, { method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream", "content-type": "application/json", "mcp-protocol-version": v, "mcp-method": "tools/call", "mcp-name": name }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args, _meta: { "io.modelcontextprotocol/protocolVersion": v, "io.modelcontextprotocol/clientCapabilities": {} } } }) });
+  const j: Any = await r.json();
+  return { bad: j.error !== undefined || j.result?.isError === true, text: JSON.stringify(j.result?.structuredContent ?? j.error ?? j.result?.content) };
+};
+const noWiki = (text: string): boolean => /unknown|not found/i.test(text.slice(0, 80));
+/** One wiki page's blob, as the wiki's list gives it. */
+const blobOf = (repo: string, page: string): string => { const d = mkdtempSync(join(scratch, "blob-")); git(d, "clone", "-q", remote(`${repo}.wiki`), "."); return git(d, "rev-parse", `HEAD:${page}.md`).trim(); };
+
 /** Every read to compare, found from what's there. */
 async function reads(w: Any): Promise<string[]> {
-  const out = ["/api/v3/user", "/api/v3/user/agents?per_page=100", "/api/v3/orgs/routing/agents", "/api/v3/user/orgs", "/api/v3/user/plan", "/api/v3/user/repos?per_page=100", "/api/v3/user/runners", "/api/v3/user/tokens", "/api/v3/user/watches", "/api/v3/user/mutes", "/api/v3/user/notices", "/api/v3/user/memberships/orgs",
+  const out = ["/api/v3/user", "/api/v3/user/agents?per_page=100", "/api/v3/orgs/routing/agents", "/api/v3/user/orgs", "/api/v3/user/plan", "/api/v3/user/repos?per_page=100", "/api/v3/user/runners", "/api/v3/user/tokens", "/api/v3/user/watches", "/api/v3/user/mutes", "/api/v3/user/notices", "/api/v3/user/notices?all=true", "/api/v3/user/memberships/orgs",
     "/api/v3/notifications?all=true&per_page=50", "/api/v3/notifications/count", `/api/v3/users/${seed.human}`, `/api/v3/users/${seed.human}/statuses/agents`, `/api/v3/users/${seed.human}/statuses/latest`, `/api/v3/users/${seed.human}/timeline/agents`, `/api/v3/users/${seed.human}/projectsV2`, `/api/v3/users/${seed.human}/projectsV2/${String(w.own)}`,
     "/api/v3/search/repositories?q=atlas", "/api/v3/search/issues?q=tile"];
   for (const s of ["", "/agents", "/audit-log", "/invitations", "/issue-types", "/members", "/plan", "/repos", "/runners", "/teams", "/projectsV2"]) out.push(`/api/v3/orgs/${ORG}${s}`);
@@ -424,13 +453,22 @@ async function check(w: Any, before: Shot, pagesBefore: Record<string, Page>): P
     const made = await gql("mutation($o:ID!){createProjectV2(input:{ownerId:$o,title:\"After\"}){projectV2{number}}}", { o: (await must("GET", `/api/v3/orgs/${ORG}`)).node_id });
     say(((await must("GET", `/api/v3/orgs/${ORG}/projectsV2`)) as Any[]).some((p) => p.number === made.createProjectV2.projectV2.number), "a new Project is in the organization's list");
   });
+  if (w.wiki !== undefined) await part("a wiki from before", async () => {
+    const repo: string = w.wiki.repo;
+    const list = (await tool("wiki_pages", { repo })).text;
+    say(["Home", "Old-Twice", "Old-Notes", "Old-Pushed"].every((p) => list.includes(p)), "its pages are listed");
+    const d = mkdtempSync(join(scratch, "then-wiki-"));
+    git(d, "clone", "-q", remote(`${repo}.wiki`), ".");
+    say(git(d, "rev-parse", "HEAD").trim() === w.wiki.head, "it clones at the commit it was left at");
+    say(git(d, "rev-list", "--count", "HEAD").trim() === w.wiki.commits, `with all its commits: ${String(w.wiki.commits)}`);
+    const at = async (path: string): Promise<[number, string]> => { const r = await fetch(`${base}/${repo}/${path}`, { headers: { cookie: `githost_session=${String(seed.session)}`, accept: "text/html" } }); return [r.status, await r.text()]; };
+    for (const [path, words] of [["wiki", "Written before the upgrade"], ["wiki/Old-Twice", "Second words"], ["wiki/Old-Notes", "Notes from before"], ["wiki/Old-Pushed", "By git, before"]] as const) { const [status, text] = await at(path); say(status === 200 && text.includes(words), `/${path} shows what the old code saved: ${String(status)}`); }
+    const edit = await tool("save_wiki_page", { repo, page: "Home", content: "# Home\n\nEdited after the upgrade.\n\nSee [[Old-Notes]].\n", base: blobOf(repo, "Home") });
+    say(!edit.bad && (await at("wiki"))[1].includes("Edited after the upgrade"), `a page from before takes an edit${edit.bad ? `: ${edit.text.slice(0, 200)}` : ""}`);
+    git(d, "pull", "-q"); put(d, { "Old-Pushed.md": "By git, after.\n" }, "by git, after"); git(d, "push", "-q", "origin", "HEAD");
+    say((await at("wiki/Old-Pushed"))[1].includes("By git, after"), "and a push");
+  });
   await part("the wiki", async () => {
-    const tool = async (name: string, args: unknown, token: string = seed.token): Promise<Any> => {
-      const v = "2026-07-28";
-      const r = await fetch(`${base}/mcp`, { method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream", "content-type": "application/json", "mcp-protocol-version": v, "mcp-method": "tools/call", "mcp-name": name }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args, _meta: { "io.modelcontextprotocol/protocolVersion": v, "io.modelcontextprotocol/clientCapabilities": {} } } }) });
-      const j: Any = await r.json();
-      return { bad: j.error !== undefined || j.result?.isError === true, text: JSON.stringify(j.result?.structuredContent ?? j.error ?? j.result?.content) };
-    };
     const repo = `${ORG}/walk-ci`;
     if (/unknown|not found/i.test((await tool("wiki_pages", { repo })).text.slice(0, 80))) return console.log("     no wiki in this commit");
     const org = async (): Promise<string> => { const r = (await must("GET", `/api/v3/orgs/${ORG}`)); const l = (await must("GET", `/api/v3/orgs/${ORG}/repos?per_page=100`)) as Any[]; return JSON.stringify([r.public_repos, r.total_private_repos ?? null, l.map((x) => x.full_name).sort()]); };
@@ -490,6 +528,15 @@ if (mode === "seed") {
   writeFileSync(STATE, JSON.stringify(w));
   writeFileSync(join(work, "before.json"), JSON.stringify(await shoot(w, paths)));
   writeFileSync(join(work, "pages.json"), JSON.stringify(Object.fromEntries(await crawl(700))));
+  // Opening pages marks some of them read, on the old code too: what's unread is recorded after that.
+  const shot: Shot = JSON.parse(readFileSync(join(work, "before.json"), "utf8"));
+  const size = (b: Any): string => String(Array.isArray(b) ? b.length : b?.unread);
+  for (const path of Object.keys(shot).filter((k) => /^\/api\/v3\/(user\/notices|notifications)/.test(k))) {
+    const now = await call("GET", path);
+    console.log(`     ${path}: ${size(shot[path]?.body)}, and ${size(now.json)} once its pages were opened`);
+    shot[path] = { status: now.status, body: now.json };
+  }
+  writeFileSync(join(work, "before.json"), JSON.stringify(shot));
   console.log(`old: ${String(paths.length)} reads recorded`);
 } else {
   const read = (f: string): Any => JSON.parse(readFileSync(join(work, f), "utf8"));

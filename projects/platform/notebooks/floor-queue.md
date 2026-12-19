@@ -6,20 +6,32 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 
 ## Where it stands (2026-12-18)
 
-Branch coalesce-actor-queue, ea677dd85a: one commit, ready, not landed. It carries a migration older
-code can't read past, so it lands after the urgent fixes ahead of it have deployed, and they don't
-have to ship with it. The deploy that applies actor/0003 moves config/rollback-floor.ts once it holds.
+**On githost main since 9fc2c64a57, not deployed yet (githost/githost#208).** Branch coalesce-actor-queue, one commit. It carries a migration
+(actor/0003) that older code can't read past: the deploy that applies it takes a clean backup first and
+moves config/rollback-floor.ts once it holds.
 
-The migration, tried on GitHub's machines: fda2bceae0 seeded an instance, and this code served a copy
-of its data. 191 waiting messages in 45 objects, 0 wrong. With the new code serving, 10 objects
-migrated: 124 of their messages still wait, 4 had run, none early or overdue. A push to an existing
-repository, an issue and a comment then worked.
+**Stored data opens.** The upgrade walk (tools/upgrade-walk) from main d31608962e to this change had 0
+failures: 2,272 of 2,275 reads the same, 700 pages fine, no SQL or alarm error, unfinished runs and merges
+carried on. An earlier trial counted the messages themselves: 191 in 45 objects, 0 wrong.
+The walk ran before the last fixes below and before main's runner socket (`LinkOps`, `schedule()`): those have
+tests with the queue, not a walk.
 
-Rows per use (read / written), both sides measured on main 77c435aeb0: a push's commit 1349/54 to
-1246/47, opening an issue 662/29 to 626/27, a comment 696/33 to 654/30, a repository's alarm 624/4 to
-576/1. Uses that grow with history: 13 to 3, all three the issue row's own reads. record/compute
-wrote 16 a message before and 22 after: a pass does what has gathered since the last, so probably
-timing, not shown. Left: the typecheck again on the landing commit.
+**Rows per use (read / written), main c90632e021's rows.json to this change.** The 53 uses both measured:
+3,132 / 338 to 1,000 / 294. Part of that is main's file being older than main: two uses (GET
+/issues/similar, GET /wiki/state) were recorded before objects stopped checking their schema on every
+request, and account for 1,201 of the reads by themselves.
+
+| Use | Before | After |
+|---|---|---|
+| A push's commit | 221 / 63 | 108 / 47 |
+| Opening an issue | 94 / 29 | 57 / 27 |
+| A comment | 127 / 33 | 70 / 30 |
+| Listing a wiki's pages | 62 / 1 | 10 / 0 |
+| A repository's alarm | 75 / 4 | 7 / 1 |
+
+Three kinds of message wrote 2 more rows than before (packs/reclaim, record/compute, facts/write); why isn't
+shown. Uses that grow with history: 19 to 6, and none of the six because of the queue (the issue rows, the
+similar-issues read, the pack list).
 
 What checking it missed at first, so the next change to lib's queue doesn't:
 - `tsc -p .` covers only a package's main project. Its `typecheck` script covers the tests' too.
@@ -28,6 +40,7 @@ What checking it missed at first, so the next change to lib's queue doesn't:
 - ROWS_UPDATE=1 drops uses its round didn't run (pack upkeep, settles). Put back the ones that went.
 - A pathspec like 'apps/*/src' matches no files in `git diff`, and says nothing. ':(glob)apps/*/src/**' does.
 - tests/parity cites lines by number: moving code in a Domain file can need its rows repointed.
+  A script that shifts them must start from main's copy of every file there, or each rebase shifts them again.
 
 ## The walk (2026-12-17, on bb556ac8bd)
 
@@ -208,3 +221,32 @@ Every plain `enqueue` with a non-now `scheduled` (about 100 sites), by pattern:
 
 The pack_work users that already ensured and re-armed when early (packs/reclaim, packs/commits,
 packs/index) were already safe. ci/expire-artifacts already used `ensure`.
+
+## What a second reader and the repo suite found (2026-12-18)
+
+- **A fresh request beside a failed one at the same due time** was lost if the failed one was then
+  dropped: the migration left `latest` empty. It's set now, as a trigger joining a failed message sets it.
+- **A later time asked for while the message runs** lived only in memory, so an invocation that died forgot
+  it. `enqueue` and `replace` now put it on the row at once (`keepLater`, 1 W). `ensure` doesn't: its
+  receivers re-arm from their own mark when they run early, and every message that re-arms itself would pay.
+- **A message that asks for itself again kept its place in line.** Among messages due at the same time it
+  ran first every time; the clock stands still through a drain that waits on nothing, so it could hold the
+  others back until the drain's cap. The ack gives it a new messageId, at no extra write (the due index's
+  entry is rewritten anyway).
+  Two explanations before that one were wrong: the test's faked wake, then the test's drain racing a live
+  alarm. Printing the rows, the alarm and the queue's memory at the moment the test gave up settled it.
+- **A test that fakes a wake** (drops `context`, deletes the alarm) must also call `QueueSql.forget(sql)`:
+  a real wake starts with nothing in memory.
+- **Run the rows gate without ROWS_UPDATE too.** With it, the gate records growth instead of failing on it,
+  and it hid that a push still grows with the pack list.
+- **Opening a page marks its notices read,** so a walk that compares notices before and after has to open the
+  pages on the old code first.
+
+## Landing on a main that moves every minute (2026-12-18)
+
+- A fetch, rebase and push takes about 45 s, so a push often loses the race. A script that repeats the three,
+  straight after the checks pass, got it in. Stopping for every file both sides touched cost more rounds than
+  it saved; what matters is whether main changed code that uses the queue.
+- That filter must use ':(glob)apps/*/src/**' (above). The landing used the pathspec that matches nothing, so
+  the question was only answered after the push.
+- `gate; test` reports only the test's result. Join checks with `&&`.
