@@ -1025,9 +1025,15 @@ adds because people and agents would miss it.
 - **A notification names only what its reader can read now, checked as it's delivered** (githost main afb9dddd36). An
   Inbox's lines outlive the reader's access, so a delivery asks before it names anything: the directory once for each
   repository's owner, then each owner's Tenant for the reader's role there (`POST /reach/roles`, 5 or 6 rows a repository).
-  A line the reader can't read is dropped, not shown with its name removed. A repository that was public when the line
-  settled is readable without asking. A line checked in the last minute isn't asked about again. An owner's Tenant that
-  doesn't answer holds its lines back, and they're tried again in 30 seconds. Nothing is named unchecked.
+  A line the reader can't read isn't delivered, and its thread is marked done. A line's repository is asked about even
+  if it was public when the line settled, since a public one can go private; the Tenant counts a public repository as
+  readable by anyone. A line that settled in the last minute goes without asking again, since settling asked. An owner's
+  Tenant that doesn't answer holds its lines back, and they're tried again in 30 seconds. A public issue elsewhere that
+  referenced the thread is checked the same way, and its words are left out when its repository can't be read now.
+  Nothing is named unchecked.
+  - **Next: the notifications list leaves out what its reader can't read now,** as GitHub's does once access is lost:
+    the thread, its title and what was said, not only the repository's name. A thread whose owner's Tenant didn't
+    answer is shown as not checked yet, with nothing from it.
   - **Fixed calls, however many owners:** a settle's offer asks at most 6 Tenants a round, 8 calls with the directory and
     its own check, so it stays within the Inbox alarm's budget. What a round doesn't reach waits for the next. Taking
     deliveries, the socket's channel and letting a session in ask at most 10.
