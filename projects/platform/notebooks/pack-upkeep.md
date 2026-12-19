@@ -485,3 +485,13 @@ Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail 
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
 work). prewarm: measure, and delete /warm if it doesn't help. The changelog is corrected on docs/push-cold-start: discovery
 prewarmed up to v0.9.0, and stopped when apps/gateway went.
+
+tail-stream, the walk's first run (2026-12-19): it failed on main's side, before the branch was reached. No clone was given a
+cover and a tail, because main now streams a cold clone from up to 48 stored packs (MAX_CLONE_PACKS = MAX_CONCAT_GETS, since
+"A cold clone streams up to one concat's gets of stored packs, not 8"). The walk's few pushes never needed a cover. A pack
+holding an object an earlier one holds would decline the stream, but a small merge (SMALL_MERGE_BYTES) clears it within
+seconds, so the walk would race it. The walk now makes its tail with a push the repository half refuses: a branch lands, and
+deleting main (the default) is refused before the engine has the push. That pack is marked UNKNOWN_TIP (git-receive), and
+plan.ts never hands a marked pack out whole until a rewrite. Unchecked until the rerun: that a cover is still built and
+served beside a marked pack (the marked pack itself is in the tail). The run also had two command faults of mine, now
+fixed: the engine's tests run under `node --test`, not vitest, and the type and lint check had linted the walk file itself.
