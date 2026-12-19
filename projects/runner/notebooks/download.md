@@ -234,3 +234,18 @@ Order (runner-lead): the rename, then `leave`, then the release. The formula's c
 - **A second, explicit command** (`leave --without-saving`, name to agree with design-chief) for when saving can't succeed or
   githost can't be reached. It takes the rest off, leaves those folders, and says that githost still lists the computer, where
   to remove it, and that the credential stays good until then.
+
+**`DELETE /api/runner`: what access-set will check before it lands** (their words, shortened):
+
+1. The account finds the runner from the credential alone, with verifyRunner's checks (version, kind `n`, the tail naming
+   this account, lookup by hash, not removed). It revokes that row by the id it found, in the same transaction. No id comes
+   from the request.
+2. Not through `requireRunnerRole("owner")` and no person's sign-in: the credential is the authority. Every failure is
+   verifyRunner's one 401.
+3. Only that runner ends. Tests: another runner of the same account still verifies. A's credential with B's tail does
+   nothing to B. One character off: 401, nothing changed. 204, then 401 on a second call.
+4. A credential whose owner was revoked since: 204 or 401, either, picked and tested.
+5. A fixed number of subrequests in apps/api's routes.ts, shedding before the account is called, as `/oauth/revoke` does.
+6. Sessions as when the owner removes the computer. The owner hears it removed itself.
+
+The server half doesn't depend on githostd's name, so it can be built before the rename.
