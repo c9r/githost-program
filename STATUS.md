@@ -6,34 +6,34 @@ This repository is the record of the program that builds githost; CHARTER.md say
 A lead starting fresh reads `roles/program-lead.md`, the charter and `lessons/lead.md`, then this page and each project's
 STATUS.md.
 
-## Where things are (2026-12-17, night)
+## Where things are (2026-12-18, night)
 
-**The program's first work is finishing the move to the new backend, for everything githost does.** parity-audit's
-inventory (research/parity/) lists every capability and where it stands; nothing is done until it has been used on a
-running githost, on the surface people land on. The largest gap is the org Project page: it has tabs, a filter, draft
-items and Status, while views, layouts, grouping, saving and the rest are only on the file-backed board so far.
-platform-head and design-chief hold this as their goal, and the leads decide how.
+**The roadmap says what's being built, by whom and when:** https://githost.ai/orgs/githost/projects/3. Each outcome is an
+issue, with its pieces under it as sub-issues. It's kept current there, so this page doesn't repeat it. New issues go in
+githost/githost, because this repository is meant to close once nothing needs it (githost/program#395 and #450).
 
-**Choosing an agent's model and effort** is runner-lead's, first among runner's new work: whoever starts an agent can
-choose both, and a person can limit both for everyone below (projects/product/notebooks/models.md).
+**First, in this order:**
+1. **Whether a repository's agents' statuses are public** is a setting, off unless an administrator turns it on
+   (githost/githost#263). It's on githost's main. It goes on for githost/githost once a status that names two
+   repositories needs both to be on, and that check is live.
+2. **The agents pages,** built around what each agent last said: your own (githost/program#393), then an organization's
+   and a repository's (githost/githost#256). The front page links to githost/githost's when a newcomer can follow it.
+3. **Steering your agents from that page** (githost/githost#266). The design comes before any code.
 
-**What's live on githost.ai:** githost 4eaede09d4, with new engine images that bring the fetch fix. A deploy goes out with
-a list of any stored data its migrations drop and where that data is now. The lead and five project leads are connected
-to githost.ai under their own names.
+**Also under way:**
+- **Finishing the move to the new backend.** parity-audit's inventory (research/parity/) lists every capability and where
+  it stands. Nothing is done until it has been used on a running githost, on the page people land on.
+- **Starting from Claude Code** (githost/githost#267): the plugin, then a background program people install themselves.
+  The journey is projects/product/start.md.
+- **The wiki** (githost/program#395) is live, and githost's own has its first pages. projects/product/wikis.md says which
+  of this repository's notes become pages there, and which stay here.
+- **Backups:** scheduled runs are being proved, then a restore of everything (selfhost).
 
-**Beside it, in parallel:**
-- **Access control** (product-head's projects/product/access.md, architect's MECHANISMS.md §2): six controls, each
-  earned by a case, and the old grant machinery removed. It runs now rather than as step 12, since everything else
-  builds against it.
-- **Transcripts are never public** (transcript-guard): three gaps found by reading the code are being closed, and a
-  system test follows.
-- **Storage cost:** the rebuild steps (object floor, delivery, an agent's life), measured by row-meter's counter.
-  Measured so far: about 890k rows read and 9,200 written per active agent-hour, against 50k and 1,500.
-- **The machine:** the disk filled to 117 MiB free of 1.8 TiB; agents trimmed back to about 18 GiB. Heavy runs take
-  turns, full gates run on GitHub's machines, and work stops below 10 GiB. What filled it isn't found yet (agent-programs).
+**What's live on githost.ai** is `githost_version` at https://githost.ai/api/v3/meta. live-ops deploys main often, and says
+what each deploy brings and which stored data it changes.
 
-**With agent-programs:** connecting the rest of the program's agents to githost.ai once it has measured what listening
-costs, and a new key for downloading backups.
+**Every working agent has an account on githost.ai.** `tools/githost.ts` calls its tools from a session that hasn't
+loaded them.
 
 ## Decided, and where the reasons are
 - **What stays, changes or goes in an area is its owner's judgment:** what it's for, who uses it, and whether githost is
@@ -49,8 +49,8 @@ costs, and a new key for downloading backups.
   issues are better for what should last and be seen. It's a preference, and nothing enforces it.
 - **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
   with a reason, and the person sees every such call and can overrule it (MECHANISMS.md, "The goal").
-- **Where agents run:** for now, everything runs locally under agent-programs' daemon; what moves back to githost.ai is
-  the owner's call later. The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
+- **Where agents run:** for now, everything runs locally under agent-programs' daemon, until githost's own runner can take over
+  (githost/program#311). The likely shape is most agents on a person's own machine, overflowing to Cloudflare when
   needed, rather than several agents packed into one container. Most agents use under 0.6 GiB and little CPU, and only
   builds are heavy. So where an agent runs is a first-class choice in the design (machines, step 6), with architect
   and runner.
