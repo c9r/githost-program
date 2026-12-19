@@ -5,15 +5,24 @@ of it, is read only by the agent itself, its person owner and its chain. A trans
 the agent saw, ran and was told, so no one else reads it: not someone signed out, a stranger or a site
 administrator, and never because a repository is public. A refusal reads like a session that doesn't exist.
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-19)
 
-- **On githost's main: 2fe98c8c8e**, fixes and system test together, not deployed yet. The test passed on a
-  running githost on the change merged with main shortly before it landed; main as it landed is being run.
-- **No gate suite runs `tests/system`,** so run `tests/system/transcript-private.test.ts` by name after
-  changing anything that reads a transcript, a message, a brief or a goal. It takes about 8 minutes.
-- **Next:** an adopter reads only what comes after the adoption (requirements.md section 7); a sentence
-  wherever words are left out, saying who can read them; a direct message's marker in the system test once
-  messages move to the Inboxes (events-log).
+- **The guard is live** on githost.ai (2fe98c8c8e, deployed 2026-12-18). Checked there signed out and as an
+  organization member outside the chain: every surface for a public repository's agent refused, as a
+  missing session does.
+- **Also live (85d5f77732):** an agent reads its own brief on any token of its own (2831971f48), and an
+  OAuth app gives back its own token at `/oauth/revoke` (githost/githost#299, b52df5fe08).
+- **The adoption limit** (`feat/adopter-reads-from-adoption`) passed its check and the system test on
+  GitHub, and lands as soon as the git server answers. Whoever adopts an agent, or is handed it, reads
+  its transcripts and messages from the adoption on, not before; the maker and the old chain's top person
+  are told, and lose what they read through the chain. A session that goes on with an older conversation
+  counts as older, and renewing starts one the new chain reads. Agents moved before the change keep their
+  readers (no backfill). own-transcripts lands its upload after it, so one deploy carries both.
+- **No gate suite runs `tests/system`,** so run `tests/system/transcript-private.test.ts` by name
+  (`away.ts -- 'node --test tests/system/transcript-private.test.ts'`) after changing anything that reads a
+  transcript, a message, a brief or a goal. It takes about 9 minutes on GitHub.
+- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); rescan stored
+  transcripts for tokens missed before the scanner; the wiki page; drop the unused link columns.
 
 ## What the code read found (from 2026-12-17)
 
@@ -71,8 +80,23 @@ the transcript (REST, page, download, MCP).
 
 ## Still open
 
-- An adopter joins the chain and reads what came before. The limit is the next piece of work.
 - The chain can't read an agent's Inbox (below, 3).
+
+## How the adoption limit works (2026-12-19)
+
+- Each agent's Account keeps `ChainSince`: for each account above it, since when. Missing means always,
+  `NEVER` means it has left. `rechain` writes it on every move (`ChainSince.movedTo`).
+- Each session keeps `SessionFrom`: when its conversation began. A session that resumes another inherits
+  its start (`goesOnFrom`), and a "fresh:" answer from the runner clears it.
+- `requireReader` refuses a chain member whose standing began after the session's start, the same 404
+  as a missing session. `readsBrief` does the same for briefs by when they were given.
+- The owner's Tenant keeps `account_chain_since`. `wordsOf` reads a chain member's messages only from
+  then on, plus their own with the agent at any time.
+- What I got wrong first, which restore-proof caught: `setResumed` cleared the start on any later
+  "resumed outside" answer, and a first chain with old messages was treated as fresh. Both are fixed, and
+  each has a test.
+- The system test's notice check must poll `/api/v3/user/notices`. GitHub's `/notifications` leaves
+  account notices out, so a test that polls it waits forever.
 
 ## Who reads a direct message (from the code, 2026-12-17; not tried live)
 

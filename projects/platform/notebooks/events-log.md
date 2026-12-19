@@ -232,3 +232,77 @@ so its hints had lost who reported a check and who owns the code. The blocker ca
 
 **A git clean-up replaced this clone's shared pack with private copies of 2.8 GB.** `gc.auto 0` and a `.keep` beside the
 shared pack prevent it. `cp -c` of the shared pack, then `git repack -a -d -k`, undoes it.
+
+## 2026-12-18, night: restores, the queue's rows, and collaborators' webhook
+
+**A restore and the log.** The log is now the outbox too, so a repository restored from a backup must not send again what it
+had sent, and must not lose what it hadn't.
+- What hasn't gone out is held before the restored rows are written (`ReplicationOps.holdUnsent`, in restore-ops.ts).
+- An export leaves out what each event was going to send, and a restored event has no payer of its own.
+- The log's numbers go on from the highest ever used, the old outbox's included. A destination accepts a gap in them and
+  refuses a number it has seen.
+
+**Rows read/written, measured on GitHub by the `rows` suite** with the event log and the cheaper queue together, against the
+queue alone:
+
+| | queue alone | with the event log |
+| --- | --- | --- |
+| a comment | 70 / 30 | 56 / 11 |
+| an issue | 57 / 27 | 50 / 14 |
+| a push's commit | 108 / 47 | 110 / 42 |
+| `record/compute` | 49 / 15 | 38 / 7 |
+| the Inbox's settle | 27 / 11 | 17 / 5 |
+| sending (`replication/deliver`, now `replication/fanout`) | 27 / 9 | 9 / 3 |
+
+**The upgrade walk** kills a running githost with deliveries still owed, starts the new code on the same storage, and looks
+for them. Four were owed, and none were left after. It ran on an earlier merge of both changes, so it runs again on the one
+that lands.
+
+**`member`, GitHub's webhook for collaborators** (`feat/member-webhook`).
+- The Tenant owns who collaborates, and a webhook goes out from its repository. So the Tenant queues a message in the
+  same transaction as the change, and it makes one call to the Repo, which records one event.
+- The Tenant repeats a call whose answer was lost, so the Repo looks for the same change in its newest 100 events. Past
+  that, a webhook could come twice, as GitHub's may.
+- It goes to no feed. Who collaborates is for people with a role in the repository, and a feed reaches more than them.
+- An invitation sends nothing until it's accepted.
+- `tests/api/repo-hooks.ts` sends `label`, `milestone`, `branch_protection_rule` and `member` to a receiver and checks each.
+  It was written tonight and hasn't run yet.
+
+**An API run's failures were lost to `tail -250`.** Print every FAIL line first, then the end of the log.
+
+**`git add -A` after a merge that stopped commits its conflict markers.** Look at `git diff --name-only --diff-filter=U` first.
+
+## 2026-12-19: Home's "what merged", reshaped to Home's row budget (settled, builds after the event log)
+
+architect set Home's first screen at 650 rows for 4 owners, and "what merged" gets at most 25 an owner. The branch keeps
+a row per outcome with its nine days of quarter hours, which fits. Its read doesn't: 41 outcomes to find 20 the reader
+sees, a repository row each for the total, a rank check per repository (json_each counts its rows too), and a title
+read per outcome. That's well over 100, estimated, not measured.
+
+Settled with architect, design-chief, home-feed and platform-head:
+- **An owner the reader owns** (always Home's case; Home reads only owners the person owns, `whose.ts`): the owner's
+  total row plus the newest 10 outcomes straight from the index, whether there are more, and each title kept on its
+  row, written by the rename event. About 1 + 11 + a few rows.
+- **A member's Home:** what their own agents merged in that organization, at most 10, and whether there are more.
+  Nothing else of the organization's, and no total. "Their own agents" are the ones Home already reads for that
+  organization (the Tenant's creatorId read, keyed as the listing's creator read is), and "what they merged" means
+  pulls they authored, not whoever merged them, which is often a person or the queue. An index on the outcome rows by
+  (author, newest): 10 rows a read, one more index entry a merge. A member's organization counts toward Home's 3 owners.
+- **Anyone else reading the route:** a total over the repositories they can see, at most 10 of them. At the cap it
+  says "in 10 of the 30 repositories you can see", counted from what they see.
+- **No `partial`.** The branch's flag was set when more of the owner's repositories had merges than one read covers,
+  hidden ones included, so it revealed activity in repositories the reader can't see. It goes.
+- "Merged", never "landed", wherever people read it.
+
+## 2026-12-19: the event log's checks before it lands
+
+- **The gate refuses `as unknown as`** (scripts/sources.ts). The branch-rule webhook had two; it now checks the recorded
+  rule's shape.
+- **Every queued message type the rows round reaches declares `rows`.** The fan-out's: 60 read, 40 written, from what a
+  step can do at most (33 log rows, the cursor, the repository, 20 destinations behind).
+- **`collab`'s repository events check missed one quick review request, twice.** `api/2` passes on main. floor-queue
+  proved the queue keeps a rerun asked for while a message runs (`queue-rerun-requests.test.ts`), so that isn't it. The
+  fan-out now reads where the log ends after its calls, not from its page, and a test writes mid-call. A probe is
+  timing when the review events show.
+- **A script run under `bash -e` quits on the first failure.** `away.ts` runs commands that way, so print the failures
+  before the command that fails, or start with `set +e`. And `away.ts` keeps a log only of a job that fails.

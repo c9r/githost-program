@@ -136,3 +136,51 @@ The rare-word statistics are fine as they are. access-set reads the second piece
    nothing of its wiki.
 3. **The check holds while the stores are behind.** To test with the rows still in place: a repository whose
    wiki was turned off, and one made private.
+
+## The first piece, as built (2026-12-19)
+
+- The index lives in the wiki's object as an aspect of its own, `wiki-index` (`wiki_pages`, its FTS5 table
+  `porter unicode61 remove_diacritics 2`, and `wiki_indexed`). It started in the wiki aspect, and every
+  restore failed with "no such column: wiki_of". The restore rebuilds an aspect that only changes another's
+  tables together with them, and the wiki aspect only adds columns to `repo`. Once it made tables of its own
+  it stopped being rebuilt with `repo`. Keep `wiki` free of tables.
+- **No walk was needed.** A search takes a step itself when the index is behind: the files (one tree call),
+  forget what changed or went, then read up to 100 missing pages (one blobs call, the engine's own limits).
+  So a wiki's first search finds its first 100 pages, says `state: "new"` until the queue (`wiki/index`,
+  one step each, after a change with a 10 s delay) has read the rest, and never says nothing was found
+  for a wiki that hasn't been read. A restored wiki is the same. I'd planned a directory walk; this covers
+  what it was for, at no cost to wikis nobody searches.
+- Old words leave in the transaction that sees their file changed or gone, before anything new is read.
+  Tested with the read of the new text failing.
+- Results: name, file, blob, title with its ranges, up to 5 lines, each with its number, text (1,000
+  characters around the first match), ranges from FTS5's `highlight`, and whether the line goes on. BM25,
+  with a title's words weighted 4×. A page over 256 KiB is found by its title only.
+- Query: words in any form, quoted phrases, NOT, OR, and `word*` as a prefix (FTS5's prefix, so its cost
+  is a range scan; not measured yet). A word with punctuation is a phrase of its parts. A quote inside a
+  word is a character, so an unclosed one can't swallow the rest of the query.
+- Not yet: rows measured with `rows`, the web's and MCP's move onto it (wiki-pages), and the stores for
+  searches across wikis.
+
+## Landed (2026-12-19)
+
+On githost main as cdde880728: the index (aspect `wiki-index`), wiki-pages' Wiki tab and MCP `search` on it, and
+code search's rows declarations. The change's own check passed on the final merge, run on a6f762d7a2; the rows round on c1f6072576; and
+wiki-pages' walk at 390 and 1440, light and dark.
+
+- **Duplicate results, and why tests missed them.** The per-match query (`highlight()` from the FTS table
+  `WHERE MATCH ? AND rowid = ?`, joined to `wiki_pages` by id) gave each row's own path but the first
+  match's highlighted text in workerd. Node's SQLite answered the same query rightly, so a local replay
+  hid it. Now one scan ranks and marks with FTS5's own `ORDER BY rank` (`rank MATCH 'bm25(4.0, 1.0)'`),
+  so `highlight()` runs only for the pages answered, and paths come by id. Ties in rank no longer fall
+  back to rowid order. The test "answers each page with its own title and lines" replays the seed's
+  atlas history and checks path, title and lines together.
+- **Rows, as the round measured them.** GET /wiki/search 27 read / 6 written in all (the Repo floor is
+  10/1), declared 40/10 beyond it. wiki/index 4/1, declared 20/10. Both are for a step over a few pages.
+  A step reads a row per page of the wiki (at most MAX_WIKI_FILES) and writes about 5 a page indexed,
+  at most 100 pages. Not yet measured: a step on a wiki of a few hundred pages (platform-head asked).
+- **Code search, reached by the round's MCP search for the first time.** RepoDomain POST /code/:action
+  written 0 → 4 (code_index asked_at, pack_work, the queue). EngineDomain POST /search/query added to
+  the engine's route table (accepts [packs], FORWARD, rows 20/0). packs/commits 32 → 40 after it
+  measured 34; pack-upkeep's WALK_ROWS formula replaces that. pack-upkeep reads the engine entry.
+
+Next: the step on a few hundred pages; then the search across wikis (access-set's conditions above).

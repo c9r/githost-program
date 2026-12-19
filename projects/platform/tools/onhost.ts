@@ -8,7 +8,10 @@
 // command went, and keeps each failed job's log in $TMPDIR/onhost, printing its last lines. The
 // branch goes when it ends. Interrupted, it cancels the run, so nobody's machines run for no one.
 //
-// It asks githost as you: the token is the one git already uses for the clone's origin.
+// It asks githost as you: the token is the one git already uses for the clone's origin. Where origin
+// isn't githost (an agent here, whose origin is the program's git server), ONHOST_ORIGIN names it, such
+// as https://githost.ai/githost/githost.git, and git needs a credential for that host. In a sandbox
+// whose network goes through a proxy, run it with NODE_USE_ENV_PROXY=1, since node's fetch skips it.
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,7 +36,7 @@ const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a comm
 const sha = git("rev-parse", `${ref}^{commit}`);
 
 // The origin says which githost and which repository; git's credential for it is the token.
-const origin = new URL(git("remote", "get-url", "origin"));
+const origin = new URL(process.env.ONHOST_ORIGIN ?? git("remote", "get-url", "origin"));
 const repo = origin.pathname.replace(/^\//, "").replace(/\.git$/, "");
 const api = `${origin.origin}/api/v3/repos/${repo}`;
 const filled = spawnSync("git", ["credential", "fill"], {
@@ -72,10 +75,10 @@ const who = /\/agents\/([^/]+)\//.exec(`${process.cwd()}/`)?.[1] ?? process.env.
 const branch = `try/${who}-${sha.slice(0, 10)}-${Date.now().toString(36)}`;
 const title = `${who}: ${sha.slice(0, 10)} ${branch.slice(-8)}`;
 
-git("push", "-q", "origin", `${sha}:refs/heads/${branch}`);
+git("push", "-q", origin.href, `${sha}:refs/heads/${branch}`);
 let going: number | undefined;
 const leave = (): void => {
-  spawnSync("git", ["push", "-q", "origin", `:refs/heads/${branch}`]);
+  spawnSync("git", ["push", "-q", origin.href, `:refs/heads/${branch}`]);
 };
 process.on("exit", leave);
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)

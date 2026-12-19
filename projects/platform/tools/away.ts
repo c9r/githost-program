@@ -11,8 +11,8 @@
 // With no command it's --gate: githost's gate (scripts/gate.ts) there instead of here, as `gate.ts --plan`
 // cuts it into machines. The plan is read from your checkout, so commit first.
 //
-// THE LINE. GitHub runs 7 or 8 machines at once for all of us (measured 2026-12-18, since the
-// mirror moved to the githostai organization; 20 before, GitHub's documented limit), in the order asked, and can't put one run
+// THE LINE. GitHub runs about 20 Linux machines at once for all of us (measured over the night of
+// 2026-12-18: 15 or more busy 84% of the time, 20 or more 20%), in the order asked, and can't put one run
 // ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, while at most
 // AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
 // straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
@@ -25,7 +25,8 @@
 //   and never one it can't tell: those it lists, for you to cancel. --keep leaves yours alone.
 // - Asked again for the same commit and commands, it follows the run already going: after a restart, or
 //   a background limit that stopped this command, just run it again. (Give it the longest background
-//   limit you have: the line counts toward it.)
+//   limit you have: the line counts toward it.) One stopped while still in line keeps its place for an hour:
+//   ask again on the same branch, without --keep.
 //
 // - Run it in your githost clone, with what you want to test committed. No turn, and no local push needed.
 // - It puts the commit on a branch of the public mirror (try/<you>-<commit>), starts
@@ -84,9 +85,46 @@ const github = (...args: string[]): { ok: boolean; out: string } =>
 const argv = process.argv.slice(2);
 const dashes = argv.indexOf("--");
 const options = dashes < 0 ? argv : argv.slice(0, dashes);
+const refAt = options.indexOf("--ref");
+const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
+if (refAt < 0 && must("git", "status", "--porcelain") !== "")
+  console.error("away: your tree has changes that aren't committed, and they won't be tested");
+
+const sha = must("git", "rev-parse", `${ref}^{commit}`);
+
+/**
+ * main as the program's server has it, fetched by its URL into a ref of away's own: a clone's origin may be
+ * another clone, and its origin/main hours old, which made every change look like most of the repository.
+ */
+const MAIN_URL = process.env.AWAY_MAIN ?? "http://127.0.0.1:7711/git/githost.git";
+const MAIN = "refs/away/main";
+must("git", "fetch", "-q", MAIN_URL, `+main:${MAIN}`);
+/** What this commit changes since it left main: what a check of it runs on, and what its machines are told. */
+const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `${MAIN}...${sha}`).split("\n").filter((f) => f !== "");
+console.error(
+  `away: ${sha.slice(0, 10)} changes ${String(changed.length)} file${changed.length === 1 ? "" : "s"} since it left main ` +
+    `(main ${must("git", "rev-parse", "--short=10", MAIN)} from ${MAIN_URL}, base ${must("git", "merge-base", MAIN, sha).slice(0, 10)})`,
+);
+// A run reports on the commit it tested, whatever GitHub's own list shows as its head: a branch far behind
+// main is tested as it is, and what fails there may be long fixed on main.
+const behind = Number(must("git", "rev-list", "--count", `${sha}..${MAIN}`));
+if (behind > 20)
+  console.error(
+    `away: ${sha.slice(0, 10)} is ${String(behind)} commits behind main; a failure may be one main has fixed. Merge main first to test what would land.`,
+  );
+
 /** --gate: githost's own gate, as its `--plan` cuts it into machines, for what this commit reaches. */
 function gatePlan(gateArgs: readonly string[]): string[] {
-  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan", ...gateArgs], { encoding: "utf8" });
+  if (changed.length === 0) {
+    console.log("away: this commit changes nothing main doesn't have; nothing to run");
+    process.exit(0);
+  }
+  const r = spawnSync(process.execPath, ["scripts/gate.ts", "--plan", ...gateArgs], {
+    encoding: "utf8",
+    maxBuffer: 1 << 28,
+    // The plan is of this commit's change, whatever the checkout is on: gate.ts reads the files from here.
+    env: { ...process.env, GATE_FILES: changed.join(",") },
+  });
   const last = r.stdout.trim().split("\n").pop() ?? "";
   if (r.status !== 0 || !last.startsWith("[")) stop(`scripts/gate.ts --plan failed (a githost clone from 12-17 on has it):\n${r.stderr}${r.stdout}`);
   console.error(r.stdout.trim().split("\n").slice(0, -1).join("\n"));
@@ -105,12 +143,16 @@ if (gate && commands.length === 0) {
   process.exit(0);
 }
 if (commands.length === 0) stop("no command after --");
-const refAt = options.indexOf("--ref");
-const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
-if (refAt < 0 && must("git", "status", "--porcelain") !== "")
-  console.error("away: your tree has changes that aren't committed, and they won't be tested");
-
-const sha = must("git", "rev-parse", `${ref}^{commit}`);
+// A whole package's tests, or a whole suite, run by hand: a third of everyone's machines went to these on
+// 2026-12-18, where a change's own check runs what it reaches.
+const whole = commands.filter((c) =>
+  /pnpm (?:test:\w+|(?:--filter \S+ )+(?:test\b|exec vitest run(?: --shard[ =]\S+)?\s*(?:$|[;&|)]))|-r test)|vitest run(?: --shard[ =]\S+)?\s*(?:$|[;&|)])|cargo test --workspace/.test(c),
+);
+if (whole.length > 0 && !gate)
+  console.error(
+    `away: ${whole.length === 1 ? "this runs" : "these run"} a whole package or suite, which takes machines everyone shares:\n  ${whole.join("\n  ")}\n` +
+      "  To check a change, run away.ts with no command: it runs what the change reaches. Name test files where you know them.",
+  );
 const who = /\/agents\/([^/]+)\//.exec(`${process.cwd()}/`)?.[1] ?? "unknown";
 /** The git branch being tested, which is what makes a later run the same work; undefined on a bare commit. */
 const work = /^refs\/(?:heads|remotes\/[^/]+)\/(.+)$/.exec(run("git", ["rev-parse", "--symbolic-full-name", ref]).out)?.[1];
@@ -119,13 +161,11 @@ const tryBranch = (commit: string, at: string): string => `try/${who}-${commit}-
 const title = `${who}: ${sha.slice(0, 10)} ${stamp}${work === undefined ? "" : ` ${work}`}`;
 
 // The record of this machine's folders is private; everything pushed here is public.
-must("git", "fetch", "-q", "origin", "main");
-if (must("git", "log", "-p", "--format=%B", `origin/main..${sha}`).includes(homedir()))
+if (must("git", "log", "-p", "--format=%B", `${MAIN}..${sha}`).includes(homedir()))
   stop("a commit that isn't on main names this machine's home folder. Take it out of the history first");
 
 // GitHub's machines hold one commit, so a check of the change can't work out what changed there: the files go along
-// (gate.ts's plan sends its own).
-const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `origin/main...${sha}`).split("\n").filter((f) => f !== "");
+// (gate.ts's plan sends them itself).
 commands.forEach((c, i) => {
   const ofChange = /scripts\/check\.ts/.test(c) || (/scripts\/gate\.ts/.test(c) && !/ --(?:only|all|preflight|list|plan)\b/.test(c));
   if (ofChange && !c.includes("GATE_FILES") && changed.length > 0) commands[i] = `export GATE_FILES='${changed.join(",")}'; ${c}`;
@@ -304,7 +344,16 @@ git -c credential.helper= -c credential.helper='!gh auth git-credential' push -q
 }
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => {
-    if (mine !== undefined) rmSync(mine, { force: true });
+    // Its place in line is kept for who asks again for the same branch (a restart stops every ask at once), but
+    // counts no more, so nobody waits behind it.
+    if (mine !== undefined && !sent) {
+      try {
+        utimesSync(mine, new Date(), new Date(Date.now() - STALE - 1_000));
+      } catch {
+        // Replaced already.
+      }
+      mine = undefined;
+    }
     if (sent && !ended) giveUp();
     ended = true;
     process.exit(1);
@@ -316,7 +365,7 @@ async function inLine(): Promise<void> {
   writeFileSync(file, JSON.stringify({ at: place, who, work, commands }));
   mine = file;
   process.on("exit", () => {
-    rmSync(file, { force: true });
+    if (mine !== undefined) rmSync(file, { force: true });
   });
   setInterval(() => {
     try {

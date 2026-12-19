@@ -153,7 +153,7 @@ post, which work-pages read; the search docs page doesn't list the filters. Noth
 one, what happens with a loop, or what a reader who can't see the blocker gets.
 
 **Decided, and why:**
-- Adding and removing take triage, as sub-issues do. Assumed, not GitHub's documented rule.
+- Adding and removing take triage, as sub-issues do. GitHub documents triage for both.
 - A loop is allowed, since GitHub documents no check for one.
 - Counts (open and total, each way) are kept on the issue's row, moved by the same update that closes
   or reopens an issue, so a list's read counts nothing. Blocked is `blockedBy > 0`.
@@ -197,3 +197,118 @@ gh walk caught the last one's effect.
 issue in another repository attached the parent repository's own 276 and answered 201. `issue_id` for "blocked by" has
 the same trap. GitHub's ids are unique across the site. Making ours unique changes a value callers may have stored, so
 what depends on it has to be read before that's decided.
+
+**Loops refused, on main at `de6f22b746`:** a blocked-by link that would close a loop, directly or through other
+issues, gets a 422 naming the rule. The walk is a recursive query limited to 200 issues (`MAX_LOOP_WALK`). It can
+read about 200×50 rows, and those routes still have no row ceiling: that's to be declared. GitHub's own behavior on a
+loop wasn't checked. api-green thinks GitHub refuses one too.
+
+**#206's id change** (branch feat/206-issue-ids, merged with main after the loop fix): sent for its own check. The
+docs merge kept both sides: loops are refused, and `issue_id` is the issue's `id`.
+
+## Links between issues in two repositories (githost/githost#206, then #187): design, 2026-12-18
+
+Not built. For access-set to read first, since most of it is who may see and change what.
+
+**The id.** Branch `feat/206-issue-ids`: an issue's REST `id` is its repository's id times 2^22 plus its number, so it
+names one issue anywhere. platform-head agreed to it on #206. Nothing is looked up to read it, and a bare number is
+refused.
+
+**What each side keeps.** Neither keeps the other's title, name or labels.
+- The parent's repository: its ordered sub-issues. One elsewhere is a row of repository id, number and whether it's
+  closed (the summary counts that).
+- The sub-issue's repository: its one parent, as repository id and number. "One parent each" is decided here, since
+  only this side can know.
+
+**Writing it.** The caller's request makes two calls, in order:
+1. The sub-issue's repository takes the parent, or refuses: it already has one, it's a pull request, or the caller may
+   not.
+2. The parent's repository adds the row.
+
+If the second fails, the first is undone, and an undo that fails is retried from the sub-issue's queue. So the
+worst a crash leaves is a sub-issue that names a parent which doesn't list it yet, and the queue settles that.
+
+**Who may link.** Proposed: triage on the parent's repository and on the sub-issue's, since it changes both. Either side
+may undo it alone. I haven't found GitHub's own rule; its schema doesn't say, and its docs are closed to the sandbox.
+
+**Who sees what**, on the terms access-set set for #187:
+- Each read asks, as the reader, which of the other repositories they can open, the way watches are listed.
+- A sub-issue they can't open is left out of the list. A parent they can't open is answered as none.
+- **Open question:** `sub_issues_summary` counts. A total that includes hidden ones tells a reader they exist; one that
+  leaves them out differs between readers, so it can't be kept on the row. Recommended: the kept count covers this
+  repository's own, and the ones elsewhere are added as the list is read, for the reader. A list of issues, which can't
+  ask for each row, then shows the kept count alone.
+- "The same owner" is checked when the link is made. If a repository moves to another owner later, the link stays and
+  each reader still sees only what they can open.
+- Timeline events and webhooks on either side name the other only where the other is public. Otherwise they say that a
+  sub-issue or parent changed, and name nothing.
+
+**Closing and deleting.** When a linked issue closes, reopens or is deleted, its repository tells the other through its
+queue, one call a link. A parent has at most 100 sub-issues and a sub-issue one parent, so it's one call there, and for
+blockers at most 50.
+
+**Loops and depth.** GitHub allows 8 levels. Following parents across repositories is a call for each crossing, so the
+walk has to be bounded. Recommended: allow at most two crossings above an issue and refuse more, by name. Each
+repository answers its own stretch of the chain in one call.
+
+**Not checked:** how often a plan here needs more than two crossings; what GitHub does with a link whose repository moves
+owner; whether the two calls fit every caller's bound (an MCP tool may make 7, GraphQL 11).
+
+### Decided with access-set, 2026-12-18 (these replace the proposals above where they differ)
+
+- **Who may link:** triage on both repositories; either side may undo it alone.
+- **A parent the caller can't open:** someone with triage on the sub-issue hears "it already has a parent, in a
+  repository you can't see", and may remove it. Otherwise their own issue is stuck. This replaces "answered as none"
+  for them when they try to link or unlink; any other reader is shown no parent.
+- **Counts:** the stored count covers the issue's own repository. The rest is added for each reader when the list is
+  read, and hidden ones are left out without saying so. The docs say a list of issues shows the smaller number.
+- **Timeline:** the event is kept and judged for each reader as it's read. Whoever can open the other repository sees
+  the event with the other issue named; whoever can't doesn't see the event at all.
+- **Webhooks:** sent only when the other repository is public at the time of sending, because a webhook goes to a place
+  and not to a reader. Two private repositories send none for a link between them, and the docs say so.
+- **Refusals about loops and depth** say which rule was met and never name an issue above that the caller can't open.
+- **What crosses between repositories** is ids and whether an issue is open or closed, nothing else, in the queue's
+  messages and its error logs too.
+- **Blockers (githost/githost#187):** the line "Blocked, by something you can't see" stays, as platform-head decided.
+  Its events follow the two rules above.
+
+access-set read the design, not code, and reads the change before it lands.
+
+**Tests this asks for:** each rule above as a reader who can open the other repository and as one who can't; access
+taken away between two reads of the same timeline and list; a repository made private between the link and the webhook;
+a queue message and a failed call's log holding no title or name.
+
+### What GitHub documents (read on docs.github.com, 2026-12-18)
+
+- Triage or more "for a repository" adds sub-issues, and the same for dependencies. Neither page says which repository
+  when the two issues are in different ones, so triage on both is our choice, not GitHub's stated rule.
+- REST's `sub_issue_id`: "must belong to the same repository owner as the parent issue". The dependencies pages name no
+  such limit, so a blocker may be in any owner's repository as far as they say.
+- At most 100 sub-issues a parent and 8 levels. The pages I read don't say what someone who can't open the other
+  repository is shown, or what a move to another owner does to a link.
+- `gh` has `--parent`, `--remove-parent`, `--add-sub-issue` and `--remove-sub-issue`, which need GraphQL's sub-issue
+  mutations. The pinned 2.107 has them, and `tests/gh/cmd-issue.ts` on `feat/206-issue-ids` walks them.
+
+### Where "one repository" is assumed today (read at main 37d8c7cee3, 2026-12-19)
+
+What links across repositories has to change. Line numbers are as of that commit.
+- **Storage:** `issues.parent` is the parent's number in this repository (issues/0013); counts `sub_total`,
+  `sub_closed` on `issues` (issue-counts/0001); `issue_dependencies(blocked, blocking)` numbers only. Counts move in
+  one DO's SQL: `setParent`, `updateIssue` (a parent's `sub_closed` on close), `countState`, `countLink` in
+  issues-sql.ts. Loop/depth checks are recursive CTEs over the local table (`selectAncestry`, `selectSubDepth`,
+  `blocksThrough`).
+- **Ops:** issues-subs.ts (`addSubIssue`, `removeSubIssue`, `moveSubIssue`) and issues-deps.ts (`changeBlockedBy`)
+  say the assumption in their headers; `linked()` writes both ends' timeline rows and events in one DO.
+- **API:** REST `numberIn` refuses another repository's id; GraphQL `besideOf`/`elsewhere()`/`subIssueAt` refuse it
+  too; web's collab-writes.ts and MCP's issue-tools.ts pass one `repoId` for both issues. `parent-issue:` search and
+  the Tenant's reviews index keep `parent` as a number in one repository.
+- **Reads:** `selectSubIssues`/`selectFamily` self-join `issues`; GraphQL builds every related node in the parent's
+  scope (`headNode`); web's `dependenciesOf` already marks other repositories' rows hidden.
+- **Timeline and webhooks:** event data is `{issue: number}`; EventRow links within this repository; webhooks-body
+  sets both `*_repo` to this repository.
+- **No issue delete or transfer exists**, so a link's far end only closes and reopens.
+
+**Patterns to build on:** cross-references (issues-xref.ts → `issues/xref-send`, one queued call per target,
+ports.ts crossRefsPort with a service seal, 404 taken as gone) for telling the other repository; and for "which of
+these can this reader open", `ReadsClient.readable` (≤100, the reader's role per repository) in the API worker, or the
+Inbox's `readableAmong` → `tenant.roles` (one call per Tenant; one owner is one Tenant).
