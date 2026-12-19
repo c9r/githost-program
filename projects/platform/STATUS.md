@@ -63,9 +63,13 @@ parity-land's, search by `user:` and `org:` graphql-gh's, and renaming a team ap
 - A Project with more than 10,000 open items can't be served a filtered, field-sorted, grouped (a board by Status
   included) or summed view, on main since 25f72d0fbc: the copy a view is
   cut from is 60 MB of JSON at 50,000 items (projects-api's measurement). Such a view answers 422 saying so. The fix is a
-  stored (field, value, item) index, with filters compiled to index seeks and counts and sums kept per group. Auto-archive
-  and insights past the line show "paused: this Project is too large for it" rather than skipping (architect, §4). **No
-  owner yet**: it gets one, with budget, once projects-api's lists are done.
+  stored (field, value, item) index, with filters compiled to index seeks and counts and sums kept per group. Past the
+  line, auto-archive stands paused and the Workflows page says so; insights, opened by a person, answers the same 422
+  as a view (architect, §4). A table in the Project's own order, with no filter, sort, grouping or sums, pages at any
+  size. **No owner yet**: it gets one, with budget, once projects-api's lists are done. Checked on githost.ai at
+  205fb04135, on githost/3 (563 items, under the line): the Board in its own order pages through the new range
+  cursor, and a cursor from before the deploy carried on in place; the filtered Done view answers from the copy
+  (382). The 422 itself is tested at 10,001 items, not seen live, since no Project there is that large.
 - Someone who could write to a repository, reviewed, and then lost that access still counts in whether a change may merge
   (decisions-out, with githost/githost#248).
 - An agent whose session was canceled isn't woken by the next message, though the docs say it is (agent-life).
