@@ -159,18 +159,18 @@ restores and releases both rows together, and a repository being purged tells it
 - A wiki that had a deletion of its own, from when one could be deleted by itself, is purged too, its own
   window ended (access-set).
 - **Checked:** wiki-pages' access check on a running githost, 114 ok, a new repository under the old name
-  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. **Not yet:** that the
-  stored packs go on a running githost, and an instance backup after a delete (restore-proof has that test).
-- **Rows since the once-a-wake schema check,** fresh, then after 24 more pushes, issues and saves: index 60 →
-  200, state 24 → 135, make 24 → 135, save 222 → 397. Most is the scans of the waiting queue. To be measured
-  again after floor-queue's change. rows.json that doesn't parse is read as empty, and every known growth then
-  shows as new: a trailing comma did that once.
-
-## Known gaps, not in this landing
-
-- `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
-  repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
-  `wiki_of` rows. Small; next.
+  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. On a running
+  githost (2026-12-18, GitHub's machine), a repository deleted and purged and its wiki kept their packs
+  through the 15 minutes' grace and had none at 901 s; another repository and its wiki kept theirs, and a new
+  repository by the same name got a wiki of its own. It's live.
+- **Rows, on floor-queue's queue (main 2026-12-19; rows.json, unchanged by my run on the index branch):** a
+  page list reads 10 rows and writes none (62/1 before the queue change), a save reads 119 and writes 35,
+  `POST /wiki` reads 1, `/wiki/state` 1. Since that change no wiki route has a `grows` entry: after 24 rounds
+  of pushes, issues and wiki saves none reads more than it did fresh. A list's rows don't depend on how many
+  pages there are: the files come from one engine call (at most 10,000), not from SQL.
+- REST answers 404 for `/repos/o/x.wiki`, as GitHub does (landed 2026-12-19 in merge 4adaba61c9, not live yet). The
+  web, MCP and git still read a wiki as a repository. `scripts/backup.ts` doesn't ask REST about a wiki: an
+  administrator's restore makes it, and an owner who isn't one is told only an administrator can.
 - Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
   make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
 - Wiki pages in the repository's search: wiki-pages is building it (feat/395-wiki-search).

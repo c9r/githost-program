@@ -218,3 +218,123 @@ stopped before checking anything. `away.ts` now sends the list with it. Checked 
 **The web and API reds since 6303000807 were all tests behind the product:** the `overlaps` check joins every pull request
 a moment after it opens, so a test that counts checks leaves it out by name or waits for it. "ada-helper's activity"
 passed both times it ran again.
+
+## Why views-work's change couldn't land for two and a half hours (2026-12-18)
+
+Three causes, one on top of another:
+- Its earlier runs were of a `land.ts` that checked again every time main moved.
+- Its later ones checked again once, as meant, but a platform restart stopped each during that, and the next began
+  from nothing.
+- The second check "without the tests" still ran three of the Repo's test files and the wasm build, which waits for a
+  lock others hold: 645 to 797 s.
+
+Now the second look is at the types alone (`check.ts --types`: 113 s for that change's files at the same load), only
+where main changed a file the change did too, and once. What passed is remembered for a day, so a stopped run goes on
+from there. Tried against a throwaway server whose hook moved main under each push: three moves took one look and
+landed; a run killed during the look was finished by the next without the first check again.
+
+Assumption: changes that only import each other's files seldom break each other's types. The check of each push to
+main looks at every type, and finds those that do.
+
+`away.ts` keeps the place of an ask stopped while in line, for an hour, and nobody waits behind it meanwhile. Not yet
+seen across a real restart.
+
+## GitHub's machines: what 20 at once means (2026-12-18, evening)
+
+From 1,774 jobs on githostai/githost over 6.2 hours (the Actions API's job list, each job's start and end):
+- A job waited at GitHub for a median 1.1 min, 9 min at the 90th percentile.
+- Linux machines busy at once: 15 or more 84% of the time, 20 or more 20%, a peak of 36 (a
+  sample's jobs overlap their neighbors', so the peak overcounts a little).
+- 113 machine-hours. By kind: one-off commands 49%, whole packages by hand 22%, gate parts 19%,
+  walls 9%, check.ts 1%.
+
+The ceiling isn't GitHub's capacity. githostai is on GitHub's Free plan, which runs 20 jobs at once
+on standard runners (Team: 60, at $4 a seat a month; macOS 5 on both). Extra jobs queue. Sent to
+lead for the owner, since buying it is billed. What we did meanwhile: away.ts warns when a command
+runs a whole package, and the API suite runs in three shards (23 min to about 14).
+
+## PageLimiter (on main at 82b2d51634)
+
+Signed-out page views moved from AnonLimiter (60 a minute an address) to PageLimiter (600), so
+readers behind one address (a phone network, an office) aren't turned away; architect's design,
+projects/architecture/MECHANISMS.md "Per-address limits". Archives and release downloads stay on
+AnonLimiter: they're bytes a script fetches. Each refusal logs `web limited: limiter=… route=… rid=…`.
+web's addressKey is lib/client-ip's now.
+
+- selfhost-system.ts's limiter offsets now run 0 to 7, so instances in one account need bases
+  8 apart: githost.ai 3001, try 3101, run 3201 (selfhost's container-deploy.md) are clear.
+- The web suite's limit check sends 1,300 views to a repository that isn't there (charged as any
+  repository's page, and quick). Fixed one-minute windows mean 1,200 could straddle a boundary.
+- The suite itself was being refused: all its browsers came from one address. Each browser is now a
+  visitor at an address of its own (2001:db8:a0NN::1).
+
+A mistake worth not repeating: resolving a rebase conflict with `git checkout --theirs` takes the
+whole file from one side, dropping main's other changes to it. For tests/parity/authority.ts, take
+main's file, reapply the edit, and run scripts/parity-repoint.ts.
+
+## A failed suite's group names its tests (on main at 82b2d51634)
+
+pack-upkeep found that gate.ts's tell() kept only `FAIL` and `not ok` lines, which under node
+--test (✖) and vitest (×) were only check.ts's per-package summary, so finding the failing test took
+a second machine. Each ✖ or × failure now comes with the 8 lines after it, at most 300 lines.
+
+Don't import scripts/gate.ts to test a function from it: it runs the gate on import.
+
+## githost CI trial on githost.ai (started 2026-12-18, 23:30 Pacific)
+
+plat-md's notebook (own-ci.md) has the groundwork: suites.yml runs there on push to main, its
+measurements (warm test:system about 27 min on standard-2, 1 vCPU) and the gaps found. onhost.ts
+dispatches suites.yml there. It reads the origin from `git remote get-url origin`, which here is the
+program's server, so I ran a copy taking ONHOST_ORIGIN and pushing to that URL, with the githost.ai
+credential's gitconfig included through GIT_CONFIG_COUNT.
+
+First run: the TypeScript checks at githost.ai's main (de6f22b746), one job each. It was refused,
+403 "outside this agent's grant: actions:write": a person chose gate-green's grant, so only a person can
+widen it (lead tried). onhost.ts now takes ONHOST_ORIGIN and pushes to that URL; node's fetch needs
+NODE_USE_ENV_PROXY=1 in this sandbox.
+
+What was already there: githost/mirror syncs main to githost.ai about every 10 minutes, and each
+sync runs push.yml on standard-4 (format, types, lint, affected unit tests) in 2–5 min. Of 11 runs
+to 07:30 UTC, 5 failed or timed out: stopped.astro's types (fixed on main); engine-domain.test.ts
+building githost-engine with cargo on a machine with no toolchain; and a silent 13-minute hang, since
+affected.ts held each group's output until it exited. affected.ts (on main at cea7d7a7f4) stops a
+group after 6 minutes and names it, and leaves native-build tests to the night.
+
+**Cost** (Cloudflare's rates as of Dec 2026: CPU $0.00002 per vCPU-s, active only; memory
+$0.0000025 per GiB-s and disk $0.00000007 per GB-s, provisioned). A standard-4 hour is $0.26–0.40 at
+50–100% CPU.
+- githost.ai's CI, last 24 h: 10.6 machine-hours (gate 288 min, images 178, suites 86, push 84),
+  $3–4 a day.
+- Tonight's GitHub demand there: 113 machine-hours in 6.2 h, $29–45, about $115–175 for a whole day at
+  that pace, against GitHub's $4 a month for Team.
+
+**lead's decision (2026-12-18, late):** the bulk stays on GitHub. githost's CI is for using our own
+product for real: push.yml on each sync as now, then a change's own check (check.ts) through
+onhost.ts once the grant is there. Keep its spend near today's few dollars a day, say if it grows,
+and fix what it finds.
+
+## away.ts's stale base, and the plan cut at 64 KB (2026-12-19, fixed)
+
+agents-routes found `away.ts` with no command crashing: "Unterminated string in JSON at position
+65536" in gatePlan. Two faults:
+- gate.ts --plan wrote with console.log and then called process.exit(0), which cuts a piped stdout at
+  64 KB. It now writes, and exits in the write's callback (githost main 22c023b261).
+- The plan diffed against the clone's origin/main. Agents fetch main by URL into FETCH_HEAD or refs of
+  their own, and some origins are other clones, so origin/main was hours old (agents-routes': 9 h)
+  and a change looked like most of the repository. away.ts now fetches main from the program
+  server's URL into refs/away/main (AWAY_MAIN overrides), diffs there, hands the files to the plan as
+  GATE_FILES, and prints the base it used. check.ts refuses more than 300 changed files without
+  GATE_BASE or GATE_FILES (f4763ee5d4).
+
+What it cost, from 142 of the 1,000 suites runs since 2026-12-19 00:00 UTC: every planned own check
+ran as one machine (`--only change`). Too large a plan crashed away.ts, so nothing ran at all. Eleven
+of 39 checks carried a file list too long for a job name (over about 1,000 characters) and averaged
+5.8 machine-minutes, against 3.1 for the rest. It cost machine time and blocked people, but it
+doesn't explain the queue.
+
+Also: my affected.ts change failed githost.ai's push check on two lint errors, because I landed it
+after the scans alone. Run lint and the types on the exact commit before pushing, even for a script.
+
+push.yml now measures itself. Run 1184 (standard-4, 13 affected test files): 4 vCPUs 47% busy over
+241 s, memory peak 6.5 GiB (the cgroup's peak, file cache included). About $0.017 a run, about $2.50 a
+day at one sync every ~10 min. standard-2's 6 GiB is under that peak. One sample; take more.

@@ -113,12 +113,18 @@ nobody heard (docs/api/decisions.md said its first admin or writer did, which wa
 Rows per use: before is main at fa42aff0ba, measured on GitHub's machines with ROWS_UPDATE=1. After is
 the branch. The diff is below once the after-run is in.
 
-## Where it stands (2026-12-18)
+## Where it stands (2026-12-19)
 
-Both branches wait for the train, then land in this order: the notice, then the removal. Each is carried onto
-main as its own commit, never merged.
-- **The notice** passed its types, lint, five test files and walk before its column moved to the `approvers`
-  aspect. It needs them again on main.
+Landed: the unread-delivery fix, and `judgedRank` (one rule for an account's role, asked alone or in a batch) on
+its own, ahead of the review work that also uses it. The rest lands in this order: the notice, then the removal.
+Each is carried onto main as its own commit, never merged.
+- **The notice** is rebased on main, with its plugin lines (`approval_requested` in the "ready for you" tier)
+  back in now that the plugin's register file is free. On GitHub it passed its walk and the repo suite. The
+  two failures were main's own (a web page with no budget ceiling, a plugin session-goal check), in files it
+  doesn't touch. After a large main move it's re-running its own check (`away.ts` with no command, as asked
+  while GitHub's machines are full), then it lands.
+- Landing waits on a fast-moving main and a slow git server (a fetch took over a minute under load), so a
+  push lost the race several times; don't loop on it, try again once the load is down.
 - **The removal** is one commit. Its api, mcp, rest and github-shapes suites and the plugin's tests pass. The
   repo suite failed mostly on one stray column in the reviews query, now fixed and running again. A test fills
   a repository and an inbox with decisions, upgrades them, and finds everything beside them as it was.

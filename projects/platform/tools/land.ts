@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Land the branch you're on onto githost's main: merge main in, check what the change bears on, push.
 //
-//   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--dry-run]     (inside your githost clone)
+//   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--away] [--dry-run]     (inside your githost clone)
 //
 // It isn't the only way in. When GitHub's run of what your change bears on is green on a recent main, a plain
 // fast-forward push does the same; run scripts/parity-repoint.ts first, which this does for you.
@@ -17,18 +17,23 @@
 //   packages it touches and of those that import them, and the tests that bear on it. A couple of minutes.
 //   `node scripts/check.ts --list` says what it would run.
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
+// - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
+//   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
+//   A run on any other commit doesn't count, and a look after main moves goes there too.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
-// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again. It checks again, without
-//   the tests, only where main's news meets this change: the same file, or one that imports what the other changed.
-//   That happens once at most. After it, a clean merge goes straight in, so a busy main can't keep a change out, and
-//   what two changes break together is found by main's full run.
+// - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again at once. Only where main
+//   changed a file this change did too does it look again, at the types alone, and once at most: a clean merge goes
+//   straight in, so a busy main can't keep a change out. What two changes break together is found by the check of
+//   each push to main and by main's full run.
+// - What passed is remembered for a day. Stopped halfway (a restart, a signal), run it again on the branch as it left
+//   it, with the same --tests or `--tests none`, and it goes on from there.
 // - Your branch stays on githost, if you pushed it: branches are kept until the repository's older history is settled.
 //
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -45,7 +50,7 @@ const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 const argv = process.argv.slice(2);
 /** `--tests "<command>"`, each one: the tests its author chose, run instead of those scripts/check.ts would. */
 const chosen = argv.flatMap((a, i) => (a === "--tests" ? [(argv[i + 1] ?? "").trim()] : []));
-const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--tests" && argv[i - 1] !== "--tests");
+const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
 const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
 if (unknown.length > 0 || noTests) {
   // Landing is no answer to a mistyped flag, or to --help.
@@ -56,6 +61,15 @@ if (unknown.length > 0 || noTests) {
   process.exit(2);
 }
 const dryRun = argv.includes("--dry-run");
+/** The check runs on GitHub (away.ts), on the commit this would push. */
+const away = argv.includes("--away");
+const AWAY_TS = join(process.env.CARGO_HOME ?? "", "..", "away.ts");
+if (away && (process.env.CARGO_HOME === undefined || !existsSync(AWAY_TS))) {
+  console.error("land: --away needs away.ts at $CARGO_HOME/../away.ts");
+  process.exit(2);
+}
+/** How long a check on GitHub may take, its wait for a machine included. */
+const AWAY_CEILING_MS = 75 * 60_000;
 
 function git(...args: string[]): { ok: boolean; out: string } {
   const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
@@ -155,7 +169,13 @@ function orphaned(): void {
 setInterval(orphaned, 5000).unref();
 
 /** Run one check with its output in a log; say how it went, and how long it took. */
-async function check(name: string, cmd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): Promise<boolean> {
+async function check(
+  name: string,
+  cmd: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+  ceilingMs = CEILING_MS,
+): Promise<boolean> {
   orphaned();
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
@@ -167,7 +187,7 @@ async function check(name: string, cmd: string, args: readonly string[], env: Re
     const ceiling = setTimeout(() => {
       hung = true;
       end("SIGKILL");
-    }, CEILING_MS);
+    }, ceilingMs);
     const over = (code: number): void => {
       clearTimeout(ceiling);
       // What it started and left behind (a test runner's workers) goes with it.
@@ -268,7 +288,11 @@ async function repoint(): Promise<boolean> {
 }
 
 process.chdir(must("rev-parse", "--show-toplevel"));
-if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
+if (!must("remote", "get-url", "origin").endsWith("/githost.git"))
+  stop(
+    `Run it inside your githost clone, whose origin is the program's server (it pushes main there): origin is ${must("remote", "get-url", "origin")}. ` +
+      "To point it there: git remote set-url origin http://127.0.0.1:7711/git/githost.git",
+  );
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
 // What this run lands: the commit checked out now, and nothing else. `mine` follows only this run's own merges and
 // repoints, every step that reads or moves HEAD checks it first, the push names the commit, and a landing is
@@ -293,41 +317,103 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   if (Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS) rmSync(at, { recursive: true, force: true });
 }
 
-/** githost's check of the change on HEAD against main. */
+/** githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit. */
 const checked = (...flags: string[]): Promise<boolean> =>
-  check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
+  away
+    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim()], {}, AWAY_CEILING_MS)
+    : check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
 /** The files a range changes, words aside. */
 const changed = (range: string): string[] =>
   must("diff", "--name-only", "--no-renames", range).split("\n").filter((f) => f !== "" && !f.endsWith(".md"));
-/** Where main's news meets this change: a file both changed, or one of either's that imports what the other changed. A crate counts whole. */
-async function meets(ours: readonly string[], theirs: readonly string[]): Promise<string[]> {
-  const { importersOf } = (await import(join(process.cwd(), "scripts/bearing.ts"))) as {
-    importersOf: (root: string, files: readonly string[]) => string[];
-  };
-  const crates = (files: readonly string[]): string[] => files.flatMap((f) => /^crates\/[^/]+\//.exec(f)?.[0] ?? []);
-  const reach = (files: readonly string[]): Set<string> => new Set([...files, ...importersOf(process.cwd(), files)]);
-  const [a, b] = [reach(ours), reach(theirs)];
-  const [ac, bc] = [new Set(crates(ours)), new Set(crates(theirs))];
-  return [...new Set([...theirs.filter((f) => a.has(f)), ...ours.filter((f) => b.has(f)), ...[...ac].filter((c) => bc.has(c))])];
+/** What's left to do for a commit whose checks have passed, so a run that was stopped needn't begin again. */
+interface Passed {
+  /** The main it was merged with. */
+  main: string;
+  tests: string[];
+  /** Whether the one look after a merge has been used. */
+  again: boolean;
+  /** Whether that look is still owed. */
+  owed: boolean;
+}
+const passedAt = (sha: string): string => join(LAND_LOGS, `passed-${sha}.json`);
+const remember = (p: Passed): void => writeFileSync(passedAt(mine), JSON.stringify(p));
+function remembered(): Passed | undefined {
+  try {
+    const p = JSON.parse(readFileSync(passedAt(mine), "utf8")) as Passed;
+    const same = chosen.join("\n") === p.tests.join("\n") || (chosen.length > 0 && chosen.every((c) => c === "none"));
+    return same ? p : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+let again = false;
+let tested: string[] = chosen;
+/** The one look after a merge that met this change: the types of the two together. */
+async function lookAgain(): Promise<void> {
+  again = true;
+  if (!(await check("install", "pnpm", ["install", "--frozen-lockfile"]))) stop("The install failed; see above.");
+  if (!(await checked("--types"))) stop("With main's newest commits merged in, the types don't hold; see above.");
+  remember({ main, tests: tested, again, owed: false });
+}
+/** Merge in what main gained since `before`, and look again if it changed a file this change did. */
+async function catchUp(before: string): Promise<void> {
+  // The parity record's pointers move with every change; the repoint settles those and checks the record itself.
+  const ours = new Set(changed(`${before}...${mine}`).filter((f) => !f.startsWith("tests/parity/")));
+  const met = changed(`${before}..${main}`).filter((f) => ours.has(f));
+  mergeMain();
+  if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
+  const owed = met.length > 0 && !again;
+  remember({ main, tests: tested, again, owed });
+  console.log(
+    `land: main moved to ${main.slice(0, 9)}, ` +
+      (met.length === 0
+        ? "in no file this change touches: pushing"
+        : `and changed ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""} too: ${owed ? "checking the types again" : "checked again once already, so pushing"}`),
+  );
+  if (owed) await lookAgain();
 }
 
 readMain();
-mergeMain();
-const quick = [
-  await check("install", "pnpm", ["install", "--frozen-lockfile"]),
-  await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
-  await repoint(),
-  await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
-];
-if (quick.includes(false)) stop("A check failed; its log is named above.");
-for (const [i, command] of chosen.filter((c) => c !== "none").entries())
-  if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
+if (git("merge-base", "--is-ancestor", mine, main).ok) {
+  console.log(`landed already: main holds ${mine}`);
+  process.exit(0);
+}
+const before = remembered();
+if (before === undefined) {
+  mergeMain();
+  const quick = [
+    await check("install", "pnpm", ["install", "--frozen-lockfile"]),
+    await check("preflight", "node", ["scripts/gate.ts", "--preflight"]),
+    await repoint(),
+    await checked(...(chosen.length > 0 ? ["--no-tests"] : [])),
+  ];
+  if (quick.includes(false)) stop("A check failed; its log is named above.");
+  for (const [i, command] of chosen.filter((c) => c !== "none").entries())
+    if (
+      !(await (away
+        ? check(`tests-${String(i + 1)}`, process.execPath, [AWAY_TS, "--ref", mine, "--", command], {}, AWAY_CEILING_MS)
+        : check(`tests-${String(i + 1)}`, "sh", ["-c", command])))
+    )
+      stop(`Your tests failed: ${command}`);
+  unmoved();
+  remember({ main, tests: tested, again, owed: false });
+} else {
+  console.log(`land: ${mine.slice(0, 9)} passed its checks in an earlier run; going on from there`);
+  ({ again, tests: tested } = before);
+  const newest = main;
+  if (before.owed) {
+    main = before.main;
+    await lookAgain();
+    main = newest;
+  }
+  if (newest !== before.main) await catchUp(before.main);
+}
 
-let again = false;
 for (let i = 1; i <= TRIES; i++) {
   // The checks ran on the working tree: a checkout switched under them checked something else.
   unmoved();
-  const before = main;
+  const was = main;
   if (!git("merge-base", "--is-ancestor", PIN, mine).ok) stop(`${mine.slice(0, 9)} doesn't hold the commit this run began on, ${PIN}.`);
   if (dryRun) {
     console.log(`could land ${mine}`);
@@ -342,26 +428,13 @@ for (let i = 1; i <= TRIES; i++) {
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
-  if (main === before) {
+  if (main === was) {
     // Main stood still, so githost refused it (a hook, a grant, a rule), or the connection dropped.
     if (!/unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out)) stop(`githost refused the push:\n${pushed.out}`);
     console.log(`land: the connection dropped; trying again:\n${pushed.out}`);
     await new Promise((done) => setTimeout(done, 15_000));
     continue;
   }
-  const ours = changed(`${before}...${mine}`);
-  const theirs = changed(`${before}..${main}`);
-  mergeMain();
-  if (!(await repoint())) stop("With main's newest commits merged in, the parity record doesn't hold; see above.");
-  // The graph is read once, from the merged tree.
-  const met = again ? [] : await meets(ours, theirs);
-  console.log(
-    `land: main moved to ${main.slice(0, 9)}, ` +
-      (again ? "and this was checked again already: pushing" : met.length === 0 ? "nowhere this change meets: pushing" : `and meets this change at ${met.slice(0, 3).join(", ")}${met.length > 3 ? ` and ${String(met.length - 3)} more` : ""}: checking again without the tests`),
-  );
-  if (met.length > 0) {
-    again = true;
-    if (!(await checked("--no-tests"))) stop("With main's newest commits merged in, the check didn't pass; see above.");
-  }
+  await catchUp(was);
 }
 stop(`Main moved through ${String(TRIES)} tries. Run this again.`);

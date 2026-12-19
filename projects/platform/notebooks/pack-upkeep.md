@@ -193,7 +193,7 @@ secret commit.
 Walks run well on GitHub's machines when this one is short of disk: put the script on a throwaway commit (`git commit-tree`
 on the commit to walk) and pass it to away.ts with `--ref`.
 
-## Step 2b: the roots log (2026-12-18, not landed yet)
+## Step 2b: the roots log (2026-12-18, not landed yet; held, see below)
 
 Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
 what changed.
@@ -329,6 +329,109 @@ rewrites that drop nothing unreachable was considered and dropped: a root on the
 
 **Not closed:** a repository whose branches move without any new pack runs no pack job, so its log still grows.
 
+**Walked again with the check in place** (2026-12-18, a running githost on real data from the live version): passed. The
+first push after the upgrade took 114 ms and later ones 80 to 91. A removed secret was split out 68 s after. Then a root was
+taken off the list by hand: the check caught it before the swap, logged the error and kept the old pack listed. The same
+rewrite ran again 602 s later and replaced it. The branch was cloned 280 times over that time without a failure, a full clone
+holds it, and fsck is clean. At the end: 2,507 roots, none left unfolded.
+
+### What the roots log needs before it lands (2026-12-19, agreed with platform-head and architect)
+
+**The fault, found by asking what the first hour could delete.** Clean-up sends the engine a stored list of
+roots and the changes since. The engine Worker live today doesn't know the changes and drops them without an
+error. If the two Workers run different versions (during a deploy, or after rolling back only the engine),
+clean-up walks an outdated list and can drop recent pushes. The check before the swap can't see it: it compares
+the list with the database, not with what the engine read. Both readings missed it, mine and architect's, and
+architect's approval is withdrawn until the new commit is read.
+
+**The other gap: a mistake the checks share with today's code.** The list, the check and today's code all decide
+what's in use with the same root queries. Nothing in them can catch a query that leaves something out. Only the
+old pack can help then, and today it's deleted 15 minutes after the swap.
+
+The list as agreed, and why each:
+
+1. **The Repo object decides what the engine worked from.** The job sends its roots in a form the engine Worker
+   live today refuses, so clean-up waits and tries again. The engine Worker reports the base list it read, a
+   hash of the changes it applied, and how many roots it sent; the swap compares all three with what it sent,
+   and replaces nothing without them. A count alone can match by accident (one added, one removed), so the hash
+   is the check and the count the second. The decision sits in the code that deletes, not in how old code behaves.
+2. **The first replacement in each repository that exists at the update waits a day** (not 10 minutes: nobody
+   reads a log line in time at night). It records the pack and what it would drop, readable from the admin API.
+   live-ops reads githost/githost's and githost/program's in that day.
+3. **Every pack listed at the update is compared with what today's code judged.** The update copies, for each
+   pack, the last scan's unreachable and duplicated bytes (that scan was made by today's code). A replacement of
+   one of those packs that would drop clearly more is held with an error until a person lets it go. Branches
+   deleted or force-pushed since that scan add to what may go, by an amount nobody can compute, so the record
+   says how many there were, for a person to judge.
+4. **Every pack listed at the update is kept a week after it's first replaced** (architect: by pack, not by
+   repository, since each pack's turn repeats the mistake; platform-head: a week, since a lost commit may not be
+   missed until after a weekend). Packs made later keep the usual 15 minutes. The total is bounded by what was
+   stored at the update, once.
+5. **A removal someone asked for isn't held.** It neither waits the day nor is held for a week, and when it's
+   asked during the week, the packs being kept go on time too, so what someone asked to have removed doesn't stay
+   in storage for days. Each case gets its own test.
+6. **A tested command puts an old pack back** while it's kept, and stops clean-up in that repository until a
+   person restarts it, or the next run would drop the same commits again. It refuses a pack that may hold
+   something removed on request; since a removal sends the kept packs on their way, a pack still kept had no
+   removal after it.
+7. **An independent check in the walk,** using neither the root queries nor the list: on a copy of githost's own
+   history, after replacements, every branch and tag `git ls-remote` shows and the head of every pull request,
+   open and closed, still clones and opens. Plus both mixes of versions (a new Repo with an old engine Worker,
+   and the reverse), each with a push landing between the stored list and the job.
+
+It goes on main only after the queue change is live and platform-head says so.
+
+### How the list is built (2026-12-18, on proposal/pack-upkeep/2; not yet run on GitHub)
+
+1. **What the engine worked from.** A scan, rewrite or check carries `roots: {key, count, delta?}`. The engine
+   Worker records `{key, count, digest}` at the job's start (`rootsDigest`, SHA-256 of the key, the count and the
+   delta's lists in order) and puts it in the report. The Repo keeps the same three in `pack_jobs.roots_hash`
+   before it starts the job, and `recordReport` turns any report that doesn't match, or says nothing, into a
+   failure, so the swap refuses it and reclaim retries from a fresh list. The engine also fails a job whose
+   streamed roots don't come to `count`. An old Repo's `rootsKey` is still taken, reported with `count: null`.
+   Tested: a rewrite whose engine says nothing, read the base without the delta, swapped one id for another
+   (same count, other digest), or names another job's object, keeps its pack; the true one swaps.
+2. **The day, at the swap, from real numbers.** The first rewrite of a guarded pack runs, and its swap records what
+   it would drop (from the rewrite's own output, not the scan's estimate) and refuses, keeping the output for the
+   same rewrite later. Until a day after, reclaim starts no rewrite of a guarded pack; scans go on, since they
+   drop nothing. Readable as `guard.first` in `GET /api/admin/repos/{r}/reclaim`. The engine has slept by the
+   end of the day, so the rewrite runs again from the start, and its swap is judged on its own result; what that
+   run dropped is recorded beside the first run's (`guard.first.replaced`), so what a person reads matches what
+   replaced the pack (architect).
+3. **The comparison.** Dropped = the pack's bytes minus what the rewrite stored (output, extras, kept). Allowed =
+   the scan's unreachable + duplicated bytes, plus the larger of 1 MiB or a tenth. A pack no scan had looked at
+   is allowed 1 MiB. Over that, that pack is held (`guard.held`, with the numbers and the count of branches and
+   tags deleted or force-pushed since the scan, from ref_log's `replaced`), and reclaim goes on with the others.
+   **Bytes, not objects, so a rewrite that only recompresses could be held by mistake:** a person lets it go
+   (`release`), after which that pack isn't compared again. Counting objects would be exact, if the scan ever
+   reports them per pack (platform-head: bytes are fine for a first pass). **The byte check catches only large
+   mistakes** (architect): losing a few commits is well under 1 MiB, which is the very fault that started this,
+   and a delta written whole because its base went can hide a small drop. What guards against small losses is
+   the roots check (1), the week's keep (4) and the walk on githost's own history, not this.
+4. **The week, by pack.** Whenever a guarded pack becomes garbage (rewritten, or merged by a repack) its row is
+   dated a week ahead. A merge passes the guard on to its output (unreachable summed, duplicates 0, unscanned if
+   any input was), so a pack judged only by today's code stays guarded however often it's merged.
+5. **A removal** is reclaim's asked mark (`askReclaim`: a removal confirmed, a kept tip removed, an
+   administrator's expiry). While it's set, no wait, no comparison, no keep, **for the whole repository**, not only
+   the pack holding what's removed: a held removal would wait for a person, which a secret mustn't. When it's set, every kept pack's
+   row goes back to its replacement time, so it's collected after the usual grace, and collect is armed now.
+   Three tests, one per case.
+6. **Putting back:** `POST /api/admin/repos/{r}/reclaim/guard {action: "put-back", pack}`. Only while the pack is
+   kept and its week isn't out (a pack past it may be mid-deletion), never one replaced before a removal. It's
+   listed again as it was (hidden if it was), marked so no clone is given it whole until a scan has looked, and
+   **reclaim and collect stop in that repository** until `{action: "restart"}`. Repacks go on, since they drop
+   nothing, and what they replace waits in garbage. **A removal someone asks for goes through even while
+   stopped** (platform-head: a removal is usually a secret, and shouldn't wait on a pause someone may forget to
+   lift); the stop holds again once it's settled, and put-back already refuses what was removed. I had first
+   made it wait for the restart.
+7. **Mixed versions are covered by tests, not by a walk** (platform-head, architect). `scripts/roots-mixed.ts`
+   builds a second tree at 26fd7dd4ef (what's live) and runs that tree's own engine and Repo tests with this
+   tree's cases added (`apps/engine/test/roots-mixed.ts`, `apps/repo/test/roots-mixed-repo.ts`). On the live
+   engine, the job the roots log sent before this fix (`rootsKey` and `delta`) loses a commit pushed between the
+   stored list and the job, which is the fault shown on today's code, and the job it sends now is refused (400).
+   On this engine, the live Repo's own scan job walks the whole list, and the live Repo takes and swaps a report
+   carrying `roots`. The engine cases also run on this engine in `engine-domain.test.ts`.
+
 ## Four branches from the old gateway (2026-12-18, judged by reading)
 
 | Branch | Verdict | Why |
@@ -370,7 +473,85 @@ The text is the same, and every line main colors has the same colors on the bran
 answer highlights at most 512 KB, main keeps that answer for a day, and the branch keeps only the one that finished. The price
 is plain code on the first view, and a second view slower than main's.
 
+Landed as 7e3cb6147b (2026-12-18, githost/githost#284). Not deployed yet, so the gain on githost.ai isn't measured. The
+machine's tests ran before the last merge of main; main had changed none of its files but the changelog and one parity line.
+
+**Landing on a main that moves every few minutes:** three pushes were refused before one landed. Fetch, merge, check the
+overlap and push in one command. Run `node scripts/parity-repoint.ts` after every merge: a change to the engine moved a line
+the parity record names, which no test of mine covers and main's gate would have failed on. And zsh doesn't split `$files`
+into paths, so `git diff -- $files` shows no overlap whatever there is. Run such a check in bash or sh.
+
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
 work). prewarm: measure, and delete /warm if it doesn't help. The changelog is corrected on docs/push-cold-start: discovery
 prewarmed up to v0.9.0, and stopped when apps/gateway went.
+
+tail-stream, the walk's first run (2026-12-19): it failed on main's side, before the branch was reached. No clone was given a
+cover and a tail, because main now streams a cold clone from up to 48 stored packs (MAX_CLONE_PACKS = MAX_CONCAT_GETS, since
+"A cold clone streams up to one concat's gets of stored packs, not 8"). The walk's few pushes never needed a cover. A pack
+holding an object an earlier one holds would decline the stream, but a small merge (SMALL_MERGE_BYTES) clears it within
+seconds, so the walk would race it. The walk now makes its tail with a push the repository half refuses: a branch lands, and
+deleting main (the default) is refused before the engine has the push. That pack is marked UNKNOWN_TIP (git-receive), and
+plan.ts never hands a marked pack out whole until a rewrite. Unchecked until the rerun: that a cover is still built and
+served beside a marked pack (the marked pack itself is in the tail). The run also had two command faults of mine, now
+fixed: the engine's tests run under `node --test`, not vitest, and the type and lint check had linted the walk file itself.
+
+### The roots log's GitHub runs, first round (2026-12-19)
+
+- **A fault the mixed-version test found.** A job whose roots don't add up to the count sent was refused, as it should be,
+  but its report said "EOF while parsing a list": the count check cuts the body short, and the engine, which takes a scan
+  before it has read its whole body, then fails it when it's polled. The check's reason is now kept beside the job
+  (`job-fault:<id>`) until the job ends, and a failed end reports it. A first fix that looked only at the start call's
+  answer didn't work, because the start had already been answered 202.
+- **Setup faults of mine, all fixed.** GitHub's shallow checkout can't fetch a commit by its short id, so the live commit
+  is named in full. A CI checkout has main only as origin/main, so the walk fetches it into its copy. And main now takes at
+  most 100 MB in one push, so the walk pushes githost's history up in steps of 100 first-parent commits, halving a step that
+  is refused.
+- **The gate's own check said nothing useful when it failed.** Three packages failed (api workerd in 6 s, engine, repo
+  workerd), and the job log showed only their names: the gate keeps lines starting FAIL or `not ok`, and nothing else from
+  the suites' logs reaches GitHub. Told gate-green. A rerun prints the error lines of the gate's own log.
+
+tail-stream, the second and third runs: the half-refused push works, and main builds the 96 MiB clone in the engine while
+the branch streams it as a tail. The cut didn't land in a tail, though: a clone served from a cover asks for the next one,
+which took in the 96 MiB, so the clone cut "partway" was served from stored packs and simply succeeded. The walk now pushes
+a fresh 96 MiB (in two pushes) before each cut and cuts 8 MiB past what the last whole clone carried.
+
+prewarm's push-gap measurement hung for 54 minutes: it ran git with execFileSync while the proxy git pushed through lived in
+the same process, so the first push could never be answered. git now runs asynchronously. Held back until the roots log is
+done, to spare shared machines.
+
+tail-stream, fourth run: the tail streams on the branch (a 100 MB tail built in about 160 ms, the 96 MiB clone whole and
+fsck-clean), and main builds the same clone in the engine. The cut still can't be made from the client's side: the cut
+landed 8 MiB into the tail, yet the clone finished whole. The engine had sent the whole tail to workerd before it was
+killed or frozen, and workerd held it while the slow client read. To cut a tail partway, the link between workerd and the
+engine has to be the slow one. serve-system.ts sets ENGINE_URL itself and takes no override, so the walk needs a small
+change there (both checkouts) to put its own proxy in front of the engine. Parked until the roots log has landed.
+
+## The wiki save's 409 in the rows round, and packs/commits' rows (2026-12-19)
+
+**The 409 was a merge, not the wiki.** row-meter's rows round failed at the second wiki save with
+"base: not a blob of this wiki's pages": merge3 read the base blob B by id, and the engine's
+readable check said 404. A read by id is given the last scan's reachable set plus the packs listed
+since (selectReadable: `judged = 0 AND seq > reach.seq`). swapRepack marked a merge's output
+`judged` when any input was judged (held what the scan found unreachable, or was never scanned).
+That is right for what the set covers, but when the same merge also took a pack listed since the
+set, that pack's objects were in neither the set nor the fresh list. So they were refused until the
+next scan ended. The swap marked that scan due now, but the scan takes a while, and B fell in the
+gap. Two passes on the same commit (wiki-platform's runs) just mean the race didn't happen there.
+Ruled out: #442's index step and push-scan's receive change, neither of which was in the failing
+commit.
+
+Fix (branch fix/merge-keeps-reads-by-id): a plan holding both sides merges one of them, the newer
+when it's as many packs, and packs on neither side go with either. A side of one pack that
+overlaps nothing isn't worth a merge (repackPlan's rule). With neither side worth one, nothing
+merges until the next scan, marked due now; after that scan the newer packs are on the older side,
+so this can't loop. Only a scan's swap moves the set, and one job runs at a time, so the sides at
+plan time are the sides at the swap. A mix that reaches a swap anyway is refused.
+reclaim.test.ts forces the merge between the save and the read, and checks readableFor(B).
+
+**packs/commits' rows, measured.** At the worst case (a whole page of 500 messages, each 16 KiB of
+distinct words, into an index already a page deep), one step read 2,011 rows and wrote 2,503:
+about 4 and 5 a commit, with FTS5's pending terms flushed inside insertCommits' statements so the
+meter sees them. The step is now priced per commit at 5 and 6 plus a fixed 60 and 40, a ceiling of
+2,560 and 3,040. That replaces the old fixed 32 (later 40), which was read off one run and broke
+whenever a slower machine batched one more push into a step.
