@@ -42,8 +42,6 @@ approval counts; the wiki's copy is the only one. This session can't sign in the
   goal-hook: the same hook under githostd's own `--bg` launch.
 - events-log and floor-schema: Home's reads of what's ready, the last visit and the default branch, with their rows
   (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
-- secrets-held: what a held-back secret's use reads once schemas are checked per wake (§9's cache fill, measured about 63
-  before). The changes to saved keys landed at githost main 048f3521e7.
 - pack-upkeep: step 2b (githost/githost#283), being changed so that an engine at another version can't cause a deletion (§5). I
   read the job and the swap again when that's written, and it lands after the event log's queue change is live. Then, on its own branch: the check asks about what was thrown away instead of every root (§5, proposed).
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy

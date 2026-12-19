@@ -1325,7 +1325,7 @@ write. Bounds: 100 keys a repository, 100 agents a key, 20 open asks a repositor
 | Set or delete a secret | ≤ 10 | ≤ 4 |
 | Resolve a machine's secrets at start | ≤ 50 (GitHub caps a level at 100) | 0 |
 | Egress swap on a request (cache hit) | 0 | 0 |
-| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 70. Measured about 63 (59 for a person's secret), once the schema checks every request still makes are left out: the Tenant's role query 39, the agent's Account 19, the Repo 4, the keys object 1 or 2 | 0 |
+| Egress cache fill (per machine and held-back secret in use, at most once per 10 s per isolate): 1 subrequest from the engine, 4 behind it (the agent's Account, the directory, the repository's Repo, the keys object) | ≤ 70. Measured 58 for a repository's secret and 59 for a person's, with the schema checked once per wake (githost 84343504c1): the Tenant's role query 34, the agent's Account 12, the owner's Account 7, the Repo 4, the keys object 1 or 2 | 0 |
 | OAuth refresh | ≤ 5 | ≤ 4 |
 | "Where is this key used" page | ≤ 100 | 0 |
 | Save, change, give or take back a saved key, with its audit entry | ≤ 20 | ≤ 12 |
@@ -1342,7 +1342,7 @@ keys. The other saved-key rows are ceilings set from reading the code.
 **Why the cache fill may read 70.** The secret asked about most is an agent's model login, at most once per model call:
 110 an active hour, so under 8,000 rows read, in a budget of 50,000 with under 40,000 spoken for. A machine using a
 secret without pause asks 360 times an hour, about 25,000 rows, and few do that for long. Cutting it further isn't worth
-work of its own. The Tenant's 39 is worth a look for another reason: the same query answers permission checks across
+work of its own. The Tenant's 34 is worth a look for another reason: the same query answers permission checks across
 githost, whose budget is 20 (§2).
 
 **Replaces:** `ClaudeKey` and the `ClaudeLogin` lease, each once no account depends on it (Codespaces secrets do what
