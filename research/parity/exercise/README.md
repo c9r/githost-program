@@ -58,6 +58,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `recheck-final.ts` | auto-archive with `is:closed` and an issue closed, archived items over MCP and REST, what pat given Read gets of them, then everything put back | P21, P25 |
 | `recheck-move.ts` | what landed by main 61dc267b6a: an issue opening in the side panel, Then by, Add from a repository (from Add item and a board column) and the `#` picker, archived items over MCP and REST with one archived, Insights signed out; everything it changes is put back | P12, P13, P19–P21, P24, P26 |
 | `recheck-move-2.ts` | the slice heading's menu, a roadmap's start chosen, a parent's new title on its sub-issue, a cell saved after someone else changed it, and what pat gets for a repository pat can't read; `TAG` is recheck-move.ts's | P12, P13, P18, P19, P23 |
+| `recheck-add-more.ts` | Add from a repository after main 89092db493: Already added, the rows' icons, the Repository field's suggestions; in Chrome, and in WebKit by taps and keys; `TAG` is recheck-move.ts's | P19 |
 | `recheck-slice-webkit.ts` | the slice heading's menu in WebKit, by keyboard and by taps (headless WebKit's mouse clicks miss on macOS); `VIEW` a sliced view of the items Project; it connects to `PROGRAM_WEBKIT` with playwright-core at `PROGRAM_WEBKIT_PLAYWRIGHT` | P13 |
 | `recheck-panel.ts` | an issue's description formatted in the side panel, and a script in it that mustn't run | P20 |
 | `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
