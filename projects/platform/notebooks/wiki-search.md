@@ -244,3 +244,16 @@ pages stop at 1,000 candidates. Each write path is measured with `rows` before i
 **updated_at:** the step records the commit that brought a page's blob, with its time and author, only
 where that's the page's own last edit: a save, or a push of one commit. Otherwise null, until finding it
 inside a push is measured.
+
+## Across wikis, the writer half: as built (2026-12-19)
+
+On githost `feat/442-wiki-text-replication`, waiting for access-set's read (its condition: it reads the second piece before it merges).
+
+- **A wiki doesn't stream** (`streams()` is false for `wiki_of`), so it hands its pages to its parent, and the parent records them in its own stream to its Tenant. That puts each page in order with the parent's visibility, transfer and removal at no cost of its own, where a stream of the wiki's own would have needed its own epochs and its own end at a transfer.
+- **The wiki's outbox is the work:** `wiki_share_out (path, blob)` is kept by triggers on `wiki_pages` in the step's own transaction. `wiki/share` (must-not-be-lost, never throws) sends at most 20 a call to `POST /wiki/shared` on the parent, clears only the marks whose blob is still the one sent, and queues itself a minute on after a failure. Migration 0003 marks every page already indexed, so an existing wiki shares them all after its next step (its next change or search). A wiki nobody touches hasn't shared yet: the read half has to say so, or a walk does it.
+- **A transfer** (the parent's sync bringing a new tenantId) marks every page again for the new payer.
+- **The Tenant**: `wiki_text` plus FTS5 `wiki_text_fts (title, text)`, unicode61 without porter, pgsz 64000. `repo/removed` deletes them. Visibility leaves them in place, as with reviews' text; the read filters by reader.
+- **updatedAt/updatedBy are null for now** (design-chief: a null shows no "Updated" line).
+- **Rows** (the rows round, past the floor): wiki/share 4 R 2 W (declared 40/20 for a batch of 20), POST /wiki/shared 6 W (declared 4/24), Tenant deliver within its 40/32. The index step gained a mark a page: GET /wiki/search and wiki/index went from 17 to 26 written (21 measured and a fifth); the first 100-page step writes 500, up from 300.
+- **Open:** a Tenant delivery of 20 wiki pages writes ~10 rows each, past deliver's declared 32. That's the same shape as a batch of issue texts, so it's for whoever owns deliver's ceiling to judge; the round only sends one or two pages.
+- The parent's route is `S(repo, wiki)` plus `entity.wikiId === body.wikiId`, the same trust as `wiki/sync` the other way.
