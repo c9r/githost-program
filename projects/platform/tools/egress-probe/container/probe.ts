@@ -13,7 +13,12 @@ const PATHS: Record<string, string> = {
   http: "http://probe.internal",
   https: "https://probe-tls.internal",
   net: process.env.PUBLIC ?? "",
+  "relay-bare": "https://relay-bare.internal",
+  "relay-sized": "https://relay-sized.internal",
+  "relay-star": "https://relay-star.internal",
 };
+/** Paths that only download: a relay fetches its body from the internet and passes it back. */
+const DOWN_ONLY = new Set(["relay-bare", "relay-sized", "relay-star"]);
 
 function expected(seed: number, at: number): number {
   const block = Math.floor(at / BLOCK);
@@ -51,7 +56,8 @@ function judge(got: Buffer, seed: number): string {
 
 for (let s = 1; s <= 4; s++) writeFileSync(`/tmp/up-${s}`, body(s));
 
-let pending: { path: string; way: "down" | "stall"; bad?: string; at: string; version: string }[] = [];
+let pending: { path: string; way: "down" | "stall"; bad?: string; at: string; version: string }[] =
+  [];
 
 /** Longest wait between two chunks that isn't a stall. */
 const STALL_MS = 3000;
@@ -71,7 +77,13 @@ function watched(body: ReadableStream<Uint8Array>, path: string): ReadableStream
         if (now - last > STALL_MS) {
           const began = new Date(last).toISOString();
           console.log(`STALL ${path} began ${began}, ${now - last} ms, after ${bytes} bytes`);
-          pending.push({ path, way: "stall", bad: `${now - last} ms after ${bytes} bytes`, at: began, version: "container" });
+          pending.push({
+            path,
+            way: "stall",
+            bad: `${now - last} ms after ${bytes} bytes`,
+            at: began,
+            version: "container",
+          });
         }
         last = now;
         bytes += chunk.length;
@@ -96,10 +108,20 @@ async function lane(path: string, n: number): Promise<never> {
       }
       const file = `/tmp/down-${path}-${n}`;
       if (r.body === null) throw new Error("no body");
-      await pipeline(Readable.fromWeb(watched(r.body, path) as WebReadableStream), createWriteStream(file));
+      await pipeline(
+        Readable.fromWeb(watched(r.body, path) as WebReadableStream),
+        createWriteStream(file),
+      );
       const why = judge(readFileSync(file), seed);
       if (why !== "") console.log(`BAD down ${path} ${new Date().toISOString()}: ${why}`);
-      pending.push({ path, way: "down", ...(why === "" ? {} : { bad: why }), at: new Date().toISOString(), version: "container" });
+      pending.push({
+        path,
+        way: "down",
+        ...(why === "" ? {} : { bad: why }),
+        at: new Date().toISOString(),
+        version: "container",
+      });
+      if (DOWN_ONLY.has(path)) continue;
       const upStarted = Date.now();
       const u = await fetch(`${base}/o?seed=${seed}`, {
         method: "PUT",
@@ -112,7 +134,13 @@ async function lane(path: string, n: number): Promise<never> {
       if (Date.now() - upStarted > 10_000) {
         const began = new Date(upStarted).toISOString();
         console.log(`SLOW UP ${path} began ${began}, ${Date.now() - upStarted} ms`);
-        pending.push({ path, way: "stall", bad: `upload took ${Date.now() - upStarted} ms`, at: began, version: "container" });
+        pending.push({
+          path,
+          way: "stall",
+          bad: `upload took ${Date.now() - upStarted} ms`,
+          at: began,
+          version: "container",
+        });
       }
     } catch (e) {
       console.log(`${path} ${n}: ${e instanceof Error ? e.message : String(e)}`);
@@ -135,4 +163,6 @@ setInterval(() => {
 
 /** Lanes a path: LANES, default 4. */
 const LANES = Number(process.env.LANES ?? 4);
-await Promise.all(Object.keys(PATHS).flatMap((p) => Array.from({ length: LANES }, (_, n) => lane(p, n))));
+await Promise.all(
+  Object.keys(PATHS).flatMap((p) => Array.from({ length: LANES }, (_, n) => lane(p, n))),
+);

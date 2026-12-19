@@ -148,3 +148,90 @@ So the 0 of 4,439 covers quiet time and three Worker-only changeovers of the pro
 Still untested, and where every damaged copy through a door fell: **image preparation** (gh-engine at 15:06–15:10) and **a new application's first deploy** (15:36). Next:
 1. probe-egress-2 as a new app at about 17:26, with sh-sysdog soaking 17:25–17:45.
 2. A CI-built probe image with a fresh digest, deployed to probe-egress, under a soak.
+
+**Redeploy phase (sh-cfdeploy, 16:45–17:21):** 8 deploys about 5 minutes apart, alternating image-map (no real prepare) and Worker-only. Probe counts: **0 wrong**:
+- http 4,196;
+- https 3,377;
+- net 3,000.
+
+There were 22 slow uploads, mostly on net. So a probe DO's code changeover doesn't reproduce it.
+
+**New-app test (17:27):**
+- probe-egress deleted 17:27:30.7.
+- probe-egress-2's first deploy started 17:27:33.8 and was live at 17:27:42.4.
+- `POST /start` 17:27:50.4.
+
+sh-sysdog soaks across it; the results are due about 17:46.
+
+## 17:25:03 with no deploy, and the counts that move suspicion (plat-pack, 17:32Z)
+
+sh-sysdog got a damaged body at 17:25:03.429 with nothing deploying: no gh-* Worker had moved since 15:28:44, and the probe's last redeploy went live at 17:21:22. It's the same shape, bigger: ~72 KiB at the start out of place, 18 of 321 blocks wrong, with `PACK` at byte 16385. Two fetches broke at 17:24:30–40 just before it, one "terminated" and one "fetch failed". The one thing ending then was gate run 1003's runner Container, at 17:24:49.
+
+**Counts by path:**
+- Probe Containers, intercepted through a DO's outbound handler: 0 of ~13,300 4 MiB bodies (~52 GB).
+- Probe Containers, direct: 0 of ~5,200, counting only v2 and later.
+- sh-sysdog's agent sandbox through its key door: 3 of ~6,500 ~1 MiB bodies.
+
+At the same rate per byte, the probe should have seen dozens. **So the fault is on the agent-sandbox path:** its egress proxy, its runner Container's network, or the key door's body stream. I read the door's stream code (`starring`, `peek`, `without`): each copies each chunk into a fresh buffer and enqueues in order, and I can't see a way for them to reorder. That's a reading, not a test.
+
+**Discriminator, running 17:30–17:45:** `tools/egress-probe/sandbox-soak.ts`, run from my own agent sandbox. It fetches probe-egress-2's self-checking bodies through my egress, by Node and curl, 4 lanes. A trial did 206 bodies in 18 s, all clean.
+
+## githost's flows a reordered body would corrupt unseen (plat-pack, 17:40Z, read from main at 29f951fd7)
+
+A reorder keeps a body's length, so a length check passes it. Only a content hash catches it. These flows carry bytes in or out of our Containers.
+
+**Unchecked: a length check at most**
+
+| flow | sender → receiver | what a reorder does |
+|---|---|---|
+| CI whole job log | runner `job.rs:780` → `ci-logs-ops.ts:186`, `logs.ts:123` | The stored log is scrambled for good. |
+| CI live log parts | runner `job.rs:160` → `ci-logs-ops.ts:197` | The live view is scrambled; it's replaced by the whole log later. |
+| CI step summary | runner `job.rs:1309` → `ci-artifacts-service.ts:274` | The stored summary is scrambled. |
+| **Artifact upload** | runner `job.rs:1384` → `ci-artifacts-service.ts:358`, then complete `:391–420` | The runner already sends a sha256 at create, but complete compares sizes only. A corrupt artifact is stored as ready. CI's download-artifact catches it later; a person's REST or web download doesn't. **Verifying the digest at complete closes it.** |
+| **Cache save**, both actions/cache and the cache proxy | runner `job.rs:1568`, `job/caches.rs:188` → `ci-cache-service.ts:172`, `:209` | A corrupt entry is stored and shared with later jobs. The built-in restore's unzip CRC turns it into "failed to restore". Through the proxy, a job may restore corrupt dependencies. |
+| Agent transcript append | githostd `runner.rs:4314` → `transcript-ops.ts:189` | Scrambled NDJSON lines in the stored transcript. |
+| Machine door file PUT and GET | `machine_door.rs:548`, `:265` | A file in an agent's folder, or one a person downloads, is corrupted silently. |
+| Engine logs-zip reading job logs | `logzip.rs` | The ZIP's CRC is computed over whatever arrived, so damage is sealed in as valid. |
+| Small JSON (usage, reports, sign-in) | githostd ↔ api | Under 4 KiB, so out of reach of 4 KiB reordering. A bad one fails to parse. |
+
+**Covered by a hash:**
+- git packs (trailer);
+- backups (upload-integrity);
+- artifact download in CI (sha256);
+- the agent home folder (sha256 both ways, on restore only if R2 stored one);
+- devcontainer layers (manifest digest);
+- Docker pulls (blob digests).
+
+Codespaces in this tree are only the secrets API, so there's no file sync to cover. All CI traffic also passes through JobEgress (`runner-egress.ts`), which streams bodies both ways: one more path in the same family as the key door.
+
+For runner-cloud and runner-box, in order of harm: artifact digest at complete; a cache digest at save, checked at restore; a whole-log digest; a transcript-append digest.
+
+## Paired run: it's the key-door path (plat-pack, 17:50Z)
+
+sh-sysdog ran both from one githost Container over the same minutes, 17:31–17:45:
+- **Unkeyed** (sandbox-soak.ts to probe-egress-2): 0 wrong of 15,536 4 MiB bodies.
+- **Keyed through the engine's key door** to api.cloudflare.com R2 GETs: 11 wrong of 2,638, by Node (7) and curl (4). They're spread evenly from 17:25 to 17:45, and one was a githost/githost pack.
+
+Other runs at the same time:
+- my unkeyed soak from my own agent Container: 0 of 13,386;
+- probe-egress-2: 0 of 1,459 on all paths.
+
+So it isn't the Containers' networking, Node, deploys or image work. The image-prepare test was dropped (selfhost-lead). The work is now under keys-lead: keys-run owns the door, and I drive the cut.
+
+**The stages, and what each run says:**
+
+| path | intercept | body | FixedLengthStream | JS transform | result |
+|---|---|---|---|---|---|
+| probe http/https | yes | made in the Worker | yes | no | 0 of ~13,300 |
+| key door | yes (https) | **fetched** from api.cloudflare.com | yes, when sized | starring | 11 of 2,638 |
+| BackupEgress (07:20, 10:09) | yes (http) | **fetched** | yes | no | 2 cases |
+| keys-run's local soak (workerd, real keyEgress) | no | fetched | yes | starring | 0 of 3,000 |
+
+What the damaged paths share and the clean ones lack is **a body fetched from the internet, passed back to the Container through an intercept**. The 07:27 direct PUT had no intercept and stays open.
+
+**Probe v3** (tools/egress-probe, d795d8533) adds three intercepted https hosts. In each, the Worker fetches a 4 MiB body from its own public URL and passes it back:
+- `relay-bare`: untouched;
+- `relay-sized`: through a FixedLengthStream;
+- `relay-star`: through a copying TransformStream and a FixedLengthStream, the door's chain.
+
+It needs no key and no githost code. sh-cfdeploy deploys it as probe-egress-3 after cs-2. Damage on any relay is a Cloudflare repro, and which relays are damaged names the stage.

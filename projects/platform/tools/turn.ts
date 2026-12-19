@@ -129,7 +129,9 @@ console.error(`turn: ${who} runs, after ${String(Math.round((Date.now() - asked)
 const share = String(Math.max(2, Math.floor(availableParallelism() / atOnce())));
 const child = spawn(command, rest, {
   stdio: "inherit",
-  env: { VITEST_MAX_WORKERS: share, CARGO_BUILD_JOBS: share, RUST_TEST_THREADS: share, ...process.env },
+  // GITHOST_TURN_HELD: githost's own gate and serve (scripts/turns.ts) share this queue, and take no
+  // turn of their own inside this one, so `turn.ts -- pnpm gate:quick` can't wait on itself.
+  env: { VITEST_MAX_WORKERS: share, CARGO_BUILD_JOBS: share, RUST_TEST_THREADS: share, ...process.env, GITHOST_TURN_HELD: "1" },
 });
 for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const)
   process.on(signal, () => child.kill(signal));

@@ -74,8 +74,8 @@ assumption. These are the ones that would change the plan. If you know one is wr
 
 ## What we don't spend effort on now
 
-No data migration, no compatibility between versions, and no care for existing rows: a deploy may wipe everything, because githost has no users
-whose data it would lose. That changes when the program's own record depends on a deploy keeping it.
+No compatibility between versions: when a change replaces something, the old path goes with it, once nothing stored or in use depends on it.
+What githost.ai stores is different. It holds real accounts, repositories and work, so every change keeps that data or carries it across (CHARTER.md).
 
 ## How the system is shaped
 

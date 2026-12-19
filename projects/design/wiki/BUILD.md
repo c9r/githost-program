@@ -36,3 +36,11 @@ Until the index lands, titles fall back to file names and history rows carry no 
 - **Slice 1 (read)** is on proposal/wiki/1 and going through land.ts: lib/wiki.ts (routes, the index, links, the sidebar as nav), the read page `[owner]/[repo]/wiki/[...page].astro`, components/wiki/WikiNav.astro, styles/wiki.css (the drawing's, without its notes), the Wiki tab (shown unless `has_wiki` is false), and the web suite seeding atlas's wiki (has_wiki on, `atlas.wiki` created and pushed). Calls: the repository (2), the wiki's (2), its file list (1), then the page, sidebar, footer and last edit at once (4), plus the shell's: ceiling 11.
 - Not yet: the edit button and "start Home" for writers (slice 2, with savePage), a page's own history (it links to the wiki's commits for that file until slice 3), search.
 - Assumed: the suite can make `atlas.wiki` as an ordinary repository until plat-wiki's slice lands; plat-wiki is told.
+
+## Plan under the program's one order (design-head, 2026-12-17, afternoon)
+
+The program's order is the map (MECHANISMS.md, project/architecture): new work goes through REST in GitHub's shapes, pages are a view over those routes, and no page reads a Durable Object directly. design-head's call for the wiki: get the first slice usable live, then hold.
+
+- **Now:** land slice 1 (read) through land.ts. It was built and queued before the order came, and reads the wiki with web's existing code client and readRepo, as every repository page does today. Then design-head judges it live at 390 and 1440, light and dark, Chrome and WebKit.
+- **Held:** slice 2 (edit, new page, preview, merge and overlap, on proposal/wiki/2, built against plat-wiki's `savePage` with `draft`). It calls the repo domain's wiki client from the page, so before it lands it moves to the map. GitHub has no REST for wiki pages, so the route the page posts to (and an agent calls) is platform's and architect's to name, and slice 2 becomes a view over it. Slices 3 and 4 (history, recent edits, search) wait behind it.
+- **When the hold lifts:** take lib/wiki.ts's name rules from `@githost/repo/wiki-links` (plat-wiki/2) and the page list from its `pages()` route, so the read page makes the same calls an agent does.

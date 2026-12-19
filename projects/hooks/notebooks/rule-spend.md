@@ -30,6 +30,17 @@ may read that budget. push-hooks is public API, so it would show strangers' mone
 any kind, with `hook` set to "" for assignment, so it gets its own line ("Assignment") once that
 cause lands, with no change here.
 
+**Rule identity (hooks-lead):** a rule is keyed by `(kind, rule)`, an opaque identity: a mod's
+hook name. A `label` is stored beside it for the page, and the latest one wins.
+
+## Where it's shown (hooks-lead, 2026-12-18)
+
+RulesHere ("What starts agents here") is mounted on the repository page, one line per hook with
+what the agents it started spent; hooks-rules is agreeing the place with design-chief. Reading one
+repository's rules by prefix (`GET /spend/rules?kind=…&prefix=…`, built on hooks-watch/2) removes
+the 200-row limit below for that read. Spend per run isn't built: the totals are per rule and
+agent, and the run id would go in the key only if a person asks for it.
+
 ## Where it stands
 
 - **On githost main** as 735711988, landed 2026-12-17 in a batch with main at 103795f52. hooks-lead
@@ -37,7 +48,7 @@ cause lands, with no change here.
 - The merge-notice failure that blocked landings on main (from 7c1419404) was fixed by plat-record's
   merged-facet-1 (376d4e705). I had made the same fix, and dropped my copy at platform-lead's request.
 - **Next:** after the deploy, check that rule totals reach the Repo. Look at the real page once
-  back-page's Agents tab mounts RulesHere.astro, then close #114.
+  RulesHere is mounted on the repository page, then close #114.
 - **Known limit (hooks-lead):** the Repo answers the 200 largest rows before the viewer filter.
   In a busy repository, strangers' larger rows could push out rows a viewer may see. When that
   happens `more` is true, and the page then marks every line "of what you can see". The numbers

@@ -1,92 +1,104 @@
-# Wiki: `<repo>.wiki.git`, pages, and saving without losing anyone's edit
+# Wiki: `<repo>.wiki`, pages by name, saves merged three ways
 
-plat-wiki, 2026-12-17. Goal: program#395. Design's drawings, signed by design-head: projects/design/wiki on
-`project/design` (README has the decisions). Settled on #395: a wiki is an ordinary githost repository linked
-to its parent; pages are addressed by name, as on GitHub (product-head, #395 comment 557):
-`/<owner>/<repo>/wiki/<Page-Name>`, with Home, _Sidebar and _Footer, no `/` in a name, and folders only
-organizing files (this replaced addressing by path); a save carries the blob it read and the server merges three-way when the page moved (different parts land as
-one commit, overlapping lines refuse with the passages); a raw `git push` keeps git's non-fast-forward.
+wiki-platform, 2026-12-17. This file was plat-wiki's notebook until now. Its shape and reasons are in git
+history at 910d09cdf. Its branches, proposal/plat-wiki/1–3, never landed. The goal is to land the platform half on githost main,
+together with design's pages (wiki-pages: proposal/wiki/1–2), judged against
+projects/architecture/MECHANISMS.md. That means GitHub's thing under GitHub's name, rows per use measured,
+and nothing per request that grows with history.
 
 ## Where it stands
 
-Slice 1 (wiki repositories, `save_wiki_page`) is on `proposal/plat-wiki/1`, landing next. rev-auth passed it
-with one must, and rev-wire passed it with one must. Both are done:
-- **rev-auth's must:** a parent made private or internal, or deleted, tells its wiki before it answers
-  (wiki-tell.ts, one call). If the tell fails, the edit holds, the answer is 503 with Retry-After, and the
-  queued wiki/sync retries. It never answers "done" while the wiki may still be read as before.
-- **rev-wire's must:** `.wiki` was already refused on create and rename (validName, case-insensitive). A
-  transfer or rename that collides with a legacy ordinary `x.wiki` is a Conflict on the owner/name index,
-  which the ports already answer as "taken" (422). `claimWiki` now answers `taken` for such a row, and the
-  save gets a 409 that names the repository, instead of an exception.
+- **2026-12-18:** `platform/wiki-1` is at 1d28cf1bb5 on :7711. It has main merged in, has_wiki
+  enforced, the data step kept (githost.ai holds data), parity anchors re-pointed, and the directory
+  migration renumbered to 0014 (parity-land's agent-ids-int takes 0013 and lands first). Not landed.
+  Tests passed so far: repo (192), mcp, merge3, the API suite's two wiki checks, gaps.
+  Next, in order:
+  1. Full gate (`away.ts --gate`).
+  2. rows.json for the three wiki routes. Run on GitHub's machines with ROWS_UPDATE=1; the log
+     prints the diff. Their growth is the actor_queue scans every RepoDomain route already records.
+     packs/swap now has swaps in the measurement: the wiki round pushes a second repository. A
+     swap's reads are bounded by the pack list, so it gets a reason, not a fix.
+  3. The walk on serve:system with wiki-pages/2 on top (local branch walk/wiki). The script is in
+     tmp/walk/walk.ts: MCP save, merge and refusal, wiki_pages, git clone and push, has_wiki off
+     over REST.
+  4. Send platform-head the SHA, walk and rows. Tell live-ops on landing: a new engine image.
+  5. Send parity-audit row 1 (my half).
+- Seam with wiki-pages, settled (copied to design-chief and platform-head):
+  - Reads go through the code client on `owner/x.wiki`; a 404 means no wiki yet.
+  - The index is `pages()`; writes are `make()` + `savePage()` from `@githost/repo/wiki-client`.
+  - Name rules come from `@githost/repo/wiki-links`.
+  - Landing order: platform, then wiki/1, then wiki/2.
+- Names are GitHub's flat names (#395 comment 557, after the path thread on project/architecture). wiki-links.ts
+  keeps plat-wiki/2's rules.
 
-The engine's `merge3` landed (plat-merge3; rev-eng passed it). When I wire it into the save, `base` comes from
-the client, so it must be listed in `readable.ids` or resolved from the page's history. Otherwise anyone
-who can save can read any blob, including hidden ones. Send that change to rev-eng.
+## From plat-wiki, still true
 
-Name lookup (agreed with githost/wiki):
-- A page's name is its file's base name without `.md`.
-- On a clash, the file nearer the root wins, then the first by path.
-- Lookup is exact first, then case-insensitive with spaces read as hyphens.
-- _Sidebar and _Footer come from the root first.
-- A new page goes at the root.
-- A missing page links to `/wiki/_new?name=<Name>`.
+- Reviews passed on plat-wiki's branches:
+  - rev-auth's must: a narrowed or deleted parent tells its wiki before it answers, or answers 503;
+  - rev-wire's must: a legacy `x.wiki` answers `taken`;
+  - rev-eng's must on merge3: the client's `base` is listed in `readable.ids`, so a save can't read
+    arbitrary blobs.
+- A first `git push` doesn't make a wiki. GitHub makes one from its first page.
+- `wiki_of` stays wiki-specific (architect: only GitHub's wiki follows its parent's access).
+- The draft carries no conflict markers. The editor reopens on `draft` with base = `current.blob`.
 
-Next: the page index, `also`, merge3 in the save, history with line stats, and search. Then review githost/wiki's
-pages.
+## Judged against MECHANISMS.md: kept, changed, why
 
-Known gaps, for later:
-- `has_wiki: false` doesn't remove the wiki yet. On GitHub it takes the wiki away.
-- **The branch shown:** the wiki follows its own HEAD. A wiki pushed from a GitHub clone arrives on
-  `master`, its HEAD, so it shows what GitHub shows.
-- **Purge:** purging a parent doesn't yet release its wiki's packs or row.
-- **Backup:** a backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
-  That's port-backup-auth's, per platform-lead.
-- `/repos/o/x.wiki` answers as a repository on REST. A later slice will fix that.
-- An archived parent's wiki takes writes. Nothing enforces archive anywhere yet, and it belongs to whoever
-  owns repository settings.
+**Kept:**
+- **A wiki is a repository of its own** (`<name>.wiki`, own id, linked by `wiki_of`/`wiki_id`). That is GitHub's
+  shape (`x.wiki.git`), and §5's record (packs, upkeep, provenance, archived refs, backups) applies
+  unchanged. No second store.
+- **Authority is the parent's** (can()'s `grantedId`). A wiki has no roles of its own, as on GitHub.
+- **Copying the parent's row to the wiki (wiki/sync) on change only.** It is §1's pattern: the owner's
+  object pushes on change. A change that narrows who reads tells the wiki before the answer.
+- **Save = one commit through the commits path, merged three ways (engine `merge3`, Rust) when the page
+  moved.** Fixed work: at most 2 tries, pages capped at 1 MiB, ≤71 subrequests declared. The merge is
+  per blob, so it doesn't grow with history.
+- **The page index (`GET /wiki/pages`) is one engine tree at the tip**, capped at 10,000 files, so it doesn't
+  grow with history. Its DO rows are can() + refs.
 
-## The shape, and why
+**Changed:**
+- **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
+  nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
+- **The data step stays** (0004-wiki.sql turns `hasWiki` on for repositories stored before wikis). I took it
+  out while githost kept no data, and put it back once githost.ai held people's repositories again (lead,
+  2026-12-17 evening). Every repository already stored had has_wiki off by default, not by choice, and
+  with has_wiki enforced, off means no wiki at all. The step is not destructive: it updates rows and
+  drops no table or column.
+- **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
+  - the sync carries `hasWiki` and the wiki keeps it in its own `settings.hasWiki`;
+  - can() answers not found to everyone while it's off, and `make` refuses with 403;
+  - turning it off tells the wiki before the answer, like a narrowing.
+  - Turning it back on brings the pages back, as GitHub does.
+- **New MCP tool `wiki_pages`**: the index by name, with each page's blob. "What a person sees, an agent can
+  read". It is also how the rows round measures `GET /wiki/pages`.
+- **The rows round includes the wiki** (tests/system/rows.test.ts):
+  - per round: a save, a second save from the same base on another line (merged), `wiki_pages`, and a
+    `git fetch` of `x.wiki.git`;
+  - setup makes the wiki through its first page and clones it;
+  - the history phase saves Home 24 more times, so growth with the wiki's history is held like the
+    repository's.
 
-**A wiki is its own repository with its own id, and a directory row named `<name>.wiki`.**
-- Its own id because everything inside githost is keyed by id: R2's `r<id>/` packs, the engine's `r<id>`
-  Container, KV's code cache, storage usage. A second id gets all of that, plus receive, covers, repack,
-  backups and the fetch bar, with no second storage path.
-- A directory row named `<name>.wiki` because the git Worker's path already parses `owner/x.wiki.git` as
-  the name `x.wiki`, and `repoByName` is the one lookup every front uses. So clone, fetch and push of a wiki
-  need no new resolution. The row carries `wiki_of` (the parent's id), so the counts leave it out and a
-  rename or transfer of the parent moves it in the same D1 batch. Ordinary repositories may no longer be
-  named `*.wiki` (GitHub reserves it too).
-- **Not in the owner's Tenant `repos` table.** That table is both the listing and what `/reach/role` ranks.
-  A wiki isn't listed, and has no roles of its own (next point), so it has no row there.
+## Rows per use
 
-**Who may read and write a wiki is decided as for its parent.** can() in the wiki's object asks the payer's
-Tenant about the parent's id, so roles, teams, collaborators, agents' grants (which list repository ids)
-and shut-outs are the parent's, with nothing copied. Visibility is the parent's, held as a copy the
-parent's object keeps current (its edit queues the change to its wiki). The Tenant notes the wiki's id as
-the asker too, so a role change makes the wiki forget its held answers as the parent does. A grant naming
-`owner/x` therefore covers `owner/x.wiki`, which is what runner-cloud's checkout beside the repository wants.
+(Filled in from the rows run: pending a turn.)
 
-**Created on its first page.** A save to a repository's wiki when it has none creates it (a writer of the
-parent may), then commits. Storage is reserved with the payer as for any repository, without a
-repository slot. `has_wiki` on the parent says whether the tab shows, as on GitHub.
+## Known gaps, not in this landing
 
-**A page is `<path>.md` on the wiki's default branch.** Saving is a commit through the existing commits
-path (one bounded commit, `base` per file). The three-way merge on save comes in its own slice.
-
-## Slices
-
-1. **wiki repositories:** directory `wiki_of`, the `.wiki` name rule, construction linked to the parent,
-   access through the parent, created on first save; git clone and push of `x.wiki.git`. Review: rev-auth,
-   rev-eng.
-2. **reading and saving in the browser:** the Wiki tab, a page read like /docs, edit and save with the
-   blob guard, a new page. Design-head looks live.
-3. **merge on save:** three-way, line by line, in the Repo object; the editor shows both sides on overlap.
-4. **agents:** MCP page read and write (with the merge), docs.
-5. **the rest of design's drawings:** `[[links]]`, `_Sidebar`, history, the prose diff, recent edits,
-   search's Wiki tab.
+- `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
+  repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
+  `wiki_of` rows. Small; next.
+- Purge of a parent doesn't release its wiki's packs or row (plat-wiki's gap, unchanged).
+- Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
+- Wiki pages in the repository's search.
+- No REST route for pages yet. People save pages on the web, agents with MCP, and both with git. A script
+  that only speaks REST can't save a page by name. If someone needs that, the route is
+  `/api/v3/repos/{o}/{r}/wiki/pages`, over the same save and index.
 
 ## What this rests on, unchecked
 
-- That the Tenant's ingest and usage tolerate a repository id with no `repos` row (a wiki's pushes and
-  reservations). Checking as I build.
-- (Resolved: rev-auth didn't accept the lag, so narrowing now tells the wiki before it answers.)
+- That the engine's recursive tree at 10,000 files stays within the engine Worker's memory and time. The
+  tree streams no deltas, so it should, but it hasn't been measured on a large wiki.
+- That a description-only edit of a repository with a wiki costing one queued sync (≤4 W) is acceptable.
+  The alternative, comparing the synced fields before the write, costs a read on every edit of every
+  repository.

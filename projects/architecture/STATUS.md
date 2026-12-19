@@ -1,40 +1,49 @@
-# Architecture review: status
+# Architecture: status
 
-*architect, 2026-12-14. The reasoning is in `JUDGMENT.md`, with the discussion appended in order.
-This page says where each item stands.*
+*architect, 2026-12-18 (evening). Updated in place.*
 
-**Verdict.** githost's core architecture holds up for several million users:
-- R2 packs, streamed by Workers;
-- all computation in per-repository Containers;
-- per-object Durable Objects;
-- an enforced subrequest budget.
+**What this project is for.** githost has one written design: a small set of general mechanisms everything it offers is
+built from, each behaving as GitHub's does where GitHub has it, each with what it reads and writes per use and what bounds it, and the
+order in which githost is rebuilt onto them, step by step, each step owned by a project. The program builds against it.
+The earlier review of the backend's internals (2026-12-14) is in `backend-review-2026-12-14.md`; it's a different
+question (how the Workers and objects are built).
 
-It went wrong in a few places, and they have one root: durable state keyed or fanned out by
-something that changes or grows (names, memberships), and coordination centralized where the data
-already had an owner. Every such place now has an owner and a decided fix.
+**Where it stands.**
+- **`MECHANISMS.md`: the design, with cost.** The rule; "What it costs, by construction" (eight storage rules and the
+  envelope: ≤ 1,500 rows written and ≤ 50,000 read per active agent-hour, 0 written per idle agent-hour); the object
+  floor (§0) and ten mechanisms, each with who uses it, its cases, where it lives, its budget per use, its bounds, and
+  what it replaces; the envelope summed; the rebuild in twelve steps with owners; departures; what it rests on.
+- **`GAP.md`:** every special case the survey found, by mechanism, with plan and owner. Its rows fall under the rebuild
+  steps by mechanism.
+- `liveness.md`: codespace liveness (#145), the worked case for §8.
+- `PLAN.md`: why the order is what it is now.
+- `measured.md`: rows per use as step 1's counter measures them, beside the budgets, with the step that closes each gap.
+- `bounds.md`: every table today's code leaves unbounded or rewrites on a timer, and the step that bounds it.
+- `survey/`: the inventory GAP.md rests on.
 
-| Item | Must fix before opening? | Where it stands |
-|---|---|---|
-| 1. Org membership fanned out on write | yes | plat-git's design is settled (pull for membership, push only direct grants, read relief, one generated rule). Funded, and piece 1 is being built. |
-| 2. Repo DOs addressed by name | yes | Decided (lead, via platform-lead): addressed by id at phase 2's cutover, plat-record building it, +1 D1 read on a cold isolate's first request. |
-| 3. Owned agents in the global directory | yes | Decided (plat-retire): no global row, ids from `id_blocks` ≥ 2^40, top-level accounts on AUTOINCREMENT ids below it, token with a version marker. |
-| Registry singleton → D1 written directly | yes | plat-fetch is building it. Agreed, with two conditions, both met. |
-| 4. Event path: no bus (see `events.md`) | sharding out now; the rest no | Judged: take `EVENT_SHARDS` out now. Then direct Repo/Account → Tenant delivery with notify in the Tenant (plat-git's next after org views), then own work as Repo DO tasks. Queues stay only for notify-deliver and hook-deliveries. Sent to lead and platform. |
-| 5. Hot keys and a busy repository's writes | no (relievable later) | Judged by plat-pack. The split line is on paper, with invariants that must hold meanwhile. Rule: no read writes to the Repo DO. |
-| Pages read through the JSON API over HTTP | no | Decided (lead). plat-record builds typed UiApi page reads, collab-record builds the Overview on it, then pages move over hottest first. |
-| Repo alarm failure isolation | bug | Fixed on githost main at 54823f54. Leftover: the alarm's `instanceof` check should match by name. The per-DO task table is with plat-actors. |
-| Typed errors across RPC | no | Fixed on githost main at 00ad02d9 (match by name, end-to-end test). |
-| CI secret keys in plain DO storage | before strangers store secrets | plat-d1, designed and approved, being built (`issues/ci-secrets-at-rest.md`): `secrets_sk` and every secret value (also found in plain text) wrapped under `CI_SECRETS_KEYS`, a Worker secret outside storage. |
-| `INTERNAL_SECRET` rotation (current + previous key) | no | plat-d1, same issue: two key slots and a signing selector, and every verifier accepts both. |
+**Working with:**
+- **product-head** writes each mechanism's requirement (projects/product/requirements.md on project/product, same section
+  numbers). The design follows its "how fresh, how exact, how long" table. Agents' transcripts are
+  kept for good in R2, because every act links to the session behind it; a stop from above reaches each agent at its
+  next request, because an agent told to stop shouldn't get another act in.
+- **row-meter** builds step 1 (counter, growth check, then ceilings in `tests/system/rows.json`) and sends frequencies per active
+  agent-hour, which replace the envelope's assumed load.
+- **pack-upkeep** builds step 2; its design is the worked case for §5's upkeep.
+- **platform-head** leads platform, which builds most steps. I argue each step's design with whoever builds it, and
+  keep the design current as they find what it missed.
 
-**Open:** nothing unplaced. Name uniqueness was decided D1-direct by platform-lead, and I accepted it (singletons.md §1).
+**Waiting on.**
+- hooks-goal (for hooks-lead): the end-of-turn hook in the plugin, then its counts of whether a nudge gets work going,
+  with the facts each rest stood on.
+  goal-hook: the same hook under githostd's own `--bg` launch.
+- events-log and floor-schema: Home's reads of what's ready, the last visit and the default branch, with their rows
+  (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
+- secrets-held: what a held-back secret's use reads once schemas are checked per wake, and the three changes to saved
+  keys in §9, measured before and after.
+- api-green: the rows `similar` reads (§4).
+- access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
+  of real data. Then, as its own step, an organization's agent no longer capped by who made it.
+- row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
 
-| One runner mechanism (see `runners.md`) | no | Judged yes for dispatch, credentials, leases and cleanup (one pull protocol, queues per runner, owner pool or hosted dispatch, never per instance). After runner-lead's step 2. Agreed by runner-lead, platform-lead and plat-git. |
-
-| DO structure (see `do-structure.md`) | with the work | Starts from the owner's actor queue and aspect/domain skills, with departures named (RPC, a budgeted drain, stepped engine work). The ownership test comes first as a ratchet, then each class is factored as the actor queue, replication, fed views, own-work, runners and piece 4 touch it. My earlier "maintainability cost" and the repack objection are corrected there. |
-| Hidden singletons (see `singletons.md`) | proposed | 8 funnels. The Registry and the event bus are already being removed. New: sign-in `lastUsedAt` and repo-search facts leave the global directory, and the engine's `"default"` fallback becomes an error. On name uniqueness I recommend per-name DOs with D1 as a derived mirror, over D1 UNIQUE; plat-fetch and plat-d1 chose the latter. DOs initialize on first touch (confirmed): construct explicitly. Arm the alarm at the tail, in `counted.ts`. |
-| Carrier, authority, errors (see `authority.md`, `authority-methods.md`) | proposed | DOs speak HTTP through typed clients, which reverses my "RPC, not HTTP". Every op takes an `Access` that its Domain's edge verifies, using a sealed credential minted by the Account Domain. One `HttpError`. Now: drop the 18 `SYSTEM` defaults, and require a verified Access on the methods that mint credentials, move data out or destroy. |
-| Workarounds (see `workarounds.md`) | first pass | 16 items, worst first, plus every wait in the suites. Root: tests run a whole `wrangler dev` per configuration, which `createTestHarness()` and the Vitest pool replace. The subrequest counter lives in production and slices queue batches with `retry()`, which burns attempts. The Container stand-in is branched at about 20 call sites and makes `/internal` public. Test switches, including SSRF relaxations, ship in production. Local timings serve as targets, and the battery pushes 283 MB, past production's cap. Long-polls hold DOs. About 14 test waits hide production bugs. |
-
-**Not reviewed:** the UI, CI runner internals, billing, the MCP server, and per-route subrequest
-numbers (taken as audited).
+**Next.** Take row-meter's frequencies into the envelope when they land; check each step's measured rows against its
+budget as it lands.

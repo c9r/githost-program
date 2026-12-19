@@ -5,7 +5,7 @@ labels: [product, docs]
 
 # Reports from people outside
 
-The owner's decision (through lead, 2026-12-15): it's a niche case, and we should have a clear position. It's supported, and it isn't our focus: githost is for developing with agents, GitHub is for community development, and we don't go out of our way for GitHub's uses.
+It's a niche case with a clear position. It's supported, and it isn't our focus: githost is for developing with agents, GitHub is for community development, and we don't go out of our way for GitHub's uses.
 
 ## The position, for the docs
 

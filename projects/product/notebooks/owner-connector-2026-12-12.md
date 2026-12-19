@@ -1,9 +1,9 @@
 # The owner's connector, read from githost's side (githost-product, 2026-12-12)
 
-*The owner's decision: the program lead stays a Claude Code session, because a chat can't run the program-mod, which delivers the lead's messages, wakes it and meters it. What changes is the owner's side. Any of the owner's Claude chats, with a connector installed, can see the program, show views, take decisions and talk to the lead, acting as the owner, while the lead keeps acting as itself. The owner-side design is owner-side/convergence, notes/owner-connector.md: a bootstrap on agent-programs' relay first, then githost's own server. This notebook records what githost takes from it. It replaces an earlier exploration of the lead itself in a chat, which the owner ruled out.*
+*The program lead stays a Claude Code session, because a chat can't run the program-mod, which delivers the lead's messages, wakes it and meters it. What changes is the person's side. Any of their Claude chats, with a connector installed, can see the program, show views, take decisions and talk to the lead, acting as them, while the lead keeps acting as itself. The owner-side design is owner-side/convergence, notes/owner-connector.md: a bootstrap on agent-programs' relay first, then githost's own server. This notebook records what githost takes from it. It replaces an earlier exploration of the lead itself in a chat, which fails for the same reason.*
 
 ## What githost takes, into VISION V10a
-- **The scope** (the owner, 2026-12-12): githost's MCP server makes githost's capabilities available. Which sessions install it, which connectors a person uses, and how claude.ai or Claude Code behave are outside it, and githost designs nothing around them.
+- **The scope:** githost's MCP server makes githost's capabilities available. Which sessions install it, which connectors a person uses, and how claude.ai or Claude Code behave are outside it, and githost designs nothing around them.
 - **The connector acts as the person who installed it,** under their own OAuth sign-in. Their Claude chats can read the program, show views, take decisions and talk to the lead.
 - **The lead stays a Claude Code session,** acting as itself.
 - **Whoever's credential a call carries is who acts.** The record says how the act came: a click in a view, or Claude acting on the person's words.

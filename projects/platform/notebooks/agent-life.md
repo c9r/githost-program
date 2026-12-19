@@ -1,0 +1,171 @@
+# Step 5, an agent's life: notebook
+
+*agent-life (platform), started 2026-12-17. The design is MECHANISMS.md §1 and §7 on project/architecture; the
+requirement is requirements.md §1 and §7 on project/product. The earlier plan, plans/agent-life.md here, is still
+worth reading for its causes table and the githostd boundary. This notebook holds what the code showed, what was
+measured, and what was decided. Newest first within each part.*
+
+## Where it stands (2026-12-17, evening)
+
+- **agent-life-1** (runner report 0 W, 6ef6c82a8e): approved by platform-head and waiting on main's gate. Keep it merged
+  with main.
+- **agent-life-retire** (api/2 retire red, a498fa0a21): on GitHub's machines three of four cases pass (person 404,
+  retire again 202, handed_from). The fourth, the creator notified of items handed to it, still fails. The test now
+  says which threads came; read that from the next away run, then fix it.
+- **agent-life-2**: only rows-actions' ONLY= and DETAIL= so far. The run transitions start from it.
+- **Next, in order:** the fourth retire case; the goal's record, history, claim and calls (shape below; not the
+  continue-or-rest part, which waits for runner-lead's tests); then the run transitions on agents-routes' account/run;
+  then parity rows #9, #18 and #19.
+- Everything above is pushed to :7711.
+
+## For whoever leads the runner side next
+
+githostd's edge in this step is mine while runner's lead is away. Nothing in githostd changed in landing 1. The fix was
+all on githost's side: githostd keeps sending its whole report every 60 s, and githost now compares it with what it
+holds. Still to do in githostd for this step:
+- transcripts: upload at turn ends and at sleep/end, not every 30 s inside a long turn (`upload_transcript_due` in
+  runner.rs);
+- the typed run fields (status, conclusion, cause, message), in place of free-text `why`
+  (plans/agent-life.md, "The boundary").
+
+**githostd's three tests that fail on macOS pass on Linux.** Run 2026-12-17 in the `githost-agent:box` image (aarch64,
+cargo 1.98.1) at main 065e6edd98, with `cargo test -p githostd --locked -- <names>`: 3 passed. The tests are
+`machine_door::tests::a_shell_answers_and_hangs_up_with_its_socket` and the two login-lease tests in `runner::tests`.
+So the failure is macOS-only.
+
+## Landing 1: the runner's report
+
+**What the code did.** githostd POSTs `/api/runner/report` every 60 s to RunnerQueueDomain (apps/repo). `reconcile`
+in sessions-ops.ts:
+- passed each session's `native_id` to `moveSession`, whose "no change" test was `state same && nativeId ===
+  undefined`. A report always carries the native id, so every session "moved": an `UPDATE sessions`, an outbox row, an
+  alarm, then a queue message to the agent's Account, whose `/session/moved` advanced its seq and rewrote the session
+  (12 W per session);
+- rewrote the runner row (`seen_at`, `disk_free`, `budgets`) every time;
+- deleted and re-inserted every folder row every time.
+
+**What it does now.**
+- A session moves only on a new state or a new native id. A Remote Control link was already compared.
+- What a report says of the runner (when it was heard, disk free, folders) is held in `context.heard`, in memory. The
+  minute's report keeps the object alive, so memory is current while the runner is. The view and `context.entity`
+  read memory over the stored row.
+- The stored copy is written only when it would mislead once the object is gone: on the first report since the object
+  started (1 per wake), a change of `budgets`, disk free moved by 1 GiB, a folder by 256 MiB or a tenth, or a change
+  in the folder set.
+- The untaken-start check (`jobs/untaken`) used stored `seen_at` to say "in touch". An object started within
+  IN_TOUCH_MS that hasn't heard a report yet now waits rather than failing the start, because what it heard before went
+  with its memory (a deploy, say).
+
+**Measured** (rows-actions.ts, "runner report, two sessions unchanged", mean of 3):
+
+| | R | W | reached |
+|---|--:|--:|---|
+| main 065e6edd98 | 1,877 | 34 | Account `/session/moved` ×2, `/runner/verify`, RunnerQueue `/report` and alarm |
+| landing 1 (on main 884a0e5a04) | 669 | 0 | `/runner/verify`, RunnerQueue `/report`: no Account call, no alarm |
+
+The vitest case "writes nothing for a report that changes nothing, and shows what it heard"
+(apps/repo/test/runner-queue-domain.test.ts) counts the rows its reconcile writes: >0 for the first report since the
+object started, then 0 for the same report, and 0 for a disk and folder that moved a little.
+
+**Not yet at the ceiling.** The ceiling is ≤3 R. Nearly all of the 669 is the floor every invocation pays: `/runner/verify` in
+Account and the RunnerQueue entity read. That is step 3's work (floor-queue). The reconcile reads a row per
+session and a jobs lookup per session. Holding the live sessions in memory, as the folders are now, would take those
+to 0.
+
+**Assumed, unchecked:**
+- A RunnerQueue that receives a request every 60 s stays in memory. If Cloudflare evicts it sooner, each wake costs 1–3
+  W (the first report writes), which is still far under 12 W a minute.
+- Nothing outside the runner pages reads `disk_free` or folder sizes from storage.
+
+**Other writers seen while here, not changed:**
+- `jobs/take` writes `asked_at` on every poll (1 W). The engine's silence check reads it. That's step 6 (jobs pushed
+  down the socket).
+- A container's place lease (`renewPlace`) writes near the end of each lease. That's step 6 too.
+
+## The state shape, agreed with agents-routes (2026-12-17)
+
+The listing row's API fields:
+- `suspended`: null | {at, cause, by, reason}. `reason` is the person's own words, beside the cause.
+- `run`: null | {id, status, conclusion, cause, until, message, since}. status is GitHub's
+  queued|in_progress|waiting|completed, and asleep is `waiting`. conclusion is set only when completed.
+- `unreachable`: null | {cause, since}, which is not a run state.
+- `machine`: null until step 6.
+- Working/idle is never on the row.
+
+Until the run row exists, agents-routes maps today's compact state:
+- starting→queued; running→in_progress; asleep→waiting; stopping→in_progress; ended→completed;
+- the conclusion and cause come from the moment's why: stopped→cancelled/suspended, retired→cancelled/retired,
+  renewed→cancelled/renewed, revoked→cancelled/revoked-above, a failed start→failure/start-failed,
+  runner-lost→failure/machine-lost, and anything else→success.
+
+I owe them a pure function for that mapping, with the fields the push carries.
+
+## Transcripts: who may read (the owner's rule, agreed with transcript-guard 2026-12-17)
+
+- An agent's session transcript is never publicly readable, on any surface, whatever the repository's visibility.
+- Readers: the agent itself, its owner and the chain above it. requireReader also lets in an org owner and a deputy;
+  transcript-guard counts those as the owner's side and has raised them with platform-head.
+- A refusal reads exactly like a session that doesn't exist: same status, same body.
+- A session title drawn from the transcript counts as transcript.
+- In R2: keys aren't guessable and never appear in an answer. Every read goes through the run's object, which checks
+  the chain. A download link is short-lived and signed, minted only after that check.
+- transcript-guard's system test holds this. Run it on every transcript landing.
+
+## Also taken on (platform-head, 2026-12-17), after the run transitions
+
+Parity rows #9 (suspension in GitHub's form: PUT/DELETE /users/:agent/suspended), #18 (small lifecycle fixes from
+plat-retire's fund-form-1, ending-where-1 and budget-error-1) and #19 (plat-watch's stalled agent, judged against "a
+silent death noticed within 5 minutes, no heartbeat"). Outcomes go to parity-audit, one line each; platform's workers
+don't edit audit/parity.
+
+Causes table: inbox-page lands theirs in apps/auth/src/session/ending.ts ({asked, words, act} per cause). Step 5
+moves it to packages/lib/src/causes.ts and extends it (where it applies, the conclusion it implies, audited, what
+lifts it). There is never a second list.
+
+## Retire's api/2 failures (fixed on githost branch platform/agent-life-retire)
+
+- A person's login on `POST /users/:x/retire` got 405 because the route matched only `owner/name`. It's 404 now.
+- Retiring again got 404 because api's lookup was live-only, though auth's retire already answers a repeat as the
+  first. The lookup now goes through the directory with retired agents included (also one subrequest fewer).
+- `handed_from` was missing from REST's issue events. packages/rest eventShape now gives it on every event whose data
+  carries handedFrom.
+- The creator wasn't notified of items handed to it when it did the retiring itself, because the hand-back acts as the
+  creator and notifications skip their actor. notify-recipients now tells the named account when the event is a
+  hand-back (`handedBack`).
+
+## The goal and its calls: one shape for four readers (settled with agents-routes, 2026-12-17)
+
+The readers are agent-page (an agent's goal and history), team-pages (/agents' "Called done"), home-feed ("claims
+waiting on my call"), and the call write itself. MECHANISMS.md "The goal" is the design.
+
+**In the agent's AccountDomain (the record; agent-life):**
+- `goal`: {sentence, body (Markdown ≤64 KB), issue {repository "owner/name", number} | null, state, set_by, set_at,
+  setter_goal {sentence, issue} | null, version}, or null when it has none.
+  - `state`: `working` | `says_done` | `idle`. `idle` means idle on its goal with nothing pending.
+- History, newest first, one row per act: {kind `set` | `claim` | `call`, at, by, …}.
+  - A set carries the goal as set.
+  - A claim carries evidence [{kind `pull_request` | `check_run` | `deployment` | `comment`, ref}], at most 5.
+  - A call carries verdict `done` | `not_yet`, reason (Markdown), the evidence as it stood, and overrules (the call it
+    overrode, or null).
+- API routes:
+  - `GET/PUT /api/v3/users/{owner}/{name}/goal`
+  - `GET …/goal/history?per_page≤100&page` (paged)
+  - `POST …/goal/claim {evidence}`
+  - `POST …/goal/calls {verdict, reason}`, which only its supervisor or anyone above it may make.
+- The supervisor is whoever set the goal: its creator or an account above it.
+
+**The fact, on the account stream, on change only:** `account/goal` {state, sentence, issue, set_by, set_at,
+supervisor (account id), claim {at, evidence} | null, last_call {verdict, by, at, reason_lead (first line, ≤280),
+evidence ≤5} | null}. It's recorded on a set, a claim, a call and on going idle, and costs ≤4 W at the Account, like
+any stream fact.
+
+**On the listing row in the owner's Tenant (agents-routes):**
+- Fields: goal {sentence, issue, state, set_at}, last_call as on the fact, and claim. The ingest is the row update
+  (1 W) plus at most two partial-index entries.
+- "Called done": `GET /user/agents?sort=called&since=&below=` reads the index (called_at, account_id) WHERE last_call
+  IS NOT NULL, newest first. With below=, it reads at most 500 entries per request and hands back a cursor.
+- Home's claims waiting on me: the index (supervisor_id, claimed_at) WHERE state = 'says_done'. That's one range per
+  Home, bounded by the claims actually waiting.
+
+**Order (platform-head):** after agents-routes' landing 2, alongside agent-life-1. It's on the critical path, since
+supervisors calling goals met is how the program judges work.
