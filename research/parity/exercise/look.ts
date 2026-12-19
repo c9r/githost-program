@@ -8,7 +8,10 @@ const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-cor
 const tmp = process.env.TMPDIR!;
 const seed = JSON.parse(readFileSync(process.env.SEED!, "utf8"));
 const B = process.env.BASE ?? "http://127.0.0.1:8811";
-const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
+// The endpoint's address carries a credential, and playwright's own error prints it, so a failure says only this.
+const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!).catch(() => {
+  throw new Error("the browser at $PROGRAM_BROWSER didn't start");
+});
 const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
 if (process.env.ANON !== "1")
   await ctx.addCookies([{ name: "githost_session", value: seed.session, url: B }]);

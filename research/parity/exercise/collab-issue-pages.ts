@@ -47,11 +47,12 @@ await row("Reactions: add, then press again to remove", async () => {
   await go(at);
   const counts = async () => (await issue()).reactions?.total_count;
   const before = await counts();
-  const picker = page.locator(".reactions summary").first();
-  if (await picker.count()) await picker.click();
-  await press('.reactions button[name=content]:visible');
+  // The picker shows with its comment's hover or focus.
+  await page.locator("#issue-body").hover();
+  await page.locator("#issue-body .reaction.add").click();
+  await press('#issue-body .react-panel button[name=content]:visible');
   const added = await counts();
-  await press(".reactions button.reaction.has");
+  await press("#issue-body button.reaction.has");
   return { before, added, again: await counts() };
 });
 await row("Sidebar: labels, assignees, milestone, type, parent, subscribe, lock", async () => { await go(at); return await controls(/label|assign|milestone|type|parent|sub-issue|subscri|lock/i); });

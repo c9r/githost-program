@@ -2,18 +2,28 @@
 
 import { readFileSync, writeFileSync } from "node:fs";
 // Where playwright-core is installed: PLAYWRIGHT_CORE, its index.mjs.
-const { chromium } = await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
+const { chromium } = (globalThis as any).RECHECK_WALK ? { chromium: null } : await import(process.env.PLAYWRIGHT_CORE ?? "playwright-core");
 
 export const tmp = process.env.TMPDIR!;
 export const seed = JSON.parse(readFileSync(process.env.SEED!, "utf8"));
 export const B = process.env.BASE ?? "http://127.0.0.1:8811";
+/** Where the scripts work: a seeded organization, a repository of its, and the person signed in. */
+export const OWNER = process.env.OWNER ?? "geo";
+export const REPO = `${OWNER}/${process.env.REPO ?? "atlas"}`;
+export const PERSON = process.env.PERSON ?? "ines";
+/** Set by recheck-walk.ts, when githost's scripts/look.ts opened the browser. */
+const walk = (globalThis as any).RECHECK_WALK;
 export const TOKEN: string = process.env.AS_TOKEN ?? seed.token;
 
 export async function open() {
-  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!);
+  if (walk) return { browser: { close: async () => undefined } as any, ctx: walk.context, page: walk.page as any, frame: (name: string) => walk.shot(name) as Promise<void> };
+  // A busy machine takes a while to start one. The error isn't passed on: it holds the address, with a credential in it.
+  const browser = await chromium.connectOverCDP(process.env.PROGRAM_BROWSER!, { timeout: 120_000 }).catch(() => {
+    throw new Error("the browser didn't start");
+  });
   const ctx = await browser.newContext({ viewport: { width: 1400, height: 1000 } });
   await ctx.addCookies([{ name: "githost_session", value: seed.session, url: B }]);
-  const page = await ctx.newPage();
+  const page = await ctx.newPage(); page.setDefaultTimeout(60_000);
   page.on("pageerror", (e: Error) => console.log("PAGEERROR", e.message));
   page.on("console", (m: { type(): string; text(): string }) => {
     if (m.type() === "error") console.log("CONSOLE", m.text().slice(0, 200));
