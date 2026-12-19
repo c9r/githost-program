@@ -4,7 +4,8 @@
 
 ## Where it stands
 
-**Merged to githost main at 3e70a2d37c; not yet looked at signed in, so not done.** It's the codespace page from
+**Merged to githost main at 3e70a2d37c, and used signed in on December 18: it works, and the pictures showed faults now
+being fixed.** It's the codespace page from
 `proposal/machines/2` (and /1), ported onto today's main and judged against the redesigned agent page.
 
 **Suites:** `away.ts --all` (GitHub run 50198748668) ran on the commit before the last rebase, and wasn't all green.
@@ -22,15 +23,28 @@ Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
 - *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer had. WriteBox takes an
   optional `draft`, and the link is `?draft=…#write`.
 
+**The signed-in walk passed** (GitHub run 50438894016, 43 pictures, the digest included; the Container played by a
+stand-in): the way in, the folder, Markdown, a log that follows, a shell that answers, files put in and taken out, the visit
+on the agent's page, asleep and woken, and an agent on someone's own computer. Pictures: `shots/`. What they showed, fixed on
+`fix/codespace-seen`, which the second walk is checking:
+- Any file changed in the last 30 seconds said "writing now", one you'd just put in included. Only a log says it now.
+- "What the agent changed" listed the visitor's files too. It says what changed in the folder.
+- The line at the top said opening a file shows on the agent's page. Only arriving, the shell, and files in or out are kept.
+- The shell beside the files opened below the screen.
+- An upload damaged every time didn't say it wasn't put in. On a phone, a short file name broke over two lines.
+- Not seen yet: the page while it wakes. The stand-in woke too fast to picture; it's slower in the second walk.
+
 **The digest check, on githost `proposal/machine-page/4`, not merged.** The page has always sent and checked a
 `Content-Digest`, and main drops the header on the way, so nothing is checked there. The branch carries it through auth,
 repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. On GitHub (run
-50432324291) deleting the header at each of the four hops made a test fail naming the digest. Clippy failed on Linux, on
-lines this change didn't write, so githostd's own Rust tests haven't run.
+50432324291) deleting the header at each of the four hops made a test fail naming the digest. In the walk, a damaged upload
+was refused with a 422, sent again and kept; one damaged three times was kept nowhere; a damaged read was read again, and
+one damaged twice was said and not shown. It's rebased on main with both runner branches in. Clippy and githostd's own Rust
+tests are waiting for a machine.
 
-**Next:** the signed-in walk (waiting for one of GitHub's machines), then fix what it shows. For the digest: the clippy
-error in `machine_door.rs`, main again once runner/stuck-cause and runner/githostd-edge-1 are on it, the Rust tests,
-runner-lead's read, merge, tell codespaces. Then design-chief and parity-audit get the SHA and shots.
+**Next:** the second walk and the Rust run; runner-lead's read of the githostd part; merge both; tell codespaces and
+whats-new; send parity-audit the SHA and shots. After a deploy, someone opens a real agent's codespace once on githost.ai,
+since the stand-in isn't a Container.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
@@ -67,7 +81,7 @@ The repository's Agents page is its own piece: projects/design/watch.
 
 ## How to look at it whole
 
-From the githost branch `look/machine-page`: `node $CARGO_HOME/../look.ts --mine --walk tests/look/machine-walk.ts`. No
+From the githost branch `look/codespace`: `node $CARGO_HOME/../look.ts --mine --walk tests/look/machine-walk.ts`. No
 Container is bound there, so on that branch alone the engine has a stand-in for it (`container-stand-in.ts`): it plays
 githostd in the runner protocol, and its port is a real githostd door the walk runs. Web, auth, repo and the engine's
 relay, seals, start and door key are the real ones. The walk's proxy in front of the door damages uploads and reads when
