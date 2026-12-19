@@ -143,3 +143,35 @@ the unanswered ping and connected again by itself. Then the proxy cut the connec
 it came back. After each, githost said the session was running, in the same conversation, and the computer online; then
 the turn ended and the session slept. The dropped connection took 154 s, most of it the 150 s turn. "Started again after
 the stop" passed too, reading every page. This is the branch, not main: main is walked after the landing.
+
+## 2026-12-18: keeping the agents on one computer apart (`fix/own-computer-reads`)
+
+Until this lands, an agent on a person's own computer can read all of githostd's folder: the computer's credential, the
+other agents' folders, and other sessions' settings, which hold the key to those agents' githost tokens. Found by
+unlanded-machines reading the code, then shown with a real Claude Code (2.1.348) on Linux. The fix is
+`crates/githostd/src/walls.rs`, and its header says how each way in is closed. Not merged yet.
+
+**The proof is `crates/githostd/tests/walls.rs`,** run by `.github/workflows/walls.yml` on Linux and a Mac. Real Claude Code
+in its real sandbox; the model, githost and every credential are made up. It can't run in our own sandbox, since one
+doesn't start inside another. Run against main's build it printed 47 lines saying READ, so it can tell.
+
+What it taught, all of it 2.1.348:
+- **`Read` permission rules reach the sandbox too.** A long list of them is more than a Mac's sandbox takes, and then no
+  command runs at all. A rule on `/proc` stops Linux's from starting.
+- **`[!x]` and `[^x]` in a rule aren't negated.** A rule also can't give back a folder inside a denied one.
+- **`claudeMdExcludes` goes by a CLAUDE.md link's own path,** not where it leads.
+- **A hook that fails lets the call go on** unless it exits 2. `onFailure: "block"` is the documented way.
+- **`CLAUDE_CODE_DISABLE_FILE_MENTIONS`** turns off `@` files (2.1.299 and later).
+- **Ubuntu's own AppArmor profile lets bubblewrap start, but not the step Claude Code takes inside it.** So looking for
+  the packages isn't enough: githostd tries both steps.
+- **On a Mac, `git clone` in the sandbox needs `sandbox.allowNewRepositories`.**
+- **githost's plugin sends nothing to the model without a live session.** Its stand-in (`test/stub.ts`) says none unless
+  given `--session`, which looked like a hung session.
+
+**Removing a computer before ending its sessions** leaves unpushed work only on its disk, from reading the code: no job
+reaches it after that. The computer's page should say so at the button. No owner yet.
+
+## 2026-12-18: own-drop's migration
+
+It's an aspect of its own, `runner-left`, from 1: several unlanded branches had taken the next number on `runner-queue`.
+own-online's become `runner-told` and `runner-link` the same way (floor-schema's advice).
