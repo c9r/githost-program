@@ -242,10 +242,12 @@ tight on W and loose on R.
 
    **What it holds so far** (githost main, fe2ea1bdd9): 83 of 856 routes declare rows, the ones its round reaches. A
    push's receive reads about 100 rows and writes about 50, `whoami` reads 10, and the floor is 10 rows a request. A
-   change that makes an undeclared route read more passes green unless the round reaches it. Two things close the gap: the other system
-   suites' traces go through the same ceilings, since they reach more routes; and the routes with no ceiling are a list
-   in the repository that may only shrink, so a new route declares its rows without any test having to reach it. A
-   rebuild step declares the routes of the mechanism it rebuilds, and isn't done until it has.
+   change that makes an undeclared route read more passes green unless the round reaches it. The routes with no ceiling
+   are a list that may only shrink (each Worker's `test/rows-undeclared.json`, githost main bf04e5771b): 768 routes and
+   127 message kinds. Each Worker's unit tests fail on a route or message kind that's neither declared nor on the list,
+   so a new one declares its rows without any test having to reach it. What's still open: the other system suites'
+   traces going through the same ceilings, since they reach more routes. A rebuild step declares the routes of the
+   mechanism it rebuilds, takes them off the list, and isn't done until it has.
 2. **Fixed costs are per wake, never per request.** An object checks its schema once when it wakes: one row (`SELECT version FROM
    _schema`, 1 R) compared with the build's version. A missing table reads 0 rows and is how a never-constructed object
    shows itself. (`PRAGMA user_version` is refused in Durable Object SQLite, `SQLITE_AUTH`; a `sqlite_master` lookup reads
@@ -1621,7 +1623,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; next the list that only shrinks, then other suites' traces) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; next whole actions, then other suites' traces) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
