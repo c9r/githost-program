@@ -10,7 +10,7 @@ floor-queue, 2026-12-17. Branch `platform/floor-queue` on githost. Design: MECHA
 migration or storage errors, no DROPPED), and carried through the next deploy (403172c620). githost/githost#208 closed.
 The rollback floor names it (githost main 53b4246a29): going back past it, tried on test data, fails every signed-in
 write and signs nobody in, so the way back is a fix forward or a restore from before it.
-Open, not urgent: the three kinds that write 2 more rows, from the counting serve's per-statement list (below).
+The three kinds that wrote 2 more rows per use are proved not to grow per message (below, 2026-12-19).
 
 **Stored data opens.** The upgrade walk (tools/upgrade-walk) from main d31608962e to this change had 0
 failures: 2,272 of 2,275 reads the same, 700 pages fine, no SQL or alarm error, unfinished runs and merges
@@ -290,3 +290,17 @@ second request ensures, and checks the ack brings the row back as a new message.
 nothing asked (the row goes) and memory lost mid-run (claimed again). So the queue doesn't drop it. Separately, in
 the fan-out: fanoutNow in a request can run beside an awaiting queued fan-out, and the later to finish can set
 `stream_fanout.done` back. That's a re-send, not a gap.
+
+## The three kinds, statement by statement (2026-12-19)
+
+The rows probe (rows per SQL statement inside a message kind, as `rowsq` spans beside the row meter's own)
+ran on the old code (81e962da0b) and on main after the rows world was paced (bf55c4f83f), each through the
+rows suite on GitHub. Rows written per message, old → main: packs/reclaim 19 → 19.5 (every statement the same
+per run; the queue's part 5 → 4), record/compute 9.1 → 7.4, facts/write 3.4 → 3.7. The facts/write extra is
+one ack of a rerun asked for while it ran (2 W, once in 12) and facts_state.queued written once more. What
+moved per use is how many messages main's round runs (reclaim 1 → 2, record/compute 16 → 24, facts/write
+7 → 12), more of them in one alarm. Nothing costs more per run, and nothing reads more with history.
+
+Two things learned running it. On main the probe first returned nothing: the rows suite then stopped at a
+ceiling (packs/commits 34 of 32 W) before the probe's step printed. And main's rows world was rate-limited
+until row-meter paced it.
