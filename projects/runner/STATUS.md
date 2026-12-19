@@ -194,7 +194,12 @@ Each worker writes its rows' outcomes in its notebook here.
   each used it on a running githost; then tell lead and product-head, and send lead the front matter for the role files.
 - **Goal check:** goal-hook's evidence (notebooks/goal-hook.md) decided MECHANISMS "The goal" on project/architecture.
   hooks-goal (hooks) is building it in githost's plugin. Two Remote Control runs are still open: the prompt hook, and
-  githostd's own `claude --bg` launch, where nobody has yet seen a Stop hook fire.
+  githostd's own `claude --bg` launch, where nobody has yet seen a Stop hook fire. goal-hook is retired; whoever runs
+  them records them in notebooks/goal-hook.md.
+- **The cap on models (#236):** model-choice's plan is in notebooks/model-choice.md: two fields of the grant, narrowed
+  down the chain as the grant already is. Reviewed; before the check is built it answers every way an agent chooses
+  (renew and PUT …/model, not only a start), how a cap's names match aliases and ids, what a cap narrowed later does to
+  a renew and a wake, and effort words it can't place.
 - **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
   server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
   say yes, held until transcript-guard is live on githost.ai.
@@ -227,4 +232,5 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$749, about $64 unassigned. own-runner $123, own-transcripts $120, githostd-edge $75, model-choice $60, cold-start $59, goal-hook $49, runner-download $45.
+$749. own-runner $123, own-transcripts $120, githostd-edge $75, model-choice $60, cold-start $59, runner-download $45.
+goal-hook is done and retired (it spent $45 of $49).
