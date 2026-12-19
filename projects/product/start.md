@@ -24,7 +24,7 @@ Sam has Claude Code on a laptop and has never used githost.
 
 **2. Sign in.** Sam types `/mcp` and chooses githost, or Claude runs `claude mcp login githost`. The browser opens. Sam signs in with GitHub or Google, picks a username, and goes back. Nothing is copied or pasted.
 
-**3. Nothing to set up.** Claude says in a sentence what it can do now, and asks what Sam would like done. *(Until #267's message piece is built, the plugin does nothing by itself for a person who signs in as themselves. The docs should say so.)*
+**3. Nothing to set up.** Claude says in a sentence what it can do now, and asks what Sam would like done. *(Hearing from your own agents in the session you have open, githost/githost#287, is on githost main and goes out with the next update. In a real Claude Code, Claude passed an agent's question on in 5 runs of 5, even when the person had asked about something else.)*
 
 An earlier draft had Sam's own session showing on githost here, to follow from a phone, as the thing that earns the rest. **It doesn't belong in the first minutes.** It's a person's own work, so it has to be off until they choose it and say who sees it, and a choice about privacy is a poor welcome. What earns the install is the first agent, and its words arriving in the session Sam already has open. Following your own session is an offer for later, separate from sharing what was said in it.
 
