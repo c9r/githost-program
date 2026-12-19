@@ -1461,7 +1461,7 @@ tool-using model calls, named for the GitHub act it performs.
 | Use | R | W |
 |---|---|---|
 | A start page (Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
-| Home: its six reads (below) and the top of the order | ≤ 650 | 0 |
+| Home: its six reads (below) and the top of the order, the whole first screen at 4 owners | ≤ 650 | 0 |
 | Any page or API read | its routes' declared R | 0 |
 
 **Home** (projects/product/home.md). Home answers "how is the work going?" for someone who answers for 2 agents
@@ -1570,8 +1570,8 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | Stops by cause: the first 20 incidents, what each is about, and how many more | ≤ 45 | 0 |
 | …an agent goes into or out of a stop nobody chose | ≤ 10 | ≤ 5 |
 | …an agent has rested an hour on a person's answer alone | ≤ 5 | ≤ 5 + one notification |
-| Spend: the whole, and 15 leads an owner, 8 of the reader's days | ≤ 200 | 0 |
-| …the 5-minute step, per agent that spent (its day row; its listing row, marked and cleared) | ≤ 5 | ≤ 3 |
+| Spend: the whole, and 15 leads an owner, 8 of the reader's days: one row each, holding its 9 days | ≤ 20 an owner | 0 |
+| …the 5-minute step, per agent that spent (its row, rolled forward in place; its listing row, marked and cleared) | ≤ 5 | ≤ 3 |
 | …and once per step for each agent above one that did | ≤ 3 | ≤ 1 |
 | Default branches, 20 repositories | ≤ 40 | 0 |
 | …one changes between passing and failing, or who's on it changes | ≤ 10 | ≤ 4 |
@@ -1581,8 +1581,17 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | …the words of a live ask edited or deleted | ≤ 2 | ≤ 1 |
 | …an ask opens or settles (its entry in the partial index of live asks) | ≤ 2 | ≤ 1 |
 | The last visit, with the unread count | ≤ 2 | ≤ 1, at most once in 10 minutes |
-| What landed: 20 outcomes, at most 7 days back, and the total | ≤ 180 | 0 |
+| What landed: 20 outcomes, at most 7 days back, and the total: one row each, holding its 9 days | ≤ 25 an owner | 0 |
 | …a landing | ≤ 5 | ≤ 3 |
+
+**Home's page is held to 650 rows as a whole, at 4 owners.** It's the page people open most, so it's measured as one
+page, every call included, in a world where every agent is a lead with spend on all 9 days (300 agents, githost's size).
+Per owner that leaves about 90: incidents 45, spend 20, what landed 25. Then default branches 40, what's ready 60, the
+last visit 2, and the top of the order 20 a repository, at most 2. A row per agent or outcome per day made spend
+alone read 182 an owner and what landed up to 180. So each keeps one row per agent and per outcome, holding its 9 days of
+quarter hours, rolled forward in place by the write that already happens. Rows are what's billed and read, and a row
+holding 864 numbers is still one row. The 15 leads shown are the 15 that spent most in the 9 days, by a column kept on
+that row and an index on it, never by reading every lead.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
