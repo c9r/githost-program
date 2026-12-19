@@ -239,7 +239,9 @@ tight on W and loose on R.
    **Rows the count doesn't see are priced anyway.** A full-text index (FTS5) writes its terms to its own tables, and
    the statement's count shows only the row inserted: commit search's index gained about 4 rows a commit there that no
    count saw. Whether those are billed isn't something we can read from here, so a use that writes to a full-text index
-   is priced with them, measured from the growth of its tables.
+   is priced with them. They're measured as SQLite's `total_changes()` across the statement, less its own changes, never
+   as the index tables' growth: FTS5 rewrites and merges in place, so growth undercounts (a probe: 300 inserts, 600
+   counted, 2,874 changed, 24 rows of growth). The meter adds them as `fts`, inside the W a ceiling holds.
 
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
    uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
