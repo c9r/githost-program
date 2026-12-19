@@ -456,7 +456,8 @@ and CODEOWNERS.
   (`lastPush`) is there to turn on, and off by default as on GitHub. A default that depended on whether an agent pushed
   would be a second rule to keep in mind, met as an approval that didn't count for a reason nobody set. Where someone
   turns on required approvals, the page says in a line what this adds when agents push to each other's branches: without
-  it, whoever pushed last can give the approval that counts. Once someone else has approved what's being merged, anyone who can
+  it, an agent can push to another's pull request and give the approval that counts, so one required approval doesn't
+  mean a second reader. Once someone else has approved what's being merged, anyone who can
   write may merge it, as on GitHub: the approval is what protects the branch, and the merge records who did it. A pull
   request whose base changes loses its approvals, because each was given to what it changed on the old base.
 - **May start agents:** one field, on by default.
