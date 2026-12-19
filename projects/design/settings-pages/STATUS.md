@@ -5,38 +5,38 @@ research/parity/accounts.md. Earlier notebook: projects/design/notebooks/setting
 
 ## Where it stands
 
-On githost main at adf7ac2750: the settings batch (below), the audit log with everyone and every team
-by name, an agent's settings without Tokens and Where agents run, and a computer's page that says who
-can start agents on it. Checked before merging: types, lint, format, the rule-words, audit and ui.test
-web unit tests, and the Tenant's audit tests. The web suite hasn't been run on this commit by me.
+On githost main:
+- a819db3ea5, the settings batch: an old tab can't undo a newer change to an agent's access; an organization's
+  own agent refused on Access with words; removing a computer names who has sessions there (githost/githost#245,
+  closed by design-chief); the audit log in sentences; a checkbox a form didn't send changes nothing; Rename on
+  a repository's General, old name redirecting; joining an organization said on its page, and waiting
+  invitations on /orgs.
+- 000d0e8ed2: the model and effort on New agent, Start and Renew (githost/githost#234), the line following what's
+  picked; the wording of githost/program#125 and #126; "Make member…" on your own row asks first; a repository
+  deleted for good leaves its list at once, and only a real delete may say so.
+- 5964791e25: a start may leave out model and effort (stopped.astro, merged meanwhile, broke types-pages).
 
-At 88cd1988dc: People, Teams and a team's page got room between sections, forms on one line, and a
-repository's name that no longer breaks every few letters; the test stand-in answers an audit log, so
-that page has a page test. Seen on the unit-test stand-ins, not yet on a running githost: the computer's
-page, an agent's Tokens and Runners pages, org General, Member privileges, People, Teams, a team, the audit log, the org's page, Access.
+All of it walked signed in on the 206-agent team at 390 and 1440, light and dark, and looked at. Not seen in a
+browser: stepping down from owner (the seeded team has one owner).
 
-At fec11e76ff: a settings form that comes without a field it sets says so and changes nothing, in seven
-forms.
+Ready on branches, each waiting on someone else's work landing first:
+1. **feat/278-no-owner-pages**: Settings › Organizations with no owner for site administrators, naming an owner,
+   "Can't sign in" on People; asks four untold organizations per look. access-set agreed to web's claim on
+   PUT /reach/owners/:id and POST /reach/owners/tell. Waits for floor-schema's fix/orgs-without-owner.
+2. **feat/removed-computers**: Where agents run lists computers removed in the last 30 days, "Removed itself" or
+   by whom (platform-head's call: no audit-log entry). Waits for runner-download's feat/runner-removes-itself.
+3. **feat/machine-transcripts**: page 7 of projects/design/start, whether a computer's transcripts come to githost.
+   Not linked anywhere. Waits for githost/githost#242 (deleting a transcript for good) and own-transcripts'
+   `agentId` on a machine, for the organization's-agent line product-head worded.
 
-In flight:
+Next: githost/githost#295, an administrator revokes a person from their page (floor-schema's order: revoke, then
+name owners from the revoke's own answer; it can't be undone for a person). Then the grant form at an agent's
+settings, read by access-set before it merges.
 
-1. **feat/settings-batch**, merging now: access an old tab can't undo, an organization's own agent refused
-   on Access, what removing a computer leaves behind (githost/githost#245), the audit log in words,
-   checkboxes a form didn't have, Rename on a repository's General, and joining an organization said on its
-   page with waiting invitations on /orgs. All but the last used signed in (below).
-2. **choose-model-form** (githost/githost#234): the model and effort on Start, Renew and New agent, on main's
-   own list. It also teaches auth's start that null chooses nothing. Its walk is waiting at GitHub.
-3. **fix/settings-words**, on 1: the sentences in githost/program#125 and what's left of #126. Not yet
-   typechecked or seen.
-
-Then: a form for an agent's grant at its settings, `?edit=<setting>` with the grant's own names, opened from
-"What it may do" on agent-page's page, in the words of its may-do.ts. A save sends the grant's `version`;
-access-set reads it before it merges, and githost/githost#198 will change what it holds about repositories.
-And the web side of githost/githost#278, once floor-schema has routes: the warning where a person is revoked,
-naming an owner for an organization nobody can run, an owner who can't sign in marked on People, and "some
-may be missing" wherever an answer isn't complete.
-
-walk/settings-all is for walks only; it's never merged.
+**The web suite's "settings: your agents" failure** (run 50454218602, "ada-helper's activity: not caught up after
+15 s") passed on its own at the failing commit, at 348f41ea5b and at 7369bf8a35. Most likely a slow machine
+under the whole suite. If it fails again, give the feed longer than an index in `until` (tests/web/run.ts).
+The program's messaging was down when this was found, so it's recorded here first.
 
 ## What the signed-in walk found
 
