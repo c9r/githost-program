@@ -27,7 +27,7 @@ naming a public repository tells a member of nothing new.
 - How each one stands is asked of its owner's home at every read (one directory read, at most 4 homes) and never kept.
   One that can't answer counts as a no.
 
-## The page's read (branch `agents-now`, read by a second reader, its last tests running)
+## The page's read (on main, 60baae6fcc)
 
 `GET /repos/{owner}/{repo}/agents/now`: the newest thing each agent said here in the last day, 30 a page, 100 agents at most.
 
