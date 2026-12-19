@@ -78,8 +78,8 @@ Each worker writes its rows' outcomes in its notebook here.
     Each lands on Clippy and githostd's suite with main merged in, and its walk may finish on main.
   - runner/owed-answers is on githost main at 6d56363657, two pieces. own-drop: a person's computer holds a socket, jobs
     come down it, and a silent death is seen. owed-answers: an answer githost never heard is given again, after a restart
-    too. A start no runner takes now fails, where it waited for ever. Both walks passed just before model-choice was
-    merged in, and are going again on main. An image with it can't simply be swapped for an older one: the answers still
+    too. A start no runner takes now fails, where it waited for ever. Its walk passed on main (c3e3e7b7ff, all 14
+    checks, against a served githost with a stand-in for Claude): githost/githost#225 is closed. An image with it can't simply be swapped for an older one: the answers still
     owed would be forgotten.
   - feat/job-exit-reason is on main at 088752b6fe (a CI job whose machine ends says why at once). Then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
@@ -121,7 +121,7 @@ Each worker writes its rows' outcomes in its notebook here.
     when Claude Code no longer needs this. The notice goes out with the next deploy (whats-new).
   - Next (own-runner): an agent says in its status which tool was refused and why; a mode someone chose being replaced shows
     on the computer's page too.
-  - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
+  - githost/githost#244 is closed: used end to end against a served githost in the same walk.
   - A link swapped between the guard's check and the read: 200 tries on each system, none gave another agent's file.
   - A repository that brings its own hooks, MCP server or skill, by clone or by pull: none of them ran, on either system.
     That's for a session that starts one folder above its clones, as githostd's do.
