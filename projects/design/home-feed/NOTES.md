@@ -76,6 +76,16 @@ never that all is well: it doesn't know about a failing branch.
 
 ## Decided, and why
 
+- **Whose agents Home covers (settled with architect and design-chief, 2026-12-19):** the whole of the person's own
+  account and of organizations they own; in an org where they're only a member, the agents they started there and
+  nothing else of it, with no org total. At most 3 owners (HOME_OWNERS), a member's org counting as one. Nothing
+  hints at what the reader can't see: no "partial"; a cap is said in terms of what they can see.
+- **What merged (events-log builds it after the event log):** the owner's kept total plus the newest 10 outcomes
+  and whether there are more, for owners the reader owns; for a member's org, what their own agents (by the pull's
+  author) merged, ≤ 10, from an index by agent. "Merged", never "landed". Budget ≤ 25 rows an owner.
+- **Home's page budget is ≤ 650 rows (architect, design "The surfaces"),** set against the 300-agent all-leads
+  world. The Tenant's spend read (182) is to become one kept row per agent (agents-routes, ≤ 20).
+
 - **One list, one rule, one function: `apps/web/src/lib/ready-list.ts` `readyList`**.
   Review/merge by `readyFor` (isReady, and its waiting-on names you or its author is an
   agent you answer for), then open items someone else wrote that mention you; each once, the longest waiting
