@@ -11,8 +11,8 @@
 // With no command it's --gate: githost's gate (scripts/gate.ts) there instead of here, as `gate.ts --plan`
 // cuts it into machines. The plan is read from your checkout, so commit first.
 //
-// THE LINE. GitHub runs 7 or 8 machines at once for all of us (measured 2026-12-18, since the
-// mirror moved to the githostai organization; 20 before, GitHub's documented limit), in the order asked, and can't put one run
+// THE LINE. GitHub runs about 20 Linux machines at once for all of us (measured over the night of
+// 2026-12-18: 15 or more busy 84% of the time, 20 or more 20%), in the order asked, and can't put one run
 // ahead of another. So runs wait here (<cache>/away-line) and go to GitHub one at a time, while at most
 // AHEAD runs there still wait for a machine. Agents named in <cache>/away-first (one a line) go
 // straight away: platform-head keeps that file, for live bugs and lead's top items. Nobody waits here
@@ -106,6 +106,16 @@ if (gate && commands.length === 0) {
   process.exit(0);
 }
 if (commands.length === 0) stop("no command after --");
+// A whole package's tests, or a whole suite, run by hand: a third of everyone's machines went to these on
+// 2026-12-18, where a change's own check runs what it reaches.
+const whole = commands.filter((c) =>
+  /pnpm (?:test:\w+|(?:--filter \S+ )+(?:test\b|exec vitest run(?: --shard[ =]\S+)?\s*(?:$|[;&|)]))|-r test)|vitest run(?: --shard[ =]\S+)?\s*(?:$|[;&|)])|cargo test --workspace/.test(c),
+);
+if (whole.length > 0 && !gate)
+  console.error(
+    `away: ${whole.length === 1 ? "this runs" : "these run"} a whole package or suite, which takes machines everyone shares:\n  ${whole.join("\n  ")}\n` +
+      "  To check a change, run away.ts with no command: it runs what the change reaches. Name test files where you know them.",
+  );
 const refAt = options.indexOf("--ref");
 const ref = refAt < 0 ? "HEAD" : (options[refAt + 1] ?? stop("--ref needs a commit"));
 if (refAt < 0 && must("git", "status", "--porcelain") !== "")
