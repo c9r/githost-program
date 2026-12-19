@@ -381,6 +381,47 @@ The list as agreed, and why each:
 
 It goes on main only after the queue change is live and platform-head says so.
 
+### How the list is built (2026-12-18, on proposal/pack-upkeep/2; not yet run on GitHub)
+
+1. **What the engine worked from.** A scan, rewrite or check carries `roots: {key, count, delta?}`. The engine
+   Worker records `{key, count, digest}` at the job's start (`rootsDigest`, SHA-256 of the key, the count and the
+   delta's lists in order) and puts it in the report. The Repo keeps the same three in `pack_jobs.roots_hash`
+   before it starts the job, and `recordReport` turns any report that doesn't match, or says nothing, into a
+   failure, so the swap refuses it and reclaim retries from a fresh list. The engine also fails a job whose
+   streamed roots don't come to `count`. An old Repo's `rootsKey` is still taken, reported with `count: null`.
+   Tested: a rewrite whose engine says nothing, read the base without the delta, swapped one id for another
+   (same count, other digest), or names another job's object, keeps its pack; the true one swaps.
+2. **The day, at the swap, from real numbers.** The first rewrite of a guarded pack runs, and its swap records what
+   it would drop (from the rewrite's own output, not the scan's estimate) and refuses, keeping the output for the
+   same rewrite later. Until a day after, reclaim starts no rewrite of a guarded pack; scans go on, since they
+   drop nothing. Readable as `guard.first` in `GET /api/admin/repos/{r}/reclaim`.
+3. **The comparison.** Dropped = the pack's bytes minus what the rewrite stored (output, extras, kept). Allowed =
+   the scan's unreachable + duplicated bytes, plus the larger of 1 MiB or a tenth. A pack no scan had looked at
+   is allowed 1 MiB. Over that, that pack is held (`guard.held`, with the numbers and the count of branches and
+   tags deleted or force-pushed since the scan, from ref_log's `replaced`), and reclaim goes on with the others.
+   **Bytes, not objects, so a rewrite that only recompresses could be held by mistake:** a person lets it go
+   (`release`), after which that pack isn't compared again.
+4. **The week, by pack.** Whenever a guarded pack becomes garbage (rewritten, or merged by a repack) its row is
+   dated a week ahead. A merge passes the guard on to its output (unreachable summed, duplicates 0, unscanned if
+   any input was), so a pack judged only by today's code stays guarded however often it's merged.
+5. **A removal** is reclaim's asked mark (`askReclaim`: a removal confirmed, a kept tip removed, an
+   administrator's expiry). While it's set, no wait, no comparison, no keep. When it's set, every kept pack's
+   row goes back to its replacement time, so it's collected after the usual grace, and collect is armed now.
+   Three tests, one per case.
+6. **Putting back:** `POST /api/admin/repos/{r}/reclaim/guard {action: "put-back", pack}`. Only while the pack is
+   kept and its week isn't out (a pack past it may be mid-deletion), never one replaced before a removal. It's
+   listed again as it was (hidden if it was), marked so no clone is given it whole until a scan has looked, and
+   **reclaim and collect stop in that repository** until `{action: "restart"}`. Repacks go on, since they drop
+   nothing, and what they replace waits in garbage. **A removal asked while stopped waits for the restart too.**
+   That's a choice: a person is already looking at that repository.
+7. **Mixed versions are covered by tests, not by a walk** (platform-head, architect). `scripts/roots-mixed.ts`
+   builds a second tree at 26fd7dd4ef (what's live) and runs that tree's own engine and Repo tests with this
+   tree's cases added (`apps/engine/test/roots-mixed.ts`, `apps/repo/test/roots-mixed-repo.ts`). On the live
+   engine, the job the roots log sent before this fix (`rootsKey` and `delta`) loses a commit pushed between the
+   stored list and the job, which is the fault shown on today's code, and the job it sends now is refused (400).
+   On this engine, the live Repo's own scan job walks the whole list, and the live Repo takes and swaps a report
+   carrying `roots`. The engine cases also run on this engine in `engine-domain.test.ts`.
+
 ## Four branches from the old gateway (2026-12-18, judged by reading)
 
 | Branch | Verdict | Why |
