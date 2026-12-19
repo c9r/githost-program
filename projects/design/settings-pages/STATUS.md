@@ -20,22 +20,30 @@ forms. A checkbox still has the gap, since an unticked one isn't sent.
 
 In flight, in the order they merge:
 
-- fix/old-tab-access: a change to someone's access carries what its form showed (`permission_was`,
-  `patterns_was`, `paths_was`), and the Tenant settles it inside the write. Not yet tested whole.
-- fix/245-removing-a-computer: the confirmation says who has a session there and what work would be left.
-  Not yet tested.
-- choose-model-form (githost/githost#234): the model and effort on Start, Renew and New agent. It merges
-  after runner/model-choice-1 (#232); offered-models needn't come first, since the form has its own copy. Checked: web and auth typecheck, lint, the form's unit
-tests, auth's model tests. Seen on the unit-test stand-ins, closed and open, at both widths.
+1. fix/own-agents-access, which holds fix/old-tab-access too. A change to someone's access carries what
+   its form showed (`permission_was`, `patterns_was`, `paths_was`), and the Tenant settles it inside the
+   write. And an organization's own agent can't be given a role on that organization's repositories,
+   where it would do nothing. Tenant and page tests pass.
+2. fix/245-removing-a-computer: the confirmation says who has a session there and what work would be left.
+   Newest sessions first, biggest folders first. Page test passes.
+3. fix/audit-log-sentences: grants, suspensions and retirements in words, not raw JSON and numbers.
+4. fix/missing-checkbox: a checkbox a form didn't have changes nothing (`BoxWas.astro`, `lib/form-fields.ts`).
+5. feat/rename-repository: Rename on a repository's General. It worked only over REST. Page test passes.
+6. choose-model-form (githost/githost#234): the model and effort on Start, Renew and New agent, after
+   runner/model-choice-1 (#232). Seen on the unit-test stand-ins, closed and open, at both widths.
 
-proposal/settings-pages/audit-train1 (0dceb7ed28) has the audit log resolved against platform/train-1
-as it stood at 8c2e34fd40. Delete it once that train is on main.
+walk/settings-all is 1 to 5 together, for one signed-in walk; it's never merged.
+proposal/settings-pages/audit-train1 goes once platform/train-1 is on main.
 
-**Nothing here has been used signed in on a running githost yet.** The walk that does it is
-settings-pages.ts in the shared cache's walks/, for team-seed's shared run.
+## What the signed-in walk found
 
-**Next:** use each page signed in on a running githost, at 390 and 1440, light and dark, doing what it's
-for; fix on main; then the shots to design and the rows to parity-audit.
+On the made-up 206-agent team, 390 and 1440, light and dark (the walk is settings-pages.ts in the shared
+cache's walks/). The layouts hold at both widths. Worked: who can start agents on a computer, added and
+removed; a team given a repository, shown on Access, deleted; a profile saved. Found, and fixed on the
+branches above: access that did nothing, raw data in the audit log, oldest sessions first. A team takes
+only the organization's members, so an agent that isn't one is refused.
+
+Billing hasn't been seen: it's 404 on a githost without plans, as it should be. It needs one with plans.
 
 ## What the batch does
 
@@ -76,6 +84,12 @@ for; fix on main; then the shots to design and the rows to parity-audit.
 - **A repository's General sends only what was changed,** so an old tab can't put back a default branch.
 - **The computer's page says work "may" be left, never that all is saved.** githostd reports unpushed
   work only when a session ends, and older jobs drop off the list.
+- **An organization's own agent is refused on Access, and the page says why.** Its grant alone decides in
+  that organization's repositories (GRANTED_HERE in reach-sql.ts), and a limit stored here is ignored once
+  the grant gives write. Saying yes made a fence that wasn't there. Letting a shut-out agent back in still
+  goes through, since a role does that. The REST call looks to have the same gap, by reading and not tried.
+- **Rename says "already has, or had one deleted in the last 90 days",** since a deleted repository keeps
+  its name while it can be restored.
 - **Nested teams are missing.** The Tenant keeps a parent only for imported teams and can't set one.
 
 ## To build
@@ -85,10 +99,13 @@ for; fix on main; then the shots to design and the rows to parity-audit.
 2. What a person reads when the model they typed doesn't exist: model-choice is finding out what Claude
    Code does with one.
 
-3. Checkboxes: one missing from a form reads as switched off. Each needs a field that says it was there.
+3. A page to change an agent's grant: only the API can, and Access now sends people to the docs for it.
+4. An old tab saving a branch rule can put back its whole list of required checks.
 
 ## Worth knowing
 
+- A clone that borrows another's node_modules reads that clone's shared packages too, so types can fail
+  on a main you haven't merged. Merge main before believing them.
 - Two away.ts or look.ts runs started together in one clone can collide on the fetch; start the second
   a few seconds later.
 - look.ts --mine needs scripts/look.ts in the commit. Main has it from 2bf9d1f787.

@@ -6,7 +6,7 @@ plat-fetch, 2026-12-17. Asked by platform-lead after the 62d37cdd0 deploy. The o
 
 fa1594eed ("A link's web session opens no other link") gave a token credential a new field, `opened: true`. Auth puts it on a person's web session that a token sign-in link opened. It reached main at 12:44 in 943a85da3 and was deployed in 62d37cdd0.
 
-At 13:39, while the rollout was still going, c9r's session got a 500 on 28 of 42 pages: "The seal's payload has a key this Worker doesn't know; retry shortly". A Worker still on the old build couldn't open a seal the new auth had minted. By 13:44 every Worker was on the new build and the pages were 200.
+At 13:39, while the rollout was still going, a signed-in session got a 500 on 28 of 42 pages: "The seal's payload has a key this Worker doesn't know; retry shortly". A Worker still on the old build couldn't open a seal the new auth had minted. By 13:44 every Worker was on the new build and the pages were 200.
 
 Two faults:
 1. Auth minted the new field before every reader could parse it.

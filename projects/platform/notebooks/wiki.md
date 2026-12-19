@@ -8,28 +8,25 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- **2026-12-18:** `platform/wiki-1` is at 1d28cf1bb5 on :7711. It has main merged in, has_wiki
-  enforced, the data step kept (githost.ai holds data), parity anchors re-pointed, and the directory
-  migration renumbered to 0014 (parity-land's agent-ids-int takes 0013 and lands first). Not landed.
-  Tests passed so far: repo (192), mcp, merge3, the API suite's two wiki checks, gaps.
-  Next, in order:
-  1. Full gate (`away.ts --gate`).
-  2. rows.json for the three wiki routes. Run on GitHub's machines with ROWS_UPDATE=1; the log
-     prints the diff. Their growth is the actor_queue scans every RepoDomain route already records.
-     packs/swap now has swaps in the measurement: the wiki round pushes a second repository. A
-     swap's reads are bounded by the pack list, so it gets a reason, not a fix.
-  3. The walk on serve:system with wiki-pages/2 on top (local branch walk/wiki). The script is in
-     tmp/walk/walk.ts: MCP save, merge and refusal, wiki_pages, git clone and push, has_wiki off
-     over REST.
-  4. Send platform-head the SHA, walk and rows. Tell live-ops on landing: a new engine image.
-  5. Send parity-audit row 1 (my half).
+- **On githost main, 2026-12-18:** the whole wiki at 5ab708221e, the platform half b879ab31b9. Live on
+  githost.ai since that evening, with the fix below in it. Nobody has saved a page there signed in yet. Access, stored-data, restore and replication tests pass on the landing branch, with floor-schema's
+  restore fix (fb202e51c9) under it.
+- Walked on a running githost, 2026-12-18, every step passing: save, merge and refusal over MCP, saves made
+  at once, `wiki_pages`, git clone and push, has_wiki off and on over REST (pages, saves and git all
+  refused while off), and an archived parent (saves and git pushes refused, pages still read).
+- Migrations: directory `0014-wikis.sql`, and `wiki/1`, an aspect of its own whose columns are on the repo
+  aspect's table, so its list runs right after repo's. The deploy needs a new engine image.
+- A stored has_wiki "off" can't be told from the old default, so wiki/1 turns it on for every repository.
+- Both migrations were tried on a filled copy of main's schema (SQLite, made-up rows, 2026-12-18).
+  - Directory: rows and repository counts unchanged, with an `x.wiki` already there; a wiki isn't counted.
+  - Repo: hasWiki ends on, every other setting kept.
 - Seam with wiki-pages, settled (copied to design-chief and platform-head):
   - Reads go through the code client on `owner/x.wiki`; a 404 means no wiki yet.
   - The index is `pages()`; writes are `make()` + `savePage()` from `@githost/repo/wiki-client`.
   - Name rules come from `@githost/repo/wiki-links`.
   - Landing order: platform, then wiki/1, then wiki/2.
-- Names are GitHub's flat names (#395 comment 557, after the path thread on project/architecture). wiki-links.ts
-  keeps plat-wiki/2's rules.
+- A page is found by its name wherever its file is, so links to it hold when the file moves between folders,
+  and a wiki written for GitHub reads the same here. The rules are in wiki-links.ts.
 
 ## From plat-wiki, still true
 
@@ -39,7 +36,7 @@ and nothing per request that grows with history.
   - rev-eng's must on merge3: the client's `base` is listed in `readable.ids`, so a save can't read
     arbitrary blobs.
 - A first `git push` doesn't make a wiki. GitHub makes one from its first page.
-- `wiki_of` stays wiki-specific (architect: only GitHub's wiki follows its parent's access).
+- `wiki_of` stays wiki-specific: a wiki is the only kind of repository whose access is another's.
 - The draft carries no conflict markers. The editor reopens on `draft` with base = `current.blob`.
 
 ## Judged against MECHANISMS.md: kept, changed, why
@@ -60,11 +57,9 @@ and nothing per request that grows with history.
 **Changed:**
 - **`wiki/sync` coalesces** (`QueueSql.ensure`, rule 6). A second change while one is pending writes
   nothing; it carries the row as it is when it runs. plat-wiki enqueued one per row write.
-- **The data step stays** (0004-wiki.sql turns `hasWiki` on for repositories stored before wikis). I took it
-  out while githost kept no data, and put it back once githost.ai held people's repositories again (lead,
-  2026-12-17 evening). Every repository already stored had has_wiki off by default, not by choice, and
-  with has_wiki enforced, off means no wiki at all. The step is not destructive: it updates rows and
-  drops no table or column.
+- **0003-wiki.sql turns `hasWiki` on for repositories stored before wikis.** They were stored with it off by
+  default, when it did nothing, and off now means no wiki at all. githost.ai holds people's repositories, so
+  without the step none of them could have a wiki. It updates rows and drops no table or column.
 - **`has_wiki: false` hides the wiki, as on GitHub** (it was a known gap):
   - the sync carries `hasWiki` and the wiki keeps it in its own `settings.hasWiki`;
   - can() answers not found to everyone while it's off, and `make` refuses with 403;
@@ -81,16 +76,104 @@ and nothing per request that grows with history.
 
 ## Rows per use
 
-(Filled in from the rows run: pending a turn.)
+Measured by tests/system/rows.test.ts on a GitHub machine, 2026-12-18. Growth is after 24 more pushes,
+issues, comments and wiki saves.
+
+| Use | Read | Written | Growth, read |
+|---|--:|--:|--:|
+| Save a page, `POST /wiki/pages` | 832 | 44 | +237 to +364 (two runs) |
+| The index, `GET /wiki/pages` | 680 | 1 | +138 to +151 |
+| Make the wiki, `POST /wiki` | 635 | 0 | +114 to +117 |
+
+- Most of the growth is the RepoDomain queue scans every route there pays (the next alarm, coalescing,
+  claimed rows). They follow the messages pending, not the wiki's history.
+- A save also reads the pack list, one row a pack, as every push does. Repacking keeps it short.
+- packs/swap reads 105 (28 before): the wiki round pushes a second repository, so swaps now land inside
+  the measurement.
+
+## Found while landing (2026-12-18)
+
+- **A merged save could answer 502.** savePage took its pack grant once, then retried after a conflict. The
+  edit that caused the conflict had put a new pack in the list, so the engine's read-by-id check named a
+  pack the call's view didn't hold, and opening its index failed. Now the retry takes the check and a new
+  grant together, with no await between, and the engine passes over a listed pack the view lacks (it
+  vouches for nothing). The engine's test failed before the fix and passes after.
+- **An aspect that only adds columns to another's table isn't restored.** Restore remakes each table from
+  the aspect that creates it, so wiki/1's columns don't come back: six restore tests failed with it.
+  floor-schema found it by reading and fixed it (fb202e51c9); all pass now.
+- **Archiving reached the wiki only from a queue.** It's now told before the answer, as going private is.
+- **Two tries a save is enough to lose nothing, not to always land.** With 4 saves at once of one page, 10
+  of 20 were handed the merged draft to save again, and each then landed. The MCP answer called that "the
+  same lines"; it now says the page kept changing. More tries would make a save's work less fixed.
+- `merge3` and `current` aren't about wikis: repo-actions moves them to commits/ for editing any file.
+
+## A wiki that didn't follow its repository (2026-12-18)
+
+**What was wrong.** A wiki keeps a copy of its repository's name, owner, payer, visibility and state, and was
+told of each change. Every change of visibility, owner or state failed to apply in the wiki: the audit
+triggers on the row need an act in force, and `sync` had none. Six tries later the queue dropped the message
+for good. So a public repository made private or deleted left its wiki readable by anyone. Description,
+archived and has_wiki got through, since no trigger watches them.
+
+**Why the tests missed it.** The repository's tests faked the wiki, and the wiki's faked the repository.
+restore-proof and the first visibility walk on a running githost each found it.
+
+**What it does now** (githost df6078e374). A wiki asks its repository what it is before it answers anything
+(`GET /wiki/state`, wiki-ops.ts `follow`), and applies what differs in an act of nobody's
+(`with-repository`). Decided over retrying the telling because:
+- nothing can drift: a missed change is right at the next request, whatever lost it;
+- it fails closed: 503 when the repository can't be asked, 404 when it's gone;
+- a deleted repository brought back gets its wiki back (the object used to refuse its own sync).
+
+The telling stays, queued and droppable, for a wiki nobody asks. A direct PATCH, DELETE or transfer of a
+wiki is 422. The beacon is purged for both by the repository.
+
+**What it costs.** One more call per wiki request, reading 24 rows in the repository's object (593 before the
+once-a-wake schema check). In time, before and after on a GitHub machine each, signed in, medians:
+
+| Read | Before | After | The repository's own, before and after |
+|---|--:|--:|--:|
+| A wiki page on the web | 15.0 ms | 20.7 ms | 9.2, 10.7 ms |
+| The wiki over REST | 5.2 ms | 6.8 ms | 5.1, 6.0 ms |
+
+The second machine was about 1 ms slower on pages nothing changed for, so a call adds about 1 ms and a page,
+which makes several, 4 to 5 ms. 23 reads of each web page, 125 over REST; the objects were all on one machine,
+so production's distance between two objects isn't in this.
+
+**Checked:** apps/repo/test/wiki-follows.test.ts (real objects and triggers), and wiki-pages' check of
+owner, role, team, member and stranger on a running githost: 35 failures before, and after only the 4 below.
+
+**Left:** if a repository changes twice while two requests are asking, the older answer can be stored last.
+Only a request already under way can see it (access-set, by reading).
+
+## A wiki goes with its repository (githost d76c0cac9b)
+
+Deleting a repository marked its own directory row only. Its wiki stayed listed while its object answered 404,
+which fails an instance backup on purpose (selfhost-lead, by reading), showed a stranger 404 where a name
+that never was gives 401, and after a purge leaves the wiki's packs and name behind. The change marks,
+restores and releases both rows together, and a repository being purged tells its wiki to purge itself
+(`POST /wiki/purge`). If the row doesn't name its wiki (a make that died halfway), the directory is asked.
+
+- A wiki already purged answers 410, and only that counts as gone. Code from before the route answers 404, so
+  a purge in the middle of a deploy tries again rather than forget a wiki that's still there.
+- A wiki that had a deletion of its own, from when one could be deleted by itself, is purged too, its own
+  window ended (access-set).
+- **Checked:** wiki-pages' access check on a running githost, 114 ok, a new repository under the old name
+  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. **Not yet:** that the
+  stored packs go on a running githost, and an instance backup after a delete (restore-proof has that test).
+- **Rows since the once-a-wake schema check,** fresh, then after 24 more pushes, issues and saves: index 60 →
+  200, state 24 → 135, make 24 → 135, save 222 → 397. Most is the scans of the waiting queue. To be measured
+  again after floor-queue's change. rows.json that doesn't parse is read as empty, and every known growth then
+  shows as new: a trailing comma did that once.
 
 ## Known gaps, not in this landing
 
 - `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
   repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
   `wiki_of` rows. Small; next.
-- Purge of a parent doesn't release its wiki's packs or row (plat-wiki's gap, unchanged).
-- Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`).
-- Wiki pages in the repository's search.
+- Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
+  make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
+- Wiki pages in the repository's search: wiki-pages is building it (feat/395-wiki-search).
 - No REST route for pages yet. People save pages on the web, agents with MCP, and both with git. A script
   that only speaks REST can't save a page by name. If someone needs that, the route is
   `/api/v3/repos/{o}/{r}/wiki/pages`, over the same save and index.

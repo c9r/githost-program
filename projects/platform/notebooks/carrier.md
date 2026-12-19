@@ -308,11 +308,9 @@ configs, locally and as a selfhost instance, and checks that the gateway binds W
 
 ## The Worker layout (draft, platform-lead, 2026-12-14)
 
-*The owner's shape (program main notes/worker-layout-2026-12-14.md), weighed against the reference platform's split
-(owner-side/convergence notes/references/reference-workers.md), with the reference platform's stated weaknesses as the part
-to do better. Lead and architect read this before any code; building follows the `cf` move. Where each DO
-class and route group lands waits on architect's inventory (project/architecture), and is added here when
-it's in.*
+*The owner's shape, worked out Worker by Worker. Lead and architect read this before any code; building
+follows the `cf` move. Where each DO class and route group lands waits on architect's inventory
+(project/architecture), and is added here when it's in.*
 
 **The Workers.**
 - **auth:** credentials, sessions, tokens, OAuth providers and the principal-signing key. No public routes.
@@ -321,12 +319,12 @@ it's in.*
   hashes or the principal key. git loads repositories' own code (hooks, through the Worker Loader) and
   parses untrusted packs; web and the API render untrusted Markdown and content. The cost is one Worker's
   config and bindings, and the per-Worker keys and claim checks below carry most of it.
-  auth holds both sides of OAuth (the owner, from the reference platform): the authorization server that MCP clients and
-  apps use, and the client side of sign-in through GitHub, Google and OIDC. web owns only the public URLs
+  auth holds both sides of OAuth (the owner): the authorization server that MCP clients and apps use, and the client side of sign-in through GitHub, Google and OIDC. web owns only the public URLs
   and forwards them, narrowly and deliberately.
   Three things follow (architect):
   - web forwards auth's sign-in and OAuth URLs through a typed client or a route table checked by a test,
-    never as hand-written paths (the reference platform's forwarded Stripe webhook 404s because nothing checked one);
+    never as hand-written paths (with nothing checking them, a forwarded path such as Stripe's webhook could
+    404 unnoticed);
   - the session cookie is opaque to web: auth turns it into a seal, so web never verifies a session or
     holds a session key;
   - hooks already run with `env: {}` and `globalOutbound: null`, so hook code can't read a secret. The
@@ -349,10 +347,10 @@ it's in.*
   not now. Locally, acceptance's one host and port is this router, unless Miniflare's own routing
   matches production's (to check before adding it).
 
-**Signing and claims: the reference platform's two holes, closed.**
+**Signing and claims: no Worker can sign as another, and no endpoint trusts its caller's word.**
 - **Only auth can mint principal claims.** The seal moves to Ed25519. auth holds the private key, and every
-  other Worker gets the public key as a plain var, not a secret. (the reference platform: every Worker held the one
-  symmetric key, so any Worker could mint any token.)
+  other Worker gets the public key as a plain var, not a secret. (With one
+  symmetric key in every Worker, any Worker could mint any token.)
 - **Each Worker has its own Ed25519 key for service claims**, and the claims name their issuer.
   Verifiers read issuers' public keys from config, keyed by issuer name, so keys rotate per Worker. Each
   endpoint names which issuers it accepts per purpose. A service claim still carries `for`, and the
@@ -362,8 +360,8 @@ it's in.*
   would still sign whatever the caller states.)
 - **Every Domain endpoint checks the caller's claims itself,** and so does every service-scope route with no
   Domain. Fronts may then bind Domain DOs directly, with no Service in between, and nothing answers for a
-  subject it's merely told. (the reference platform: auth's objects trusted their caller, and its service routes relied
-  on "only bound Workers can reach it", which made its real boundary all five Workers.)
+  subject it's merely told. (If auth's objects trusted their caller, or its service routes relied on "only
+  bound Workers can reach it", the real boundary would be all the Workers together, not auth.)
 
 **Secrets follow the DO classes.** A DO runs with its defining Worker's env and `cpu_ms`, so whichever
 Worker defines a class holds that class's secrets and pays its CPU (a push's CPU is spent in the Repo DO
@@ -375,7 +373,7 @@ and the Container, not in git). The inventory places each class by the secrets i
 2. Place the engine with its Container, egress and /internal handlers in one Worker, and place the queue
    consumers and scheduled work explicitly. Background work holds secrets and CPU too.
 3. Tests per Worker, including the cross-Worker paths, run through the one-Miniflare serve with every
-   Worker in it. the reference platform had none, and the drift followed.
+   Worker in it. Without them, the Workers would drift apart unnoticed.
 
 **Why HTTP between Workers, in this layout (the owner).** Separate Workers get separate deploy and upgrade
 cycles, so during a rolling deploy a caller and a callee on different versions meet. An HTTP route with

@@ -14,8 +14,8 @@ nothing in the platform.*
    binding-parity test asserts each Worker's secret list against the table at the end of this page.
 2. **Asymmetric where the signer and the verifier are different Workers.** The private key stays in the one
    issuer. Verifiers get public keys as plain vars, keyed by issuer and kid. A symmetric key held by two
-   Workers lets either mint what the other trusts (the reference platform's hole). Symmetric keys stay only where one
-   Worker both signs and verifies.
+   Workers lets either mint what the other trusts. Symmetric keys stay only where one Worker both signs and
+   verifies.
 3. **One key, one purpose, or a purpose inside what it signs.** No master secret is derived into unrelated
    keys. Today INTERNAL_SECRET is the root of six keys across four trust boundaries, so it can't be rotated
    for one without the others, and every holder holds all six. A Worker's service key signs more than one
@@ -32,7 +32,7 @@ nothing in the platform.*
 6. **Users' secrets that githost stores are wrapped at rest.** CI secrets and webhook secrets are wrapped
    under repo's data ring, bound to repository and name. A copy of storage (an export, PITR history, a
    backup) opens none of them.
-7. **The operator's copy is the secrets folder** (notes/vizmode-deploy.md): mode 600, kept apart from
+7. **The operator's copy is the secrets folder:** mode 600, kept apart from
    backups. `cf` setup generates each secret once, writes it there and deploys from there. Rotation is a
    command that edits the ring in the folder and redeploys, in the order below.
 
@@ -131,7 +131,7 @@ accepted (plat-web's proposal). A Worker holding it can mint only image-proxy UR
 image proxied through web, is what any Markdown image in a comment already allows. The verifier is web
 alone, and it holds no other key this ring could open.
 
-**OAuth clients** (lead and platform-lead, matching VizMode). Nothing about an OAuth client is committed.
+**OAuth clients** (lead and platform-lead). Nothing about an OAuth client is committed.
 Each client's ID and secret are both Worker secrets on auth, kept per environment in the secrets folder's
 dev and prod files. auth declares them required, so a deploy without them is refused. The
 `AUTH_…_CLIENT_ID` var in githost.config.jsonc, its render step and docs/selfhost/signin.md's mention go

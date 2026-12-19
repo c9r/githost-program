@@ -234,10 +234,9 @@ Earlier: on githost `proposal/plat-git/tenant-domain`. Not for main until lead's
   exact. The one cross-stream case, a team grant from a repository's stream landing after its team
   was removed, reaches no one (the team has no members, and team ids aren't reused). A test covers it.
 
-## After piece 1: what the reference platform's Part 2 changes (plat-git, 2026-12-14)
+## After piece 1: principals by accountId, one writer of membership (plat-git, 2026-12-14)
 
-From the owner's write-up (owner-side/convergence, notes/references/reference-workers.md, Part 2),
-measured against its stated weaknesses:
+Three changes to piece 1:
 1. **Principals keyed by accountId, not login.** Piece 1 keys orgMembers, teamMembers, access,
    siteAdmins and repos.owner by login. A rename would drop access, and the next holder of a freed
    login would inherit the old one's grants. Every reach and directory row keys principals by
@@ -250,8 +249,8 @@ measured against its stated weaknesses:
    home Tenant through views/deliver, for display only.
 3. **Invariants in the same transaction:** the last owner can't be removed or demoted; members must
    be Users (directory.accounts kind, which never changes); an org is never a member.
-Already beats it: roles are evaluated at check time (reachRole), not expanded into rows; the kind is
-a union with a SQL CHECK.
+Two things piece 1 already has, and keeps: roles are evaluated at check time (reachRole), not expanded
+into rows, so a role change rewrites nothing; the kind is a union with a SQL CHECK.
 
 ## The port: repo's contracts (plat-git, 2026-12-14)
 

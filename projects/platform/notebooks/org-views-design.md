@@ -1,6 +1,6 @@
 # Org views: pull what membership reaches, push only direct grants
 
-plat-git, 2026-12-14. A design for platform-lead's review, before building. It answers the cap plat-pack judged in `issues/scale-caps.md` ("Hot keys judged") and architect found independently (`projects/architecture/JUDGMENT.md` on project/architecture, item 1 and "The owner's reference systems"). Facts about today's code are from githost main at 1dc5b3ef, read with file:line (kept in plat-git's transcript); `T:` is `apps/gateway/src/tenant.ts`.
+plat-git, 2026-12-14. A design for platform-lead's review, before building. It answers the cap plat-pack judged in `issues/scale-caps.md` ("Hot keys judged") and architect found independently (`projects/architecture/JUDGMENT.md` on project/architecture, item 1). Facts about today's code are from githost main at 1dc5b3ef, read with file:line (kept in plat-git's transcript); `T:` is `apps/gateway/src/tenant.ts`.
 
 ## What binds today
 
@@ -61,7 +61,7 @@ The fix:
 - A fourth difference, found while building piece 1: RANK_SQL's team term didn't require org membership, where `can()` reaches teams only through one. It agreed because leaving the org also marks the person out of every team (`setMember`). The term now requires the membership itself.
 - The three differences above are fixed by construction. I found none that leaks today: each path compensates in its own place. That is what makes them fragile.
 
-## Read relief, from the start (architect, from VizMode's PublicDomain)
+## Read relief, from the start (architect)
 
 Pulling moves every member's reads to one object, the org's tenant. A Durable Object takes about 1,000 requests a second before it queues and then fails ("overloaded"). The long-poll alone would exceed that: 10,000 open dashboards probing 3 times per 25 s is about 1,200 calls a second. Two caches, both derived, so neither is a migration:
 

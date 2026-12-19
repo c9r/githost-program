@@ -15,7 +15,7 @@ The Account Domain as githost's target system has it, for platform-lead's system
 
 carrier.md's rule is that a DO runs with its defining Worker's env, and auth is the Worker that holds the principal key and credentials. It sits away from untrusted packs, hooks and Markdown. So the class belongs to auth. Nothing else could mint a principal seal without being given the key.
 
-**What else lands in auth with it, and why that's acceptable.** An account's whole state is one Domain, with no second object sharing its id. The reference platform's two Domains on one id (auth's AccountActor and hub's OwnerActor) are written by separate calls with no transaction, and its handles drift between them. One Domain avoids both. So agents, agent sessions, usage, budget, plan and billing run in auth too. The cost:
+**What else lands in auth with it, and why that's acceptable.** An account's whole state is one Domain, with no second object sharing its id. Two Domains on one id would be written by separate calls with no transaction, and the handle could drift between them. One Domain avoids both. So agents, agent sessions, usage, budget, plan and billing run in auth too. The cost:
 - **Stripe's secret key and webhook secret sit in auth.** That's the same class of secret as sign-in's client secrets, so auth is already where such secrets live.
 - **Runner and session traffic** (session state, usage reports, transcript appends) spends auth's CPU. Each is a short SQL write. Measure it at cutover; if it outgrows auth, see Q1.
 
