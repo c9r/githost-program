@@ -54,7 +54,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Who has it |
 |---|---|
-| **Wiki:** on main, and every piece used. Bringing a page back from Recent edits, refusing the title `.md`, and plain words in search results are fixed on main (`df49797ccc`) and not used by the audit yet. Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit | wiki-platform |
+| **Wiki:** on main, and every piece used, wiki-pages' last fixes too at `348f41ea5b` (bringing a page back from Recent edits, refusing `.md`, plain words in search). Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit; a page deleted from a folder is to use again | wiki-platform |
 | **Projects:** making, renaming or deleting a field on the page (githost/githost#293). MCP makes fields and sets values by name at `348f41ea5b`; iterations, renaming and deleting are GraphQL's only | project-tools |
 | **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive is on main (`e686acca1d`), not used by the audit yet. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
