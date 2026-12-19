@@ -460,6 +460,13 @@ and CODEOWNERS.
   mean a second reader. Once someone else has approved what's being merged, anyone who can
   write may merge it, as on GitHub: the approval is what protects the branch, and the merge records who did it. A pull
   request whose base changes loses its approvals, because each was given to what it changed on the old base.
+- **Whose approval counts as someone else's.** An agent that another agent made counts as its maker, so a lead and the
+  agents below it approve as one, and can't approve their own work between them. An agent counts as itself once a
+  person, or an agent outside its group, gives it a role on the repository. A role from its own maker or a sibling
+  doesn't do it, or any group could make itself a second reader. A person approving their own agent's change does count:
+  that's the review that matters most. The merge panel names whom each approval counted as.
+  - **Stored** beside each role: the first agent of its giver's tree, empty when a person gave it. Roles given before
+    this was kept were filled in from the audit log. (On githost main, 03ec994c98.)
 - **May start agents:** one field, on by default.
 - **Budget** (§3), **secrets** (§9) and **internet access** (§8) are their mechanisms' settings.
 - **Models and effort: a cap on what an agent may give** (projects/product/notebooks/models.md, requirements.md §1-2,
@@ -573,6 +580,7 @@ row names the owner); all but one repository, for an agent and for those it make
 |---|---|---|
 | Resolve a credential to a statement (once per 60 s per credential per Worker) | ≤ 5 | 0 |
 | Permission check for a write (collaborator row, "all of" row and its exception, withdrawal marks by path prefix, ≤ 8 levels, its person's rank) | ≤ 20 | 0 |
+| Whom a reviewer counts as, when a review is counted (its chain, ≤ 8 levels) | ≤ 30, not yet measured | 0 |
 | Give an agent a repository, or "all of <owner>'s" | ≤ 10 | ≤ 4 |
 | Keep an agent out of one repository it reaches through "all", or lower it there: the act | ≤ 10 | ≤ 6 |
 | …copied once to an agent it makes or gives "all" to, per exception or lower role, in pages | ≤ 3 | ≤ 4 |
