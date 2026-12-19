@@ -48,8 +48,8 @@ rewrites only its branch's row. Three reads, one page each (≤100 R, 0 W):
 - on a pull request: the `overlaps` check run, by githost[bot], neutral either way with the overlaps in its title, so a
   red dot keeps meaning failure.
 
-A mod's `e.work` reads the same rows. The per-branch rows replace the old per-path index (a row per path per push) and
-overlap notifications. Before those go, rows are backfilled for every open branch and all three reads work on them.
+A mod's `e.work` reads the same rows. The per-branch rows replaced the old per-path index (a row per path per push) and
+overlap notifications, removed at 9b29d52d7e once every open branch had its row and all three reads used them.
 
 **The goal check at a turn's end** (MECHANISMS.md "The goal"): the plugin nudges an agent that stops with work left and
 nothing pending, once, and leaves alone one that's waiting on something githost holds. An agent that stops unfinished
@@ -62,7 +62,7 @@ provisional until its counts show whether a nudge gets work going.
 |---|---|---|---|
 | api-git, after-push hooks: start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment and who answers for it (513d5d5fad) was seen on githost.ai at 838f2d859e, on an issue and a pull request; what a start rests on (a2c9d8e485) was read there as fine for the four public repositories with mods, and a workflow job's mention (e33f1518fb) reached an agent naming `github-actions[bot]`, both at 20b4ed6760 or later; a sleeping agent woken by one is still to be seen, on a local githost; next the mods bot, then a job writing on issue files (it was refused), then mentions |
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. Next the old per-path index and overlap notifications go, and githost/githost#265 gives each check a page |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. The AGENTS.md watch reads the rows (bf0eeb666, live) and told a real agent there. The old per-path index and overlap notifications are removed (9b29d52d7e). Each check run has its page (githost/githost#265, b12fdc353, live) |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (projects/hooks/notebooks/overlaps.md) |
 

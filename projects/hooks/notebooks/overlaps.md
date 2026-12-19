@@ -23,13 +23,21 @@ open branch changes the same files. Every read answers from the same rows, one p
   Its whole run passed on GitHub: the change's 47 test files, types, lint and the Rust checks, the overlap,
   watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
 - **The refs paging fix** it needed: on main at 3595db0460.
-- **The AGENTS.md watch on the rows:** on main at bf0eeb666, waiting for a deploy. A change to AGENTS.md, CLAUDE.md,
+- **The AGENTS.md watch on the rows:** on main at bf0eeb666, live since the deploy of f44d1535a1, and used: adding
+  AGENTS.md to githost/hk-attack-1's main (752cf1e) told hooks-lead's session "AGENTS.md changed on main (752cf1e)".
+  Its link was by repository id (/repos/36/commits/…), which asks someone signed out to sign in; a delivery line now
+  links any by-id subject by name, and a commit at /commit/<sha>. A change to AGENTS.md, CLAUDE.md,
   .github/AGENTS.md or CODEOWNERS on the default branch, pushed or merged, queues one overlaps/watched step. It reads
   the PAGE most recently pushed branches and tells each agent among them whose work is open (othersWork), never
   whoever changed the file, nor a person. ≤ PAGE + 1 rows read, an outbox row per agent. The old index stopped
   queueing the watch in the same change. Agents whose only open work is older than the PAGE newest branches aren't
   told: the same limit as the push line.
-- **Removing the path index** (third piece): not started in code.
+- **Removing the path index** (third piece): on main at 9b29d52d7e (2026-12-19). Migration overlap/3 clears the old
+  queue messages and drops overlap_marks, overlap_seen, overlap_measured, overlap_pending and branch_paths; the
+  aspect's migrations moved to `retired-migrations.ts`. No overlap notification comes any more. A push that newly
+  shares files with someone's open work records one `overlap.found` feed row per push (never per pair, with `more`
+  for the rest), in the push's own transaction. Two gaps, named on githost/githost#251: no page draws that row yet,
+  and a force-push records none.
 
 ## How it works
 
@@ -109,13 +117,10 @@ run after it.
 
 ## Next
 
-1. See the moved watch tell a real agent on githost.ai (githost/hk-attack-1), before the index goes.
-2. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
-3. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs
-   and what was used above.
-4. `rows` ceilings: on main with the queue policies' field (fe2ea1bdd9). Per message, read / written: check 250 / 60, sweep 250 / 40,
-   measure 250 / 80, pulls 250 / 100. Check and sweep are about twice the 500-branch means per step; measure and pulls
-   are estimates from the code (25 branches or pull requests a step), to be measured by the rows suite.
+Nothing left of this goal. The `rows` ceilings are on main (fe2ea1bdd9). Per message, read / written: check 250 / 60,
+sweep 250 / 40, measure 250 / 80, pulls 250 / 100, watched 250 / 250. Check and sweep are about twice the 500-branch
+means per step. Measure and pulls are estimates from the code (25 branches or pull requests a step), still to be
+measured by the rows suite. The feed row's page and the force-push gap are on githost/githost#251.
 
 ## Worth knowing
 
