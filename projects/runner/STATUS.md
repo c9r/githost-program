@@ -60,7 +60,8 @@ Each worker writes its rows' outcomes in its notebook here.
     its own: ci's next number may already be recorded on a live repository, which would then skip it.
   - runner/githostd-edge-1 is on githost main at e383332ad5: reports on change, transcript at turn ends beside the 30 s live
     upload, holds put to sleep and reported waiting/<cause>. Its walk passed on the landed code,
-    and funding alone wakes an agent the model gateway had refused, so #228 can close. fix/cause-names
+    and funding alone wakes an agent the model gateway had refused, on a test githost with a stand-in for Claude.
+    #228 closes once a real agent on githost.ai has done it. fix/cause-names
     follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
   - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
     by an agent in a container, can't end that agent's session; and an error names the right setting.
