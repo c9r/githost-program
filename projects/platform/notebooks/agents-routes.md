@@ -78,7 +78,9 @@ That fits §1's ≤110 R per page and ≤5 W per push (≤1 W for a spend tick).
 SessionListed, so an agent that hasn't pushed since has empty listing columns. Landing 2 carries the retell's
 migration (agents/0012) and replaces its ask-on-view with one ask of every agent, so one walk covers both.
 
-**Landing 2** (githost `agents-listing-in-tenant`; its suites passed at 99776a63d4, the walk is still to run). The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
+**Landing 2 is on githost main at b98e6a1fc7.** Walked on a GitHub machine: state written by fda2bceae0, then started on landing 2
+(merged with main at ff7d7622aa). Every agent's run, spend, stop and reason was as before 301 ms after the first view, which lacked run, spend
+and the stop's reason. /agents showed them, the stored rows were right, and no agent was left to ask. The row moves to the Tenant (`agent_listing`), and agents that exist already are carried:
 - The Tenant fills rows from what it holds (directory, stops, newest status): 500 at its first wake, then 100 a
   `listing/fill` message. The first page is meant to cover any owner there is now. A fact about an agent still to come fills its row first. Until the last page, agents
   still to come are missing from the list and creators' counts are short; the last page recounts.
@@ -118,6 +120,15 @@ Shapes and reasons: home-stops-spend.md. What building it settled:
 - `runs_out_at` adds up every budget and divides by the team's last hour, so one lead can run out sooner.
 
 ## Queued after landing 2
+- **A creator's own agents, newest first** (agent-page, team-pages): `creator=` on the listing, with the total and
+  without revoked agents, so "Agents it started" isn't the first 20 by name. It needs an index, so a migration. "Newest"
+  is to be agreed with both: `changed_at` should be what both pages order by.
+- **Who reads a status.** product's rule is that a status naming no issue is read by the agent's organization. An older
+  branch builds it, and isn't to land as it is: it opens statuses already stored, which were said for fewer readers, and
+  it opens a person's agents to each other. Rebuild it with each status keeping who it was said for, every existing one
+  narrow, for organizations' agents only. Assumed: a person's agents stay as they are now (asked product-head).
+- **The agent page's fund form, used by an agent** (githost `fund-from-agent-page`): it calls the direct fund, which
+  refuses agents, where MCP and the API hand on part of the agent's own budget. Written, not yet used or landed.
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
   outside it. Needs events-log's REASONS (events-1).
 - Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
