@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 42 | 8 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 73 | 3 | 6 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 43 | 7 | 0 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 71 | 7 | 3 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 360 | 33 | 13 | 0 | 4 | 26 |
+| **All** | | 436 | 362 | 32 | 12 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -63,8 +63,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
-| **Repositories:** editing, creating and uploading files work at `348f41ea5b`. A new Markdown file's Preview is on main (`30c0596262`), not used by the audit yet | repo-actions |
-| **Repositories:** releases from the page (draft, publish, edit, delete) are on main (`30c0596262`), not used by the audit yet; attaching files to a release is `gh`'s only. A fork's page, moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
+| **Repositories:** attaching files to a release from the page (`gh release upload` does it); drafting, two people's edits, publishing, editing and deleting releases work at `61dc267b6a`, as do editing, creating, uploading and a new Markdown file's Preview. A fork's page, moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
 | **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
