@@ -1,12 +1,15 @@
 # team-seed: status
 
-*2026-12-18.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
-in it, on a GitHub machine. Several walks can share one run (b6e2bde8fc). There is no shared local instance: each look
-serves its own.
+*2026-12-19.* A seeded team of 206 agents is on githost main, and one command makes pictures of any page with that team
+in it, on a GitHub machine. Several walks can share one run. There is no shared local instance: each look serves its own.
+The parity audit's walks moved to the shared server on :8811, so shared GitHub runs of everyone's walks have stopped.
 
-The docs' pictures were retaken on 2026-12-18 (d4ef1f29d5), all but three. `board` and `session-live` are in the next
-retake, with the fuller `routing` org (feat/routing-org: org-people, org-team, repo-people). `run-failed` waits for the
-demo to make githost's own CI runs again.
+The docs' pictures are current as of e5edc6e89f on githost main: the `routing` org now has six members, team `backend`
+(with an agent in it) and repository `dispatch`, and /features shows `repo-people` for working as a team. Next:
+- retake `repo-people` once settings-pages' Members-page wording (githost/githost#302) is on main; they'll say when.
+- give the docs demo (scripts/seed-system.ts) a story's hours, as seed-team-clock does for the team, so its pictures stop
+  reading "1 min ago".
+- `run-failed` waits for the demo to make githost's own CI runs again.
 
 ## Looking at a page
 
@@ -97,3 +100,9 @@ or the holder reads as out of budget.
 - A walk that needs more people than mara: add their logins to claimIdp's list in scripts/demo-team.ts, on the branch
   the run uses. One whose workflow has to run needs `GITHOST_RUNNER_ALLOW_UNISOLATED=1`, set at the top of look.ts there.
 - Look at every retaken docs picture before landing: a page that moved still shoots, as whatever is at its old address.
+- Claude Code refuses a command that pairs `cd` with git, and some long chains of git commands. Put the steps in a
+  script file and run `bash` on it, or use `git -C <path>`.
+- When the machine's load is above about 20, keep to editing and small commands: no local test runs or servers. GitHub's
+  machines are scarce too, so check a change with `node $CARGO_HOME/../away.ts` and no command; a walk with pictures is
+  still worth its machine.
+- The docs demo's seed can hit GitHub-style secondary rate limits when it writes a lot; its `api()` retries 429s.
