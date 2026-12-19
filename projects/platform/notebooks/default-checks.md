@@ -2,15 +2,14 @@
 
 The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/`.
 
-**Where it stands (2026-12-19):** off main. It landed at c63f434e46 and came off at 8de9329a62 before a deploy,
-because turning to passing deleted every link to the failure (up to 50 rows and their index entries).
-The fix (`fix/default-checks-links`) keeps the links and reads only those since the branch turned; putLink's
-cap of 50 ages old ones out, so no prune is needed. It comes back as one change, read 3 and the fix, once
-the fix's rows are measured and its gate is green. directory/12 was checked free against every deployed
-gh-repo version live-ops could read (70 of 72). Then the 30-minute notice.
+**Where it stands (2026-12-19):** on githost main at a3eff88d43 with its links fix, not deployed yet. It
+first landed at c63f434e46 and came off at 8de9329a62 before a deploy, because turning to passing deleted
+every link to the failure. Now the links stay, the value reads those since the branch turned, and putLink's
+cap of 50 ages the old ones out (no prune needed). Gate green on 70f5cbebc9. directory/12 was checked free
+against 70 of the 72 gh-repo versions Cloudflare holds. Next: the 30-minute notice.
 
-**Rows:** a check that changes nothing reads 6 and writes 0, however many checks and links there are. A
-push that turns the branch reads 216 and writes 91, the whole push and 50 links cleared included.
+**Rows:** a check that changes nothing reads 6 and writes 0. The push that turns the branch, with 50 links
+kept, reads 62 and writes 36 in the Repo, the push itself included (86 written before the links fix).
 
 ## How it works
 - **One row in the Repo** (`default_checks`) holds the value, the commits the branch has pointed at back
