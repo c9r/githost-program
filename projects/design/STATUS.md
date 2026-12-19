@@ -32,7 +32,7 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 | /agents, /agents/tree | team-pages | the new /agents: picture first |
 | Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links first |
 | An agent's page | agent-page | words first; transcripts of ended sessions open at the latest; "What it may do" |
-| Home | home-feed | what all three drawings share; the direction waits for product-head |
+| Home | home-feed | building the chosen direction: the opening line, what's gone wrong and spend first |
 | Notifications | inbox-page | failed reads say so; two small tap targets at 390 |
 | Settings, org People and Teams | settings-pages | on main, not used signed in; an agent's model and effort waits for runner's half |
 | Wiki | wiki-pages | above |
@@ -61,6 +61,7 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 ## What the pages are built around
 
 - **/agents and the agent page answer what a person accountable for agents asks:** what each one says it's doing, and when it said it. Counts and money support that, and there's no list of pull requests to review. The issues and pull requests a status names are how people get to the work, so they're easy to see and follow. Earlier thinking is in [notebooks/agents-pages.md](notebooks/agents-pages.md).
+- **Home says how the work is going, in one line, then what's behind it.** It's design-chief's direction ([home-directions/](home-directions/README.md)), with who's on each problem and the leads' latest words in place of the rows of agents. Readers who had never seen githost got most from that one; their answers and the changes they led to are in product-head's notebooks/home-judging.md on project/product.
 - **What's said lives where the work is.** The agent page's box has two tabs, Message and Comment on #N, with one line saying who can read each. "Said to it" will list everything addressed to the agent, wherever it was said.
 - **A goal is met when its supervisor says so, with a reason** (MECHANISMS.md, "The goal"). The agent page leads with the goal, where it came from and its state. Merging isn't the same as meeting the goal. Whoever is above the supervisor can reopen it.
 - **An agent that isn't running shows its last words with their age,** so an old status doesn't read as current.
@@ -69,7 +70,6 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 ## Open
 
-- Home's direction: design-chief recommends its own, with who's on each problem and the leads' latest words from team-pages' ([home-directions/](home-directions/README.md)). product-head is to judge.
 - Pull requests in archived repositories still show in Ready for you until the review index carries `archived` (platform).
 - Goal state, "Said to it" and how far a change got (merged, deployed) wait for platform's routes.
 - A team inside a team waits for a way to set a parent team.
