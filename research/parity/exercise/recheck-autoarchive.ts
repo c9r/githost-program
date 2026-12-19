@@ -1,4 +1,4 @@
-// P25's auto-archive after githost main 92000db791, where it looks within a minute of any change: on the agent
+// P25's auto-archive after githost main 92000db791 (its switch, e3043e216a), where it looks within a minute of any change: on the agent
 // recheck Project, turned on with `is:closed`, what's closed already goes at once; then an issue added and closed
 // should leave the views within about a minute, while one left open stays. Ends with auto-archive off and every
 // item restored.
@@ -10,8 +10,11 @@ const archived = async () => ((await gql(`query($p:ID!){node(id:$p){... on Proje
 const add = async (title: string) => { const i = (await api("POST", `/api/v3/repos/${OWNER}/atlas/issues`, { title })).json as any; await gql(`mutation($p:ID!,$c:ID!){addProjectV2ItemById(input:{projectId:$p,contentId:$c}){item{id}}}`, { p: p.id, c: i.node_id }); return i.number as number; };
 const set = async (on: boolean) => {
   await page.goto(`${url}/workflows`);
-  if (on) { await page.fill("#pjw-archive", "is:closed"); await page.locator("#auto-archive input[name=enabled]").check(); } else await page.locator("#auto-archive input[name=enabled]").uncheck();
-  await Promise.all([page.waitForURL(/workflows/), page.locator("#auto-archive button[type=submit]").first().click()]); await page.waitForTimeout(2000); say(on ? "turned on:" : "turned off:", await flash());
+  // Its switch saves as it's turned (main e3043e216a), with the filter typed beside it.
+  if (on) await page.fill("#pjw-archive", "is:closed");
+  const sw = page.locator("#auto-archive [data-pjw-switch]").first();
+  if ((await sw.isChecked()) !== on) await Promise.all([page.waitForNavigation({ waitUntil: "load" }), sw.click()]);
+  else if (on) await Promise.all([page.waitForNavigation({ waitUntil: "load" }), page.locator("#auto-archive button[type=submit]").first().click()]); await page.waitForTimeout(2000); say(on ? "turned on:" : "turned off:", await flash());
 };
 
 await step("P25: auto-archive with is:closed, an issue closed, archived within a minute", async () => {
