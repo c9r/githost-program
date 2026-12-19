@@ -242,3 +242,23 @@ any stream fact.
 
 **Order (platform-head):** after agents-routes' landing 2, alongside agent-life-1. It's on the critical path, since
 supervisors calling goals met is how the program judges work.
+
+## 2026-12-18, evening: why it stopped, goals at the owner, and schedules after a retirement
+
+- **`cause-names` is on main (702dcb7b1d).** limit, credential and turn-refused replace three names that were Claude's.
+- **An asleep agent's pages didn't say why it stopped** (transcript-guard found it). The session page read "nothing for it to do
+  now" and the agent's badge "Done for now" after a refused turn, while REST said why. The pages never read the session's
+  ending. Branch `asleep-says-why` has both read it. On a limit, the page no longer sends a wake as it opens: it would be
+  refused again.
+- **A new event and a deploy:** an owner's Tenant still on old code counts an event it doesn't know as delivered, so it's never
+  sent again (live-ops saw it as the wiki went live). Whatever adds an event for the listing needs an ask of every agent after
+  it, and that ask has to wait until the Tenants have the new code. `goal-listing` brings `agents/16` for this, and
+  agents-routes' wait before asking goes with it. Until that ask has run, a missing `held` means "not told" as well as "no goal".
+- **A retired agent's schedules stopped for good**, because each run is set going after the retirement. Decided: they go on. The
+  file is the repository's, a job has the repository's token and secrets, and nothing is read from the agent's grant but whether
+  it may still act, so a run gains nothing by it (access-set read the plan and agreed). Only the event `schedule` goes on.
+  Left as it is: losing a role here doesn't stop an agent's schedules, whether it's retired or not.
+- **A failed run told nobody once its agent had retired.** The notice (`ci_activity`) goes to whoever triggered the run, and a
+  retired agent's Inbox passed on only what was addressed to it. Branch `retired-schedules` passes it to whoever stands in.
+- **State:** `asleep-says-why`, `goal-listing` with `one-causes-table`, and `retired-schedules` are pushed and waiting for
+  GitHub's machines. None has passed yet, and none has been looked at on a running githost.
