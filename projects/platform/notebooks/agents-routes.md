@@ -194,6 +194,30 @@ Three branches, each on top of the one before, in the order they land. None has 
 - **A goal in a repository that's gone is withheld from everyone,** the owner included. Showing it to some would tell a
   reader which names are private and which don't exist.
 
+## 2026-12-19: status copies, the whole-chain rule live, and spend as one row an agent
+
+- **Status copies on main (bf0cb14d9b, docs 4532074661).** A status shows in every repository its words name that the
+  agent reads, at most 4 besides its issue's; removal reaches each, retrying all but a 404. A copy whose issue is in a
+  private repository stays hidden in the others, members included: naming a private repository tells its readers of it
+  (access-set agreed, and the stricter rule stands). Tested: the copy stays hidden after this repository goes private and
+  public again and shows statuses again.
+- **The whole-chain rule is live (85d5f77732 deploy).** githost/githost's Agents page counted 30 before and after, signed
+  in and out; githost/program 12 signed in, 404 signed out. Every chain here ends at an owner, so nothing was expected to move.
+- **The listing/spend message declares its rows (efb014ab4a):** the worst case of a step, from its constants (100 listing
+  rows, each added to itself and up to 8 above it). The round's use reads 10, writes 6.
+- **Spend as one row an agent (feat/spend-one-row, in check).** architect's Home budget (≤ 650 rows for the first screen at
+  3 owners) wants spend ≤ 20 rows an owner, from 182. Each agent's listing row keeps nine UTC days of quarter hours
+  (spend_quarters, last column so other reads skip its pages), spend_through and spend_total, indexed by
+  (length(path), spend_total) and by spend_through, both WHERE spend_total > 0. The team's window sits on
+  agent_spend_total. The read is the team's row and one row a lead. The step adds as before; once the day turns it rolls
+  forward up to 50 rows a run that weren't added to, found by the through index, and schedules itself just after the next
+  midnight UTC while anything spent is still within the days kept. For the minutes until it reaches a row, the leads'
+  order can be a place or two out; every number shown is from the rows and true (platform-head and architect agreed:
+  don't pay for exact). A row that stopped spending is written once a day for at most nine days, then leaves the index.
+  listing-spend-row/2 carries each day's rows into the windows and drops agent_spend.
+- **away.ts with no command breaks:** its change plan lists nearly every file and is cut at 64 KB. Told platform-head;
+  targeted `--` commands still work.
+
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
   from it, and whoever funded them when their own budgets ran out (session-ops.ts `aboutOf`). One incident can hold both,
