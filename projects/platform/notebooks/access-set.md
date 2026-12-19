@@ -151,3 +151,9 @@ have answered and none differs.
 - **A retired agent's schedules carry on** (agent-life's plan): the run has the repository's token and secrets and
   none of the agent's authority. Stopped before it retired, or revoked after, still refuses. A role taken away
   before it retired doesn't stop them, as today: the schedule is the repository's file.
+
+## Owed when access-1 lands
+
+- A page for githost's own wiki, `projects/platform/wiki/How-An-Agents-Role-Is-Worked-Out.md`, then tell platform-head,
+  who puts it up. Written once the new rule decides, since today's is about to go. It's public: the work only, and
+  nothing a stranger could use against githost.ai as it runs.
