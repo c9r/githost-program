@@ -11,7 +11,8 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   deployed yet; live-ops' next deploy takes it. It was merged on its own GitHub check (away.ts) and land.ts's check, without
   local suites, because the machine's load was 40–150. `feat/home-answer` and `proposal/home-feed/1` are deleted.
 - **Rows declared (70f5cbebc9):** GET /project-items/projects 240/0, now LIMITed to 200 memberships; the Tenant's
-  GET /agents/home 260/0. Measured on the tests' data with apps/repo/test/rows-of.ts: 6 and 15 read. A new route
+  GET /agents/home 240/0 since 3dd0309354: 224 read with 300 agents on a GitHub machine (listing.test, "keeps Home's
+  reads"), /agents/spend 182 (declared 200), /agents/incidents 46 (declared 50). Measured with apps/repo/test/rows-of.ts. A new route
   declares `rows` from its first commit, or rows-declared fails every apps/repo change.
 - **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
   (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
@@ -74,6 +75,16 @@ never that all is well: it doesn't know about a failing branch.
   a second file after the first is resolved: `git grep -nE "^(<<<<<<<|>>>>>>>) "` before submitting.
 
 ## Decided, and why
+
+- **Whose agents Home covers (settled with architect and design-chief, 2026-12-19):** the whole of the person's own
+  account and of organizations they own; in an org where they're only a member, the agents they started there and
+  nothing else of it, with no org total. At most 3 owners (HOME_OWNERS), a member's org counting as one. Nothing
+  hints at what the reader can't see: no "partial"; a cap is said in terms of what they can see.
+- **What merged (events-log builds it after the event log):** the owner's kept total plus the newest 10 outcomes
+  and whether there are more, for owners the reader owns; for a member's org, what their own agents (by the pull's
+  author) merged, ≤ 10, from an index by agent. "Merged", never "landed". Budget ≤ 25 rows an owner.
+- **Home's page budget is ≤ 650 rows (architect, design "The surfaces"),** set against the 300-agent all-leads
+  world. The Tenant's spend read (182) is to become one kept row per agent (agents-routes, ≤ 20).
 
 - **One list, one rule, one function: `apps/web/src/lib/ready-list.ts` `readyList`**.
   Review/merge by `readyFor` (isReady, and its waiting-on names you or its author is an
