@@ -107,12 +107,51 @@ issues, comments and wiki saves.
   same lines"; it now says the page kept changing. More tries would make a save's work less fixed.
 - `merge3` and `current` aren't about wikis: repo-actions moves them to commits/ for editing any file.
 
+## A wiki that didn't follow its repository (2026-12-18)
+
+**What was wrong.** A wiki keeps a copy of its repository's name, owner, payer, visibility and state, and was
+told of each change. Every change of visibility, owner or state failed to apply in the wiki: the audit
+triggers on the row need an act in force, and `sync` had none. Six tries later the queue dropped the message
+for good. So a public repository made private or deleted left its wiki readable by anyone. Description,
+archived and has_wiki got through, since no trigger watches them.
+
+**Why the tests missed it.** The repository's tests faked the wiki, and the wiki's faked the repository.
+restore-proof and the first visibility walk on a running githost each found it.
+
+**What it does now** (githost df6078e374). A wiki asks its repository what it is before it answers anything
+(`GET /wiki/state`, wiki-ops.ts `follow`), and applies what differs in an act of nobody's
+(`with-repository`). Decided over retrying the telling because:
+- nothing can drift: a missed change is right at the next request, whatever lost it;
+- it fails closed: 503 when the repository can't be asked, 404 when it's gone;
+- a deleted repository brought back gets its wiki back (the object used to refuse its own sync).
+
+The telling stays, queued and droppable, for a wiki nobody asks. A direct PATCH, DELETE or transfer of a
+wiki is 422. The beacon is purged for both by the repository.
+
+**What it costs.** One more call per wiki request, and 593 rows read in the repository's object, about what
+any route there costs before its own work. +113 over 24 more pushes, issues and saves, all from the queue
+scans. The time it adds isn't measured yet.
+
+**Checked:** apps/repo/test/wiki-follows.test.ts (real objects and triggers), and wiki-pages' check of
+owner, role, team, member and stranger on a running githost: 35 failures before, and after only the 4 below.
+
+**Left:** if a repository changes twice while two requests are asking, the older answer can be stored last.
+Only a request already under way can see it (access-set, by reading).
+
+## A wiki goes with its repository (branch fix/wiki-goes-with-repository, not landed yet)
+
+Deleting a repository marked its own directory row only. Its wiki stayed listed while its object answered 404,
+which fails an instance backup on purpose (selfhost-lead, by reading), shows a stranger 404 where a name
+that never was gives 401, and after a purge leaves the wiki's packs and name behind. The change marks,
+restores and releases both rows together, and a repository being purged tells its wiki to purge itself
+(`POST /wiki/purge`). If the row doesn't name its wiki (a make that died halfway), the directory is asked.
+
 ## Known gaps, not in this landing
 
 - `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
   repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
   `wiki_of` rows. Small; next.
-- Purge of a parent doesn't release its wiki's packs or row (plat-wiki's gap, unchanged).
+- Purge of a parent doesn't release its wiki's packs or row until the branch above lands.
 - Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
   make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
 - Wiki pages in the repository's search.
