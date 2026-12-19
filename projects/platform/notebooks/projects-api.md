@@ -507,5 +507,17 @@ work, waiting for budget or a Project near the line. Whoever takes it starts fro
 Tooling: in zsh, `$F` holding several paths isn't split into words, so `oxfmt $F` says "no target
 files". List the paths, or use an array.
 
+**Two more reads that grew with items** (githost main 6e9fb7881e, Project migration 0016). row-meter's
+round now grows its Project by 288 drafts, and it found:
+- set_item's undo lookup (itemBefore) joining every item: 30 → 335 R. It's now one step back down
+  items_position, a row-value range with LIMIT 1.
+- GET /items?archived=yes scanning every item. The fix is a partial index, items_archived_order on
+  (position, item_id).
+The items cursor is a row-value range too, because `? IS NULL OR position > ?` rescanned earlier pages.
+A test holds both to the same rows at 200 items as at 100.
+
+Checked on githost.ai after 0015 went live, on githost/3 (563 items): a view in its own order pages with
+the keyset cursor, and the filtered "Done" view comes from the copy.
+
 **Next, in order:** listedProjects for the lists; agent tools for project-tools' routes; field edits over
 MCP; P17 multi-select.
