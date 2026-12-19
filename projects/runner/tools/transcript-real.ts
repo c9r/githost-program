@@ -243,10 +243,13 @@ async function atTerminal(name: string, id: string, args: string[], how: How, de
     await pause(1000);
     const p = pane();
     if (/Trust this folder/.test(p)) {
-      // Its default is "No, exit": move to "Yes, I trust this folder" first.
-      tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Down");
-      await pause(300);
-      tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Enter");
+      // Its default is "No, exit": Down until the chosen line is "Yes, I trust", then Enter. Pressed
+      // before the menu is drawn, Down does nothing, and Enter would choose "No".
+      for (let j = 0; j < 10 && !/❯[^\n]*Yes, I trust/.test(pane()); j++) {
+        tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Down");
+        await pause(300);
+      }
+      if (/❯[^\n]*Yes, I trust/.test(pane())) tmux("send-keys", "-t", name.replace(/\W/g, "-"), "Enter");
       continue;
     }
     if (/^\s*❯\s*$/m.test(p) && !/Trust this folder/.test(p)) break;
