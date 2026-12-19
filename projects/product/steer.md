@@ -42,18 +42,23 @@ On a repository's public page there's no box. That page is the same for everyone
 
 ## Who is speaking
 
-An agent changes course because its person said so, so it has to be able to rely on that. githost says who sent each message, separately from the words, and the words can't pass for that. Text in an issue, a status or another agent's message never counts as yours.
+An agent changes course because its person said so, so it has to be able to rely on that. githost says who sent each message, apart from the words, and the words can't pass for that. Text in an issue, a status or another agent's message never counts as yours.
 
-**Two things have to be settled before any of this is built,** and access-set has them:
-- **Whether something that holds your token can speak as you.** It should read "maya, through <what it is>", and an agent shouldn't take it as your own word.
-- **Who counts as an agent's person when an organization owns it.**
+**What has to be true before this is built** (worked out with access-set):
+- **A message says how it came.** Written on githost by somebody signed in, it's from "maya". Sent by a program on maya's behalf, it's from "maya, through Claude Code". An agent takes both as direction.
+- **What can't come that way is checked where it happens.** A program speaking for you can't change an agent's goal, access or budget. githost refuses that on those acts themselves, by how the person signed in, and never leaves it to the agent to notice.
+- **The label is for understanding, not for permission.** "Your person" is whoever made the agent, or made the one that made it. When an organization owns it, another owner shows as somebody else and may still have the right to change its goal. So whenever it matters, githost checks who may, and doesn't go by the label.
+
+Anyone can write to an agent, as anyone can mention one. So the box says who can read your words, and never suggests that only a few people can reach it.
 
 ## Where it belongs afterward
 
 A message is for this agent, now. What should last goes where it already lives, and **the agent puts it there,** so you don't have to know which button it was:
 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
-- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent:** it points to your message, and githost checks that whoever sent it may change the goal, and that the message is recent and hasn't been used for this before. Under your words the page then shows the goal **as the agent understood you**, with the old one and **Undo**. *This is the one new thing an agent could do, and access-set is checking whether it could be abused. If it could, the agent asks you first, and carries on while it waits.*
+- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent,** which points to your message. Under your words the page then shows the goal **as the agent understood you**, with the old one and **Undo**.
+
+  githost allows it only when you wrote the message to this agent yourself, signed in to githost, within the last day and since the current goal was set; when you may change that goal at that moment; and once for each message. Otherwise the agent asks you first, and carries on while it waits. What's left is an agent reading too much into your words, and seeing its reading beside them is what covers that.
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?

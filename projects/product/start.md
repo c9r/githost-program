@@ -64,7 +64,7 @@ Then the program would be needed for less, and later:
 
 Claude reads web pages and files, and can be talked into things by them. It can propose an agent, write to one, look anything up, and run the install when asked to. It can't add a computer, start something that spends, raise a budget or widen what an agent may touch. Those end at a page on githost, where a signed-in person presses the button.
 
-An agent that hears from Sam this way sees that it came through Claude Code. access-set is settling how far it should act on that.
+An agent that hears from Sam this way sees "sam, through Claude Code", and takes it as direction. githost itself refuses the rest, on each of those acts, by how Sam signed in. It isn't left to the agent, or to Claude, to notice.
 
 ## When things stop
 
