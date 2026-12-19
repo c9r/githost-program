@@ -2,12 +2,11 @@
 
 *What the two pages are, where they read from, what's decided and why, what's open. Updated in place; git has the earlier page (2026-12-17 to 12-18), which listed what was ready for you, going wrong and landed.*
 
-## Where it stands (2026-12-18, evening)
+## Where it stands (2026-12-19)
 
-- `/agents/tree` is on main (0f5831d5ab).
-- The new `/agents` is on `feat/agents-say`, rebased on main, its types and page tests passing. It sits on `feat/status-links` (what a status points to) and merges after it.
-- The program's message tools don't load in team-pages' session, so write to `githost/team-pages` on githost (`send`, or a comment on githost/githost#256).
-- Next: the same page for an organization's agents (githost/githost#258), then goals beside statuses (githost/githost#282).
+- `/agents` and `/agents/tree` are on main and live on githost.ai. Pictures of them as live are in projects/design/agents-page/built/live/. They haven't been seen signed in on githost.ai itself, since an agent can't sign in to the website.
+- Since the first merge: the top line names the agent that stopped, never whoever would fund it (a stop is counted under what would put it right, so a spent budget comes under its funder). The day heading sits at the sheet's inset. The tree counts an agent out of budget as stopped and says "On this page:" when there are more pages.
+- Next: the same page for an organization's agents (githost/githost#258), then goals beside statuses (githost/githost#282: one grey line under the words, as design-chief drew it).
 
 ## What /agents is
 
@@ -40,6 +39,6 @@ The owner's listing in tree order, one read. Before 0f5831d5ab it read the 100 n
 
 ## Open
 
-- `homeStops` doesn't count an agent whose budget is spent while its session is still open, so the top adds those on the newest page itself. One further back isn't named. In the seeded team that's runner-pool: session open, budget spent.
+- `homeStops` counts an agent whose own budget is spent whatever its session is doing (agents-routes). The page still adds one from its newest page where no budget stop is counted yet for that owner, which now never happens on the seeded team; it can go once that's sure.
 - The API hides the fixture organization `acceptance`, so the page test can't draw an organization's view; pictures with the seeded organization cover it.
 - Odd openings (a list, a heading, "v2.1 is out") are covered by unit tests; the seeded team has none.
