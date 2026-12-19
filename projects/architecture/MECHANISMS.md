@@ -236,6 +236,11 @@ tight on W and loose on R.
    it on their branch when that's the risk they see. What every change does get is the part that takes seconds and needs
    no server: a route or message kind with no ceiling that isn't already on the list below fails.
 
+   **Rows the count doesn't see are priced anyway.** A full-text index (FTS5) writes its terms to its own tables, and
+   the statement's count shows only the row inserted: commit search's index gained about 4 rows a commit there that no
+   count saw. Whether those are billed isn't something we can read from here, so a use that writes to a full-text index
+   is priced with them, measured from the growth of its tables.
+
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
    uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
    so it shrinks visibly as steps land; and how many routes are held, by class. The walk through what was measured is a
@@ -950,8 +955,8 @@ project/platform, measured on githost/githost's shape):
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
-| Commit search's index: a step of at most 500 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. Measured 2,011 R / 2,503 W for 500 commits of 16 KiB messages | ≤ 5 | ≤ 6 |
-| …amortized per push | ≤ 5 per commit it brings | ≤ 6 per commit it brings |
+| Commit search's index: a step of at most 250 commits (about 280 ms), per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. Measured for 500 commits of 16 KiB messages: 2,011 R / 2,503 W counted, and 2,108 more rows in the full-text index's own tables, which the count doesn't see | ≤ 5 | ≤ 10, the full-text index's rows included |
+| …amortized per push | ≤ 5 per commit it brings | ≤ 10 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
 | Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
