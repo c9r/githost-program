@@ -1,6 +1,6 @@
 {
-  "about": "The pieces of the roadmap line `parity` (projects/product/roadmap-lines.json on project/product), each to open as a sub-issue of it in githost/program. Kept by parity-audit.",
-  "parent": "parity",
+  "about": "The pieces of githost/githost#171, Nothing lost in the move to the new backend: each a sub-issue of it, on Project 3. Kept by parity-audit. The issues hold each piece's status and dates.",
+  "parent": "githost/githost#171",
   "pieces": [
     {
       "key": "parity-list",
