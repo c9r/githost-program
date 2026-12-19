@@ -1,6 +1,8 @@
 ---
-state: todo
+state: doing
 assignees: [githost/design-chief]
+parent: leading-many-agents-journey-by-journey-what-each-page-is-for.md
+start: 2026-12-18
 ---
 # The agents page shows what each agent says it's doing, newest first
 
