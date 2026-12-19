@@ -143,7 +143,10 @@ read from the code, not tried:
 githostd already reports the machine's moves (`machine`: Starting, Available, ShuttingDown, with the idle timeout it ran
 under), but nothing on the server reads them. What's needed, after the restart work: keep the machine's last move and
 its time on the session, and say it on the page, as "its machine shut down at 3:12 PM after 5 minutes idle (under
-Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". githost can't see a message the app sent while the
+Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". Mine (agent-life has nothing reading `machine`). Agreed with agent-life: a machine that shut down for idleness while
+its agent slept isn't a cause, since nothing went wrong. It's detail on the asleep line (`asleepWhyOf`, on agent-life's
+`asleep-says-why`, built on once that lands). Only a machine that went down mid-turn is `machine-stopped`. The design
+goes to agent-life first. githost can't see a message the app sent while the
 machine was down. The page can give the times the machine was up and down, so a person can match them to when they
 wrote.
 
