@@ -2,7 +2,7 @@
 // Shipper and dock over githost's /mcp, the person's answer on githost's page, and who can read it after.
 //
 //   (in a githost checkout) GITHOST_COUNT_SUBREQUESTS=1 ACCEPTANCE_TOKEN=t PORT=8799 node scripts/serve-system.ts
-//   node own-transcripts-walk.ts <githost checkout> http://127.0.0.1:8799 t
+//   node own-transcripts-walk.ts <githost checkout, with every part of it and the web answer> http://127.0.0.1:8799 t
 //
 // The transcript is made up here. `$` is Claude Code's, reduced: its redact masks a password by its key, and its
 // data rules are none. Prints what each step answered and the rows each use wrote; throws at the first that's wrong.
@@ -56,13 +56,30 @@ const person = async (name: string): Promise<Person> => {
 };
 const ada = await person("ada");
 const eve = await person("eve");
-const agent = async (of: Person, name: string): Promise<{ login: string; token: string }> => {
+const agent = async (of: { token: string }, name: string): Promise<{ login: string; token: string }> => {
   const r = await http("POST", "/api/v3/user/agents", { token: of.token, body: { name } });
   assert.equal(r.status, 201, r.text);
   return r.json as unknown as { login: string; token: string };
 };
-const bot = await agent(ada, `scout-${run}`);
+// Its maker is in its chain. Its sibling, another agent of the same person, and everyone else aren't.
+const maker = await agent(ada, `lead-${run}`);
+const bot = await agent(maker, `scout-${run}`);
+const sibling = await agent(maker, `sibling-${run}`);
+const apart = await agent(ada, `apart-${run}`);
 const other = await agent(eve, `spy-${run}`);
+
+// A repository the agent works in, which bea administers: access to it is no way into the transcript.
+const bea = await person("bea");
+const made = await http("POST", "/api/v3/user/repos", { token: ada.token, body: { name: `work-${run}`, private: true } });
+assert.equal(made.status, 201, made.text);
+const REPO = String(made.json.full_name);
+for (const [who, permission] of [[bot.login, "push"], [bea.name, "admin"]] as const) {
+  const invited = await http("PUT", `/api/v3/repos/${REPO}/collaborators/${encodeURIComponent(who)}`, { token: ada.token, body: { permission } });
+  assert.ok(invited.status === 201 || invited.status === 204, `${who}: ${invited.status} ${invited.text}`);
+  if (invited.status === 201 && who === bea.name)
+    assert.equal((await http("PATCH", `/api/v3/user/repository_invitations/${String(invited.json.id)}`, { token: bea.session })).status, 204);
+}
+assert.equal((await http("GET", `/api/v3/repos/${REPO}`, { token: bea.token })).status, 200, "bea reads the repository");
 
 // Claude Code's session, its transcript a real file that grows.
 const SECRET = `ghp_${"A".repeat(20)}${"b".repeat(23)}.1.4242`;
@@ -98,7 +115,9 @@ const step = async <T>(name: string, f: () => Promise<T>): Promise<T> => {
   return r;
 };
 
-write({ turn: 1, said: `token ${SECRET}` });
+/** Made-up words, found in an answer only if the transcript is. */
+const MARK = `walkmark${run}`;
+write({ turn: 1, said: `${MARK} token ${SECRET}` });
 write({ turn: 2, login: { password: "hunter2" } });
 const here = await step("begin", async () => await plugin.beginHere(host));
 assert.ok(here !== undefined, "begun");
@@ -133,26 +152,61 @@ const PAGE = `/agents/${bot.login}/sessions/${id}`;
 const read = await http("GET", REST, { token: ada.token });
 assert.equal(read.status, 200, read.text);
 assert.ok(read.text.includes("more") && !read.text.includes("hunter2"));
-const tool = async (token: string): Promise<unknown> => {
-  const s = await liveTs.session(base, token);
-  const r = await s.client.callTool({ name: "transcript", arguments: { agent: bot.login, session: id } });
-  await s.client.close();
-  return { isError: r.isError === true, says: JSON.stringify(r.content).slice(0, 120) };
+const q = new URLSearchParams({ agent: bot.login, session: id });
+const tool = async (token: string, save: boolean): Promise<{ status: string; text: string }> => {
+  const c = await liveTs.session(base, token);
+  const a = await c.client.callTool({ name: "transcript", arguments: { agent: bot.login, session: id, ...(save ? { save } : {}) } });
+  await c.client.close();
+  return { status: a.isError === true ? "refused" : "answered", text: JSON.stringify(a) };
 };
-const table: Record<string, unknown> = {};
-for (const [who, token, cookie] of [
-  ["its owner", ada.token, ada.session],
-  ["a stranger", eve.token, eve.session],
-  ["a stranger's agent", other.token, undefined],
-  ["the acceptance token", admin, undefined],
-  ["signed out", undefined, undefined],
-] as const)
-  table[who] = {
-    rest: (await http("GET", REST, { token })).status,
-    whole: (await http("GET", REST.replace("/transcript?offset=0", "/transcript.jsonl"), { token })).status,
-    page: cookie === undefined && token !== undefined ? "-" : (await http("GET", PAGE, cookie === undefined ? {} : { cookie })).status,
-    mcp: token === undefined || token === admin ? "-" : await tool(token),
+const wrong: string[] = [];
+const table: Record<string, Record<string, number | string>> = {};
+for (const [who, reads, token, cookie] of [
+  ["its owner", true, ada.token, ada.session],
+  ["the agent itself", true, bot.token, undefined],
+  ["its maker, in its chain", true, maker.token, undefined],
+  ["its sibling, the same maker's", false, sibling.token, undefined],
+  ["another agent of its owner's", false, apart.token, undefined],
+  ["a person who administers its repository", false, bea.token, bea.session],
+  ["a stranger", false, eve.token, eve.session],
+  ["a stranger's agent", false, other.token, undefined],
+  ["signed out", false, undefined, undefined],
+] as const) {
+  const row: Record<string, number | string> = {};
+  const saw = (surface: string, status: number | string, text: string): void => {
+    row[surface] = status;
+    const got = text.includes(MARK);
+    if (got !== reads && !(reads && surface === "mcp save")) wrong.push(`${who}, ${surface}: ${got ? "read it" : "didn't"} (${status})`);
+    if (!reads && (status === 200 || status === 202 || status === "answered")) wrong.push(`${who}, ${surface}: answered ${status}`);
+    if (reads && status !== 200 && status !== "answered") wrong.push(`${who}, ${surface}: refused ${status}`);
   };
+  const page = await http("GET", REST, { token });
+  saw("rest", page.status, page.text);
+  // Put together whole on its queue first: 202 until then.
+  let whole = await http("GET", REST.replace("/transcript?offset=0", "/transcript.jsonl"), { token });
+  for (let i = 0; reads && whole.status === 202 && i < 30; i++) {
+    await new Promise((ok) => setTimeout(ok, 1000));
+    whole = await http("GET", REST.replace("/transcript?offset=0", "/transcript.jsonl"), { token });
+  }
+  saw("rest whole", whole.status, whole.text);
+  if (token !== undefined)
+    for (const save of [false, true]) {
+      const t = await tool(token, save);
+      saw(save ? "mcp save" : "mcp", t.status, t.text);
+    }
+  if (token === undefined || cookie !== undefined) {
+    const as = cookie === undefined ? {} : { cookie };
+    const shown = await http("GET", PAGE, as);
+    saw("page", shown.status, shown.text);
+    const chunk = await http("GET", `/-/read/transcript?${q}`, as);
+    saw("page's transcript", chunk.status, chunk.text);
+    const tick = await http("GET", `/-/read/session?${q}`, as);
+    row["page's state"] = tick.status;
+    if (!reads && tick.status === 200) wrong.push(`${who}, page's state: answered 200`);
+  }
+  table[who] = row;
+}
+console.log("who reads it, by surface");
 console.log(JSON.stringify(table, null, 1));
 
 await step("the session's end", async () => {
@@ -163,9 +217,5 @@ assert.equal(await shipper.kept(nativeId), undefined, "closed and let go");
 console.log("rows written, by use");
 console.log(JSON.stringify(measured, null, 1));
 await client.close();
-for (const who of ["a stranger", "a stranger's agent", "signed out"]) {
-  const t = table[who] as { rest: number; whole: number; page: unknown };
-  assert.ok([404, 401].includes(t.rest) && [404, 401].includes(t.whole), `${who} on REST`);
-  assert.notEqual(t.page, 200, `${who} on the page`);
-}
+assert.deepEqual(wrong, [], "who reads it");
 console.log("walk: ok");
