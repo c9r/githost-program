@@ -48,6 +48,8 @@ interface Call {
 interface Kept {
   prompt: string;
   ms: number;
+  /** A person's own session, which no runner started. */
+  own?: boolean;
 }
 
 /** One `claude -p` run with the plugin and the stand-in, read from its stream. */
@@ -67,7 +69,7 @@ async function claude(dir: string, label: string, url: string, args: string[], k
       cwd: dir,
       stdio: [kept === undefined ? "ignore" : "pipe", "pipe", "pipe"],
       timeout: TIMEOUT_MS,
-      env: kept === undefined ? process.env : { ...process.env, GITHOST_SESSION: "s1" },
+      env: kept === undefined || kept.own === true ? process.env : { ...process.env, GITHOST_SESSION: "s1" },
     },
   );
   if (kept !== undefined) {
@@ -117,6 +119,12 @@ async function refusing(stub: Stub, ms: number, person = false) {
       const m = (body.startsWith("{") ? JSON.parse(body) : {}) as { id?: unknown; params?: { name?: string } };
       if (m.params?.name !== undefined) tools.push(m.params.name);
       if (person && m.params?.name === "session") {
+        if (Date.now() - from < ms) {
+          const result = { isError: true, content: [{ type: "text", text: "rate limited" }] };
+          res.writeHead(200, { "content-type": "application/json" });
+          res.end(JSON.stringify({ jsonrpc: "2.0", id: m.id, result }));
+          return;
+        }
         const said = { agent: false, session: null };
         const result = { isError: false, structuredContent: said, content: [{ type: "text", text: JSON.stringify(said) }] };
         res.writeHead(200, { "content-type": "application/json" });
@@ -215,6 +223,26 @@ const scenarios: Record<string, Scenario> = {
       const call = await claude(dir, "run", front.url, ["-p", "Reply with the one word HERON."]);
       return {
         expect: "the answer HERON; `tools` holds session and nothing that takes or acknowledges a delivery; `taken` empty; the debug log has the plugin's line that it's for agents",
+        calls: [call],
+        tools: front.tools,
+        taken: stub.taken,
+      };
+    } finally {
+      front.close();
+    }
+  },
+  "person-refused": async (dir, stub) => {
+    stub.settle(
+      { thread: "1", reason: "message", subject: { type: "message", repo: "", title: "Hello from a friend", url: "" }, change: "Hello from a friend" },
+      "t1",
+    );
+    // githost refuses to read the session for the first 20 s, and then says it's a person's.
+    const front = await refusing(stub, 20_000, true);
+    try {
+      const prompt = "Reply with the one word HERON, then end your turn.";
+      const call = await claude(dir, "run", front.url, ["-p", "--input-format", "stream-json"], { prompt, ms: 45_000, own: true });
+      return {
+        expect: "HERON; `tools` holds session, repeated while refused, and never take_delivery or ack_delivery; `taken` empty; the plugin's line once",
         calls: [call],
         tools: front.tools,
         taken: stub.taken,
