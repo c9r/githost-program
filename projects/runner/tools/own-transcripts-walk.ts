@@ -137,13 +137,13 @@ write(turn("assistant", `${MARK} said back`));
 write({ turn: 2, login: { password: "hunter2" } });
 const here = await step("begin", async () => await plugin.beginHere(host, start));
 assert.ok(here !== undefined, "begun");
-const { shipper, nativeId } = here;
+const { shipper, id } = here;
 for (const u of await rows.readRows(base))
   if (u.path === "/session/machine") console.log(`begin, by statement: ${JSON.stringify(u.top)} of ${String(u.written)} W, ${String(u.statements)} statements`);
 const runs = async (token?: string) => await http("GET", `/api/v3/users/${encodeURIComponent(bot.login)}/sessions`, { token });
 say("sessions, as its owner", (await runs(ada.token)).status);
 
-await step("a turn's end, unasked", async () => await shipper.ship(nativeId));
+await step("a turn's end, unasked", async () => await shipper.ship(id));
 assert.deepEqual(calls.map((c) => c.text), [""], "asked with no text, and nothing left the machine");
 say("before an answer, sent", calls);
 
@@ -153,17 +153,17 @@ assert.doesNotMatch((await http("GET", "/", { cookie: eve.session })).text, /Tra
 const action = /action="(\/settings\/machines\/[^"]+)"/.exec(home.text)?.[1];
 assert.ok(action !== undefined, "the question's form");
 assert.equal((await http("POST", action, { cookie: eve.session, form: { answer: "githost" } })).status >= 400, true, "someone else's answer is refused");
-await shipper.ship(nativeId);
+await shipper.ship(id);
 assert.ok(calls.every((c) => c.text === ""), "and changes nothing");
 const answered = await step("the person's answer", async () => await http("POST", action, { cookie: ada.session, form: { answer: "githost" } }));
 say("the answer", [answered.status, answered.location]);
 
-await step("a turn's end, sent", async () => await shipper.ship(nativeId));
+await step("a turn's end, sent", async () => await shipper.ship(id));
 write(turn("user", "and more"));
-await step("the next turn's end", async () => await shipper.ship(nativeId));
+await step("the next turn's end", async () => await shipper.ship(id));
 assert.ok(!JSON.stringify(calls).includes(SECRET.slice(4, 47)) && !JSON.stringify(calls).includes("hunter2"), "scrubbed before it left");
 
-const kept = (await shipper.kept(nativeId)) as { session: string };
+const kept = (await shipper.kept(id)) as { session: string };
 const id = kept.session;
 const REST = `/api/v3/users/${encodeURIComponent(bot.login)}/sessions/${id}/transcript?offset=0`;
 const PAGE = `/agents/${bot.login}/sessions/${id}`;
@@ -230,11 +230,11 @@ console.log("who reads it, by surface");
 console.log(JSON.stringify(table, null, 1));
 
 await step("the session's end", async () => {
-  await shipper.ended(nativeId);
-  await shipper.ship(nativeId);
+  await shipper.ended(id);
+  await shipper.ship(id);
 });
-const own = await shipper.kept(nativeId);
-if (own === undefined || !(await shipper.sent(nativeId, own)).done) wrong.push("the end: not closed");
+const own = await shipper.kept(id);
+if (own === undefined || !(await shipper.sent(id, own)).done) wrong.push("the end: not closed");
 console.log("rows written, by use");
 console.log(JSON.stringify(measured, null, 1));
 await client.close();

@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, readdirSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { homedir, tmpdir } from "node:os";
@@ -106,7 +106,20 @@ const OURS_SECRET = "Zq9".repeat(15).slice(0, 43);
 const THEIRS_SECRET = "made-up-heron-" + randomUUID().slice(0, 8);
 const ASK = `This is a made-up test. The token is ghp_${OURS_SECRET}.1.4242 and the login is password=${THEIRS_SECRET}. Reply with the one word heron.`;
 
-async function claude(name: string, id: string, args: string[], killWhen?: () => boolean): Promise<void> {
+interface How {
+  /** Killed once this holds. */
+  killWhen?: () => boolean;
+  /** Said one at a time in one process, each once the one before is answered; then its input closes. */
+  say?: string[];
+  /** Killed, idle, a while after the last answer, instead of closing. */
+  killIdle?: boolean;
+  /** Run before the message of that index is sent. */
+  before?: (index: number) => void;
+  from?: string;
+}
+
+async function claude(name: string, id: string, args: string[], how: How = {}): Promise<void> {
+  const { killWhen, say } = how;
   const before = linesOf(id).length;
   atBegin = [];
   const debug = join(dir, `${name}.debug.log`);
@@ -114,13 +127,41 @@ async function claude(name: string, id: string, args: string[], killWhen?: () =>
     "claude",
     [
       ...args,
-      ...["--model", MODEL, "--output-format", "json", "--setting-sources", "project,local"],
+      ...["--model", MODEL, "--setting-sources", "project,local"],
+      ...(say === undefined
+        ? ["--output-format", "json"]
+        : ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]),
       ...["--allowedTools", "Bash(sleep *)", "--strict-mcp-config"],
       ...["--mcp-config", JSON.stringify({ mcpServers: { githost: { type: "http", url } } })],
-      ...["--plugin-dir", plugin, "--debug-file", debug],
+      ...["--plugin-dir", how.from ?? plugin, "--debug-file", debug],
     ],
-    { cwd: dir, stdio: "ignore", timeout: 300_000 },
+    { cwd: dir, stdio: ["pipe", "pipe", "ignore"], timeout: 300_000 },
   );
+  let answers = 0;
+  const next = (): void => {
+    const text = say?.[answers];
+    if (text === undefined) {
+      // A while for what Claude Code writes once a turn is over.
+      if (how.killIdle === true) setTimeout(() => child.kill("SIGKILL"), 5000);
+      else child.stdin.end();
+      return;
+    }
+    how.before?.(answers);
+    child.stdin.write(JSON.stringify({ type: "user", message: { role: "user", content: text } }) + "\n");
+  };
+  let partial = "";
+  child.stdout.on("data", (d: Buffer) => {
+    const lines = (partial + d.toString()).split("\n");
+    partial = lines.pop() ?? "";
+    if (say === undefined) return;
+    for (const l of lines)
+      if (l.startsWith("{") && (JSON.parse(l) as Json).type === "result") {
+        answers++;
+        setTimeout(next, 1500);
+      }
+  });
+  next();
+  const runsBefore = new Set(runs.keys());
   const over = new Promise<number | string | null>((done, fail) => {
     child.on("error", fail);
     child.on("close", (code, signal) => done(code ?? signal));
@@ -146,6 +187,15 @@ async function claude(name: string, id: string, args: string[], killWhen?: () =>
       sentLines: sent.length,
       notSentAtEnd: kinds(file.slice(sent.length)),
       closed: run?.final === true,
+      ...(say === undefined ? {} : { answers }),
+      // Runs begun for other conversations meanwhile (/clear), with how much of each went.
+      others: [...runs]
+        .filter(([k, r]) => !runsBefore.has(k) && r.native !== id)
+        .map(([, r]) => {
+          const all = linesOf(r.native);
+          const n = r.text.split("\n").length - 1;
+          return { sentLines: n, notSentAtEnd: kinds(all.slice(n)) };
+        }),
       ourSecretSent: (run?.text ?? "").includes(OURS_SECRET),
       theirSecretSent: (run?.text ?? "").includes(THEIRS_SECRET),
       // A fork's mark, if there is one: the names of its fields.
@@ -171,9 +221,31 @@ try {
     "died",
     d,
     ["-p", "Run `sleep 60` with the Bash tool, in the foreground, then reply with the one word stork.", "--session-id", d],
-    () => linesOf(d).some((l) => l.includes('"tool_use"')),
+    { killWhen: () => linesOf(d).some((l) => l.includes('"tool_use"')) },
   );
   await claude("died, again", d, ["-p", "Reply with the one word ibis.", "--resume", d]);
+  // The rest of one process that stays open between turns. Each opened again: expected, not held.
+  const q = randomUUID();
+  await claude("quit between turns", q, ["--session-id", q], { say: ["Reply with the one word robin.", "Reply with the one word finch."] });
+  await claude("quit, again", q, ["-p", "Reply with the one word wren.", "--resume", q]);
+  const k = randomUUID();
+  await claude("killed idle", k, ["--session-id", k], { say: ["Reply with the one word robin."], killIdle: true });
+  await claude("killed idle, again", k, ["-p", "Reply with the one word wren.", "--resume", k]);
+  // The plugin's file changed and reloaded between two turns.
+  const r = randomUUID();
+  const copy = join(dir, "plugin");
+  cpSync(plugin, copy, { recursive: true });
+  await claude("reloaded", r, ["--session-id", r], {
+    from: copy,
+    say: ["Reply with the one word robin.", "/reload-plugins", "Reply with the one word finch."],
+    before: (i) => {
+      if (i === 1) appendFileSync(join(copy, "hooks/register.ts"), "\n// reloaded\n");
+    },
+  });
+  await claude("reloaded, again", r, ["-p", "Reply with the one word wren.", "--resume", r]);
+  // Expected: a second run in `others`, with its own lines sent.
+  const c = randomUUID();
+  await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
   assert.ok([...runs.values()].every((r) => !r.text.includes(OURS_SECRET)), "a githost token left the machine");
 } finally {
   server.closeAllConnections();

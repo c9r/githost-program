@@ -174,6 +174,12 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
   opened again that conversation is held. Records now stay as long as the file does, since a conversation with none is
   held. A session whose person opened another conversation in it doesn't vouch for the one it began on.
 
+- **A record is one agent's** (2026-12-18, found by runner-lead reading the code). Opened again as another agent, a
+  conversation carried on the first one's record, so all of it would have gone to the second's chain. The record's key
+  is now the conversation and whose run it is: the second starts with none, so it's held, and the first's stays its own.
+- **The plugin follows `/clear`, `/resume` and `/branch`** at the new conversation's first prompt, since Claude Code
+  raises no session.start for it. A begin that couldn't reach githost is tried again at each turn's end.
+
 ## Gaps, said as gaps
 
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
@@ -210,7 +216,7 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 ## Log
 
 - 2026-12-18: the store race closed on `runner/own-transcripts-plugin`, its test failing when the record is read once
-  instead of fresh; 105 plugin tests, types and lint pass. `tools/transcript-real.ts` is the run a real Claude Code
+  instead of fresh; 119 plugin tests (the goal's check merged in), types and lint pass. `tools/transcript-real.ts` is the run a real Claude Code
   has to do; tried only against a made-up `claude` so far.
 - 2026-12-18: `inbox-domain.test.ts` fails one test now and then on a heavily loaded machine. Main's own code does too
   (its week-old one); 12 runs on GitHub's machine, half on main, failed none.
