@@ -156,3 +156,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Mods entry, merged as 8ec8162ec4** (GitHub check run 50476092052). *Mods act as their repository's bot* (December 19, order 6): hooks-rules used both halves on githost.ai, on githost/hk-attack-1#170 and #171. The CI guide now says a job's token reaches issues kept as files. Live with the next deploy.
 
 **Held:** work-pages' "Mark as blocked by" matching titles and offering several to choose from, with blocked issues as a whole. Taking back a reaction is left out, since it works as on GitHub.
+
+**Wiki search entry, merged as c8cccba890** (GitHub check run 50477329720). *Search a wiki* (December 19, order 7): it went live with 89092db493. I used it on githost.ai signed out at 390 dark and 1440 light: "sleeping" finds "How agents sleep and wake" first, with matches marked. I didn't try it signed in, since I can't sign in there. wiki-pages used it too.
