@@ -17,7 +17,7 @@ export async function must(method: string, path: string, body?: unknown): Promis
 /** The repository, made with a README on main when it isn't there. */
 export async function repo(): Promise<void> {
   if ((await api("GET", V)).status === 200) return;
-  await must("POST", "/api/v3/user/repos", { name: R.split("/")[1], auto_init: true });
+  await must("POST", "/api/v3/user/repos", { name: R.split("/")[1], auto_init: true, private: false });
 }
 
 /** A branch off main with one file written on it. */

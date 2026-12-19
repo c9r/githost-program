@@ -8,22 +8,22 @@ The comparison listed only the first 40 changes of these branches, so read the r
 
 What's past the 40th change on those branches was read too. All of it is in `platform/train-1`, on main, or part of work answered here: codespaces, "{person} via {program}", deployments, an agent's goal, and the removal of decisions.
 
-Answers checked against githost main `153455fa84` (2026-12-18) by reading code; nothing was run. Where only tests, formatting or re-pointed parity rows changed, the answer is that of the work they belong to.
+Answers checked against githost main `153455fa84` (2026-12-18) by reading code; nothing was run. The wiki and the agents list were checked against `294efaa9f9`, where they have landed. Where only tests, formatting or re-pointed parity rows changed, the answer is that of the work they belong to.
 
 ## apps/web (12)
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 18 | `8c4173debc` | wiki: edit a page and start one in the browser | 278 of 323 | `proposal/wiki-pages/2` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 18 | `8c4173debc` | wiki: edit a page and start one in the browser | 278 of 323 | `proposal/wiki-pages/2` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `e7f0cebcfb` | plugin: every delivered line says when it happened; what waited while nothing listened comes last, as missed | 103 of 123 | `platform/delivery-dates-1` | **to land**: delivery. Every delivered line says when it happened |
 | Dec 17 | `0f478901f2` | web: the review form requests a review through requested_reviewers | 82 of 91 | `platform/decisions-out` and 1 more | **on main**: as 70648b66e1: the review form asks someone else through GitHub's review requests |
 | Dec 17 | `6cf7d8db69` | web: Standing's leftovers named by what each is | 74 of 1577 | `proposal/status-prose/2` | **on main**: as 153455fa84; Standing's leftovers are in apps/web/src/lib/spend, lib/statuses and their components |
 | Dec 17 | `def55cbaef` | rest: a commit's author and committer are GitHub's simple user, with the account's id | 23 of 45 | `platform/agent-containers-1` and 19 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `197d752cf0` | web: the reach line reads an agent mentioned by its full login (@owner/name); api: that mention, and its team's, reach a running agent and wake an asleep one | 38 of 55 | `platform/delivery-assign-1` and 2 more | **to land**: platform-head. In `platform/train-1` |
-| Dec 17 | `869dd7c095` | wiki: editing's pages shot and gated; formatting | 59 of 66 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `f645013ecb` | wiki: an overlapping save reopens the editor on plat-wiki's draft; the suite checks merge and overlap | 22 of 22 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `869dd7c095` | wiki: editing's pages shot and gated; formatting | 59 of 66 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `f645013ecb` | wiki: an overlapping save reopens the editor on plat-wiki's draft; the suite checks merge and overlap | 22 of 22 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `5a35142ad9` | Deployments: the repository's page, a deployment's newest status on its row, auto_inactive as GitHub does | 186 of 242 | `platform/parity-7` and 2 more | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
-| Dec 17 | `b0022b054b` | wiki: edit a page and start one in the browser (w7, w8), through plat-wiki's save | 196 of 235 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `b0022b054b` | wiki: edit a page and start one in the browser (w7, w8), through plat-wiki's save | 196 of 235 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `7cafd33d73` | Parity: a token's name is required, at most 100 and without "/" (A-82, different); citations re-pointed; the stream's mock note through a program | 23 of 28 | `platform/parity-10` and 2 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
 | Dec 16 | `475e97fa05` | Draft: what the viewer may see spent on a repository's issues (program #389; not wired, per-agent asks to be replaced by the bulk check) | 39 of 103 | `proposal/prod-budget/21` | **not wanted**: an unwired draft; an issue's sidebar shows what was spent on it (apps/web/src/components/spend/IssueSpent.astro) |
 
@@ -31,7 +31,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 18 | `783d9d8589` | Repositories have wikis: <name>.wiki, pages saved by name, merged three ways | 1523 of 1921 | `proposal/wiki-pages/1` and 2 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 18 | `783d9d8589` | Repositories have wikis: <name>.wiki, pages saved by name, merged three ways | 1523 of 1921 | `proposal/wiki-pages/1` and 2 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 18 | `4696e6a41b` | projects: views saved whole through the API, and MCP tools for Projects, items and views | 1111 of 1494 | `project-views-api` | **to land**: projects-api. Project views saved whole, and MCP tools for Projects |
 | Dec 18 | `0ba3565325` | repo tests name the caller's teams; the parity record points at the moved lines | 70 of 92 | `platform/api-green-5` and 1 more | **to land**: api-green. Goes with its branch |
 | Dec 17 | `e6dd447f56` | WIP access-1 tests: the world's agents as their making leaves them; exceptions, lower roles and whom a copied row counts as | 52 of 79 | `platform/access-1` | **to land**: access-set. One set of repository roles per agent; lands once nobody's access is shown to change |
@@ -66,7 +66,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `3d76c4b4e7` | Edits of one issue file run one after another, so gh issue edit's label and assignee both land | 19 of 27 | `platform/issue-edit-race` | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `7ca5643f45` | graphql: labels(query:, orderBy: CREATED_AT\|NAME either way) for gh label list; Repo GET /labels?sort=created&direction= | 110 of 152 | `gh-lists-and-releases` and 12 more | **to land**: graphql-gh. `gh`'s lists, releases, searches and `pr status` over GraphQL |
 | Dec 17 | `dbb9b48f97` | record.test: the devcontainer read's rows, 4 at its worst layout (the ref, and each engine call's grant reads the live packs) | 5 of 5 | `agent-container-stand-in` and 12 more | **to land**: codespaces. An agent's start reads its repository's devcontainer.json (`devcontainer-on-start`) |
-| Dec 17 | `e67bd1955d` | repo tests: the directory schema imports the wikis migration as 0014 | 1 of 1 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `e67bd1955d` | repo tests: the directory schema imports the wikis migration as 0014 | 1 of 1 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `db8b69e123` | WIP access-1: give stamps path, lowering and removal cascade, path on use, cascade message; typechecks | 36 of 46 | `platform/access-1` | **to land**: access-set. One set of repository roles per agent; lands once nobody's access is shown to change |
 | Dec 17 | `68b1a60c31` | archived-reviews (wip): repo/facts carries archived into the Tenant's directory; Repo POST /facts/archived for the backfill | 36 of 48 | `platform/agent-life-3` and 8 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `dcf84f6cb2` | search: user: and org: narrow issue search to an owner's repositories (gh search --owner) | 23 of 28 | `gh-lists-and-releases` and 12 more | **to land**: graphql-gh. `gh`'s lists, releases, searches and `pr status` over GraphQL |
@@ -80,16 +80,16 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `ea82e6cf06` | fmt: the cherry-picked test and the re-pointed parity rows | 1 of 1 | `platform/agent-containers-1` and 12 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `c11046c199` | replication: carry the old outbox's unsent items into the new stream | 28 of 38 | `platform/events-2` | **to land**: events-log. In `one-event-log`: one log and one outbox for events |
 | Dec 17 | `f0a14162c5` | WIP: decisions removal, api/graphql/repo src, forks' partial web and repo-test edits | 118 of 147 | `platform/decisions-out` | **to land**: decisions-out. Decisions leave the API and database; review requests, assignment and mentions carry the asks |
-| Dec 17 | `4948ea5eda` | wip: account/run and account/spend facts; session/listed down to placement; listing rows by id | 60 of 90 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `b97c703f35` | wip: listing row in the owner's Tenant | 433 of 630 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
+| Dec 17 | `4948ea5eda` | wip: account/run and account/spend facts; session/listed down to placement; listing rows by id | 60 of 90 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `b97c703f35` | wip: listing row in the owner's Tenant | 433 of 630 | `platform/agents-routes-2` | **on main** as this commit |
 | Dec 17 | `62f6b5ad0d` | wake: say what woke it, each author's newest waiting item as a trigger (GitHub's run trigger terms) | 103 of 158 | `platform/delivery-1b` | **to land**: delivery. A wake says what woke it |
 | Dec 17 | `62c23e8957` | pulls: code owners on the pull request, and asked to review once per head | 103 of 165 | `platform/agent-containers-1` and 13 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `1d36b05f8a` | queue: a rerun keeps the later time it ran with; pack_work marks arm their message exactly | 48 of 57 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
 | Dec 17 | `364a19d97f` | WIP: remove the decisions mechanism (in progress) | 112 of 137 | `platform/decisions-out` | **to land**: decisions-out. Decisions leave the API and database; review requests, assignment and mentions carry the asks |
 | Dec 17 | `9890d97cdf` | packs: a scan that couldn't clear the marks made while it ran is followed a minute on (WIP, untested) | 4 of 33 | `proposal/pack-upkeep/4` | **on main**: 0990915469 |
 | Dec 17 | `81a7971a11` | inbox: a listen writes nothing; the wake judged by what can change it; unacked through a partial index | 155 of 172 | `platform/delivery-1` and 2 more | **to land**: delivery. An idle agent listening for messages writes nothing |
-| Dec 17 | `35a8c2581b` | wiki: has_wiki off hides a wiki as on GitHub: the sync carries it, can() answers not found, make refuses, and turning it off tells the wiki before the answer | 35 of 43 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
-| Dec 17 | `264bdb5cbe` | wiki: wiki_pages lists a wiki's pages by name; the rows round saves, merges, lists and fetches a wiki; wiki/sync coalesces; no data migration | 88 of 112 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `35a8c2581b` | wiki: has_wiki off hides a wiki as on GitHub: the sync carries it, can() answers not found, make refuses, and turning it off tells the wiki before the answer | 35 of 43 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
+| Dec 17 | `264bdb5cbe` | wiki: wiki_pages lists a wiki's pages by name; the rows round saves, merges, lists and fetches a wiki; wiki/sync coalesces; no data migration | 88 of 112 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `a2b77d57d6` | queue tests: the rows meter wraps exec with a typed Proxy, no double cast | 10 of 18 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
 | Dec 17 | `cccae22d9a` | repo: the log is the one outbox; streams coalesce per destination; a 90-day window to R2 | 927 of 1171 | `platform/events-2` | **to land**: events-log. In `one-event-log`: one log and one outbox for events |
 | Dec 17 | `389f0a445d` | Rows ceilings: a request's floor includes the alarm move; a job take that leases | 9 of 9 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
@@ -100,10 +100,10 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `e642242c4a` | One notification reasons table: github-shapes' REASONS, read by Ready for you, the wake judge, settling, priority, the heir and notify's tells | 95 of 100 | `platform/events-1` and 1 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `09c2af6521` | queue: coalesce by (type, payload), claim in memory, arm from what's known | 621 of 781 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
 | Dec 17 | `7368ac8726` | floor: the schema checked once per wake, and no schema for an object nobody made | 352 of 447 | `platform/floor-schema` and 1 more | **to land**: platform-head. In `platform/train-1` |
-| Dec 17 | `4ce6829c40` | wiki: a save merges three ways with the edit that landed since its base (merge3); overlaps answer a draft | 111 of 142 | `platform/wiki-1` and 2 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `4ce6829c40` | wiki: a save merges three ways with the edit that landed since its base (merge3); overlaps answer a draft | 111 of 142 | `platform/wiki-1` and 2 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `c3e43a0536` | Restore takes an export that names a removed aspect's migrations | 91 of 151 | `proposal/port-backup-auth/removed-aspects` | **on main**, another way: a removed aspect keeps its migrations, ending in one that drops its tables, so restore knows an older export's versions (apps/repo/src/retired-migrations.ts) |
 | Dec 17 | `e044b09dea` | inbox: a local host's settle waits as a factor of production's; tests/api at a tenth | 28 of 30 | `platform/agent-life-3` and 13 more | **to land**: platform-head. In `platform/train-1` |
-| Dec 17 | `121918f2dc` | wiki: pages by name — wiki-links.ts (githost/wiki's rules), GET /wiki/pages, a save's page found by its name | 250 of 293 | `platform/wiki-1` and 3 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `121918f2dc` | wiki: pages by name — wiki-links.ts (githost/wiki's rules), GET /wiki/pages, a save's page found by its name | 250 of 293 | `platform/wiki-1` and 3 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `f852acd41a` | seenBy: a status naming an issue only where the credential reads its issues (rev-auth's must) | 24 of 35 | `proposal/plat-userstatus/1` | **to land**: platform. GitHub's user status, `User.status` and `changeUserStatus` (branches.md 11) |
 | Dec 17 | `5095cd07e2` | tenant-domain: the assuming-in-words migration test picks 0006 by version, not as the newest | 4 of 4 | `proposal/plat-userstatus/1` | **to land**: platform. GitHub's user status, `User.status` and `changeUserStatus` (branches.md 11) |
 | Dec 17 | `265e8ffdb8` | Projects: the sweep stands on a refused change, and a restore doesn't bring a swept role back; said where it's done | 3 of 3 | `proposal/plat-walkfix/7` | **to land**: projects-api. In `gone-agent-roles`: a retired or revoked agent leaves a Project's collaborators |
@@ -113,15 +113,15 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `cc7293e570` | Assigning starts an agent only on a credential that could start it by hand | 57 of 92 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `68c1bcb525` | User status: GitHub's scope, one judgment with the lists (githost#118, #105) | 259 of 319 | `proposal/plat-userstatus/1` | **to land**: platform. GitHub's user status, `User.status` and `changeUserStatus` (branches.md 11) |
 | Dec 17 | `7c54fdc368` | codespaces: a start reads its goal repository's devcontainer.json | 295 of 428 | `agent-container-stand-in` and 13 more | **to land**: codespaces. An agent's start reads its repository's devcontainer.json (`devcontainer-on-start`) |
-| Dec 17 | `1a69ed1726` | wiki: the port's interface in wiki.ts, so repo.ts doesn't reach wiki-port's imports; parity rows re-pointed | 40 of 74 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `1a69ed1726` | wiki: the port's interface in wiki.ts, so repo.ts doesn't reach wiki-port's imports; parity rows re-pointed | 40 of 74 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `b6f288284d` | Deployments: GitHub's deployments, deployment statuses and environments | 1199 of 1826 | `proposal/plat-deployments/1` and 1 more | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
-| Dec 17 | `75806c0e4b` | wiki: a parent narrowed or deleted tells its wiki before it answers; archived travels; a legacy x.wiki is 'taken' | 110 of 164 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `75806c0e4b` | wiki: a parent narrowed or deleted tells its wiki before it answers; archived travels; a legacy x.wiki is 'taken' | 110 of 164 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `ff18f82500` | A status is GitHub's user status: User.status and changeUserStatus (githost#118) | 509 of 679 | `proposal/plat-userstatus/1` | **to land**: platform. GitHub's user status, `User.status` and `changeUserStatus` (branches.md 11) |
 | Dec 17 | `be3b6286a7` | performed_via_github_app: minted id and node_id, empty permissions and events (githost#112) | 100 of 124 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
-| Dec 17 | `6c34854e18` | wiki: a repository's wiki is the repository <name>.wiki, decided as for its parent, made on its first page | 518 of 743 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `6c34854e18` | wiki: a repository's wiki is the repository <name>.wiki, decided as for its parent, made on its first page | 518 of 743 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `6491302cd3` | merge: a refused merge's message says what blocks it | 17 of 18 | `platform/agent-containers-1` and 21 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `46448de641` | The record says when a person acted through a program: "{person} via agent-programs" (githost#112, landing 2) | 120 of 153 | `platform/parity-10` and 1 more | **to land**: parity-land. "{person} via {program}": `performed_via_github_app` and `GET /apps/{slug}` |
-| Dec 17 | `b9b1e6fef2` | wiki: the aspect's types and client, the contract the fronts build on | 69 of 92 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `b9b1e6fef2` | wiki: the aspect's types and client, the contract the fronts build on | 69 of 92 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `13fc6dd1d8` | A stalled agent is noticed: what's sent to it untaken five minutes while its session runs tells whoever made it | 365 of 526 | `proposal/plat-watch/1` and 1 more | **to land**: agent-life. Building it into how sessions change state, working from `proposal/plat-watch/2` |
 | Dec 16 | `a1714af283` | Decisions that bear on a repository show on its issues | 889 of 1273 | `proposal/prod-status/9` | **not wanted**: it listed decisions on the issues they bear on; decision files are gone, and the issue's conversation carries them (removals.md) |
 | Dec 16 | `e7ef6e3225` | acceptance grants reach an agent's lists; a merge is one PullRequestEvent closed | 26 of 71 | `ended/githost/port-backup-auth/20261216T174955Z` and 1 more | **on main**: a merge is one `PullRequestEvent` (packages/rest/src/events.ts); the grants half is on main too (branches.md 34) |
@@ -155,13 +155,13 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `d6920d9541` | rows-actions: each object's rows per action, and its costliest statement with ROWS_DETAIL=1 | 16 of 18 | `platform/projects-2` and 1 more | **to land**: projects-api. In `project-views-api` |
 | Dec 17 | `0097cb8bf7` | Rows gate: list the known growth it skips, every run | 65 of 72 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
 | Dec 17 | `614f08482e` | Rows gate: findings as data; first uses held; engine routes write their size | 233 of 276 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
-| Dec 17 | `ef25ca69b8` | rows: the wiki's three routes and packs/swap, measured on a GitHub machine, with why each grows | 13 of 16 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `ef25ca69b8` | rows: the wiki's three routes and packs/swap, measured on a GitHub machine, with why each grows | 13 of 16 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `a8abf8b0e3` | api: assigning an issue to an agent with no session starts it as the assigner; a stopped one stays stopped and the assigner is told (#8) | 28 of 42 | `platform/delivery-assign-1` | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
 | Dec 17 | `6d11f3e4af` | api: a direct message reaches a running agent's session within 10 s and wakes an asleep one, beside the mentions (MECHANISMS §6) | 11 of 16 | `platform/agent-containers-1` and 18 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `adfc70cf2d` | rows: a deploy in the round (a deployment, its status, a page of them) | 15 of 29 | `platform/parity-7` | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
 | Dec 17 | `e89d96e678` | rows: an idle listen's hold leaves out a repository's pack upkeep, which no listen reaches | 7 of 7 | `platform/delivery-1` and 1 more | **to land**: delivery. An idle agent listening for messages writes nothing |
-| Dec 17 | `9f2338cc7b` | parity: re-point the rows the wiki's has_wiki change moved under; can.ts's outsideOf and repo-ops' name check split across lines | 32 of 92 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
-| Dec 17 | `6cb81cb611` | wiki: the overlap check reads the editor's Markdown, with the other save's line kept | 2 of 2 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `9f2338cc7b` | parity: re-point the rows the wiki's has_wiki change moved under; can.ts's outsideOf and repo-ops' name check split across lines | 32 of 92 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
+| Dec 17 | `6cb81cb611` | wiki: the overlap check reads the editor's Markdown, with the other save's line kept | 2 of 2 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `b9c19fe2e8` | tests/api ci: the job's log says whether it ran isolated, rather than that it didn't | 11 of 11 | `platform/agent-containers-1` and 18 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `d41c306fff` | rows: the idle listen's hold counts what the listener's calls reach, not other objects' alarms beside them | 9 of 9 | `platform/delivery-1` and 2 more | **to land**: delivery. An idle agent listening for messages writes nothing |
 | Dec 17 | `d84f98695c` | api: the team walk's asleep agent runs on its organization's runner | 2 of 2 | `platform/agent-containers-1` and 18 more | **to land**: platform-head. In `platform/train-1` |
@@ -188,12 +188,12 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `0ff2f11354` | Codespaces REST: agents' machines, their state recorded on transitions | 1878 of 2457 | `codespaces-rest` | **to land**: codespaces. GitHub's Codespaces API over agents' machines |
 | Dec 17 | `f8270bfe48` | Agents run on the model and effort their starter chooses | 534 of 695 | `feat/unknown-model` and 2 more | **to land**: model-choice (runner). Whoever starts an agent chooses its model and effort |
 | Dec 17 | `bdd71dcb5a` | goal: an agent's one goal, kept on the agent: set, claimed, called, with its history (in progress) | 739 of 1017 | `platform/agent-life-3` | **to land**: agent-life. In `agent-goal`: an agent's one goal, kept with its history |
-| Dec 17 | `a1303394be` | A stopped agent tells its home why again when its owner asks | 15 of 23 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `344f4f62b1` | auth: the owner asks agents that never told their listing row to tell it (agents/retell) | 101 of 169 | `agents-retell` and 2 more | **to land**: agents-routes. Agents idle since before the new list tell it their last run and spend |
-| Dec 17 | `8873abea21` | wip: keep the Account columns this landing | 2 of 2 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `4811685834` | wip: auth, api and repo tests for the listing in the Tenant; fmt, lint | 91 of 161 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `2ccff7128f` | wip: auth test fake answers listing rows | 6 of 8 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `57d25541ad` | wip: auth reads each agent's state from its home Tenant; Account listing columns dropped; REST reads the Tenant listing | 144 of 211 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
+| Dec 17 | `a1303394be` | A stopped agent tells its home why again when its owner asks | 15 of 23 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `344f4f62b1` | auth: the owner asks agents that never told their listing row to tell it (agents/retell) | 101 of 169 | `agents-retell` and 2 more | **on main** as this commit: agents idle since before the new list tell it their last run and spend |
+| Dec 17 | `8873abea21` | wip: keep the Account columns this landing | 2 of 2 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `4811685834` | wip: auth, api and repo tests for the listing in the Tenant; fmt, lint | 91 of 161 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `2ccff7128f` | wip: auth test fake answers listing rows | 6 of 8 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `57d25541ad` | wip: auth reads each agent's state from its home Tenant; Account listing columns dropped; REST reads the Tenant listing | 144 of 211 | `platform/agents-routes-2` | **on main** as this commit |
 | Dec 17 | `8ceda48b43` | floor: the schema test's types without a cast, and fmt | 19 of 26 | `platform/floor-schema` and 1 more | **to land**: platform-head. In `platform/train-1` |
 | Dec 17 | `d1a4cd1ec2` | Notifications: a failure says its cause plainly and offers its one act | 43 of 155 | `proposal/inbox/2` | **on main**, in a later form: the words and the act for each cause (apps/auth/src/session/ending.ts) and Show all on a long note (apps/web/src/components/NoticeRow.astro) |
 | Dec 17 | `a96a1c30a7` | auth: tellAbout's fold as main has it | 3 of 5 | `platform/delivery-assign-1` and 1 more | **to land**: delivery. Assigning an issue to an agent that isn't running starts it |
@@ -228,9 +228,9 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
 | Dec 17 | `7d9df31c30` | Gate: the rows suite runs the gate's own unit tests | 4 of 6 | `proposal/row-meter/6` | **to land**: row-meter. With `proposal/row-meter/2`: a ceiling on the rows each route and message may touch |
-| Dec 17 | `fc6a5e2707` | demo: the wiki's story starts from an empty index (rm -f after the orphan checkout) | 1 of 1 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `3457810386` | wiki: the web suite starts atlas's wiki through save_wiki_page, as an agent does; only the read views shot until editing lands; formatting | 51 of 72 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `51ea86f6b9` | demo: atlas has a wiki of several pages, a sidebar and a footer, written by people and agents; the wiki's pages are shot and gated | 67 of 81 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `fc6a5e2707` | demo: the wiki's story starts from an empty index (rm -f after the orphan checkout) | 1 of 1 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `3457810386` | wiki: the web suite starts atlas's wiki through save_wiki_page, as an agent does; only the read views shot until editing lands; formatting | 51 of 72 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `51ea86f6b9` | demo: atlas has a wiki of several pages, a sidebar and a footer, written by people and agents; the wiki's pages are shot and gated | 67 of 81 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `00bbe778a4` | deploy-record: lint-clean test and query | 6 of 6 | `proposal/plat-deployments/2` | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
 
 ## apps/gateway (3)
@@ -260,7 +260,7 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 | Dec 17 | `e704f99947` | codespaces: connection.tunnelProperties and the Dev Tunnels management API | 329 of 423 | `platform/codespaces-3` and 3 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
 | Dec 17 | `c1f3bf9e80` | Record each selfhost deploy as a deployment; Home's last deploy reads it | 422 of 532 | `proposal/plat-deployments/2` | **to land**: parity-land. GitHub's deployments, from `feat/deployments-whole-commit-id` (branches.md 7) |
 | Dec 17 | `c8bb1ac112` | codespaces REST: api's route table covers the codespace routes | 35 of 43 | `platform/codespaces-3` and 4 more | **to land**: codespaces. In `codespaces-rest` or `codespace-ssh` |
-| Dec 17 | `fbbb22fb7e` | wiki: api's fake repository carries wikiOf and wikiId; formatting | 3 of 3 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `fbbb22fb7e` | wiki: api's fake repository carries wikiOf and wikiId; formatting | 3 of 3 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 16 | `dc3dd46f6c` | REST: one comment's body as HTML, an issue file's too | 15 of 24 | `platform/agent-containers-1` and 18 more | **to land**: platform-head. In `platform/train-1` |
 
 ## crates/githostd (2)
@@ -274,14 +274,14 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `e122af44a2` | engine merge3: a refusal answers the draft too, and where each passage sits in it | 64 of 64 | `platform/wiki-1` and 3 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
-| Dec 17 | `f7ef08937e` | engine merge3: a missing blob alone is a 404, a bad id a 400; the contract says client ids go through readable | 15 of 15 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `e122af44a2` | engine merge3: a refusal answers the draft too, and where each passage sits in it | 64 of 64 | `platform/wiki-1` and 3 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
+| Dec 17 | `f7ef08937e` | engine merge3: a missing blob alone is a 404, a bad id a 400; the contract says client ids go through readable | 15 of 15 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 
 ## crates/engine (1)
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `0fa91aea9a` | engine: merge3, the wiki's three-way text merge of one page by its blobs' ids | 301 of 329 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `0fa91aea9a` | engine: merge3, the wiki's three-way text merge of one page by its blobs' ids | 301 of 329 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 
 ## packages/lib (3)
 
@@ -326,9 +326,9 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 
 | Day | Commit | Change | Lines new | Branch | Answer |
 |---|---|---|---|---|---|
-| Dec 17 | `1d28cf1bb5` | directory: the wikis migration is 0014; parity-land's agent-ids-int takes 0013 and lands first | 15 of 22 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `1d28cf1bb5` | directory: the wikis migration is 0014; parity-land's agent-ids-int takes 0013 and lands first | 15 of 22 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 | Dec 17 | `3da65d2df5` | Agents' ids fit GraphQL's Int, so gh issue view works with an agent assignee | 98 of 127 | `platform/agent-ids-int` | **to land**: platform-head. In `platform/train-1` |
-| Dec 17 | `df748f12a6` | directory: wikis' claim, rename and move, tested | 29 of 34 | `platform/wiki-1` and 4 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
+| Dec 17 | `df748f12a6` | directory: wikis' claim, rename and move, tested | 29 of 34 | `platform/wiki-1` and 4 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
 
 ## apps/astro-check (1)
 
@@ -342,18 +342,18 @@ Answers checked against githost main `153455fa84` (2026-12-18) by reading code; 
 |---|---|---|---|---|---|
 | Dec 18 | `b7a41bc5bf` | The models and efforts a form suggests, with their plain names, in lib | 31 of 37 | `feat/unknown-model` and 1 more | **to land**: model-choice (runner). Whoever starts an agent chooses its model and effort |
 | Dec 17 | `694a573ca3` | update-branch test: a path scope as the Tenant answers it | 1 of 3 | `platform/update-branch` and 1 more | **to land**: api-green. `PUT /pulls/:n/update-branch` and `gh pr update-branch` |
-| Dec 17 | `5d36a7c24a` | The listing's held row is read without a cast | 1 of 1 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `356c810524` | walk: the wiki over MCP, git and REST (throwaway) | 94 of 159 | `platform/wiki-1-walk` | **not wanted**: part of a throwaway walk; the wiki lands as `repository-wikis` and `proposal/wiki-pages/2` |
-| Dec 17 | `a019d576d4` | wip: Tenant listing test (stream, pages, rows, backfill) | 143 of 262 | `platform/agents-routes-2` | **to land**: agents-routes. In `agents-listing-in-tenant` |
-| Dec 17 | `b35d2abf2b` | wiki: Pages' rows on a phone start at its head's inset; a page not written fills its column | 16 of 16 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `5d36a7c24a` | The listing's held row is read without a cast | 1 of 1 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `356c810524` | walk: the wiki over MCP, git and REST (throwaway) | 94 of 159 | `platform/wiki-1-walk` | **not wanted**: part of a throwaway walk; the wiki itself is on main |
+| Dec 17 | `a019d576d4` | wip: Tenant listing test (stream, pages, rows, backfill) | 143 of 262 | `platform/agents-routes-2` | **on main** as this commit |
+| Dec 17 | `b35d2abf2b` | wiki: Pages' rows on a phone start at its head's inset; a page not written fills its column | 16 of 16 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 17 | `bb556ac8bd` | queue: the coalesced queue's migration carries what waits over, joined by (type, payload) | 95 of 125 | `platform/floor-queue` | **to land**: floor-queue. In `coalesce-actor-queue`: one queued message per kind and payload |
-| Dec 17 | `0de9167bdd` | wiki: keep 0004's data step: githost.ai's repositories were stored with has_wiki off by default, and off now hides the wiki | 5 of 5 | `platform/wiki-1` and 1 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
-| Dec 17 | `9f472f05c9` | wiki: names from the Repo object's wiki-links, one copy of the rules | 9 of 13 | `platform/wiki-1-walk` | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `4ad7c83cac` | wiki: the page index asks the engine's tree by commit, its own param; base64 kept by hand until es2024 has it | 3 of 5 | `platform/wiki-1` and 2 more | **to land**: wiki-platform. In `repository-wikis`, the wiki's server half as one change |
-| Dec 17 | `d435043f06` | wiki: the overlap notice says only what applies | 2 of 2 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `a8b8148873` | wiki: a page deleted while being edited says so; saving starts it again | 5 of 5 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `b13451032d` | wiki: an unsaved answer with no overlap says the page moved again | 1 of 1 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
-| Dec 17 | `bf146adbbb` | wiki: a save names its page (plat-wiki/2), found wherever its file is | 1 of 1 | `platform/wiki-1-walk` and 1 more | **to land**: wiki-pages (design). In `proposal/wiki-pages/2` |
+| Dec 17 | `0de9167bdd` | wiki: keep 0004's data step: githost.ai's repositories were stored with has_wiki off by default, and off now hides the wiki | 5 of 5 | `platform/wiki-1` and 1 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
+| Dec 17 | `9f472f05c9` | wiki: names from the Repo object's wiki-links, one copy of the rules | 9 of 13 | `platform/wiki-1-walk` | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `4ad7c83cac` | wiki: the page index asks the engine's tree by commit, its own param; base64 kept by hand until es2024 has it | 3 of 5 | `platform/wiki-1` and 2 more | **on main** in `b879ab31b9`, the wiki's server half as one change |
+| Dec 17 | `d435043f06` | wiki: the overlap notice says only what applies | 2 of 2 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `a8b8148873` | wiki: a page deleted while being edited says so; saving starts it again | 5 of 5 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `b13451032d` | wiki: an unsaved answer with no overlap says the page moved again | 1 of 1 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
+| Dec 17 | `bf146adbbb` | wiki: a save names its page (plat-wiki/2), found wherever its file is | 1 of 1 | `platform/wiki-1-walk` and 1 more | **on main** in `cfc98763db` (reading) and `1c2b14b419` (editing) |
 | Dec 16 | `c78ba18a41` | Frames: Spent on this in an issue sidebar | 5 of 5 | `ended/githost/prod-budget/20261217T040455Z` | **not wanted**: pictures for a review; the sidebar they showed is on main (components/spend/IssueSpent.astro) |
 | Dec 16 | `8b7450f208` | Frames for githost#55 (throwaway branch) | 7 of 7 | `ended/githost/prod-budget/20261217T040455Z` | **not wanted**: pictures for a review; the sidebar they showed is on main (components/spend/IssueSpent.astro) |
 | Dec 15 | `7085ad8346` | look: back-page's frames for the shared turn (this branch only) | 81 of 89 | `ended/githost/back-word/20261216T175008Z` and 1 more | **not wanted**: pictures for a review that's over; the pages have been rebuilt since |

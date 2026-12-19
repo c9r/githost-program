@@ -1,0 +1,40 @@
+// Four Projects of geo's for the re-check scripts, one each, so those can run side by side:
+// views, items, roadmap, admin. Each has fields of every kind and the same items, made through
+// GraphQL as an agent would (several mutations to a request, to stay under the secondary limit).
+// Writes $TMPDIR/recheck.json.
+import { writeFileSync } from "node:fs";
+import { gql, say, tmp } from "./lib.ts";
+
+const must = (what: string, r: any) => {
+  if (r?.data === undefined || r.errors) throw new Error(`${what}: ${JSON.stringify(r).slice(0, 400)}`);
+  return r.data;
+};
+const start = must("ids", await gql(`{organization(login:"geo"){id} repository(owner:"geo",name:"atlas"){issues(first:4,states:OPEN){nodes{id number title}} pullRequests(first:1,states:OPEN){nodes{id number title}}}}`));
+const contents = [...start.repository.issues.nodes, ...start.repository.pullRequests.nodes];
+const out: Record<string, unknown> = {};
+for (const name of ["views", "items", "roadmap", "admin"]) {
+  const p = must("project", await gql(`mutation($o:ID!,$t:String!){createProjectV2(input:{ownerId:$o,title:$t}){projectV2{id number}}}`, { o: start.organization.id, t: `Recheck ${name}` })).createProjectV2.projectV2;
+  must("fields", await gql(`mutation($p:ID!){
+    a:createProjectV2Field(input:{projectId:$p,name:"Priority",dataType:SINGLE_SELECT,singleSelectOptions:[{name:"P0",color:RED},{name:"P1",color:YELLOW}]}){clientMutationId}
+    b:createProjectV2Field(input:{projectId:$p,name:"Sprint",dataType:ITERATION,iterationConfiguration:{startDate:"2026-12-14",duration:14,iterations:[]}}){clientMutationId}
+    c:createProjectV2Field(input:{projectId:$p,name:"Start",dataType:DATE}){clientMutationId}
+    d:createProjectV2Field(input:{projectId:$p,name:"Target",dataType:DATE}){clientMutationId}
+    e:createProjectV2Field(input:{projectId:$p,name:"Estimate",dataType:NUMBER}){clientMutationId}
+    f:createProjectV2Field(input:{projectId:$p,name:"Notes",dataType:TEXT}){clientMutationId}}`, { p: p.id }));
+  const fields = must("read fields", await gql(`query($p:ID!){node(id:$p){... on ProjectV2{fields(first:30){nodes{... on ProjectV2FieldCommon{id databaseId name} ... on ProjectV2SingleSelectField{options{id name}}}}}}}`, { p: p.id })).node.fields.nodes;
+  const F = Object.fromEntries(fields.map((f: any) => [f.name, f]));
+  const added = must("items", await gql(`mutation($p:ID!){${contents.map((c: any, i: number) => `i${i}:addProjectV2ItemById(input:{projectId:$p,contentId:"${c.id}"}){item{id}}`).join("\n")}
+    d:addProjectV2DraftIssue(input:{projectId:$p,title:"A draft to open",body:"Its body."}){projectItem{id}}}`, { p: p.id }));
+  const ids: string[] = contents.map((_: any, i: number) => added[`i${i}`].item.id);
+  const set = (k: number, i: number, f: string, v: string) => `s${k}:updateProjectV2ItemFieldValue(input:{projectId:$p,itemId:"${ids[i]}",fieldId:"${F[f].id}",value:${v}}){clientMutationId}`;
+  const opt = (f: string, n: string) => `{singleSelectOptionId:"${F[f].options.find((o: any) => o.name === n).id}"}`;
+  must("values", await gql(`mutation($p:ID!){${[
+    set(0, 0, "Status", opt("Status", "Todo")), set(1, 1, "Status", opt("Status", "In Progress")),
+    set(2, 0, "Priority", opt("Priority", "P0")), set(3, 1, "Priority", opt("Priority", "P1")),
+    set(4, 0, "Estimate", "{number:2}"), set(5, 1, "Estimate", "{number:5}"),
+    set(6, 0, "Start", '{date:"2026-12-14"}'), set(7, 0, "Target", '{date:"2026-12-20"}'),
+  ].join("\n")}}`, { p: p.id }));
+  out[name] = { ...p, fields: Object.fromEntries(fields.map((f: any) => [f.name, f.databaseId])), first: contents[0], second: contents[1] };
+  say(`Recheck ${name}: geo's #${p.number}, ${ids.length + 1} items`);
+}
+writeFileSync(`${tmp}/recheck.json`, JSON.stringify(out));

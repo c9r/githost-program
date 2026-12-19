@@ -35,6 +35,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `session-life.ts`, `session-wake.ts`, `session-end.ts`, `session-start-page.ts` | goal, renew, stop; wake; end; a start from the page | accounts.md, Agents |
 | `collab-issue-pages.ts`, `collab-pull-pages.ts` | the issue and pull request pages, on a repository it makes (`ines/pages-check`, or `CHECK_REPO`) | collab.md, Issues, Pull requests, Search |
 | `collab-attention-pages.ts` | Notifications and Home; marks one notification done, so run it last | collab.md, Attention |
+| `wiki-pages.ts` | a wiki started, edited by two people, read by a reader and a stranger; needs `GITHOST_TREE` and a `CHECK_REPO` with no wiki | branches.md, row 1 |
 
 `file-issue-and-project.ts` ends on Project 1, so its last two steps need `project-new.ts` and
 `project-model.ts` run first. `runner.ts` plays the seeded runner's side of the protocol, as the seed
