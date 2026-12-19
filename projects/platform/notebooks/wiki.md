@@ -8,9 +8,9 @@ and nothing per request that grows with history.
 
 ## Where it stands
 
-- The branch is `repository-wikis`, on main, with a one-line fix to a test beside it. Not landed. It waits
-  for floor-schema's restore fix (below); then the repo unit tests run once more and it lands. wiki-pages
-  lands right behind it.
+- **On githost main, 2026-12-18:** the whole wiki at 5ab708221e, the platform half b879ab31b9. Not deployed
+  yet. Access, stored-data, restore and replication tests pass on the landing branch, with floor-schema's
+  restore fix (fb202e51c9) under it.
 - Walked on a running githost, 2026-12-18, every step passing: save, merge and refusal over MCP, saves made
   at once, `wiki_pages`, git clone and push, has_wiki off and on over REST (pages, saves and git all
   refused while off), and an archived parent (saves and git pushes refused, pages still read).
@@ -99,8 +99,8 @@ issues, comments and wiki saves.
   grant together, with no await between, and the engine passes over a listed pack the view lacks (it
   vouches for nothing). The engine's test failed before the fix and passes after.
 - **An aspect that only adds columns to another's table isn't restored.** Restore remakes each table from
-  the aspect that creates it, so wiki/1's columns don't come back: six restore tests fail with it.
-  floor-schema found it by reading; the fix is theirs.
+  the aspect that creates it, so wiki/1's columns don't come back: six restore tests failed with it.
+  floor-schema found it by reading and fixed it (fb202e51c9); all pass now.
 - **Archiving reached the wiki only from a queue.** It's now told before the answer, as going private is.
 - **Two tries a save is enough to lose nothing, not to always land.** With 4 saves at once of one page, 10
   of 20 were handed the merged draft to save again, and each then landed. The MCP answer called that "the
