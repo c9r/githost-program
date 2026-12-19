@@ -122,3 +122,17 @@ before it lands.
 - The last word typed also matches as the start of a word, if measuring shows it's cheap. Matching inside a
   word ("deploy" finding "redeploy") goes: a fair trade for word forms.
 - Quoted phrases, NOT and OR stay. Regexes and `path:` go, and the docs say so.
+
+## Access-set's yes to the search across wikis, and its conditions (2026-12-19)
+
+The rare-word statistics are fine as they are. access-set reads the second piece before it merges.
+
+1. **"More" is said only of confirmed results past the page,** never because the stores had more candidates.
+   Where the search stopped at its cap on candidates, it says one fixed sentence, the same whether or not any
+   were withheld. Stopping at the cap is itself something the stores know and the reader may not, so the plan
+   is to show that sentence on every answer, and its being there says nothing.
+2. **The credential counts as well as the account.** To test that `/reads/readable` answers for the seal it's
+   given: a token without contents on a private repository, and an agent not given that repository, each find
+   nothing of its wiki.
+3. **The check holds while the stores are behind.** To test with the rows still in place: a repository whose
+   wiki was turned off, and one made private.
