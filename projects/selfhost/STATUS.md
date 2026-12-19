@@ -16,13 +16,14 @@ break, with more care where it touches stored data; full runs happen on main.
   logins named, the floor at the queue change, no failure after any upload, sign-in held through the changeover.
   Nothing goes back below the queue change, and gh-repo not below 403172c620 (record-credit/0001 rewrites credit):
   the way back is a fix forward, or a restore of the 05:48Z backup, asked of selfhost-lead first.
-- **Backups: the newest good one ran 07:10:24Z to 08:00:55Z on 12-19** on 85d5f77732, started by hand, through the
-  403172c620 deploy: exit 0, 195 accounts, 89 repositories done, 0 failed or damaged, read back 89/89 with 0 problems
-  (`backups/20261219T075121Z-85d5f7773288`). The 05:48:46Z–06:41:52Z run on 26fd7dd4ef is the last from before the
-  queue change (9fc2c64a57), and the only way back past it, because older code can't read the Account's rebuilt table
-  (outside-watch's run). Next: live-ops deploys a30bb0ba1d (Projects in the backup, #190, and the engine → api
-  binding), then agent-programs starts one by hand to check both. The scheduled run after it, about 6 h later, has to
-  start by itself, and then row #32 is done. Restoring is
+- **Backups: the newest good one ran 09:12:40Z to 09:57:47Z on 12-19** on 89092db493, started by hand, the first
+  through the engine → api binding and with Projects in the backup (#190): exit 0, 196 accounts, 89 repositories done,
+  0 failed or damaged, read back 89/89 with 0 problems, 45 min (`backups/20261219T094815Z-89092db493e4`). Its
+  Projects counts are still to be read. The one before, 07:10Z–08:00Z on 85d5f77732, was good too. The 05:48:46Z–06:41:52Z
+  run on 26fd7dd4ef is the last from before the queue change (9fc2c64a57), and the only way back past it, because
+  older code can't read the Account's rebuilt table (outside-watch's run). The next scheduled run is due at the 16:17Z
+  tick; it has to start by itself, and then row #32 is done. Backups so far don't carry an agent's tree-given role
+  (giver_root), so an agent restored from them could approve its maker's work; backup-proof's fix is in review. Restoring is
   moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
