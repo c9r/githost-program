@@ -49,7 +49,7 @@ Sam runs it in a terminal, or asks Claude to do the installing. `join` first che
 
 Installing is one act and adding the computer is another. Neither does the other by itself.
 
-**Two things in that box have to become true, or change, before anybody reads it:** that agents can't see each other's folders, and that they can read your saved sign-ins. The second should stop being true: hiding the usual places sign-ins are kept is planned as the default (runner-lead). Until then the warning stays as strong as it is, and names saved sign-ins.
+**Two things in that box had to become true, or change, before anybody reads it.** That agents can't see each other's folders is true on main (tried on Linux and a Mac) and on githost.ai's downloads once deployed. That they can read your saved sign-ins still holds. The second should stop being true: hiding the usual places sign-ins are kept is planned as the default (runner-lead). Until then the warning stays as strong as it is, and names saved sign-ins.
 
 **The spending limit comes after "where it runs",** because that choice decides what it means. On Sam's computer, $10 is a measure, and it comes out of the Claude plan. On githost it's money. Somebody on a plan may not think in dollars at all, so the line should also say about how long an agent works on that, from a measured figure. None has been measured yet. It should be a range ("about X to Y hours"), because agents differ widely.
 
