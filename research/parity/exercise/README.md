@@ -52,6 +52,8 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `recheck-archive-page.ts` | archiving one item and several with Undo, the Archived items page, and what an outsider sees there (`AS_OUTSIDER`); main `ed410c53bd` or later | P21 |
 | `recheck-access.ts` | Manage access on a new Project of `ORG` (default um-check): roles, an agent's, the base role, each read as the people it's about; and the README | P24 |
 | `recheck-autoadd-insights.ts` | auto-add from geo/atlas with a label, and a chart made, saved and read by pat given Read | P25, P26 |
+| `recheck-later.ts` | moving a view by its menu and by dragging, the roadmap's frames at Quarter, a public Project read signed out, and two saves: a cell after someone else changed it, and a move after the sign-in has gone | P7, P18, P22, P23, P24 |
+| `recheck-final.ts` | auto-archive with `is:closed` and an issue closed, archived items over MCP and REST, what pat given Read gets of them, then everything put back | P21, P25 |
 | `recheck-panel.ts` | an issue's description formatted in the side panel, and a script in it that mustn't run | P20 |
 | `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
