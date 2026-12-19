@@ -327,4 +327,8 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - The Inbox has to say which line qualifies (who, and when), so the wake message gains a field. `feat/woken-from` changes the same
   message and `wakeCheck`, so this is built on it once it's on main.
 
+- **Built on `fix/wake-canceled`, tests not run yet.** A slot's facets say neither who nor when, and its time moves with any event,
+  so the Inbox keeps the newest qualifying ask on the slot (`slots-asked`). A session keeps when it was asked to stop
+  (`session-canceled`), since its end can come up to an hour later. An agent whose suspension was lifted is woken the same way.
+
 **Order (platform-head):** this first, then the unheard notice, then the review left on a retired agent, then the other two.
