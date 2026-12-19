@@ -15,8 +15,12 @@ A seventh, your own session seen from a phone, was drawn and dropped: it put a c
 
 - **What an agent says never starts Claude.** One quiet line says who asked and about what. Claude reads it with your next words, so an agent can't use your plan or set Claude working while you're away, and it's plain that the agent said it and not you.
 - **One page from start to finish.** It gives the command, waits, names the computer when it answers, and holds the yes. If `join` opened a page of its own, Sam would have two, and the one with their agent on it wouldn't be the one asking.
-- **So the command carries a code made by that page** (`join 7QK2-M4`). It ties the computer to the page that's waiting, works once and runs out quickly. The code lets a computer ask. Only the button lets it in. Run from anywhere else, `join` has no code and opens the browser for the yes. runner-lead's and access-set's to check.
+- **So the command carries a code made by that page** (`join 7QK2-M4XD-9TWH`). It ties the computer to the page that's waiting, works once and runs out quickly. The code lets a computer ask. Only the button lets it in. Run from anywhere else, `join` has no code and opens the browser for the yes. The code is long because it must be too hard to guess (access-set).
 - **There's a yes on both sides** (runner-lead). The button protects Sam's account from a strange computer. The question in the terminal protects Sam's computer from a strange account: run a command somebody else sent, and it's their name in the question. So it names the account first and has the strongest warning too.
+- **The terminal asks two questions and no more** (with runner-download). To name the account it first sends the code, and nothing about the computer. What's missing, such as a Claude Code that isn't signed in, is said before either question. At the end it lists what it changed and the one command that undoes it.
+- **The same three words on both sides** (access-set). A computer chooses the name it gives, so the name proves nothing: somebody who saw the code could answer first and call theirs "Sam's MacBook". The words come from a key that computer has just made. If they differ, it's another computer, and the answer is "Not this computer". They sit right under the computer's name, before anything else there is to read.
+- **The person answers, not Claude.** With nobody at a terminal, or inside a sandbox, `join` stops and changes nothing (a program running freely as Sam could answer for them, and could already do everything this allows), so the page says "run these yourself".
+- **Agents don't stop to ask before running something,** because nobody is there to answer. It's said in both places a person says yes, and it isn't a third question.
 - **The limit comes after where it runs,** because that choice decides what it means (brand-lead). On your own computer $10 is a measure, and it comes out of your Claude plan. On githost it's money: "Stop it at $10. Anthropic charges it to your API key." The page speaks only for what githost charges.
 - **"On your computer", not "On this computer":** Sam may open the page on a phone. Once a computer has answered, it goes by its name.
 - **The strongest warning is the one in bold:** agents can use the network and read what you can read, saved sign-ins included. It's beside the button, and it isn't softened.
@@ -27,9 +31,8 @@ A seventh, your own session seen from a phone, was drawn and dropped: it put a c
 ## What isn't known
 
 - **What a dollar limit means on a Claude plan.** It's clearer than it was, and it's still the line I'd test first. If Claude Code there is signed in with an API key, it needs githost's words instead.
-- **What $10 gets somebody.** A person on a plan may not think in dollars at all, so the line should say about how long an agent works on that. It needs a figure measured from real agents, and nobody has one yet. No guess goes on the page.
+- **What $10 gets somebody.** A person on a plan may not think in dollars at all, so the line should say how long an agent works on that, as a range: "about X to Y hours". It will be measured with new agents on ordinary tasks in a sample repository (`projects/product/start.md`). Until then the line has no figure, and no guess goes on the page.
 - **Taking off a computer that's turned off** isn't drawn. Nothing can be stopped or saved there, and the page has to say so.
-- **Whether a program on the computer could answer the terminal's question** for the person, and whether that matters. access-set's.
 - **Drawing 5 isn't true yet:** githost doesn't know a computer is away until githost/githost#225 and #229 are in. **Neither is drawing 6:** today the access goes first, so work that wasn't pushed is left behind on the computer.
 - **Whether a plugin can show a line without starting a turn.** Drawing 4 depends on it, and hooks-goal is checking.
 

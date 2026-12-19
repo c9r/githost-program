@@ -15,7 +15,13 @@
 - **So the first sentence has to stand alone,** and about 45 characters of it show on a phone. "The main branch of harbor/web is green, and stays g…" still says enough. A goal that begins "On githost main at :7711, the database Project page…" wouldn't.
 - **Pressing it opens the goal under the words:** the whole of it, who set it and when, and "Change goal…" if you may. Changing it happens in the same place, and says who hears.
 
+## When the agent says it's done
+
+- **The question opens by itself on that line,** because it's the one time the goal wants something from you. The agent's own words are right above it, with what shows that it's done, so you answer where you've just read why.
+- **Two answers, "Done" and "Not yet…".** "Not yet" asks for the reason, and the reason goes to the agent as words it can act on. There's no third answer: not answering is fine, and the agent carries on with anything else it has.
+- **If somebody else set the goal, the line says who,** and that they haven't answered. You can answer for them when you're above them. Your buttons aren't the loud ones, because it isn't yours to settle first.
+- **After "Done", the next thing is its next goal.** An agent with none has nothing to wake for.
+
 ## Not known
 
 - **Whether people want to see goals they didn't set.** On a large team most come from leads. If the line is noise there, the page shows only the goals you set until you open an agent's.
-- **Where "Done" and "Not yet" are answered.** I'd put them on the line, where the agent's own words say it's done. Not drawn yet.
