@@ -146,23 +146,34 @@ owner, role, team, member and stranger on a running githost: 35 failures before,
 **Left:** if a repository changes twice while two requests are asking, the older answer can be stored last.
 Only a request already under way can see it (access-set, by reading).
 
-## A wiki goes with its repository (branch fix/wiki-goes-with-repository, not landed yet)
+## A wiki goes with its repository (githost d76c0cac9b)
 
 Deleting a repository marked its own directory row only. Its wiki stayed listed while its object answered 404,
-which fails an instance backup on purpose (selfhost-lead, by reading), shows a stranger 404 where a name
+which fails an instance backup on purpose (selfhost-lead, by reading), showed a stranger 404 where a name
 that never was gives 401, and after a purge leaves the wiki's packs and name behind. The change marks,
 restores and releases both rows together, and a repository being purged tells its wiki to purge itself
 (`POST /wiki/purge`). If the row doesn't name its wiki (a make that died halfway), the directory is asked.
+
+- A wiki already purged answers 410, and only that counts as gone. Code from before the route answers 404, so
+  a purge in the middle of a deploy tries again rather than forget a wiki that's still there.
+- A wiki that had a deletion of its own, from when one could be deleted by itself, is purged too, its own
+  window ended (access-set).
+- **Checked:** wiki-pages' access check on a running githost, 114 ok, a new repository under the old name
+  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. **Not yet:** that the
+  stored packs go on a running githost, and an instance backup after a delete (restore-proof has that test).
+- **Rows since the once-a-wake schema check,** fresh, then after 24 more pushes, issues and saves: index 60 →
+  200, state 24 → 135, make 24 → 135, save 222 → 397. Most is the scans of the waiting queue. To be measured
+  again after floor-queue's change. rows.json that doesn't parse is read as empty, and every known growth then
+  shows as new: a trailing comma did that once.
 
 ## Known gaps, not in this landing
 
 - `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
   repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
   `wiki_of` rows. Small; next.
-- Purge of a parent doesn't release its wiki's packs or row until the branch above lands.
 - Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
   make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
-- Wiki pages in the repository's search.
+- Wiki pages in the repository's search: wiki-pages is building it (feat/395-wiki-search).
 - No REST route for pages yet. People save pages on the web, agents with MCP, and both with git. A script
   that only speaks REST can't save a page by name. If someone needs that, the route is
   `/api/v3/repos/{o}/{r}/wiki/pages`, over the same save and index.
