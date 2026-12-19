@@ -64,16 +64,17 @@ Each worker writes its rows' outcomes in its notebook here.
     follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
   - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
     by an agent in a container, can't end that agent's session; and an error names the right setting.
-  - runner/model-choice-1: choosing a model and effort. Main's new goal and stop code conflicts with it, so it's being
-    merged, checked and walked again.
-  - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
-    seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
+  - Next under crates/githostd, in this order: runner/model-choice-1, runner/owed-answers, runner/cold-start. Each lands on
+    Clippy and githostd's suite with main merged in, and its walk may finish on main.
+  - runner/model-choice-1: choosing a model and effort. Merged with main; its last run is going.
+  - runner/owed-answers (githostd-edge) holds two pieces. own-drop: a person's computer holds a socket, jobs come down it, a
+    silent death is seen. owed-answers: one mechanism for answers githost never heard. It also ends a start nobody takes,
+    which waits for ever on main today. Read and right; own-runner walks it on main.
   - On their own: feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
-  - runner/owed-answers (githostd-edge): one mechanism for answers githost never heard. own-runner reads it; its full e2e
-    suite runs; it lands after githostd-edge-1 and own-drop. Then the renewal: githost puts the old session in `stopping`
+  - After owed-answers, the renewal: githost puts the old session in `stopping`
     when a renewal is asked, and nothing brings it back if the runner never answers. #35's renewal row waits for that.
   - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
     While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
@@ -99,10 +100,12 @@ Each worker writes its rows' outcomes in its notebook here.
   An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. A real
   Claude Code on Linux and a Mac now tries 80 ways and none gets out (walls.yml). Containers weren't affected.
   - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
-  - A link swapped between the guard's check and the read: 150 tries on each system, none gave another agent's file.
-  - Being tried: a repository that brings its own settings, hooks or servers, by clone and by pull.
-  - fix/save-skips-clones, on its last run: a clone in the making is left out of an agent's saved memory.
-  - live-ops builds the next agent image once that is on main and githostd-edge's walk has passed on main. Until then agents
+  - A link swapped between the guard's check and the read: 200 tries on each system, none gave another agent's file.
+  - A repository that brings its own hooks, MCP server or skill, by clone or by pull: none of them ran, on either system.
+    That's for a session that starts one folder above its clones, as githostd's do.
+  - On main at 99a0dcaf1f: a clone in the making is left out of an agent's saved memory, and one cut short is cleared at
+    githostd's next start.
+  - live-ops builds the next agent image once githostd-edge's walk has passed on main. Until then agents
     in githost's containers run the older githostd, without the budget, usage limit and idle timeout changes.
   - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
     the site. Warning at the remove button is #245, design-chief's.
@@ -120,9 +123,9 @@ Each worker writes its rows' outcomes in its notebook here.
   online. The page must read the socket before the report can go.
 - **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
   629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
-  fake harness; a kill mid-restore lost nothing. Reviewed, with one fix to make: a retire cut off by its container
-  stopping answers that it failed, githost takes that as final, and the saved folder with its unpushed work is deleted
-  after 30 days. It should leave the job unanswered, so the next container is given it. It lands after owed-answers.
+  fake harness; a kill mid-restore lost nothing. Reviewed. A retire cut off by
+  its container stopping is now left unanswered, so the next container is given it and no unpushed work is lost. It
+  lands after owed-answers.
   #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
@@ -171,4 +174,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $30.
+$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $45.
