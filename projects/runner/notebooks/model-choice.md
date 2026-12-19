@@ -10,9 +10,16 @@ schema or a runner's job carried either.
 
 ## Where it stands
 
-Choosing (`runner/model-choice-1`) is reviewed and landing. After it: `offered-models` (the models and
-levels a form offers, in lib), the cap on `feat/model-limit`, and `feat/unknown-model` (what Claude Code
-does with a model it doesn't know). The New agent form is settings-pages' (`choose-model-form`), and the
+Choosing (`runner/model-choice-1`) is reviewed and not on main yet. At 0898bf6458, with main d81d653eb7
+merged, the walk and the auth, mcp and lib suites pass; api has one failure, the retire test main fails too
+(run 50425200239). It lands after stuck-cause, githostd-edge-1 and the daemon fix, with a new Rust run and
+walk on that merge.
+
+After it, in order: `offered-models` (the models and levels a form offers, in lib),
+`fix/container-start-id` (container-test.md), the `account/model` fact with one function that
+`POST /session/retell` can call (agents-routes), reporting the model and effort that ran (below), and the
+cap on `feat/model-limit`.
+The New agent form is settings-pages' (`choose-model-form`), and the
 agent page's line is agent-page's.
 
 ## The walk
@@ -85,6 +92,10 @@ start isn't shown here, and I didn't break down the 150 or so `PUT /session/mode
 - An agent on a person's own computer now starts on what githost chose, the default included. Before, it
   took Claude Code's own setting there.
 - A role file's front matter is no longer part of the guide its agents read.
+
+**The migration is an aspect of its own,** `model-choice/1`, listed after `session`. As session/14 it clashed
+with two other branches, and a number free on main can still be recorded on githost.ai from a deploy that
+was rolled back (floor-schema, live-ops). An Account that skipped it would fail on every start.
 
 ## With the real Claude Code
 
