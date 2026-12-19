@@ -55,9 +55,38 @@ admin-backup.ts, scripts/backup-scheduled.ts, scripts/backup.Dockerfile.
    backup.md says only this: copies may go out of R2 and back in; a restore reads only R2.
 6. **Tests:** the round trip in tests/backup moves onto restore-run.ts against a local serve; the acceptance
    tests' restore steps too.
-7. **The proof:** a second instance with a real githost.ai backup in its R2 (selfhost-lead / live-ops to set
-   up), restored by its Container: every account and repository but the acceptance interface's fixtures,
-   checked with counts, clones and fsck.
+7. **The proof:** a second instance restored by its Container from a real githost.ai backup, with every
+   account and repository but the acceptance interface's fixtures back, checked with counts, clones and fsck.
+   live-ops deploys it from main (a host of its own, e.g. restore-test.githost.ai, torn down after) once #300
+   and the binding's deploy half (outside-watch's) are both on main; its backup schedule is off for the test.
+   It's in githost.ai's Cloudflare account, so it reads githost.ai's backups in the same bucket under
+   githost.ai's host through the read-only bucket mode: no copy (a copy elsewhere is #301's lost-account case).
+   If reading another host's backups needs more than a binding setting, tell selfhost-lead before building
+   around it.
+
+**How the restore writes, decided 12-19 (platform-head; selfhost-lead agrees).** The Container's calls carry
+the engine's `instance-restore` claim naming the restore's id and the administrator who started it. api takes
+it only on RESTORE_CALLS; for each call it gets from auth (a new `POST /service/restore-seal` on
+S(api, instance-restore), acting for that administrator) a short-lived principal seal with
+`credential: {kind: "instance-restore"}`, which the existing write routes use unchanged as `caller.seal`. It
+never leaves api. The alternative, teaching about 18 files of write routes a caller with no seal, was turned
+down because it spreads authority out. platform-head's conditions:
+- The claim and the seal name the restore by its id. A seal is refused unless that restore is running and was
+  started by that administrator, so one that outlives its restore is worth nothing. (Assumption: api checks
+  "running and started by" with the engine's RestoreDomain, since api has the engine binding and auth doesn't;
+  auth checks they're still a site administrator.)
+- RESTORE_CALLS is as narrow as the restore needs, in one place like EXPORT_READS, with a test that a call
+  outside it is refused even with a good claim.
+- Every write is recorded as that administrator's, marked as a restore, readable afterwards in their audit and
+  on what the restore made.
+- access-set reads it before it lands.
+
+selfhost-lead's checks:
+- On a brand-new instance, the starting administrator's id and site role must survive the accounts step by
+  construction (they claimed with their old login), with a test.
+- Measure what the per-call mint adds; the export already costs about 240 ms a call.
+- Their answers: when it ends, a githost notification to the starting administrator; progress shows on the
+  administration page while it runs.
 
 ## The 12-19 local drill, stopped (2026-12-19)
 
