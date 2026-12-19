@@ -68,9 +68,9 @@ Each worker writes its rows' outcomes in its notebook here.
     by an agent in a container, can't end that agent's session; and an error names the right setting.
   - runner/model-choice-1 is on githost main at 56124b5c6b: choosing a model and effort. Its walk passed with a stand-in for
     Claude. It adds the auth migration model-choice/1, and needs a new agent image.
-  - Next under crates/githostd, in this order: runner/cold-start, then runner-download's fix for an
-    upgrade under a running githostd. Each lands on Clippy and githostd's suite with main merged in, and its walk may
-    finish on main.
+  - Next under crates/githostd, in this order: runner/cold-start, runner-download's fix for an
+    upgrade under a running githostd, the renewal, file mentions off in containers, then the rename.
+    Each lands on Clippy and githostd's suite with main merged in, and its walk may finish on main.
   - runner/owed-answers is on githost main at 6d56363657, two pieces. own-drop: a person's computer holds a socket, jobs
     come down it, and a silent death is seen. owed-answers: an answer githost never heard is given again, after a restart
     too. A start no runner takes now fails, where it waited for ever. Both walks passed just before model-choice was
@@ -131,11 +131,14 @@ Each worker writes its rows' outcomes in its notebook here.
   project/product). The plugin installs nothing.
   - Installing it with one command, openly and by name: #269, runner-download. It will be called `githost-runner`
     (brand-lead; projects/brand/VOICE.md), because that says what it's doing on someone's computer. Nothing is published
-    under the old name. A Homebrew formula should work before the Mac build is signed; not yet shown on a clean Mac.
+    under the old name. Unsigned, `brew install` and the script both worked on GitHub's Mac with no question or warning, so
+    the first release needn't wait for signing. No browser download until it's signed, since macOS blocks those. Still to
+    show: `join` and an agent's session from an installed copy. notebooks/download.md.
   - The rename is runner-download's, after owed-answers and cold-start: crates/runner gives up the name first, then
     githostd takes it. Moving ~/.githostd may lose conversations, which Claude Code files by folder, so it's tried first.
-  - Upgrading with Homebrew on Linux deletes the path a running githostd gave its sessions, so by reading the code their
-    tool calls and pushes would fail until it restarts. runner-download fixes that first.
+  - Upgrading with Homebrew on Linux deletes the path a running githostd gave its sessions, and a
+    session then can't push. Fixed and reviewed, waiting its turn after cold-start: they're given the path that goes on
+    leading to the installed version. The guard's and credential helper's arguments now have to work across versions.
   - Two trials: the plugin for a person signed in as themselves (hooks-goal), and whether the plugin alone can start an
     agent and keep it apart from others (own-runner).
   - Taking a computer off in the order that saves work first is runner-download's too. `brew uninstall` only deletes
@@ -152,13 +155,12 @@ Each worker writes its rows' outcomes in its notebook here.
   629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
   fake harness; a kill mid-restore lost nothing. Reviewed. A retire cut off by
   its container stopping is now left unanswered, so the next container is given it and no unpushed work is lost. It
-  lands after owed-answers.
+  lands next under crates/githostd.
   #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is on main; nobody
   has used it on githost.ai yet. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form:
-  written, not yet
-  looked at as served pages. With the real Claude Code, a resumed
+  written, not yet looked at as served pages. With the real Claude Code, a resumed
   conversation goes on with its new model, and a model that doesn't exist fails the first turn with a sentence naming it.
   An effort it can't run is lowered without a word, and another model may answer, so next githostd reports what really
   ran, from the conversation file. Then model-choice builds the cap.
@@ -180,9 +182,9 @@ Each worker writes its rows' outcomes in its notebook here.
   - Ending a run when its machine goes (runner/own-transcripts-gone): the agent's Inbox tells auth once nothing has
     listened for five minutes, and the run sleeps until something listens again. Reviewed; lands once its tests pass, and
     before any plugin can begin a session.
-  - The plugin (runner/own-transcripts-plugin): hooks-lead's review found text leaving the machine before the person
-    says yes, and one session's rules applied to another's transcript. Both are being fixed; it needs a run with a real
-    Claude Code before it lands.
+  - The plugin (githost/githost#231; runner/own-transcripts-plugin): only the conversation's lines leave the computer, with
+    email addresses masked, because Claude Code's file holds a good deal more than was said. Reviewed. It needs another
+    run with a real Claude Code before it lands.
   - Before the row is done: an organization's agents must have someone to ask (proposed: the person at the top of the
     chain; product-head's to settle), the choice per agent, and deleting a transcript for good.
   - Who reads one: its owner and the chain above it. Site administrators can on main today; transcript-guard ends that
