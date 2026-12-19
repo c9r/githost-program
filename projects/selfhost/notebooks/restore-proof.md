@@ -139,6 +139,20 @@ Pushed in pieces; checks on GitHub (away.ts), none locally. What's there:
 - *Rests on, unchecked:* routes that demand a signed-in credential (auth's route-guard, caps, signin
   links) aren't among RESTORE_CALLS; if one is, the round trip will say so.
 
+## #300 after selfhost-lead's review (2026-12-19)
+
+Review asked for these, now on the branch (one commit on main):
+
+1. **A restore's writes take only the instance's restore.** api sends the restore routes (a repository's `/restore…` apart from `publish`, a Project's `/restore…`, `/api/admin/projects/restore`) to repo on `S(api, instance-restore)`, only for a caller whose seal credential is `instance-restore`. Anyone else gets 403 `restore-only`, a site administrator's own token included. repo checks this too: `requireRestoreClaims` / `ExportOps.restorer` in `apps/repo/src/export/`, and `RESTORE` in projects-routes. `publish` stays the administrator's. Repository admins can no longer restore into their own repository. The Codespaces-secrets "operators-restore" refusal went with that, since only the instance's restore reaches it now. The general routes the restore also uses (principals, orgs, grants, `POST /api/admin/repos`, wiki make) are unchanged.
+2. **The starting administrator across the accounts step, by construction.** Every step after `create` runs only for `fresh` accounts, the ones this run made (or made before a stop). The starter exists before the run, so creating them gets 409 and they're left as they are: same id, same site role, no revocation, identities or plan. Test: `tests/backup/restore-accounts.test.ts`.
+3. **Join policy last.** `restoreSignin` (instance name, join policy, invites) moved from restoreAccounts to the end of restoreAll, after repositories, Projects and grants. An open instance opens only once its contents are back. Its repositories stay private until the administrator publishes them.
+- The `DELETE /api/principals/:name/token` in RESTORE_CALLS revokes an account the backup has revoked, only for one this run made. Nothing in a restore makes a token.
+- access-set's 2 (the bucket is the trust boundary) is written in docs/selfhost/backup.md "Restoring". access-set's 3 (an engine claim outside RESTORE_CALLS gets 403 before anything is asked) is tested in `tests/backup/restore-calls.test.ts`.
+- The round trip's single-repository restores (kept-copy, wiki-brought-back, upa-copy, uporg/upa-whole) now go through `restoreSession` (tests/backup/restore-local.ts). It starts a run on the instance with no Container, then makes each request with a fresh engine claim for it, as RestoreEgress does. An administrator's token is refused there now.
+- backup-proof's giverRoot (main 8e693c934f) needs nothing more here: `regrant` in scripts/backup.ts sends it on `PUT /api/admin/repos/:r/grants/:login`, which RESTORE_CALLS already has.
+
+For the proof: take its backup after giverRoot and the made_by fix are live on githost.ai (selfhost-lead). Check that a restored agent with a tree-given row still counts as its maker's. Measure the per-call mint cost then.
+
 ## The 12-19 local drill, stopped (2026-12-19)
 
 From githost.ai's backup that finished 12-19 04:12Z (89 repositories, 137 accounts), restored with main's
