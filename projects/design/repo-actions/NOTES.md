@@ -9,7 +9,8 @@ What a person does to a repository from its pages. Where each piece stands:
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
 | Edit and create files; upload | 4a6091c89d | Yes |
 | Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes |
-| Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | next, `fix/editor-branches-look` | Yes, in the walk |
+| Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | c4e651c9be | Yes, in the walk |
+| Larger uploads (githost/githost#286) | `feat/286-large-uploads`, in progress | No |
 
 ## Using the pages: the walk
 
@@ -71,6 +72,24 @@ read from that one path's newest commit (one more subrequest: upload's ceiling i
 field that someone else changed. `neverLatest` is on a release's value so a draft's "latest" box reads back as it was left.
 Target is a picker of branches (plus the current target when it isn't one), not free text: a tag made from a mistyped ref
 was the likeliest mistake. `shortTarget` compares `refs/heads/x` and `x` as the same. Still to do: attaching files to a release.
+
+## Larger uploads (#286)
+
+The plan is on the issue. What's built on the branch so far:
+- **apps/repo/src/commits/blob-pack.ts:** a file becomes a one-blob pack as it streams, with zlib stored blocks so its
+  length is known first. It's checked against git (verify-pack, cat-file, hash-object) from 0 bytes to 25 MiB, across
+  block edges. In Node under load, 25 MiB took 0.3–0.7 s of CPU, mostly the JS CRC-32 and Adler-32; a sliced CRC
+  would cut that if it matters.
+- **The engine's put takes `indexAfter`:** the index follows the pack, since a streamed pack knows its index only at the
+  end. I wrote this myself because plat-pack, who owns the engine, wasn't running; it needs their review.
+- **crates/commit:** an edit may carry `blob: <oid>` instead of content, so the commit's pack holds no copy.
+
+Still to build: the Repo's staging rows and the route that reserves and records them (3 subrequests a file), the
+commit naming the staged blobs and recording their packs in the same transaction, an alarm to collect what's never
+committed, and the page sending one request per file. Without JavaScript, the page keeps 1 MiB.
+
+The change gate doesn't run tests/web: for a page change, run its named checks with
+`away.ts -- 'WEB_ONLY="<names>" node scripts/gate.ts --only web'`.
 
 ## Next
 
