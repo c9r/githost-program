@@ -8,8 +8,8 @@ webhooks, page), loops refused (`de6f22b746`), ids unique across githost and Gra
 githost/githost#187 blocked by #206 was made there and stays (it's true).
 **On main, not yet used live:** `gh pr view --json commits` (`b746b627a2`); unlanded-gateway runs it on the next
 shared build.
-**Not built:** links between issues in two repositories (githost/githost#206's point, then #187). The design and
-access-set's decisions are below; the build plan is "Build plan for links across repositories".
+**Building (branch feat/206-sub-issues-across on githost):** sub-issues across repositories, Repo and REST first. See
+"Sub-issues across repositories: as built" below. Then GraphQL and MCP, then blockers (#187).
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -356,3 +356,36 @@ Not started. Follows the design and access-set's decisions above, and the map of
 7. **Tests** (access-set's list): each rule as a reader who can and can't open the other side; access lost between
    two reads; a repository made private between link and webhook; queue messages and error logs carry no titles.
 8. access-set reads the branch before it lands.
+
+## Sub-issues across repositories: as built (2026-12-19)
+
+Two changes from the build plan above, and why.
+
+**A link is there only while both ends agree,** in place of "write the sub-issue's end, then the parent's, undo from
+the queue if the second fails". Each repository keeps its own end (migrations/issue-links: `issue_parents_elsewhere`
+at the sub-issue, `sub_issues_elsewhere` at the parent, in one order with `issues.sub_position`). Every read checks the
+other end as the reader: a list reads the sub-issues there and keeps those naming this parent; a parent read asks the
+parent's repository whether it lists this issue (`GET /issues/:n/sub-issue-of`). So a crash between the two writes
+leaves one end that names nothing, and removal at either end is complete at once; the other end is told
+(`issues/sub-link-drop`, Repo to Repo on S(repo, sub-issue-link), ids only) and drops its half. No undo has to
+succeed for the answer to be right. The API still undoes the sub-issue's end when the parent's refuses, so its
+"one parent" rule isn't held by a dead half; replace_parent gets past one that is.
+
+**A chain of parents crosses repositories once at most** (ONE_CROSSING), in place of "two crossings, each repository
+answering its stretch". A loop through other repositories needs two crossings, so none can form without a walk, and
+each end judges depth from what it holds: the sub-issue's end sends how deep it goes below (`below`), the parent's adds
+how deep it sits. A later link inside one repository can't see the depth on the far side of a crossing, so 8 levels
+can be passed that way; nothing else breaks if it is.
+
+**What a reader sees:** issues in a repository they can't open are left out of a list, silently; a parent they can't
+open is no parent (404). At most 4 other repositories are opened per page of sub-issues (MAX_OTHER_REPOS in rest
+issues.ts); issues past that are left out. The stored `sub_issues_summary` counts this repository's own only
+(access-set). An issue's own JSON gives `parent_issue_url` null for a parent elsewhere, since naming it would need a
+check per reader in every list.
+
+**Costs:** REST add 5 (directory batch for both repositories, the sub-issue's end, the parent's end, names; +1 undo on
+refusal), list 3 + one per other repository (≤7), parent 4, remove and move 3.
+
+**Not yet:** GraphQL (`subIssues`, `parent`, add/remove/reprioritize mutations still refuse another repository's id),
+MCP, the web page, timeline events and webhooks for a link across (none are written: access-set's per-reader timeline
+and public-only webhook rules are to build), blockers across (#187).
