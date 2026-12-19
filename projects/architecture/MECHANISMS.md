@@ -242,6 +242,8 @@ tight on W and loose on R.
    is priced with them. They're measured as SQLite's `total_changes()` across the statement, less its own changes, never
    as the index tables' growth: FTS5 rewrites and merges in place, so growth undercounts (a probe: 300 inserts, 600
    counted, 2,874 changed, 24 rows of growth). The meter adds them as `fts`, inside the W a ceiling holds.
+   A full-text index's page size is what multiplies them: every FTS5 table sets `pgsz` 64000, which cut a long commit
+   message's writes from 61 rows to 12.
 
    **What it reports,** as a check run: each use over its ceiling or growing, with its measured and declared rows (first
    uses included: production pays them) and the statements behind it; the growth already known (`tests/system/rows.json`, which holds only that),
@@ -961,8 +963,8 @@ project/platform, measured on githost/githost's shape):
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |
-| Commit search's index: a step of at most 250 commits (about 280 ms), per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. Measured for 500 commits of 16 KiB messages: 2,011 R / 2,503 W counted, and 2,108 more rows in the full-text index's own tables, which the count doesn't see | ≤ 5 | ≤ 10, the full-text index's rows included |
-| …amortized per push | ≤ 5 per commit it brings | ≤ 10 per commit it brings |
+| Commit search's index: a step of at most 250 commits, per commit indexed (its row, its indexes, the terms of its message's first 16 KiB), plus 60 R / 40 W a step. The full-text index uses 64,000-byte pages: at the default 4,050 a commit of 16 KiB of distinct words wrote 61 rows, at 64,000 it writes 11.6, and a typical message 9.3 (pack-upkeep, counted by total_changes; about 275 ms a step at the cap) | ≤ 5 | ≤ 14, the full-text index's rows included |
+| …amortized per push | ≤ 5 per commit it brings | ≤ 14 per commit it brings |
 | Overlaps asked for (a push's response, the check run, or the tool and route), per page of open branches | ≤ 100 | 0 |
 | Rows of branches a default-branch push contains, per page of 100 (one engine call each, queued) | ≤ 100 | ≤ 1 per row deleted |
 | Archive or expire a ref | ≤ 5 | ≤ 4 |
