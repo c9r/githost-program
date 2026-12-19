@@ -55,7 +55,7 @@ was last read at the baseline, so check main before building from it. Older unla
 |---|---|
 | **Wiki:** on main, and every piece used, wiki-pages' last fixes too at `348f41ea5b` (bringing a page back from Recent edits, refusing `.md`, plain words in search). The whole browser walk passed again at `61dc267b6a`. A name over 255 bytes is refused and an unchanged save makes no commit at `61dc267b6a`. Still open: a push that adds a name over 255 bytes is taken; it will be refused once receive checks names, as commits made here are (in progress) | wiki-platform; push-scan |
 | **Projects:** over MCP, iterations, renaming and deleting a field, and its options; and a multi-select field. Making, renaming and deleting every kind of field on the page works at `40a6adf7ab`, in Chrome and Safari's engine | projects-api |
-| **Projects:** starting from a template. Deleting an item on the page is on main (`c1753a92d6`), not used by the audit yet; archiving and restoring work at `348f41ea5b` | projects-list |
+| **Projects:** starting from a template. Deleting an item on the page works at `fde8bc9cb8`, with the column and heading menus, and archiving and restoring at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
