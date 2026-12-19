@@ -19,28 +19,27 @@ subject is in [notebooks/](notebooks/).*
 
 ## Branches on githost, and what each needs to land
 
+In the order they go in. "Read" means keys-lead read the code and agreed.
+
 | Branch | What | Needs |
 |---|---|---|
-| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed | a version where only a site administrator's restore brings them back; 202bbf10fe doesn't land. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
-| feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | being landed, with the auth, repo and api tests it touches |
-| secrets-held/sealed-put | GitHub's sealed PUT only | secrets-pages/1 on main, whose pages seal in the browser |
-| secrets-held/rows | a measurement: the rows a held-back secret's use reads, object by object. Nothing in the product changes | read at 45fc7af2e4 and fine to land: rebase on main, then secrets-held lands it. It sets the old Claude key, whose route secrets-fold/4 removes, so one of the two has to move it to the ANTHROPIC_API_KEY secret |
-| fix/held-back-place | a repository's administrators set its Codespaces secrets; a held-back one goes somewhere new only with its value | read at 9110ed3638 and approved, tests passed on GitHub. First of these to land; secrets-held lands it, in the order agreed with lead and live-ops, and tells live-ops the SHA on main |
-| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive. The form doesn't offer holding back yet | read at f475709260 and approved, walked (145 checks). secrets-pages lands it. Nothing deletes an organization today, so nothing has to clear its keys objects yet |
-| fix/model-login-held-back | a new model login starts held back at every level | read at ec02a669f4 and approved, on fix/held-back-place. **It and secrets-pages/1 break something together:** see below |
-| fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | secrets-pages/1, whose pages it links to; its tests |
-| secrets-fold/2 | auth's old login store goes | tests and walk pass. Held off main until it's known that no account on githost.ai has its only copy of a login there (counts asked of agent-programs), since any deploy of main would drop the table |
-| secrets-fold/4 | auth's Claude key goes | tests pass. The start on the secret used on githost.ai, and the same counts |
-| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2: a token lands only once its revocation is queued, bypass or not, push protection on or off. Its tests, then its walk |
+| feat/start-on-secret | an agent starts in githost's container on the model login kept as a secret (secrets-fold/3), and the API takes `"runner": "githost"` (fix/start-on-githost) | read; keys-lead is landing it |
+| fix/held-back-place, then fix/model-login-held-back | stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level | read and approved at 9110ed3638 and ec02a669f4, the first by access-set too. secrets-held lands both and tells live-ops the SHA |
+| secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | read at f475709260 and walked (145 checks). Two fixes for the branches above are written: an organization's Actions secret gets no default place, and a writer sees a repository's Codespaces secrets without New, Update or Delete. Rebase, tests and walk, then secrets-pages lands it |
+| fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | read at 348b7cc0ab. After the pages: send an organization to its secret form too, walk that, then secrets-fold lands it |
+| fix/saved-key-use-rows | a repeat use of a saved key writes 1 row, and its pages cost the same however long it's been used | read at 5e1e3292ac; secrets-held lands it |
+| secrets-held/5 | a repository's Codespaces secrets in its export, still sealed, back only in a site administrator's restore | read at 43d55bd3a1; access-set's read. A secret restored once and not set again is left out of the next restore. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
+| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2, changed since. Its last run on GitHub, then push-scan lands it |
+| secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
+| secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the counts below and a Remote Control session seen on githost.ai, since any deploy of main would drop the table |
+| secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the counts below, and for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
 
-**Between these branches, for whoever lands second:**
-- **fix/model-login-held-back with secrets-pages/1.** An organization's Actions secrets are saved by the same `putSecret`
-  as its Codespaces ones. With the new default, a new Actions `ANTHROPIC_API_KEY` would be saved held back. `forStart`
-  then answers no box for it and `orgSecretsFor` skips it, so jobs never get it and nothing says so. The two merge
-  without a conflict. An Actions secret needs no place by default, and a test that a job receives one with that name.
-- **fix/held-back-place with secrets-pages/1.** The repository's Codespaces pages open for `secrets:write`, so a writer
-  would get a form whose save is refused, with words saying writers may. They should see the list, without New, Update or
-  Delete, and `notYours` should say administrators. Actions secrets stay with writers.
+Also secrets-held's, small: 97042d8d47 (an agent refused at Codespaces secrets is told so in those words) and 079109af3d
+(comments on the key door's props).
+
+**The counts, asked of agent-programs, who alone can read them:** accounts whose only copy of a login is in the old login store;
+accounts whose only Claude key is the old one; and whether the account the operator's token is for keeps a secret of its
+own. An account that has nothing else sets its secret before the drop, because nothing moves it.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
@@ -49,9 +48,9 @@ no rows, and a miss reads at most 3.
 
 | Row | Where it stands |
 |---|---|
-| #5 Codespaces secrets pages | built on secrets-pages/1, not walked |
+| #5 Codespaces secrets pages | built and walked on secrets-pages/1; two fixes, then it lands |
 | #27 Claude sign-in set in githost | the login is the person's user secret, on main; removing the old store is secrets-fold/2 |
-| #28 Push protection in GitHub's shape; `security_and_analysis` | built on push-scan/1, not walked |
+| #28 Push protection in GitHub's shape; `security_and_analysis` | built on push-scan/1 and walked before its last rebase; its last run, then it lands |
 | accounts.md's keys rows | below, by what each is for |
 
 ## What each separate piece is for, and what becomes of it
@@ -74,6 +73,10 @@ A piece goes once what does its job is on main and has been used.
 
 ## Waiting on
 
+- The roadmap: githost/githost #259 is keys' line and #270 to #275 its pieces. Keep their status and dates current as
+  things land.
+- Nobody yet: a built-in tool for an agent to ask for a key (#271). It can ask through the API only, and an agent
+  should ask the same way whichever store holds the key.
 - The tests and walks in the table above. This machine's load makes tests that sign requests time out, so those run on
   GitHub's machines.
 - githost.ai's deploys are agent-programs'. Each landing note to it gives the SHA, what to walk and what stored data goes.
