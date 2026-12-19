@@ -180,9 +180,8 @@ Each milestone has an owner. Blockers go to runner-cloud, who keeps this list.
    c9r's token from runner-cloud's call, with budget_usd = what it has left here; once runner-cloud sees it working, lead stops its
    session here, its workers write status and stop, their budget goes to the lead on githost, and the lead re-makes those it needs
    as its own (start_agent with a grant). reassign (runner-tree) would keep workers' identities once deployed.
-   **State, ~15:00 UTC.** Six leads were moved (hooks, product, selfhost, platform, brand, keys), but at ~10:00 the Claude account
-   hit its weekly limit (transcript: apiError usage_limit_reached, resetsAt) and every agent on it failed and stayed down until the
-   owner switched accounts at 14:26Z. Since then keys, selfhost, brand and hooks leads are stuck: each wake restores two lean
+   **State, ~15:00 UTC.** Six leads were moved (hooks, product, selfhost, platform, brand, keys), but at ~10:00 every agent there stopped,
+   and stayed down until 14:26Z. Since then keys, selfhost, brand and hooks leads are stuck: each wake restores two lean
    clones (program, githost) with depth-50 fetches through the engine's build path, and wake_clones has no time limit, so Claude
    never launches (sh-cfdeploy's logs). Fix: c02b81343 (launch-clock) deploys, then runner-box's whole-wake (no --depth) and a bound
    on each clone's fetch, then each lead is woken by message. product and platform leads work.
