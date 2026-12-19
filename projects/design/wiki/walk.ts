@@ -137,9 +137,9 @@ for (const theme of ["light", "dark"] as const)
       await page.waitForURL(/as=markdown$/, T);
       await shot("16-one-edit-markdown");
       await page.goto(edit);
-      await page.getByRole("button", { name: "Undo this edit" }).click();
+      await page.getByRole("button", { name: "Revert changes" }).click();
       await page.waitForURL(/undone=1$/, T);
-      must((await page.locator("main").innerText()).includes("Undone.") && !(await page.locator(".docs-prose").first().innerText()).includes(`ines wrote this line (${v}).`), `${v} undoing it takes it out of the page`);
+      must((await page.locator("main").innerText()).includes("Reverted.") && !(await page.locator(".docs-prose").first().innerText()).includes(`ines wrote this line (${v}).`), `${v} undoing it takes it out of the page`);
       await shot("17-undone");
       await page.goto(`${wiki}/Architecture/_history`);
       await page.locator(".wk-msg").nth(1).click();
@@ -157,14 +157,18 @@ for (const theme of ["light", "dark"] as const)
       const picks = page.locator('.wk-pick input');
       await picks.nth(0).check();
       await picks.nth((await picks.count()) - 1).check();
-      await page.getByRole("button", { name: "Compare two versions" }).click();
+      await page.getByRole("button", { name: "Compare revisions" }).click();
       await page.waitForURL(/\.\.\./, T);
       must((await page.locator("h1").first().innerText()).includes("Two versions"), `${v} two versions compare`);
       await shot("20-two-versions");
-      // The edit before the last changed the line the last one changed too: it can't come out alone.
+      // A later edit changes the line the one before it wrote: that one can't come out alone.
+      await page.goto(`${wiki}/Architecture/_edit`);
+      await body(page).fill((await body(page).inputValue()).replace(`ines wrote this line (${v}).`, `Two people wrote this line (${v}).`));
+      await save(page);
+      await page.waitForURL(/\/Architecture$/, T);
       await page.goto(`${wiki}/Architecture/_history`);
       await page.locator(".wk-msg").nth(1).click();
-      await page.getByRole("button", { name: "Undo this edit" }).click();
+      await page.getByRole("button", { name: "Revert changes" }).click();
       await page.locator(".wk-moved").waitFor();
       must((await page.locator(".wk-moved").innerText()).includes("Later edits changed the same lines") && (await body(page).inputValue()).includes("## The parser"), `${v} undoing an edit a later one overlaps opens the editor, with both`);
       await shot("23-undo-overlap");
@@ -218,14 +222,25 @@ for (const theme of ["light", "dark"] as const)
       await page.goto(`${wiki}/_Sidebar/_edit`);
       must((await body(page).inputValue()).includes("[["), `${v} the sidebar opens in the editor`);
       await shot("30-sidebar-edit");
-      for (const q of ["gazetteer repo:geo/atlas.wiki", "gazetteer"]) {
-        const r = await fetch(`${base}/api/v3/search/code?q=${encodeURIComponent(q)}`, { headers: { authorization: `Bearer ${seed.token}` } });
-        const j = (await r.json()) as { items?: { path: string; repository: { full_name: string } }[] };
-        note(`     code search "${q}" answers ${String(r.status)}: ${(j.items ?? []).map((i) => `${i.repository.full_name}/${i.path}`).slice(0, 6).join(", ") || "nothing"}`);
-      }
+      // Found by what's in them: from the field over the pages, then on the repository's search.
+      await page.goto(wiki);
+      if (width < 1024) await page.locator("details.docs-contents > summary").click();
+      await page.locator('form.docs-search input[type="search"]:visible').fill("gazetteer");
+      await page.keyboard.press("Enter");
+      await page.waitForURL(/\/search\?.*type=wiki/, T);
+      for (let i = 0; i < 40 && (await page.locator(".sr-hit").count()) === 0; i++) { if (i === 0) await shot("33-search-first"); await page.waitForTimeout(1000); await page.reload(); }
+      must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar"), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
+      await shot("34-search");
+      await page.locator(".sr-hit h3 a").first().click();
+      await page.waitForURL(/\/wiki\/./, T);
+      must((await page.locator("main").innerText()).toLowerCase().includes("gazetteer"), `${v} what it found opens as the page, "${await h1()}"`);
+      await page.goto(`${base}/geo/atlas/search?type=wiki&q=zzqxj`);
+      await shot("35-search-none");
+      await page.goto(`${base}/geo/atlas/search?type=wiki`);
+      await shot("36-search-start");
       // Someone who can only read: every page, and nothing that would be refused.
       const reader = await as(sam);
-      const controls = reader.locator('main a[href*="/_edit"], main a[href*="/_new"], main a:text-is("Edit"), main a:text-is("Start it")');
+      const controls = reader.locator('main a[href*="/_edit"], main a[href*="/_new"], main a:text-is("Edit"), main a:text-is("Create this page")');
       await reader.goto(`${base}/geo/atlas`);
       await reader.getByRole("link", { name: /^Wiki/ }).first().click();
       await reader.waitForURL(/\/wiki$/, T);
@@ -233,15 +248,15 @@ for (const theme of ["light", "dark"] as const)
       await shot("10-reader-home", reader);
       await reader.locator("main a", { hasText: "Glossary" }).first().click();
       await reader.waitForURL(/\/wiki\/Glossary$/, T);
-      must((await reader.locator("main").innerText()).includes("Not written yet") && (await controls.count()) === 0, `${v} a reader's link to a page nobody has written says so`);
+      must((await reader.locator("main").innerText()).includes("This page doesn't exist yet") && (await controls.count()) === 0, `${v} a reader's link to a page nobody has written says so`);
       await reader.goto(`${wiki}/Architecture/_history`);
       await reader.locator(".wk-msg").first().click();
       await reader.waitForURL(/\/_compare\//, T);
-      must((await reader.getByRole("button", { name: "Undo this edit" }).count()) === 0 && (await reader.locator(".wk-diff").count()) === 1, `${v} a reader sees what an edit changed, with no Undo`);
+      must((await reader.getByRole("button", { name: "Revert changes" }).count()) === 0 && (await reader.locator(".wk-diff").count()) === 1, `${v} a reader sees what an edit changed, with nothing to revert it`);
       await reader.goto(`${wiki}/Architecture`);
-      must((await reader.locator("main").innerText()).includes("ines wrote this line") && (await controls.count()) === 0, `${v} a reader reads Architecture, with nothing to edit it`);
+      must((await reader.locator("main").innerText()).includes("wrote this line") && (await controls.count()) === 0, `${v} a reader reads Architecture, with nothing to edit it`);
       await reader.goto(`${wiki}/Not-Written`);
-      must((await reader.locator("main").innerText()).includes("Not written yet") && (await controls.count()) === 0, `${v} a page not written offers a reader no way to start it`);
+      must((await reader.locator("main").innerText()).includes("This page doesn't exist yet") && (await controls.count()) === 0, `${v} a page not written offers a reader no way to start it`);
       await shot("11-reader-not-written", reader);
       await reader.goto(`${wiki}/Architecture/_edit`);
       must(reader.url() === `${wiki}/Architecture`, `${v} the editor's address takes a reader to the page`);
@@ -271,7 +286,7 @@ for (const theme of ["light", "dark"] as const)
     must((await page.goto(wiki))?.status() === 404, "turned off, the wiki's address is not found");
     must((await turn(true)) === 200 && (await tabs()) > 0, "turned on again, the Wiki tab is back");
     await page.goto(`${wiki}/Architecture`);
-    must((await page.locator("main").innerText()).includes("ines wrote this line"), "turned on again, the pages are as they were");
+    must((await page.locator("main").innerText()).includes("wrote this line"), "turned on again, the pages are as they were");
     // Archived while someone is writing: nothing is saved, and what they wrote is still there.
     const body = page.locator("textarea#wk-body");
     const words = "Words nobody should lose.";

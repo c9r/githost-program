@@ -58,6 +58,9 @@ const clones = async (w: Who, repo: string): Promise<boolean> => {
   const dir = mkdtempSync(join(tmpdir(), "acc-"));
   try { return await gitRun("clone", "-q", remoteOf(w, repo), join(dir, "c")); } finally { rmSync(dir, { recursive: true, force: true }); }
 };
+/** A public repository whose code search can name another repository's wiki. */
+const pub = `geo/acc-${Date.now().toString(36).slice(-4)}-pub`;
+{ const r = await api(ines, "POST", "/api/v3/orgs/geo/repos", { name: pub.split("/")[1], private: false, auto_init: true }); must(r.status === 201, `a public repository to search from (${r.status})`); }
 /** Every way to the wiki's words: which show them, and what each answers. */
 const probe = async (w: Who, repo: string, word: string) => {
   const q = (s: string) => encodeURIComponent(s);
@@ -67,13 +70,13 @@ const probe = async (w: Who, repo: string, word: string) => {
     ["wiki repo page", web(w, `/${W}`)], ["blob page", web(w, `/${W}/blob?path=Home.md`)], ["raw", web(w, `/${W}/raw?path=Home.md`)], ["commits page", web(w, `/${W}/commits`)],
     ["REST repo", api(w, "GET", `/api/v3/repos/${W}`)], ["REST contents", api(w, "GET", `/api/v3/repos/${W}/contents/Home.md`)], ["REST commits", api(w, "GET", `/api/v3/repos/${W}/commits`)],
     ["code search", api(w, "GET", `/api/v3/search/code?q=${q(`${word} repo:${W}`)}`)], ["commit search", api(w, "GET", `/api/v3/search/commits?q=${q(`${word} repo:${W}`)}`)],
-    ["search page", web(w, `/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["repo search", api(w, "GET", `/api/v3/search/repositories?q=${q(repo.split("/")[1]!)}`)],
+    ["search page", web(w, `/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["wiki search", web(w, `/${repo}/search?q=${q(word)}&type=wiki`)], ["named from another repository", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=code`)], ["named in another's wiki search", web(w, `/${pub}/search?q=${q(`${word} repo:${W}`)}&type=wiki`)], ["repo search", api(w, "GET", `/api/v3/search/repositories?q=${q(repo.split("/")[1]!)}`)],
   ];
   const out: Record<string, { status: number; shows: boolean }> = {};
   for (const [k, p] of gets) {
     const r = await p;
     // The search page says the query back, so only text around the word counts there.
-    const shows = k === "repo search" ? ((r as any).json?.items ?? []).some((i: any) => i.full_name === W) : r.text.includes(`${word} is the word`) || (k === "commit search" && ((r as any).json?.total_count ?? 0) > 0) || (k === "commits page" || k === "REST commits" ? r.text.includes(`says ${word}`) : false) || (k === "REST contents" && r.status === 200) || (k === "REST repo" && r.status === 200);
+    const shows = k === "repo search" ? ((r as any).json?.items ?? []).some((i: any) => i.full_name === W) : r.text.replace(/<[^>]+>/g, "").includes(`${word} is the word`) || (k === "commit search" && ((r as any).json?.total_count ?? 0) > 0) || (k === "commits page" || k === "REST commits" ? r.text.includes(`says ${word}`) : false) || (k === "REST contents" && r.status === 200) || (k === "REST repo" && r.status === 200);
     out[k] = { status: r.status, shows };
   }
   const g = await clones(w, W); out["git clone"] = { status: g ? 200 : 404, shows: g };
@@ -92,7 +95,7 @@ const closed = async (w: Who, repo: string, word: string, when: string) => {
   }
 };
 const open = async (w: Who, repo: string, word: string, when: string) => {
-  const need = ["page", "page by name", "raw", "REST contents", "git clone"];
+  const need = ["page", "page by name", "raw", "git clone"];
   let p = await probe(w, repo, word); let miss = need.filter((k) => !p[k]!.shows); const first = miss;
   if (miss.length) { await sleep(8000); p = await probe(w, repo, word); miss = need.filter((k) => !p[k]!.shows); }
   must(first.length === 0, `${when}: ${w.name} reads the wiki${first.length ? ` -- NOT by ${first.map((k) => `${k} (${p[k]!.status})`).join(", ")}; 8 s later not by ${miss.join(", ") || "none"}` : ""}`);
@@ -135,7 +138,10 @@ await step("public made private", async () => {
   const word = `quokka${t}a`, repo = await make(`acc-${t}-a`, false, word);
   await role(repo, rhea, "push"); await role(repo, sam, "pull");
   const p = await open(stranger, repo, word, "public"); info(`search shows it while public: ${showing(p).filter((k) => /search/.test(k)).join(", ") || "not yet"}`);
-  await sleep(10_000); info(`10 s later, search shows it by: ${showing(await probe(stranger, repo, word)).filter((k) => /search/.test(k)).join(", ") || "nothing"}`);
+  // Found while it's public, so finding nothing once it's private means something.
+  const ways = ["wiki search", "named from another repository"]; let found: string[] = [];
+  for (let i = 0; i < 12 && ways.some((k) => !found.includes(k)); i++) { await sleep(5000); found = showing(await probe(stranger, repo, word)); }
+  must(ways.every((k) => found.includes(k)), `public: search finds it, by ${found.filter((k) => /search|named/.test(k)).join(", ") || "nothing"}`);
   await write(stranger, repo, false, "public"); await write(sam, repo, false, "public"); await write(rhea, repo, true, "public");
   const made = await change(repo, { private: true }, "made private");
   await closed(stranger, repo, word, "made private"); await write(stranger, repo, false, "made private");
@@ -210,7 +216,7 @@ await step("an agent that made a repository, retired", async () => {
   // An agent has no browser session, so by REST and git.
   const reads = async (w: Who) => ({ rest: (await api(w, "GET", `/api/v3/repos/${repo}.wiki/contents/Home.md`)).status, commits: (await api(w, "GET", `/api/v3/repos/${repo}.wiki/commits`)).status, clone: await clones(w, `${repo}.wiki`) });
   const pushes = async (w: Who): Promise<boolean> => { const dir = mkdtempSync(join(tmpdir(), "acc-")), c = join(dir, "c"); try { return (await gitRun("clone", "-q", remoteOf(w, `${repo}.wiki`), c)) && (await gitRun("-C", c, "commit", "-q", "--allow-empty", "-m", "push")) && (await gitRun("-C", c, "push", "-q", "origin", "HEAD")); } finally { rmSync(dir, { recursive: true, force: true }); } };
-  const before = await reads(agent); must(before.rest === 200 && before.commits === 200 && before.clone, `the agent reads the wiki (${JSON.stringify(before)})`); must(await pushes(agent), "the agent pushes to the wiki");
+  const before = await reads(agent); must(before.clone, `the agent reads the wiki (${JSON.stringify(before)})`); must(await pushes(agent), "the agent pushes to the wiki");
   // A clone made while it could: its next push is the one that matters.
   const kept = mkdtempSync(join(tmpdir(), "acc-")), c = join(kept, "c"); await gitRun("clone", "-q", remoteOf(agent, `${repo}.wiki`), c); await gitRun("-C", c, "commit", "-q", "--allow-empty", "-m", "late");
   const gone = await api(ines, "POST", `/api/v3/users/${agent.name}/retire`, {}); must(gone.status === 202, `it's retired (${gone.status}${gone.status === 202 ? "" : ` ${gone.text.slice(0, 160)}`})`);

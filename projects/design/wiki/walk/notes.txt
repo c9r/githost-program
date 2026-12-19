@@ -14,11 +14,20 @@ ok   light.390 undoing it takes it out of the page
 ok   light.390 the page as it was reads with the edit in it
 ok   light.390 going back to that version makes the page what it was
 ok   light.390 two versions compare
+ok   light.390 undoing an edit a later one overlaps opens the editor, with both
 ok   light.390 the wiki's recent edits are listed
 ok   light.390 every page is listed
+ok   light.390 an edit left unnamed says which section it changed
+ok   light.390 renamed, it's "Field Notes light 390"
+ok   light.390 its old address leads to /geo/atlas/wiki/Field-Notes-light-390
+ok   light.390 its history before the rename is one link away
+ok   light.390 deleted, then brought back from its history
+ok   light.390 the sidebar opens in the editor
+     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
+     code search "gazetteer" answers 422: nothing
 ok   light.390 a reader's Home offers no Edit and no New page
 ok   light.390 a reader's link to a page nobody has written says so
-ok   light.390 a reader sees what an edit changed, with no Undo
+ok   light.390 a reader sees what an edit changed, with nothing to revert it
 ok   light.390 a reader reads Architecture, with nothing to edit it
 ok   light.390 a page not written offers a reader no way to start it
 ok   light.390 the editor's address takes a reader to the page
@@ -38,11 +47,20 @@ ok   light.1440 undoing it takes it out of the page
 ok   light.1440 the page as it was reads with the edit in it
 ok   light.1440 going back to that version makes the page what it was
 ok   light.1440 two versions compare
+ok   light.1440 undoing an edit a later one overlaps opens the editor, with both
 ok   light.1440 the wiki's recent edits are listed
 ok   light.1440 every page is listed
+ok   light.1440 an edit left unnamed says which section it changed
+ok   light.1440 renamed, it's "Field Notes light 1440"
+ok   light.1440 its old address leads to /geo/atlas/wiki/Field-Notes-light-1440
+ok   light.1440 its history before the rename is one link away
+ok   light.1440 deleted, then brought back from its history
+ok   light.1440 the sidebar opens in the editor
+     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
+     code search "gazetteer" answers 422: nothing
 ok   light.1440 a reader's Home offers no Edit and no New page
 ok   light.1440 a reader's link to a page nobody has written says so
-ok   light.1440 a reader sees what an edit changed, with no Undo
+ok   light.1440 a reader sees what an edit changed, with nothing to revert it
 ok   light.1440 a reader reads Architecture, with nothing to edit it
 ok   light.1440 a page not written offers a reader no way to start it
 ok   light.1440 the editor's address takes a reader to the page
@@ -62,11 +80,20 @@ ok   dark.390 undoing it takes it out of the page
 ok   dark.390 the page as it was reads with the edit in it
 ok   dark.390 going back to that version makes the page what it was
 ok   dark.390 two versions compare
+ok   dark.390 undoing an edit a later one overlaps opens the editor, with both
 ok   dark.390 the wiki's recent edits are listed
 ok   dark.390 every page is listed
+ok   dark.390 an edit left unnamed says which section it changed
+ok   dark.390 renamed, it's "Field Notes dark 390"
+ok   dark.390 its old address leads to /geo/atlas/wiki/Field-Notes-dark-390
+ok   dark.390 its history before the rename is one link away
+ok   dark.390 deleted, then brought back from its history
+ok   dark.390 the sidebar opens in the editor
+     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
+     code search "gazetteer" answers 422: nothing
 ok   dark.390 a reader's Home offers no Edit and no New page
 ok   dark.390 a reader's link to a page nobody has written says so
-ok   dark.390 a reader sees what an edit changed, with no Undo
+ok   dark.390 a reader sees what an edit changed, with nothing to revert it
 ok   dark.390 a reader reads Architecture, with nothing to edit it
 ok   dark.390 a page not written offers a reader no way to start it
 ok   dark.390 the editor's address takes a reader to the page
@@ -86,11 +113,20 @@ ok   dark.1440 undoing it takes it out of the page
 ok   dark.1440 the page as it was reads with the edit in it
 ok   dark.1440 going back to that version makes the page what it was
 ok   dark.1440 two versions compare
+ok   dark.1440 undoing an edit a later one overlaps opens the editor, with both
 ok   dark.1440 the wiki's recent edits are listed
 ok   dark.1440 every page is listed
+ok   dark.1440 an edit left unnamed says which section it changed
+ok   dark.1440 renamed, it's "Field Notes dark 1440"
+ok   dark.1440 its old address leads to /geo/atlas/wiki/Field-Notes-dark-1440
+ok   dark.1440 its history before the rename is one link away
+ok   dark.1440 deleted, then brought back from its history
+ok   dark.1440 the sidebar opens in the editor
+     code search "gazetteer repo:geo/atlas.wiki" answers 200: geo/atlas.wiki/design/Architecture.md, geo/atlas.wiki/Home.md, geo/atlas.wiki/Getting-Started.md, geo/atlas.wiki/design/Data-Sources.md
+     code search "gazetteer" answers 422: nothing
 ok   dark.1440 a reader's Home offers no Edit and no New page
 ok   dark.1440 a reader's link to a page nobody has written says so
-ok   dark.1440 a reader sees what an edit changed, with no Undo
+ok   dark.1440 a reader sees what an edit changed, with nothing to revert it
 ok   dark.1440 a reader reads Architecture, with nothing to edit it
 ok   dark.1440 a page not written offers a reader no way to start it
 ok   dark.1440 the editor's address takes a reader to the page
