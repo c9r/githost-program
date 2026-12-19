@@ -227,6 +227,50 @@ the Container would have been stopped as idle in the middle of proving its copy.
 - Not checked: a real disk without hard links (the test makes the link impossible another way), and whether git's checksum
   would have caught the selfhost-check pack under Open.
 
+## The 12-19 05:48Z run, before main's deploy (2026-12-19)
+- Started by hand at 05:48:41Z on 26fd7dd4ef11 (the first run on the new engine and backup images), ended 06:41:52Z, exit 0.
+  Report: 195 accounts, 89 repositories done, 0 failed, 0 gone, 0 damaged, 0 store-damaged; read back 89 of 89, 0 problems.
+- Exit 0 alone already says it: backup-scheduled.ts exits 0 only when nothing failed, the copy read back whole and the
+  index entry was written. The report's counts were read to cover what exit 0 doesn't (store-damaged packs).
+- It was the way back past the queue change. It holds no Projects (26fd7dd4ef predates them).
+- A hand-started run moves the schedule: the next can start only on the :17 tick at least 6 h after this one ended, so
+  about 11:17Z (not 10:45Z, as I first said).
+
+## Where a backup's time goes (2026-12-19)
+- **restore-proof's split of the 12-19 03:17Z run,** from the copy's own timestamps (manifests, index, verify,
+  read-back files): accounts about 1 min; exports 40.5 min, one repository at a time; index at 41.7 min; then verify
+  7.7 min and read-back 5.6 min, one after another; end at 55.1 min.
+  - A small repository cost about 15 s whatever its size (median 15.5 s): 53 under 5 MB took 14 min between them.
+  - The slowest took 973 s: 4,052 stored CI objects of about 16 KB each (63.9 MB), fetched one at a time. Its 173k
+    rows (repo_events 85,834, ref_log 35,298, commit_pushes 30,551) were about 35 pages, a few seconds.
+  - The largest by bytes, 1.35 GB of packs, took 40 s. Bytes aren't the cost; calls one after another are.
+- **About 230 ms a call** through BackupEgress (the 12-17 upload: 546 s for 602 MiB at 8 at once, all small files).
+- **The page query isn't slow (measured):** export-sql.ts selectPage's union, on node:sqlite, plans as a MERGE of two
+  rowid searches and streams. 20k and 40k rows of 2 KB: 17 to 21 ms a page, the same whatever is left. A guess that
+  pages grew with the table was wrong.
+- **The fix written (perf/backup-in-parallel):** 4 repositories at once, each one's packs, tables and objects 6 at a time,
+  the read-back 4 repositories at once, the client beginning at most 40 requests a second (BACKUP_PER_SECOND).
+  - Why 40: the scheduled backup's own limiter key (`instance-export`, CredentialLimiter) allows 500 each 10 s, and past
+    it a request is told to wait 10 s. The key is the backup's, not the administrator's it reads as, so a fast backup
+    can't lock a person out.
+  - Rests on, unchecked: that the limiter counts per location, so one Container sees all 50 a second.
+- **Still to do:** read back each repository as its upload ends, not all after; and the egress through a service binding.
+
+## The egress through a service binding (2026-12-19)
+- Every call from BackupEgress goes to the instance's public origin with fetch(), through the front door and back to
+  api. The backend skills reach another Worker by service binding and a typed client.
+- **The graph:** config/workers.ts is a DAG deployed leaves first, and api and repo bind engine. Engine → api closes a
+  cycle. Cloudflare's docs (Service bindings, Deployment): a Worker can't deploy bound to a Worker that doesn't exist yet.
+- **Decided (platform-head, architect, selfhost-lead):** engine → api is the one edge outside the DAG, named in
+  check:workers, which fails any other cycle. On a fresh instance api has to exist before engine deploys. Bind api's
+  default entrypoint, never one new in the same deploy. Where the binding is missing, the egress refuses plainly; there
+  is no fallback to the public fetch, and the public path goes. JobEgress and the agent egress join the same edge later.
+- **My plan for the fresh instance:** before engine deploys, put up a placeholder Worker under api's name, which api's
+  real deploy replaces. That's one small upload on first install, one build, and no second pass of engine.
+- **Probe, run by live-ops (no Cloudflare credential here):** a `probe-bk-a`/`probe-bk-b` pair. It checks whether a
+  binding to a missing Worker is still refused (if not, no placeholder), whether a cycle between existing Workers deploys,
+  and what a named entrypoint new in the same deploy does.
+
 ## Open
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
   read back and downloaded whole.
