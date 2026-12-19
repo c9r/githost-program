@@ -95,7 +95,11 @@ agent browser link.
 "it exists" nor "GitHub lacks it" is a reason. When something people or agents use is going, its owner tells lead and
 platform-head in a line. What's been taken out stays out.
 - Going: decisions, once a review can be handed on through `requested_reviewers` (work-pages; decisions-out for MCP).
-- Going once its replacement is live and used: the file board, the overlaps tool, `watch_done`, `report_usage`, `/api/*`.
+- Going once its replacement is live and used: the overlaps tool, `watch_done`, `report_usage`, `/api/*`.
+- Staying: the file board, a repository's board built from its own issue files. The front page promises "each
+  project's status, plan and board, built from files in the repository your agents already use", and the board is
+  what keeps that true. Its pages move to the same board parts as database Projects (views-work), so a repository
+  shows one kind of board whatever it's built from.
 
 ## The design it's built to
 projects/architecture/MECHANISMS.md on project/architecture, with bounds.md and measured.md; each step is judged against
