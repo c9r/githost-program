@@ -186,13 +186,23 @@ async function more(): Promise<Any> {
   }
   await must("POST", `/api/v3/users/${String(seed.human)}/lead-past/retire`, {});
   await handed(w, "past", "old");
+  // One stopped by a person, with a budget and a status; scout, the story's, is asleep.
+  const halted = await must("POST", "/api/v3/user/agents", { name: "halted" });
+  await must("PUT", `/api/v3/users/${String(seed.human)}/halted/budget`, { budget_usd: 2, was_usd: null });
+  await must("POST", "/api/v3/user/statuses", { text: "Halfway through." }, halted.token);
+  await must("POST", `/api/v3/users/${String(seed.human)}/halted/stop`, { why: "wrong branch" });
+  // A retired agent, and one that took its name since, if the old code allows it: two rows of one name.
+  await must("POST", "/api/v3/user/agents", { name: "twice" });
+  await must("POST", `/api/v3/users/${String(seed.human)}/twice/retire`, {});
+  await sleep(3000);
+  console.log(`     a retired agent's name taken again: ${String((await call("POST", "/api/v3/user/agents", { name: "twice" })).status)}`);
   await until("old: the agent's question is in Notifications", async () => ((await must("GET", "/api/v3/notifications?all=true&per_page=50")) as Any[]).some((n) => n.repository?.full_name === `${ORG}/walk-ci`));
   return w;
 }
 
 /** Every read to compare, found from what's there. */
 async function reads(w: Any): Promise<string[]> {
-  const out = ["/api/v3/user", "/api/v3/user/agents", "/api/v3/user/orgs", "/api/v3/user/plan", "/api/v3/user/repos?per_page=100", "/api/v3/user/runners", "/api/v3/user/tokens", "/api/v3/user/watches", "/api/v3/user/mutes", "/api/v3/user/notices", "/api/v3/user/memberships/orgs",
+  const out = ["/api/v3/user", "/api/v3/user/agents?per_page=100", "/api/v3/orgs/routing/agents", "/api/v3/user/orgs", "/api/v3/user/plan", "/api/v3/user/repos?per_page=100", "/api/v3/user/runners", "/api/v3/user/tokens", "/api/v3/user/watches", "/api/v3/user/mutes", "/api/v3/user/notices", "/api/v3/user/memberships/orgs",
     "/api/v3/notifications?all=true&per_page=50", "/api/v3/notifications/count", `/api/v3/users/${seed.human}`, `/api/v3/users/${seed.human}/statuses/agents`, `/api/v3/users/${seed.human}/statuses/latest`, `/api/v3/users/${seed.human}/timeline/agents`, `/api/v3/users/${seed.human}/projectsV2`, `/api/v3/users/${seed.human}/projectsV2/${String(w.own)}`,
     "/api/v3/search/repositories?q=atlas", "/api/v3/search/issues?q=tile"];
   for (const s of ["", "/agents", "/audit-log", "/invitations", "/issue-types", "/members", "/plan", "/repos", "/runners", "/teams", "/projectsV2"]) out.push(`/api/v3/orgs/${ORG}${s}`);
@@ -230,6 +240,15 @@ async function shoot(w: Any, paths: readonly string[]): Promise<Shot> {
   for (const n of [w.project, w.closed]) shot[`graphql project ${String(n)}`] = { status: 200, body: await project(n) };
   for (const r of await must("GET", "/api/v3/user/repos?per_page=100")) shot[`git ${String(r.full_name)}`] = { status: 200, body: git(scratch, "ls-remote", remote(r.full_name)) };
   return shot;
+}
+
+/** What each agent's row in the team list says: how it runs, stops, spends, and what it last said. */
+async function team(): Promise<Record<string, Any>> {
+  const rows: Record<string, Any> = {};
+  for (const list of ["/api/v3/user/agents", `/api/v3/orgs/${ORG}/agents`, "/api/v3/orgs/routing/agents"])
+    for (const a of (await must("GET", `${list}?sort=tree&per_page=100`)) as Any[])
+      rows[a.login] = { run: a.run?.status ?? null, session: a.run?.id ?? null, unreachable: a.unreachable?.cause ?? null, suspended: a.suspended === null ? null : [a.suspended.cause, a.suspended.by, a.suspended.reason], spend: a.spend, goal: a.goal, status: a.status?.body ?? null, creator: a.creator?.login ?? null, depth: a.depth, made: a.agents_count, revoked: a.revoked, model: a.model };
+  return rows;
 }
 
 // ---------------------------------------------------------------- pages
@@ -299,6 +318,22 @@ function diff(a: Any, b: Any, at: string, out: (at: string, kind: string, a: unk
 }
 
 async function check(w: Any, before: Shot, pagesBefore: Record<string, Page>): Promise<void> {
+  await part("the team list", async () => {
+    const was = w.team as Record<string, Any>;
+    const off = async (): Promise<string[]> => {
+      const now = await team();
+      return [...new Set([...Object.keys(was), ...Object.keys(now)])].flatMap((l) => {
+        if (was[l] === undefined || now[l] === undefined) return [`${l} ${was[l] === undefined ? "new" : "missing"}`];
+        return Object.keys(was[l]).filter((k) => JSON.stringify(was[l][k]) !== JSON.stringify(now[l][k])).map((k) => `${l} ${k}: ${show(was[l][k])} -> ${show(now[l][k])}`);
+      });
+    };
+    const first = await off();
+    console.log(`     agents listed before: ${String(Object.keys(was).length)}; rows that differ at the first read after: ${String(first.length)}`);
+    for (const f of first.slice(0, 12)) console.log(`     first: ${f}`);
+    if ((await until("every agent's row says what it said before", async () => (await off()).length === 0, 90)) === undefined) for (const f of await off()) console.log(`     still: ${f}`);
+    const rows = await team();
+    for (const l of ["scout", "halted", "builder-7", "kid-past"]) console.log(`     ${l}: ${JSON.stringify(rows[`${String(seed.human)}/${l}`])}`);
+  });
   const after = await shoot(w, Object.keys(before).filter((k) => k.startsWith("/")));
   const found = new Map<string, { n: number; kind: string; a: unknown; b: unknown; where: string }>();
   let same = 0;
@@ -389,6 +424,38 @@ async function check(w: Any, before: Shot, pagesBefore: Record<string, Page>): P
     const made = await gql("mutation($o:ID!){createProjectV2(input:{ownerId:$o,title:\"After\"}){projectV2{number}}}", { o: (await must("GET", `/api/v3/orgs/${ORG}`)).node_id });
     say(((await must("GET", `/api/v3/orgs/${ORG}/projectsV2`)) as Any[]).some((p) => p.number === made.createProjectV2.projectV2.number), "a new Project is in the organization's list");
   });
+  await part("the wiki", async () => {
+    const tool = async (name: string, args: unknown, token: string = seed.token): Promise<Any> => {
+      const v = "2026-07-28";
+      const r = await fetch(`${base}/mcp`, { method: "POST", headers: { authorization: `Bearer ${token}`, accept: "application/json, text/event-stream", "content-type": "application/json", "mcp-protocol-version": v, "mcp-method": "tools/call", "mcp-name": name }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/call", params: { name, arguments: args, _meta: { "io.modelcontextprotocol/protocolVersion": v, "io.modelcontextprotocol/clientCapabilities": {} } } }) });
+      const j: Any = await r.json();
+      return { bad: j.error !== undefined || j.result?.isError === true, text: JSON.stringify(j.result?.structuredContent ?? j.error ?? j.result?.content) };
+    };
+    const repo = `${ORG}/walk-ci`;
+    if (/unknown|not found/i.test((await tool("wiki_pages", { repo })).text.slice(0, 80))) return console.log("     no wiki in this commit");
+    const org = async (): Promise<string> => { const r = (await must("GET", `/api/v3/orgs/${ORG}`)); const l = (await must("GET", `/api/v3/orgs/${ORG}/repos?per_page=100`)) as Any[]; return JSON.stringify([r.public_repos, r.total_private_repos ?? null, l.map((x) => x.full_name).sort()]); };
+    const had = await org();
+    say((await must("GET", CI)).has_wiki === true, "a repository from before has its wiki on");
+    const one = await tool("save_wiki_page", { repo, page: "Home", content: "# Home\n\nMade after the upgrade.\n", base: null });
+    say(!one.bad, `its first page saves: ${one.text.slice(0, 120)}`);
+    const agents = await tool("save_wiki_page", { repo, page: "Notes", content: "By an agent.\n", base: null }, w.agent.token);
+    say(!agents.bad, "an agent that may write there saves a page");
+    const list = await tool("wiki_pages", { repo });
+    say(list.text.includes("Home") && list.text.includes("Notes"), "both are listed");
+    const d = mkdtempSync(join(scratch, "wiki-"));
+    git(d, "clone", "-q", remote(`${repo}.wiki`), ".");
+    put(d, { "Pushed.md": "By git.\n" }, "a page by git"); git(d, "push", "-q", "origin", "HEAD");
+    say((await tool("wiki_pages", { repo })).text.includes("Pushed"), "the wiki clones, and a page pushed with git is listed");
+    say(had === (await org()), "the organization's repositories and their count don't include it");
+    const shut = await fetch(`${base}/${repo}.wiki.git/info/refs?service=git-upload-pack`, { headers: { "cf-connecting-ip": "10.9.9.9" } });
+    say(shut.status === 401 || shut.status === 404, `signed out, a private repository's wiki is refused: ${String(shut.status)}`);
+    await must("PATCH", CI, { has_wiki: false });
+    say((await must("GET", CI)).has_wiki === false, "its admin can turn it off");
+    const page = async (path: string): Promise<[number, string]> => { const r = await fetch(`${base}${path}`, { headers: { cookie: `githost_session=${String(seed.session)}`, accept: "text/html" } }); return [r.status, await r.text()]; };
+    console.log(`     its page while it's off: ${String((await page(`/${repo}/wiki`))[0])}`);
+    await must("PATCH", CI, { has_wiki: true });
+    for (const [path, words] of [["wiki", "Made after the upgrade"], ["wiki/Notes", "By an agent"], ["wiki/Pushed", "By git"]] as const) { const [status, text] = await page(`/${repo}/${path}`); say(status === 200 && text.includes(words), `its page /${path} shows what was saved: ${String(status)}`); }
+  });
   await part("the agent", async () => {
     const A = `/api/v3/users/${String(w.agent.name)}`;
     const b = await must("GET", `${A}/budget`);
@@ -419,6 +486,8 @@ if (mode === "seed") {
   writeFileSync(STATE, JSON.stringify(w));
   const paths = await reads(w);
   await sleep(5000);
+  w.team = await team();
+  writeFileSync(STATE, JSON.stringify(w));
   writeFileSync(join(work, "before.json"), JSON.stringify(await shoot(w, paths)));
   writeFileSync(join(work, "pages.json"), JSON.stringify(Object.fromEntries(await crawl(700))));
   console.log(`old: ${String(paths.length)} reads recorded`);

@@ -12,11 +12,11 @@ its log are public there.
 **What it seeds, on the old code:** the demo story (`scripts/seed-system.ts`), and CI runs in every state, one
 still going when the server stops; a pull request armed to merge; an organization's Project with fields, views,
 a draft and an archived item; an agent with a budget and statuses; agents that made agents, one retired before
-the upgrade.
+the upgrade; one asleep, one stopped with a reason.
 
 **What it checks, on the new code:** every read it recorded, as the owner, an agent and a signed-out visitor; up
-to 700 pages, by following links; then the work left half done (the armed merge, the merge queue, the run in
-progress), a push, a workflow, the Project, the budget, retirement, notifications, a clone of every repository;
+to 700 pages, by following links; the team list's rows, and how long they take to fill; then the work left half done (the armed merge, the merge queue, the run in
+progress), a push, a workflow, the Project, the wiki and its pages, the budget, retirement, notifications, a clone of every repository;
 and SQL or alarm errors in the server's log.
 
 **Reading it:** `FAIL` is a failure. `DIFF` lines don't fail it: they're what the owner's answers say
