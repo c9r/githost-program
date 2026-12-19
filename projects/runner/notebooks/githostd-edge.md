@@ -143,10 +143,11 @@ read from the code, not tried:
 githostd already reports the machine's moves (`machine`: Starting, Available, ShuttingDown, with the idle timeout it ran
 under), but nothing on the server reads them. What's needed, after the restart work: keep the machine's last move and
 its time on the session, and say it on the page, as "its machine shut down at 3:12 PM after 5 minutes idle (under
-Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". Mine (agent-life has nothing reading `machine`). Agreed with agent-life: a machine that shut down for idleness while
-its agent slept isn't a cause, since nothing went wrong. It's detail on the asleep line (`asleepWhyOf`, on agent-life's
-`asleep-says-why`, built on once that lands). Only a machine that went down mid-turn is `machine-stopped`. The design
-goes to agent-life first. githost can't see a message the app sent while the
+Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". codespaces has this under way as the base of #471 (RunnerQueue notes `machine`, the Account keeps its last move, the
+Tenant's `listing-machine` serves lists and the page). The page's words are machine-page's. Mine: read their branch against
+what githostd means. That is: `ShuttingDown` is said only for idleness, so a container stop without it was the machine going
+away. A computer's shutdown is its socket's `left_how`. A `ShuttingDown` under Remote Control, timeout 0, is #238's fault,
+and the page should say so. agent-life: an idle shutdown while asleep is detail on the asleep line, not a cause. githost can't see a message the app sent while the
 machine was down. The page can give the times the machine was up and down, so a person can match them to when they
 wrote.
 
