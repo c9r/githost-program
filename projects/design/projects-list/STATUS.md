@@ -11,14 +11,20 @@ the repository's Projects tab, as GitHub has them. Unlinking, the archive and te
 | Public Projects for a visitor, signed out; the tab's heading | `fix/projects-signed-out`, on top of unlinking | Written. Its web check hasn't run |
 | Unlinking a repository | `feat/unlink-project` | Directory tests, its web check and the walk pass. Being merged |
 | Archive: one item, several, Archived items, bringing back | `feat/project-archive`, on top of it | Domain tests (27) and the walk pass. The web run failed one accessibility check: the table's first header has no text. To fix and run again |
-| Templates in New project, `is:template` | `feat/project-templates`, on top of that | Directory tests pass (10). Its web check hasn't run |
+| A board column's menu: limit, color, description, hide (#104) | not started | After the archive. The view already stores limits and hidden columns; the page only shows the limit |
+| A table heading's menu: sort, hide, move (#109) | not started | After #104. The view already stores its fields in order |
+| Linked pull requests and Reviewers (#105) | not started | After #109. Both can be chosen as fields, and nothing in the Project reads their values yet, so this needs the Project Domain too. A pull request shows only to who may read it |
+| Templates in New project, `is:template` | `feat/project-templates`, on top of the archive | Directory tests pass (10). Its web check hasn't run. After #105 |
 | The Deployments pages | not started | After templates. Source: the web half of `feat/deployments-whole-commit-id`; the API half goes first |
 
 **The walk** is `tests/ui/projects-lists-walk.ts` on the branch `projects-lists-walk`, which isn't for merging. It starts its own githost and
 Chrome on GitHub's machine and uses the lists, linking, unlinking and archiving as an owner, as a member who only reads, and as someone
 outside. It prints `ok` or `FAIL` for each thing it tries, and its pictures as `SHOT <name> <base64>` lines. Run it with the shared `away.ts`.
 
-Next: add a signed-out visitor and messier data (long names, hundreds of items) to the walk, and merge each branch. Then send project-tools the archive's address,
+`walk/projects-signed-out` holds a longer copy, not run yet: a signed-out visitor, long names, other scripts, 66 more Projects and one
+with 260 items. `WALK_ARCHIVE=no` leaves out the archive's steps.
+
+Next: run that walk and merge each branch, in the table's order. Then send project-tools the archive's address,
 parity-audit its rows (P1–P3, P21, R2) and design-chief the pictures.
 
 ## What's built
