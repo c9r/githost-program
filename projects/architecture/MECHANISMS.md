@@ -722,7 +722,7 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
-| Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields (measured 31 with 12 values; the 50-field figure is being measured) | ≤ 6 (measured 4) |
+| Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values; 146 at 50 when read three times, being fixed) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 36) | ≤ 6 (measured 4) |
 | Add a draft item to a Project | ≤ 30 | ≤ 15 |
 | Save a Project view (its layout, filter, sort, order) | ≤ 20 | ≤ 8 |
@@ -734,7 +734,9 @@ one row, read in one step.
 object keeps them in memory while it's awake, and a write updates or drops only what it changes. Before this, every request
 read them whole, about 100 to 150 rows before any work. Measured with the Projects rows actions, before → after: a view's
 page 119 → 7, setting two fields 224 → 31, archiving then restoring 474 → 60, adding a field 195 → 36, adding a draft 207 → 30,
-saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. What setting fields still
+saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. A Project's item counts
+(open and all) are columns on its row, changed by the add, archive, restore or delete that changes them, never counted on
+an add. Counting them read every item, so adding an item grew with the Project. What setting fields still
 reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
