@@ -78,7 +78,16 @@ changes it.
   would otherwise be in its agents' environments, where the old key never was. One set before that stays readable by its
   agents until someone sets `held_back` on it.
 - **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
-- **Not yet:** rebasing onto `fix/start-form-secret`, and squashing its commits into one.
+- **Not yet:** rebasing onto `fix/start-form-secret`, squashing its commits into one, and moving the notice that an agent
+  can't use its Claude login (auth's `session-ops.ts` CLAUDE_LOGIN_PAGE): it opens `/settings/runners#claude`, the section
+  this removes, so it goes to the person's Codespaces secrets.
+- **What an operator takes off, once its deploy has held:**
+  - The engine's secret CLAUDE_KEYS. Not before: code from before this needs it, so deleting it ends the way back, and
+    ClaudeKey's rows are dropped by then anyway. Also the engine's CLAUDE_TOKEN, where it's set.
+  - CLAUDE_TOKEN_ACCOUNT, CLAUDE_PUBLIC_KEYS and auth's CLAUDE_API, from the instance's own config if it names them. They're
+    plain settings that no Worker declares any more, so the deploy leaves them off by itself. The engine's CLAUDE_API stays.
+- **CLAUDE_TOKEN_ACCOUNT with no CLAUDE_TOKEN** only does harm: a start says yes on a token that isn't there. Blank it
+  without waiting for this.
 
 ### Landing order
 
