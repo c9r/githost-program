@@ -127,6 +127,26 @@ HTTP is gone. Its report every 4 minutes can still write, and falls outside that
 
 The whole transcript isn't only written at turn ends: while someone may be watching, it still goes up every 30 s.
 
+### What a person sees under Remote Control (githost/githost#238)
+
+Nobody will be asked to try this with the real Claude app. It gets checked when someone uses Remote Control on
+githost.ai for their own reasons, so the agent's page has to tell the story by itself then. What it shows on main today,
+read from the code, not tried:
+
+| What happens | What the page shows | Enough to tell us? |
+|---|---|---|
+| All goes right: the machine stays up, and a message from the app is answered | running, with its Remote Control link; the turn in its transcript | yes |
+| The machine goes down for idleness anyway (an old image, a job without the 0) | asleep, no cause, the time it slept | **no**: it reads like an ordinary sleep |
+| The machine stops for anything else (a crash, a deploy) | for a container: woken again, "its machine stopped" | mostly: no time for the machine itself |
+| A message from the app while the machine is down | nothing: the app talks to Claude's servers, and githost never hears it | **no**, and githost can't know it |
+
+githostd already reports the machine's moves (`machine`: Starting, Available, ShuttingDown, with the idle timeout it ran
+under), but nothing on the server reads them. What's needed, after the restart work: keep the machine's last move and
+its time on the session, and say it on the page, as "its machine shut down at 3:12 PM after 5 minutes idle (under
+Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". githost can't see a message the app sent while the
+machine was down. The page can give the times the machine was up and down, so a person can match them to when they
+wrote.
+
 ## Decisions
 
 - **Base: proposal/runner-tunnel/3** (typed report, cause.rs, harness.rs `turn_end`). It already made a budget
