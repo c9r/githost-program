@@ -63,6 +63,14 @@ in").
 
 ## Next, in order (2026-12-18)
 
+**Where it stands:** nothing from this round is on main yet. `fix/repository-pages-used` holds the
+branch picker, Load diff, the Activity page, Compare & pull request's narrower offer, the fixes from
+using the pages at 390 and 1440, and Repositories' recent activity (it read 8 events and dropped
+those it doesn't draw, so CI's alone could leave "No activity yet"; that cause is inferred, and the
+walk's next run checks it). It waits for its checks on GitHub; a local check hung after 30 minutes
+with `code.test.ts` failing on expired seals, taken for load until GitHub says. Next after it:
+`fix/unknown-author-mark` (an author who is no account here is a letter, not an agent's creature).
+
 1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
 2. **Activity page** (githost feat/repository-activity, not landed): the ref log at
    `/<owner>/<repo>/activity`, the address GitHub uses and the REST route already has. Restoring a replaced
@@ -186,7 +194,7 @@ branches, tags, releases, search), Actions and the ref log.
 ## Scope (design-head, PAGES.md)
 
 Mine: the repository overview, code (tree, blob, blame, commits, commit, compare, branches, tags,
-releases, search) and Actions. The issue page's three owner items land here, then the issue page
+releases, search) and Actions. The issue page's three items land here, then the issue page
 is work-pages'.
 
 ## Next, from walker's walk at a0f50309 (projects/design/notebooks/walk.md), worst first
