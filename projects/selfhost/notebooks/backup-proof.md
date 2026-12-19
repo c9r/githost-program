@@ -290,10 +290,23 @@ the Container would have been stopped as idle in the middle of proving its copy.
   export of this shape; a per-page snapshot would be the work that makes it hold.
 - **Checked:** apps/repo's 150 test files locally on main's tip; projects-backup.test.ts round-trips a full Project and
   fails if the auto-add registration is left out; backup suites on GitHub (444 s).
-- **Not yet:** a githost.ai backup holding Projects, checked. That closes #190.
+- **Checked on githost.ai (12-19, the hand run below):** 4 Project folders, 19 files each (76, 0.66 MB). The same file
+  names in every folder. #190 stays open for a Project's restore (#300's second instance) and for statuses.
 - **The backup holds no Tenant's migrations:** repository manifests carry RepoDomain's `_migrations` only, and
   owner-tables.ts lists the Tenant's as internal. A question about which Tenant migrations ran can't be answered from a
   backup.
+
+## Two runs either side of the binding (2026-12-19, from R2's object times)
+| Run (Pacific) | Code | Export | Upload | Read-back | Total |
+|---|---|---|---|---|---|
+| 11:10 PM, 12-18 | public origin | 41 min | 4 min | 5.5 min | 50.5 min |
+| 1:12 AM, hand-started | 89092db493: Projects + engine→api binding | 35.5 min | 4 min | 5 min | 45 min |
+- The 1:12 run: 11,030 objects; 204 packs 3,178.3 MB; 6,654 table files 81.7 MB, 277,215 rows; 4,372 other 110.1 MB.
+  89 of 89 repositories read back, none failed, gone or damaged. The binding carried every call.
+- **Reading:** about 13% off the export by taking the front door out, while the run did more (Projects). Upload and read-back
+  barely moved: those go to the bucket, not to api. The export is still one repository at a time; the parallel export is
+  the next change, measured alone on the run after it deploys.
+- The hand start moves the schedule: the next scheduled run is the first :17 tick at least 6 h after 1:57:47 AM.
 
 ## Open
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
