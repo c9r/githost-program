@@ -86,6 +86,12 @@ On a running githost, secrets-pages/1 with `fix/start-form-secret` on top, so it
   was typed is still there, and Start works without a reload. From the code it should: the start decides afresh and
   doesn't go by what the form was drawn with.
 
+Walked 2026-12-18 in Chrome on secrets-pages/1 at 9bc01c6e74: every check passes
+([the run](https://github.com/githostai/githost/actions/runs/50417778080)), and its screenshots read well on a desktop and
+at a phone's width. Two of the form's words changed after it. The secrets form showed "Selected agents" with none ticked
+while saving for all of them; secrets-pages is fixing that, so the walk runs once more on its next SHA. Not walked: an
+organization's agent, an old key, a computer beside githost, and a container that runs.
+
 ### Walk on githost.ai
 
 Needs /3 deployed, and an account that has no old Claude key and isn't the operator's token account; with either, an
