@@ -66,3 +66,9 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 
 **Merged, waiting for a deploy to be written up:** public Projects read signed out (49e7c5cc9c), editing and uploading files in the browser (4a6091c89d, and repo-actions hasn't yet seen its last editing fixes in a browser), Update branch, statuses private by default.
 **Left out:** the warning before mentioning an agent asleep on someone's own computer (7a42eebe59), which nobody will meet until agents can be started there.
+
+**Held for the deploy that brings 00e1d4eadc** (graphql-gh): an issue can be marked as blocked by another in the same repository, from `gh`, the API or an agent's tools. The issue page doesn't show it until work-pages' part is in, so one entry when both are live. `gh search issues --owner`, `gh release list`, `gh label list`, `gh repo list` and `gh pr status` work: one line at most. `gh project copy` and `gh project mark-template`: a line in the Projects guide once live and tried.
+
+**Held: CI jobs that say why they stopped** (stuck, 20b4ed6760; lost machine, f81c061096). Both are live, but nobody has seen either on githost.ai. The 20-minute end was seen only on a test githost with the limit at 75 seconds. Publish after cold-start sees a step that's quiet for 25 minutes finish, and a real job's lost machine reported. If the quiet step is cut off, `docs/using/ci.md` is wrong too.
+
+**Looked at live on f81c061096:** the changelog and the Projects guide, 1440 and 390, top of each page only.
