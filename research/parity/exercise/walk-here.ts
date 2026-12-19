@@ -26,6 +26,7 @@ const out = join(process.env.TMPDIR!, "walks");
 mkdirSync(out, { recursive: true });
 const copy = join(dirname(file), `.here-${basename(file, ".ts")}-${suffix}.ts`);
 writeFileSync(copy, src);
+process.on("exit", () => (process.getBuiltinModule("node:fs") as typeof import("node:fs")).rmSync(copy, { force: true }));
 
 let failed = 0;
 const check = (what: string, ok: boolean, saw?: unknown): void => {
@@ -59,7 +60,6 @@ try {
   check("no script error", false, e instanceof Error ? e.message : String(e));
 } finally {
   await browser?.close();
-  (await import("node:fs")).rmSync(copy);
 }
 console.log(failed === 0 ? "\nnothing failed" : `\n${failed} failed`);
 process.exitCode = failed === 0 ? 0 : 1;
