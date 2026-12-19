@@ -4,24 +4,50 @@
 
 ## Where it stands
 
-- **On githost main:** older exports restore, gone aspects keep their migration lists, the `acceptance`
-  organization comes back with its repositories, and `restore-all --only` takes part of a backup
-  (bf427bb8d8, 58220ccc7d, 19f33e82cf). Only an administrator's own token restores, and backup.md says how
-  to get one locally (d36386bab4).
-- **Also on main** (38c0761780, b556818661, be413543e7): retired agents keep their names. transcript-guard
-  read the auth part: only a site administrator can make a placeholder, and one can't be revived or replaced.
-  The backup round trip passed on it.
-- **Wikis and publishing, on main** (3d12629b6b, 1b436ec473, 6d1496f034): wikis come back with their
-  repositories, and an administrator can make restored repositories public again by name. The full round trip
-  passed on GitHub, a repository deleted with its wiki included. Not yet used on real data.
-- **Waits for the whole restore:** `pnpm demo:system <workdir> --empty`, a claimed, empty instance to restore
-  onto, on `proposal/restore-proof/2`. It lands once the restore has used it for real.
-- **The real restore** has no result yet. Its check is written: every repository exported again and compared
-  row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs on
-  the next good githost.ai backup, taken by the new backup code. Also to check there: no mention quotes a
-  stored sentence afterwards. Backups from before main 7568aca9c3 still hold those sentences, and the
-  migration that clears them should run on the restored rows (read in restore-sql.ts, not seen).
-- **Then:** githost/selfhost-check from the first backup on the new backup code and row #33 on audit/parity.
+- **Now: githost/githost#300.** A site administrator restores an instance from a backup in R2, by a Container
+  beside it that reads the bucket through the engine's binding and writes to api through a per-call seal
+  (`instance-restore`), the backup's own egress. The restore that ran from a computer (`restore`,
+  `restore-all`, and the code only they use) goes in the same change, and the docs say only this. Agreed with
+  backup-proof (12-19): `apps/engine/src/api-egress.ts` on `feat/engine-api-binding` is the shared piece, the
+  bucket egress gets a read-only mode under a named host, and the Container's client is scripts/backup.ts's
+  `client()` against `http://githost.internal`. RestoreDomain keeps each repository's restore id the moment
+  it begins, so a Container stopped by a deploy goes on from there.
+- **What restore keeps from main, and the Container reuses:** older exports restore, gone aspects keep their
+  migration lists (bf427bb8d8, 58220ccc7d); retired agents keep their names (38c0761780, b556818661,
+  be413543e7); wikis come back with their repositories, and an administrator can make restored repositories
+  public again by name (3d12629b6b, 1b436ec473, 6d1496f034).
+- **Left out on purpose:** the acceptance interface's own accounts (27 in the 12-19 backup) and repositories
+  (21). They're its fixtures, and a new instance makes its own. Every event with an actor in those 21 was by
+  an acceptance agent (589 events; 21 more name no one), so nothing of anyone's is lost.
+- **Not landing:** `demo:system --empty` (`feat/188-empty-serve`). It existed only to give the computer
+  restore an instance to restore onto.
+- **Then:** the notebook's result and row #33 on audit/parity, from a Container restore on a second
+  instance of a real githost.ai backup: counts, clones and fsck, wikis, everything private, and no mention
+  quoting a stored sentence.
+
+## The 12-19 local drill, stopped (2026-12-19)
+
+From githost.ai's backup that finished 12-19 04:12Z (89 repositories, 137 accounts), restored with main's
+code plus `--empty` on a local serve, on the old computer path.
+
+- **Read back by the backup run:** 89 of 89 verified, 10,928 files, 2.51 GB, 0 problems.
+- **Main accepts every manifest:** 0 of 89 name a migration main lacks (192 migrations, 45 aspects). Every
+  export has `acts` (1,379 rows, 238 with no role).
+- **One repository with `--only`:** restored. (The first one tried was the acceptance org's: see below.)
+- **The whole restore:** every account step without a listed failure; 208 retired agents named again for
+  history, none left as the ghost. The 21 acceptance repositories failed at once: the admin route answers a
+  bare 404 for that owner (a fresh instance's interface already holds the org's login, so making it says
+  "name taken" and counts as there; the route gives no reason, worth a line when #300 touches it).
+- **Stopped** about 25 minutes into the first large ordinary repository, with free disk at 5.5 GB, below the
+  6 GB line, taken by other work (the drill's own state was 0.76 GB). No ordinary repository had finished, so
+  counts, clones and fsck didn't run. The copy and the restored state are deleted, as asked.
+- **Where a backup's time goes** (55 min, from the copy's timestamps): accounts about 1 min; exports 40.5 min
+  one after another, of which one repository took 16 min for 4,052 small CI objects fetched one at a time,
+  and 53 small repositories about 15 s each; then verify 7.7 min and read-back 5.6 min. backup-proof is
+  building the fixes (several at once, bigger pages, read back as each ends).
+- **A backup test, "a repeat export linked 0 of 5 packs":** timing, not a fault. Pack upkeep is still
+  swapping when the test exports twice; floor-queue's logged runs showed the same upkeep on both commits.
+  My earlier bracketing (4 passes without the queue change, 2 failures with it) was chance in a small sample.
 
 ## What 12-17 showed, and why
 
