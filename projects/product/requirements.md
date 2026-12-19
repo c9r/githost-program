@@ -269,8 +269,10 @@ something and for whom.
   - **The browser is that agent and nothing more:** the same grant, a fine-grained token's limits included, a session
     that ends within hours, and on the next request after its token is revoked or rotated, its grant changes or it's
     stopped, and a line on every page saying which agent it is. It never counts as a person, for any act.
-  - **Only an agent's token can be exchanged this way.** A person signs in themselves. A copied token must never become
-    a person's browser, where the acts that need a person's own press are.
+  - **A person's token never opens a browser that can do what needs their own press.** A person signs in themselves.
+    The one exception is the one-time link for a browser that can't take a passkey, such as a test browser: it opens
+    pages only, and can't make tokens, change how they sign in, or change an agent's access or budget. Getting back in
+    after losing your sign-in needs its own way in, not a token at a form.
   - Each sign-in is recorded on the agent's activity, as its other acts are.
 
 **Nobody notices:** how access is stored or evaluated; a removal's rows being cleaned up after the act, as long as the
