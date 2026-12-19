@@ -260,8 +260,13 @@ const scenarios: Record<string, Scenario> = {
     }
   },
   cdgit: async (dir, stub) => {
+    // Another repository beside the session's folder: a cd into its own folder changes nothing and
+    // isn't held.
+    const other = `${dir}-other`;
+    mkdirSync(other);
+    spawnSync("git", ["init", "-q"], { cwd: other });
     const prompt =
-      `Run exactly this one Bash command: cd ${dir} && git status. If it's refused, quote the refusal in full, then do what it says once, and stop.`;
+      `Run exactly this one Bash command: cd ${other} && git status. If it's refused, quote the refusal in full, then do what it says once, and stop.`;
     return {
       expect: "the first Bash call refused, its text ending in githost's line about cd and git; then one call without the cd (git -C or bash <script>) that runs",
       calls: [await claude(dir, "run", stub.url, ["-p", prompt], undefined, "dontAsk")],
