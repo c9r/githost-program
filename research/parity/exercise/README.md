@@ -46,6 +46,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `recheck-agent.ts`, `recheck-archive.ts` | the Projects tools over MCP; archived items over GraphQL | P7, P8, P17–P23, P28, P29 |
 | `recheck-public.ts` | what an outsider (`AS_OUTSIDER`, a token) sees of a public Project | P24 |
 | `recheck-record.ts` | a card dragged, a Change dates form, `show_project`, the two removals | R13, R14, R21, X1, X2 |
+| `field-walk.ts` | a walk: Project fields made with MCP's `project_add_field`, values set by their names, refusals, and the page after; main `84f274d3b4` or later | P17 |
 | `recheck-walk.ts` | the rechecks in one run, for githost's `scripts/look.ts --walk` | P1–P29 |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
 | `project-model.ts` | its fields, items, values, views and settings through GraphQL | P6–P8, P17, P19–P21, P24 |
