@@ -119,6 +119,17 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   the issue.
 - Rarer shared words count for more. Files are compared only for a caller who can read contents, and what
   a caller can't read changes neither the answer nor its order.
+- **Its cost was not bounded at first.** The files were joined whole and sorted before the limit, and the
+  projects listed by walking every issue file. It now goes down the newest 1,000 numbers by their key and
+  finds each file by its path; a test holds the rows read equal at 1,000 and 4,000 of each.
+- The web's New issue hint uses it on both forms, and `GET /record/similar`, which knew files only, is gone.
+  The index `record_files_changed` then has no reader.
+
+## MCP: naming work by number
+
+- On main: promote by number (e5aca0dd0c), Mark seen without a stored view (96b3202303), `similar` (e203fee141).
+- `POST /record/promote` stays: the issue page's own button posts to it. Only the tool changed.
+- mcp's `view_binding` table has no use left; a later migration can drop it.
 
 ## A fork's pull request keeps its head
 
@@ -127,6 +138,23 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - **After a merge it asks for a copy** where it used to mark the head held: with a squash the head isn't
   in the base, so marking it held was untrue and reclaim could drop it.
 - Removing a commit for good drops the pull's stored head too, or the copy would undo the removal.
+- **A removal and a running copy** can cross: the copy looks again, inside the transaction that stores the
+  head, at whether the commit was let go, and stores nothing if it was.
+- **A stranger can't fill the owner's storage.** Pulls whose author had less than write when opening share
+  100 MB a repository, besides the 100 MB a pull. Past either, the pull reads from the fork and the row says
+  why it has no copy of its own.
+- **The engine refused every copy once the base had repacked:** a fork still lists the base's old packs, and
+  adopt looked only at its present ones. Found by the system test, true of deleted forks on main as well.
+  Adopt now reads the base's old packs too.
+
+### Next: the same limit when a fork is deleted
+
+- Today a private fork's commits are adopted at the delete, whole. Planned: mark the pull at the delete, read
+  from the fork while it can still be restored (90 days), and at the purge store only what the pull reaches,
+  under the same limits. A restore clears the mark. Past the limit the pull keeps its conversation and says
+  its commits are gone because the fork was deleted.
+- A public fork's packs are already all listed in the base, so nothing changes there. Forks already deleted
+  stay as they are.
 - Pulls opened before this are copied when next read.
 - tests/system/fork-pulls.test.ts: author removed, branch deleted, fork deleted, twenty pushes.
 
