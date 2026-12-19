@@ -184,3 +184,12 @@ wiki-pages' walk at 390 and 1440, light and dark.
   measured 34; pack-upkeep's WALK_ROWS formula replaces that. pack-upkeep reads the engine entry.
 
 Next: the step on a few hundred pages; then the search across wikis (access-set's conditions above).
+
+## The 400-page figures undercount writes (row-meter, 2026-12-19)
+
+The step figures above (300 written for 100 pages, 11 for two changed pages of 400) are the SQL cursors'
+`rowsWritten`, which leaves out FTS5's own writes to its shadow tables. row-meter's FTS5 count in the
+rows suite: the index step under GET /wiki/search wrote 14 of which 8 were FTS5's. The delete of
+changed rows was 8 (6 FTS5) and the insert 5 (2 FTS5). The route is now declared {40, 16}. To do next time
+the wiki-index code changes: measure the 400-page step again with FTS5's writes in, put those figures in
+wiki-routes.ts and wiki-actor.ts, and check wiki/index's {20, 10} against them.
