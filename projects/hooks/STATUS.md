@@ -62,16 +62,23 @@ provisional until its counts show whether a nudge gets work going.
 |---|---|---|---|
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | on main at 7d9c6e38f4 (githost/githost#114): "Starts agents here" beside About on a repository's Overview, one line per hook naming the agent it starts and what its agents spent this week, counting only agents whose budget the viewer may read. Seen on a running githost. Live on githost.ai since 89092db493, but not seen there: it's drawn only for someone signed in, and no agent can open githost.ai's pages signed in (an agent's token gets the sign-in page; whether githost should let it is with product-head and platform-head). What it draws from, githost/program's push-hooks, answers with tryFromDocs → githost/docs-reader and staleStatus → githost/status-clerk. #114 stays open until the page is seen |
 | branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. The AGENTS.md watch reads the rows (bf0eeb666, live) and told a real agent there. The old per-path index and overlap notifications are removed (9b29d52d7e). Each check run has its page (githost/githost#265, b12fdc353, live) |
-| api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
+| api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt | hooks-rules | used on a serve (scripts/try on githost try/mods-4): pre-receive refused a forbidden file for an admin and for a writer who isn't one (171), by git push and by the contents API (422, naming the hook), and the writer's token reads the runs. The mods bot is on main at 4343b215f3 (githost/githost#119, closed), with a refused start seen on githost.ai (hk-attack-1#170). Rebuild onto the backend patterns not started. |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (projects/hooks/notebooks/overlaps.md) |
 
 No row is done until it has been used on a running githost and the row says so.
 
 ## Workers and what they land first
-- **hooks-rules:** (1) provenance on every mod act; (2) RulesHere with spend per hook; (3) what a start rests on,
-  listed per repository; (4) the mods identity switch; (5) a mod's @mention wakes an agent, at most 10 an hour for
-  each hook; (6) the backend patterns and rows per use. Where a mod
-  comments on an issue file, it agrees attribution with platform's comment-author.
+- **hooks-rules** (stopping at its budget, 2026-12-19; the rest is for a fresh session):
+  - On main: the mods bot (4343b215f3), Starts agents here (7d9c6e38f4; #114 open only for a signed-in look on
+    githost.ai, which no agent can make yet), a CI job's writes to issue files (27aa6caac5, used on githost.ai on
+    hk-attack-1#171), and RulesHere drawing nothing when its read fails (7741f16fd4).
+  - **Mentions that wake (#156), not landed:** githost `feat/mod-mentions` (rebased on main, change check green, its
+    web failures main's own). On a serve, the bot's comment "@harbor/bounds-audit …" on an issue file is written, but
+    no wake for that agent reaches the wake queue, not even the Inbox's `cover` ask (logged outcomes: only another
+    agent's wakes, skipped as running). Next: find where the reach "now" a mod's file comment stores (record-writes'
+    comment_reach → record-ops' choicesOf) is lost before the Inbox, with a test on an issue file, not a numbered one.
+    The try script: githost `try/mods-4`, `node scripts/try/try-mods.ts` through away.ts (never lands).
+  - Not started: (6) the backend patterns and rows per use; the audit rows.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
