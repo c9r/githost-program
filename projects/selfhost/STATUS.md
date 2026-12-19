@@ -16,12 +16,13 @@ break, with more care where it touches stored data; full runs happen on main.
   logins named, the floor at the queue change, no failure after any upload, sign-in held through the changeover.
   Nothing goes back below the queue change, and gh-repo not below 403172c620 (record-credit/0001 rewrites credit):
   the way back is a fix forward, or a restore of the 05:48Z backup, asked of selfhost-lead first.
-- **Backups: the newest good one finished at 06:41:52Z on 12-19,** started by hand at 05:48:46Z on 26fd7dd4ef, before
-  the queue change (9fc2c64a57). It exited 0, which needs a whole read-back and nothing failed. Once the queue change is
-  live it's the only way back past it, because older code can't read the Account's rebuilt table (outside-watch's run).
-  The one before, 03:17Z to 04:12Z, carried on through three deploys and was verified again by a separate download. agent-programs
-  started another by hand at about 07:10Z (end and counts not yet reported), which moves the next scheduled run to the
-  first :17 tick 6 h after it ends, about 14:17Z; it has to start by itself, and then row #32 is done. Restoring is
+- **Backups: the newest good one ran 07:10:24Z to 08:00:55Z on 12-19** on 85d5f77732, started by hand, through the
+  403172c620 deploy: exit 0, 195 accounts, 89 repositories done, 0 failed or damaged, read back 89/89 with 0 problems
+  (`backups/20261219T075121Z-85d5f7773288`). The 05:48:46Z–06:41:52Z run on 26fd7dd4ef is the last from before the
+  queue change (9fc2c64a57), and the only way back past it, because older code can't read the Account's rebuilt table
+  (outside-watch's run). Next: live-ops deploys a30bb0ba1d (Projects in the backup, #190, and the engine → api
+  binding), then agent-programs starts one by hand to check both. The scheduled run after it, about 6 h later, has to
+  start by itself, and then row #32 is done. Restoring is
   moving into a Container beside the instance (githost#300; restore-plan.md, "How a restore runs").
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
