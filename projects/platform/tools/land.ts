@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Land the branch you're on onto githost's main: merge main in, check what the change bears on, push.
 //
-//   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--dry-run]     (inside your githost clone)
+//   node <program clone>/projects/platform/tools/land.ts [--tests "<command>"]... [--away] [--dry-run]     (inside your githost clone)
 //
 // It isn't the only way in. When GitHub's run of what your change bears on is green on a recent main, a plain
 // fast-forward push does the same; run scripts/parity-repoint.ts first, which this does for you.
@@ -17,6 +17,9 @@
 //   packages it touches and of those that import them, and the tests that bear on it. A couple of minutes.
 //   `node scripts/check.ts --list` says what it would run.
 // - To choose the tests yourself, --tests: repeat it, or `--tests none`. The rest of the check still runs.
+// - --away: the check (and your --tests) run on GitHub with away.ts, on the exact commit this would push, instead of
+//   here; the scans and the parity record still run here, as they're light. For when this machine is loaded.
+//   A run on any other commit doesn't count, and a look after main moves goes there too.
 // - It runs no suite that serves githost, and no test it can't see a link to. Every suite runs on main's tip on
 //   GitHub, nobody waiting on it, and a red there is fixed on main (gate-green watches it).
 // - Nobody waits in line. When main moved meanwhile, this merges it in and pushes again at once. Only where main
@@ -30,7 +33,7 @@
 // Logs: $TMPDIR/land/. Exit 0 only when it's on main (or, with --dry-run, when it could be).
 import { type ChildProcess, spawn, spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";
-import { closeSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { closeSync, existsSync, mkdirSync, openSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -47,7 +50,7 @@ const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 const argv = process.argv.slice(2);
 /** `--tests "<command>"`, each one: the tests its author chose, run instead of those scripts/check.ts would. */
 const chosen = argv.flatMap((a, i) => (a === "--tests" ? [(argv[i + 1] ?? "").trim()] : []));
-const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--tests" && argv[i - 1] !== "--tests");
+const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
 const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
 if (unknown.length > 0 || noTests) {
   // Landing is no answer to a mistyped flag, or to --help.
@@ -58,6 +61,15 @@ if (unknown.length > 0 || noTests) {
   process.exit(2);
 }
 const dryRun = argv.includes("--dry-run");
+/** The check runs on GitHub (away.ts), on the commit this would push. */
+const away = argv.includes("--away");
+const AWAY_TS = join(process.env.CARGO_HOME ?? "", "..", "away.ts");
+if (away && (process.env.CARGO_HOME === undefined || !existsSync(AWAY_TS))) {
+  console.error("land: --away needs away.ts at $CARGO_HOME/../away.ts");
+  process.exit(2);
+}
+/** How long a check on GitHub may take, its wait for a machine included. */
+const AWAY_CEILING_MS = 75 * 60_000;
 
 function git(...args: string[]): { ok: boolean; out: string } {
   const r = spawnSync("git", args, { encoding: "utf8", maxBuffer: 1 << 28 });
@@ -157,7 +169,13 @@ function orphaned(): void {
 setInterval(orphaned, 5000).unref();
 
 /** Run one check with its output in a log; say how it went, and how long it took. */
-async function check(name: string, cmd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): Promise<boolean> {
+async function check(
+  name: string,
+  cmd: string,
+  args: readonly string[],
+  env: Readonly<Record<string, string>> = {},
+  ceilingMs = CEILING_MS,
+): Promise<boolean> {
   orphaned();
   const log = join(LOGS, `${name}.log`);
   const fd = openSync(log, "w");
@@ -169,7 +187,7 @@ async function check(name: string, cmd: string, args: readonly string[], env: Re
     const ceiling = setTimeout(() => {
       hung = true;
       end("SIGKILL");
-    }, CEILING_MS);
+    }, ceilingMs);
     const over = (code: number): void => {
       clearTimeout(ceiling);
       // What it started and left behind (a test runner's workers) goes with it.
@@ -295,9 +313,11 @@ for (const e of readdirSync(LAND_LOGS, { withFileTypes: true })) {
   if (Date.now() - statSync(at).mtimeMs > LOGS_KEPT_MS) rmSync(at, { recursive: true, force: true });
 }
 
-/** githost's check of the change on HEAD against main. */
+/** githost's check of the change on HEAD against main: here, or with --away on GitHub, on exactly HEAD's commit. */
 const checked = (...flags: string[]): Promise<boolean> =>
-  check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
+  away
+    ? check("check", process.execPath, [AWAY_TS, "--ref", mine, "--", `node scripts/check.ts ${flags.join(" ")}`.trim()], {}, AWAY_CEILING_MS)
+    : check("check", "node", ["scripts/check.ts", ...flags], { GATE_BASE: main });
 /** The files a range changes, words aside. */
 const changed = (range: string): string[] =>
   must("diff", "--name-only", "--no-renames", range).split("\n").filter((f) => f !== "" && !f.endsWith(".md"));
@@ -366,7 +386,12 @@ if (before === undefined) {
   ];
   if (quick.includes(false)) stop("A check failed; its log is named above.");
   for (const [i, command] of chosen.filter((c) => c !== "none").entries())
-    if (!(await check(`tests-${String(i + 1)}`, "sh", ["-c", command]))) stop(`Your tests failed: ${command}`);
+    if (
+      !(await (away
+        ? check(`tests-${String(i + 1)}`, process.execPath, [AWAY_TS, "--ref", mine, "--", command], {}, AWAY_CEILING_MS)
+        : check(`tests-${String(i + 1)}`, "sh", ["-c", command])))
+    )
+      stop(`Your tests failed: ${command}`);
   unmoved();
   remember({ main, tests: tested, again, owed: false });
 } else {
