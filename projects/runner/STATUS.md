@@ -203,9 +203,10 @@ Each worker writes its rows' outcomes in its notebook here.
   - Ending a run when its machine goes (runner/own-transcripts-gone): the agent's Inbox tells auth once nothing has
     listened for five minutes, and the run sleeps until something listens again. Reviewed; lands once its tests pass, and
     before any plugin can begin a session.
-  - The plugin (githost/githost#231; runner/own-transcripts-plugin): only the conversation's lines leave the computer, with
-    email addresses masked, because Claude Code's file holds a good deal more than was said. Reviewed. It needs another
-    run with a real Claude Code before it lands.
+  - The plugin (githost/githost#231): on githost main at 9f1e27f746. Only the conversation's lines leave the computer, with
+    email addresses masked, and only once the person asked has chosen githost for that machine; until then links say
+    "Kept on <machine>". Used in real Claude Code runs against a stand-in githost. Next: no calls at exit, then quiet
+    sessions.
   - Before the row is done: an organization's agents must have someone to ask (proposed: the person at the top of the
     chain; product-head's to settle), the choice per agent, and deleting a transcript for good.
   - Who reads one: its owner and the chain above it. Site administrators can on main today; transcript-guard ends that
