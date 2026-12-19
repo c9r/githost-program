@@ -1,4 +1,4 @@
-// A lock's reason (main 1474a8b77c or later): an issue and a pull request carry active_lock_reason while
+// A lock's reason (main 1474a8b77c or later; GraphQL's Lockable, 2075472996 or later): an issue and a pull request carry active_lock_reason while
 // locked and null once unlocked, over REST; and whether GraphQL's activeLockReason and gh's lock and unlock
 // work, and what MCP's `issue` says of it. ines owns a public repository. Tokens for ines come first (agent-kit.ts); gh through
 // $TMPDIR/use/gh.sh. `NAME=` names the run.
@@ -68,6 +68,21 @@ await part("GraphQL and gh", async () => {
   const u = gh("issue", "unlock", "1");
   const back = (await rest("ines", "GET", `/api/v3/repos/${R}/issues/1`)).json;
   check("gh issue unlock", u.ok && back.locked === false, { said: short(u.out, 200), locked: back.locked });
+  // GraphQL reads gh's lock back as GitHub's enum, and gh locks a pull request the same way.
+  gh("issue", "lock", "1", "--reason", "resolved");
+  const g = await gql("ines", `query{repository(owner:"ines",name:"${N}"){issue(number:1){locked activeLockReason}}}`);
+  check("GraphQL: after gh locks as resolved, activeLockReason is RESOLVED", g?.data?.repository?.issue?.locked === true && g?.data?.repository?.issue?.activeLockReason === "RESOLVED", short(g, 300));
+  gh("issue", "unlock", "1");
+  const g2 = await gql("ines", `query{repository(owner:"ines",name:"${N}"){issue(number:1){locked activeLockReason}}}`);
+  check("GraphQL: unlocked, activeLockReason is null", g2?.data?.repository?.issue?.locked === false && g2?.data?.repository?.issue?.activeLockReason === null, short(g2, 300));
+  const pr = (await rest("ines", "GET", `/api/v3/repos/${R}/pulls?state=all`)).json?.[0]?.number;
+  const pl = gh("pr", "lock", String(pr), "--reason", "too_heated");
+  const pa = (await rest("ines", "GET", `/api/v3/repos/${R}/issues/${pr}`)).json;
+  check("gh pr lock --reason too_heated", pl.ok && pa.locked === true && pa.active_lock_reason === "too heated", { said: short(pl.out, 200), locked: pa.locked, reason: pa.active_lock_reason });
+  const pg = await gql("ines", `query{repository(owner:"ines",name:"${N}"){pullRequest(number:${pr}){locked activeLockReason}}}`);
+  check("GraphQL: the pull request's activeLockReason is TOO_HEATED", pg?.data?.repository?.pullRequest?.activeLockReason === "TOO_HEATED", short(pg, 300));
+  const pu = gh("pr", "unlock", String(pr));
+  check("gh pr unlock", pu.ok && (await rest("ines", "GET", `/api/v3/repos/${R}/issues/${pr}`)).json?.locked === false, short(pu.out, 200));
 });
 
 done();
