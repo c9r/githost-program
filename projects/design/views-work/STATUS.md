@@ -63,9 +63,8 @@ Nothing.
 1. Every database Project row in my area works in parity-record's record-projects.md (P6–P16, P18, P22, P23);
    P19 and P21 are partial for others' pieces. No rows left to send.
 2. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
-3. The file-backed board's web side (R2–R15) goes once its stored boards are carried into database Projects.
-   Proposed to design-chief: projects-api owns the converter, views-work removes the pages; R1 and R16–R19 (the
-   record, overviews and issue files) stay. Waiting on their answer about scope and ownership.
+3. The file board stays (lead; design-chief, 2026-12-19; notebooks/file-board.md): bring R2–R15 into the current
+   design on the same board parts as database Projects, one kind of board whatever its source. No carry-over.
 
 ## Tools
 
