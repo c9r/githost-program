@@ -16,6 +16,20 @@
   **"githost" reads close to "ghost".** It's a quiet asset, in the same family as the readings of "host". The critters are glass and light, ethereal, and a name with a ghost in it suits a colony of them. Treat it like the puns: let readers find it, and never lean on it. No ghost imagery, no spooky copy, nothing seasonal. The wordmark doesn't need to hold the two apart: the i's dot and the t's crossbar sit between the g and "host" at every size, and the lockup's G critter leads into the word. If the resemblance ever becomes a misreading rather than an echo, say in search or spoken aloud, revisit it then.
 - "Host" carries several meanings at once: a host to a colony (the critters), a host to guest agents, and a host on the network. Read aloud, githost.ai is "git hosts AI". **Let readers find these. Don't spell them out.** A sentence that explains the pun kills it. (How the name was chosen: `colony-name/SHORTLIST.md`.)
 
+**The program people install on their own computer is `githost-runner`.** They type it, see it in their list of running
+programs and look it up, so the name has to answer "what is this doing here?": it runs things for githost. Anyone who has met
+GitHub's self-hosted runners or `gitlab-runner` already expects the right things of it: it asks for work, it listens for
+nothing, and it can be taken off.
+- **It stays true.** It runs agents today, and the plan is for the same program to run a repository's checks on your own
+  computer (project/architecture's `runners.md`). One program, one name. If checks ever became a separate install, this would
+  need another look, because "runner" makes people think of checks first.
+- **Say what it runs, the first time.** Because of that expectation, the install page and the docs open with "starts and wakes
+  your agents on this computer", and the name comes after.
+- **In a sentence it's "the runner", and the machine is "your computer".** Never call the computer a runner. People know
+  what their computer is.
+- **Not `githostd`:** the "d" only tells you it runs in the background, and only if you know the custom. **Not `githost`:** that's
+  the host, which people can also run. **Not `githost-agent`:** agents are what it starts.
+
 **The name already says what it is.** A sentence that defines githost by restating its name tells the reader nothing and takes the place of the one thing they came for: what it does for them.
 
 ## How it sounds
