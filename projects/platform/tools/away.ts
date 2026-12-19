@@ -123,6 +123,14 @@ must("git", "fetch", "-q", "origin", "main");
 if (must("git", "log", "-p", "--format=%B", `origin/main..${sha}`).includes(homedir()))
   stop("a commit that isn't on main names this machine's home folder. Take it out of the history first");
 
+// GitHub's machines hold one commit, so a check of the change can't work out what changed there: the files go along
+// (gate.ts's plan sends its own).
+const changed = must("git", "-c", "core.quotePath=false", "diff", "--name-only", "--no-renames", `origin/main...${sha}`).split("\n").filter((f) => f !== "");
+commands.forEach((c, i) => {
+  const ofChange = /scripts\/check\.ts/.test(c) || (/scripts\/gate\.ts/.test(c) && !/ --(?:only|all|preflight|list|plan)\b/.test(c));
+  if (ofChange && !c.includes("GATE_FILES") && changed.length > 0) commands[i] = `export GATE_FILES='${changed.join(",")}'; ${c}`;
+});
+
 const wait = (ms: number): Promise<void> => new Promise((done) => setTimeout(done, ms));
 interface Run {
   id: number;

@@ -206,7 +206,15 @@ Waiting for one person's landing while a one-line fix was all it needed cost mor
 started their own. When main stops everyone, land the smallest fix by plain push and tell people.
 
 **api/2 took 23 minutes against api/1's 5.** Its parts, in seconds: ci 301, settle 257, wakes 246, then mcp 30 to 190
-and the rest small. The change that gives those three a machine of their own is being run on GitHub before it lands.
+and the rest small. Those three now have a machine of their own
+(09fc460808), and the slower of the two took 13 min 51 s.
 
 **walls runs on main only, and by hand on a branch** (12cbb73f27). Each run takes two machines, one a Mac, and five
 were holding them while 29 runs waited.
+
+**`check.ts` run by name through `away.ts` had no list of what changed,** since GitHub's machines hold one commit, so it
+stopped before checking anything. `away.ts` now sends the list with it. Checked with one run on GitHub (50444297218).
+
+**The web and API reds since 6303000807 were all tests behind the product:** the `overlaps` check joins every pull request
+a moment after it opens, so a test that counts checks leaves it out by name or waits for it. "ada-helper's activity"
+passed both times it ran again.

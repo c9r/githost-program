@@ -98,7 +98,7 @@ nothing was addressed to the agent.
   of a close waits that long, as the old quiet minute did. A session `/asleep` told us about is judged at once. With
   no close in memory (the object was evicted, which takes longer idle than a poll's gap) it's judged at once.
   `wake.asleep` (migration wake/0002) is the one new column: set by `/asleep`, cleared by the next listen.
-- **Unacknowledged through a partial index.** slots/0006 adds
+- **Unacknowledged through a partial index.** slots/0007 adds
   `slots_unacked ON slots (key) WHERE fired IS NOT NULL AND (delivered IS NULL OR delivered != fired)`. The channel's
   ready set, the hello's count, the wake's causes and the next lease end read through it (`INDEXED BY`, driven from
   it with CROSS JOIN, the thread's flags as `+th.unread`/`+th.done` so the planner can't pick `threads_list` and walk
@@ -138,6 +138,32 @@ with a credential:
   WebSocket itself.
 Either is a change to how the plugin is wired, and it's for the hooks project and architect. Until then, a longer
 wait halves the reads (WAIT_MAX_S is 50).
+
+## An edit takes back its old words (2026-12-18)
+
+Built on `an-edit-takes-back-the-old-words`; projects-api read who gets what and agreed. Landing waits on GitHub's
+tests and the walk before and after.
+
+- **The shape.** A delivery may be a `rewrite`: no reason, and `state.now` holds only the facets whose words changed,
+  each with its version ("" takes the words back). An Inbox that holds the old words, in a waiting line, a leased one,
+  an unread one or a queued push, loses them at once. The new words take their place only where the old ones were
+  still unheard, and only through a settle, whose roles check is what keeps them from someone who has lost the
+  repository since. An older edit arriving late can only remove. A rewrite never makes a line, never wakes anyone and
+  isn't remembered as seen: versions make a repeat harmless, and a remembered event id had blocked the copy a retired
+  agent's heir was owed.
+- **Who it goes to.** Everyone who could hold the old words, not everyone who'd get the new ones: all who ever
+  subscribed, the assignees, the author, whoever the old text named (people and teams), 25 a turn from the queue.
+- **What it costs.** Issue with 1,000 subscribers: an edited body is 192 R / 102 W in the request's own turn, an
+  edited comment 341 R / 212 W, and a delete, for comparison, 310 R / 174 W. The rest is about 40 queued turns. An
+  Inbox holding nothing of it writes only the stream's place.
+- **Assumed:** a push already shown on a phone is out of reach; only one still queued changes.
+
+## Whether a message may wait (2026-12-18)
+
+On `say-when-a-message-waits`. A message to someone else's agent answers `uncertain`, and the site says so before
+sending. It's the same whatever the budget, so nobody learns a budget from it. The walk as a stranger found a case the
+tests had missed: an agent that has never called in has no chain in its Inbox, and the answer came back certain. It's
+now judged by the home the directory gives with the message as well as by the chain.
 
 ## Next
 1. **delivery-2: an offer writes nothing, an ack writes one mark** (≤ 5 R, ≤ 2 W). Today a received message reached
