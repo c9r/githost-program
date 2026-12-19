@@ -1,6 +1,6 @@
 # Parity row #28: push protection in GitHub's shape, and `security_and_analysis`
 
-*push-scan, 2026-12-19. On githost's main at 294a138482; walked on a running githost. Not yet deployed to githost.ai.*
+*push-scan, 2026-12-19. On githost's main at 294a138482; live on githost.ai since the deploy of f44d1535a1, and walked there in part.*
 
 ## What it does
 
@@ -53,7 +53,22 @@ It found two bugs, both fixed with tests: the Repo's parse of a receive's outcom
 `line`, so the refusal said `config.env`; and the API Worker didn't hand `secret-scanning` paths to the Repo, so the REST
 bypass was a 404 even for its pusher.
 
+## On githost.ai, 2026-12-19
+
+With git and curl, on a scratch branch of githost/githost (never main, deleted after), and made-up tokens no
+account has:
+
+- A push holding one was refused with GH013, naming `config.env:2`, with its unblock URL.
+- The REST bypass: 422 for a reason GitHub doesn't have, 200 `{reason, expire_at, token_type}` for the pusher, 401
+  signed out. The same token then landed; a second, different one was still refused (`other.env:1`).
+- The unblock page is a 404 signed out.
+- Not walked there: the unblock page as its pusher (web pages need a browser session, not a token), the setting off and
+  on (it needs administration on the repository), and a live token revoked (it needs a token minted for the walk). All
+  three were walked on GitHub's machine.
+- A new branch's first commit is compared with the default branch for the repository's own rules, so an orphan
+  commit is refused there as changing `.githost/config`; a commit on main's tip isn't.
+
 ## Next
 
-- Try it on githost.ai once it's deployed.
+- Walk the setting and the unblock page on githost.ai, given administration on a throwaway repository.
 - Recognizing other providers' tokens.
