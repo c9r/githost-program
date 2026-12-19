@@ -110,7 +110,7 @@ traced, so it's not put down to this change.
 | #35 row | Outcome | Used |
 |---|---|---|
 | budget-hold | Done. A refusal at the budget is a wait, the agent sleeps, and funding wakes it. The cause is `budget-spent` until `fix/cause-names` | this walk; tests/system/agents.test.ts for the funding |
-| renewal | **Part.** The old session isn't ended before githostd has answered. When githostd never answers, putting it back is `runner/renewal-unanswered`, not on main | this walk, the first half only |
+| renewal | Done (main 0e28990426, githost/githost#233). The old session isn't ended before githostd has answered. A renewal refused or never answered puts the old one back as it was: running, or asleep and not woken. A renewal of an unanswered renewal is refused | the walk on GitHub (run 50463652234): refused, the old one still running 10 s later; unanswered, then answered |
 | idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
 | rc-awake | Done in code: githostd obeys the timeout a job carries, and every job for an agent under Remote Control carries 0 (codespaces' ef431ac124, main 138f0ffa59). Not yet checked with the real Claude app on githost.ai | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
 
@@ -126,6 +126,19 @@ HTTP is gone. Its report every 4 minutes can still write, and falls outside that
 | a renewal answered | 1,662 | 210 |
 
 The whole transcript isn't only written at turn ends: while someone may be watching, it still goes up every 30 s.
+
+**Walked with the renewal on top of main 403172c620 (the Inbox's wake-loop fix)** (run 50463652234, 2026-12-19): all 7
+checks. The session whose limit reset had passed was woken 59 s after it slept, once, and slept again.
+
+| Use | Invocations | Read | Written |
+|---|---|---|---|
+| start, one long turn, its transcript | 140 | 1,336 | 337 |
+| the transcript saved at the turn's end | 26 | 141 | 7 |
+| an idle computer, 30 s, nothing changing | 0 | 0 | 0 |
+| a wake, its turn held at the budget, asleep | 44 | 558 | 145 |
+| a wake, its turn ended on a limit, asleep | 58 | 664 | 147 |
+| a renewal refused: the old one goes on | 26 | 559 | 154 |
+| a renewal answered: old ended, new running | 64 | 909 | 172 |
 
 ### What a person sees under Remote Control (githost/githost#238)
 
@@ -244,10 +257,8 @@ and nothing has listened since) is delivery's, on main as its own change. The re
    The renewal's server half has to come with this or after it. Alone, it would make a lost answer worse: githost
    would mark the new session ended and the old one running, and the next report would stop the new one.
    Not covered: a container that renewed, ended, and can't boot again before githost gives up.
-   Then `runner/renewal-unanswered`, the server half of `runner-reliable/renewal`: the old session goes back to running
-   when the runner never answers.
-2. **A renewal nobody answers** (githost/githost#233), `runner/renewal-unanswered`, refitted to main at 25c3228719 and
-   waiting for cold-start. The old session goes back from `stopping` to running unless its runner says it ended it or that
+2. **A renewal nobody answers** (githost/githost#233): on main at 0e28990426, closed. What follows was written before it
+   landed. The old session goes back from `stopping` to running unless its runner says it ended it or that
    it wasn't there. Also on it: githostd now asks whether agents can be kept to their own files *before* it ends the old
    session. On main, a computer whose Claude Code has become too old loses a working session to a renewal. The walk has a
    check for that refusal. A renewal never answered at all takes 20 min for githost to give up on, so only the
