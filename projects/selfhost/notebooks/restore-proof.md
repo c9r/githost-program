@@ -18,8 +18,8 @@
 - **The real restore** has no result yet. Its check is written: every repository exported again and compared
   row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs on
   the next good githost.ai backup, taken by the new backup code.
-- **Then:** githost/selfhost-check from the first backup on the new backup code, making public again what a
-  backup says was public, and row #33 on audit/parity.
+- **Then:** githost/selfhost-check from the first backup on the new backup code, an option to publish
+  what a backup says was public, and row #33 on audit/parity.
 
 ## What 12-17 showed, and why
 
@@ -117,7 +117,10 @@ for an empty wiki, through the same `make` a first page uses, and restores into 
 - *Missing:* an owner who isn't an administrator can't restore a wiki.
 
 **A restored repository comes back private.** backup.md said its visibility comes from the export; no code
-does that. The page says so now. restore-all should make public again what the backup says was public.
+does that. The page says so now. Private stays the default: a
+backup knows only what was public when it was taken, and publishing a repository made private since can't be
+taken back, while one left private is fixed in a minute. *Next:* restore-all ends by listing what the backup
+says was public, with an option that publishes them all at once, last, and never one whose restore failed.
 
 ## Tests (local, apps/repo)
 
