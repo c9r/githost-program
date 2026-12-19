@@ -400,7 +400,8 @@ It goes on main only after the queue change is live and platform-head says so.
    is allowed 1 MiB. Over that, that pack is held (`guard.held`, with the numbers and the count of branches and
    tags deleted or force-pushed since the scan, from ref_log's `replaced`), and reclaim goes on with the others.
    **Bytes, not objects, so a rewrite that only recompresses could be held by mistake:** a person lets it go
-   (`release`), after which that pack isn't compared again.
+   (`release`), after which that pack isn't compared again. Counting objects would be exact, if the scan ever
+   reports them per pack (platform-head: bytes are fine for a first pass).
 4. **The week, by pack.** Whenever a guarded pack becomes garbage (rewritten, or merged by a repack) its row is
    dated a week ahead. A merge passes the guard on to its output (unreachable summed, duplicates 0, unscanned if
    any input was), so a pack judged only by today's code stays guarded however often it's merged.
@@ -412,8 +413,10 @@ It goes on main only after the queue change is live and platform-head says so.
    kept and its week isn't out (a pack past it may be mid-deletion), never one replaced before a removal. It's
    listed again as it was (hidden if it was), marked so no clone is given it whole until a scan has looked, and
    **reclaim and collect stop in that repository** until `{action: "restart"}`. Repacks go on, since they drop
-   nothing, and what they replace waits in garbage. **A removal asked while stopped waits for the restart too.**
-   That's a choice: a person is already looking at that repository.
+   nothing, and what they replace waits in garbage. **A removal someone asks for goes through even while
+   stopped** (platform-head: a removal is usually a secret, and shouldn't wait on a pause someone may forget to
+   lift); the stop holds again once it's settled, and put-back already refuses what was removed. I had first
+   made it wait for the restart.
 7. **Mixed versions are covered by tests, not by a walk** (platform-head, architect). `scripts/roots-mixed.ts`
    builds a second tree at 26fd7dd4ef (what's live) and runs that tree's own engine and Repo tests with this
    tree's cases added (`apps/engine/test/roots-mixed.ts`, `apps/repo/test/roots-mixed-repo.ts`). On the live
