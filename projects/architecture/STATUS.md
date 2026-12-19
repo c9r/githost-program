@@ -42,8 +42,9 @@ question (how the Workers and objects are built).
   keys in §9, measured before and after.
 - pack-upkeep: step 2b, read twice and ready to merge once one query is fixed and its tests pass; then its measured
   rows (the comparison per root, swaps an hour, the longest wait) go into §5.
-- lead: my two wiki pages (`wiki/`) entered on githost's wiki, then the copies here go; and the number of my line's issue
-  in Project 3, to open its pieces under.
+- lead: my two wiki pages (`wiki/`) entered on githost's wiki, then the copies here go; and four pieces entered under
+  githost/githost#162, "githost costs little to run", my line on the Roadmap. Its other pieces are #207 to #211. I keep
+  their status and dates current, through lead while this session can't sign in to githost.ai.
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
   of real data. Then, as its own step, an organization's agent no longer capped by who made it.
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
