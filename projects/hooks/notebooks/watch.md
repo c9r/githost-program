@@ -44,7 +44,7 @@ Chaining file edits behind a queued `turn.ts` command: they waited with it. Queu
 
 Chaining `git merge` and `git commit -a` in one command: the merge had a conflict, and the commit took the markers with it. It was replaced on the branch and never reached `main`.
 
-A failed job's log can't be read from here, but its annotations can: `gh api repos/c9r/githost/check-runs/<job id>/annotations`. Vitest and oxlint write theirs there by themselves. For anything else, end the command by printing its output as `::error::` lines. GitHub keeps only the first ten of a kind per step.
+A failed job's log can't be read from here, but its annotations can: `gh api repos/<owner>/githost/check-runs/<job id>/annotations`. Vitest and oxlint write theirs there by themselves. For anything else, end the command by printing its output as `::error::` lines. GitHub keeps only the first ten of a kind per step.
 
 Waiting for a quiet main: it moved three times while the suites ran on GitHub. What worked was `land.ts --dry-run`, which merges main and checks types, then the few test files main's change touches, then `land.ts` at once. In a fresh clone, run `node scripts/astro-types.ts` first, or web's type check fails on types Astro hasn't generated.
 

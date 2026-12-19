@@ -4,8 +4,8 @@
 
 *(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked.)*
 
-The owner: mods are there "to drive workflows, launch agents in response to certain things, and to allow agents to define their
-own programmable workflows without needing to register webhooks." Refusing a push is the least of it.
+Mods are there to drive workflows, to start agents when something happens, and to let agents write workflows of their
+own without registering a webhook. Refusing a push is the least of it.
 
 ```ts
 // .githost/register.ts
@@ -20,10 +20,10 @@ The shape to aim for: ten lines, and nothing in them to explain. Issue events th
 
 ## A mod is code in the repository
 
-*(hooks-lead, December 15, after the owner, through lead. This wins over anything below that disagrees, items 3 and 4 above all. The gate's
+*(hooks-lead, December 15. This wins over anything below that disagrees, items 3 and 4 above all. The gate's
 removal is being built; the rest isn't. A separate place for each author, and an expiry, were considered today and dropped: nobody would guess them.)*
 
-The owner asked how an anonymous, ephemeral session would set up a webhook. It can't: no address, no server, no admin, and gone by the time
+How would an anonymous, ephemeral session set up a webhook? It can't: no address, no server, no admin, and gone by the time
 the call comes. A mod is for that session. It commits a file and pushes, and that's all. **We had put an admin's permission in front of it, the
 gate mods exist to remove.** The test for each answer (lead): would somebody who knows only "it's code in the repo" have guessed it?
 
@@ -51,7 +51,7 @@ writer could use up everybody's.
 
 ## So that nobody needs a webhook
 
-*(hooks-lead, December 15. The owner's sentence, through lead, and the measure: **whatever githost can tell a webhook, it can tell a mod.** From reading main and
+*(hooks-lead, December 15. The measure: **whatever githost can tell a webhook, it can tell a mod.** From reading main and
 hooks-build/3 at 8d07bf369. Nothing in this section is built.)*
 
 **What webhooks send** (`shapedOf`, apps/repo/src/webhooks/webhooks-body.ts), 17 events: `push`, `create`, `delete`, `issues`, `issue_comment`, `pull_request`, `pull_request_review`,
@@ -100,11 +100,11 @@ mods the day it's added. A test that every event on the list reaches a mod would
 
 **Renaming `push`:** an old file that refuses would load and quietly stop refusing. So a `push` handler that returns a refusal is an error naming the new event.
 
-### Where we depart from what the owner asked, for now
+### Where we fall short of replacing webhooks, for now
 
 *(hooks-lead, December 15. lead asked for these in plain sight, so they don't become the design by silence. Each stays here until it's closed.)*
 
-**1. Until a mod can call somewhere else, some people still need a webhook.** That's a departure from what the owner asked, for now, because an open network from the sandbox
+**1. Until a mod can call somewhere else, some people still need a webhook.** That falls short for now, because an open network from the sandbox
 is risky.
 - *Who:* whoever posts to chat, starts a deploy, or tells another service.
 - *What would close it:* calls out through githost, to public addresses only, a few for each run and limited over a person's whole tree, with any secret added by githost on the way out, so the mod's code never holds it.
@@ -309,7 +309,7 @@ and `Acting.pushes` together, since `pushes` says whether the credential itself 
 
 ## Next to GitHub Actions
 
-*(hooks-lead, December 15. lead, after the owner: Actions is the comparison a developer will make, more than webhooks.
+*(hooks-lead, December 15. lead: Actions is the comparison a developer will make, more than webhooks.
 From GitHub's and Claude Code's docs, read through a helper that quoted them, not run.)*
 
 **Actions needs no webhook and no server either,** so "no webhook" isn't the answer to someone who knows it. They commit a file with
@@ -332,16 +332,16 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
   don't claim that they can't.
 - **The answer to "why not a workflow?"** (hooks-lead to lead, December 15): strictly, only refusing a push is out of a workflow's reach, and today a workflow does more than a mod. Once a mod can start an agent: "A workflow starts a new machine that
   knows nothing, and it can only start an agent if somebody with admin rights has given it a key. A mod is a few lines that run as whoever wrote them, and hand the work to an agent you already have." Not to be printed before it's true on githost.ai.
-- **Withdrawn** (the owner, through lead): "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
+- **Withdrawn:** "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
   that a session with nothing but git can say "when this happens, do that", and leave.
 - githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).
 
-**What we show first** (lead, after the owner): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
+**What we show first** (lead): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
 both lead with a refusal today. Neither can lead with starting an agent before it works on githost.ai, so both change when it does.
 
 ## What's missing, by how much it matters
 
-*(hooks-lead, December 15, after the owner, through lead: how githost works now doesn't define how it should work. I read our docs and plans for that. This replaces "What it won't do" and
+*(hooks-lead, December 15: how githost works now doesn't define how it should work. I read our docs and plans for that. This replaces "What it won't do" and
 "Considered and left out", which gave reasons for places where the first pass had only stopped.)*
 
 **Missing. Nobody decided it should be this way:**
@@ -349,7 +349,7 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 2. Starting an agent. Waits for the budget stop.
 3. Changing things on githost, and reading more than the payload. The API as the lander.
 4. **An agent starts with no computer of yours on.** runner-cloud.
-5. Calling somewhere else, and a mod hearing what another mod did. "Where we depart" has both.
+5. Calling somewhere else, and a mod hearing what another mod did. "Where we fall short" has both.
 6. **Making a new agent for an event,** such as one for each issue. I'd left this out because a person with no budget could make them without end. That's a reason for a limit, not for leaving it out: the
    lander could do it by hand, so a mod should, out of the lander's own budget. It may come with the API.
 7. A schedule, such as "every morning".

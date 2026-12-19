@@ -18,11 +18,11 @@
 - **Recovery**: an admin's push that changes only `.githost/` on the default branch skips the program's hooks (built-ins still run); `-o githost.hooks=skip` likewise for admins, refused for anyone else. Both recorded as `skipped`, with a `remote:` line.
 - **Who may change `.githost/`**: on the default branch, admins only (refused for anyone else, naming what to do). On other branches anyone with write may (a proposal); merges through the API aren't judged yet (follow-up, with commitFiles' existing `preReceive` seam in repo.ts).
 - **The API**: `GET /api/v3/repos/{o}/{r}/push-hooks` (not `/hooks/push`, which is GitHub's webhook id space).
-- **Unbound LOADER fails closed**: a matched push is refused ("this host runs no hooks"). Production's config doesn't bind it: that's the owner's call (billing).
+- **Unbound LOADER fails closed**: a matched push is refused ("this host runs no hooks"). Production's config doesn't bind it, because Cloudflare bills for it by use.
 
 ## Subrequests (budget.ts's push row)
 Unmatched +0 (asserted e2e: equal to the same push in a repository without hooks). Matched +1 Loader, +1 Repo DO on a cold isolate (asserted +1 or +2). Registering +1 Loader. An atomic push the hooks refuse: +1 Repo DO to record its runs (instead of the CAS it doesn't make). Worst push 8 of 16 (9 with plans); tests/api/budget.ts's ceiling says why.
 
 ## Type strip: in the gateway (sucrase), not the engine (platform-lead's call, 2026-12-13)
-- Measured oxc 0.162 in the engine: ~30 µs per strip of a typical register.ts, ~170 µs at 8× that size. But a clean release build of the engine went from 204 s to 333 s wall (+63%) and from 301 s to 412 s CPU, uncontended on this machine. That's +2 min on every cold install and every Rust-changing move of main, which the owner times.
+- Measured oxc 0.162 in the engine: ~30 µs per strip of a typical register.ts, ~170 µs at 8× that size. But a clean release build of the engine went from 204 s to 333 s wall (+63%) and from 301 s to 412 s CPU, uncontended on this machine. That's +2 min on every cold install and every Rust-changing move of main.
 - So the engine sends register.ts's source, and the gateway strips it with sucrase's typescript transform (`src/pushhooks/strip.ts`). It's imported dynamically, only on a registering push: esbuild wraps it in a lazy `__esm` init (checked in the dry-run bundle), so no other request evaluates it. Bundle: 3,396 → 3,979 KiB (+583 KiB raw, +91 KiB gzip), `wrangler deploy --dry-run`. A strip error names the line, and the Loader then loads the result, so a bad strip refuses the registration and never passes silently. Tested: type-only imports, `satisfies`, string enums, generics, non-null assertions.

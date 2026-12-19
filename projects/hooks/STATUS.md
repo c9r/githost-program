@@ -6,7 +6,7 @@
 (which open branches change the same files), and githost's Claude Code plugin, the receiving side of delivery.
 
 **Goal (from lead):** every hooks capability in parity-audit's inventory (research/parity/:
-branches.md #14–16, and hooks rows elsewhere) is on githost main in the current design. Nothing on main is built but
+branches.md #15–16, and hooks rows elsewhere) is on githost main in the current design. Nothing on main is built but
 unshown. Each has been used for real on a running githost, and its row says so.
 
 ## What hooks is building, and why
@@ -60,7 +60,7 @@ provisional until its counts show whether a nudge gets work going.
 
 | Row | Outcome | Who | State |
 |---|---|---|---|
-| branches #14 start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment is on main (513d5d5fad), to be seen on githost.ai after the next deploy; hooks/rules-5 is on main; next the job mention fix, what a start rests on, then the mods bot |
+| api-git, after-push hooks: start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the line saying which mod wrote a comment is on main (513d5d5fad), to be seen on githost.ai after the next deploy; what a start rests on (a2c9d8e485) and the job mention fix (e33f1518fb) are on main, to be used once live; next the mods bot, then mentions |
 | branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
 | branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | the check run is on main (77dad04b02), to be seen on githost.ai after the next deploy; push line, tool, route and `e.work` built (hooks/overlap-2), used on a running githost and measured at 500 branches; hooks-overlap rebases and lands it |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
