@@ -23,6 +23,12 @@ open branch changes the same files. Every read answers from the same rows, one p
   Its whole run passed on GitHub: the change's 47 test files, types, lint and the Rust checks, the overlap,
   watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
 - **The refs paging fix** it needed: on main at 3595db0460.
+- **The AGENTS.md watch on the rows:** on main at bf0eeb666, waiting for a deploy. A change to AGENTS.md, CLAUDE.md,
+  .github/AGENTS.md or CODEOWNERS on the default branch, pushed or merged, queues one overlaps/watched step. It reads
+  the PAGE most recently pushed branches and tells each agent among them whose work is open (othersWork), never
+  whoever changed the file, nor a person. ≤ PAGE + 1 rows read, an outbox row per agent. The old index stopped
+  queueing the watch in the same change. Agents whose only open work is older than the PAGE newest branches aren't
+  told: the same limit as the push line.
 - **Removing the path index** (third piece): not started in code.
 
 ## How it works
@@ -103,7 +109,7 @@ run after it.
 
 ## Next
 
-1. Move the AGENTS.md watch, and see it tell a real agent on githost.ai, before the index goes.
+1. See the moved watch tell a real agent on githost.ai (githost/hk-attack-1), before the index goes.
 2. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
 3. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs
    and what was used above.
@@ -117,4 +123,5 @@ run after it.
   A new aspect must be added to `EVER` in `retired-aspects.test.ts`. Both caught this work.
 - Two of main's API tests counted a pull request's checks; the `overlaps` check, which comes a moment after
   the pull request opens, changed their counts. A test that counts checks should leave it out by name or wait for it.
+- In zsh, `$F` holding a list of files is one word: `npx oxfmt $F` checks nothing. Use `xargs` or `${=F}`.
 - `away.ts` has no `--help`: any argument it doesn't know starts a default run.
