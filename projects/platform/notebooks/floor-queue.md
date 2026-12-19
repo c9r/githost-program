@@ -348,3 +348,8 @@ must-not-be-lost, but the drain dropped every kind alike at its last attempt. Tw
 
 A detail that cost a run: lanes are the type's aspect, so a test's may-be-dropped message must be in
 another aspect, or the must-not-be-lost one's hold delays it past the drains the test counts.
+
+First live window (githost.ai, from e0d60709ce at about 10:57 UTC, through the credential rescan
+and the agents-only ending; live-ops' count): 0 STUCK, 0 DROPPED, 0 must-not-be-lost held. The only
+DROPPED that day came before the deploy, on code without either fix: one transcript/leaked for a
+holder account that doesn't exist (101). live-ops watches on through the 6-hour retry window.
