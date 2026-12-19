@@ -231,3 +231,28 @@ Agreed with githostd-edge, as githostd means them:
   that's 0, so a `ShuttingDown` at 0 is the fault #238 is about, and the page says it plainly.
 - The agent's page could say "its machine shut down at 3:12 PM after 5 minutes idle". The words are machine-page's;
   this gives them the fields. While asleep, an idle shutdown is detail, not a cause.
+
+## #471 rebuilt on main (2026-12-18, branch `codespaces-api`)
+
+What changed from the old `codespaces-rest`, and why:
+- **The list is the owner's Tenant listing.** The agent's Account tells its home `account/machine` whenever its
+  machine changes (size and repository at a start, whose Claude login, a transition), keeping what it last told
+  (`machineTold`) so each change is told once. The listing keeps it in `listing-machine`'s columns. A page is
+  `GET /agents/listing?sort=machine[&repo=<id>]`, one partial-index range. It doesn't move `changed_at`.
+  Measured: 11 rows read for a page of 10 with 100 or 2,000 agents, 0 written.
+- **A codespace's repository is by id:** the one its last container start was for (resolved where the start
+  reads devcontainer.json), not the latest goal's name.
+- **Transition cost** (architect has put it in §8): 4 R and 1 W at the agent, plus the event at §6's cost
+  (10 R and 5 W with no delivery pending). The same state again costs 1 R.
+- **The runner's report route** is `POST /session/codespace`. `/session/machine` is now the computer-session start.
+- **Migrations, each an aspect of its own:** `runner-machine`, `session-codespace`, `listing-machine`, and
+  `agents-machine` (the owner asks its agents once more, so existing machines get listed).
+
+githostd-edge's review of the report side:
+- Once a machine is Shutdown or Failed, no report counts until it's asked up again (noteAsked). This stops a
+  gone githostd's late or retried report from bringing it back.
+- A container that asks for work (`POST /jobs/take`) while its machine is told gone is moved to Starting, so
+  a boot whose answer was lost doesn't leave it showing Shutdown.
+- **Known edge, left as it is:** a take sent just before a kill but handled after onStop leaves a gone machine
+  showing Starting until its next start. A take doesn't name its container, so catching this would cost a
+  ContainerDomain call per take. If it ever matters, githostd should send its boot's id with each take.
