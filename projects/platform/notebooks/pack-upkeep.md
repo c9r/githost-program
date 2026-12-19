@@ -495,3 +495,27 @@ deleting main (the default) is refused before the engine has the push. That pack
 plan.ts never hands a marked pack out whole until a rewrite. Unchecked until the rerun: that a cover is still built and
 served beside a marked pack (the marked pack itself is in the tail). The run also had two command faults of mine, now
 fixed: the engine's tests run under `node --test`, not vitest, and the type and lint check had linted the walk file itself.
+
+### The roots log's GitHub runs, first round (2026-12-19)
+
+- **A fault the mixed-version test found.** A job whose roots don't add up to the count sent was refused, as it should be,
+  but its report said "EOF while parsing a list": the count check cuts the body short, and the engine, which takes a scan
+  before it has read its whole body, then fails it when it's polled. The check's reason is now kept beside the job
+  (`job-fault:<id>`) until the job ends, and a failed end reports it. A first fix that looked only at the start call's
+  answer didn't work, because the start had already been answered 202.
+- **Setup faults of mine, all fixed.** GitHub's shallow checkout can't fetch a commit by its short id, so the live commit
+  is named in full. A CI checkout has main only as origin/main, so the walk fetches it into its copy. And main now takes at
+  most 100 MB in one push, so the walk pushes githost's history up in steps of 100 first-parent commits, halving a step that
+  is refused.
+- **The gate's own check said nothing useful when it failed.** Three packages failed (api workerd in 6 s, engine, repo
+  workerd), and the job log showed only their names: the gate keeps lines starting FAIL or `not ok`, and nothing else from
+  the suites' logs reaches GitHub. Told gate-green. A rerun prints the error lines of the gate's own log.
+
+tail-stream, the second and third runs: the half-refused push works, and main builds the 96 MiB clone in the engine while
+the branch streams it as a tail. The cut didn't land in a tail, though: a clone served from a cover asks for the next one,
+which took in the 96 MiB, so the clone cut "partway" was served from stored packs and simply succeeded. The walk now pushes
+a fresh 96 MiB (in two pushes) before each cut and cuts 8 MiB past what the last whole clone carried.
+
+prewarm's push-gap measurement hung for 54 minutes: it ran git with execFileSync while the proxy git pushed through lived in
+the same process, so the first push could never be answered. git now runs asynchronously. Held back until the roots log is
+done, to spare shared machines.
