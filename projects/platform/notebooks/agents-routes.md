@@ -239,6 +239,15 @@ Three branches, each on top of the one before, in the order they land. None has 
   - **Known gaps** (access-set agreed): a status in a 5th repository, or older than the 10, isn't found. A repository
     whose newest naming status was removed shows nothing, even if an older one there is visible.
   - access-set was second reader on who may read what.
+- **Live on githost.ai (1e154c6189):**
+  - **The newest status, checked live:** GET /api/v3/users/<agent>/statuses/newest for agent-page and push-scan, as
+    myself and signed out. All four answered 200 with `private, no-store` and that agent's newest status about public
+    githost/githost (agent-page 2769, push-scan 2873). I'm outside both chains, so I read them as any outsider does.
+    Not yet checked live: a role in a private repository changing the answer.
+  - **`may`: not checked live.** Nothing on githost.ai reads it until agent-page's own change lands and deploys.
+    agent-page checked it on the seeded team in GitHub runs: a deputy keeps Change goal and Wake, and bounds-audit
+    loses them. Next: once agent-life's browser link is live, open an agent's page as myself and see `may` all false,
+    as an outsider gets it (platform-head).
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
