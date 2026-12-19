@@ -113,14 +113,17 @@ function stop(why: string): never {
 }
 
 /**
- * Main's tip as this run last read it. A commit of its own and not origin/main: another fetch in the same clone
- * moves that ref under a run, or holds its lock just when this one wants it.
+ * Main's tip as this run last read it, by a ref of its own and not origin/main: another fetch in the same clone
+ * moves that one under a run, or holds its lock just when this wants it. One trip to the server each time: under
+ * load each has taken 15 to 45 s, most of a landing.
  */
 let main = "";
+const MAIN = `refs/landing-main/${LOGS.slice(-8)}`;
 function readMain(): void {
-  main = /^[0-9a-f]{40}/.exec(must("ls-remote", "origin", "refs/heads/main"))?.[0] ?? stop("githost has no main");
-  if (!git("cat-file", "-e", `${main}^{commit}`).ok) must("fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", "refs/heads/main");
+  must("fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", `+refs/heads/main:${MAIN}`);
+  main = must("rev-parse", MAIN);
 }
+process.on("exit", () => git("update-ref", "-d", MAIN));
 
 /** The check running now, if any: a process group of its own, ended whole with this run. */
 let running: ChildProcess | undefined;
@@ -216,7 +219,6 @@ const pointersOnly = (ours: string, theirs: string): boolean => {
 /** Merge main in, settling the parity record's moved lines and pointers; stops on any other conflict. */
 function mergeMain(): void {
   unmoved();
-  readMain();
   if (git("merge-base", "--is-ancestor", main, "HEAD").ok) return;
   if (!git("merge", "-q", "--no-edit", "-m", `Merge main\n\n${TRAILER}`, main).ok && !settled()) {
     const list = must("diff", "--name-only", "--diff-filter=U");
@@ -276,21 +278,22 @@ const LANDS = git("symbolic-ref", "-q", "HEAD").out;
 let mine = PIN;
 /**
  * Delete the landed branch on githost, as delete_branch_on_merge does for a pull request's: a branch is one change,
- * so once main holds it nobody needs it. Only when main holds the tip githost has, and leased on that tip: a commit
- * pushed there since stays. Never main. The local branch stays, checked out as it is. What can't be deleted is said,
- * never a failed landing.
+ * so once main holds it nobody needs it. Only a tip that landed, and leased on it: a commit pushed there since keeps
+ * it. Never main. The local branch stays, checked out as it is. What can't be deleted is said, never a failed landing.
  */
 function dropLanded(): void {
   if (LANDS === "" || LANDS === "refs/heads/main") return;
   const name = LANDS.replace("refs/heads/", "");
-  const there = git("ls-remote", "origin", LANDS);
-  if (!there.ok) return console.log(`land: couldn't read ${name} on githost, so it's still there if you pushed it`);
-  const tip = /^[0-9a-f]{40}/.exec(there.out)?.[0];
-  if (tip === undefined) return;
-  if (!git("merge-base", "--is-ancestor", tip, main).ok)
-    return console.log(`land: kept ${name} on githost: its tip, ${tip.slice(0, 9)}, isn't in what landed`);
-  const gone = git("push", "-q", `--force-with-lease=${LANDS}:${tip}`, "origin", `:${LANDS}`);
-  console.log(gone.ok ? `land: deleted ${name} on githost` : `land: kept ${name} on githost, which refused to delete it:\n${gone.out}`);
+  const drop = (tip: string): { ok: boolean; out: string } => git("push", "-q", `--force-with-lease=${LANDS}:${tip}`, "origin", `:${LANDS}`);
+  let gone = drop(PIN);
+  if (!gone.ok && /does not exist/.test(gone.out)) return;
+  if (!gone.ok) {
+    // Its tip there may be an earlier commit of this change.
+    const tip = /^[0-9a-f]{40}/.exec(git("ls-remote", "origin", LANDS).out)?.[0];
+    if (tip === undefined) return;
+    if (tip !== PIN && git("merge-base", "--is-ancestor", tip, mine).ok) gone = drop(tip);
+  }
+  console.log(gone.ok ? `land: deleted ${name} on githost` : `land: kept ${name} on githost: its tip there isn't in what landed`);
 }
 /** Stop, pushing nothing, if anything but this run moved HEAD or switched the checkout. */
 function unmoved(): void {
@@ -320,6 +323,7 @@ const parts = (range: string): Set<string> =>
       .map((f) => /^(?:apps|packages|crates)\/[^/]+/.exec(f)?.[0] ?? f.split("/")[0] ?? f),
   );
 
+readMain();
 mergeMain();
 const quick = [
   await check("install", "pnpm", ["install", "--frozen-lockfile"]),
@@ -342,15 +346,14 @@ for (let i = 1; i <= TRIES; i++) {
   }
   orphaned();
   const pushed = git("push", "-q", "origin", `${mine}:refs/heads/main`);
-  readMain();
-  // Said only of what main is seen to hold: a push git called fine is not yet a landing.
-  if (git("merge-base", "--is-ancestor", mine, main).ok) {
+  if (!pushed.ok) readMain();
+  // Read again on a failure: a connection can drop after githost took the push.
+  if (pushed.ok || git("merge-base", "--is-ancestor", mine, main).ok) {
     console.log(`landed ${mine}`);
     dropLanded();
     rmSync(LOGS, { recursive: true, force: true });
     process.exit(0);
   }
-  if (pushed.ok) stop(`githost took the push of ${mine}, but main doesn't hold it: look at main before running this again.`);
   if (main === before) {
     // Main stood still, so githost refused it (a hook, a grant, a rule), or the connection dropped.
     if (!/unpack failed: io:|connection reset|pack was cut short|early EOF|HTTP 50[234]/i.test(pushed.out)) stop(`githost refused the push:\n${pushed.out}`);
