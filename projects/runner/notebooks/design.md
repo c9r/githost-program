@@ -233,8 +233,8 @@ shape it extends, notify's plugin reports and enforces in the session.*
 - **What a budget is:** an amount in notional USD on an agent's grant, computed from reported
   token counts at the model's list prices, the way agent-programs' budgets work today. On a
   subscription nothing is billed, so the figure is labeled *reported* (the plugin's count);
-  where githost one day holds the key it's *measured*. "Budget is meaningful even on a
-  subscription" (the owner): it's attention and machine time, and the record says so.
+  where githost one day holds the key it's *measured*. A budget means something
+  there too: it's attention and machine time, and the record says so.
 - **It narrows like the rest of a grant:** an agent can give a report at most its own headroom
   (budget − spent − what its reports hold). Starting a report reserves its amount from the
   starter; `fund` moves more down; retiring returns the unspent amount up, and so does stopping

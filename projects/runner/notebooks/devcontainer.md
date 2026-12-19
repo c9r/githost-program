@@ -201,7 +201,7 @@ a restore beats a cold start at all (runner-cloud's order).
   - Secrets: per agent they're allowed (runner-cloud). A restore goes back only to the same agent, as
     its memory does. The secrets file (CLAUDE_ENV_FILE) is on /dev/shm since #138 (ecc4981b5), so a
     snapshot never holds it.
-    The one skip is the owner's Claude sign-in on disk (Remote Control), which is the owner's and not
+    A machine that a person has signed in to Claude isn't snapshotted: the sign-in is theirs and not
     the codespace's. The log says why.
 - **A shared prebuild, across agents, is different.** GitHub's rule applies there: the prebuild runs
   without user-level secrets, so that's when to strip them, with a container that never ran a session.

@@ -5,10 +5,9 @@ interruptions (reliability.md); runner-hosted keeps budgets, stops and cuts.*
 
 ## How to drive it
 
-`projects/selfhost/tools/agent-run.ts`, with `FOLDER=~/.config/githost/run` (the operator account on run.githost.ai, handed to the
-runner team by sh-cfdeploy) and `NODE_USE_ENV_PROXY=1` (node's fetch ignores the sandbox's proxy otherwise and fails DNS). Name
+`projects/selfhost/tools/agent-run.ts`, with `FOLDER=~/.config/githost/run` (the operator account on run.githost.ai) and `NODE_USE_ENV_PROXY=1` (node's fetch ignores the sandbox's proxy otherwise and fails DNS). Name
 agents with your prefix (rc-, rh-, rr-). The grant `make` gives has no `agents: write`. For an agent that starts agents, add it
-(rc-team2 was made with it). Spend is real, on the owner's token: ~$60 across the program for now.
+(rc-team2 was made with it). Spend is real, so keep budgets small.
 
 ## 2026-12-16, run.githost.ai at 8eed808db (rc-*, $3 each)
 

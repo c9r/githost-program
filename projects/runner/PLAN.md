@@ -30,16 +30,15 @@ starts an agent.
 
 ## Order
 
-*Changed 2026-12-15, evening: the owner allowed their own Claude token on their own deployment, so step 4 runs on
-that and not on an API key. It stays out of the container (hosted.md). One container per agent still: a shared
-one only made sense if a person had to sign in inside it.*
+*Changed 2026-12-15, evening: step 4 runs on the deployment's own Claude token, which stays out of the container
+(hosted.md). One container per agent still.*
 
 
 1. The real Claude Code in the image, with a stand-in for Claude's API: start, work, sleep, destroy the
    container, wake in a new one, remember. On this machine.
 2. The server's half: the kind, booting, the way out, the key's keeping. Beside 1.
 3. Both on githost.ai with the stand-in. Needs the CI network fix live.
-4. One run with a real key, if the owner allows it.
+4. One run with a real model.
 5. Budgets counted and stopped from outside (`POST /session/usage`, back-budget's).
 
 **The network** (platform-lead and rev-authority, 2026-12-15, for CI and agents alike): the internet is on,
@@ -52,10 +51,10 @@ can run. plat-md (a container per job) and runner-hosted are working out how far
 
 ## Why not
 
-- **Other people's Claude subscriptions, kept by githost.** (The owner's own token is their decision, above.) Anthropic's legal page (read 2026-12-15) says
+- **Other people's Claude subscriptions, kept by githost.** Anthropic's legal page (read 2026-12-15) says
   developers "may not collect, store, or intermediate Claude.ai credentials or session tokens". It does allow
   "an end user" to sign in to the unmodified Claude Code "where a platform hosts Claude Code". Keeping that
-  sign-in across sleeps is probably storing it; only Anthropic can say. With the lead, for the owner.
+  sign-in across sleeps is probably storing it; only Anthropic can say.
 - **Cloudflare's container snapshots as the memory.** Public beta since 2026-09-30, and tied to one image
   version: every image update would lose agents' memory. Possibly a faster wake later.
 - **An owner-wide runner whose credential sits in the container.** It can mint tokens for every agent
