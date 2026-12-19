@@ -189,8 +189,11 @@ Nothing went up. Ten uploads were refused by Claude Code's privacy plugin for an
 three faults of the plugin's own, all of them unseen by its tests because the tests' files held only messages:
 
 - **Claude Code's file is far more than the conversation:** each API request whole, whose session it is, tools, costs.
-  So what leaves is named, never what stays: `user`, `assistant` and `system` lines, and an `attachment` that is a
-  message sent while the agent worked (the page shows those). A type added later stays until someone names it.
+  So what leaves is named, never what stays: each line sent is built from the fields githost's session page shows, and
+  a line it shows nothing of stays (most `system` lines, Claude Code's own words to the model, what /status printed).
+  A test has the page read the file and what was sent, and get the same. Whoever has the page show more adds it in
+  the plugin's `conversation` too, and that test says so once a line with it is added there.
+- **The home folder's name is often the person's,** so it goes as `~`. Their login name elsewhere (`ls -l`) still goes.
 - **A fork wasn't held.** Its file doesn't exist as its session starts, and the history is copied in after. So each new
   line is looked at before it's vouched for: `derived-from` (unless /clear began it), or a time more than a minute
   before the session's start, or none, holds the transcript.
@@ -200,8 +203,8 @@ three faults of the plugin's own, all of them unseen by its tests because the te
 Any email address is masked, not only the person's: telling them apart would mean reading the person's, which Claude
 Code keeps from plugins.
 
-Assumed, for the next run to show: every user, assistant and system line has a `timestamp`; what's written after a quit
-is only lines that never leave. If either is wrong a transcript is held that needn't be, and nothing leaves that shouldn't.
+Assumed, for the next run to show: every line that leaves has a `timestamp`; what's written after a quit is only lines
+that never leave; a compaction doesn't write older lines again. If either is wrong a transcript is held that needn't be, and nothing leaves that shouldn't.
 A fork made within a minute of what it copies is caught only by `derived-from`.
 
 ## Gaps, said as gaps
@@ -244,7 +247,7 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 
 ## Log
 
-- 2026-12-18: the plugin's three faults above fixed on `try/plugin-real-run`; its 127 tests, types and lint pass, and
+- 2026-12-18: the plugin's three faults above fixed on `try/plugin-real-run`; its 130 tests, types and lint pass, and
   the fork, allowlist and /clear tests each fail with their fix taken out. `tools/transcript-real.ts` now checks each
   itself and says which line types hold an address. Not run by a real Claude Code yet.
 - 2026-12-18: **the server part is on main, 77ccfa47b3.** On that build, served whole on GitHub's machine, an upload

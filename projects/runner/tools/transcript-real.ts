@@ -24,6 +24,9 @@ const plugin = resolve(clone, "plugins/githost");
 const { startStub } = (await import(pathToFileURL(join(plugin, "test/stub.ts")).href)) as {
   startStub: () => Promise<{ url: string; close(): Promise<void> }>;
 };
+const { parse } = (await import(pathToFileURL(resolve(clone, "apps/web/src/lib/transcript.ts")).href)) as {
+  parse: (text: string) => { rows: { kind: string }[] };
+};
 const stub = await startStub();
 const MODEL = process.env.MODEL ?? "haiku";
 const dir = mkdtempSync(join(tmpdir(), "githost-transcript-real-"));
@@ -49,38 +52,62 @@ const kind = (l: string): string => {
   }
 };
 const kinds = (ls: readonly string[]): string[] => ls.map(kind);
-/** The lines that should go up, as the plugin has it: kept apart from its own code on purpose. */
-const goes = (l: string): boolean => {
-  const o = JSON.parse(l) as Json & { attachment?: Json };
-  return (
-    ["user", "assistant", "system"].includes(String(o.type)) ||
-    (o.type === "attachment" && o.attachment?.type === "queued_command")
-  );
-};
-/** What looks like a person's address, but for how git names a host. */
-const ADDRESS = /(?<![\w.+-])(?!git@)[\w.+-]+@(?:[a-z0-9-]+\.)+[a-z]{2,}/i;
 const distinct = (xs: readonly string[]): string[] => [...new Set(xs)];
+/** Where each string in a line is: the names of the fields to it, and the string, which is never printed. */
+const strings = (v: unknown, at = ""): [string, string][] =>
+  typeof v === "string"
+    ? [[at, v]]
+    : Array.isArray(v)
+      ? v.flatMap((x) => strings(x, at + "[]"))
+      : typeof v === "object" && v !== null
+        ? Object.entries(v).flatMap(([k, x]) => strings(x, at === "" ? k : `${at}.${k}`))
+        : [];
+const fieldsOf = (v: unknown, at = ""): string[] =>
+  Array.isArray(v)
+    ? v.flatMap((x) => fieldsOf(x, at + "[]"))
+    : typeof v === "object" && v !== null
+      ? Object.entries(v).flatMap(([k, x]) => fieldsOf(x, at === "" ? k : `${at}.${k}`))
+      : [at];
+/** What shouldn't leave, and how to see it. */
+const gitName = spawnSync("git", ["config", "user.name"], { encoding: "utf8" }).stdout.trim();
+const PERSONAL: Record<string, (t: string) => boolean> = {
+  // But for how git names a host.
+  address: (t) => /(?<![\p{L}\p{N}_.+-])(?!git@)[\p{L}\p{N}_.+-]+@(?:[\p{L}\p{N}-]+\.)+\p{L}{2,}/u.test(t),
+  gitName: (t) => gitName !== "" && t.includes(gitName),
+  homeFolder: (t) => t.includes(homedir()),
+  claudeAi: (t) => t.includes("claude.ai/"),
+  commandOutput: (t) => t.includes("<local-command-stdout>"),
+};
+const personal = (ls: readonly string[]): Record<string, string[]> =>
+  Object.fromEntries(
+    Object.entries(PERSONAL).map(([name, has]) => [
+      name,
+      distinct(ls.flatMap((l) => strings(JSON.parse(l)).filter(([, t]) => has(t)).map(([at]) => `${kind(l)} ${at}`))),
+    ]),
+  );
+/** What githost's session page shows, by the page's own code: which rows, never what's in them. */
+const rowsOf = (ls: readonly string[]): string[] => parse(ls.map((l) => l + "\n").join("")).rows.map((r) => r.kind);
 /** One conversation's file against what went of it: counts, types and field names only. */
 const went = (id: string, text: string): Json => {
   const file = linesOf(id);
-  const going = file.filter(goes);
   const sent = text.split("\n").filter((l) => l !== "");
-  const times = going.map((l) => Date.parse(String((JSON.parse(l) as Json).timestamp)));
+  const said = file.filter((l) => ["user", "assistant", "system"].includes(String((JSON.parse(l) as Json).type)));
+  const times = said.map((l) => Date.parse(String((JSON.parse(l) as Json).timestamp)));
+  const system = said.filter((l) => kind(l).startsWith("system"));
+  const start = started.get(id) ?? 0;
   return {
-    shouldGo: going.length,
     sentLines: sent.length,
     sentKinds: distinct(kinds(sent)),
-    notSentAtEnd: kinds(going.slice(sent.length)),
-    keptKinds: distinct(kinds(file.filter((l) => !goes(l)))),
-    withoutTime: distinct(kinds(going.filter((_, i) => Number.isNaN(times[i])))),
-    addressInFile: distinct(kinds(file.filter((l) => ADDRESS.test(l)))),
-    addressSent: distinct(kinds(sent.filter((l) => ADDRESS.test(l)))),
+    sentFields: distinct(sent.flatMap((l) => fieldsOf(JSON.parse(l))).filter((p) => !p.includes(".input."))),
+    rowsInFile: rowsOf(file),
+    rowsSent: rowsOf(sent),
+    personalInFile: personal(file),
+    personalSent: personal(sent),
+    systemFields: Object.fromEntries(distinct(kinds(system)).map((k) => [k, distinct(system.filter((l) => kind(l) === k).flatMap((l) => fieldsOf(JSON.parse(l))))])),
+    withoutTime: distinct(kinds(said.filter((_, i) => Number.isNaN(times[i])))),
+    secondsBeforeStart: times.filter((t) => t < start).map((t) => Math.round((start - t) / 1000)),
     // Where it came from, if it says: the names of the line's fields.
-    derivedFrom: file
-      .map((l) => JSON.parse(l) as Json)
-      .filter((o) => o.type === "derived-from")
-      .map((o) => Object.keys(o)),
-    secondsBeforeStart: times.filter((t) => t < (started.get(id) ?? 0)).map((t) => Math.round(((started.get(id) ?? 0) - t) / 1000)),
+    derivedFrom: file.map((l) => JSON.parse(l) as Json).filter((o) => o.type === "derived-from").map((o) => Object.keys(o)),
   };
 };
 /** When each conversation's Claude Code was first started. */
@@ -152,6 +179,7 @@ interface How {
   /** Run before the message of that index is sent. */
   before?: (index: number) => void;
   from?: string;
+  model?: string;
 }
 
 async function claude(name: string, id: string, args: string[], how: How = {}): Promise<void> {
@@ -164,7 +192,7 @@ async function claude(name: string, id: string, args: string[], how: How = {}): 
     "claude",
     [
       ...args,
-      ...["--model", MODEL, "--setting-sources", "project,local"],
+      ...["--model", how.model ?? MODEL, "--setting-sources", "project,local"],
       ...(say === undefined
         ? ["--output-format", "json"]
         : ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]),
@@ -273,9 +301,19 @@ try {
   // Expected: a second run in `others`, with its own lines sent.
   const c = randomUUID();
   await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
+  // What the person's own commands print, which was said to them and not to the agent.
+  const m = randomUUID();
+  await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "Reply with the one word finch."] });
+  // Summarized once opened again. Held would mean Claude Code writes older lines again, with their old times.
+  await claude("compacted", m, ["--resume", m], { say: ["/compact", "Reply with the one word wren."] });
+  // A call to Claude that fails: what Claude Code writes of it.
+  const x = randomUUID();
+  await claude("failed call", x, ["-p", "Reply with the one word robin.", "--session-id", x], { model: "claude-made-up-no-such-model" });
   assert.ok([...runs.values()].every((r) => !r.text.includes(OURS_SECRET)), "a githost token left the machine");
-  assert.ok([...runs.values()].every((r) => r.text.split("\n").every((l) => l === "" || goes(l))), "a line that isn't the conversation's left the machine");
-  assert.ok([...runs.values()].every((r) => !ADDRESS.test(r.text)), "an address left the machine");
+  for (const r of runs.values()) {
+    const p = personal(r.text.split("\n").filter((l) => l !== ""));
+    for (const name of ["address", "homeFolder", "commandOutput"]) assert.deepEqual(p[name], [], `${name} left the machine`);
+  }
 } finally {
   server.closeAllConnections();
   server.close();
