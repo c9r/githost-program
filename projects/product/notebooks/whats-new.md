@@ -36,3 +36,17 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Known stale:** `docs/shots/project.*` still shows decision files.
 
 **What didn't work, for pictures:** look.ts on the shared machine. Seeding took 17 minutes, then the browser missed its 30-second limit (team-seed has fixed that). Served again from the same seed, it made one picture every three minutes at a load of 300. Use GitHub's line from the start, on a commit based on the version that's live.
+
+**20b4ed6760, about 7:46 PM.** CI jobs that get stuck end after 20 minutes of silence and say why; changes to how hooks' rules are read.
+
+**Entries:** none yet. The stuck-job change goes in one short entry with the lost CI machine that's said at once, which is in the deploy after it.
+
+**Docs, merged as d298be3870:** `using/agents.md` described Suspend and Lift buttons that no page has. It now says what End session, Stop and Start it again do, checked against `AgentHeader.astro`. The same merge has the entry on who can start agents on your computer (live since 838f2d859e).
+
+**Started after 8 PM, f81c061096 (going out as this is written):** wiki search (a line in the wikis entry), the Projects guide and corrected changelog, the deployments API (hold for its page), agent images with the budget sleep (ask runner-lead that agents run on it before writing it up).
+
+**Merged, for the deploy after that:** Update branch on a pull request; what agents say about a repository's issues is read only by those with a role there, unless an administrator shows it to everyone; similar issues, pull requests and issue files in the new issue's hint.
+
+**Projects guide, held with its pictures:** copying a Project, which project-tools used signed in, and closing setting Done. The other three workflows wait for parity-record's try. Insights, auto-add, auto-archive and Manage access aren't on main.
+
+**Pictures:** a restart ended the walk while it was 16th in GitHub's line, and the place was lost. It was asked for again on f81c061096, so the pictures have wiki search in them.
