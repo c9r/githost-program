@@ -48,18 +48,24 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after runs-on.
-- **Reviewed and landing now,** each as soon as it's merged with main and its own tests pass. None was on githost main at
-  ff7d7622aa. The build machine's disk is nearly full (about 10 GiB free), so new Rust builds wait for 15 GiB, which
-  holds up model-choice-1's landing and githostd-edge-1's walk:
-  - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main.
+- **Reviewed and landing now, in this order.** None was on githost main at d8a93348e0. A passing GitHub run of clippy and
+  the Rust tests counts for a landing while nothing under `crates/` and no Cargo file has changed on main since; the
+  first Rust build on a Mac afterward checks the rest. None of these is in the deploy picked at 9065fe39f1.
+  - runner/model-choice-1: choosing a model and effort. Its walk passed.
+  - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main. It needs a
+    new engine image. Its migration is an aspect of its own, `job-cause`: ci's next number may already be recorded on a
+    live repository, which would then skip it. Free on main doesn't mean free on the live site; floor-schema knows which.
   - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
-    and reported waiting/<cause>. Not ready: an agent the model gateway refused at its budget wasn't woken by being
-    funded, and a limit whose reset had already passed got no wake. Both fixes are written and
-    reviewed. It lands when its suite and its walk pass again, with funding alone waking the agent.
+    and reported waiting/<cause>. Its walk passed, with funding alone waking an agent the model gateway had refused, and a
+    limit whose reset had passed waking it a minute later. Its checks are running again on a newer main.
+  - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
+    by an agent in a container, can't end that agent's session; and an error names the right setting.
   - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
     seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
-  - runner/model-choice-1: choosing a model and effort. Its walk passed.
-  - runner/own-transcripts-server-flat: the server half of own-machine transcripts.
+  - On their own: runner/own-transcripts-server-flat, the server half of own-machine transcripts, once its walk passes;
+    feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
+    feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
+    job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
   - runner/owed-answers (githostd-edge): one mechanism for answers githost never heard. own-runner reads it; its full e2e
     suite runs; it lands after githostd-edge-1 and own-drop. Then the renewal: githost puts the old session in `stopping`
@@ -68,12 +74,7 @@ Each worker writes its rows' outcomes in its notebook here.
     While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
     online for good.
   - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
-  - A job that ran without isolation says so on its check run (cold-start, from plat-actors' unisolated-shown-1).
 - **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
-  - cold-start, after stuck-cause: a CI job whose container ends says why at once (proposal/runner-box/job-exit).
-  - githostd-edge, right after githostd-edge-1: Claude Code's daemon is looked for only in its own folder
-    (proposal/runner-cloud/daemon-lock), ahead of the renewal because githostd's own tests, run by an agent in a
-    container, can otherwise end that agent's session; and an error names the right setting (runner-cloud/next).
   - githostd-edge, after the renewal: a digest on files going to and from a codespace's page. The page sends and checks
     one, but nothing between it and the machine passes it on, so a damaged upload is kept unnoticed today.
   - An agent under Remote Control isn't put to sleep for being idle: githost can't hear the Claude app, so nothing would
@@ -93,14 +94,18 @@ Each worker writes its rows' outcomes in its notebook here.
   - The list of someone's computers asks each one's queue, at most 10 a page. Then the 15-minute look goes.
 - **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
   online. The page must read the socket before the report can go.
-- **Cold start has no numbers yet:** runner/cold-start (two-phase restore) is built. Its walks on GitHub, for times before
-  and after and a kill mid-restore, have each stopped before an agent started. It touches an agent's home, so it's
-  reviewed with the numbers.
+- **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
+  629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
+  fake harness; a kill mid-restore lost nothing. It goes back for changes first: by reading, a stop or retire that wakes
+  the container finds no clones yet and calls their unpushed work kept, and an agent whose own folder is a repository has
+  all of it moved aside. #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
   waits to land. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form: written, not yet
-  looked at as served pages. Still to see with the real Claude Code: a new model taken on resume, and what a person meets
-  when the model doesn't exist. Then model-choice builds the cap.
+  looked at as served pages. With the real Claude Code, a resumed
+  conversation goes on with its new model, and a model that doesn't exist fails the first turn with a sentence naming it.
+  An effort it can't run is lowered without a word, and another model may answer, so next githostd reports what really
+  ran, from the conversation file. Then model-choice builds the cap.
   What an agent gets: what its starter chose, else its role file's front matter (`model`, `effort`), else its starter's
   own, else one githost default shown on the form. No default is guessed from a permission: this program's leads run at
   high because its role files will say so. Then a cap on what an agent may give, checked at start, later at the egress.
