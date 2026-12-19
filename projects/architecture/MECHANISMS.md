@@ -805,16 +805,22 @@ project/platform, measured on githost/githost's shape):
     comparison it replaces, githost/program#192; in pages, no request waited longer than 15 ms). Each page reads each root query by its own column's index, so the cost
     a root stays the same however many there are. A list found wrong is built again, and its rewrite waits 10 minutes, so a
     fault in the queries themselves can't start a job every minute.
-  - **What the check costs a day, and what still has to bound it.** githost/githost completed 82 swaps in a day, 38 in its
-    busiest hour (from logs, so perhaps more; whether that counts only rewrites isn't confirmed, and only they are
-    checked). At about 10,000 roots that's an estimated 2.5 million R a day. Spread over the reference program's 600
-    agent-hours a day it's about 4,000 R each, which fits; the busiest hour alone is about 45,000 each, which doesn't. Roots
-    include every pull's head, so the cost grows with history. Two changes cut it, neither built:
-    - a rewrite that will be refused anyway (the engine failed, its pack left the list) isn't checked;
-    - a rewrite that left out nothing unreachable isn't checked, since a root missing from the list can lose a commit only
-      through what was left out as unreachable. The engine has to report that count, over the whole rewrite and not only its
-      last collect; with no count, it's checked.
-    What's left then follows deletions and forced updates, but still reads every root each time.
+  - **What the check costs a day, and what should bound it.** githost/githost completed 82 rewrites in a day, 38 in its
+    busiest hour (from logs, so perhaps more). At about 10,000 roots that's an estimated 2.5 million R a day. Spread over
+    the reference program's 600 agent-hours a day it's about 4,000 R each, which fits; the busiest hour alone is about
+    45,000 each, which doesn't. Roots include every pull's head, so the cost grows with history.
+    - **Proposed, not built: ask about what was thrown away, not about every root.** A root missing from the list loses
+      something only if no listed root reaches it. So it's itself among the objects the walk found unreachable, in any
+      listed pack and not only the one rewritten (its history can be in this pack and its own commit in another). The
+      engine reports those ids, of every type, and the Repo DO asks the root queries for them, by index. One that's a root
+      refuses the swap. The same question, asked of the visible queries for what only kept roots reach, finds a branch
+      listed as only kept. The cost follows deletions and forced updates, and what's kept for a while, instead of history.
+    - **Where the whole comparison stays:** when the ids outnumber the roots, when the engine reports none, when a pack was
+      listed after the walk, and once a day. The daily one is for what the ids can't show: an entry that's no longer a
+      root, or a kept tip listed as visible. Those lose nothing, but they keep or show what should have gone, so a
+      removal someone asked for runs it too.
+    - **Not safe: skipping the check because nothing unreachable was left out.** A root on the wrong side of visible and
+      kept loses nothing at the swap, and then a clone misses objects, or is given what was forced away.
   - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
     too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
     the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
