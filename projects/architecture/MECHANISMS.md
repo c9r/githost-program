@@ -302,7 +302,8 @@ tight on W and loose on R.
 **Nothing every owner's traffic goes through, and what one owner's does.** No single object or database takes a share of every
 request: the directory is read from replicas, and written when an account, agent or repository changes, not per event, by its
 one writer only. A read can't write by construction: read handles take only statements `read()` minted, which refuses anything
-but one SELECT, and tests read on a `query_only` connection (githost/githost#305, floor-schema); search
+but one SELECT, and tests read on a `query_only` connection (githost/githost#305, floor-schema). In production a read
+reporting rows written is logged, and throws once a deploy's logs show D1 reports none for good reads; search
 facts are written by each Tenant, a batch at a time, to a store it records, so new Tenants can go to another one. What's left is
 one owner's own Tenant. Every write in its repositories asks that object for the caller's role, and its feed, listing and spend
 land there. *Estimated, not measured:* at 200 calls an active agent-hour, and the 1,000 requests a second Cloudflare gives as an
