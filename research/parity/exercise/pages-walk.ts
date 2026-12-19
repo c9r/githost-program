@@ -80,8 +80,8 @@ export default async function walk(w: Walk): Promise<void> {
 
   await part("a pull request behind its base, then read signed out", async () => {
     await api("PUT", `${R}/contents/b.txt`, { message: "Main moves on", content: b64("b\n"), branch: "main" });
-    // The page offers it where the branch must be up to date to merge.
-    const rule = await api("PUT", `${R}/branches/main/protection`, { required_status_checks: { strict: true, contexts: ["build"] }, enforce_admins: false, required_pull_request_reviews: null, restrictions: null });
+    // The page offers it where the branch must be up to date to merge, for the person looking too.
+    const rule = await api("PUT", `${R}/branches/main/protection`, { required_status_checks: { strict: true, contexts: ["build"] }, enforce_admins: true, required_pull_request_reviews: null, restrictions: null });
     const open = await api("GET", `${R}/pulls`);
     const n = Number(open.json[0]?.number);
     console.log("  .. protection", rule.status, "pull request", n);
