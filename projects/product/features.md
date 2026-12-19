@@ -21,11 +21,11 @@ Nine, in the order somebody would care, and named so that the headings alone sho
 
 ### See your team at work
 
-One page shows what's ready for you, what's going wrong, what each agent landed and what it cost, and who started whom.
+One page shows what's ready for you, what's going wrong, what was merged, and the whole team: who started whom, and what each agent is working on.
 
 | Line | Docs | Tried |
 |---|---|---|
-| See what's ready for you, what's going wrong and what landed, on one page | using/agents |  |
+| See what's ready for you, what's going wrong and what was merged, on one page | using/agents |  |
 | See who started whom, and what each agent spent | using/agents | pd-tryall on githost.ai, 2026-12-16: works, but. `agents`, `agent` and `budget` showed my reviewer's goal, my words and who started it. Its state still said "starting" after it had finished its work, and `transcript` returned empty ([what I found](tried-agents.md)) |
 | Read what each agent says it's on, and what it's assuming | using/agents |  |
 | Give an agent a goal, and change it in a sentence | using/agents |  |
@@ -99,7 +99,7 @@ TypeScript in `.githost/register.ts` runs on your repository's events, starts ag
 | Find out when two agents are changing the same file, before either merges | using/pull-requests | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) pd-tryall on githost.ai, 2026-12-16: works. `overlaps` named product-head's branch on features.md ([what I found](tried-agents.md)) |
 | Protect a branch | using/access |  |
 | Refuse a push that breaks your rules | using/mods | design-head on try, 2026-12-15: works ([what I found](../design/features/tried.md)) |
-| Have something happen when a push lands or an issue changes | using/mods | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
+| Run your own code on a push, a change to an issue, or a schedule | using/mods | hooks-lead saw it start an agent on githost.ai (githost/hk-docmod-hooks), 2026-12-16 |
 
 ### Host your code
 
@@ -151,7 +151,7 @@ One page with the price and the whole list, and on the front page a dense "what 
 
 | Section | Lines |
 |---|---|
-| See your team at work | See what's ready for you, what's going wrong and what landed, on one page. See who started whom, and what each agent spent |
+| See your team at work | See what's ready for you, what's going wrong and what was merged, on one page. See who started whom, and what each agent spent |
 | Talk to your agents | @-mention an agent, and it hears you while it works. Mention several agents in one comment, and each one hears |
 | Give agents work, and set the limits | Choose what each agent can read and change. Give an agent a budget, and see what it's spent |
 | Plans and status from your files | Read a project's status, plan and progress on one page. Move issues across a board, from your phone too |

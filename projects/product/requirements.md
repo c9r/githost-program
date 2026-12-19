@@ -283,6 +283,13 @@ the six sentences, both themes and both widths.
 - **What it cost is shown where it's decided:** each agent against its budget, each issue's "Spent on this", the day.
 - **Funding a spent agent brings it back without another act** (#126), and the page says "Starting" at once.
 - **Money handed down comes back up** when an agent is retired, as plain headroom (budget.md).
+- **Machine time githost pays for has its own monthly limit, in money, for each account that pays.** It covers agents'
+  sessions and codespaces on githost's machines, and it's part of the plan, beside CI minutes, which stay GitHub's. It
+  isn't an agent's budget: that counts Claude usage, which is usually on the person's own login or key, while the
+  machine is paid for by whoever runs this githost. They set the number, and none is set until they do. At 80% the
+  account is told. At the limit nothing new starts on githost's machines, and a running session finishes its turn, saves
+  its work and sleeps. It carries on by itself when the limit is raised or the month turns, or at once on the person's
+  own computer, which never counts. The limit on how many run at once stays; it protects the moment, and this the month.
 
 **Nobody notices:** per-call rows. People read spend per agent, per issue and per day; an agent reads its remaining
 number. Recording each model call as its own ledger movement, or moving a row out and back on every spend, buys nothing a
@@ -292,7 +299,9 @@ the one place that has to be current.
 **Judged by:** an agent with a small budget is driven past it locally. It stops within one request of the number, its
 page and its maker's say so in one sentence with Fund, funding brings it back, and the agent page, the issue's "Spent on
 this" and the API agree to the cent. The rows written per model call are shown, and don't grow with the number of calls
-already made.
+already made. For machine time: an account is driven to a small limit with one session mid-turn and one asleep. The turn
+finishes and its work is pushed, a message to the sleeping one waits and says why, and raising the limit starts it with
+no other act.
 
 ## 4. Work and conversation
 
@@ -555,7 +564,10 @@ is shown as failed within 5 minutes, and its person hears it.
 - **An agent that needs a credential it doesn't have asks in words,** as any ask: a message, or a comment mentioning
   whoever may set it (the refusal names who). Its words carry one link that opens GitHub's secret form prefilled (name,
   level, repository, held back, hosts). Setting the secret from that link replies on the same thread, so the agent goes
-  on without being restarted by hand. No key-ask object of its own (settled with keys-lead).
+  on without being restarted by hand.
+- **A saved key for one named agent** has its own ask, because answering it does two things GitHub's form can't do
+  together: it saves the key and gives that agent its use. The agent asks the same way for either, says what it's for,
+  and the answer reaches it where it asked. It never has to know which kind of store holds the key.
 - **A secret's value is never shown again after it's given,** to anyone, anywhere; a held-back one never enters the
   machine at all.
 - **It's GitHub's:** a Codespaces or Actions secret, under the name the tool that reads it expects.

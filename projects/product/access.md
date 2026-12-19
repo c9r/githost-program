@@ -255,7 +255,7 @@ then "what would they do without it" is a guess.
 | Shut out / Let back in | "no access" as the agent's role on that repository, which overrides "all of <owner>'s" and cascades to what it made (1). What's shut out today is carried over, so nothing anyone keeps out gets back in |
 | Chain caps evaluated on every request (lowest role over the chain) | what an agent may give is checked when it makes another, and a removal cascades at the act; a request checks only the agent's own role and what the person at the root of its chain holds there now |
 | Token permission lists on an agent's credential | gone for agents; people's fine-grained tokens stay as GitHub has them |
-| `mergerApproval` on branch protection (whoever merges must be an approver) | goes once GitHub's "require approval of the most recent reviewable push" (`lastPush`), on by default where an agent pushes, is shown to stop the same merges: a before-and-after over real repositories where every merge `mergerApproval` refused is also refused under `lastPush` |
+| `mergerApproval` on branch protection (whoever merges must be an approver) | gone, as on GitHub: once someone other than the author has approved, anyone who can write may merge. GitHub's "require approval of the most recent reviewable push" is there for a repository whose agents push to each other's branches, off until it's turned on, with a line beside required approvals saying what it adds |
 | Budget, suspension, org base role and teams, repository roles, job token permissions | stay as they are (GitHub's or §1/§3) |
 | Account caps | stay as instance settings (§10), not something a person sets about an agent |
 
@@ -282,7 +282,7 @@ then "what would they do without it" is a guess.
 7. collaborator ref and path limits;
 8. shut out / let back in;
 9. org base role, membership and teams;
-10. branch protection, plus githost's `mergerApproval`;
+10. branch protection;
 11. suspension;
 12. budget;
 13. account caps;

@@ -74,3 +74,52 @@ spend is about three times the usual.
   said, so the data should carry it. Asked of home-feed.
 - Everything else agrees: 21 + 1 stopped agents match the incidents, the failing commit and the stopped agent match in
   time, and the landed counts match the outcomes.
+
+## What the readers said, 2026-12-18
+
+Three directions from the same data: home-feed's (35eac6491 on project/design), team-pages' (e1342df5a) and design-chief's
+(d9024bf76). 24 readers, one for each first screen, ten questions, scored on the key's seven parts.
+
+| Direction | Right | Partly | Missing or wrong |
+|---|---|---|---|
+| **design-chief's** | 47 | 9 | 0 |
+| home-feed's | 42 | 14 | 0 |
+| team-pages' | 31 | 25 | 0 |
+
+Partly right, by screen:
+
+| Screen | home-feed | team-pages | design-chief |
+|---|---|---|---|
+| fifty-bad 1440 | answer, cost, nags | done, look, cost, nags | cost |
+| fifty-bad 390 | going, done, look, cost | all seven | going, done, look, cost |
+| fifty-good 1440 | wrong, cost, nags | done, cost, nags | none |
+| fifty-good 390 | done, look, cost | wrong, going, done, look, cost, nags | done, look, cost |
+| two-bad 1440 | none | none | none |
+| two-bad 390 | none | cost | none |
+| two-good 1440 | none | cost | none |
+| two-good 390 | cost | going, cost, nags | cost |
+
+No reader fell into a trap: not the stopped log-trim, the archived repository, the 100 trial pull requests or kestrel.
+
+**What holds across all three:**
+- **"$X left" doesn't say of what.** 19 of the 20 readers who could see it said so.
+- **Whether the spend is usual** was found only where the page says it. Bars without numbers left them guessing.
+- **On the bad day at 390,** no direction has room for what got done or what to try. The opening line's "checkout works
+  offline" is all that's left of them, so it has to be plainly a link.
+- **21 and 20:** "all 21 stopped" beside "the 20 agents it leads", and "22 stopped" beside 20, each cost a second read.
+- **"Two things need you"** (team-pages) was quoted by both its bad-day readers as a call on them. design-chief's "Worth a
+  look" read as an invitation to the two-agent readers; both 50-agent readers who saw it weren't sure which items wanted a
+  reply from them.
+
+**What each does best:**
+- **design-chief's:** the answer in one sentence, with the trouble first and the rest after it. It says what got done and
+  what a usual day costs, at 1440.
+- **team-pages':** who's on it, beside each problem.
+- **home-feed's:** says that a failing main's lead has been told, and one card for the failure and the agent that caused it.
+
+**The choice: design-chief's,** with "who's on it" beside every problem and the leads' latest words in place of the rows of
+agents. One reader found those rows hard to read, and they say how many without saying how it's going.
+
+**Limits:** one reader a screen, so a difference of one or two parts means nothing. All were the same model, and may have
+had this program's instructions. I scored them knowing whose screen each was. The readers of home-feed's were told "you are
+the person named at the top right", the others "the person whose page this is", since the other two show no name.
