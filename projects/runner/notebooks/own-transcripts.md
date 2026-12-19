@@ -52,6 +52,18 @@ Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person
      on any of an agent's lasting tokens (transcript-guard checked its readers: user-only or session-kind).
    - Not yet: the agent page's choice UI (settings-pages has the API shape), and `agentId` on MachineAnswer for them.
 
+**2026-12-19, after the page fix went live (0334507d77, about 10:02 PM Pacific):**
+- The plugin is on main 5cf3940f17 (hooks-goal's goal check) as one commit, `feat/231-plugin-transcripts` = 83773e0fdc,
+  with `clearedFrom` (a held conversation never vouches for /clear's next). hooks-lead passed it. It lands once (a) the
+  terminal run below is clean and (b) transcript-guard's adoption change is on main, so the next deploy carries both
+  (platform-head; PUT /machines/:id stays open, a person's own choice).
+- Real runs: compaction goes on, the fork is held, the failed call is fixed, nothing personal went, and slash commands'
+  output stayed home. `-p` runs no `!` command (it's words to the model, with no <bash-input> line), so the `!` path needs
+  a terminal session. The harness now types `$((7700+31))` so the printed `7731` can't be the typed text (b515d294b).
+- First prompt: `fix/first-prompt-quoted` pushed, hooks-lead passed it; it lands after own-runner's fix. Its check is waiting.
+- Counting script: `projects/runner/tools/transcript-rows.ts`, sent to lead.
+- Checks: land with plain `away` (runs only what the change reaches); no hand-picked suites (runner-lead, lead, platform-head).
+
 **Kept off the repositories until the page fix is live:** `$TMPDIR/transcript-rows.ts`, which compares the page's old and
 new reader over transcript files and prints counts only (rows reading differently, rows that showed less before,
 sessions with any). lead runs it over our own program's agents' sessions once ad731c32c6 is live; tried on made-up
