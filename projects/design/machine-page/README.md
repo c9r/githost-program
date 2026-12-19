@@ -39,11 +39,11 @@ on the agent's page, asleep and woken, and an agent on someone's own computer. P
 repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. On GitHub (run
 50432324291) deleting the header at each of the four hops made a test fail naming the digest. In the walk, a damaged upload
 was refused with a 422, sent again and kept; one damaged three times was kept nowhere; a damaged read was read again, and
-one damaged twice was said and not shown. It's rebased on main with both runner branches in. Clippy and githostd's own Rust
-tests are waiting for a machine.
+one damaged twice was said and not shown. It's rebased on main with both runner branches in. runner-lead has
+read the githostd part and agrees, once Clippy and githostd's own tests pass; both are waiting for a machine.
 
-**Next:** the second walk and the Rust run; runner-lead's read of the githostd part; merge both; tell codespaces and
-whats-new; send parity-audit the SHA and shots. After a deploy, someone opens a real agent's codespace once on githost.ai,
+**Next:** the second walk and the Rust run; merge both; tell codespaces, githostd-edge, cold-start and whats-new; ask
+live-ops for the agent image, since uploads aren't checked on githost.ai until it's live; send parity-audit the SHA and shots. After a deploy, someone opens a real agent's codespace once on githost.ai,
 since the stand-in isn't a Container.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps

@@ -31,11 +31,18 @@ access, and it said when an agent was also at work elsewhere, which a stranger m
 
 ## What it waits for
 
-- The switch's walk, then its merge. The setting itself is on main (1c9bbc3ea7). Nobody turns it on until agents-routes'
-  next change, which holds back a status that also names a repository where it's off.
-- `agents/now` (agents-routes), not built yet. Until then the page reads `agent-statuses`, newest of each agent. On an
-  internal repository with the setting on, that read still gives members more than others.
+- The switch's walk, then its merge. The setting (1c9bbc3ea7) and the rule that holds back a status naming a repository
+  where it's off (5014c0e0d4) are both on main. Nobody turns the setting on until both are deployed.
+- agents-routes' `agents-now` to merge. The page reads what agents said through it now: the Repo picks each agent's words,
+  and gives members the strangers' answer while the setting is on, on an internal repository too. The page itself
+  leaves out agents retired or revoked since, because only the directory knows that.
 - team-pages' `feat/agents-say`, which has the row, and status-prose's titles for visitors.
-- Its walk (githost `look/repo-agents`, `tests/look/repo-agents-walk.ts`), and every picture looked at.
-- access-set's review of what the page shows.
+- Its walk (githost `look/repo-agents`, `tests/look/repo-agents-walk.ts`), and every picture looked at. The first is in
+  line on the version before `agents-now`, for the layout; it has to run again on what merges.
+- access-set's review of who sees what, asked for on December 18. Two assumptions put to them: the Repo answers everyone
+  alike on an internal repository, and "Done today" may name an agent retired since, as its pull request does.
 - product-head's one-minute test with three fresh readers, on the built page with real statuses.
+
+## Built
+
+machine-page built the repository's page (githost/githost#257), and it was used in a browser on December 18, light and dark, as a stranger and as a member. `built/` has four pictures of it, on made-up data: a busy repository, and the notice when an agent has just spoken. It merges after the new /agents, whose parts it uses.
