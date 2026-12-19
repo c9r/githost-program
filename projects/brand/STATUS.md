@@ -6,7 +6,7 @@
 
 - **The front page is finished, on githost main and live on githost.ai:** apps/web/src/pages/-/front.astro, with its
   pictures in apps/web/src/components/front/. It stays as it is; something wrong with it goes to lead, with why.
-- **/features is live too:** apps/web/src/lib/features.ts, 59 things in nine areas, and three marked Soon.
+- **/features is live too:** apps/web/src/lib/features.ts, 59 things live in nine areas, and three marked Soon.
 - **Both were read whole on githost.ai,** signed out, at 390 and 1440, light and dark, with reduced motion. Nothing runs
   off the side at either width, and every link and docs anchor on them loads. Their motion hasn't been looked at.
   /features was read again at 390 once its arrows kept their size beside a line that wraps.
@@ -15,13 +15,15 @@
 
 ## Open
 
-- **The link's picture** is landing (branch feat/link-picture): the card with the front page's headline, its image tags on
-  the front page, and the same line on the sign-in page and at the top of the README. It's githost#174. Pictures:
-  [frames/link-preview](frames/link-preview/).
+- **On main, for the next deploy:** the link picture with the front page's headline, its tags on the front page, the same line
+  on the sign-in page and in the README (50147230a8, githost#174), and the Projects line on /features, which makes 60
+  (7decc150ef). Once live: check a shared link, the sign-in page and /features.
+- **`githost-runner`** is the name for the program people install on their own computer ([VOICE.md](VOICE.md)). When there's a
+  download, the line on /features that says "a runner you build from source" changes.
 - **"githost builds itself" gets a link to the agents at work** in githost/githost (githost#256). It's
   [drawn](frames/watch-link/), and waits until the page passes project/product's `projects/product/watch.md`.
-- **Projects get a line on /features** when docs/using/projects.md is on main. Its word "roadmap" waits until start dates
-  work on githost.ai.
+- **"Plans and status from your files" needs a new title,** since Projects don't come from files. It shows on the front page
+  too, so it goes to lead with a picture. "Roadmap" joins the Projects line when the guide offers that layout.
 - **"Landed" becomes "merged"** on the front page (the Status picture, and the first area's sentence, which /features
   shares) after the next deploy, once its picture is approved. status-prose has the words; design-chief has the picture.
 - **/agents is being rebuilt around each agent's status in its own words.** The first area on /features describes today's
