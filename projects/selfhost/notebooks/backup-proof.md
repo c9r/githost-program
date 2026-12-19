@@ -331,6 +331,10 @@ at its cap. The rule is one SQL term, not two copies.
   goes through restore-run.ts.
 
 ## Open
+- **Event segments (12-19, to do after access-1):** past 90 days a repository's events move to R2 segments, which
+  export-tables.ts says no export carries. So from about mid-March older history would be in no backup. Copy the
+  segments as they are (immutable), verify and read back like packs, and restore under the target's prefix,
+  repointing whatever indexes them. It must land before the first segment is written on githost.ai (events-log to say when).
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
   read back and downloaded whole.
 - **What a restore relies on:** files.json's sha256 for each file, index.json's `verified`, and the pack keys above. Restore
