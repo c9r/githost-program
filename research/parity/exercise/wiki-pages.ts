@@ -6,7 +6,7 @@
 // not used before: it needs a repository that has no wiki yet.
 import { api, B, browser, must, R, repo, row, say, seed, V } from "./collab-pages.ts";
 import { writeFileSync } from "node:fs";
-const { signInAgain, ownToken } = await import(`${process.env.GITHOST_TREE}/tests/signin/claim.ts`);
+const { signInAgain } = await import(`${process.env.GITHOST_TREE}/tests/signin/claim.ts`);
 await repo();
 
 /** Someone's own browser: their session cookie, or none for a stranger. */
@@ -38,9 +38,11 @@ async function join(login: string, permission: string): Promise<string> {
   const session = await signInAgain(B, login);
   const invitation: any = (await api("PUT", `${V}/collaborators/${login}`, { permission })).json;
   if (invitation?.id !== undefined) {
-    const token = await ownToken(B, login, session, "wiki check");
-    const r = await fetch(`${B}/api/v3/user/repository_invitations/${invitation.id}`, { method: "PATCH", headers: { authorization: `Bearer ${token}` } });
-    say(`${login} accepted:`, r.status);
+    const p = await as(session);
+    await go(p, `/${R}/invitations`);
+    const at = await press(p, 'main button:has-text("Accept")');
+    say(`${login} accepted, and went to`, at);
+    await p.context().close();
   }
   return session;
 }
