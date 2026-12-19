@@ -529,7 +529,7 @@ own or another's run; a program's workflows.
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
     What a command the person typed themselves with `!` printed doesn't go up, because people sign in to things that
     way, though the agent read it and may repeat it.
-    It also says what githost has already: that a session began there, and the computer's name. It never promises "only
+    It also says what githost has either way: that a session began there and when it ended, the computer's name, and that the agent's acts on githost link to it. It says that changing the answer doesn't delete what was already sent, and where it can be deleted, so deleting has to be built before the page goes live. It never promises "only
     what this agent did", because words typed into the same conversation from somewhere else can go up with it. After a
     yes, some conversations still stay on the machine (a copied one, one under a data rule, one reopened after stopping
     mid-turn), and the session's page says which and why, so it doesn't look like a fault (own-transcripts).
