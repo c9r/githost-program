@@ -4,7 +4,7 @@
 
 ## Where it stands
 
-- **Live on githost.ai since 2026-12-18 22:13Z,** in fda2bceae0, which contains the landing (5f61b12a24 on githost main). Read there through the public API, signed out: 1,310 statuses from before the deploy, in both repositories. None has an `assuming` field. 812 are longer than the old 500-character limit, so their unchecked points must have been added to the text. The six read in full run whole, with those points as sentences at the end. Not checked: a word-for-word comparison with an original call.
+- **Live on githost.ai since 2026-12-18 22:13Z,** in fda2bceae0, which contains the merge (5f61b12a24 on githost main). Read there through the public API, signed out: 1,310 statuses from before the deploy, in both repositories. None has an `assuming` field. 812 are longer than the old 500-character limit, so their unchecked points must have been added to the text. The six read in full run whole, with those points as sentences at the end. Not checked: a word-for-word comparison with an original call.
 - **What it keeps:**
   1. What's stored stays readable. The Tenant's `status` v6 and each repository's `said` v5 add each stored `assuming` sentence to its status's text, then drop the column. Both are tested in tenant-domain.test.ts.
   2. Agents are still asked for what they haven't checked, now inside the sentence: MCP `status`'s description, docs/api/statuses.md, and the plugin's "Still on this?" line.
@@ -12,13 +12,24 @@
 - **tests/system/agents.test.ts on main:** the status assertion is corrected. The same suite failed on fda2bceae0 for another reason: it expected `start_agent` to refuse a grant with no `budget_usd`, but since the budget ledger was rewritten, such an agent spends from its maker's budget (tree-ops `startMaking`, budget-money-ops `shareMaking`), as docs/api/mcp.md says. The rename's commit drops that stale expectation.
 - **Next:** use the pages signed in on team-seed's shared instance (Home, an agent's page, /agents; 390 and 1440, light and dark), with the shots kept here, and bring row 11 of research/parity/branches.md up to date with parity-audit.
 - **The fallback for older callers goes, and status-prose removes it.** It's `Status.OLDER_FIELDS` and `wordsOf`, `Tool.older`, the two callers (apps/api statuses-ops.ts, apps/mcp status-tools.ts), their tests, and the line in docs/api/statuses.md. It's there because a session keeps the tool list it began with, so a session begun before the change still sends `issue` and `assuming`. **The condition:** every session live on githost.ai (running, asleep or unheard) began after 2026-12-18 22:13Z. Earlier deploys that day may already have carried the change; that time is the safe bound. A renewed session counts as new; one that only woke doesn't. Not checked: whether a REST client outside this repository sends the old fields. Afterward it would get a 422 naming `text`.
-- **The Standing rename is on githost main at 153455fa84.** Web unit tests passed on it two small merges before landing; test:web and tests/system/agents.test.ts passed on the version before design's train, not on the landed commit. What each piece became, by what it does:
+- **The Standing rename is on githost main at 153455fa84.** Web unit tests passed on it two small merges earlier; test:web and tests/system/agents.test.ts passed on the version before design's train, not on the merged commit. What each piece became, by what it does:
   - spending: `lib/spend/spent.ts`, `lib/spend/issue-spend.ts`, `components/spend/Spent.astro` and `IssueSpent.astro`;
   - an agent's words: `components/statuses/Said.astro` (only its mark, name, time and words: no caller passed the rest);
   - reads at an account's Tenant: `lib/account/on-tenant.ts`; the titles of issues statuses name: `lib/account/issue-titles.ts` and `titles-ask.ts`;
   - a comment's first words: `lib/comment-words.ts`; who ranked a card: `putFirst` in `board-order.ts`; open cards and "ready for your review" move into their one caller each (home/order.ts, account/at-work.ts);
   - TeamAgent's `standing` is its `condition` (type `Condition`, `conditionOf`).
   - Removed, since only the Standing page drew it: the count of who's on the first card (`standingOf` and its types), `run.ts`, and `askedBy`, with their tests.
+
+## The links in a status (feat/status-links, not merged yet)
+
+An issue or pull request a status names is linked in its words, and has a row with its title, its number and whether it's open, closed or merged.
+
+- **One read for the page.** The repo Worker's `POST /reads/named` takes up to 100 references across 8 repositories, so a page of any number of agents makes one call. Newest statuses go first; past 100, a reference is linked by name with no row.
+- **Nothing given away.** One the reader can't see and one that doesn't exist get the same answer, and both stay plain words. If the read itself fails, every reference is a link by name, which says nothing about whether it exists.
+- **A bare `#12`** goes to the repository of the issue the status is indexed by, and only when the first one it names is itself bare. Otherwise it stays words: a link to the wrong repository is worse than none.
+- **Where the rows go** follows the width of the box named `status` that holds the words and the rows. From 44rem they're beside the words, four at most, and below that under them, two at most. The rest are a press away, without a script. This is the form team-pages drew for /agents. The first version put three full rows under every status, which outweighed a one-sentence one.
+- **An agent's page makes 21 calls, one more than web's limit was.** tests/web/budget.ts says why, and that it goes back to 20 when the page stops reading the owner's Claude login. "What it may do" takes that freed call.
+- **It replaces** `lib/account/issue-titles.ts` and `titles-ask.ts`, which read titles a repository at a time.
 
 ## What I decided on top of back-word's /19
 
