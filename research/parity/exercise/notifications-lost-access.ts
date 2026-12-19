@@ -1,7 +1,7 @@
 // A notification thread whose repository its reader can no longer read (main 1b94dca9fa or later): ines
 // mentions rhea on an issue in a private repository rhea can read, then takes rhea's access away. As rhea,
 // REST's list and the thread's GET, MCP's `notifications`, the web's /notifications and its header's unread
-// count each leave the thread out; given access again, it stays gone. Tokens for ines and rhea come first
+// count each leave the thread out; given access again, it stays gone until the next change on the issue brings it back, unread. Tokens for ines and rhea come first
 // (agent-kit.ts); both are web sessions too. `NAME=` names the run.
 import { B, check, done, part, rest, say, short, tokenOf, tool } from "./agent-kit.ts";
 
@@ -86,6 +86,13 @@ await part("given access again", async () => {
   check("the thread stays gone from REST's list", l.mine.length === 0, l.mine.length);
   const g = await rest("rhea", "GET", `/api/v3/notifications/threads/${thread}`);
   say("  the thread's GET now:", g.status);
+  // It was marked done, as a delivery is; the next change on the issue reopens it, unread, with what's new.
+  await rest("ines", "POST", `/api/v3/repos/${R}/issues/1/comments`, { body: "One more figure to check." });
+  let back: any[] = [];
+  for (let i = 0; i < 24 && back.length === 0; i++) { await new Promise((r) => setTimeout(r, 5000)); back = (await list()).mine; }
+  check("a new comment brings the thread back, unread", back.length === 1 && back[0].unread === true, back.map((t: any) => short({ id: t.id, unread: t.unread, reason: t.reason, title: t.subject?.title }, 200)));
+  const p = await page("/notifications");
+  check("and the web's /notifications shows it again", text(p.html).includes(title), p.status);
 });
 
 done();
