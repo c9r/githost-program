@@ -583,7 +583,7 @@ The Worker layout isn't settled here.
 - **Each call through a service binding is a subrequest,** with a cap of 32 Worker invocations per
   request. A call to another Worker's DO class (`script_name`) is one DO call.
 
-**The shape it starts from (`notes/worker-layout-2026-12-14.md` on program main):**
+**The shape it starts from:**
 - services own their Domains;
 - RepoService is the core that the API, MCP, web and git talk to;
 - auth is air-gapped;
