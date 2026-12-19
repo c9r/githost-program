@@ -94,8 +94,15 @@ agent browser link.
 **What leaves main** is judged by whoever owns the area: what it's for, who uses it, what they'd do without it. Neither
 "it exists" nor "GitHub lacks it" is a reason. When something people or agents use is going, its owner tells lead and
 platform-head in a line. What's been taken out stays out.
-- Going: decisions, once a review can be handed on through `requested_reviewers` (work-pages; decisions-out for MCP).
-- Going once its replacement is live and used: the overlaps tool, `watch_done`, `report_usage`, `/api/*`.
+- Going: decisions, a separate "decide this" object for a person. Each of its uses already has a GitHub-shaped home
+  people and clients understand: a held run is asked of its administrators in Notifications with Approve one step
+  away, a review is handed on by `requested_reviewers`, and anything else is a comment or a question issue. githost.ai
+  has never stored one. Its docs go in the same commit (decisions-out).
+- Staying, with no replacement and a use: the overlaps tool (asking "is anyone else changing this?" before starting,
+  promised in #95; only its old per-path index went), `report_usage` (counts the spend of agents running under Claude
+  Code outside githostd) and `watch_done` (an agent is woken once when what it watched settles).
+- Issue files stay and become issues everywhere (product-head, requirements.md §5; architect's §4 "Work kept as files
+  is an issue like any other"). Their own rules (`next`, `goal_closed`, the confirmer) go.
 - Staying: the file board, a repository's board built from its own issue files. The front page promises "each
   project's status, plan and board, built from files in the repository your agents already use", and the board is
   what keeps that true. Its pages move to the same board parts as database Projects (views-work), so a repository
