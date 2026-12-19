@@ -33,29 +33,31 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Next onto main
-**githost.ai's next deploy is 0fa2519e1f:** the wiki with its backups, the fix that makes a wiki ask its repository who may
-read it on every request, the front page's fixes, why a run was canceled, and the agents' listing rows. Its migrations drop
-nothing. live-ops has asked for it (notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there.
+**The wiki is live on githost.ai** (0fa2519e1f), and main at 495128d2a0 follows it. From here live-ops deploys main whenever
+something on it is worth having live, and whoever owns a piece merges it when it's ready: nobody picks older commits, and the
+next deploy fixes what's wrong. Not yet seen there: the wiki used signed in (product-head).
 
-**The deploy after it** is main just before the train, so the train can be rolled back by itself. It has Home's reads, three
-renamed stop causes (702dcb7b1d), the Inbox, CI secrets and scanner fixes, and two that still have to land: the approval fix
-(`fix/role-givers`, access-set) and the wiki fix. It must never go out without the wiki fix. gate-green runs every suite
-on that commit first.
+**The train is on main** (c90632e021): objects check their schema once per wake instead of on every request. The deploy that
+carries it waits for floor-queue's upgrade walk from 0fa2519e1f, and for a D1 restore point, because the shared directory's
+0015 rebuilds two tables.
 
-Then, in this order:
-- **The train** (floor-schema): settings' audit log, agent ids and the branches waiting behind it. Every repo, auth, api,
-  mcp and web suite passes on it.
-- **Waiting for the train,** in whatever order they're green: transcript-guard's leak fixes, projects-api's
-  `project-views-api` (the rest of Projects, with views-work), push protection (push-scan), who may start an agent's turn
-  (delivery), one table of causes (agent-life), Update branch and limits on deleted forks (api-green).
-- **A wiki goes where its repository goes** (wiki-platform): deleted, restored and purged with it. Until then, as the code
-  reads, a deleted repository's wiki stays stored, keeps its name, and makes every later backup count as failed. Nobody
-  is told about the wiki until this is live.
-- **Storage changes an older version can't read back:** floor-queue's queue change, then events-log's event log with
-  webhooks.
+Next, each when its owner judges it ready:
+- **The rest of Projects:** projects-api's `project-views-api`, with views-work.
+- **A wiki goes where its repository goes** (wiki-platform, `fix/wiki-goes-with-repository`; access-set reads it first): deleted,
+  restored and purged with it. Until it's live nobody should delete a repository that has a wiki: as the code reads, the wiki
+  stays stored, keeps its name, and makes every later backup count as failed.
+- transcript-guard's leak fixes, push protection (push-scan), who may start an agent's turn (delivery), one table of causes
+  (agent-life), Update branch with its button, and limits on deleted forks (api-green), who a pushed comment is credited to
+  (comment-author; restore-proof reads the migration).
+- **Schedules outlive the agent that last changed them** (agent-life, after the causes; access-set reads it). Today a scheduled
+  workflow stops for good when that agent retires. Until it's live, don't retire an agent whose workflow runs on a schedule.
+- **Projects and statuses in the backup** (backup-proof): neither is in any backup today. First, a test that fails on a
+  table nobody has listed as backed up or left out.
+- **Storage changes an older version can't read back:** floor-queue's queue change (events-log reads the migration), then
+  events-log's event log with webhooks.
+- **Pack upkeep 2b** waits for a net: a replaced pack stays until the list of roots has been compared with the queries.
 - **The wiki's rows:** saving a page reads 832, listing pages 680, making a wiki 635. Measured again after floor-queue's
   change; what's left is wiki-platform's.
-- **Update branch's button:** work-pages, once the API is on main.
 - **Deployments:** parity-land has the API and migration, projects-list the pages, selfhost-lead the record of our own
   deploys. Branch: feat/deployments-whole-commit-id.
 - **Codespaces** (codespaces): an agent's start reading its repository's devcontainer.json has passed a walk with a real
@@ -125,8 +127,8 @@ and lists the commits since its last green run (gate-green, 378f37b453). GitHub 
 (notebooks/gate-green.md).
 
 ## githost.ai
-Runs fda2bceae0, which is also the rollback floor. Deploys go one head at a time from whoever walked it to
-agent-programs, with every drop listed. Until the agents-list retell lands, idle agents show their last run, spend, goal
+live-ops deploys main, and says what each deploy holds and what it checked. Every migration that drops or rewrites stored
+data is read before it goes out. Until the agents-list retell lands, idle agents show their last run, spend, goal
 and stop as unknown.
 
 After the train is on main, a deploy of main fills in which repositories are archived, 4 repositories an alarm for each
