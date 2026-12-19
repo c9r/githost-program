@@ -262,3 +262,25 @@ supervisors calling goals met is how the program judges work.
   retired agent's Inbox passed on only what was addressed to it. Branch `retired-schedules` passes it to whoever stands in.
 - **State:** `asleep-says-why`, `goal-listing` with `one-causes-table`, and `retired-schedules` are pushed and waiting for
   GitHub's machines. None has passed yet, and none has been looked at on a running githost.
+
+## An agent that runs but isn't getting its messages: telling someone (2026-12-18; designed, not built)
+
+Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes after `one-causes-table` and
+`retired-schedules`. Read from the code on main; nothing here has been run.
+
+- **When:** setting the mark queues a look for later at the agent's own Account. If the mark has cleared by then, nothing is
+  sent. The wait should come from how long these last, which isn't kept: clearing the mark erases its time. 10 minutes is a
+  guess until it's measured. The mark itself can be a minute early once delivery's `an-idle-listen-writes-nothing` is in.
+- **Who:** the supervisor if it's getting messages, else the next one up, one call a hop, ending with the person. Asleep counts
+  as getting them, except when it's out of budget or waiting on a Claude limit, and only if the line wakes it (below).
+- **How:** auth's `tellAbout`, aimed at the account reached. `NoticeOps.record` is for the payer. For a person, its `fold`
+  gathers one incident's lines into one thread that counts the agents (`foldNotice`), so there's nothing to build for that. The
+  incident has to be an id the forty share: the cause and a time window. Agents either side of a window's edge make two lines.
+- **`tellAbout` as it stands isn't enough, in two ways:**
+  - Every line it sends an agent has the reason `state_change`, whose tier is `in_it`, and only `ready_for_you` wakes
+    (github-shapes, `wakes`). A sleeping supervisor sees it at its next turn. That's also so today for a report that ended
+    unasked or couldn't start.
+  - A delivery that fails is logged and let go. This line is the only word anyone gets, so it needs a retry, with an event key
+    that stays the same (from `unheardAt`, not the time of sending).
+- **Renewing** starts a fresh session on the same runner. Reading suggests it helps when the session stopped listening and
+  not when its runner is gone. Test both before the words promise it. On a person's own machine the words must differ.
