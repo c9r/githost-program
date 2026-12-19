@@ -50,16 +50,6 @@ const TRAILER = "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>";
 const argv = process.argv.slice(2);
 /** `--tests "<command>"`, each one: the tests its author chose, run instead of those scripts/check.ts would. */
 const chosen = argv.flatMap((a, i) => (a === "--tests" ? [(argv[i + 1] ?? "").trim()] : []));
-const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
-const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
-if (unknown.length > 0 || noTests) {
-  // Landing is no answer to a mistyped flag, or to --help.
-  console.error(
-    `land: ${noTests ? '--tests needs a command, or "none"' : `no such option: ${unknown.join(" ")}`}\n` +
-      `usage, inside your githost clone: land.ts [--tests "<command>"]... [--dry-run]`,
-  );
-  process.exit(2);
-}
 const dryRun = argv.includes("--dry-run");
 /** The check runs on GitHub (away.ts), on the commit this would push. */
 const away = argv.includes("--away");
@@ -125,6 +115,18 @@ function stop(why: string): never {
     for (const signal of ["SIGINT", "SIGTERM", "SIGHUP"] as const) process.on(signal, () => child.kill(signal));
     process.exit(await new Promise<number>((done) => child.on("exit", (c, sig) => done(c ?? (sig === null ? 1 : 130)))));
   }
+}
+
+// Read only once this is the current copy: an older one would refuse an option the current one has.
+const unknown = argv.filter((a, i) => a !== "--dry-run" && a !== "--away" && a !== "--tests" && argv[i - 1] !== "--tests");
+const noTests = chosen.some((c) => c === "" || c.startsWith("--"));
+if (unknown.length > 0 || noTests) {
+  // Landing is no answer to a mistyped flag, or to --help.
+  console.error(
+    `land: ${noTests ? '--tests needs a command, or "none"' : `no such option: ${unknown.join(" ")}`}\n` +
+      `usage, inside your githost clone: land.ts [--tests "<command>"]... [--away] [--dry-run]`,
+  );
+  process.exit(2);
 }
 
 /**
