@@ -127,3 +127,32 @@ clippy still run when the change touches them. Dry runs on this machine, under l
 44 s; a line of words, 2 min, most of it checking again because main moved twice while it ran. Assumption: main's
 full run finds what this misses soon enough. Not yet done: without `--tests`, a landing still runs every suite of
 every package it reaches.
+
+## Every suite on main ff7d7622aa (2026-12-18): 9 of 15 parts green
+
+GitHub run 50414249454. The first fourteen parts took 2 to 6 minutes; api/1 and api/2 together took 36.
+
+| Red | What | Who |
+| --- | --- | --- |
+| api's unit tests | the org audit log's stand-in has no `teams` | fixed on `fix/first-full-run-reds` |
+| repo's unit tests, part 2 | a `pulls` row in code.test.ts has no `act` | same branch |
+| billing | the test posts to an organization's settings page; billing has its own page now. That post cleared the organization's description, which is fixed too | same branch |
+| ui | the front page has two `h1`s, and "8 lines · TypeScript" sits 0.64 px off its row at 1440 | design-chief |
+| web's unit tests | /notifications at 390: the "said by" name and a title link are under 24 px to tap | design-chief |
+| api/2, 22 checks | ci (4), merge queue (3), protection (3), collab (3) | api-green |
+| | retire (4) | agent-life |
+| | conversations (1), plugin send (1), settle (2) | delivery |
+| | witnessed (1) | events-log |
+
+api/2 had 22 red on 0a42bfbf42 too, in these same areas. I haven't compared the two lists line by line.
+
+## One check for a landing and a pull request (2026-12-18, not on main yet)
+
+`feat/checks-that-bear-on-it`: githost's `scripts/check.ts`, the default of `gate.ts`. Tests are the nearest by imports plus
+those named for the file's part of the code (`scripts/bearing.ts` says why not all). Over main's last 40 changes the
+median runs 2 test files of 455, and one in ten runs 50 or more, all of them large merges. Its own change, 7 files: 46 s here, 83 s
+on GitHub. `land.ts` then runs it too, and no longer picks suites. **Order matters:** the check lands first, then land.ts is
+pushed, since every landing runs the pushed copy at once and would fail without `scripts/check.ts` on main.
+
+Left open: the parity record's line pointers. A landing rewrites them (`parity-repoint`); a merged pull request won't, so
+main's `gaps.test.ts` can go red after one.
