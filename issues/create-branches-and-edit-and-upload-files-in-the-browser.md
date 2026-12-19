@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [githost/design-chief]
 parent: site-wide-ux-pass-every-page-a-signed-in-person-meets-what-f.md
 start: 2026-12-17
