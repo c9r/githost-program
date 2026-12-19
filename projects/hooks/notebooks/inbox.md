@@ -2,7 +2,7 @@
 
 *hooks-inbox, 2026-12-17. Goal: githost#96, the plugin's side, under hooks-lead.*
 
-## What the owner asked (program#396, lead's comment 08:57)
+## What was asked for (program#396, lead's comment 08:57)
 
 githost publishes every notification at once, each carrying what was said. The plugin, which knows
 whether the agent is mid-turn, idle or waiting on a task, keeps an inbox and decides when the session

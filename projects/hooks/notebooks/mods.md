@@ -4,8 +4,8 @@
 
 *(hooks-lead, 2026-12-15. The design for the goal set today. What I read is marked.)*
 
-The owner: mods are there "to drive workflows, launch agents in response to certain things, and to allow agents to define their
-own programmable workflows without needing to register webhooks." Refusing a push is the least of it.
+Mods are there to drive workflows, to start agents when something happens, and to let agents write workflows of their
+own without registering a webhook. Refusing a push is the least of it.
 
 ```ts
 // .githost/register.ts
@@ -20,10 +20,10 @@ The shape to aim for: ten lines, and nothing in them to explain. Issue events th
 
 ## A mod is code in the repository
 
-*(hooks-lead, December 15, after the owner, through lead. This wins over anything below that disagrees, items 3 and 4 above all. The gate's
+*(hooks-lead, December 15. This wins over anything below that disagrees, items 3 and 4 above all. The gate's
 removal is being built; the rest isn't. A separate place for each author, and an expiry, were considered today and dropped: nobody would guess them.)*
 
-The owner asked how an anonymous, ephemeral session would set up a webhook. It can't: no address, no server, no admin, and gone by the time
+How would an anonymous, ephemeral session set up a webhook? It can't: no address, no server, no admin, and gone by the time
 the call comes. A mod is for that session. It commits a file and pushes, and that's all. **We had put an admin's permission in front of it, the
 gate mods exist to remove.** The test for each answer (lead): would somebody who knows only "it's code in the repo" have guessed it?
 
@@ -51,7 +51,7 @@ writer could use up everybody's.
 
 ## So that nobody needs a webhook
 
-*(hooks-lead, December 15. The owner's sentence, through lead, and the measure: **whatever githost can tell a webhook, it can tell a mod.** From reading main and
+*(hooks-lead, December 15. The measure: **whatever githost can tell a webhook, it can tell a mod.** From reading main and
 hooks-build/3 at 8d07bf369. Nothing in this section is built.)*
 
 **What webhooks send** (`shapedOf`, apps/repo/src/webhooks/webhooks-body.ts), 17 events: `push`, `create`, `delete`, `issues`, `issue_comment`, `pull_request`, `pull_request_review`,
@@ -100,11 +100,11 @@ mods the day it's added. A test that every event on the list reaches a mod would
 
 **Renaming `push`:** an old file that refuses would load and quietly stop refusing. So a `push` handler that returns a refusal is an error naming the new event.
 
-### Where we depart from what the owner asked, for now
+### Where we fall short of replacing webhooks, for now
 
 *(hooks-lead, December 15. lead asked for these in plain sight, so they don't become the design by silence. Each stays here until it's closed.)*
 
-**1. Until a mod can call somewhere else, some people still need a webhook.** That's a departure from what the owner asked, for now, because an open network from the sandbox
+**1. Until a mod can call somewhere else, some people still need a webhook.** That falls short for now, because an open network from the sandbox
 is risky.
 - *Who:* whoever posts to chat, starts a deploy, or tells another service.
 - *What would close it:* calls out through githost, to public addresses only, a few for each run and limited over a person's whole tree, with any secret added by githost on the way out, so the mod's code never holds it.
@@ -309,7 +309,7 @@ and `Acting.pushes` together, since `pushes` says whether the credential itself 
 
 ## Next to GitHub Actions
 
-*(hooks-lead, December 15. lead, after the owner: Actions is the comparison a developer will make, more than webhooks.
+*(hooks-lead, December 15. lead: Actions is the comparison a developer will make, more than webhooks.
 From GitHub's and Claude Code's docs, read through a helper that quoted them, not run.)*
 
 **Actions needs no webhook and no server either,** so "no webhook" isn't the answer to someone who knows it. They commit a file with
@@ -332,16 +332,16 @@ From GitHub's and Claude Code's docs, read through a helper that quoted them, no
   don't claim that they can't.
 - **The answer to "why not a workflow?"** (hooks-lead to lead, December 15): strictly, only refusing a push is out of a workflow's reach, and today a workflow does more than a mod. Once a mod can start an agent: "A workflow starts a new machine that
   knows nothing, and it can only start an agent if somebody with admin rights has given it a key. A mod is a few lines that run as whoever wrote them, and hand the work to an agent you already have." Not to be printed before it's true on githost.ai.
-- **Withdrawn** (the owner, through lead): "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
+- **Withdrawn:** "In Actions an issue starts a job. Here it starts one of your agents." An Action can start an agent too. The point of a mod is
   that a session with nothing but git can say "when this happens, do that", and leave.
 - githost's own Actions support accepts `on: issues` and never runs it (docs/using/ci.md).
 
-**What we show first** (lead, after the owner): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
+**What we show first** (lead): an issue starting an agent, with refusing a push further down. docs/using/hooks.md and the front page
 both lead with a refusal today. Neither can lead with starting an agent before it works on githost.ai, so both change when it does.
 
 ## What's missing, by how much it matters
 
-*(hooks-lead, December 15, after the owner, through lead: how githost works now doesn't define how it should work. I read our docs and plans for that. This replaces "What it won't do" and
+*(hooks-lead, December 15: how githost works now doesn't define how it should work. I read our docs and plans for that. This replaces "What it won't do" and
 "Considered and left out", which gave reasons for places where the first pass had only stopped.)*
 
 **Missing. Nobody decided it should be this way:**
@@ -349,7 +349,7 @@ both lead with a refusal today. Neither can lead with starting an agent before i
 2. Starting an agent. Waits for the budget stop.
 3. Changing things on githost, and reading more than the payload. The API as the lander.
 4. **An agent starts with no computer of yours on.** runner-cloud.
-5. Calling somewhere else, and a mod hearing what another mod did. "Where we depart" has both.
+5. Calling somewhere else, and a mod hearing what another mod did. "Where we fall short" has both.
 6. **Making a new agent for an event,** such as one for each issue. I'd left this out because a person with no budget could make them without end. That's a reason for a limit, not for leaving it out: the
    lander could do it by hand, so a mod should, out of the lander's own budget. It may come with the API.
 7. A schedule, such as "every morning".
@@ -426,7 +426,7 @@ hk-docmod (a docs-only agent) and hk-attack (an attacker) used mods on githost.a
 
 ## The mods rebuild (hooks-lead, 2026-12-18)
 
-Mods are rebuilt onto the backend patterns (MECHANISMS.md §7, rebuild step 10), whole: every event, schedules, effects
+Mods are rebuilt onto the backend patterns (MECHANISMS.md §7, rebuild step 10), keeping every event, schedules, effects
 and pre-receive. What the rebuild builds on:
 - **A mod acts under an identity of its own:** the repository's mods bot, with what register.ts declares, at most write,
   never admin, secrets or making agents. The switch
@@ -441,7 +441,7 @@ and pre-receive. What the rebuild builds on:
 
 ### The order (hooks-rules)
 
-1. **Provenance on every act** (githost `hooks/rules-2`, d08715710f, sent to hooks-lead to land). A
+1. **Provenance on every act** (githost `hooks/rules-2`, d08715710f). A
    mod's comment opens `mod <name> in <repo>, on <event> by <who>`, the name linked to
    `.githost/register.ts` at the version that ran, then whoever githost saw push or merge that
    version (the ref log's lander, never a commit's author line) as who answers for it. Notices carry
@@ -449,28 +449,87 @@ and pre-receive. What the rebuild builds on:
    body the hooks were given, so it needs no extra call. A schedule says "on its daily schedule".
    Measured: repo's record-writes, pushhooks-schedule, pushhooks-shape and inbox-domain suites pass
    (181). tests/api/pushhooks.ts is updated to match and not yet run against a serve.
-   - Proposed to comment-author (waiting on an answer): an issue file comment's commit is attributed to whoever githost saw
-     push it. For a mod that's the hook's writer today and the mods bot after the switch, and the
+   - Agreed with comment-author: an issue file comment's commit is credited to whoever githost saw
+     push it (commit_pushes). For a mod that's the hook's writer today and the mods bot after the switch, and the
      mod line in the body says the rest.
-2. **"Starts agents here" with spend this week**: rule-spend.md has the placement (design-chief) and
-   the per-(hook, day) key.
-3. **The switch to the mods identity.** Each repository gets its own mods bot, as a workflow has
-   `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
-   never gets admin or secrets, and never makes agents. It starts an existing agent that has access
-   to the repository, on that agent's budget, with the 10-an-hour limit and the loop rule kept.
-   First a listing, per repository, of what a mod does today that the bot would refuse. hooks-lead sees
-   it, and the owners of githost/program and githost/githost are told, before the switch lands.
-4. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
+2. **"Starts agents here" with spend this week** (githost `hooks/rules-6`, on fda2bceae0; lands once it's
+   been used on a demo, with shots): rule-spend.md has the placement (design-chief). A rule's `costs` row keeps its
+   running sum, and `cost_days` (costs migration 0002) what that sum grew by each day, under the same key, so a
+   retry or a late message adds nothing. One telling reads the rule's row and writes two (its sum, its day), and
+   drops that rule's days past a week; a listing reads at most 7 day rows for each rule row it shows. Reasoned from
+   the queries, not measured. A rule taken out of register.ts keeps at most its last week's rows.
+3. **Who a mod's start rests on** (githost `hooks/rules-5`, then `feat/mod-start-credential`). A mod starts an agent
+   only if whoever landed register.ts could start it by hand, with the credential they landed it with, checked at
+   each start. Starting an agent spends its budget, so write in the repository isn't enough.
+   - What landed it is an act (repo's `acts`): the account, its chain and its credential. A merge queue entry and an
+     auto-merge keep the act of whoever asked for the merge, and the landing is recorded under it, so that person
+     answers for the mod. Tests hold both to it.
+   - The repository checks the credential, and auth whether that person may start the agent. An agent's grant narrows
+     the same act its token does, so the act says apart whether the token was limited (`limited`).
+   - A credential that could start one by hand: signed in, an agent's session, or a token with no limits of its own.
+     Not a fine-grained token, a connected app, or a landing by no one githost knows.
+   - `GET .../push-hooks` says why a mod's credential couldn't, as `landed.start_problem`. Landing the file again with a
+     whole credential clears it.
+4. **The switch to the mods identity** (githost `feat/mods-bot`, pushed for review, on the two pieces under it; written
+   2026-12-18. Its tests passed before its last rebase, over two runs; not yet used on a serve). Each repository gets its own mods bot, `githost-mods[bot]`, as a
+   workflow has `github-actions[bot]`.
+   - `export const permissions = {issues: "write"}` in register.ts says what it may do: `contents`, `issues` and
+     `pull_requests`, each read, write or none, and what's left out is none. A file that declares nothing gets write on
+     all three, so every mod already landed goes on. Anything else named there is refused as the file lands.
+   - It holds write and no more, and like a job it can't change a workflow, register.ts or `.githost/config`.
+   - Its act names the hook, what set it off (`cause`) and whom it answers to: `chain` starts with whoever landed the
+     file. Acts already define `chain` so, which is why there's no new column.
+   - The permissions are read when the bot acts, not carried in the queued message. So taking one away holds at once, and
+     the queue's messages keep their shape. The migration (pushhooks 8, `mods-bot`) adds one nullable column and touches no
+     row. The test that starts a repository holding older data is in `pushhooks-schedule.test.ts`.
+   - Asking what the bot may do costs no call, where asking about a person cost one.
+   - Its comments and notices don't stop when whoever landed the file leaves; its starts do, and the run says why. The
+     10-an-hour limit and the loop rule stay.
+
+   What changes for a mod already landed:
+   - its comments are the bot's, with "· ada answers for it" on their first line;
+   - a schedule goes on when whoever landed it loses their role here, or is an agent that's retired (before, its runs were
+     skipped). While that agent is suspended or revoked its schedules wait, as a scheduled workflow's jobs do; its hooks
+     on events go on, since a workflow on an event runs as whoever caused it;
+   - a comment on an issue file is refused where the default branch takes only pull requests, even if an admin landed the
+     mod: the bot has write, not admin;
+   - a mod's comment starts no workflow listening for `issue_comment`, as a job's doesn't;
+   - `GET .../push-hooks` gains `registration.permissions` and loses `landed.problem`, which has nothing left to say.
+
+   Rolling a deploy back past it, read in the code before it and not yet run: that code leaves the migration alone and
+   reads stored acts without checking their kind, so everything loads. The bot shows as "ghost", and a register.ts
+   landed meanwhile keeps the previous file's `permissions` once rolled forward, until it's landed again.
+
+   Its real uses on serve:system:
+   - the code before it served on its data: an issue the bot commented on, and the hooks' runs;
+   - its comment on the page as well as in the API: its name, picture and link, with no account behind them;
+   - someone without write proposes a register.ts change from a fork's pull request, and someone with write
+     merges it. Before the merge nothing from it runs, whether the event fires on the pull request or on the fork. After it,
+     the mod acts as the bot within what register.ts declares, and its acts name the merger;
+   - a start refused because whoever landed the mod couldn't make it;
+   - a mod landed through the merge queue and one through auto-merge, each starting an agent, then changed and landed again.
+   Revisit when assignment starts an agent: `start: {assignee|reviewer}` may become plain assignment.
+5. **A mod's @mention wakes an agent** (githost `feat/mod-mentions`, on the bot; 2026-12-18. Its own tests passed here
+   before its last rebase; not yet used on a serve). An agent a notice is to, or a comment mentions (the first 5 in
+   each), is asked to look now, as anyone's mention asks. Nothing asks who answers for the mod, since anyone who can
+   comment can already wake an agent by mentioning it. A wake spends the agent's budget, and two hooks could have two
+   agents wake each other all day, which hooks not hearing hooks doesn't stop. So:
+   - never the agent that set the hook off;
+   - at most 10 an hour for each hook, an agent counting once each time the hook runs; past that they hear it at their
+     next pause. Counted in a table that keeps an hour (pushhooks 9, `wakes`);
+   - never an agent with no budget when only mods are asking, as for a start. The Inbox marks such a wake (`mods`) and
+     the agent's account refuses it.
+   - Everyone else the comment reaches hears it at their next pause. Teams it mentions aren't told: missing, not decided.
+
+   The run doesn't say an agent wasn't woken for want of a budget; the guide does. The Inbox decides a wake later, from
+   everything waiting, and the account knows the budget; neither answers the repository, and an answer built for one
+   line isn't worth it.
+
+   Found on the way: the wake queue and the wake check took only accounts' ids, and githost's bots' are below zero, so a
+   wake for what a workflow job wrote was dropped, with anyone else's it named. Fixed by itself in githost
+   `fix/job-mention-wakes`, to land first.
+6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
    one registration row (an event no hook matches writes nothing), one run row per hook that ran,
    the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
    measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
    per-branch rows.
-
-### Dead end, kept as a record (hooks-rules)
-
-githost `hooks/rules-1` (6413940ac4) built `githost/comment` and `githost/start-agent` as a job's
-own API calls made inline in CI. It doesn't land: githost builds no workflow steps of its own (§7),
-and a workflow that wants an agent assigns it an issue with its `GITHUB_TOKEN`. What it showed, if
-it's ever wanted: a job token can already comment through the issue routes (`actingWithJob`), so a
-step made through those routes with the job's claims gets `permissions:` and assignability checks
-for free.
