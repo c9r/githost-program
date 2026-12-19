@@ -805,15 +805,19 @@ file on the default branch lives with the code: cloned, branched, reviewed and r
 its author, readable by an agent with no API. It's an issue everywhere: numbered, reached by `gh issue` and the API,
 mentioning and notifying as an issue does, a sub-issue or a Project item. One board shows both, read from where each
 lives; nothing is copied.
-- **What lives where:** the file holds the plan: its title, body and the fields its front matter already carries. The
-  conversation (comments, reactions, the timeline) lives in the Repo, as any issue's does.
+- **What lives where:** the file owns what it says: its title, body, state, labels and assignees. The Repo keeps a row
+  derived from it, written only by the push that changes the file (and so by an API edit, which is a commit), never on
+  its own, so lists, search, counts and the issue page read rows and never open files, and the two can't disagree. The
+  row carries the file's path and the commit it was read at. The conversation (comments, reactions, the timeline's
+  events) lives in the Repo, as any issue's does.
 - **Its number** is given at the push that first brings the file, and kept in the Repo by path. A push that renames the
   file carries the number with it where git sees the rename, and a file may name its number in its front matter.
 - **A push** reads the issue files it changed and updates their rows: per file changed, what opening or editing an
   issue costs (≤ 30 R, ≤ 15 W, plus its event), so its writes follow what arrived.
 - **An edit through the API** (title, body, state, labels) is committed to the file as the caller, under the default
-  branch's own rules. Where those rules ask for a pull request, the API refuses in a sentence that names the file, and
-  the change is made there.
+  branch's own rules, against the blob it was read at, so a change made since comes back as an edit conflict with both
+  versions. Where those rules ask for a pull request, the API refuses in a sentence that names the file, and the change
+  is made there.
 - **No rules of its own:** `next`, `goal_closed` and the confirmer go. What it costs beyond any issue is a second place
   its text can be written, the number kept by path, and API edits made as commits.
 
