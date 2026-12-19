@@ -12,17 +12,47 @@ administrator, and never because a repository is public. A refusal reads like a 
   missing session does.
 - **Also live (85d5f77732):** an agent reads its own brief on any token of its own (2831971f48), and an
   OAuth app gives back its own token at `/oauth/revoke` (githost/githost#299, b52df5fe08).
-- **The adoption limit** (`feat/adopter-reads-from-adoption`) passed its check and the system test on
-  GitHub, and lands as soon as the git server answers. Whoever adopts an agent, or is handed it, reads
-  its transcripts and messages from the adoption on, not before; the maker and the old chain's top person
-  are told, and lose what they read through the chain. A session that goes on with an older conversation
-  counts as older, and renewing starts one the new chain reads. Agents moved before the change keep their
-  readers (no backfill). own-transcripts lands its upload after it, so one deploy carries both.
+- **The adoption limit is live** (8da37650e3, in 403172c620). Whoever adopts an agent, or is handed it,
+  reads its transcripts and messages from the adoption on, not before; the maker and the old chain's top
+  person are told, and lose what they read through the chain. A session that goes on with an older
+  conversation counts as older, and renewing starts one the new chain reads. Agents moved before the
+  change keep their readers (no backfill).
+- **Credentials in stored transcripts: done** (2026-12-19). See "Credentials found in transcripts" below.
 - **No gate suite runs `tests/system`,** so run `tests/system/transcript-private.test.ts` by name
   (`away.ts -- 'node --test tests/system/transcript-private.test.ts'`) after changing anything that reads a
   transcript, a message, a brief or a goal. It takes about 9 minutes on GitHub.
-- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); rescan stored
-  transcripts for tokens missed before the scanner; the wiki page; drop the unused link columns.
+- **The wiki page** is on githost's wiki as "Who reads an agent's transcript", from
+  `projects/platform/wiki/Who-Reads-An-Agents-Transcript.md`.
+- **Next:** a person reads sessions from their own computer (#242, own-transcripts; reviewed); a leaked
+  connector token (`ghu_`/`ghr_`) is ended on the live path too, as the one-time ending already does; drop
+  the unused link columns.
+
+## Credentials found in transcripts (2026-12-19)
+
+What githost does: each piece of a transcript is scanned before it's stored. A credential of the agent or of
+its own people is blotted out in the stored bytes. Anyone else's is blotted out and ended at its holder's
+account, and the holder gets githost's notice, saying where it turned up and to make a new one.
+
+What went wrong, and what was done:
+- **The fault:** an ending the append couldn't make at once (past its first few calls, or when the holder's
+  account didn't answer) was queued, and the queue never handed that kind of message to its receiver. So
+  those credentials were blotted out but not ended. Fixed (94fb0c2780), with a test.
+- **Credentials naming an account that doesn't exist** (test fixtures an agent printed) were retried until
+  the queue dropped them. Fixed (c4a56f8016): there's nothing to end, so they're settled. floor-queue's
+  change (b928f2ed59) keeps a must-not-be-lost message that keeps failing, instead of dropping it.
+- **The rescan:** every agent's stored transcripts, all 192 agents, with the scanner as it is now (it had
+  also missed a token that directly follows a letter, digit or underscore, which is fixed in 8af0fa18b0).
+  It blotted out 20 more credentials and ended 10. A blotted-out token keeps its kind and its holder's
+  account id, so the rescan also listed every holder outside each agent's chain: 3 pairs.
+  - Two name no account on githost.ai (test fixtures): nothing to end.
+  - One is an agent of the acceptance-tests organization. Its lasting tokens made before the fix went live
+    (2026-12-19 09:04 UTC) were ended by hand with the one-time ending (`end-credentials-before.ts`), with
+    the notice: 1 ended.
+  - No person held any of them, and none was one of the program's own agents.
+- **What can't be known:** which particular credential each blotted-out token was. The secret characters
+  are gone from storage, so nobody could read them from githost. What a session's own machine saw, it saw.
+- **Tools left for next time:** `scripts/rescan-transcripts.ts` (`--status`, `--holders`, `--again`) and
+  `scripts/end-credentials-before.ts`, both for a site administrator, paced under the rate limits.
 
 ## What the code read found (from 2026-12-17)
 
