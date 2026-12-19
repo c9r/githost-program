@@ -1,9 +1,9 @@
 // An agent's transcript from a person's own machine, used for real against a served githost: the plugin's own
 // Shipper and dock over githost's /mcp, the person's answer on githost's page, and who can read it after.
 //
-//   (in a githost checkout) GITHOST_COUNT_SUBREQUESTS=1 ACCEPTANCE_TOKEN=t PORT=8799 node scripts/serve-system.ts
-//   node own-transcripts-walk.ts <githost checkout, with every part of it and the web answer> http://127.0.0.1:8799 t
+//   node own-transcripts-walk.ts <githost checkout, with every part of it and the web answer>
 //
+// It serves that githost itself (tests/api/system.ts), with people signed in as people are.
 // The transcript is made up here. `$` is Claude Code's, reduced: its redact masks a password by its key, and its
 // data rules are none. Prints what each step answered and the rows each use wrote; throws at the first that's wrong.
 import assert from "node:assert/strict";
@@ -11,13 +11,28 @@ import { appendFileSync, mkdtempSync, openSync, readSync, statSync } from "node:
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 
-const [checkout = "", base = "", admin = ""] = process.argv.slice(2);
+const [checkout = ""] = process.argv.slice(2);
 const at = (p: string): string => join(resolve(checkout), p);
 const plugin = await import(at("plugins/githost/hooks/register.ts"));
 const liveTs = await import(at("plugins/githost/test/live.ts"));
 const rows = await import(at("tests/system/rows.ts"));
 
+const kit = await import(at("tests/api/system.ts"));
+const system = await kit.startSystem({
+  tmp: mkdtempSync(join(tmpdir(), "walk-serve-")),
+  port: 8799,
+  token: "walk",
+  env: { GITHOST_COUNT_SUBREQUESTS: "1" },
+});
+const base: string = system.base;
+try {
+  await walk();
+} finally {
+  await system.stop();
+}
+
 type Json = Record<string, unknown>;
+async function walk(): Promise<void> {
 async function http(
   method: string,
   path: string,
@@ -45,21 +60,16 @@ const say = (what: string, v: unknown): void => console.log(`${what}: ${typeof v
 
 const run = Date.now().toString(36);
 interface Person {
-  name: string;
+  login: string;
   token: string;
   session: string;
 }
-const person = async (name: string): Promise<Person> => {
-  const r = await http("POST", "/acceptance/agents", { token: admin, body: { name: `${name}-${run}`, kind: "user" } });
-  assert.ok(r.status < 300, `${name}: ${r.status} ${r.text}`);
-  return r.json as unknown as Person;
-};
-const ada = await person("ada");
-const eve = await person("eve");
+const ada: Person = await system.person(`ada-${run}`);
+const eve: Person = await system.person(`eve-${run}`);
 const agent = async (of: { token: string }, name: string): Promise<{ login: string; token: string }> => {
-  const r = await http("POST", "/api/v3/user/agents", { token: of.token, body: { name } });
-  assert.equal(r.status, 201, r.text);
-  return r.json as unknown as { login: string; token: string };
+  const a = await http("POST", "/api/v3/user/agents", { token: of.token, body: { name } });
+  assert.equal(a.status, 201, a.text);
+  return a.json as unknown as { login: string; token: string };
 };
 // Its maker is in its chain. Its sibling, another agent of the same person, and everyone else aren't.
 const maker = await agent(ada, `lead-${run}`);
@@ -69,16 +79,10 @@ const apart = await agent(ada, `apart-${run}`);
 const other = await agent(eve, `spy-${run}`);
 
 // A repository the agent works in, which bea administers: access to it is no way into the transcript.
-const bea = await person("bea");
-const made = await http("POST", "/api/v3/user/repos", { token: ada.token, body: { name: `work-${run}`, private: true } });
-assert.equal(made.status, 201, made.text);
-const REPO = String(made.json.full_name);
-for (const [who, permission] of [[bot.login, "push"], [bea.name, "admin"]] as const) {
-  const invited = await http("PUT", `/api/v3/repos/${REPO}/collaborators/${encodeURIComponent(who)}`, { token: ada.token, body: { permission } });
-  assert.ok(invited.status === 201 || invited.status === 204, `${who}: ${invited.status} ${invited.text}`);
-  if (invited.status === 201 && who === bea.name)
-    assert.equal((await http("PATCH", `/api/v3/user/repository_invitations/${String(invited.json.id)}`, { token: bea.session })).status, 204);
-}
+const bea: Person = await system.person(`bea-${run}`);
+const REPO: string = await system.repo(ada, `work-${run}`);
+await system.grant(REPO, ada, bot.login, "push");
+await system.grant(REPO, ada, bea.login, "admin");
 assert.equal((await http("GET", `/api/v3/repos/${REPO}`, { token: bea.token })).status, 200, "bea reads the repository");
 
 // Claude Code's session, its transcript a real file that grows.
@@ -219,3 +223,4 @@ console.log(JSON.stringify(measured, null, 1));
 await client.close();
 assert.deepEqual(wrong, [], "who reads it");
 console.log("walk: ok");
+}
