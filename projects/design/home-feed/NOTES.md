@@ -14,6 +14,17 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
   GET /agents/home 240/0 since 3dd0309354: 224 read with 300 agents on a GitHub machine (listing.test, "keeps Home's
   reads"), /agents/spend 182 (declared 200), /agents/incidents 46 (declared 50). Measured with apps/repo/test/rows-of.ts. A new route
   declares `rows` from its first commit, or rows-declared fails every apps/repo change.
+- **Failing default branches on main (da539edbf4, 2026-12-19):** from floor-schema's read 3, through Home's one readable
+  read (lib/home/failing.ts): first among what's gone wrong, "harbor/host's main branch is failing", the failed check
+  linked to its run, Open #N or See why. Passing and "not known yet" show nothing. The opening line is one clause a
+  cause (lib/home/answer.ts kindsOf, branchesWords, elide). With it: funder named on budget cards, Spend "as of N
+  minutes ago" and seven days, LineCounts, agents' words through StatusText, "In the last hour", an empty section inset.
+  Seen at 1440 and 390, light and dark, on the seed (shots/home-feed, deleted after design-chief and product-head looked).
+- **Live on githost.ai (f44d1535a1):** Home answers 200 in 11 subrequests for an agent; a person's Home there isn't checked.
+- **Whole-page rows: not measured yet.** The walk (projects/design/home-feed/tools, throwaway branch walk/home-rows-after)
+  counted 0 because tests/system/rows.ts readRows reads the oldest 10,000 spans and filters after; row-meter is fixing it.
+  Pieces measured: GET /agents/home 63 a call with spend as one row (agents-routes, 68ba488b14), ≤ 3 owners.
+- **The "mark as seen" web check** makes its own agent speak (287dedba0a); it leaned on agent-page's check.
 - **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
   (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
 - **Built:** the opening line, what's gone wrong and spend.
