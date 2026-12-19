@@ -64,6 +64,17 @@ repository's. It also posts a whole, sealed form as each person who may not, bes
 
 **Next:** the walk and its pictures.
 
+## What the review changed (2026-12-18)
+
+All five points below are fixed on the branch.
+- A new secret whose name is set is refused (409) and leads to that secret's form. A link asking for one that's set opens
+  its form. The check reads before it writes, so two people adding one name at the same moment can still both save; the
+  store has no "only if new". It would be the place to close that, if it ever happens.
+- What a link asks for and the form can't do is kept apart from what the secret is (`asksHeld`), so it can't stop a save.
+- The form says what its reply gives away, and the person can save without it.
+- The web suite's stand-in for repo has the keys object now. Without it web doesn't start in that suite, which looks
+  like every page failing at once, and the run then hangs until its machine's limit.
+
 ## keys-lead's review of /1 at 9bc01c6e74 (2026-12-18)
 
 Read whole, not run. It may land once the first two below are fixed and its walk passes. How to fix them is

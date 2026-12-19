@@ -357,6 +357,34 @@ await walk("wes", wes.session, 1440, "light", [{ path: "/ines/orbit/settings/sec
   expect(f.includes("Replied on"), `saved from the link, replied (${f.trim()})`);
   const comments = await api<{ body: string; user: { login: string } }[]>("GET", `/api/v3/repos/ines/orbit/issues/${issue.number}/comments`, ines.token);
   expect(comments.some((c) => c.body.includes("CLOUDFLARE_API_TOKEN") && c.user.login === "ines"), `the issue has the reply: ${JSON.stringify(comments.map((c) => c.body))}`);
+  // Asked again for a name that's set: the link opens that secret's form, which keeps its value when left empty,
+  // and the person may save without replying.
+  {
+    const at = "/api/v3/user/codespaces/secrets/CLOUDFLARE_API_TOKEN";
+    const count = async () => (await api<unknown[]>("GET", `/api/v3/repos/ines/orbit/issues/${issue.number}/comments`, ines.token)).length;
+    const said = await count();
+    await p.goto(BASE + link);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+    expect(p.url().includes("/secrets/CLOUDFLARE_API_TOKEN/edit") && (await p.getByText("CLOUDFLARE_API_TOKEN is already set.").count()) === 1, `asked again, the link opens the secret's own form (${new URL(p.url()).pathname})`);
+    await frameOf(ctx, p, "ines-asked-again-1440-light");
+    await p.uncheck('input[name="reply"]');
+    await p.click('button[value="save"]');
+    await p.waitForURL((u) => u.pathname === "/settings/codespaces");
+    expect((await count()) === said, "saved without replying, the issue has no new comment");
+    // New secret with that name typed by hand is refused, and what's kept isn't touched.
+    const before = JSON.stringify(await api("GET", at, ines.token));
+    await p.goto(`${BASE}/settings/codespaces/secrets/new`);
+    await p.locator('input[name="sealing"]').waitFor({ state: "attached" });
+    await p.fill("#secret-name", "cloudflare_api_token");
+    await p.fill("#secret-value", "made-up-would-replace");
+    await p.click('button[value="save"]');
+    await p.locator("#secret-name-why").waitFor();
+    const why = (await p.locator("#secret-name-why").textContent())?.replace(/\s+/g, " ").trim() ?? "";
+    expect(why.includes("already set") && JSON.stringify(await api("GET", at, ines.token)) === before, `a new secret doesn't replace one of its name ("${why}")`);
+    await frameOf(ctx, p, "ines-name-taken-1440-light");
+    await p.click("#secret-name-why a");
+    await p.waitForURL((u) => u.pathname.endsWith("/CLOUDFLARE_API_TOKEN/edit"));
+  }
   // The choices follow a model login's name typed by hand, until someone makes the choice themselves.
   {
     const chosen = () => p.locator('input[name="agents"]:checked').getAttribute("value");
