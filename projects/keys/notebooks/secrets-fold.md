@@ -102,20 +102,25 @@ account is a site administrator's. Nothing here may bill an API key.
 
 ## The old login store's removal (/2), walked
 
-`secrets-walk/login-secret.ts` on a GitHub machine, 2026-12-18, against /2.
+`secrets-walk/login-secret.ts` on a GitHub machine, 2026-12-18, against /2 with `fix/start-on-githost` under it
+([the run](https://github.com/githostai/githost/actions/runs/50415755580)). Every check passes.
 
-- **Holds:** an account with rows put back in the old login tables migrates and opens; she's still signed in, her secret
-  is still listed, the old tables are gone, the migration is recorded once, and no other table lost a row. gh sets and
-  lists the secret, the removed routes answer as routes that never existed, and the value turns up nowhere.
-- **Not shown yet:** that the secret does the whole job. No agent started, because the API refused `"runner": "githost"`,
-  so a container given the login, a second one held off it, and one given it after the upgrade all failed. "A stopped
-  agent's container is refused it" passed, but proves nothing without a start.
-- **Next:** the same walk with `fix/start-on-githost` under it. /2 doesn't land before that passes.
+- **The secret does the job with the store gone, as far as a container's door:** set with gh, an agent starts in
+  githost's container under Remote Control with `"runner": "githost"`. Its start is given the login and the engine opens
+  it as it was set; another start isn't given it meanwhile, and a stopped agent's isn't given it at all.
+- **The upgrade:** an account with rows put back in the old login tables migrates and opens. She's still signed in, her
+  secrets are still listed, and her agent starts again and is given the login. The old tables are gone, the migration is
+  recorded once, and no other table lost a row.
+- **The rest:** the removed routes answer as ones that never existed, the agent page has no login line, and the value is
+  in no answer.
+- **Not shown:** a Claude session running on it. serve:system runs no containers, so the walk asks for the login as
+  githostd does, on the engine's claim. A real Remote Control session can only be seen on githost.ai.
+- **Before it lands:** the count of logins only in ClaudeLogin is zero.
 
 ## Found
 
 - The API refused `"runner": "githost"` on a start and a renewal, though `docs/api/runners.md` documents it and the
-  account object takes it. `fix/start-on-githost` accepts it, with a test not run yet.
+  account object takes it. `fix/start-on-githost` accepts it.
 - On main the agent page's start form knows only the old Claude key, so it asks someone whose credential is the secret to
   paste an API key. `fix/start-form-secret` (on /3) has the form ask auth what the start asks (`GET /claude?agent=`) and
   take no key itself. It came out of /4 because /4 waits for /3's walk, and people start agents from that page. Its links
