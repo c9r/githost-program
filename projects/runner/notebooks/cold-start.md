@@ -113,6 +113,34 @@ proxy that stops the checkout's pack after its first bytes.
   in records.jsonl, echoed as counts.
 - Assumption, unchecked: a turn seldom needs a clone in its first seconds. An agent that does reads the note and waits.
 
+## 2026-12-18, evening: what "the clones come back later" had broken, and the review that found it
+
+The first version (cd7c650b62) was walked and quick, and still wrong wherever something looked at a clone not back yet:
+
+- **A stop or a retire skipped those clones**, so unpushed work wasn't pushed to `ended/<agent>/` and the answer didn't say
+  so. Now an end waits for them, 15 minutes at most. One that isn't back by then, or can't come back, is in `kept` as
+  `failed` with its reason, and a retired agent's folder stays.
+- **An agent whose own folder is a repository** lost everything in it to "later". Only clones strictly inside an agent's
+  folder wait now; with no saved record to say which folders are agents', nothing waits.
+- **Removing a clone not back yet** had it come back afterward. It's let go now, and the next save leaves it out.
+- **Finishing a clone that began before the sleep**, and worktrees of a clone not back yet, go by the same wait; the note to
+  the agent says a worktree works once its clone is back.
+- **Retrying is pointless for a full disk or a missing pack**, so those fail at once (`Behind::for_good`).
+- Why 15 minutes: a job's lease is 120 s, and githost offers it again after that, but the first answer stands and the session
+  shows "stopping" for up to an hour. So a wait may outlast the lease, and must end well inside the hour.
+- That wait uncovered something older: **a job offered again while it's at work was run twice**, and the second run answered
+  "not running on this runner". `runner/owed-answers` is the one fix (a job is taken once, and an unheard answer is given
+  again unchanged); mine came out in its favor.
+
+**Not tested:** a disk that really fills during the restore. The code reads os error 28 and the free space; the
+missing-pack test takes the same path from there on. The times in the table above are from before this rework; it hasn't
+been walked since.
+
+## 2026-12-18, evening: landing order
+
+`runner/model-choice-1` conflicts with main's new goal and stop, so `runner/stuck-cause` goes ahead of it. It had that branch
+merged in, and went back to the commit before the merge: landing it as it was would have landed model-choice too.
+
 ## 2026-12-18: the stuck job, what's actually stuck
 
 - runner-reliable/stuck (never landed) took "stuck" as "no report of the runner's own for 20 min". Its own notebook named the
