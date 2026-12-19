@@ -49,3 +49,15 @@ On a githost you run yourself, the same field also takes your own `claude setup-
 lead found that Max, Ultra and Team subscribers get monthly API credits ($100, $200, up to $500) for an Anthropic API key ([api-credits-for-subscribers](https://platform.claude.com/docs/en/about-claude/api-credits-for-subscribers)). That page says the credits cover the Claude API and the Claude Agent SDK, and not Claude Code: a Claude Code session on those credits alone gets "Credit balance too low". Our containers run the Claude Code CLI, so today a subscriber's credits wouldn't run their githost agents. runner-hosted is working out whether a session can run through the Agent SDK instead. The docs on getting a key (make a Console organization, link the plan, make a key) follow whichever way that goes. I haven't read that page myself.
 
 **Parked, 2026-12-16 (runner-hosted, in hosted.md on project/runner):** the Agent SDK takes everything githostd relies on, so moving to it is feasible. But Anthropic documents nothing about how billing tells an SDK request from a Claude Code one. So nothing shows that moving would let credits pay. It needs Anthropic's word or a trial with a credits-only key, and that's the owner's to get. Until then the docs say a paid API key runs githost agents, and don't promise anything about subscribers' credits.
+
+## Read again (2026-12-18)
+
+The same page says what it said on December 16 about credentials and about signing in to unmodified Claude Code on a platform.
+Two sentences matter for a codespace of one's own (codespaces.md) and weren't quoted above:
+
+> customers may not remove, disable, or restrict any authentication method built into it
+
+> Advertised usage limits for Pro, Max, and Ultra plans assume ordinary, individual usage of Claude Code and the Agent SDK.
+
+The first means a machine can't limit which sign-in somebody uses. The second makes many machines on one plan a question
+for the lawyer, not only a matter of design.
