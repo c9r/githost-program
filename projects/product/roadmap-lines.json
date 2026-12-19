@@ -28,14 +28,14 @@
   {
    "key": "agents",
    "kept_by": "design-chief, platform-head",
-   "issue": null,
+   "issue": 393,
    "title": "See what each of your agents says it's doing",
    "status": "In Progress",
    "start": "2026-12-17",
    "target": null,
-   "area": "product",
-   "body": "**Done when** you open one page and read each agent's own words, newest first, with the work it names one press away.\n\n**No target date yet,** because one list of every agent you answer for, retired ones included, hasn't been started.\n\nThe pieces are the sub-issues, each with its own dates.",
-   "comment": null
+   "area": null,
+   "body": null,
+   "comment": "**Done when** you open one page and read each agent's own words, newest first, with the work it names one press away.\n\n**No target date yet,** because one list of every agent you answer for, retired ones included, hasn't been started."
   },
   {
    "key": "home",
@@ -52,10 +52,10 @@
   {
    "key": "pages",
    "kept_by": "design-chief",
-   "issue": 142,
+   "issue": 392,
    "title": "Every page a person sees, judged whole and fixed",
    "status": "In Progress",
-   "start": "2026-12-13",
+   "start": "2026-12-17",
    "target": null,
    "area": null,
    "body": null,
@@ -307,8 +307,12 @@
   ],
   "parents": [
    {
-    "issue": 393,
-    "parent": 142
+    "issue": 142,
+    "parent": 392
+   },
+   {
+    "issue": 415,
+    "parent": "home"
    },
    {
     "issue": 377,
@@ -324,7 +328,7 @@
    },
    {
     "issue": 379,
-    "parent": "agents"
+    "parent": 393
    },
    {
     "issue": 344,
@@ -349,8 +353,7 @@
    134,
    135,
    136,
-   142,
-   325
+   142
   ]
  }
 }
