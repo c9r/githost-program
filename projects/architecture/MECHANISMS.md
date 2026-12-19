@@ -778,7 +778,10 @@ saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 
 an add. Counting them read every item, so adding an item grew with the Project. Iterations grow with time, so the wake keeps a window
 of each iteration field (githost 58a988447f): the active ones, the next 50 upcoming and the last 3 completed, by an index
 on start date. An older one a response's items name is read by id in one statement. An edit replaces only the
-iterations its client was shown, so one it couldn't see is never dropped. The full history is a paged read, not built yet. What setting fields still
+iterations its client was shown, so one it couldn't see is never dropped. The active ones are their own read (what started
+in the last 98 days, an iteration's longest), so `@current` always finds them, and a filter's iteration titles resolve by
+one indexed lookup each, so a saved view naming an old iteration still matches (githost 37e3689bb4). The full history is
+a paged read, not built yet. What setting fields still
 reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
