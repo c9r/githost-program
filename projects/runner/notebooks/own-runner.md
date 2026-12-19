@@ -223,6 +223,29 @@ goal-hook, and all held on Linux and a Mac:
 **Still not shown either way:** whether Claude Code runs git in the folder by itself, so whether a
 planted fsmonitor/pager/filter would ever run. Nothing leaked when the proof planted them.
 
+## 2026-12-18: on a person's computer, agents write with their shell (githost main dd33f4e33c)
+
+On a person's own computer every session now runs in Claude Code's `acceptEdits` mode, whatever
+`permission_mode` says, with prompts refused at once (`denyInsteadOfPrompting`), and with Write,
+Edit, MultiEdit and NotebookEdit denied outright. Claude Code's file tools write from its own
+process, outside the OS sandbox, so the sandbox is what should hold writes: off, every write goes
+through the shell. The first prompt says so, and so does docs/using/agents.md. On Linux, Claude
+Code's shared `/tmp/claude` folders are denied to every session's shell (on a Mac its shell sets
+`TMPDIR` there, so it stays for now). The per-path write rules for profiles and Claude Code's own
+settings went with it: the bare denies cover them, and a Mac's sandbox takes only so many rules.
+
+The walls proof changed to match: "Write: in its own clone" is now a refusal, and two steps show
+ordinary work through the shell (write a file, edit it with `sed`, read it back). Proven by walls
+run 50454249245 on both systems and the change's own away.ts check.
+
+**What a transcript shows now:** a session's edits appear as Bash calls (`printf … >`, `sed -i`, a
+heredoc), not as Write/Edit with a diff. A page that renders edits from Write/Edit shows none for
+such a session; that's expected, not broken.
+
+**Next, mine:** githostd puts its warnings (this one: the mode it replaced) in its report's
+`warnings`, but the runner queue's report parser (runner-queue-parse.ts) drops them, so the
+computer's page can't show them. They need to reach the runner row and RunnerView.
+
 ## Waiting to be replaced: the 15-minute idle look
 
 own-drop keeps a 15-minute alarm for starts nobody took. architect's plan replaces it: at most 3
