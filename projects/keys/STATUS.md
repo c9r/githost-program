@@ -18,6 +18,10 @@ subject is in [notebooks/](notebooks/).*
 - Stricter rules for who sets a held-back secret and where it goes; a new model login starts held back at every level; a
   repeat use of a saved key writes one row; a repository's Codespaces secrets in its export, sealed, back only in a site
   administrator's restore (secrets-held, 048f3521e7). Not yet used on githost.ai.
+- Push protection for githost's own tokens, as GitHub's: a push holding one is refused with GH013, naming where; its
+  pusher alone may allow it on the unblock page or by REST, for 3 hours; `security_and_analysis` turns it off, and a token
+  let through is still revoked before the push lands (294a138482, githost/githost#196). Walked on a running githost on
+  GitHub's machine with git, gh, curl and Chrome; not yet used on githost.ai. Other providers' tokens aren't looked for.
 - Still to be replaced by Codespaces secrets: auth's Claude key and its old login store.
 - githost.ai holds people's data, so a shipped migration is never edited. One that drops a table says what it held and
   where that is now.
@@ -30,7 +34,6 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 |---|---|---|
 | secrets-pages/1 | pages at three levels with "Which of your agents", prefill link, reply on set, organization Actions secrets that jobs receive | read at f475709260 and walked (145 checks). Two fixes for the branches above are written: an organization's Actions secret gets no default place, and a writer sees a repository's Codespaces secrets without New, Update or Delete. Rebase, tests and walk, then secrets-pages lands it |
 | fix/start-form-secret | the agent page's start form asks what the start asks, and takes no key itself | read at 348b7cc0ab. After the pages: send an organization to its secret form too, walk that, then secrets-fold lands it |
-| push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2, changed since. Its last run on GitHub, then push-scan lands it |
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
 | secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
 | secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
