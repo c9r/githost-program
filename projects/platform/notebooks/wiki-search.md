@@ -14,7 +14,7 @@ mentions it. "deploying" finds "deploy".
 ## The shape
 
 **1. Each wiki's own object keeps the full index of its pages.** Two tables in the wiki's Repo object: a
-row for each page (its file, blob, title, text and when it last changed), and an FTS5 index of title and
+row for each page (its file, blob, title and text), and an FTS5 index of title and
 text, `porter unicode61 remove_diacritics 2`, so word forms match. It's derived from git and can be thrown
 away and rebuilt, so a backup leaves it out.
 
@@ -39,7 +39,7 @@ It's kept as commit search's index is (search/commits-ops.ts), a step at a time 
 - **What else the reader can see:** the same rows in each owner's Tenant, beside its issues' text, read
   through `/reads/sources`, where the Tenant already ranks for the reader it verified.
 
-`repo:`, `user:`, `org:`, `in:title`, `in:body` and `updated:` narrow both. `repo:` alone goes straight to
+`repo:`, `user:`, `org:`, `in:title` and `in:body` narrow both. `repo:` alone goes straight to
 the wiki's object.
 
 ## Who may read
@@ -59,6 +59,15 @@ the wiki's object.
 include a repository just made private. They change the order of results by a hair and are never shown. I'd
 accept that. Is it right to?
 
+## Old words leave the stores too
+
+A page whose words were taken out must lose them in the store and the Tenant as surely as in the wiki's own
+index, when the write that removes them fails as well. So in the transaction that drops a row, the wiki's
+object notes the page as still to be removed elsewhere, and clears the note only once both have answered.
+The note is sent again until then, however long that takes, and the steps' removals go before their new text.
+A test makes that write fail and then looks for the old words. The docs will say about how long it takes,
+from a measurement.
+
 ## What it costs
 
 | Use | Subrequests | Grows with |
@@ -74,26 +83,30 @@ before it lands.
 
 ## Pages already there
 
-- **A wiki written before this:** its first search finds the rows behind the tip and asks for the steps, as
-  commit search does. That isn't enough for searching every wiki, since nobody may have searched that one.
-- So the directory's wikis are walked once, a page of them at a time, each asked to index itself. A wiki
-  asked twice does nothing the second time. githost.ai has one wiki today, so this is small now, and the
-  same walk rebuilds the stores if they're ever lost.
+- The directory's wikis are walked once, a page of them at a time, each asked to index itself. A wiki asked
+  twice does nothing the second time. **The walk lands with the first piece** and runs before the search moves
+  onto the new index, so nobody's first search meets an empty one. The same walk rebuilds the stores if
+  they're ever lost.
+- A search that still finds a wiki not indexed says it's being indexed, never that nothing was found.
 
 ## In what order
 
-1. The wiki's own index and its read. The repository's Wiki tab moves onto it, and ranking and word forms
+1. The wiki's own index, the walk and the read. The repository's Wiki tab moves onto it, and ranking and word forms
    improve there.
-2. The rows in the stores and Tenants, the walk, and the read across wikis, with access-set's check.
+2. The rows in the stores and Tenants, and the read across wikis, with access-set's check.
 3. wiki-pages: the Wikis tab on githost's search page, and MCP's `search` offering wiki pages.
 
 ## What this rests on, not checked
 
 - That one engine call reads 50 pages by blob id within a Worker's memory. The limits above are mine, and I'll
   set them from a measurement.
-- That FTS5 in a Durable Object and in D1 has the `porter` tokenizer. The stores score at the root with a
-  TypeScript tokenizer that must match theirs, so stemming there means a stemmer in TypeScript that agrees
-  with SQLite's. If that's more than it's worth, the search across wikis matches words as typed at first,
-  and only the search within one wiki knows word forms.
-- That "last edit" can be the time of the commit that a step read the page at. For pages pushed together, or
-  indexed from before, that's the push's time and not each page's own.
+- That FTS5 in a Durable Object has the `porter` tokenizer.
+
+## Decided (platform-head, 2026-12-19)
+
+- **No dates until they're true.** A step knows when a page was pushed, not when it was last edited, so there's
+  no `updated:` and no date beside a result until each page's own time is known. Its history has it, and
+  whether that's cheap to read is to be measured.
+- **Word forms only within one wiki.** The search across wikis matches words as typed, as the stores do, and
+  says so on its page, since the same words can find different pages in the two places. No stemmer of our own.
+- The two sections on old words and on pages already there are as platform-head asked.
