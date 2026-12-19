@@ -353,3 +353,22 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **The cause for a machine that stopped in the middle of a turn is `machine-stopped`** (agreed name, githostd-edge adds the row): it
   waits, since its session is kept. `machine-lost` then means only that the session is gone. Not `cut-off`, which the
   agent page uses for signing an agent out.
+
+## 2026-12-19, small hours: landed, measured, and how checks go now
+
+- **On githost main:** fb37748c30 (opening a sleeping agent's page wakes it; a browser walk saw the wake go out),
+  b8a080fd15 (a retired agent's schedules go on; its four tests fail without the fix), aa9ecf3c8d (the page says why
+  an agent is asleep). whats-new holds the wake's entry until it's tried on githost.ai, with what opening a page costs.
+- **Goal listing's rows, measured on GitHub:** a set or a call is 26 R / 14 W, a claim 14 R / 6 W: 7 R and 2 W more per
+  act than main, for telling the owner's listing. Guessed numbers after a rebase were wrong; the run says the real ones.
+- **The unheard notice (githost/githost#280)** is built: a look queued 10 minutes after the mark (`session/unheard`), one
+  read of the owner's listing rows to pass over an agent above that isn't hearing, one delivery, with a retry keyed by the
+  mark's time. Lines that ask someone to act (ended, wake-refused, unheard) go to an agent as `delegated`. With no chain
+  known, the owner hears. Its tests call `tellUnheard` directly: the new actor queue can hold a lane after an earlier
+  failure in the same test, so running the alarm didn't reach it.
+- **Checks on GitHub:** `away.ts` with no command runs only what a change reaches (platform-head: the machines are full,
+  whole packages by hand took a fifth of them). **It plans from the local checkout**, so start each from its own branch,
+  and wait for "number N in line" before switching: two of mine tested another branch's files.
+- **The goal offer** is agreed (MECHANISMS.md, "The goal"; design-chief's steer drawing; product-head's goals.md): kept beside
+  the goal, not a state; `/goal/turn` says `offered`; accepting is setting, with the same check; it may name an issue or
+  none; "not yet" closes it; built after #280, page presses first, tokens after `person-acts-through`.
