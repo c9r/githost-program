@@ -2,20 +2,65 @@
 
 *own-transcripts (worker, runner), started 2026-12-17. Newest state at the top; dated entries below.*
 
-## Where it stands
+## Where it stands (2026-12-18, late)
 
-Built and walked, not landed. The walk (`projects/runner/tools/own-transcripts-walk.ts`) serves a githost with every part
-together and sends a made-up transcript through the plugin's own code; Claude Code itself is faked there. Results under
-"The walk". Branches on githost, each one change on top of main, in the order they can land:
-1. `runner/own-transcripts-server-flat`: auth and mcp. Reviewed by runner-lead and agent-life; their points are fixed.
-2. `runner/own-transcripts-gone`: a run on a person's machine sleeps once nothing has listened for it for five minutes.
-   Must be on main before any plugin begins a session, or a machine that dies leaves its agent "running", and the agent
-   can't be started anywhere else.
-3. `runner/own-transcripts-links-flat`: an agent's acts name its machine session.
-4. `runner/own-transcripts-plugin`: the plugin. hooks-lead's review found places where text a person was told stays on
-   their machine would have left it; rewritten for that, to be read again. It also waits for 2.
-5. `runner/own-transcripts-web`: the person's question and answer. Held until transcript-guard is live on githost.ai,
-   since nothing can upload without an answer.
+Issues: githost/githost#231 (the plugin's upload), #241 (the page where a person chooses: settings-pages builds it),
+#242 (the per-agent choice and deleting for good), all under #167.
+
+**On githost's main:**
+- 77ccfa47b3: the server part (machine aspect, self-started run, `not-chosen` until the person says githost).
+- ad731c32c6: the session page shows every message to an agent whole (reminders only where they come before
+  everything; a brief no longer cut at a made-up "githostd is cloning"; a `!` command shown, its output not).
+  Not on githost.ai until live-ops deploys it; runner-lead asked. Kept to messages until it's live.
+
+**Finished, not on main**, in the order they land:
+1. `runner/own-transcripts-gone` (githost clone, merged with main): a run on a person's machine sleeps once nothing
+   has listened for five minutes. Its tests passed; the landing's check then failed on main's new restore test
+   ("makes a restored repository public …", program#395) at its 60 s limit, twice here under load. Being run on
+   GitHub (`away`) to tell load from a fault. Must be on main before any plugin begins a session.
+2. `feat/machine-transcripts-who-is-asked` = 59c2db471c (links, then who is asked, on main 229f0f09d3): an agent's
+   own token names its machine session, so its acts link to it; for an organization's agent the person asked is
+   whoever made the token it connected with, or the top of its chain, only while a member; migration
+   `session-machines`/0002. The whole auth suite, types and lint passed on GitHub (run 50449607373). Rebase on main
+   after 1, land.
+3. Goal and brief quoted (scratch clone `$TMPDIR/asked`, branch `fix/first-prompt-quoted`, not pushed): githostd says on
+   its own first line that what others wrote is quoted, quotes the goal's words and the brief with whose they are; the
+   page reads quotes alone in such prompts, shows "Its goal", and for older prompts names nobody where a goal could have
+   said who started it. Page tests pass; **Rust not compiled** (disk). Push once ad731c32c6 is live, test on GitHub
+   (`cargo test -p githostd`, e2e), hooks-lead reads, land after own-runner's fix. Show design-chief "Its goal".
+4. The plugin (scratch clone, branch `run`, not pushed; last pushed `try/plugin-real-run` = da1a338526): see "The plugin
+   now" below. Push once ad731c32c6 is live; then agent-programs runs `transcript-real.ts commands failed compacted plain`
+   (cases by name now); hooks-lead and runner-lead read; land on main after 1 and the goal check, checking register.ts is
+   what ran apart from decisions-out's lines.
+5. #242, not started: the per-agent choice (the person asked sets it on the agent's page; `askPerson` takes it before the
+   machine's answer) and deleting a transcript for good from its session's page. product-head decided: the person asked
+   may read what came from their own computer (only those sessions, ends when they leave the organization, doesn't put
+   them in the chain); transcript-guard reads that exception. The page (#241) waits for #242 and 2.
+
+**Kept off the repositories until the page fix is live:** `$TMPDIR/transcript-rows.ts`, which compares the page's old and
+new reader over transcript files and prints counts only (rows reading differently, rows that showed less before,
+sessions with any). lead runs it over our own program's agents' sessions once ad731c32c6 is live; tried on made-up
+lines only.
+
+### The plugin now (branch `run`)
+- What leaves is what the session page shows of each line, rebuilt from the fields it reads (`conversation`); a test
+  has the page read the file and what was sent and get the same rows.
+- Words the agent was given (`toldIn`): reminders before them dropped; in githost's own messages (`githost …`, others'
+  words quoted line by line) only a tag starting a line is Claude Code's; elsewhere a tag that can't be told is kept on
+  the machine and the row says so; a `!` command's output never leaves, from where it starts.
+- Masked: githost tokens, known keys, stand-ins, any email address (any script), the home folder (also in keys,
+  escaped and percent-encoded paths, project folder names).
+- Held: a fork (a `derived-from` line naming another conversation, or lines timed before the session began); a session
+  that died mid-turn and was opened again; a data rule. A compaction's `derived-from` names only the conversation
+  itself (`sessions`), so it goes on; one begun by /clear may name the one before.
+- What was vouched for and never sent goes as the conversation is opened again (`leftOver`), before anything holds it.
+- Still to do: say in the log why lines aren't sent whenever they're held (the "commands" case sent 2 lines and logged
+  no reason); a run that fails at its first call leaves nothing until it's opened again (to write down, not fix).
+
+**Real runs (agent-programs, Claude Code 2.1.353, made-up conversations, stand-in githost):** on e61cccf0a9 nothing
+personal reached the stand-in; plain, again, quit, killed, reloaded, cleared went up; fork and died held; compacted held
+(fixed since); failed call sent nothing (process ended first); `!` tags confirmed at a terminal: two `user` lines,
+`<bash-input>…</bash-input>` then `<bash-stdout>…</bash-stdout><bash-stderr>…</bash-stderr>`.
 
 What each part does:
 - **auth:** the machine aspect (`MachineAnswer` at the person, `SessionMachine` at the agent), the self-started
@@ -247,6 +292,7 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 
 ## Log
 
+- 2026-12-18 late: the session page fix landed (ad731c32c6). Budget nearly spent: the state above is the hand-over.
 - 2026-12-18: the plugin's three faults above fixed on `try/plugin-real-run`; its 130 tests, types and lint pass, and
   the fork, allowlist and /clear tests each fail with their fix taken out. `tools/transcript-real.ts` now checks each
   itself and says which line types hold an address. Not run by a real Claude Code yet.
