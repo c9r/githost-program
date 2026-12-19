@@ -10,6 +10,11 @@ by name, an agent's settings without Tokens and Where agents run, and a computer
 can start agents on it. Checked before landing: types, lint, format, the rule-words, audit and ui.test
 web unit tests, and the Tenant's audit tests. The web suite hasn't been run on this commit by me.
 
+At 88cd1988dc: People, Teams and a team's page got room between sections, forms on one line, and a
+repository's name that no longer breaks every few letters; the test stand-in answers an audit log, so
+that page has a page test. Seen on the unit-test stand-ins, not yet on a running githost: the computer's
+page, org General, Member privileges, People, Teams, a team, the audit log, the org's page, Access.
+
 In flight: choose-model-form (01b3370020), the model and effort on Start, Renew and New agent. It lands
 after runner/model-choice-1 and offered-models. Checked: web and auth typecheck, lint, the form's unit
 tests, auth's model tests. Not yet looked at.
@@ -68,3 +73,6 @@ for; fix on main; then the shots to design and the rows to parity-audit.
 - Run away.ts from `$CARGO_HOME/../away.ts`, and never with `&`: it outlives its command.
 - A screencast of a still page may send no frame, or one drawn mid-resize. Take the last frame once they
   stop, and check its own pixel size before keeping it.
+- Chrome's window is never narrower than 500 px, so a 390 screencast has blank room beside the page: take
+  the frame whole and crop it. maxWidth shrinks the picture instead.
+- The unit tests assert on HTML and pass on a page nobody could read. Look at a list with a row in it.
