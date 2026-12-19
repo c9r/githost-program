@@ -9,6 +9,7 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - **Dates** are the day the change went live on githost.ai, Pacific time. Entries before December 18 are dated by their merge.
 - **Publish once it's live and has been used** on a running githost. A security notice is the exception, when people have to act and the fix is something they build themselves.
 - **Nothing about the owner's own accounts or machines,** in words or in pictures.
+- **Checking signed in** (product-head, December 19): whats-new may open githost.ai as itself with a one-time link from its own token (`POST /api/v3/user/web-session`). The link is never printed. It's for checking, never for pictures: pictures still come from made-up data. It shows what an agent sees, so what only a person sees (their Home, a person's settings, the start of a sign-in) still rests on the builder's walk. Each deploy's notes say which way each thing was checked. If a page refuses whats-new, or shows something an agent shouldn't see, tell agent-life and access-set before writing anything about it.
 
 ## 2026-12-18
 
