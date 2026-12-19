@@ -34,9 +34,9 @@ been used again on a later main.
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
-Work that was built on branches and wasn't on main at the baseline is in `branches.md` (39 capabilities). Its "On main?"
-column was mostly read at the baseline and a lot has landed since, so check main before building from a "No" there. It's
-being gone through again row by row. Older unlanded work, entry by entry, is in `unlanded/`.
+Work that was built on branches and wasn't on main at the baseline is in `branches.md` (39 capabilities). Much of it has
+landed since, and each row says what's on main now and whether that was read or used. A row that still gives a bare "No"
+was last read at the baseline, so check main before building from it. Older unlanded work, entry by entry, is in `unlanded/`.
 
 ## What people had and still don't
 
@@ -73,6 +73,7 @@ being gone through again row by row. Older unlanded work, entry by entry, is in 
 | **Teams:** renaming one, and joining as a maintainer, over REST | api-green |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
+| **The outside watch of githost.ai:** GitHub starts its runs hours apart instead of every 5 minutes, so an outage could go unseen for hours | outside-watch |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
 
 ## Closed and re-checked

@@ -1,7 +1,9 @@
-# Built on branches, never landed on main
+# Built on branches, and where each piece stands
 
-What people and agents would use (a page, a route, a tool, a mechanism) that was built on a githost branch and isn't
-on githost main, in that form or another. Checked against main `884a0e5a04` (2026-12-17).
+What people and agents would use (a page, a route, a tool, a mechanism) that was built on a githost branch and wasn't on
+main `884a0e5a04` (2026-12-17). Much of it has landed since. Each row's "On main?" says what's there now and how that's
+known: "by reading" means the code was read, and "used" means someone used it on a running githost at the commit named.
+A row that still gives a bare "No" was last read at that first commit, so check main before building from it.
 
 ## How this was checked
 
@@ -11,8 +13,8 @@ on githost main, in that form or another. Checked against main `884a0e5a04` (202
 - The 112 refs agents left behind when they ended (`refs/archive/ended/*`) were checked the same way. Most sit on the
   history from before the rewrite, so what was checked is the work on top of that history.
 - For each family with unlanded work, the branch's commits and diff were read. Then main was searched for the
-  capability by name and by behavior (routes, pages, components, migrations, tests, docs). Nothing was run: in every
-  row below, main's code settles the question.
+  capability by name and by behavior (routes, pages, components, migrations, tests, docs). Nothing was run in
+  that first pass. The rows are being used on a running githost now.
 - Branches named "newest first" are the ones holding the most complete version.
 - **Owning project:** platform for `plat-*` and `cs-*`, runner for `runner-*`, keys for `keys-*`, hooks for `hooks-*`,
   selfhost for `sh-*` and `port-backup-auth`, product for `roadmap-ux` and `projects-ux`, brand for `brand*` and the
@@ -23,21 +25,6 @@ on githost main, in that form or another. Checked against main `884a0e5a04` (202
 - **Left out:** tests, gate, perf, refactors, frames and screenshots, and gateway-era work whose capability is on main
   in its new form (search, blame and compare, sign-in providers, org v3 routes, budget enforcement, critters, the
   agents tree, and most of the design-system passes).
-
-## What the program record claimed
-
-The program record named these as landing or done when they weren't on main:
-
-- **The wiki:** "Passed rev-auth and rev-wire; landing" (projects/platform/STATUS.md). "Drawn and signed, being built
-  tonight" (projects/design/STATUS.md).
-- **Codespaces (#394):** "All passed by rev-auth. Landing order: …" (platform). The pages were "on machines' branch"
-  (design).
-- **Assigning an issue starts the agent (#137):** "Passed rev-auth; landing" (platform).
-- **"Stop" means the agent:** "Passed rev-auth; … then lands" (platform).
-- **The via (#112), "{person} via {program}":** "signed" (design).
-- **Stalled agents reach their lead (plat-watch):** "/1 and /2 in the queue" (platform).
-
-None of these is on main.
 
 ## Capabilities
 
@@ -83,22 +70,11 @@ None of these is on main.
 | 39 | **Front page words** | design/words-5; brand/ch2-overlap, brand/features-overlap; refs/archive/ended/brand-page/* (uncommitted) | Pass 7's headings ("Agents work as members of your team.", "Mod the git server.", …). A correction removing the claim that githost tells both agents of an overlap. A "githost was made this way" section. | Done another way. The front page was rewritten (`f1b9d5b7ec`, `fda2bceae0`), so these headings are for a page main no longer has. The correction is made: by reading main of 2026-12-18, nothing in the README, the features list or the front page's overlap picture says githost "tells both". The README says a push says which other branches are changing the same files, and the features list says you can find out before either merges. No section says how githost was made. | on main another way, by reading; looking at the front page whole is pending | brand / design |
 | 40 | **Smaller design ideas** | proposal/design-director/v5; design-signal, design-soft, design-sys explorations | A "What githost saw" evidence strip in the pull request header, M to focus Merge, and diffs the reader can tune. | The fonts, review keys and check provenance landed. Read again on main of 2026-12-18: the review form has keys for Comment, Approve, Request changes and Request a review, but there's no key for Merge, no evidence strip in the header and no setting for how a diff reads. | not on main, and nobody has them; whether to build them is design-chief's to say | design |
 
-## Worth landing, and why
+## What to land first, and why
 
-- **Wiki (1), on the strength of the wiki alone.** It's finished, reviewed and promised as landing. It is the one
-  capability GitHub has that githost lacks outright.
-- **Codespaces API, tunnels and devcontainer (2, 3), the machine page (4), and the secrets pages (5).** Main already
-  has their back ends, so landing these finishes work that's mostly paid for. Main's devcontainer apply has nothing
-  feeding it.
-- **Main's front page claims githost "tells both" agents of an overlap (39),** which main doesn't do. Land the code or
-  correct the words. (Decision events (17) had the same problem at the baseline; main's docs were corrected after it.)
-- **The rule spend component (15).** It's on main and shown nowhere: mount it or delete it.
-- **Backup integrity (32) and the outside watch (31).** Both came from real incidents. They're cheap and protect
-  everything else.
-- **Assigning starts the agent (8), stop/suspension (9), the via (10).** Each was reviewed and announced as landing.
-  9 needs one of its two forms chosen first.
-- **Runner fixes (35).** Each is a failure agents hit: a sleeping Remote Control session, the wrong size, stuck CI.
-- **Not landed, on purpose:** decisions (17), whose asks review requests carry, and act words (37), which issue comments
-  and the audit log carry.
-- **Not worth landing as they are:** the design explorations (40), the front-page drafts other than the correction
-  (39), and the gateway-era work, whose capability main has in its new form.
+- **Codespaces' API, tunnels and devcontainer reader (2, 3), and the secrets pages (5).** Main already has the other half
+  of each, so landing these finishes work that's mostly done.
+- **The outside watch starting its own next run (31).** GitHub starts its scheduled runs hours apart, so an outage could
+  go unseen for that long.
+- **Assigning an issue starts the agent (8), and saying when a person acted through a program (10).** People expect the
+  first, and can't tell who did what without the second.
