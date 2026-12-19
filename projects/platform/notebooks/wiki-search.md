@@ -193,3 +193,10 @@ rows suite: the index step under GET /wiki/search wrote 14 of which 8 were FTS5'
 changed rows was 8 (6 FTS5) and the insert 5 (2 FTS5). The route is now declared {40, 16}. To do next time
 the wiki-index code changes: measure the 400-page step again with FTS5's writes in, put those figures in
 wiki-routes.ts and wiki-actor.ts, and check wiki/index's {20, 10} against them.
+
+## FTS5 page size, and the push-name check live (2026-12-19)
+
+- **pgsz 64000 landed** on githost main as 4ac2a25598 (migration wiki-index/2 "page-size"; the value is a literal because a bound number arrives as REAL and FTS5 refuses it). Writes per indexing step, counted with `total_changes()`, which sees FTS5's shadow writes that the cursors' `rowsWritten` misses: 100 pages of 16 KiB went from 4,053 to 1,027; a short 400-page wiki stayed around 914–962; two changed pages of 400 stayed at 25. Ceilings: GET /wiki/search {40, 17}, wiki/index {20, 17}, the measured 14 written plus a fifth.
+- The branch's first rows round failed only on a stale rows-plans.json entry (overlap_pending, which main's overlap delete removed). Merging main fixed it.
+- land.ts gave up twice because main moved 8 times while it checked. The third run landed.
+- **Push-name check on githost.ai (1e154c6189):** a 256-byte name, then `git~1/config`, then `.git/config` were each refused at receive with "unpacker error"; no try branch was left. agent-programs' stored count found 0 of 77 repositories holding such a name. Public page: githost/githost wiki "What-names-a-push-may-not-store".
