@@ -256,20 +256,44 @@ the Container would have been stopped as idle in the middle of proving its copy.
   - Rests on, unchecked: that the limiter counts per location, so one Container sees all 50 a second.
 - **Still to do:** read back each repository as its upload ends, not all after; and the egress through a service binding.
 
-## The egress through a service binding (2026-12-19)
-- Every call from BackupEgress goes to the instance's public origin with fetch(), through the front door and back to
-  api. The backend skills reach another Worker by service binding and a typed client.
-- **The graph:** config/workers.ts is a DAG deployed leaves first, and api and repo bind engine. Engine → api closes a
-  cycle. Cloudflare's docs (Service bindings, Deployment): a Worker can't deploy bound to a Worker that doesn't exist yet.
-- **Decided (platform-head, architect, selfhost-lead):** engine → api is the one edge outside the DAG, named in
-  check:workers, which fails any other cycle. On a fresh instance api has to exist before engine deploys. Bind api's
-  default entrypoint, never one new in the same deploy. Where the binding is missing, the egress refuses plainly; there
-  is no fallback to the public fetch, and the public path goes. JobEgress and the agent egress join the same edge later.
-- **My plan for the fresh instance:** before engine deploys, put up a placeholder Worker under api's name, which api's
-  real deploy replaces. That's one small upload on first install, one build, and no second pass of engine.
-- **Probe, run by live-ops (no Cloudflare credential here):** a `probe-bk-a`/`probe-bk-b` pair. It checks whether a
-  binding to a missing Worker is still refused (if not, no placeholder), whether a cycle between existing Workers deploys,
-  and what a named entrypoint new in the same deploy does.
+## The egress through a service binding (2026-12-19; on main at a30bb0ba1d)
+- Every call from BackupEgress went to the instance's public origin with fetch(), through the front door and back to
+  api. The backend skills reach another Worker by service binding and a typed client, and the front door costs a TLS
+  round trip and the edge's own handling on each of a backup's ~11,000 calls.
+- **The graph:** config/workers.ts is a DAG deployed leaves first, and api and repo bind engine, so engine → api closes
+  a cycle. It is the one edge marked `against` the order; check:workers names it and fails any other cycle.
+- **Probe on Cloudflare (probe-bk-a/b, cf 1.1.0, wrangler 4.173.1, both deleted after):** a binding to a missing Worker
+  is refused ([10143]); a cycle between existing Workers deploys; a named entrypoint not yet exported deploys and falls
+  back to the default export; `workers delete --force` on either Worker of a cycle is refused ([10142]) until one side
+  is redeployed without its binding.
+- **What landed:** apps/engine/src/api-egress.ts calls api's default entrypoint through `ApiService`, with the
+  instance's origin as the URL api sees, the caller's own seal, and only the caller's methods under /api/. No fallback
+  to the public fetch. It asks api for `identity` encoding, so an answer keeps the length the Container's client holds
+  its body to (port-backup-auth.md, "The lost start"). The bucket half refuses writes for a Container that only reads.
+- **The deploy side (outside-watch's):** on a fresh instance engine goes up once without the edge, then api, then
+  engine again (scripts/selfhost/order.ts). On a live instance engine simply goes before api. Removal redeploys engine
+  without the edge before deleting, because of [10142]. A placeholder Worker under api's name would have needed a
+  package of its own, since cf can't upload a bare script.
+- **Not yet proven:** a fresh instance's first deploy and its removal across the cycle. restore-proof's #300 test
+  instance does both. The speed it buys is measured on the first githost.ai backup that runs with it, against the
+  ~230–240 ms a call measured through the public origin.
+
+## Projects in the backup (2026-12-19; on main at 8059d9808a, githost/githost#190)
+- A backup exports every Project with its fields, options, iterations, items, views, collaborators, workflows, charts,
+  auto-adds and auto-archive; a restore brings each back under its own number, after the repositories it holds, and
+  tells each restored repository which of its issues are items (and whether an auto-add takes from it).
+- An auto-add whose repository didn't come back is left out rather than pointed at another repository.
+- **Rows:** each export and restore route declares a ceiling worked out from the Project's limits (MAX_ITEMS 50,000 ×
+  MAX_FIELDS 50 values, MAX_STANDING_REPOS, PAGE_ROWS 5000), written as the sums in projects-routes.ts. A snapshot counts
+  and scans every table, so start, commit and drop scale with the Project up to those limits, not with history: the
+  Project's audit log isn't in the export. MECHANISMS.md's "≤ 50 R, ≤ 4 W per repository per run" doesn't hold for an
+  export of this shape; a per-page snapshot would be the work that makes it hold.
+- **Checked:** apps/repo's 150 test files locally on main's tip; projects-backup.test.ts round-trips a full Project and
+  fails if the auto-add registration is left out; backup suites on GitHub (444 s).
+- **Not yet:** a githost.ai backup holding Projects, checked. That closes #190.
+- **The backup holds no Tenant's migrations:** repository manifests carry RepoDomain's `_migrations` only, and
+  owner-tables.ts lists the Tenant's as internal. A question about which Tenant migrations ran can't be answered from a
+  backup.
 
 ## Open
 - **Closed (12-19):** the damaged selfhost-check pack of the 12-17 copy. The 12-19 03:17Z run's copy holds a sound one,
