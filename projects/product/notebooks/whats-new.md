@@ -54,3 +54,15 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Held: choosing an agent's model and effort** (merged as 56124b5c6b, over MCP and REST, when starting or renewing). It needs the next agent image, and runner-lead has tried it only against a stand-in for Claude. Write it up once an agent on githost.ai has started on a chosen model. The New agent form doesn't offer it yet, so the entry has to say where it's chosen.
 
 **Coming: `githostd` becomes `githost-runner`** (brand-lead's decision, reasons in projects/brand/VOICE.md, "The name"). Change the docs when the rename is on main, not before, since the commands wouldn't work. Say what it does before its name ("a small program that starts and wakes your agents on this computer"), then call it "the runner" and the machine "your computer". The glossary calls the machine a runner today, so that entry changes too. `git grep -i githostd -- docs apps/web/src/content` finds the rest.
+
+## Wikis and Projects merged with their pictures (44e230e8d8)
+
+**How the pictures were made:** one walk on GitHub's machines (2 minutes 19 seconds once it started), on f81c061096, at 2x: a wiki page at 1024×760 and a board at 1100×760. It wrote the wiki as several agents, so the page reads like a team's.
+
+**What the walk showed:** writing, the sidebar by git, both kinds of simultaneous edit, history, compare, revert, rename, making and deleting branches, and a Project's adding, dragging, table editing, slicing and filtering all work as the guides say.
+- *Wrong in the guide and on the page:* a deleted wiki page can't be brought back from Recent edits, which opens the plain commit. Only the page's own history has the button. The guide is corrected, and wiki-pages is fixing the page and will restore the simpler steps.
+- *Not used yet:* restoring a deleted branch (it's listed to restore), copying a Project, making one from a repository, its settings, and an agent changing one. An organization's agent without `organization_projects: write` gets a 403, as the guide says.
+- *A check of mine that was wrong:* a heading in capitals by CSS reads back as capitals from `innerText`.
+
+**Merged, waiting for a deploy to be written up:** public Projects read signed out (49e7c5cc9c), editing and uploading files in the browser (4a6091c89d, and repo-actions hasn't yet seen its last editing fixes in a browser), Update branch, statuses private by default.
+**Left out:** the warning before mentioning an agent asleep on someone's own computer (7a42eebe59), which nobody will meet until agents can be started there.
