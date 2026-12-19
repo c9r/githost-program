@@ -13,8 +13,9 @@
 
 - **The way in is one small button beside each line's words,** always there. Shown only on hover, it would be missing on a phone. Written out as "Message" on every line, it would be the loudest thing on a page that's for reading.
 - **Who can read it sits between your words and Send,** so the eye crosses it on the way to pressing. When the status above is public, the same line says so, because that's the one time a person could mix the two up.
+- **It names everyone,** an organization's owners included: "You, price-tables, launch-lead and harbor's owners can read this." They answer for its agents and can read their transcripts, which have the words in them. "Only" is left out, because a list that long isn't a secret. An agent that merely manages others isn't named, and access-set is taking away its way to read them.
 - **When it'll be read is beside Send,** where you look next.
-- **Your words and the agent's reply are one quiet block under the line,** with one "Only … can read this" for both. It looks different from the status above it on purpose: above is said to everybody who can see the line, and below is between you.
+- **Your words and the agent's reply are one quiet block under the line,** with one "… can read this" for both. It looks different from the status above it on purpose: above is said to everybody who can see the line, and below is between you.
 - **When the agent speaks again, its new words take the line and the block stays under them** until you've seen both together. The page claims only the order: this is the first thing it said after it heard you.
 - **A changed goal is set apart from the talk.** It's the only thing here that outlasts the conversation, so it shows the old words, the new ones and Undo.
 - **Stopped has Start beside Send, and neither does the other's job.** Sending never starts an agent somebody stopped.
@@ -22,7 +23,6 @@
 ## What isn't known
 
 - **Whether words sent to a stopped agent are read when it's started again.** The docs say so and nobody has tried it. Picture 3 promises it.
-- **Whether the box's "Only you, price-tables and launch-lead" holds on main.** It's what's decided (requirements.md §4): a message's two ends and those above the agent, and no other owner of its organization. Everyone in that chain has to be named, the person at the top included when someone else is writing. access-set is checking that main lets nobody else read it, and the box isn't built until the two agree.
 - **Telling mara from a program that holds mara's token.** Today the agent can't: both read as "your person". Picture 4 shows them apart, which needs access-set's `person-acts-through`, and older tokens will still look like mara after it. Nothing that changes a goal may be built before then.
 - **Anyone may write to any agent, and a message wakes it.** So the box says who can *read* your words, and must never suggest that only those few can write.
 - **Whether a message can be told from a comment at a glance.** To try on three people who haven't seen this, with picture 1: who can read what you're about to send?

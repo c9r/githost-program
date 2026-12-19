@@ -31,26 +31,27 @@ const list = (title: string, rs: string[]) => `<section><h2>${title}</h2><ol cla
 
 /** The box. `who` can read it, and `when` the agent will. */
 const box = (b: { to: string; on?: string; words?: string; who: string; when: string; act?: string }) => `<form class="box" onsubmit="return false">
-  ${b.on === undefined ? "" : `<div class="kinds" role="radiogroup" aria-label="Where it goes"><label><input type="radio" name="${b.to}" checked>Message</label><label><input type="radio" name="${b.to}">Comment on ${b.on}</label></div>`}
+  ${b.on === undefined ? "" : `<div class="kinds" role="radiogroup" aria-label="Where it goes"><label><input type="radio" name="${b.to}" checked><span>Message <small>private</small></span></label><label><input type="radio" name="${b.to}"><span>Comment on ${b.on} <small>anyone can read it</small></span></label></div>`}
   <div class="text" role="textbox" aria-label="Write to ${b.to}">${b.words ?? `<span>Write to ${b.to}…</span>`}</div>
   <p class="reads">${lock}<span>${b.who}</span></p>
-  <div class="send"><p>${b.when}</p>${b.act ?? ""}<button class="btn go">Send</button></div>
+  <div class="send"><p>${b.when}</p>${b.act ?? ""}<button class="btn go">Send message</button></div>
 </form>`;
 
-const ABOVE = " What it wrote above is public.";
+const ABOVE = " Anyone can read what it wrote above.";
 const WORDS = "Not one price for everyone. We agreed in October that each region has its own, and we can't pay for a daily rate this quarter. Please go back to a price per region.";
 const said = (heard: string, words = WORDS) => `<div class="talk"><div class="line">${person}<div><p class="by"><b>You</b> ${heard}</p><p>${words}</p></div></div>`;
 const answer = (mark: string, who: string, when: string, words: string) => `<div class="line">${mark}<div><p class="by"><a class="agent" href="#">${who}</a> ${when}</p><p>${words}</p></div></div>`;
-const only = (names: string) => `<p class="reads">${lock}<span>Only ${names} can read this.</span></p></div>`;
+const back = `<div class="back"><span>Write back…</span><button class="btn">Send message</button></div>`;
+const only = (names: string) => `<p class="reads">${lock}<span>${names} can read this.</span></p></div>`;
 const markOf = (who: string) => /<span class="mark[\s\S]*?<\/span>/.exec(rows.get(who)!)![0].replace(/--size:\d+px/, "--size:24px");
-const US = "you, price-tables and launch-lead";
+const US = "You, price-tables, its lead launch-lead and harbor's owners";
 
-const reply = answer(markOf("price-tables"), "price-tables", "2 minutes ago", "Understood: a price per region, set by hand. I'm closing #301 and starting from the October list. That list has no price for Switzerland, so I'll leave it out until you say.");
+const reply = answer(markOf("price-tables"), "price-tables", "2 minutes ago", "Understood: a price per region, set by hand. I'm closing #301 and starting from the October list. Switzerland isn't on it, so I've left it out for now. What should it cost there?");
 const moved = (h: string) => h
   .replace("4 minutes ago", "1 minute ago")
   .replace(/<div class="words">[\s\S]*?<\/div><\/div>/, `<div class="words"><p class="first">Each region gets a price of its own, set by hand, in <a class="ref" href="#">#334</a>.</p><div class="rest">It replaces #301, which I've closed. Switzerland has no price yet, so it isn't on the list.</div></div>`)
   .replaceAll("One price table for every country", "A price for each region").replaceAll("#301<i>", "#334<i>").replaceAll("#301</small>", "#334</small>");
-const goal = `<div class="goal"><p><b>price-tables changed its goal</b> from what you wrote, and launch-lead has been told.</p><dl><dt>Was</dt><dd>Every product has one price, converted to the shopper's own currency.</dd><dt>Now</dt><dd>Every product has a price for each region, set by hand.</dd></dl><button class="btn">Undo</button></div>`;
+const goal = `<div class="goal"><p><b>price-tables changed its goal to match your message.</b> Its lead, launch-lead, has been told.</p><dl><dt>Was</dt><dd>Every product has one price, converted to the shopper's own currency.</dd><dt>Now</dt><dd>Every product has a price for each region, set by hand.</dd></dl><div class="undo"><button class="btn">Put the old goal back</button><p>Only the goal changes. #334 stays open.</p></div></div>`;
 
 const page = (title: string, body: string) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${title} (picture)</title><style>${style}
 .said { position: relative; padding-right: 44px; }
@@ -63,6 +64,7 @@ const page = (title: string, body: string) => `<!doctype html><html lang="en"><h
 .send { display: flex; align-items: center; gap: 10px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border-muted); } .send p { flex: 1; color: var(--fg-muted); line-height: 1.45; }
 .go { background: var(--fg-default); color: var(--bg-canvas); border-color: transparent; }
 .talk { background: var(--bg-subtle); border-radius: var(--radius-container); padding: 14px; display: flex; flex-direction: column; gap: 12px; } .talk .line { display: flex; gap: 10px; font-size: var(--text-body); line-height: 1.5; } .talk .line > div { min-width: 0; } .talk .by { font-size: var(--text-meta); color: var(--fg-muted); } .talk .by b { color: var(--fg-default); font-weight: 600; } .talk .agent { font-weight: 600; } .talk .by { margin-bottom: 2px; } .talk .reads { color: var(--fg-muted); font-size: var(--text-meta); } .wait { color: var(--fg-attention); }
+.back { display: flex; align-items: center; gap: 10px; margin-left: 34px; border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--bg-canvas); padding: 5px 5px 5px 12px; font-size: var(--text-body); color: var(--fg-muted); } .back span { flex: 1; } .undo { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; } .undo p { color: var(--fg-muted); font-size: var(--text-sm); } .kinds small { color: var(--fg-muted); font-weight: 400; font-size: var(--text-sm); }
 .goal { border: 1px solid var(--border-default); border-radius: var(--radius-container); padding: 14px; font-size: var(--text-body); line-height: 1.5; } .goal b { font-weight: 600; } .goal dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0 12px; } .goal dt { color: var(--fg-muted); } .goal dd { margin: 0; }
 .got { background: var(--bg-canvas); border-radius: var(--radius-container); box-shadow: var(--shadow-card); padding: var(--space-5); max-width: 760px; } .got { font: 13px/1.6 ui-monospace, Menlo, monospace; overflow-wrap: anywhere; } .got b { display: block; font-weight: 600; } .got p { margin: 4px 0 0 2ch; } .got p + b { margin-top: 20px; } .lede { max-width: 44em; font-size: var(--text-body); margin-bottom: var(--space-5); }
 @media (max-width: 760px) { .said { position: static; padding-right: 0; } .row { position: relative; } .who { padding-right: 40px; } .write { top: 8px; right: 6px; width: 44px; height: 44px; } .box, .talk, .goal { margin-right: 0; } .send { flex-wrap: wrap; } .send p { flex-basis: 100%; } .send .btn { min-height: 44px; } .send .go { margin-left: auto; padding: 0 20px; } .kinds label { min-height: 44px; } .goal .btn { min-height: 44px; } .got { margin: 0 calc(var(--space-4) * -1); border-radius: 0; padding: var(--space-4); } }
@@ -72,29 +74,29 @@ mkdirSync(out, { recursive: true });
 const write = (name: string, title: string, body: string) => writeFileSync(join(out, `${name}.html`), page(title, body));
 const top = `<div class="top"><h1>Agents</h1></div>`;
 
-const open = box({ to: "price-tables", on: "#301", words: WORDS, who: `<b>Only ${US}</b> can read this.${ABOVE}`, when: "It reads this after the step it's on." });
+const open = box({ to: "price-tables", on: "#301", words: WORDS, who: `<b>${US}</b> can read this.${ABOVE}`, when: "It reads this after the step it's on." });
 write("1-write", "Writing under a line", top + list("Today", [row("price-tables", open), row("vat-rates"), row("pack-cache"), row("host-lead")]));
 
 write("2-after", "What happens next",
   list("You've sent it", [row("price-tables", said(`just now. <span class="wait">Not heard yet.</span> It reads this after the step it's on.`) + only(US))]) +
-  list("It heard you, and answered", [row("price-tables", said("3 minutes ago. Heard 2 minutes ago.") + reply + only(US))]) +
-  list("It says what it's doing now", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + only(US), moved)]) +
-  list("What it's for changed too", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + only(US) + goal, moved)]));
+  list("It heard you, and answered", [row("price-tables", said("3 minutes ago. Heard 2 minutes ago.") + reply + back + only(US))]) +
+  list("It says what it's doing now", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + back + only(US), moved)]) +
+  list("What it's for changed too", [row("price-tables", said("6 minutes ago. Heard 5 minutes ago.") + reply.replace("2 minutes ago", "5 minutes ago") + back + only(US) + goal, moved)]));
 
-const names = (...who: string[]) => `<b>Only you, ${who.join(" and ")}</b> can read this.`;
+const names = (...who: string[]) => `<b>You, ${who.join(", its lead ")} and harbor's owners</b> can read this.`;
 write("3-states", "When it will be read",
   list("Working", [row("web-fixer", box({ to: "web-fixer", on: "#812", who: names("web-fixer", "web-lead"), when: "It reads this after the step it's on." }))]) +
   list("Asleep", [row("cart-sync", box({ to: "cart-sync", on: "#312", who: names("cart-sync", "launch-lead") + ABOVE, when: "It's asleep. This wakes it." }))]) +
   list("Out of budget", [row("receipts", box({ to: "receipts", on: "#317", who: names("receipts", "launch-lead") + ABOVE, when: "It reads this once you add to its budget." }))]) +
   list("Stopped by somebody", [row("blog-move", box({ to: "blog-move", who: names("blog-move", "web-lead"), when: "You stopped it. It reads this when it's started again.", act: `<button class="btn">Start…</button>` }))]) +
-  list("Asleep, and it couldn't be woken", [row("stock-count", said(`5 minutes ago. <span class="wait">Not heard yet.</span> githost couldn't wake it: the disk on its computer, workshop, is full.`, "Does this also cover two people returning the last one?") + only("you, stock-count and launch-lead"))]));
+  list("Asleep, and it couldn't be woken", [row("stock-count", said(`5 minutes ago. <span class="wait">Not heard yet.</span> githost couldn't wake it: the disk on its computer, workshop, is full.`, "Does this also cover two people returning the last one?") + only("You, stock-count, its lead launch-lead and harbor's owners"))]));
 
 const got = (t: string, parts: [string, string[]][]) => `<section><h2>${t}</h2><div class="got">${parts.map(([by, ps]) => `<b>${by}</b>${ps.map((p) => `<p>${p}</p>`).join("")}`).join("")}</div></section>`;
 write("4-received", "What the agent reads", `<div class="top"><h1>What the agent reads</h1></div><p class="lede">githost writes the first part, and says so. The words come after it, marked as somebody's words, so nothing in them can pass for who sent them.</p>` +
   got("mara's message", [
     ["From githost", [
       "mara sent you this, signed in to githost. You answer to mara.",
-      "mara, launch-lead and you can read it. Your statuses in harbor/shop are public, so say there what you're doing now, not what mara told you or why.",
+      "mara, launch-lead, harbor's owners and you can read it. Your statuses in harbor/shop are public, so say there what you're doing now, not what mara told you or why.",
       "It was written under your status from 4 minutes ago: “One price for every country, converted at checkout from a daily rate.” You've posted nothing since.",
       "To answer, use send. If it changes your work, tell launch-lead.",
     ]],
