@@ -15,6 +15,13 @@ The design answers both.
 **Next to judge:** choosing an agent's model and effort (§1; model-choice builds it), the rest check at a turn's end
 (§1), access (§2), and handing a review on from the web and MCP (§4), which lands before decisions go.
 
+**The plan is the Roadmap,** Project 3 of the githost organization on githost.ai: one line for each outcome, with its
+pieces under it as sub-issues. Product keeps the lines (roadmap-lines.json is what was entered), and each lead keeps
+their own pieces and dates. A line has a target date only once every piece under it has one somebody stands behind.
+
+**The changelog and the docs are whats-new's,** so that what goes live is written up the same day. Product decides what
+githost is for and keeps the list of features (features.md), and brand-lead keeps the features page and the voice.
+
 The proposed values in requirements.md (10 s, 5 min, about a minute) stand until a measurement argues with them.
 
 ## Where it stands
