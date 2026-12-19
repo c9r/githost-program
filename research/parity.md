@@ -3,7 +3,7 @@
 *(parity-audit. This page says where things stand now and is rewritten as they change.)*
 
 **Where it stands (2026-12-18).** All seven areas have been exercised on githost main and their files are complete:
-record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 476 rows in all. Every gap
+record and Projects, repositories, collab, accounts, API and git, MCP, and branch-only work, 475 rows in all. Every gap
 has an owner below, tagged lost or new. What's gone or going, and why,
 is in `research/parity/removals.md`. Branches #34 and the first half of #11 have landed; none is re-checked by the audit yet. **Next:** as owners report landings,
 re-check each row on a running githost and record it under "Closed and re-checked"; an area is done when all its rows
@@ -33,7 +33,7 @@ This page holds the summary, who owns each gap, and each row's close.
 | People, orgs, agents | accounts.md | complete | 87 | 65 | 5 | 2 | 1 (new) | 7 | 6 not exercised, 1 n/a | no |
 | API and git | api-git.md | complete | 87 | 62 | 8 | 4 | 2 (new) | 8 | 1 (+1 not exercised) | no |
 | MCP | mcp.md | complete | 58 | 48 | 4 | 0 | 0 | 6 | 0 | no |
-| Branch-only work | branches.md | complete | 40 | | | | 37 | 3 | | no |
+| Branch-only work | branches.md | complete | 39 | | | | 37 | 3 | | no |
 
 ## Who has which rows
 
