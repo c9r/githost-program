@@ -125,8 +125,9 @@ Each worker writes its rows' outcomes in its notebook here.
     written outside the agent's folder, nothing of another agent's read. The tools come back for everyone, with no setting,
     when Claude Code no longer needs this. Live on githost.ai with 403172c620, and the notice asking people to rebuild
     githostd and check their files is on the changelog. No computer outside the program had joined.
-  - Next (own-runner): an agent says in its status which tool was refused and why; a mode someone chose being replaced shows
-    on the computer's page too.
+  - On main at de0e8d92f1 (own-runner): the computer's page shows what githostd says stands there (a mode it replaced, a
+    folder Claude Code doesn't trust, a sandbox that can't start), and an agent is asked to say in its status which tool
+    was refused and why. Used against a served githost in the walk on GitHub.
   - githost/githost#244 is closed: used end to end against a served githost in the same walk.
   - A link swapped between the guard's check and the read: 200 tries on each system, none gave another agent's file.
   - A repository that brings its own hooks, MCP server or skill, by clone or by pull: none of them ran, on either system.
@@ -166,7 +167,9 @@ Each worker writes its rows' outcomes in its notebook here.
     access-set hears when it's on main.
   - Two trials: the plugin for a person signed in as themselves (hooks-goal), and whether the plugin alone can start an
     agent and keep it apart from others (own-runner).
-  - Taking a computer off in the order that saves work first is runner-download's too. `brew uninstall` only deletes
+  - Taking a computer off in the order that saves work first is runner-download's too. Its server half is on main at
+    e5d0d78a65: a computer removes itself on its own credential, and the list of computers shows those removed in the
+    last 30 days and by whom. Used in tests only; the queue fix follows. `brew uninstall` only deletes
     files, so a command of ours has to stop the agents and save their work before it.
   - If githost can't be reached, that command stops and names the unsaved work; a second, explicit one takes the rest off
     and leaves those folders where they are.
