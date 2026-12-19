@@ -21,12 +21,12 @@ record. Where a number is estimated rather than measured, it says so.*
   spans carrying rows. Over an agent's and a repository's creation, the meter counted 59,060 rows read and 4,157
   written; workerd's spans say 59,078 and 4,172. Cloudflare dropped those spans on 12-15, so they disappear on the
   next workerd upgrade. That's why the counter lives in the app.
-- **The check every change gets: a list that only shrinks** (`proposal/row-meter/6`, landing after /2). Each Worker's
+- **The check every change gets: a list that only shrinks** (`proposal/row-meter/6`, next now that the ceilings are on main). Each Worker's
   unit tests hold its Durable Object routes and queued message types to its `test/rows-undeclared.json`, the ones
   that declare no `rows` yet. One that isn't listed and declares none fails; a listed one that now declares them, or
   is gone, fails until its line is deleted. It needs no serve and nothing to reach the route. On 12-17 the lists hold
   719 of 775 routes and 125 message types.
-- **The measured check: the `rows` suite** (`tests/system/rows.test.ts`; ceilings in `proposal/row-meter/2`). It runs
+- **The measured check: the `rows` suite** (`tests/system/rows.test.ts`; ceilings on main since fe2ea1bdd9, 12-18). It runs
   a round of what agents and their runners do (`rows-world.ts`), on a fresh repository and again after 24 pushes, 24
   issues and 24 comments. It runs on main with the nightly `--all`, and no landing waits for it; run it on a branch
   when rows are the risk. Two holds:
@@ -207,6 +207,24 @@ fresh repository, the most one use read and wrote, first uses included:
 - **Ceilings go stale downward.** Set on 12-17 against a floor of 640 rows, they'd have let a push cost five times what
   it does. Nothing says when a ceiling is far above its use; ROWS_CEILINGS=1 prints what the run would declare, so
   compare after any change that lowers a floor.
+
+## The ceilings landed (2026-12-18, late)
+
+On main at fe2ea1bdd9 (githost/githost#220), measured on main with floor-queue's queue change and overlap-2:
+- **The queue change took each request's floor to about 10 rows.** A push's receive is about 100 R / 50 W, where it
+  was 340 R / 65 W that afternoon and the 12-17 ceiling allowed 1,850. Three `grows` entries (packs/swap,
+  receive/commit, comments) stopped growing and were deleted.
+- **The walk:** plain git clone, push and a second clone, MCP read_file and REST issues, judged by holdCeilings:
+  within every ceiling. The costliest use, made to read ten times its rows, was caught ("read 1030 of 140").
+- **Project requests grow with a Project's fields:** each reads all of them with their options and iterations, and
+  the round adds one each pass. Bounded by MAX_FIELDS (50); recorded in rows.json.
+- **overlaps/* ceilings are hooks-overlap's,** from their 500-branch system test (check and sweep measured, measure and
+  pulls estimated from the code), about twice the mean.
+- **A ceiling is per object, not per action.** A held-back secret's use (58 R) is five objects' routes, each held to
+  its own; a whole-action limit would be a new kind of check.
+- **Load makes repo tests time out.** 19 of apps/repo's tests failed while the engine compiled beside them (timeouts,
+  "the seal has expired"), and all passed alone. Rerun quietly before blaming the change.
+- 83 of 856 routes declare rows.
 
 ## What an audited act writes, and who reads it (2026-12-18)
 
