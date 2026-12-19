@@ -8,14 +8,14 @@ The owner's ask, by way of lead: githost's TypeScript at the standard agent-prog
 
 ## The standard (lead, from the owner's side; "verbatim" corrected by lead)
 
-githost adopts the owner's standard configuration as its standard, with judgment where githost genuinely differs (its workspace layout, Workers types and the like), and learns freely from vizmode and agent-programs where they do something better. The aim is exceedingly high standards held by judgment, not a copy. The files: `.oxlintrc.json`, `.oxfmtrc.json` and the base tsconfig in agent-programs' repository root. Lead is getting a copy. Until it arrives, work from these settings:
+githost adopts the owner's standard configuration as its standard, with judgment where githost genuinely differs (its workspace layout, Workers types and the like), and learns freely from agent-programs where it does something better. The aim is exceedingly high standards held by judgment, not a copy. The files: `.oxlintrc.json`, `.oxfmtrc.json` and the base tsconfig in agent-programs' repository root. Lead is getting a copy. Until it arrives, work from these settings:
 - **oxlint:** `typeAware: true`, the typescript and oxc plugins, and strict type-aware rules (no-explicit-any, no-unsafe-*, strict-boolean-expressions, no-floating-promises, consistent-type-imports, …).
 - **oxfmt:** printWidth 80, double quotes, trailing commas everywhere, semicolons.
 - **tsconfig:**
   - the existing `strict`, `module nodenext`, `target esnext`, `verbatimModuleSyntax` and `erasableSyntaxOnly`;
   - plus `exactOptionalPropertyTypes`, `noImplicitOverride`, `noImplicitReturns`, `noUncheckedIndexedAccess` and `noUnusedLocals`.
 
-Beyond the toolchain, githost is held to the owner's project conventions generally, as agent-programs adopts them (lead, 2026-12-12). githost began as an eval meant to be thrown away, so its conventions were never pressed. When lead sends agent-programs' adopted files and its notebooks/design.md note "Following vizmode", what applies to githost gets folded in here.
+Beyond the toolchain, githost is held to the owner's project conventions generally, as agent-programs adopts them (lead, 2026-12-12). githost began as an eval meant to be thrown away, so its conventions were never pressed. When lead sends agent-programs' adopted files and its design note on those conventions, what applies to githost gets folded in here.
 
 Below is only how the code is brought up to that standard, and in what order. The pieces' "configs" are these files, not choices.
 
@@ -153,7 +153,7 @@ Casts: 15 untyped `any` (`: any`, `<any>`, `as any`, `any[]`), and 157 `as unkno
 
 Order: apps/web first (smallest, proves the base config), then the gateway, then the root. Each project lands on its own after plat-retire's reformat is on main, so the fixes don't conflict with it.
 
-The base config follows the owner's files as the standard, with judgment where githost genuinely differs (workspace layout, Workers types, generated files), and borrowing from vizmode and agent-programs where they do better (lead, 2026-12-12). Each deviation and its reason is listed here as piece 4 lands.
+The base config follows the owner's files as the standard, with judgment where githost genuinely differs (workspace layout, Workers types, generated files), and borrowing from agent-programs where it does better (lead, 2026-12-12). Each deviation and its reason is listed here as piece 4 lands.
 
 ### Piece 2: the reformat (plat-retire, 2026-12-12)
 
