@@ -420,3 +420,31 @@ parent able to name another repository's issue) land. Found: listing an issue fi
 file branch left out `order`), fixed on fix/206-file-sub-issues. Also found: closing an issue file with
 state_reason=not_planned closes it as completed (comment-author's). gh with GH_HOST=githost.ai takes the token as
 GH_ENTERPRISE_TOKEN; GH_TOKEN is for github.com only.
+
+## Blockers across repositories (githost/githost#187): design, 2026-12-19
+
+Built on #206's model, with what differs for dependencies.
+
+**Ends.** The blocked issue's repository keeps `issue_blocked_elsewhere(number, repo_id, by, open, added_at)`: what
+blocks it there, and whether that is open. The blocker's keeps `issue_blocking_elsewhere(number, repo_id, blocked,
+added_at)`. Ids and open/closed only, nothing else. No same-owner limit: GitHub's dependency pages name none (its
+sub-issue pages do). Triage on both repositories, either may remove it alone, and the other end is told.
+
+**Counts are kept, and differ from sub-issues.** "Blocked" is one fact for every reader (platform-head, kept by
+access-set), so `blocked_by_open`/`blocked_by_total` on the blocked issue count blockers elsewhere too, and the board,
+list and Project copy read it without asking anyone. That needs the blocker's state at the blocked end: when an issue
+with blocking ends elsewhere closes or reopens, its repository sends each one (≤ MAX_DEPENDENCIES, one queued call
+each) `open`/`closed`, and the blocked end moves its count. `blocking_open/total` on the blocker count its blocked
+issues elsewhere the same way, kept at write time. So, unlike sub-issues, a half left by a crash between the two writes
+counts until either end removes it: the API writes the blocker's end first and the blocked end second (the one whose
+count "Blocked" reads), and undoes the first if the second refuses, as for sub-issues.
+
+**Reads per reader**, as for sub-issues: lists read the other repository as the reader, keep what both ends agree on,
+and leave out what the reader can't open, silently; the count still says Blocked. At most 4 other repositories a page.
+
+**Loops.** A loop through other repositories can't be walked in a bounded number of calls. Refused: the direct one
+(the blocker's end knows whether its issue is blocked by the blocked one). Not refused: a longer loop through other
+repositories; each issue in it stays blocked until someone takes one link off, and nothing else breaks. Said in the docs.
+
+**Not in this piece:** timeline and webhook entries for a link across (access-set's per-reader timeline, public-only
+webhooks), GraphQL reads, MCP.
