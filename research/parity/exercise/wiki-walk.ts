@@ -5,7 +5,8 @@
 //
 // The demo's stand-in identity provider has only mara, so the commit that carries this file also adds wren
 // and teo to claimIdp's list in scripts/demo-team.ts. It makes its own repository and changes nothing else.
-// The same steps against a shared instance of the geo story: wiki-pages.ts.
+// Against a shared instance, wiki-shared.ts gives it the instance's own people (`w.people`) and the parts to
+// leave out (`w.skip`), for a commit that doesn't have them yet.
 import { execFileSync } from "node:child_process";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,8 +15,9 @@ import { pathToFileURL } from "node:url";
 
 export default async function walk(w: any): Promise<void> {
   const { base, check, seed, page: mara } = w;
-  const { signInByLink } = await import(pathToFileURL(join(process.cwd(), "tests/signin/claim.ts")).href);
-  const R = "mara/field-notes";
+  // Who is who: the owner, a second writer and a reader. On look.ts's demo they're made here.
+  const names = w.people?.names ?? { owner: "mara", writer: "wren", reader: "teo" };
+  const R = `${names.owner}/${w.people?.repo ?? "field-notes"}`;
   const W = `/${R}/wiki`;
 
   const rest = async (method: string, path: string, body?: unknown, token: string = seed.token): Promise<any> => {
@@ -39,17 +41,21 @@ export default async function walk(w: any): Promise<void> {
     p.on("pageerror", (e: Error) => check("no script error", false, e.message));
     return p;
   };
-  await rest("POST", "/api/v3/user/repos", { name: "field-notes", private: false, auto_init: true });
-  const joins = async (login: string, name: string, permission: string) => {
+  await rest("POST", "/api/v3/user/repos", { name: R.split("/")[1], private: false, auto_init: true });
+  const made = async (login: string, name: string): Promise<{ token: string; session: string }> => {
     await rest("POST", "/api/v3/admin/users", { login, name });
     const { url } = await rest("POST", "/api/admin/signin/links", { login }, seed.session);
-    const { token, session } = await signInByLink(base, url, login, login);
+    const { signInByLink } = await import(pathToFileURL(join(process.cwd(), "tests/signin/claim.ts")).href);
+    return signInByLink(base, url, login, login);
+  };
+  const joins = async (login: string, name: string, permission: string) => {
+    const { token, session } = await (w.people === undefined ? made(login, name) : w.people.signIn(login));
     const invitation = await rest("PUT", `/api/v3/repos/${R}/collaborators/${login}`, { permission });
     if (invitation?.id !== undefined) await rest("PATCH", `/api/v3/user/repository_invitations/${invitation.id}`, undefined, token);
     return visit(session);
   };
-  const wren = await joins("wren", "Wren", "push");
-  const teo = await joins("teo", "Teo", "pull");
+  const wren = await joins(names.writer, "Wren", "push");
+  const teo = await joins(names.reader, "Teo", "pull");
   const visitor = await visit();
 
   // ---- What they do
@@ -78,6 +84,7 @@ export default async function walk(w: any): Promise<void> {
   const sha = (href: string): string => href.split("/").pop() ?? "";
   /** One group of steps. If it stops, it says where, and the next still runs. */
   const part = async (name: string, run: () => Promise<void>) => {
+    if (w.skip?.includes(name)) return;
     try {
       await run();
     } catch (e) {
@@ -106,7 +113,8 @@ export default async function walk(w: any): Promise<void> {
     await mara.fill("#wk-body", "Second, with **bold**.\n");
     await press(mara, ".wk-tabs button[value=preview]");
     const bold = await mara.locator(".wk-preview strong").count();
-    await press(mara, ".wk-tabs button[value=write]");
+    // Write goes back to the source in place, with no page load.
+    await mara.locator(".wk-tabs button[value=write]").click();
     check("start: the preview renders, and the text is kept", bold === 1 && (await mara.inputValue("#wk-body")).includes("**bold**"));
     check("start: the second page saves", (await press(mara, SAVE)) === `${W}/Second-Page`);
   });
@@ -148,7 +156,7 @@ export default async function walk(w: any): Promise<void> {
     // Home was saved five times: started, wren's, mara's merged, wren's, mara's settled one.
     check("history: opens from the page and lists each save", at === `${W}/Home/_history` && all.length === 5, { at, all: all.map((e) => e.says) });
     const who = await text(mara, "article");
-    check("history: says who made each", who.includes("wren") && who.includes("mara"));
+    check("history: says who made each", who.includes(names.writer) && who.includes(names.owner));
     await w.shot("wiki-history");
 
     // Oldest first after the start, wren's "delta" save is the second.
@@ -193,8 +201,12 @@ export default async function walk(w: any): Promise<void> {
     check("going back: the editor has the old text", !(await mara.inputValue("#wk-body")).includes("agreed"));
     await press(mara, SAVE);
     check("going back: the page is the old one, as a new edit", !(await text(mara, BODY)).includes("agreed") && (await edits()).length === all.length + 1);
+  });
+
+  await part("lists", async () => {
     const recent = await go(mara, `${W}/_history`);
-    check("recent edits: lists both pages' edits", recent.status === 200 && (await mara.locator("a.wk-msg").count()) >= 8, (await text(mara, "article")).slice(0, 300));
+    const listed = (await mara.locator("a.wk-msg").allInnerTexts()).join(" | ");
+    check("recent edits: lists both pages' edits", recent.status === 200 && listed.includes("Home") && listed.includes("Second Page"), listed);
     const pages = await go(mara, `${W}/_pages`);
     const names = await mara.locator("article a.wk-msg").allInnerTexts();
     check("all pages: lists both", pages.status === 200 && names.length === 2, names);
@@ -317,7 +329,7 @@ export default async function walk(w: any): Promise<void> {
     // Pushed with git, as a wiki brought from elsewhere would have them.
     const dir = mkdtempSync(join(tmpdir(), "wiki-"));
     const url = new URL(`/${R}.wiki.git`, base);
-    url.username = "mara";
+    url.username = names.owner;
     url.password = seed.token;
     const git = (...args: string[]) => {
       try {

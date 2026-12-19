@@ -9,6 +9,8 @@ export const V = `/api/v3/repos/${R}`;
 
 /** A REST call that has to work for the steps after it: anything else stops the script. */
 export async function must(method: string, path: string, body?: unknown): Promise<any> {
+  // Bursts of changes on one token are refused for a while, so they are spaced out.
+  if (method !== "GET") await new Promise((r) => setTimeout(r, Number(process.env.PACE ?? 1500)));
   const r = await api(method, path, body);
   if (r.status >= 300) throw new Error(`${method} ${path}: ${r.status} ${JSON.stringify(r.json).slice(0, 300)}`);
   return r.json;

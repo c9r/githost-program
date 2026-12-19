@@ -25,6 +25,12 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `file-card-menu.ts`, `file-card-keyboard.ts` | a card moved by its menu, and by the keyboard (← puts it back, → moves it on) | R13 |
 | `file-issue-and-project.ts` | an issue filed, a project started; then, on Project 1, an item moved to the top | R16, R17, P22 |
 | `record-api-and-mcp.ts` | the record through REST and MCP | R20, R21 |
+| `wiki-mcp.ts` | a wiki over MCP, as writers, a reader and an outsider | mcp.md, branches.md row 1 |
+| `issues-mcp.ts` | promote, possible duplicates, locks, and a caller who can't read files | mcp.md, collab.md |
+| `agents-mcp.ts` | suspending and retiring agents, and who hears of their work | mcp.md |
+| `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
+| `connector-mcp.ts` | a connected app's project view and Mark seen, with no session | mcp.md |
+| `watch-lists.ts` | lists of watches and mutes after access ends and a rename | mcp.md, collab.md |
 | `project-new.ts` | a Project made from orbit's Projects tab; it has to be geo's first | P3 |
 | `project-model.ts` | its fields, items, values, views and settings through GraphQL | P6–P8, P17, P19–P21, P24 |
 | `project-link.ts` | the Project linked to atlas; a person's own Project | P2, P4, P28 |
@@ -41,4 +47,6 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 `file-issue-and-project.ts` ends on Project 1, so its last two steps need `project-new.ts` and
 `project-model.ts` run first. `runner.ts` plays the seeded runner's side of the protocol, as the seed
 does: in the session scripts githost's side is real and the runner's answers are scripted. `lib.ts` and
-`mcp.ts` are shared.
+`mcp.ts` are shared. The scripts from `wiki-mcp.ts` to `watch-lists.ts` share `agent-kit.ts` instead: each caller's token is in
+`$TMPDIR/use/<name>.txt`. Put ines's there with githost's `scripts/demo-signin.ts`, and rhea's for
+wiki-mcp.ts and watch-lists.ts. `NAME` gives a run names of its own.
