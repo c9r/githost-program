@@ -216,7 +216,29 @@ Three branches, each on top of the one before, in the order they land. None has 
   don't pay for exact). A row that stopped spending is written once a day for at most nine days, then leaves the index.
   listing-spend-row/2 carries each day's rows into the windows and drops agent_spend.
 - **away.ts with no command breaks:** its change plan lists nearly every file and is cut at 64 KB. Told platform-head;
-  targeted `--` commands still work.
+  targeted `--` commands still work. (gate-green fixed it since.)
+- **Spend as one row is on main (68ba488b14), and agent_spend is kept (cd17430fcb).** The carry no longer drops the old
+  table, so a rollback still finds it. A shaped test (300 agents, 12 days, one in ten idle, team rows, a retired agent)
+  carries every total the same. Home's spend route is a person's (an agent gets 403), so nobody took the live
+  before/after. The shaped test stands in, with platform-head's agreement. The drop of agent_spend waits a few days after
+  the deploy.
+- **`may` on auth's GET /page (5886e209ff), agent-page's request 1:** `{goal, start, wake, stop, fund, give, revoke}`.
+  Each is judged by that act's own check against the caller, and a 403 or 404 reads as false. /page declares 16
+  subrequests, from 15.
+- **The newest status a reader may read, for anyone (feat/said-newest), agent-page's request 2.**
+  - **Who reads:** the agent's stream is for those who answer for it, so a stranger saw nothing on its page. The home
+    Tenant judges the caller from its own seal, under a front's claim with the purpose `newest-status`, which only
+    fronts hold. A reader gets the newest; anyone else gets only ids.
+  - **Which repositories:** the home looks through the agent's 10 newest statuses and names up to 4 repositories, each
+    with the newest status that named it. The front asks each repository for that one status, as the caller.
+  - **Why the exact status:** a repository's own newest for the agent would let an older status stand in for a newer one
+    it hides, such as one naming a private repository, and access-set's test of that case wants null.
+  - **How it answers:** the newest wins, and removed is null. `SaidClient.newest` is the typed client, so the page counts
+    1 + 4 calls. It replaces the stream read for an outsider: 16 + 5 − 1 = 20 against web's 21. REST is
+    GET /api/v3/users/:agent/statuses/newest, `private, no-store`.
+  - **Known gaps** (access-set agreed): a status in a 5th repository, or older than the 10, isn't found. A repository
+    whose newest naming status was removed shows nothing, even if an older one there is visible.
+  - access-set was second reader on who may read what.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
