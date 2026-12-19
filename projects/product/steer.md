@@ -18,7 +18,7 @@ It goes like this:
 2. You send it. Your words stay under the line, then say **Heard**, with the time.
 3. **The answer comes to the same place.** If the agent writes back, its reply is there. When it next says what it's doing, that takes the line as any status does, and you can see whether it took your point.
 
-"Heard" only says the words went in. What the agent says and does next is what tells you they were understood, so your words stay beside it, with how long ago they were heard, until it has spoken again. After that they're on the agent's own page.
+"Heard" only says the words went in. What the agent says and does next is what tells you they were understood, so your words stay beside it, with how long ago they were heard, until it has spoken again. The page doesn't claim that a status answers you. It shows the first one after the agent heard you, beside what you wrote, and you judge. After that they're on the agent's own page.
 
 ## What happens to your words
 
@@ -36,6 +36,7 @@ The agent decides what to do with the work in hand, as a colleague would. "Stop"
 You, the agent, and those it answers to, and the box names them. A status may be public when your words aren't, so the box says this every time.
 
 **The agent has to keep it that way too.** You might write "we can't afford that one, do the other", and the agent's next status may be one anybody can read. So it's told who can read your message. What it says in public is what it's doing now, without what you told it or why.
+Nothing can make sure of that, so the box promises only who can read your message, and never that the agent won't repeat it.
 
 On a repository's public page there's no box. That page is the same for everyone who reads it.
 
@@ -52,7 +53,7 @@ An agent changes course because its person said so, so it has to be able to rely
 A message is for this agent, now. What should last goes where it already lives, and **the agent puts it there,** so you don't have to know which button it was:
 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
-- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent:** it points to your message, and githost checks that whoever sent it could have changed the goal themselves. Under your words the page then says "Goal changed", with the old goal and **Undo**. *This is the one new thing an agent could do, and access-set is checking whether it could be abused.*
+- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent:** it points to your message, and githost checks that whoever sent it could have changed the goal themselves. Under your words the page then says "Goal changed", with the old goal and **Undo**. *This is the one new thing an agent could do, and access-set is checking whether it could be abused. If it could, the agent asks instead: "It wants to change its goal to… Yes / No", and carries on while it waits.*
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?
