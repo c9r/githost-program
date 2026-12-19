@@ -1283,13 +1283,13 @@ runner's RunnerQueueDomain for self-hosted machines; homes in R2.
 |---|---|---|
 | Start (any way of reaching it) | ≤ 20 | ≤ 10 |
 | Placement at start (setting, runner online and capacity, overflow) | ≤ 10 | 0 beyond the start |
-| A transition (Available, ShuttingDown, Shutdown, Failed) | ≤ 5 | ≤ 4 |
+| A transition (Available, ShuttingDown, Shutdown, Failed); the agent's listing hears it through its event, which replaces the old listing write | ≤ 5 + its event (§6). Measured 4 + 10 with no delivery pending (codespaces). The same state again: 1 | ≤ 2 + its event (§6). Measured 1 + 5. The same state again: 0 |
 | A connected computer with nothing running, per hour | 0 | 0 |
 | A start whose computer turns out to be gone: each further pick (≤ 2) | ≤ 10 | ≤ 4 |
 | A page of someone's computers (≤ 10, one call each) | ≤ 60 | 0 |
 | A running machine, per hour, nothing changing | ≤ 20 | ≤ 12 (the 5-minute alarm, self-hosted only; 0 for githost's own containers) |
 | Hand a job to a self-hosted runner | ≤ 10 | ≤ 4 |
-| Codespace list or page | ≤ 30 | 0 |
+| Codespace list or page | ≤ 30. Measured 11 for a page of 10, one range on the owner's listing, the same at 100 agents and 2,000 | 0 |
 
 **Replaces:** githostd's 120 s idle sweep and the exemption for one client; the job take poll writing `asked_at` every
 25 s per machine; the session report every 60 s with its `folders` deleted and re-inserted whole; ContainerDomain's
