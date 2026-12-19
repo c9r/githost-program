@@ -109,6 +109,8 @@ four decision tools. The new ones are listed at the end.
 ## A person's connector, and its views
 
 These were seen only by a person's own connection (OAuth, as from a Claude chat), and the views only by a client that draws them. A connector token was made through githost's own OAuth flow, as ines in the browser: the "Connect Parity audit chat?" page, Connect, then the code exchanged with PKCE. The client's metadata document was served on loopback through the instance's test-receiver switch (`GITHOST_TEST_RECEIVERS=1`), because a real client's document is on the public web, which the local instance can't reach. In production the client would be a real one such as Claude. The connector sees 15 tools, 18 when its client advertises the MCP Apps extension. Its two views are `ui://githost/open` and `ui://githost/project`. They were drawn in a browser inside a stand-in host that speaks the MCP Apps messages (ui/initialize, then the tool result).
+
+**Ending a connection**, used at `28788570e8` with connector-mcp.ts: ines ended it in Settings › Connections (End…, then Yes, end it), the page said "The connection is ended", the app's token was refused (401) on its next MCP call, and the connection left the list. The app itself can't let go of its token: githost advertises no revocation endpoint, so OAuth's revocation (RFC 7009) at `/oauth/revoke` answers 404 and the token keeps working, and GitHub's `DELETE /applications/{client_id}/token` isn't there either. Whether an app should be able to is asked of the connections' owner; their answer goes here.
 by a client that draws them. 
 | Capability | Old path | Status | Evidence | What's missing | Owner |
 |---|---|---|---|---|---|
