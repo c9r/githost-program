@@ -50,3 +50,5 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Projects guide, held with its pictures:** copying a Project, which project-tools used signed in, and closing setting Done. The other three workflows wait for parity-record's try. Insights, auto-add, auto-archive and Manage access aren't on main.
 
 **Pictures:** a restart ended the walk while it was 16th in GitHub's line, and the place was lost. It was asked for again on f81c061096, so the pictures have wiki search in them.
+
+**Held: choosing an agent's model and effort** (merged as 56124b5c6b, over MCP and REST, when starting or renewing). It needs the next agent image, and runner-lead has tried it only against a stand-in for Claude. Write it up once an agent on githost.ai has started on a chosen model. The New agent form doesn't offer it yet, so the entry has to say where it's chosen.
