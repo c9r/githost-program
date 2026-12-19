@@ -41,6 +41,10 @@ serve:system); runner uses it rather than building another.
 
 ## Where each row stands
 
+On githost.ai's Roadmap each piece is a sub-issue in githost/githost: #223 to #243, under #163 (the cloud limit), #164 (your own
+computer and the cloud), #165 (there when you need it), #166 (model and effort) and #167 (your own transcripts). When one
+lands, close its issue with what was used, and send lead its row for Project 3, which runner-lead has no tool to write.
+
 Each worker writes its rows' outcomes in its notebook here.
 
 - **Landed:** the demo's seeded runners report `budgets: true` (githost main 7232af8f62). Budgeted and agent-made
@@ -108,9 +112,10 @@ Each worker writes its rows' outcomes in its notebook here.
   online. The page must read the socket before the report can go.
 - **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
   629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
-  fake harness; a kill mid-restore lost nothing. It goes back for changes first: by reading, a stop or retire that wakes
-  the container finds no clones yet and calls their unpushed work kept, and an agent whose own folder is a repository has
-  all of it moved aside. #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
+  fake harness; a kill mid-restore lost nothing. Reviewed, with one fix to make: a retire cut off by its container
+  stopping answers that it failed, githost takes that as final, and the saved folder with its unpushed work is deleted
+  after 30 days. It should leave the job unanswered, so the next container is given it. It lands after owed-answers.
+  #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
   waits to land. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form: written, not yet
