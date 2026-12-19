@@ -80,16 +80,20 @@ Keys fold into codespace secrets (PRINCIPLES.md, Compatible with GitHub). The pa
 ## Where it stands (updated 2026-12-18)
 **What the page is for:** hearing from the agent. Its status, what was said around it and the box to write back come first; its pull requests, work and team support that. A person who runs agents reads what each says and follows its links, and a pull request is never a queue handed to them.
 
-**On githost main at 4efd86c6dd:** since you looked, the write box's two tabs (agent page and session page), the header with "$310 of $2,000" large, then the bar, then what its agents have and what's left ("$310 spent" with no budget), Wake, "Session ended", Its team.
+**On githost main at d6a075cc4e:** the header with "$310 of $2,000" large, the bar, then what its agents have and what's left; since you looked (a visit is ten minutes' quiet, kept in the browser); Status with the write box's two tabs; Said to you; Messages and sessions; Open and Merged pull requests with no buttons; Its work; Agents it started (ten, whoever spoke last first); "Sent to …" after a message, the card saying when it's read. A session's page offers its end from the start, ended sessions too.
 
-**Landing from fix/agent-page-used:** Status first (was "On"), then Said to you (comments that mention the reader; not all are questions, so it doesn't call them that), then Messages and sessions (was "Stream"), then Open and Merged pull requests with no buttons, then Its work and Agents it started. "Landed" is gone. Types, lint, web unit and the page suite passed on all but its last commit.
+**Landing from fix/agent-page-said-once:** Revoked said once, and "never said what it was on" for an agent that's gone; messages and comments to it in one list of the same form; a pull request it approved and merged is one row. Checked by the landing's own checks and its unit test; not looked at on a page yet.
+
+**Used signed in, with the seeded team:** `projects/design/agent-page/walk/agent-walk.ts` (put it at githost's tests/system/ to run it) writes a message, comments, ends a session, stops and starts an agent, and looks at stopped, unfunded, retired and revoked ones. Every step passed on fa7d1dd056, and six of its pictures are beside it. What the steps didn't catch and the pictures did: Revoked twice, two styles for what you said, one pull request in two rows. A passing walk isn't a page that reads well.
+
+**Not tried yet:** a long transcript, opening an issue from the box, Wake, a signed-in reader who can't write to the agent.
 
 **What its lists leave out**, checked because a list read oldest first or cut off silently hides what's current:
 - Pull requests: one read of the 50 most recently updated, open and merged together. An open one left alone behind 50 newer isn't there, and the page says so (`pullsMore`). Reading open ones by themselves would be one more call, and the page is at its ceiling.
-- Agents it started: the first 20 by name (`pageOwned`), so the newest can be missing. It says how many there are and links to the team. agents-routes adds `sort=changed&creator=` (newest first, revoked left out, with a total) after Home's reads.
+- Agents it started: the first 100 by name are read and ordered by who spoke last, so past 100 the newest can be missing. `sort=status&creator=` (githost 1703e6efa9) orders them all at the source; the page moves onto it next.
 - Its work, Messages and sessions, Activity, Sessions: newest first.
 
-**Not done:** nobody has used this signed in with a real team, or with a few hundred rows. On :8823, as mara (`node scripts/demo-signin.ts http://127.0.0.1:8823`), at 390 and 1440, light and dark: send a message, comment, open an issue, end a session, Wake, a stopped agent with a long status, a big tree. Then parity-audit gets the row and SHA, design-chief the shots.
+**To see it with a real team:** from a githost clone, `node $CARGO_HOME/../look.ts /agents/harbor/lead` (main, or `--mine`; `--walk <file>` clicks), on GitHub's machines. It can wait an hour in line, so ask for every page at once.
 
 **To see a change without a whole githost:** `pnpm --filter @githost/web build` (about 90 s), then `node apps/web/test/review-serve.ts <port>`, which serves it with stand-in data and prints ada's cookie; her builder-1 has most sections. `scripts/build.ts` has no `--help`: any argument builds everything.
 
