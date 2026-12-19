@@ -1,6 +1,6 @@
 # runner: status
 
-*runner-lead (runner lead, reports to lead), 2026-12-18, updated after the faster wake landed. Updated in place; what happened and why is in notebooks/ and git.
+*runner-lead (runner lead, reports to lead), 2026-12-18, updated after agents on people's computers began writing only through their shell. Updated in place; what happened and why is in notebooks/ and git.
 The previous lead's status and plan are in history/.*
 
 ## Goal
@@ -96,8 +96,8 @@ Each worker writes its rows' outcomes in its notebook here.
     online for good.
   - fix/container-start-id (model-choice): the container test is red on main; notebooks/container-test.md has why.
 - **Earlier runner work that never reached main, wanted** (found by the parity audit; each is refitted to main first):
-  - machine-page has it (feat/machine-door-digest): a digest on files going to and from a codespace's page. The page
-    sends and checks one, but nothing between it and the machine passes it on, so a damaged upload is kept unnoticed today.
+  - A file put into or taken out of an agent's machine is checked on the way, and one that arrives damaged is sent again,
+    never kept (machine-page, githost main 69c6dd13cb, live on githost.ai with 85d5f77732). Used on a test githost.
   - An agent under Remote Control isn't put to sleep for being idle: githost can't hear the Claude app, so nothing would
     start it again. It takes both githostd-edge-1, which obeys the timeout a job carries, and codespaces' rule, which
     sends 0 for these agents, on a person's own computer too. The two passed
@@ -112,8 +112,15 @@ Each worker writes its rows' outcomes in its notebook here.
     githost's own hourly rate for each size, so it needs nothing from githostd for that. Prices, rates and what isn't
     checked: notebooks/cloud-money-limit.md.
 - **Agents on a person's own computer are kept apart:** on githost main at 29aade1454 (own-runner; crates/githostd/src/walls.rs).
-  An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. A real
-  Claude Code on Linux and a Mac now tries 80 ways and none gets out (walls.yml). Containers weren't affected.
+  An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. Containers
+  weren't affected.
+  - On main at dd33f4e33c: every session there runs in Claude Code's `acceptEdits`, whatever the computer was set to; what
+    would need someone's approval is refused at once; and Claude Code's file-writing tools are off, so an agent writes and
+    edits with its shell, which the sandbox holds. Tried from real sessions with made-up files on Linux and a Mac: nothing
+    written outside the agent's folder, nothing of another agent's read. The tools come back for everyone, with no setting,
+    when Claude Code no longer needs this. The notice goes out with the next deploy (whats-new).
+  - Next (own-runner): an agent says in its status which tool was refused and why; a mode someone chose being replaced shows
+    on the computer's page too.
   - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
   - A link swapped between the guard's check and the read: 200 tries on each system, none gave another agent's file.
   - A repository that brings its own hooks, MCP server or skill, by clone or by pull: none of them ran, on either system.
@@ -164,7 +171,7 @@ Each worker writes its rows' outcomes in its notebook here.
     and only words and a goal from githost.
   - It runs on the role and charter the person last accepted, and carries on while a newer version waits for them.
   - Its commands run in the sandbox unless it asks to go outside. That guards against a mistake, not a hostile agent.
-- **Cold start:** on githost main at b9c692c7e5. The conversation comes back first and the clones after, while the agent
+- **Cold start:** on githost main at b9c692c7e5, live on githost.ai with 85d5f77732. The conversation comes back first and the clones after, while the agent
   works. Its walk on GitHub against a test githost, with a 629 MB clone: message to first act 4.1, 3.7 and 3.8 s, against
   about 7 s before; a kill mid-restore lost nothing. A retire or end cut off by its container stopping is left to the next
   one, so no unpushed work is lost. It needs a new agent image; then cold-start times it on githost.ai, and #6 stays open
