@@ -56,7 +56,7 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Who has it |
 |---|---|
-| **Wiki:** on main, and every piece used. Recent edits doesn't offer to undo an edit or bring a page back; a page could be named `.md` (fixed on main `143f982ea1`, not used yet); results of a search show raw Markdown; a name over 255 bytes breaks cloning; an unchanged save makes a commit | wiki-pages, wiki-platform |
+| **Wiki:** on main, and every piece used. Bringing a page back from Recent edits, refusing the title `.md`, and plain words in search results are fixed on main (`df49797ccc`) and not used by the audit yet. Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit | wiki-platform |
 | **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | project-tools, after charts, auto-add and who has access |
 | **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
