@@ -280,6 +280,55 @@ Next after 2b, agreed with architect: the delta as its own R2 object, in the ful
 `pack_roots_delta`, so the engine merges two streams and holds neither. The bound can then stay at an eighth of the roots
 at every size.
 
+### The list is checked before every rewrite's swap (2026-12-18)
+
+**Why.** Main read every root for each job, so a missed root couldn't outlive one job. A kept list stays wrong until
+something reads the tables again. A root missing from it means its commits are left out of the next rewrite, and the old
+pack is deleted from R2 15 minutes after the swap. Getting them back then takes a scheduled backup or somebody's clone:
+Cloudflare's point-in-time recovery doesn't cover R2, and the 90 days a kept tip gets don't help, as it's a root itself.
+
+**What was considered.** Holding the old pack until a check once an hour (mine): it needs the pack put back, delays a
+removal, and misses a root that comes back in between. Checking before the swap (architect's) has none of those faults:
+nothing folds while a rewrite runs, so the list checked is the one the rewrite used, and the old pack never leaves the list.
+
+**What it does** (`wrongRoots`, `PacksSql.compareRootsPage`): walks the list and every root query side by side in id order,
+2,048 live roots a page, outside the transaction, leaving out what the log explains. Both directions, and which side
+(visible or kept) each is on. Wrong: the swap is refused, an error is logged, the list is made again, and the same rewrite is
+collected again 10 minutes on. Not checked is refused as well.
+
+**Two faults architect found by reading, both mine to have missed:**
+- **Main had gained a root the log didn't see** (a fork pull request's stored head). My trigger test read only each query's
+  FROM; it reads JOINs now. Two changes, each right alone, would have lost commits together.
+- **A deploy that changes a root query** left out the rows already there. The list keeps the queries' text and is made again
+  when it differs.
+
+**Cost,** measured in workerd:
+
+| Roots | Rows read | Whole check | Longest wait for another request |
+|---|---|---|---|
+| 20,000 | 55,000 to 60,000 | 40 to 45 ms | 6 ms |
+| 200,000 | 552,000 to 602,000 | 670 to 716 ms | 15 ms |
+
+About 2.8 to 3 rows a root. That needs `+head_repo_id` in visibleQueries: without it SQLite was expected to read every pull
+again for each page (architect's finding, on a cut-down table).
+
+| The simulated hour (148 pushes, about 5,300 roots) | 2a | 2b | 2b with the check |
+|---|---|---|---|
+| Rows read an hour | 2,364,552 | 70,267 | 306,846 |
+| Rows written an hour | 3,749 | 4,417 | 4,423 |
+| Read per rewrite swapped | 53,441 | 1,653 | 12,416 |
+
+**So the cost per swap isn't independent of history:** it's a few rows for each root. On githost.ai, githost/githost completes
+2 to 13 rewrites in an active hour, 38 in its busiest and 82 in a day (live-ops, from a day's logs, perhaps an undercount).
+At about 10,000 roots that's an estimated 30,000 rows a swap: 0.4 million in a full hour, 1.1 million in the busiest.
+
+**Next, to bound it** (architect's, design §5): a missing root can only lose something if it's itself among the objects the
+walk found unreachable. So ask the root queries about those ids, and compare the whole list once a day. Measure two things
+before building it: how many such ids githost/githost has, and what a lookup that finds nothing costs. Skipping the check for
+rewrites that drop nothing unreachable was considered and dropped: a root on the wrong side does harm too.
+
+**Not closed:** a repository whose branches move without any new pack runs no pack job, so its log still grows.
+
 ## Four branches from the old gateway (2026-12-18, judged by reading)
 
 | Branch | Verdict | Why |
@@ -304,10 +353,22 @@ commit-cold, walked (2026-12-18). Three faults the tests and the review had miss
 - **Half-highlighted pages kept for a day.** The branch stops waiting for highlighting after a second, and the Repo DO keeps a
   code answer for a day. The engine now says `hlLate`, and the code cache doesn't keep that answer.
 - **A 500 on the first read by id, on main too.** A pack's index fetched from R2 was handed out under its `.part` name, gone by
-  then, so readable.rs couldn't open it. Reloading worked. Fixed on its own branch, fix/cold-read-by-id.
+  then, so readable.rs couldn't open it. Reloading worked. Landed on main as 08dd767441. Walked with and without it, and
+  used on githost.ai once live: 18 pages of five public repositories, signed out, after half an hour's quiet, all 200 the
+  first time. Nobody signed in has tried it, and which engines had really slept can't be seen from outside.
 
-Main's side of the walk, an engine with nothing cached, on githost's own history: first views of 2.1 to 7.1 s, then under a
-second.
+commit-cold against main, an engine with nothing cached, on githost's own history (one GitHub machine, R2 on its own disk, so
+the gain on Cloudflare is still to be seen):
+
+| Commit | Main: first, second, third view | Branch |
+|---|---|---|
+| 22 files | 6.9, 0.4, 0.4 s | 2.3, 0.9, 0.4 s |
+| 45 files | 4.9, 0.4, 0.4 s | 1.8, 1.4, 0.4 s |
+| 1 file | 1.9, 0.2, 0.2 s | 0.3, 0.1, 0.2 s |
+
+The text is the same, and every line main colors has the same colors on the branch. The branch colors more in the end: one
+answer highlights at most 512 KB, main keeps that answer for a day, and the branch keeps only the one that finished. The price
+is plain code on the first view, and a second view slower than main's.
 
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
