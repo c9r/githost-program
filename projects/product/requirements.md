@@ -217,6 +217,28 @@ measurement; the others are decided where cited.
   per agent. No agent below takes another act once the stop is made: refusing at each one's next request meets this
   (architect's design, agreed). The agent stopped shows Stopped at once on the page it was stopped from; the agents
   below may follow within seconds.
+- **Deleting an organization** (decided 2026-12-19; GitHub's `DELETE /orgs/{org}` and "Delete this organization" are
+  the starting point). It's one act with two halves: **everything stops at once, and nothing is gone for good until 90
+  days later.** Mistakes and copied tokens happen, and agents keep working while nobody is watching, so what an hour
+  of agents made shouldn't vanish in one press.
+  - **Who:** an owner of the organization, signed in themselves, never through a token, a connector or an agent. The page
+    says first, with numbers and names, what goes: its repositories, its agents and how many are working right now, its
+    Projects, the computers that run its agents, and the money that goes back and to whom. Then they type its name.
+    Every other owner and every member is told at once, with how to stop it within the 90 days.
+  - **At once:** its agents stop, their sessions end, and their tokens and connections stop working. Its repositories,
+    pages and Projects answer as deleted. Its computers are told to take no more of its work, and their pages say so.
+    githost can't delete anything on someone's computer, and the page says that too. Its saved Anthropic keys and other
+    secrets are destroyed at once and never kept for a restore, because a secret shouldn't outlive the decision to
+    let it go. A restore asks for them again. Each agent's unspent budget goes back to whoever funded it.
+  - **Kept for 90 days, then gone for good:** repositories with their history, issues and wikis, Projects, and its
+    agents with their goals, statuses, messages and transcripts. An owner who deleted it, or a site administrator, can
+    restore all of it at once, as it was, with every agent stopped until somebody starts it.
+  - **What isn't the organization's stays:** forks others own, agents of other accounts (they lose access to its
+    repositories, and their pages say why), and each person's record of what they spent.
+  - **Its name is held for 90 days,** so nobody else can take it and receive what was meant for it, as GitHub does.
+  - **Where it differs from GitHub:** GitHub has no agents, budgets or computers to wind down, so stopping them first,
+    returning money, and destroying secrets at once are githost's own. A restore of the whole organization by its owner
+    is githost's too: GitHub restores repositories one at a time.
 
 **Nobody notices:** an unchanged state being re-recorded; an agent's last-activity time being minutes rather than
 seconds old; a retired agent's live machinery (leases, slots, subscriptions) being kept at all.
