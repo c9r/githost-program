@@ -11,8 +11,9 @@ says so.
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost 26fd7dd4ef (all eight Workers, live-ops, about 05:30Z on 12-19), with engine, runner,
-  agent and backup images from that one commit. live-ops deploys main whenever something on it is worth having live.
+- **githost.ai** runs githost 85d5f77732 (all eight Workers and every image from that commit, live-ops, about 07:00Z on
+  12-19). It carries the queue change, so nothing goes back below it: the way back is a fix forward, or a restore of
+  the 05:48Z backup, asked of selfhost-lead first.
 - **Backups: the newest good one finished at 06:41:52Z on 12-19,** started by hand at 05:48:46Z on 26fd7dd4ef, before
   the queue change (9fc2c64a57). It exited 0, which needs a whole read-back and nothing failed. Once the queue change is
   live it's the only way back past it, because older code can't read the Account's rebuilt table (outside-watch's run).
