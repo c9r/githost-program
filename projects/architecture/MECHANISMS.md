@@ -1323,6 +1323,11 @@ An instance's settings (sign-in, plans, prices, caps, which repository holds its
 API, read by every Worker, never env vars that need a deploy. Its deploys are Deployments. Its backup is githost's own
 format, since GitHub's isn't one a client reads.
 
+**Seeing an outage isn't a mechanism of githost's.** An instance that refuses every request can't report it, so the watch runs
+outside and shares nothing with it: a scheduled workflow on GitHub that opens an issue labeled `outage` there and closes it when
+the instance answers again (`docs/selfhost/watch.md`). It reads the instance as any client does and stores nothing in it. If
+githost's own pages ever show an incident, that's GitHub's announcement banner, set by an administrator.
+
 **Who uses it, and the cases:** whoever answers for an instance (one line: version, newest verified backup, last deploy);
 every Worker reading settings; everyone else when it fails. Cases: a setting changed (applies at once); a deploy with old
 and new code side by side (ARCHITECTURE.md); a backup failing; a restore.
