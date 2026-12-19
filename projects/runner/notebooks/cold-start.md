@@ -6,9 +6,9 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | The limit is on githost main (514b634e18) and live on githost.ai. Walked on main's code plus `runner/pulse-more` (below): ended failed 82.6 s after it stalled, with a limit of 75 s | Land `runner/pulse-more` and `feat/unisolated-annotation`. On githost.ai: a healthy job quiet for 25 minutes has to pass, and a job that loses its container has to say so |
+| #35 stuck CI fails with its cause | On githost main: the limit (514b634e18, live), the lost machine (088752b6fe, live), and long transfers counted as progress with the unisolated note (d268327691, needs a runner image). Walked on that code: ended failed 82.6 s after it stalled, with a limit of 75 s | On githost.ai, by a branch of its own in githost/githost: a healthy job quiet for 25 minutes has to pass, and a job that loses its container has to say so. The row closes on the first |
 | api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
-| #6 cold start | githost `runner/cold-start`: two-phase restore, approved. Walked before its rework: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). Rebuilt on `runner/owed-answers`; its tests there are in GitHub's line | Land third under `crates/githostd`, after model-choice and owed-answers; walk it again; then time a cold start on githost.ai, where the target counts; decide the snapshot row |
+| #6 cold start | githost `runner/cold-start`: approved, clippy and githostd's suite pass, merged with main. The walk of the reworked restore is in GitHub's line; the numbers below are from before it | Land when the walk passes. Then time a cold start on githost.ai, where the target counts, and decide the snapshot row |
 
 ## 2026-12-18: the cold start, before and after
 

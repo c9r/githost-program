@@ -126,4 +126,41 @@ Ubuntu. The agent's command writes a number each second, so it shows whether it'
 ## Decisions
 
 - **Homebrew first, then a script with curl. No browser download until it's signed** (runner-lead agrees).
-- **The first release waits for own-runner's fix to what agents on one computer can reach** (runner-lead).
+- **`join` writes the service file itself,** with `KillMode=process` on Linux. Where lingering is off it says what that means
+  and offers the command, and doesn't turn it on quietly (runner-lead).
+- **`join` asks two things, at a terminal only:** whether this account may start agents here, and whether to start at sign-in.
+  It sends the one-time code alone to learn whose it is, and the computer's name only after the yes (with design-chief).
+- The restart is githostd-edge's. The trial that showed it is in projects/runner/tools/service-trial.
+
+## 2026-12-19: the plugin inside, and how a release is built
+
+- **The upgrade fix is on githost main** (997e8ec3a5). Not tried: a real `brew upgrade` with an agent at work, and a session
+  that an older version started.
+- **githostd carries githost's plugin** (branch feat/githostd-brings-its-plugin, reviewed by runner-lead, not landed). At start
+  it writes the files to `plugin/<hash of what's in them>` in its own folder, so a running session keeps the plugin it began
+  with. The walls proof passed with the carried plugin on Linux and a Mac.
+  - Someone who set `plugin_dir` earlier goes on with their old checkout's. githostd says so in a line at start.
+  - A file added to `plugins/githost` has to be added to the list in plugin.rs; githostd's test says so (hooks-lead told).
+- **The release workflow is our own, not dist** (branch feat/release-workflow). It's started by hand, on three machines, and
+  with `draft` it leaves a draft release that a person publishes. Its tag is `runner-v<version>`.
+- **How a download is checked as ours:** GitHub's signed record of which workflow and commit built each archive
+  (`gh attestation verify <archive> -R githostai/githost`), and SHA256SUMS. Homebrew checks the sum in the formula. Not tried
+  yet: the record is made only with a draft.
+
+### Joining with a one-time code, and leaving: what's agreed
+
+Nothing here is built. The code comes after the first release, where `join` takes the pasted credential.
+
+- The code is twelve characters, with none that look alike. It lasts minutes, works once, and tries are limited. Wrong, used and
+  expired get the same answer (access-set).
+- The computer makes a key pair and proves it holds the private one by signing what githost asks it to. The first to ask with
+  the code has it, in one write that only one can win (platform-head, access-set).
+- **Three words show on both sides, from a list of at least a thousand. githost picks them at random when a computer takes the
+  code, and never changes them for that code.** Derived from the public key, they could be matched by trying keys
+  until three came out the same. They tell two computers apart; the connection is what checks githost (access-set agrees).
+- If another computer took the code first, the terminal says so, and to make a new one and choose "Not this computer" on the page.
+- Nothing changes on the computer until the person presses the button, signed in themselves. `join` then lists what it changed
+  and the command that undoes it.
+- **`leave` stops the agents, saves their unpushed work to githost, then takes the computer off.** If a save fails it stops and
+  names what's unsaved and where. A second, explicit command takes the rest off and leaves those folders. It says githost still
+  lists the computer, where to remove it there, and that the credential stays good until then.

@@ -201,17 +201,32 @@ The whole transcript isn't only written at turn ends: while someone may be watch
    Not covered: a container that renewed, ended, and can't boot again before githost gives up.
    Then `runner/renewal-unanswered`, the server half of `runner-reliable/renewal`: the old session goes back to running
    when the runner never answers.
-2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
-   session whose container ended, and tells it so (boot/cut-ops.ts), but it goes by the state `running`, so an agent
-   that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
+2. **A renewal nobody answers** (githost/githost#233), `runner/renewal-unanswered`, refitted to main at 25c3228719 and
+   waiting for cold-start. The old session goes back from `stopping` to running unless its runner says it ended it or that
+   it wasn't there. Also on it: githostd now asks whether agents can be kept to their own files *before* it ends the old
+   session. On main, a computer whose Claude Code has become too old loses a working session to a renewal. The walk has a
+   check for that refusal. A renewal never answered at all takes 20 min for githost to give up on, so only the
+   runner-queue test covers it. Still to trace: RunnerQueue `/report` writing 13 rows in a renewal where it wrote 4.
+3. **Carry on after a restart.** After a computer restarts in mid-turn, githostd reports the agent as plainly asleep, so
+   nobody sees it was cut off and nothing wakes it (runner-download's trial, tools/service-trial; a simulated restart).
+   Containers have the rest: boot/cut-ops.ts wakes a cut session, says how it stopped, and leaves it asleep with the
+   reason on the third cut in a row (a row ends when the session sleeps by itself or ran 30 min). githostd's `cut` then
+   tells the agent to check its work before it carries on. Plan, not built:
+   - githostd, starting on a computer, marks a session `cut` when its record says running, its processes are gone, and
+     a turn was under way. Then it says so in its report, under a cause from agent-life's table (`cut-off` proposed).
+   - The queue's `cutOff` drops its container-only check and goes by what githostd says. Containers too: today a resting
+     agent is woken, since it goes by `running`.
+   - To check: that a stop, a spent budget and a closed goal each win over the wake.
+   - To find out: why a bare wake in the trial answered `running` and did nothing for 40 s. A guess from the code: Claude
+     Code resumed without a word waits, and githostd speaks only when it knows about the cut.
 
-3. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
+4. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
    `helper` named in the error. Goes ahead of the renewal. Passed on Linux before its last rebase; to run again.
-4. `feat/machine-door-digest` is machine-page's now.
+5. `feat/machine-door-digest` is machine-page's now.
 
-5. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
+6. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
    main), one rule on one clock.
-6. After the renewal: a session whose process died by itself says so (`harness-failed`), where today it's a plain sleep.
+7. After the renewal: a session whose process died by itself says so (`harness-failed`), where today it's a plain sleep.
    Under Remote Control nothing would wake it, so githost is to wake it once (agent-life). To find out first: whether a
    person ending the session from the app looks the same, since a wake would undo that.
 
