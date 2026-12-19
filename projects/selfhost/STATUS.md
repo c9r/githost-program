@@ -11,13 +11,12 @@ says so.
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost f81c061096 (live-ops, about 04:22Z on 12-19). live-ops deploys main whenever something on it
-  is worth having live, and asks nobody. The engine and the backup image always come from the same commit.
+- **githost.ai** runs githost 26fd7dd4ef (all eight Workers, live-ops, about 05:30Z on 12-19), with engine, runner,
+  agent and backup images from that one commit. live-ops deploys main whenever something on it is worth having live.
 - **Backups: the newest good one finished at 04:12:58Z on 12-19,** 89 of 89 repositories, on aa993a6396. It started on
   schedule at 03:17:52Z and carried on through three deploys. It ended with exit 0, which on that commit needs every file
   read back from the bucket to match its sha256. Its own report, with the counts, hasn't been read. The next is due at
-  the 10:17Z tick, the first on new engine and backup images that ask again for a cut-off download (90c1955a97); those
-  were going out with a deploy at 05:13Z. Nobody forces a run before backup-proof has read the log.
+  the 10:17Z tick, the first on the new engine and backup images, which ask again for a cut-off download (90c1955a97). Nobody forces a run before backup-proof has read the log.
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
 - **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
