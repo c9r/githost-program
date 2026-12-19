@@ -21,12 +21,15 @@ await step("R13: a card dragged by pointer to another column, and back", async (
     say(`dragged to ${to}; file:`, await front(W), "| page:", (await main()).slice(0, 220));
   }
 });
-await step("R14: Change dates on the roadmap", async () => {
-  await page.goto(`${B}/geo/orbit/projects/board?view=roadmap`); const b = page.locator('button[popovertarget][aria-label*="Rate-limit"]:visible').first(); say("offered:", await b.count(), await b.getAttribute("aria-label"));
+// A wide screen opens the form from the bar; a narrow one lists the issues instead, each with a button.
+for (const [where, width, start, due] of [["its bar, 1400 wide", 1400, "2026-12-21", "2026-12-30"], ["its button, 390 wide", 390, "2026-12-22", "2026-12-31"]] as const) await step("R14: an issue's dates from " + where, async () => {
+  await page.setViewportSize({ width, height: 1000 }); await page.goto(`${B}/geo/orbit/projects/board?view=roadmap`);
+  const b = page.locator('button[popovertarget][aria-label*="Rate-limit"]:visible').first(); say("offered:", await b.count(), await b.getAttribute("aria-label"));
   const id = await b.getAttribute("popovertarget"), was = await front("projects/geocoding/issues/rate-limit.md"); await b.scrollIntoViewIfNeeded(); await b.click();
-  await page.locator(`#${id} input[name=start]`).fill("2026-12-21"); await page.locator(`#${id} input[name=due]`).fill("2026-12-30"); await frame("record-dates");
+  await page.locator(`#${id} input[name=start]`).fill(start); await page.locator(`#${id} input[name=due]`).fill(due); await frame("record-dates-" + width);
   await page.locator(`#${id} button.btn-primary`).click(); await page.waitForTimeout(12_000); say("before:", was, "after:", await front("projects/geocoding/issues/rate-limit.md"), "| page:", (await main()).slice(0, 200));
 });
+await page.setViewportSize({ width: 1400, height: 1000 });
 await step("R21: show_project", async () => { await call("show_project", { repo: "geo/orbit", project: "projects/geocoding" }); });
 await step("X1: decisions", async () => {
   const l = await mcp("tools/list", {}, 2); say("tools with ask or decide in the name:", l.result.tools.map((t: any) => t.name).filter((n: string) => /ask|decid|decision/i.test(n))); await call("ask_decision", { repo: "geo/orbit", question: "Which?" });
