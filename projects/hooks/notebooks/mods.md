@@ -470,10 +470,30 @@ and pre-receive. What the rebuild builds on:
      Not a fine-grained token, a connected app, or a landing by no one githost knows.
    - `GET .../push-hooks` says why a mod's credential couldn't, as `landed.start_problem`. Landing the file again with a
      whole credential clears it.
-4. **The switch to the mods identity** (githost `hooks/rules-4`, unfinished, written before acts and to be redone on
-   them). Each repository gets its own mods bot, as a workflow has `github-actions[bot]`. Its permissions are what register.ts declares, at most write there. It
-   never gets admin or secrets, and never makes agents. Its comments and notices don't stop when whoever landed the
-   file leaves; its starts do, and the run says why. The 10-an-hour limit and the loop rule stay.
+4. **The switch to the mods identity** (githost `feat/mods-bot`, local until the two pieces under it land; written
+   2026-12-18, its tests running, not yet used on a serve). Each repository gets its own mods bot, `githost-mods[bot]`, as a
+   workflow has `github-actions[bot]`.
+   - `export const permissions = {issues: "write"}` in register.ts says what it may do: `contents`, `issues` and
+     `pull_requests`, each read, write or none, and what's left out is none. A file that declares nothing gets write on
+     all three, so every mod already landed goes on. Anything else named there is refused as the file lands.
+   - It holds write and no more, and like a job it can't change a workflow, register.ts or `.githost/config`.
+   - Its act names the hook, what set it off (`cause`) and whom it answers to: `chain` starts with whoever landed the
+     file. Acts already define `chain` so, which is why there's no new column.
+   - The permissions are read when the bot acts, not carried in the queued message. So taking one away holds at once, and
+     the queue's messages keep their shape. The migration (pushhooks 8, `mods-bot`) adds one nullable column and touches no
+     row. The test that starts a repository holding older data is in `pushhooks-schedule.test.ts`.
+   - Asking what the bot may do costs no call, where asking about a person cost one.
+   - Its comments and notices don't stop when whoever landed the file leaves; its starts do, and the run says why. The
+     10-an-hour limit and the loop rule stay.
+
+   What changes for a mod already landed:
+   - its comments are the bot's, with "· ada answers for it" on their first line;
+   - a schedule goes on when whoever landed it loses their role here (before, its runs were skipped);
+   - a comment on an issue file is refused where the default branch takes only pull requests, even if an admin landed the
+     mod: the bot has write, not admin;
+   - a mod's comment starts no workflow listening for `issue_comment`, as a job's doesn't;
+   - `GET .../push-hooks` gains `registration.permissions` and loses `landed.problem`, which has nothing left to say.
+
    Its real uses on serve:system:
    - someone without write proposes a register.ts change from a fork's pull request, and someone with write
      merges it. Before the merge nothing from it runs, whether the event fires on the pull request or on the fork. After it,
