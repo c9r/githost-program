@@ -6,20 +6,41 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; waiting to land on 15 GiB of free disk | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
+| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; lands after `runner/model-choice-1` | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
-| #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. `tests/system/walk-cold-start.ts` running on away.ts, before and after the change | Time to first act before and after, and nothing missing after a kill mid-restore; then review and land |
+| #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. Walked: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). In review | Land, then measure on githost.ai, where the target counts; decide the snapshot row |
+
+## 2026-12-18: the cold start, before and after
+
+`tests/system/walk-cold-start.ts` on GitHub Linux machines, WAKES=2, a 629 MB clone in the home (300 MB pushed, plus the agent's own
+work). The two sides differ only in githostd (`runner/cold-start`).
+
+| | Message to first act | githostd's restore |
+|---|---|---|
+| before | 7.2 s, 7.3 s | all of it first: 4.4 s |
+| after | 3.4 s, 3.6 s | the rest in 12 to 140 ms, then the clone in 1.8 s, back 4.1 to 4.3 s after the message |
+
+- Killed mid-restore once: 88 files held before, 0 missing, 0 changed in the clone, the conversation whole.
+- What it leaves out: storage is on the same machine, the harness is the fake (no model's turn), and the image is already there.
+  githost.ai's last was 35.9 s and 46.7 s. The gain there should grow with the home, since clones no longer come before the first act.
+  That's inferred; it needs a deploy to measure, and so does the target.
+- Snapshots: not decided here. They'd shorten a devcontainer's setup, which this walk doesn't have.
+
+## 2026-12-18: migrations, and numbers the live site already has
+
+A number free on main may still be recorded on githost.ai, and a repository that has it skips the new migration and then fails where the
+column is read. So ci/0031 became `job-cause/1`, an aspect of its own that changes only ci's table, as `cancel-why` does.
 
 ## 2026-12-18, later: what each piece waits for
 
-- **`runner/stuck-cause`** isn't on main. It needs one `land.ts` run, held until this machine has 15 GiB free. Merged with main, its
-  migration is ci **31** (main's 30 records why a run was canceled). CI tests after the merge: 101 of 102; the other timed out at
+- **`runner/stuck-cause`** isn't on main. It lands after `runner/model-choice-1`, which is merged into it, on a GitHub
+  run of clippy and the Rust tests while this machine's disk is short. CI tests after the merge: 101 of 102; the other timed out at
   60 s under a load above 200 and passed alone. It also carries two clippy fixes main needs:
   `crates/engine/src/evict.rs` on macOS, and githostd's `openpty` call on Linux. Each passes on the other system, so a check on
   one of them misses the other's. The runner's tests haven't run on Linux since that merge: clippy failed first.
 - **`runner/pulse-more`**: runner tests pass (33 lib, 13 e2e, 4 ignored) and 78 CI tests. Its stuck-job walk hasn't finished here: the
   serve never came up under the load. It still has the migration as 30, so it moves onto main once `runner/stuck-cause` lands.
-- **Cold-start walks: no numbers yet.** Each failure so far was the walk or its stand-in, not the restore. Pushing 300 MB at once
+- **Cold-start walks** have their numbers (above). Each failure on the way was the walk or its stand-in, not the restore. Pushing 300 MB at once
   (a push is at most 100 MB); a goal with a repository has to name an issue or a file; the first baseline branch was on a
   snapshot whose auth read a column it didn't have; the Docker stand-in deleted its own scratch folder at startup, so no
   container started; and the fake harness never ran, because in the agent's image `claude` is a link to `claude.exe`, and Node
