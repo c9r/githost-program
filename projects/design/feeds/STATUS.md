@@ -61,16 +61,16 @@
   (review_requested, mention, assign, KeyAsk from keys-store), quieter row actions, nothing from retired agents.
   Then commit subjects on push (platform-lead's three conditions), so Landed can say what landed.
 - **walker's notes for feeds, not yet taken:** /notifications/new wants a typed login (no picker of your agents);
-  /c9r profile shows push counts and no way to their agents or Standing; the /githost org page lists test repos with
+  /<person> profile shows push counts and no way to their agents or Standing; the /githost org page lists test repos with
   no Agents or Standing link; /search matches only repository names; the header's section label says "Home" on
-  /pulls and "Agents" on /c9r.
+  /pulls and "Agents" on /<person>.
 
 ## Decisions and what they rest on
 
 - The "obvious owner" rule doesn't know a person's organizations (Me has none, and myOrgs costs 2 subrequests a
-  page). So c9r on Home sees "for githost" dropped only because the agents acted in githost's repositories; on
+  page). So a person on Home sees "for githost" dropped only because the agents acted in githost's repositories; on
   Notifications, an owner whose repositories fill the inbox counts as obvious. Unchecked: whether a page exists
-  where c9r would still see "for githost" with no repository in sight (the agent page's own header is
+  where a person would still see "for githost" with no repository in sight (the agent page's own header is
   stream-ux's).
 - Tags stay in the feed with branches: a tag is a release a person reads. Lead's words were "non-branch refs";
   platform-lead's rule, which I followed, was heads and tags.

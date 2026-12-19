@@ -25,8 +25,8 @@ so the page and the wake judge can't disagree by construction. The Inbox's `Reas
 slots' `kindOf`/`rank` and notify's told list read it. Changed on purpose: `key_ask` is ready for you (wakes);
 `key_ask`, `invitation`, `budget` rank with the asks; `ci_activity`, `subscribed`, `manual`, `account` have a rank.
 Left: the plugin's `TIER_OF` (hooks' code; the server sends `tier`, so it's only a fallback) and MCP's label map
-(a label, not a property). `account` stays machinery: whether an account notice (a leaked key) is "a failure in
-something they answer for" (requirements §6) is product's to say.
+(a label, not a property). `account` is ready for you (events-2): an agent stopped or failed, a plan notice and a
+database near its cap are each the person's to act on (agreed with inbox-page).
 
 ## Piece 2: the stream (design)
 

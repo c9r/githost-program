@@ -32,7 +32,7 @@ Lead asked for githost's path from the repository to a staging instance at a git
 Superseded by this: the GHCR and staging notes above. Production githost.ai is deployed directly, and images never touch GHCR.
 
 **How a deploy runs.**
-- `pnpm selfhost --host githost.ai --acceptance --env prod` runs from current githost main, through cf's `githost` profile (the owner's login, linked into the session).
+- `pnpm selfhost --host githost.ai --acceptance --env prod` runs from current githost main, through cf's `githost` profile, linked into the session.
 - In the sandbox, cf and node need `NODE_USE_ENV_PROXY=1`. Hosts githost.ai and *.githost.ai are allowed.
 - The run's whole output goes to a mode-600 file, `~/.config/githost/secrets/githost.ai-deploy-<time>.out`, because it can print the claim link.
 - The checks run after the deploy (scripts/selfhost/check.ts), the battery included.
@@ -43,15 +43,15 @@ Superseded by this: the GHCR and staging notes above. Production githost.ai is d
 - A deploy whose tags exist builds nothing. A local Docker build happens only when the tag is missing; afterwards the deploy removes its image and runs `docker builder prune --all` and a dangling-image prune. The prune rule came from the owner's side (agent-programs), after one local build left 17 GB of build cache.
 
 **The claim and sign-up.**
-- The first run deployed but couldn't reach githost.ai from the sandbox, so it never printed the claim. The claim code was in the gateway env file, so its link went to `githost.ai-claim.txt` (600) without being displayed. The owner claimed the instance as c9r.
+- The first run deployed but couldn't reach githost.ai from the sandbox, so it never printed the claim. The claim code was in the gateway env file, so its link went to `githost.ai-claim.txt` (600) without being displayed. The instance has since been claimed.
 - Sign-up is open with a verified email. That's the owner's setting, which wins over `SIGNIN_JOIN=open` in githost.ai's config (869ad1cae: open sign-up only once claimed). Self-hosted instances stay invite only.
 
 **Plans.**
 - PLANS has `free` as the default ($0, 500 CI minutes, 1 GB) and `dogfood`, unlisted with no limits (f95b28d47: a `"listed": false` plan is never shown or offered).
-- The githost org and c9r are on `dogfood`. There's no Stripe until the owner gives real keys.
+- The githost org is on `dogfood`. Stripe isn't set up.
 
 **Repositories.**
-- Org `githost` (owner c9r) holds public `githost` and `program`.
+- Org `githost` holds public `githost` and `program`.
 - Agent `mirror` has write on just those two (team `mirror`). Its credentials are in `~/.config/githost/secrets/githost.ai-mirror.env` (600).
 - The owner's loop syncs them. `program` takes only the published, rewritten history.
 
@@ -115,7 +115,7 @@ These were a cold start after the deploy, not a regression. The 90 MB time inclu
 - Whether a secret stored before the key still opens inside a run is unverified. A workflow committed through the contents API never produced a run in 10 minutes. The cause wasn't pinned down: contents-API commits not starting runs, acceptance repos, or no runner. plat-d1 says apps/gateway/test/ci.test.ts covers that path.
 
 **R2 S3 credentials** (7cf3c78bf, b674dd425): for imports whose parts go straight to R2 by presigned URL.
-- Can `pnpm selfhost` make the token itself? `cf auth whoami --json` on the owner's `githost` profile lists `account_api_tokens:create` (the same scope made githost-ci-images). So yes, and no dashboard step is needed.
+- Can `pnpm selfhost` make the token itself? `cf auth whoami --json` on the `githost` profile lists `account_api_tokens:create` (the same scope made githost-ci-images). So yes, and no dashboard step is needed.
 - The token is `<p>-packs-s3`, with one policy: "Workers R2 Storage Bucket Item Write" (2efd5506…) on `com.cloudflare.edge.r2.bucket.<account>_default_<p>-packs`.
 - Secrets: R2_ACCESS_KEY_ID is the token's id, and R2_SECRET_ACCESS_KEY is the SHA-256 of its value. The value is parsed in process and never echoed, even in an error.
 - The token is made only when the gateway lacks the secrets. A run that stopped before its deploy reuses the token it made. `--rotate R2_ACCESS_KEY_ID` makes a new token and deletes the old one after the deploy (`tokens delete` needs `--force`).
@@ -360,7 +360,7 @@ Fixed on the way here (all on main): `ref=HEAD` in code reads, /tags and /releas
 
 **Clearing the old instance.** Its Workers went with `cf workers delete <name> --delete-with-references --delete-containers --force`. A Worker that consumes a queue is refused until its consumer is removed: `cf queues consumers delete <consumer id> --queue-id <queue id> --force`, then the Worker, then `cf queues delete <queue id> --force`. The old D1 databases, R2 buckets, KV namespaces and API tokens (`githost-*`) are still there, to be deleted after the switch. Right after a wipe the apex can answer 502 through the sandbox's proxy for a while: it's name lookup, not the site.
 
-**Deploys.** `pnpm selfhost --host githost.ai --prefix gh --env prod --acceptance`, with the owner's cf profile and CI's images. The eight Workers go out over about 75 s, in the order hooks, engine, repo, auth, git, web, api, mcp. The claim link stays the same across redeploys, because its code is kept with the instance's keys; a wipe that removes those makes a new one.
+**Deploys.** `pnpm selfhost --host githost.ai --prefix gh --env prod --acceptance`, with the deploy's cf profile and CI's images. The eight Workers go out over about 75 s, in the order hooks, engine, repo, auth, git, web, api, mcp. The claim link stays the same across redeploys, because its code is kept with the instance's keys; a wipe that removes those makes a new one.
 
 **Web alone:** `tools/only.ts scripts/selfhost-system.ts` adds a local `--only web`. Use it only for a build that can't wait for main's next passing SHA, and write down which commits the mixed build holds.
 
@@ -430,5 +430,5 @@ A push that starts no workflow still started a runner container (`live-noci.ts`)
 - It would have replaced a DNS record that something else answered at. It refuses now, on a first deploy.
 - It printed the claim link on every deploy. Not once someone has claimed it.
 
-**Not seen yet:** an account that isn't the owner's. Cloudflare's own sign-in there may not grant what the deploy
+**Not seen yet:** an account other than the one githost.ai is deployed to. Cloudflare's own sign-in there may not grant what the deploy
 needs (the R2 token above all), and Containers need the paid plan.

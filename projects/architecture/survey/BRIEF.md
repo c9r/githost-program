@@ -7,7 +7,8 @@ store beside GitHub's Codespaces/Actions secrets; a "KeyAsk" notification
 type; a home-made deploy record beside GitHub Deployments; "stop" and "suspend" meaning different things; a Remote Control
 exemption from container sleep). The principle (program/PRINCIPLES.md): where GitHub has the thing, githost has GitHub's
 thing under GitHub's name; where another tool's convention governs (Anthropic's env names, OAuth/JWS RFCs, Dev Containers),
-that one; where githost adds something, it's a general mechanism, never per vendor or per channel.
+that one; compatibility says how githost behaves where GitHub has a thing, never what else it should have. What githost adds is
+judged on what it's for, who uses it and what they'd do without it, and is general, never per vendor or per channel.
 
 The architect is writing the short list of mechanisms githost is made of, and measuring every special case against it.
 Your part is an honest inventory of ONE area of the code: every mechanism, concept, state, store, route family,

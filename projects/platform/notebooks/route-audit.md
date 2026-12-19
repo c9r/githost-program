@@ -274,8 +274,7 @@ at line 402 takes only PATCH, and routeApi's GET `user` (line 1453) only `user/d
   read (rest getCombinedStatus, listCommitStatuses, listCommitPulls, ≤ caller + 5). The same
   proposal serves check-runs/:id (GET, PATCH), check-suites/:id/check-runs, and main's
   commits/:ref/check-annotations, commits/:ref/rollup and actions/commit-states.
-  actions/events (main's CI event feed) isn't ported: nothing calls it, and GitHub has no such
-  route (declined, G-229). The repository's /events leaves CI's events out, as GitHub's feed does.
+  actions/events (main's CI event feed) isn't ported yet (G-229); it stays, and api-green builds it. The repository's /events leaves CI's events out, as GitHub's feed does.
 
 The web's Actions pages call actions/runs (apps/web/src/lib/api.ts 1235–1282), so they can't work
 on the system as it stands.

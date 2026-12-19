@@ -6,6 +6,6 @@ product-head, placing it with standing by. The point is to keep two things apart
 
 **Retiring the agent** is for when its identity should end: a fresh start, or a person who wants the next work under a new name. Its working state (folder, clones, memory) is cleared, the person's Claude login is kept, and the machine registers a **new** agent, standing by. The retired agent keeps its record and credit, like any retired agent (#84). A new goal never inherits the old agent's memory.
 
-**The switch,** as lead says: with reuse off, retiring the agent ends the machine, and the next one needs a new `/login`. Managed containers (API key, or the owner's own subscription) end with their agent, as today.
+**The switch,** as lead says: with reuse off, retiring the agent ends the machine, and the next one needs a new `/login`. Managed containers (API key, or the operator's own subscription) end with their agent, as today.
 
 **Order:** unchanged, with standing by, in codespaces journeys 2–5. runner-cloud says what "clear the working state, keep the login" takes in githostd.

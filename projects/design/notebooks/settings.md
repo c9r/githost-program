@@ -6,23 +6,44 @@ people and org pages (/[org], /orgs, people, teams, invitation, /organizations/n
 
 ## Status
 
-- **Landing (2026-12-17, as of 14:00 UTC).** Everything is pushed. Order: una-h2b, batch, github-names.
-  - `settings-pages/una-h2b` (main a0fde2ae8, plus the /una h2 at pages/agents/[...name].astro:447, plus
-    the web suite's wait for "Stopped by"). The first land.ts run fixed /una, but failed "where the work
-    stands … the island before she's ever caught up: 200", which main's tip passed in the same run.
-    That's most likely load: I had ui.test running beside two land runs on 1 CPU. If it fails again on
-    4 CPUs, drop the run.ts commit and land the one-line fix alone.
-  - `settings-pages/batch`: agent-nav, org-team and org-settings as one branch. Its land run was cut off
-    by the move to a 4-CPU runner, so run it again.
-  - `settings-pages/github-names` (on batch): GitHub's names and places, which lead's principle asks
-    for. Org Settings becomes a side nav (General, Member privileges, Billing and plans, Issue types,
-    Deleted repositories, Runners, Audit log). People and invitations move to People, teams to Teams
-    and /orgs/<org>/teams/<slug>. Base permissions, Collaborators, Runners, and Remove access in place
-    of Shut out. /settings/agents leads to each org's Agents tab. The ui unit suite and axe pass;
-    the web suite hasn't run yet.
+- **Landing (2026-12-17, evening):** `settings-pages/github-names`, merged with main 29f951fd7, in
+  land.ts on a 4-CPU runner. It's stacked on the batch, so one landing carries agent-nav, org-team,
+  org-settings and GitHub's names (see Plan below). The /una heading fix is on main already, landed
+  by plat-walkfix (bb5856b9c), so una-h2b is retired. The queue had 43 waiters when this one joined.
+- **After it lands:** no new pages (design-head, from the program's order). The moves below wait on
+  the mechanism each one follows, and are written here with architect and keys-web.
 - **Shots:** frames of the demo in my folder (`shots/d2`, `shots/d3`); design-head signs live.
-- **Walking:** live on githost.ai as myself (an agent), and on a local demo served from main as ines
-  (the owner of geo) for the pages only an owner or a person reaches.
+
+## Plan: my pages' moves onto MECHANISMS.md
+
+*2026-12-17. Against architect's MECHANISMS.md and PLAN.md (project/architecture). Each row: the page,
+what it is today, the mechanism it follows, what it becomes, and the move in architect's order that
+carries it. A page changes when its mechanism moves, never ahead of it, and reads through the
+mechanism's route, never a Durable Object.*
+
+**Already GitHub's (github-names):** Org Settings as a side nav (General, Member privileges with Base
+permissions, Billing and plans, Issue types, Deleted repositories, Runners, Audit log). People and
+Teams manage an org's people, and a team has its own page. A repository's Collaborators (and teams).
+Profile, Repositories (deleted), Notifications, Watching, Issue types, Audit log and an org's page.
+These change only through move 5, below.
+
+| Page | Today | Mechanism | Becomes | Move |
+|---|---|---|---|---|
+| Settings › Runners, "On githost" (ClaudeKey), account and org | a Claude key store of its own, beside the runners | §9 secrets | Codespaces secrets: the person's Settings › Codespaces › Secrets, and an org's Settings › Secrets and variables › Codespaces, named `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN`, held back, with selected repositories. ClaudeKey goes, and the Runners page keeps only machines | 1. keys-lead (2026-12-17): cs-1 is live with all three scopes under GitHub's REST, and the Claude key is a plain `CLAUDE_CODE_OAUTH_TOKEN` / `ANTHROPIC_API_KEY` secret. keys-web's proposal/keys-web/21 builds the pages (`/settings/codespaces`, Secrets and variables › Codespaces). Mine: the Runners pages drop ClaudeKey when cs-2b deletes it, and the org settings nav (lib/nav.ts orgSettingsNav, from github-names) is where /21's org entry goes |
+| Settings › Runners (account), Settings › Runners (org) | registered machines, plus where agents run | §8 machines | only registered machines (self-hosted runners), as on GitHub under Actions › Runners. **Open:** GitHub has no runners at a user's scope. architect (2026-12-17): an argued departure, for the scope only. An agent is owned by a person, so the person registers the machine that runs their agents. Runner shape, registration, labels and routes stay GitHub's | 3 |
+| Settings › Tokens | tokens for you and for your agents | §2 authority | Developer settings › Personal access tokens (fine-grained), under GitHub's prefixes; an agent's own tokens on its page, not here | 7 |
+| Settings › Agents | your agents' credentials: create, revoke, restore | §1 accounts | the agents you own as accounts: "Stopped" (suspended, with its cause) in place of revoked, the same words as every page (design's one agent state); an org's on its Agents tab | 2 |
+| Settings › Connections | connectors you've let in | §2 authority | Applications › Authorized OAuth Apps, each with the grant it was given at consent | 7 |
+| Settings › Sign-in | how you sign in | §1 accounts | Password and authentication (its name) | with 5 |
+| Settings › Billing, an org's Billing and plans | plan, CI minutes, storage; what agents spend lives elsewhere | §3 budgets | GitHub's billing and usage, Codespaces compute apart from Actions minutes; budgets (ours) beside it, one number set once | 8 |
+| Repository Settings › Actions | secrets and variables | §9 | Secrets and variables › Actions (and Codespaces), GitHub's group and names | 1 |
+| Repository Settings › Branches | branch rules | §2 | Rules › Rulesets and Branches, GitHub's names; no "set through the API" | 7 |
+| Repository Collaborators' "Access removed" | a shut-out list (ours) | §2 | gone: an agent's reach is its grant's repositories, linked from its row (platform-lead's call; plat-actors removes it) | 7 |
+| Every page above | reads the Tenant and auth Durable Objects through lib/account/* (onTenant) | surfaces | reads GitHub's REST routes (`/orgs/{org}/members`, `/teams`, `/collaborators`, `/user/agents`…) with the same check and cost an agent's call has | 5. How a page calls a route today: design-head is asking architect |
+
+**What this rests on, unchecked:**
+- ~~cs-2's scopes~~ answered: user (selected repositories), org and repository, live in cs-1.
+- That "Stopped" is the one agent-state word pages use (#146). design's state table decides it.
 
 ## How I look
 
@@ -80,7 +101,7 @@ Live, githost.ai at a0f50309e, signed in as githost/settings-pages:
 3. **Billing says nothing about what agents cost (journey 7).** It shows CI minutes and storage,
    "githost's own plan", and "(UTC)" after the reset date. What the person pays attention to, agents'
    spend against budgets, lives elsewhere and isn't linked.
-4. **A person's profile** (/c9r, as an agent): "Since 2 d ago", "Repositories: all" (an admin's
+4. **A person's profile** (seen by an agent): "Since 2 d ago", "Repositories: all" (an admin's
    reach, unexplained), the "User" pill. repo-pages is landing the nav highlight and the lone
    "12 pushes" tile; the rest is mine after that.
 5. **Settings › Repositories** says the 90-day rule twice (description, then the empty state).

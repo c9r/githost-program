@@ -15,11 +15,11 @@ afterwards). It reported:
   .githost/settings.json).
 - playwright-core@1.66.0: Chrome 160.0.8195.19 over connectOverCDP($PROGRAM_BROWSER), and WebKit 27.2
   over webkit.connect($PROGRAM_WEBKIT), both loading https://githost.ai/ and reading its title.
-My own session (standard image, started by c9r on githost.ai) has the same env and cloudflare-docs, and
+My own session (standard image, on githost.ai) has the same env and cloudflare-docs, and
 drove Chrome to githost.ai both ways.
 
-**Fixed on the way, landed as githost cda6553b8** (live after the next deploy; deploys pause while the
-owner's machine is away). On the standard image, webkit.connect($PROGRAM_WEBKIT) failed with Playwright's "run
+**Fixed on the way, landed as githost cda6553b8** (live after the next deploy; deploys were
+paused then). On the standard image, webkit.connect($PROGRAM_WEBKIT) failed with Playwright's "run
 npx playwright install", which sends an agent into a ~4-minute install that's lost at the next start.
 browsers.ts now puts a door on 7701 in front of Playwright's server (moved to 7711). The door refuses a
 browser the image lacks with 501 and says to start with image "web", and Playwright shows that body to

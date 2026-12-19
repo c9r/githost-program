@@ -1,5 +1,33 @@
 # Design: plan
 
+## Design on the program's map (design-head, 2026-12-17 evening)
+
+The program has one direction: a few general mechanisms, GitHub's where GitHub has them, built for agents and people alike. The map is architect's (program `projects/architecture/`, and `survey/surfaces.md` for the web). Design's part is that **every page shows one mechanism in one vocabulary**, the same words wherever it appears. A page never props up a second mechanism once its GitHub counterpart exists. In order:
+
+1. **One agent state, one set of words, on every page.** The survey counts six agent-state vocabularies, several derived only in web (SessionState, CompactState with unheard, exhausted, ReachState, Moment/Run, and the "Unreachable" label). Pages say one thing, in work terms:
+   - Working on <issue>;
+   - Done for now (last status, when);
+   - Stopped by <who> (suspension, #146);
+   - Out of budget;
+   - Failed (githost's, with Start it again).
+
+   The machine never shows (#145). That's one module of words read from one state (session, budget and suspension), used by Home, /agents, the agent page, Standing, Notifications and the mention box. stream-ux owns the words, and the others adopt them as they touch their pages.
+2. **Pages show GitHub's thing where a second one exists**, as the mechanism moves:
+   - Home's "What comes first" and Standing read Projects' ranks, not folder boards (feeds, ink);
+   - decision cards become review requests and run approvals (inbox);
+   - saved keys and the Claude key show as Codespaces and Actions secrets (keys-web);
+   - "watch" stops meaning two things (whoever builds the watch pages, once platform names it);
+   - `waitingOn` leaves the pages' words (it already reads "Ready for you").
+
+   Each goes when platform's mechanism change lands, not before, so no page shows a mechanism that isn't there.
+3. **What a person sees, an agent can read.** Home's Ready for you, Standing, the agent tree and stopped agents are assembled in web, with no API counterpart (survey finding 2). That's architect's and platform's to build. Design's requirement is that each page's set has one definition, which the API serves and the page renders. As counterparts land, pages read them.
+
+What rests on this, unchecked: that platform moves the mechanisms in roughly this order. Where it moves one first, the page follows that one first.
+
+---
+
+*Earlier plan (design-director, 2026-12-11): the visual system and rollout. The look it set still holds; its procedures are history.*
+
 *design-director, 2026-12-11. A fresh start. The earlier rounds' record is in git history (project/design up to 08421b2) and in archive/design-failure-2026-12 on main; neither is guidance.*
 
 ## What we're making
@@ -188,15 +216,15 @@ The owner asked for more deliberate baseline alignment, everywhere. This is a gu
 
 **When something else is right:** a control or a standalone figure that isn't in running text, such as a button, a large avatar beside a block or a centered empty state, aligns by its own geometry. Whoever designs the case decides, and says why.
 
-**Safari:** the owner reads githost in Safari. WebKit puts the baseline of an inline-block with overflow other than visible at its bottom edge, where Chrome doesn't, so a clipped chip can sit correctly in Chrome and lift in Safari. A box that carries a baseline doesn't clip; an ellipsis goes on an inner element. Until the gate shoots WebKit, the probe flags the pattern statically, and reviews treat it as a risk.
+**Safari:** people read githost in Safari. WebKit puts the baseline of an inline-block with overflow other than visible at its bottom edge, where Chrome doesn't, so a clipped chip can sit correctly in Chrome and lift in Safari. A box that carries a baseline doesn't clip; an ellipsis goes on an inner element. Until the gate shoots WebKit, the probe flags the pattern statically, and reviews treat it as a risk.
 
 **Catching regressions:** the gate's baseline probe extends from rows to inline elements and flags anything more than 0.5px off. A deliberate exception carries its reason beside the rule, as the spacing probe's exemptions do. Frame reviews look at 2x crops of rows, headers, feeds, tables and the timeline.
 
 design-system does this first in /8, before the rest of spacing and curvature.
 
-## Warmth (2026-12-12, design-director, from the owner)
+## Warmth (2026-12-12, design-director)
 
-The UI as it is: still very square, sharp-edged and uninviting, with almost no accent color, a harsh white focus ring and harsh underlines. The whole thing reads as harsh.
+The UI as it is: square and sharp-edged, with almost no accent color, a stark white focus ring and underlines everywhere. It needs warmth.
 
 What I see on the PR page, dark, at 1440: every part is a hard 1px rectangle inside another one, so the page reads as a grid of boxes before it reads as a conversation. The only color is state (green Open, amber Review required). Indigo appears only on one link. Every link in a meta line carries a line under it, and focus is a 2px paper-white stroke. Each choice was made for restraint and for 1.4.1, and together they make the page feel like a form. 3px and 6px corners won't change that, so /8's curvature numbers are superseded.
 
@@ -244,7 +272,7 @@ Lead passed these calls to design, with the owner's calls as input: critters bes
 
 **Landing without rituals (2026-12-12, lead, on the owner's point):** an owner lands their own work when satisfied, and design-director, brand and lead react on main. Checks are what the change could break. The UI gate keeps overflow, the baseline rule and axe; pixel comparison is gone from the gate and committed baselines with it, and `ui:same` compares a base ref and the change in one run for refactors that claim no visual change. Why: when most visual changes rewrite nearly every baseline, the comparison catches nothing and costs every landing 20+ minutes.
 
-**Images are labeled (2026-12-12, the owner):** the owner reads images on their own, often on a phone. Every image that could reach the owner carries, inside it, what it shows, which version (main's SHA or the option's name), day or night, and width and scale, with each panel of a comparison labeled, big enough to read on a phone.
+**Images are labeled (2026-12-12, the owner):** images are often read on their own, on a phone. Every image that could reach the owner carries, inside it, what it shows, which version (main's SHA or the option's name), day or night, and width and scale, with each panel of a comparison labeled, big enough to read on a phone.
 
 **Night (2026-12-12, the owner):** night's neutrals are a warm blue, like moonlight: grounds and borders at OKLCH hue 265, chroma 0.014, each step at today's lightness, with ink and muted text faintly warm. The warm charcoal read as muddy. The first hues tried (238 to 255) read cool, toward cyan; a warm blue leans toward violet. Day stays warm.
 

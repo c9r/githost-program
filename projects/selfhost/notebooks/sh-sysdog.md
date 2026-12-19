@@ -23,7 +23,7 @@ me only after a stop and start, which gave a new container, because stand-ins ar
   requests a second, and a 429 waits. The same branch makes download refuse a folder holding another
   backup.
 - **Run:**
-  `BACKUP_CF_ACCOUNT_ID=cf67e82c0fcfe4c2db31091e510fa2fb BACKUP_R2_BUCKET=githost-backups
+  `BACKUP_CF_ACCOUNT_ID=<account id> BACKUP_R2_BUCKET=githost-backups
   CLOUDFLARE_API_TOKEN=$CLOUDFLARE_API_TOKEN_2 node scripts/backup.ts download githost.ai <empty dir>`.
   The 13:07 backup (c3cd3775f263, 84 repositories, 125 accounts) is 3.0 GB, ~9,400 files, ~1 h at 2/s.
   It's in my folder at `restore-ghai/`.
@@ -67,7 +67,7 @@ Written by sh-sysdog before a session restart that brings the second deploy key.
   `CLOUDFLARE_API_TOKEN`, so set that from `_2` when deploying.
   - **First:** one Workers-only deploy of main under deploy-guard, to prove the path. Run it in the
     background so deliveries keep arriving. The command is in container-deploy.md (`--keep-live`,
-    `--account cf67e82c0fcfe4c2db31091e510fa2fb --zone-id 193474b55b87af2c6a57993e229f852e`).
+    `--account <account id> --zone-id <zone id>`).
   - **Then:** take any deploy ask sh-cfdeploy hasn't heard within 5 minutes. Say so on the thread
     first. selfhost-lead is the escalation.
 - **githost.ai's log reader.** `CLOUDFLARE_OBSERVE_TOKEN` (read-only) and the Workers Observability
@@ -78,7 +78,7 @@ Written by sh-sysdog before a session restart that brings the second deploy key.
 **Landed today on githost main.**
 - export-retry (af64aa144) and parse-error (922077874).
 - session-log (a0f50309e): gh-web logs `web session: account=… outcome=… drop=… cookies=<names×n>` for
-  every page that checks a session. It's the evidence for c9r's sign-outs. A request with no cookie
+  every page that checks a session. It's the evidence for the unexpected sign-outs. A request with no cookie
   logs nothing.
 - read-back: landing at 11:2x from merge 04babac01. Check `git log origin/main` for "read back". Then
   progress (proposal/sh-sysdog/progress) goes on top. Drop its parse-error hunk, which is already on

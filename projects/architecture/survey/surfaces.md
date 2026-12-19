@@ -370,7 +370,7 @@ per-Worker wiring, not settings: **addition**, internal, fine.
   `merge|review|run_approval`, delegation (≤3 hops), take-back, events `decisions.*`; GraphQL `delegatedBy`. GitHub:
   `requested_reviewers`, re-request review, Actions `pending_deployments`/run `approve`. **duplicate**.
 - **Push hooks** (`pushhooks-ops.ts`): `GET /api/v3/repos/:o/:r/push-hooks`: `.githost/register.ts` registrations and runs
-  ("mods"). GitHub: Actions `on: push`, webhooks. **duplicate** (the brief's "rule format of our own").
+  ("mods"). GitHub: Actions `on: push`, webhooks. **addition**, kept whole (MECHANISMS.md §7).
 - **Webhooks** (`webhooks-ops.ts`): **github**.
 - **Provenance** (`provenance-ops.ts`): `POST /repos/:o/:r/provenance/sessions`, `GET …/provenance/:ref`, `pushed_by`/
   `provenance` on commits. GitHub: none. **addition**, general (who pushed for whom).

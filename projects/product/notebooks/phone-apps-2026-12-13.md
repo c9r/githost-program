@@ -1,6 +1,6 @@
 # githost on a phone: what the iOS and Android apps are for (githost-product, 2026-12-13)
 
-*For projects/product/issues/native-apps-shaping.md. The owner wants native apps, as a separate effort, probably next week. Notifications already start with Web Push, built so APNs and FCM plug in as channels. This note shapes what the apps do beyond push, what they leave to the web, and which calls are the owner's. The how is the apps project's.*
+*For projects/product/issues/native-apps-shaping.md. Native apps are a separate effort. Notifications already start with Web Push, built so APNs and FCM plug in as channels. This note shapes what the apps do beyond push, what they leave to the web, and which calls are the owner's. The how is the apps project's.*
 
 ## What a phone is for here
 

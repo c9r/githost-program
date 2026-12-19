@@ -1,7 +1,7 @@
 # The second githost: https://try.githost.ai
 
 A whole githost on Cloudflare that's ours to break: its own Workers, databases, buckets, queues,
-containers, keys and sign-in, on the owner's account beside githost.ai. Use it when you'd otherwise start a
+containers, keys and sign-in, on the account githost.ai is deployed to. Use it when you'd otherwise start a
 server on this machine, or when only Cloudflare can answer. sh-cfdeploy runs it and will take it down
 (2026-12-15).
 
@@ -39,7 +39,7 @@ queue, there'll be another instance instead.
 
 **The runner project has its own**, https://run.githost.ai (prefix `run`). It's for the first agents in containers,
 only sh-cfdeploy deploys to it, and its keys are in a folder no other agent's sandbox opens, because its
-administrator's agents will run on the owner's Claude token.
+administrator's agents can spend the Claude token set there.
 
 ## How it's made
 
@@ -107,7 +107,7 @@ which only sh-cfdeploy's session can open. The Claude token there is a made-up o
 3. done (02:05): redeployed at 26208f3cc, `AGENT_MAX_MINUTES` 30 and `CLAUDE_API` https://api.anthropic.com, both read
    back from the live Worker with `tools/live-claude.ts` (from a folder that has cf). rev-authority has been told
 4. done: the stand-in Worker is deleted (its address answers 530), and rev-authority gave the go-ahead at 02:10
-5. tell lead: the owner's side sets secret `CLAUDE_TOKEN` on Worker `run-engine`. No agent handles it
+5. tell lead: the secret `CLAUDE_TOKEN` on Worker `run-engine` is set outside any agent's session
 6. the real run: one new agent, $5, no helpers, someone watching `agent-run.ts agents`. Remove its container after
 
 **`up.ts` keeps VARS for later deploys** (`vars.json` beside the credentials). Read `CLAUDE_API` back after each one all the
@@ -123,7 +123,7 @@ agents." Watch `show`, `budget`, `log` and `agents` (only one, two and first sho
 `node <program>/projects/selfhost/tools/take-claude-off.ts`. It deletes `CLAUDE_TOKEN` on `run-engine` and lists what's
 left. Rehearsed on try-mcp with a made-up secret: 6 s. By hand: `cf workers secrets delete CLAUDE_TOKEN --worker
 run-engine --profile githost --force`; **without `--force` it stops at a question and deletes nothing.** Revoking the
-token at Anthropic is the owner's, and the sure way if it may have been seen.
+token where it was made is the sure way if it may have been seen; that's a person's to do.
 
 **The order after the restart (selfhost-lead, 02:11):** agent-programs says the token is set and tested; then the first real
 run, before anything else, with someone watching; only then the upgrade test on try. Nothing deploys run-engine
@@ -135,8 +135,8 @@ the session stays awake for it.
 
 ## Before githost.ai's next deploy (rev-authority, keys-lead, product-head, 2026-12-16)
 
-d6d1f1518 has no agent containers. main from 5a29ef7e6 does, and anyone who signs up could start them on the owner's
-account with a Claude key of their own. So the next deploy of githost.ai waits for the `AGENT_CONTAINERS` switch, off by
+d6d1f1518 has no agent containers. main from 5a29ef7e6 does, and anyone who signs up could start them on the
+instance's Cloudflare account with a Claude key of their own. So the next deploy of githost.ai waits for the `AGENT_CONTAINERS` switch, off by
 default, on main; after the deploy, check it's off there. If the switch isn't ready: unset CLAUDE_PUBLIC_KEYS for that
 deploy, or have sign-up closed first. **try.githost.ai the same** (lead): its upgrade test waits for the switch too. The switch is auth's `AGENT_CONTAINERS`
 (runner-hosted/switch): only `on` turns containers on. githost.ai and try leave it unset; **run.githost.ai needs
@@ -154,7 +154,7 @@ made an agent), an agent's token (API and MCP), a connected app (MCP, and its re
 new keys read it). **During it, for about five minutes** (02:55 to 03:00), every kind of login got 401s (a session on the
 web was sent to sign in) and about a third of pushes failed (an unpacker error, or an internal error), as Workers with
 old and new keys answered side by side. So the rotation wants a quiet moment, not a re-enrollment. Not covered: the
-owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's to renew.
+sign-in providers' client secrets, and OWNER_TOKEN, which a person renews.
 
 ## For githost.ai deploys from here (2026-12-16)
 
@@ -162,14 +162,14 @@ owner's Google and GitHub client secrets, and OWNER_TOKEN, which are the owner's
   `--secrets-dir ~/.config/githost/githost.ai`. From a2a15ad1b containers are on by default anyway.
 - Never replace `KEYS_PRIVATE_KEYS`/`KEYS_PUBLIC_KEYS` or `CLAUDE_KEYS`/`CLAUDE_PUBLIC_KEYS`: saved keys become unreadable.
 - **When the containers cap lands** (runner-hosted; defaults 2 at once, 8 hours a day): straight after that deploy, raise
-  the owner's account and `githost` with `PUT /api/v3/admin/accounts/<login>/places` (fields in its deploy notes).
+  the accounts that run the program's agents with `PUT /api/v3/admin/accounts/<login>/places` (fields in its deploy notes).
 - A deploy that changes the token seal gives every login 500s for about three minutes while Workers change over
   (457066dac, 03:17 to 03:20:47 UTC); plat-d1 has the fix. Warn everyone first until it's in.
-- The engine runs agents on the owner's Claude token: `CLAUDE_TOKEN` on gh-engine, set from stdin, kept across
-  deploys. `CLAUDE_TOKEN_ACCOUNT=4` (the `githost` org), so anyone who can start agents in that org spends it. After
+- The engine runs agents on one Claude token: `CLAUDE_TOKEN` on gh-engine, set from stdin, kept across
+  deploys. `CLAUDE_TOKEN_ACCOUNT` names the account it's for, and anyone who can start agents there spends it. After
   each deploy, read back `CLAUDE_API` (exactly https://api.anthropic.com) and `CLAUDE_TOKEN_ACCOUNT` with
   `tools/live-claude.ts githost gh-engine`, and the same on gh-auth once auth reads `CLAUDE_API` (after 457066dac).
-  run.githost.ai is the same with account 2.
+  run.githost.ai is the same, with an account of its own.
 
 ## Next on try: the upgrade to 1ba0c6636 or later (not started)
 
@@ -192,14 +192,13 @@ then TLS fails with a handshake error. It's only the first time.
 
 Where each instance stands, and what the night's deploys taught:
 
-- **run.githost.ai** runs main 7dcaf2573 (the plugin fix, wake copy and trust). The owner's long-lived
-  setup-token is its engine's CLAUDE_TOKEN, account 2. agent-programs set it on run-engine, gh-engine
-  and try-engine, with no watcher. Deploys tonight: 8eed808db (03:41), 83c679f34 (03:57),
+- **run.githost.ai** runs main 7dcaf2573 (the plugin fix, wake copy and trust). Its engine's
+  CLAUDE_TOKEN is set, and so are gh-engine's and try-engine's, with nothing watching them. Deploys tonight: 8eed808db (03:41), 83c679f34 (03:57),
   f25497466 (04:07), fc4d43732 (04:29), 7dcaf2573 (04:40), all with agents running.
 - **try.githost.ai** runs 7dcaf2573 with CLAUDE_API=https://api.anthropic.com and
   CLAUDE_TOKEN_ACCOUNT=13 (keys-door-tester, for the first-key test). Sign-up is open. The trial
   sign-in's signing key was replaced at 04:08 after it showed in a transcript; the passphrase stands.
-- **githost.ai** still runs 457066dac, with CLAUDE_TOKEN_ACCOUNT=4 (the githost org) and the token.
+- **githost.ai** still runs 457066dac, with CLAUDE_TOKEN_ACCOUNT and the token set.
   Its f25497466 deploy was stopped during the build (nothing uploaded) when the plugin fault
   turned up. Next: 7dcaf2573 once its suites pass and run shows an agent's usage counted.
 - **After a deploy, old code answers for about five minutes** whatever Cloudflare's deployments say

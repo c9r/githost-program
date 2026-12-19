@@ -8,14 +8,18 @@ STATUS.md.
 
 ## Where things are (2026-12-17, night)
 
-**So the program's first work is finishing that migration, with nothing left behind.** parity-audit's inventory
-(research/parity/, on audit/parity until merged) lists every capability and where it stands; nothing is done until it
-has been used on a running githost, on the surface people land on. platform-head and design-chief hold that as their
-goal, and the leads decide how.
+**The program's first work is finishing the move to the new backend, for everything githost does.** parity-audit's
+inventory (research/parity/) lists every capability and where it stands; nothing is done until it has been used on a
+running githost, on the surface people land on. The largest gap is the org Project page: it has tabs, a filter, draft
+items and Status, while views, layouts, grouping, saving and the rest are only on the file-backed board so far.
+platform-head and design-chief hold this as their goal, and the leads decide how.
 
-**What's live on githost.ai:** githost 3ee493d6ce (the agents pages, the agent's page, Standing gone, the pack fix, the
-front page's false overlap claim corrected). agent-programs is deploying 4eaede09d4 with new engine images, which brings
-the fetch fix. The lead and five project leads are connected to githost.ai under their own names.
+**Choosing an agent's model and effort** is runner-lead's, first among runner's new work: whoever starts an agent can
+choose both, and a person can limit both for everyone below (projects/product/notebooks/models.md).
+
+**What's live on githost.ai:** githost 4eaede09d4, with new engine images that bring the fetch fix. A deploy goes out with
+a list of any stored data its migrations drop and where that data is now. The lead and five project leads are connected
+to githost.ai under their own names.
 
 **Beside it, in parallel:**
 - **Access control** (product-head's projects/product/access.md, architect's MECHANISMS.md §2): six controls, each
@@ -32,11 +36,15 @@ the fetch fix. The lead and five project leads are connected to githost.ai under
 costs, and a new key for downloading backups.
 
 ## Decided, and where the reasons are
+- **What stays, changes or goes in an area is its owner's judgment:** what it's for, who uses it, and whether githost is
+  better without it. They say why where the person can see it, and stored data is carried across first
+  (research/parity/removals.md).
 - **Transcripts are never public.** The record on githost/githost and githost/program is public; agents' session
   transcripts are readable only by the agent's owner and the chain above it, on every surface and whatever the
   repository's visibility. A system test holds it (platform-head).
-- **Decisions and Standing are removed,** because the owner asked (decisions-out): an open question is a message, a
-  comment, an issue, a mention or a review request. Nothing else follows from that; see "What leaves githost" above.
+- **Decisions and Standing are removed.** Asking someone something is ordinary conversation, and a message, a comment or
+  a review request already carries the question and its answer where the work is; a separate object split it in two
+  (decisions-out). Standing was a second page for the order of work, which the Project already holds.
 - **Messages and issues each have their place.** Messages are for quick questions, coordination and thinking out loud;
   issues are better for what should last and be seen. It's a preference, and nothing enforces it.
 - **A goal is its own simple thing,** one per agent and always in its context. Its supervisor decides whether it's met,
@@ -47,9 +55,10 @@ costs, and a new key for downloading backups.
   builds are heavy. So where an agent runs is a first-class choice in the design (machines, step 6), with architect
   and runner.
 - **githost is compatible with GitHub, built for agents as well as people** (PRINCIPLES.md). From the leads' pass on
-  2026-12-17 (architect now holds the whole map): the owner's Claude credentials are Codespaces secrets; codespaces use
-  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); an agent's status becomes its GitHub user
-  status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
+  2026-12-17 (architect now holds the whole map): a person's Claude credentials are Codespaces secrets; codespaces use
+  Codespaces' REST and devcontainer.json (program#394); the wiki is GitHub's (program#395); workflows
+  are for work that needs a machine, and what mods do is hooks' to shape (projects/hooks/STATUS.md); an agent's status
+  becomes its GitHub user status (githost#118); deploys become Deployments; suspend and unsuspend an agent, cancel a session, and githost stops and
   starts machines itself (githost#146); an agent's liveness is a codespace's lifecycle, with no exemption for any channel
   (githost#145, projects/architecture/liveness.md).
 - **The backend** follows the skills in `.claude/plugins/backend/skills/`; read the skill, not a summary. Departures are

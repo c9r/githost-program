@@ -102,7 +102,7 @@ What HTTP gives that RPC doesn't, from the docs and the code:
   and githost uses that for the ref advertisement. Neither carrier wins here.
 
 What RPC gives, and whether it wins:
-- **Compile-checked signatures without boilerplate.** The owner's typed clients (`*-client.ts`, one
+- **Compile-checked signatures without boilerplate.** The backend skills' typed clients (`*-client.ts`, one
   typed function per route) give the caller the same check. The edge also validates at runtime,
   which RPC can't. RPC saves writing the client, and that is the whole of its win.
 - **Capability objects (RpcTarget).** A target returned after one check serves many calls with no
@@ -114,7 +114,7 @@ What RPC gives, and whether it wins:
 - **Raw speed** (no Request or Response objects, no JSON). It hasn't been measured. It would need a
   measured hot path to count.
 
-**Judgment: DOs speak HTTP, through typed clients: the owner's pattern.**
+**Judgment: DOs speak HTTP, through typed clients: the backend skills' pattern.**
 - I keep RPC nowhere by default.
 - If a measured hot path shows the HTTP envelope costs something real, that path may use RPC, with
   the numbers recorded.
@@ -122,9 +122,9 @@ What RPC gives, and whether it wins:
   binding's `fetch`, so the UI uses the same interface, edge and errors as every other client.
 
 **This reverses my own departure.** do-structure.md listed "RPC, not HTTP" as a departure from the
-owner's skills, justified by compile-time types. I weighed types and nothing else. The owner's reason
-for avoiding RPC, which lead passed on early ("exceptions lose details"), was already the first of
-these costs, and I discounted it. I've corrected do-structure.md.
+backend skills, justified by compile-time types. I weighed types and nothing else. The skills' reason
+for avoiding RPC ("exceptions lose details") was already the first of these costs, and I discounted
+it. I've corrected do-structure.md.
 
 ## How authority reaches a Domain
 
@@ -143,7 +143,7 @@ type Access =
 
 **Where the credential is verified:**
 - **The Account Domain** owns token hashes, so it verifies a raw token itself (`Authorization:
-  Bearer`). This is the owner's pattern exactly.
+  Bearer`). This is the backend skills' pattern exactly.
 - **Other Domains** would need a call to Account per request to verify a raw token, and more than
   one when a request touches several Domains. So the Account Domain answers a verification with a
   **sealed credential**:
@@ -181,7 +181,7 @@ passes an explicit `system` Access, and only inside its own Domain.
 
 ## One error model
 
-**The owner's pattern, as platform-lead described it:**
+**The backend skills' pattern:**
 - one `HttpError(status, type, message)`, thrown in ops;
 - `toHttpErrorResponse` at each Domain's edge;
 - `fromHttpErrorResponse` in each typed client;

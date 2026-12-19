@@ -22,7 +22,7 @@ Cloudflare facts come from the cloudflare-docs MCP, today.
   production).
   - **Correction (platform-lead):** I was wrong to call that a bug. `docs/selfhost/deploy.md`
     leaves hooks off on purpose, because Dynamic Workers bill per use, so turning them on is the
-    operator's call. For githost.ai, that means the owner's.
+    operator's call. That holds for githost.ai too.
   - The "fix" is reverted. The Instance gets `hooks: boolean`, false by default, and production
     binds `HookLoader` only when it is true.
   - With hooks off, a hook registration is refused with a stated reason. The binding-parity test
@@ -85,7 +85,7 @@ serve from 10 files. Everything that follows exists to keep that working:
 **What removing it takes.**
 - The rebuild's Domains write their tests on the pool and the harness from the start, and old suites
   retire with their classes, so nothing is migrated twice.
-- Acceptance serve moves first: it is small, and it is the interface the battery and the owner use.
+- Acceptance serve moves first: it is small, and it is the interface the battery and people use.
 - `serve-slots`, the lock ref, nowatch, the patch, the ready rewriting and the port code are deleted
   once nothing spawns `wrangler dev`.
 
@@ -453,7 +453,7 @@ prerendered pages come from a different runtime than production. `api.ts:778` la
 **The foundation:** prerender in workerd. This is a sandbox limit, not a design choice, so it
 belongs in the program's environment requests, with its reason written next to the config.
 
-**Who owns it:** the web owner. platform-lead raises the sandbox side with the owner.
+**Who owns it:** the web owner. The sandbox side is platform-lead's to raise.
 
 ---
 
@@ -592,7 +592,7 @@ are an afternoon's work.
   - run.ts:1396 goes to plat-fetch with the helpers batch;
   - the OAuth taps go to design-system (the view's side), and the test then presses once;
   - watch-transcript goes to runner-ui.
-- **#16:** the `::1` ask went to the owner through lead. sh-deps turns off the build's watcher (the
+- **#16:** the `::1` ask is open. sh-deps turns off the build's watcher (the
   EMFILE half) now: plat-md passed it on, since sh-deps owns apps/web's build.
 
 **Correction (notify-lead):** at `tests/api/plugin.ts:488`, a late park fails the test rather than
@@ -668,8 +668,7 @@ guard holds.
 restored in production.
 - **Why:** hooks are githost's difference in kind. Dynamic Workers are pay-per-use at Workers
   Standard rates, plus $0.002 per unique Dynamic Worker per day past 1,000 a month, so they cost
-  nothing until a repository registers a hook. The owner's spending call is made at each deploy, and
-  the deploy brief lists the cost.
+  nothing until a repository registers a hook. The deploy brief lists the cost.
 - **Operators:** can set `hooks` to false. `docs/selfhost` says what hooks cost and how to turn them
   off; the doc lands with plat-md's flag.
 - **This supersedes** the correction above that made them default to off.

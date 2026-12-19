@@ -28,7 +28,7 @@ const css =
 const chrome = (here: "home" | "agents") => `<header class="chrome"><div class="chrome-in">
 <a class="logo" href="#">githost</a>
 <nav class="nav"><a href="#" ${here === "home" ? 'aria-current="page"' : ""}>Home</a><a href="#" ${here === "agents" ? 'aria-current="page"' : ""}>Agents</a><a href="#">Repositories</a></nav>
-<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("c9r", 28)}
+<span class="search">Search or jump to…</span><span class="bell" aria-label="Notifications, 2 ready for you">2</span>${mark("mara", 28)}
 </div></header>`;
 
 const page = (title: string, here: "home" | "agents", body: string, steps: string) =>
@@ -39,7 +39,7 @@ const page = (title: string, here: "home" | "agents", body: string, steps: strin
 const said = (who: string, when: string, words: string, extra = "") =>
   `<div class="said">${mark(a(who), 24)}<div><p class="who"><a href="#">${who}</a> <span class="when">· ${when}</span></p><p class="words">${words}</p>${extra}</div></div>`;
 
-// ── Journey 1: come back and see how it stands. Home, as c9r meets it at 08:00 after a night away.
+// ── Journey 1: come back and see how it stands. Home, as mara meets it at 08:00 after a night away.
 const home = page(
   "Home",
   "home",
@@ -55,7 +55,7 @@ const home = page(
     <li class="row ask">
       ${mark(a("back-page"), 24)}
       <div class="grow"><p class="ink"><a href="#">back-page</a> stopped 29 min ago: it spent its $80.</p>
-      <p class="quote">It was on: “/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
+      <p class="quote">It was on: “/agents is one list of the agents you answer for, ordered by what's happening. Frames from a mara-shaped demo are being taken for design-head.”</p></div>
       <div class="acts"><button class="btn primary">Fund…</button></div>
     </li>
     <li class="row ask">
@@ -112,7 +112,7 @@ const home = page(
   <p class="meta">Next time, this starts from now. Looking around doesn’t move it.</p>
 </div>
 `,
-  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone, or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when c9r last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What’s ready for them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
+  `<p><b>Journey 1, on Home.</b> Every time is in the reader's own zone, or relative where that reads more easily; never UTC. It starts from 3:04 pm yesterday, when mara last said they were caught up. They can read it top to bottom in under a minute and come away knowing what they put first, who's on each card and what each agent says it's on, what's done, and what was spent. What’s ready for them comes first, each with its one act beside it. A card with nobody on it says so and offers the act that fixes it. From here, the next step is a card (its issue) or an agent (journey 3).</p>`,
 );
 
 // ── Journey 3, step 1: /agents.
@@ -134,7 +134,7 @@ const agents = page(
   <h2 id="h-ready">Ready for you</h2>
   <ul class="sheet arows">
     <li class="arow ask"><a class="arow-who" href="#">${mark(a("back-page"), 28)}<span>back-page</span></a>
-      <div class="grow"><p class="ink">Stopped 29 min ago: it spent its $80.</p><p class="quote">“/agents is one list of the agents you answer for, ordered by what's happening. Frames from a c9r-shaped demo are being taken for design-head.”</p></div>
+      <div class="grow"><p class="ink">Stopped 29 min ago: it spent its $80.</p><p class="quote">“/agents is one list of the agents you answer for, ordered by what's happening. Frames from a mara-shaped demo are being taken for design-head.”</p></div>
       <div class="acts"><button class="btn primary small">Fund…</button></div></li>
   </ul>
 </section>
@@ -156,7 +156,7 @@ const agents = page(
   <details class="sheet fold"><summary><span class="ink">9 agents</span> finished or waiting for something: prod-status, prod-budget, audit-seen, hooks-lead, keys-run and 4 more. <span class="show">Show</span></summary></details>
 </section>
 `,
-  `<p><b>Journey 3, step 1: /agents.</b> Every row leads with what the agent last said, in its own words and in ink. Its state, its card and its age follow in gray, and what it has spent sits on the right. The order is what's happening: what’s ready for c9r, then who spoke most recently, with the sleeping agents folded into one line. Retired agents aren't on this page. Grants aren't either; they're on each agent's page, under More.</p>`,
+  `<p><b>Journey 3, step 1: /agents.</b> Every row leads with what the agent last said, in its own words and in ink. Its state, its card and its age follow in gray, and what it has spent sits on the right. The order is what's happening: what’s ready for mara, then who spoke most recently, with the sleeping agents folded into one line. Retired agents aren't on this page. Grants aren't either; they're on each agent's page, under More.</p>`,
 );
 
 // ── Journey 3, step 2: one agent.
@@ -183,9 +183,9 @@ const agent = (sent: boolean) =>
   <div class="sheet oncard">
     ${
       sent
-        ? `<p class="words big">Measuring a live clone next, as c9r asked: llvm after /14’s deploy, then the githost clone at 4 M objects, before /11 lands on the old numbers.</p>
+        ? `<p class="words big">Measuring a live clone next, as mara asked: llvm after /14’s deploy, then the githost clone at 4 M objects, before /11 lands on the old numbers.</p>
     <p class="meta">just now · on <a href="#">The engine’s container survives load</a> (#372)</p>
-    <div class="told">${mark("c9r", 20)}<p><span class="ink">You, 11:58 pm:</span> Measure a real clone before /11 lands; the bench is 20× smaller than llvm. <span class="heard">Heard 11:58 pm</span></p></div>
+    <div class="told">${mark("mara", 20)}<p><span class="ink">You, 11:58 pm:</span> Measure a real clone before /11 lands; the bench is 20× smaller than llvm. <span class="heard">Heard 11:58 pm</span></p></div>
     <p class="was">6 min ago: /14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.</p>`
         : `<p class="words big">/14 and /15 are on main and /11 is landing; the build weight of 400 MiB + 256 B per object comes from bench numbers, since no big live clone has been measured yet.</p>
     <p class="meta">6 min ago · on <a href="#">The engine’s container survives load</a> (#372)</p>`
@@ -215,7 +215,7 @@ const agent = (sent: boolean) =>
 </section>
 `,
     sent
-      ? `<p><b>Journey 3, step 3: after sending.</b> The message appears on the card it's about, marked when the agent heard it. The agent's next status takes its place above. The one it replaces stays underneath, in gray, so c9r can see it changed. They said it once, and they can see it was taken in.</p>`
+      ? `<p><b>Journey 3, step 3: after sending.</b> The message appears on the card it's about, marked when the agent heard it. The agent's next status takes its place above. The one it replaces stays underneath, in gray, so mara can see it changed. They said it once, and they can see it was taken in.</p>`
       : `<p><b>Journey 3, step 2: one agent.</b> It leads with what the agent is on, in its words, and the card that work is for. Its state, who started it and what it has spent sit in the header. The note box and Talk live (Remote Control, in the Claude app) sit on that card, so the person answers where they read. Change goal is a button. Fund, Renew, Stop, Suspend and the grant are under More. The header says which keys it uses and whether it holds your Claude login, with Change one step away. Its work is described in people's terms (landings, its queue place, what it said), never as refs. The agents it started sit at the foot, so its team is one step away.</p>`,
   );
 

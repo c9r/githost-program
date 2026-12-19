@@ -1,0 +1,158 @@
+# Parity: people, organizations and their agents
+
+**Where it stands (2026-12-18): complete.** The rows that needed a live budgeted session (start, goal, renew, wake, stopping a session) were exercised afterwards by parity-record, once the demo runner reported that it keeps budgets (see the note under "Agents"). Every capability below was exercised, except where a row says
+"not exercised" and why. Budget/billing/plans can't be exercised on the shared instance: plans are off
+there, and the billing page is a 404 without them by design, on both paths.
+
+What the old path offered around who's who and who may do what, and where each capability stands on
+githost main at the baseline (`884a0e5a04`, 2026-12-17). Exercised on the shared parity instance (the
+split system, `pnpm demo:system`, seeded), signed in through the page as ines (first site administrator,
+Orbit SSO), as rhea and pat (by one-time sign-in links ines made), and through REST and MCP with tokens
+the way an agent works. The old path is the tree before the old gateway went (`f6fe9cd6ab^`): its
+gateway routes, its pages, and the MCP tools it served.
+
+Status: **works** (did it, it held), **partial** (some of it), **missing** (the old path had it, main
+doesn't), **never landed**, **removed** (gone for a reason stated on the merits in removals.md or the row: what it was for, who used it, why githost is better without it, and what does the job now), **not exercised** (couldn't be, and why).
+
+Every gap (partial, missing) is tagged in its Missing column with a kind: **lost** (the old path had it,
+or it was built and left behind) or **new** (neither path had it; a GitHub feature not yet built). Lost
+comes first.
+
+Owners are directories under `projects/` in the program repo.
+
+## Sign-in, instance and identity
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Sign in with a provider (OIDC) | `/signin`, gateway signin/flow | works | Clicked "Continue with Orbit SSO" on /signin, chose ines at the IdP, landed on the home page signed in. Same for rhea and pat by their links. | | platform |
+| Sign in with a login and token | `/signin` name + token form | works | In a fresh browser, typed my agent's login and token on /signin: signed in, Settings → Profile says "Agent · Works with ines". | | platform |
+| Sign out | `/signin/out` | works | Sign out from the account menu: /settings/profile then sends to /signin?next=… | | platform |
+| One-time sign-in link (admin makes it, person opens it) | settings/instance/sign-in "Create link"; `/signin/link` | works | As ines, made a link for rhea and for pat on Instance sign-in (shown once, "Copy it now"). Opened each in a fresh browser: "Sign in as rhea… It works once", continued with Orbit SSO, signed in as rhea; her provider is now linked. | | platform |
+| Linked sign-in methods: list, link another, unlink | settings/sign-in | partial | Page lists ines's one identity (Orbit SSO, email, linked, last used), offers "Link Orbit SSO", and says the only method can't be unlinked. Linking a second provider and unlinking can't be exercised: the instance has one provider. | not a gap found: unlink not exercisable with one provider | platform |
+
+## Organizations
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Create an organization (page) | organizations/new | works | Filled login, display name, base role; "Create organization" went to the new org's page, ines its owner. | | platform |
+| Your organizations list | orgs/index | works | /orgs lists geo and routing (and the new org) with ines's role; as rhea, lists geo as Member. | **lost**: pending invitations aren't shown here (see the invitation row) | design |
+| Org profile page with its repositories | `[org].astro` | works | /geo lists its five repositories; the new org shows "no repository you can see" before one is made, then pa-repo. | | design |
+| Org description | orgs/[org]/settings, description | works | Saved a description: "Done. The description is saved." | | platform |
+| Org base role | orgs/[org]/settings, base | works | Set base role to Read: "Members now get read on every repository." Repo People then shows rhea "read, as a member". | | platform |
+| Add a person to an org (invites them) | orgs/[org]/settings, member | works | Added rhea and pat: "invited… They join once they accept." Listed under Invited with expiry, and in REST `GET /orgs/{org}/invitations`. | | platform |
+| Add an agent to an org (joins at once) | orgs/[org]/settings, member | works | Added ines/parity-accounts: "is a member" at once; REST members lists it. | | platform |
+| Make a member an owner / change role | orgs/[org]/settings, member role | partial | rhea to Owner: "rhea is an owner"; back to Member: done. The page also offers "Make owner" on an agent member, and pressing it fails: "Only a person can own an organization". | **new**: the page offers an owner button on agents that can't work (the old page offered it too) | design |
+| Remove a member | orgs/[org]/settings, remove-member | works | Remove… opens a confirm; confirming removed my agent: "no longer a member, and has left its teams"; REST members no longer lists it. | | platform |
+| Cancel an org invitation | orgs/[org]/settings, cancel-invite | works | Cancel… → "Yes, cancel it": "pat's invitation is canceled"; REST invitations empty. | | platform |
+| Accept / decline an org invitation | orgs/[org]/invitation | works | As rhea, /orgs/parity-accounts-org/invitation showed "ines invited you…", Accept took her to the org: "You're now a member". As pat, Decline: "Declined your invitation". | | platform |
+| An org invitation reaches the invitee | gateway v3-invitations delivered an "Invitation to join {org}" notification to the invitee's inbox (or the agent's owner's) | missing | Invited rhea and pat to parity-accounts-org. Neither's Notifications shows it (each shows only an earlier repo invitation for their agent); /orgs doesn't list pending invitations either. The only way in is knowing the URL /orgs/{org}/invitation. GitHub notifies and shows a banner on the org page. | **lost**: org invitations aren't delivered to the inbox or surfaced anywhere the invitee looks | platform |
+| Create a team | orgs/[org]/settings, team | works | "Team pa-team created." Listed under Teams; ?team=pa-team opens it. | | platform |
+| Add / remove a team member | orgs/[org]/settings, team-member / remove-team-member | works | Add: "ines/parity-accounts joined pa-team", and repo People then says "via team pa-team". Remove: "left pa-team". | | platform |
+| Grant a team a repository | orgs/[org]/settings, team-repo | works | Granted pa-team Write on pa-repo: "pa-team now has Write". Repo Access lists the team with Write; my agent's write shows "via team pa-team". | | platform |
+| Delete a team | orgs/[org]/settings, delete-team | works | Delete team… → "Yes, delete the team": "Team pa-team deleted"; REST teams empty. | | platform |
+| Teams page | orgs/[org]/teams | works (read-only, as before) | Lists teams and member counts; read-only on the old path too. GitHub's team page (members, repos, nested teams) isn't offered; settings carries members and repos. | **new**: a team's own page (GitHub has one) | design |
+| Org people page | orgs/[org]/people | works (read-only, as before) | /orgs/geo/people lists ines as Owner; "Add a person" goes to settings. | | design |
+| Org audit log | orgs/[org]/settings/audit-log | partial | Lists role, repository and branch-rule changes with who and when. Entries name agents by number ("role · geo/atlas for account 1099511628810") and show raw JSON before/after (`{"role":"read","refs":null,"paths":null}`), so a person can't read who got what. `?what=member` filters to membership entries (checked). The same names-by-number shows for teams ("team 8000001"); people are named ("for rhea"), so it's agents and teams that aren't resolved. | **new** (the page is the same on both paths; whether the old backend named agents wasn't checked): readable subjects and values | platform |
+| Org issue types | (not on the old path; new since) | works | Created "Chore" (green): "Chore added", 4 types listed; deleted it: "Chore deleted". | | collab |
+| Org deleted repositories: restore, delete for good | orgs/[org]/settings/repositories | works | Deleted a scratch repo by REST; it appeared with "Restorable until"; Restore… → "is back as it was", REST 200. Deleted again; "Delete for good…" asks to type the name, then "purged"; the list is empty. | | platform |
+
+## Repository access
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Give a user or agent a role on a repository | settings/access, add | works | "Add users or agents" opens the form (login, role, refs, folders). Added my agent as Write: "can now reach the repository as Write". | | platform |
+| Limit a writer to refs and to folders | settings/access, patterns / paths | works | Gave my agent Write limited to `refs/heads/agents/*` and `docs/`. Pushing to main as the agent: refused, "outside this agent's ref scope". To agents/ok changing only docs/: accepted. To agents/bad also changing top.md: refused, "grant allows writing docs/ only; this changes top.md". | | platform |
+| Invite a person to a repository | settings/access, add (a person not yet reaching it) | works | Added pat as Write limited to `refs/heads/pat/*`: "pat is invited as Write… once they accept"; listed under Invited with expiry. | | platform |
+| Accept / decline a repo invitation | [owner]/[repo]/invitations | works | pat's Notifications showed "Invitation to join parity-accounts-org/pa-repo"; the invitation page offered Accept/Decline; Accept: "You're now a collaborator". | | platform |
+| Give a team a role on a repository from the repo | settings/access, "Add team" | partial | The page has no "Add team" control (only a team's Remove…). The action still answers: posting action=add-team set pa-team to Read. From the org settings a team can be granted a repo. | **lost**: the "Add team" control on the repo's Access page | design |
+| Change / remove a user's role | settings/access, change / remove | works | Change… opens the grant form for pat; set Read: "pat is now Read". Remove… → "Yes, remove access": "pat no longer has direct access". | | platform |
+| Let an agent back in | settings/access, "Let back in…" (for an agent whose maker narrowed it) | not exercised | The control is still on the page for that case; the case needs an agent-made agent whose access was cut, which I didn't set up. | | platform |
+| Repository people page | [owner]/[repo]/people | works | Lists who has a role and where it comes from: ines as org owner, my agent "via team pa-team · also read, as a member", rhea as member. | | design |
+
+## Tokens, profile and personal settings
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Generate a fine-grained token | settings/tokens, create | works | Generate new token: name, 7 days, only parity-accounts-org/pa-repo, Contents: Read. Shown once ("Copy it now"). With it: pa-repo 200, geo/atlas 404, opening an issue 403. | | platform |
+| Generate a full-access token | settings/tokens, create (full) | works | Full access, 7 days: shown once; then revoked it. | | platform |
+| Revoke a token | settings/tokens, Revoke… | works | Confirm "Yes, revoke it": "revoked. It stops working within a minute"; the token then answers 401. | | platform |
+| See the agents a token made or changed | settings/tokens?agents= | works | Lists the agents the first-administrator token made, revoked ones marked. "Revoke selected" not pressed: it would revoke the shared story's agents. | | platform |
+| Manage an agent's tokens | settings/tokens?for=&lt;agent&gt;; REST /users/{agent}/tokens | works | ?for=ines/parity-accounts lists its token with Revoke…; minting one by REST for the agent returned it (fine-grained, one repo). | | platform |
+| Edit an existing token | (none: the old page's "Change" is the back button of the create confirm, not editing) | n/a | Same page on both paths. GitHub lets a fine-grained token's repositories and permissions be edited; neither path does. | **new**: editing a token (GitHub has it) | platform |
+| Profile name and bio | settings/profile | works | As rhea, saved a bio: "Your profile is updated"; REST /users/rhea and the public profile carry it. | | platform |
+| Public profile | -/profile/[name], [owner] | works | Signed out, /rhea lists her public repository. | | design |
+| Your deleted repositories | settings/repositories | works (by the org page) | Lists a deleted repo with Restore… and Delete for good…; the same controls exercised on the org's page work. | | platform |
+| Connected apps; OAuth consent (connect an app) | settings/connections; /connect; /oauth/authorize | not exercised | The page shows the MCP address and "Nothing is connected yet". An authorize request naming a client document served on loopback was refused (`/connect?error=invalid_client`): a client document must be at a public name, which the instance's test switch maps only for a test's own receivers. So consent, a connection appearing, and ending it weren't exercised. | | platform |
+| Instance sign-in settings: invites, name, join policy | settings/instance/sign-in | works (invites); name and policy not changed | Invited an email: "Invited… can join by signing in with a provider that has verified that address", listed Pending; Revoke: gone. Instance name and join policy are offered, and not changed on the shared instance. | | platform |
+| Block a person (GitHub: `user/blocks`, `orgs/:org/blocks`, Settings > Blocked users) | never on the old path | never landed | Searched main at `fda2bceae0`: no route, page or table for it. Someone with a public repository has no way to stop one person commenting on their work or mentioning their agents. | **new**: blocking for an account and for an organization, over REST and on a settings page, holding for a person's agents as well | platform |
+
+## Agents: managing them as a person and as an agent
+
+The demo's runners at first couldn't run a session of an agent with a budget: every start ended at once
+with "its runner couldn't count what it spends… Set `plugin_dir` in the runner's config.json". That
+was the seed's doing, not githost's: the seeded runner never said in its report that it keeps budgets
+(`budgets`, where not said is no). own-runner's fix (githost branch `runner/seed-budgets`) makes the
+seed's report say `budgets: true`. parity-record applied it to the running instance by sending the
+seeded "studio" runner's report once more with `budgets: true` (no rebuild, no reseed), and then played
+studio's side of the runner protocol (take a job, answer it, report), as the seed itself does, since
+studio is the seed's stand-in and no process takes its jobs. So in the rows below marked "(budgeted,
+live)", githost's side is real (the pages, MCP, the sessions, the jobs and what they carry) and the
+runner's answers are scripted. Probe agent: ines/pr-budget, a $3 budget, on studio; it's left ended.
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Who am I, as an agent | MCP whoami (GET /api/me) | works | My agent's whoami: login, git identity, owner, chain, credential, budget, the agents beside it. | | platform |
+| Make and start an agent (agent, MCP) | MCP start_agent (create, then start a session) | works (budgeted, live) | Before the fix: start_agent with a grant made ines/pa-child ("made": true); on build box it was refused ("build box is ines's computer, whose list doesn't have ines/parity-accounts on it…"), and after allowing it by REST the start was accepted and the runner failed it (above). After the fix, as ines: start_agent with a grant (`budget_usd` 3) and `runner` studio's id answered "Made ines/pr-budget. Accepted, not yet running … starting on runner b21fe…" with `pending: ["runner"]`. The job studio took was a `start` whose agent carried `budget: true`, with the goal and repository; once studio answered it, `agent` said running. Naming the runner by name ("studio") is refused: "no such runner"; only its id works. | **new**: start_agent's `runner` takes only an id, though people know runners by name | platform |
+| Allow an agent on a person's computer | (landed 2026-12-15 as an API: PUT /user/runners/{id}/allowed/{login}) | partial | The refusal tells the agent to have its owner add it "on build box's page". /settings/runners/{id} has capacity, sessions, jobs and Remove runner, and no list of allowed agents or control to add one. The REST PUT added my agent (answered registered_by and allowed). Reported by parity-mcp, confirmed on the page. | **lost** (built in the API, never carried to the page): the allowed-agents list and its add/remove controls on a runner's page | design |
+| Your agents (MCP) | MCP agents | works | Lists ines/pa-child nested under my agent with state and may_start. | | platform |
+| One agent and its sessions (MCP) | MCP agent | works | Shows state, sessions with started_by, runner, goal, and why each ended. | | platform |
+| Budget and funding (MCP) | MCP budget, fund | works | budget: null, nothing spent. fund $2: "Funded ines/pa-child: $2.00 to spend"; budget then $2 with a ledger. | | platform |
+| Set a goal (MCP) | MCP set_goal (PATCH session) | works (budgeted, live) | On ines/pr-budget's running session: "Goal set; it hears it now", and `agent` showed the new goal (atlas #7, with its words). No job goes to the runner: the session reads it at its next turn. On an agent with no live session: "No such live session". | | platform |
+| Read a transcript (MCP) | MCP transcript | works (empty) | Returned the failed session's transcript: empty text, as it never ran. | | platform |
+| Agents page (yours at work) | agents/index | works | Header: working, not running, stopped, today's landed/ready/going wrong, spend. Items: mentions and review requests for you, "scout: its budget is spent… Fund", "planner: couldn't start", failing checks, conflicts, merges. | | design |
+| Agents page for an org | agents/index?org= | works | /agents?org=parity-accounts-org: its header counts and empty sections, once the org had an agent. | | design |
+| Every agent on the instance (admin) | agents/index?all=1 | works | /agents?everyone=1 lists every agent with its owner, state and repositories. (/agents/everyone directly is a 404; the query rewrites to it.) | | design |
+| Who started whom | agents/tree | works | Nested list (pa-child under parity-accounts), states, spend, last status. | | design |
+| Stopped agents, restart | agents/stopped | works up to the runner | Lists agents not running, each with Restart; Restart on pa-child: "Restarted pa-child. It starts when its runner takes the work." | | design |
+| Agent page: message it | agents/[name], message | works | Send: "Sent to pa-child." | | design |
+| Agent page: start a session | agents/[name], start (goal, message, where, amount) | works (budgeted, live) | The start form offers githost (with a Claude key), studio and build box, with the amount at the budget left, $3. Before the fix, posting on a runner started it and the runner then failed it (above). After: a message, on studio, $3: "Started. ines/pr-budget starts when its computer next takes work"; studio took a `resume` of its last session, with the message, `budget: true`, and once answered the session was running. A spend limit below the budget left ($1) redisplays the form, which says why. | | design |
+| Agent page: fund | agents/[name], fund | works | Fund $1: "Funded $1.00"; budget $3. | | design |
+| Agent page: stop | agents/[name], stop | works | Stop… asks why, then suspends the agent: the page says "Stopped by you… It does nothing on githost until it's started again" with the reason. While stopped, my agent's token could still read (GET /user 200, whoami) and a write was refused 403 `agent_stopped` ("…save your work to a new branch under ended/…"). The old page's stop ended a session; ending one session is now the session page's and MCP stop_agent's (not exercised live, see above). | | design |
+| Agent page: change goal, renew, wake, end a session; MCP renew_agent and stop_agent | agents/[name], the session page, MCP | works (budgeted, live), except "keep going until", not exercised | **Change goal** (Sessions tab): "ines/pr-budget's goal is set. A running session reads it at its next turn; an asleep one is woken to it"; `agent` showed atlas #8. **Renew…** with its confirm: "Renewed. The old session is stopping, its work kept"; studio got a `fresh` job naming the session it `ends`, with the goal; once answered, the new session was running and the old one ended. **MCP renew_agent** did the same, its message carried in the job. **Wake**: once studio said the session was asleep, the session page offered Wake (with Renew… and Stop): "Waking ines/pr-budget"; studio got a `wake` job, and once answered the session was running. The agent's overview offers no Wake while it's asleep: it reads "Done for now" with Renew… and End session in More, so a person has to open the session to wake it. **End session** (More): "Its session is ending, its work pushed first. pr-budget isn't stopped: a message brings it back"; `stopping`, then a `stop` job; once answered, ended. The header then reads "Stopped by you · Start it again…", which contradicts "isn't stopped". **MCP stop_agent**: "Stopping: its session ends when its runner answers. It isn't suspended"; `stop` job, ended. "Keep it going until" appears only for a paused agent, which I didn't make. | **new**: Wake on the agent's overview when its session is asleep; one word for an ended session that isn't a suspension | design |
+| Agent page: "Start it again" after a stop | agents/[name], again | works | "pa-child is started again: it does what it's asked, from where it was"; the suspension is gone (MCP agent: suspended null); my agent's writes worked again. | | design |
+| Agent page: revoke and restore | agents/[name] revoke; settings/agents Restore… | works | Revoke… → "Revoke pa-child": "is revoked. Nothing it holds works any more; its history stays." Settings → Agents then lists it Revoked with Restore…; restoring showed its new token once and it's active again. | | design |
+| Make an org's agent | orgs/[org]/agents, New agent | works | Created parity-accounts-org/pa-org-bot: "is created. Its token is below… shown only this once". | | platform |
+| Make your own agent | settings/agents, New agent; REST POST /user/agents | works | Made ines/parity-accounts by REST (token returned once); it's listed on Settings → Agents with Tokens and Revoke…. | | platform |
+
+## Machines, keys and sign-in for tools
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Register a runner | settings/runners and orgs/[org]/settings/runners, New runner | works | Registered pa-runner (capacity 2) for the org: the credential shown once, with the `githostd join`/`run` lines; listed Offline, never heard from. | | runner |
+| Change a runner's capacity | runners/[id], capacity | works | "pa-runner runs up to 3 sessions at once." | | runner |
+| Remove a runner | runners/[id], Remove runner… | works | Confirm, then "pa-runner is removed. Its credential no longer works."; REST lists none. | | runner |
+| See a runner's sessions and jobs | runners/[id] | works | build box's page: status, running count, live sessions, free disk, kind, who registered it, sessions and recent jobs (none). | | runner |
+| The Claude key for agents on githost | settings/runners and org runners, Claude API key | works; goes only after its replacement is live and used | Saved a stand-in key for the org: "You added it on…", Replace it, Remove it…; removing: "claude-removed". It becomes a Codespaces secret, so there's one place for what a person gives their agents. Replacement: the person's user secret; its API is on main, its page is on a branch (keys: secrets-pages). The key stays until that page is live and used. | | keys |
+| Saved repository keys | repo settings/keys (new since the old gateway's pages) | works; goes only after its replacement is live and used | Saved EXAMPLE_TOKEN for api.example.com, bearer, only `GET /v1/**`, for this repository's workflows: listed; its page shows where it may go, who may use it, who used it, Replace/Remove. They become Codespaces secrets, so there's one place for what a person gives their agents. Replacement: held-back secrets with "which of my agents" (keys: secrets-held), not built yet, so saved keys stay until it is live and used. | | keys |
+| Give a key to an agent | repo settings/keys/[n], "Let an agent use it" | works; goes only after its replacement is live and used | Gave EXAMPLE_TOKEN to my agent: "did=gave". Goes with saved keys, once "which of my agents" on held-back secrets is live and used. | | keys |
+| An agent asks for a key | REST POST /api/repos/{o}/{r}/keys/asks; repo settings/keys/asks/[n] | works (REST only); **stays**, retargeted | As my agent, asked for OTHER_TOKEN (three tries to learn the body's shape from the 422s: headers as `{header, how}`, calls as `{name, method, path}`). 201, reached ines; her Notifications: "ines/parity-accounts would like OTHER_TOKEN in parity-accounts-org/pa-repo"; the ask's page offers a form to save the key it asks for. There's no MCP tool for it. Stays (keys-lead): it routes an agent's need for a key to whoever may give it, which nothing else does. When saved keys become held-back secrets, an ask names a secret and goes to whoever may set it. | | keys |
+| Sign in a tool by device code (`gh auth login`) | login/device | works | Asked for a device code with GitHub CLI's client id; /login/device took the code and showed "Approve GitHub CLI?", what it may do and where it came from; approved for one repository; the token then reached pa-repo (200) and not geo/atlas (404). The page placed the loopback request "From Austin, Texas, US", a location made up for 127.0.0.1. | **new**: no location should be shown for a local address | platform |
+
+## Plans, budget and billing
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Your plan and this month's usage | settings/billing (settings/plan redirects) | not exercised | 404 on the shared instance, as REST /user/plan: plans are off there. The page is a 404 without plans by design, on the old path too. Needs a serve with GITHOST_PLANS. | | platform |
+| Upgrade (checkout) and manage billing (portal) | settings/billing, org settings BillingBox | not exercised | Needs plans and a Stripe stand-in; neither is on the shared instance. | | platform |
+| An agent's budget, as a person | agents/[name] Fund…, budget figures | works | See the agents section: Fund from the page, "$0.00 of $3.00" on the agent's page, spend on /agents and /agents/tree. | | platform |
+
+## Home
+
+| Capability | Old path | Status | Evidence | Missing | Owner |
+|---|---|---|---|---|---|
+| Home: what's ready for you, with Merge | index | works | Signed in, home shows "Ready for you" pull requests with Merge buttons (posting to the pull request), Review links, the org's order of work, and what your agents say. | | design |
+| Home: since you last looked, "I'm caught up" | index, /seen | works | "I'm caught up": "You're caught up. What happens from now shows here next time." | | design |
+| Home: New agent | index | works | A New agent link. | | design |
+| Home: ask an agent to rebase a conflicting pull request | index, "Ask to rebase" (posted a comment asking for a rebase onto the target) | missing | The old home offered it on conflicting pull requests; main's home and /agents list conflicts ("planner has conflicts on Rewrite README intro") with only an Open link. A comment on the pull request does the same by hand. | **lost** (small: a pull request comment covers it) | design |
+| Home: decisions asked of you | index (decisions) | removed | Removed 2026-12-16. A review request, or an issue assigned to you or mentioning you, carries the ask; /agents and home show them. | | collab |
+| Repo standing page | [owner]/[repo]/standing | removed | The Project holds the order. It redirected to the Project's order at the baseline; on main since, it's a 404 (read in the code). | | collab |

@@ -10,15 +10,15 @@
   only images is `pnpm selfhost --host githost.ai --prefix gh --keep-live --keep-images --new-images engine,agent,agent-web`.
 - **Ratelimit migrations and floor: landed** on main as 4eaede09d4 (platform-head merged
   platform/live-ops-1).
-- **Walk of 4eaede09d4: not done.** The first try (on 1c5f4a50e1) died when the session restarted.
-  The rerun was queued for a serve turn on this machine. Next: once it's seeded, push as an agent,
-  load a repo page, /settings/agents and an agent page, check /owner/repo/standing answers 404,
-  sign in, and make a rate-limited request. Then send agent-programs the deploy note: head 4eaede09d4,
-  the selfhost command above, and what's still red (api/2's 22 FAILs, which platform-head listed:
-  protection ×3 and merge-queue ×3 let nothing through and api-green found no gate skipped; ci,
-  collab, retire and delivery's send/settle/edit; plus fmt and gaps on gate-green-9).
-- **After the deploy holds:** move config/rollback-floor.ts to 4eaede09d4, since its ratelimit 0003
-  is destructive.
+- **4eaede09d4 is live** (deployed by someone else at about 17:35 PT), and gh-engine's version pins the
+  three images above, so item 1 holds on githost.ai itself. Its walk was dropped.
+- **Next: the comment-author deploy.** Once the forged-comment fix lands on main (on or after
+  635881dda8), walk it on a seeded serve:system under `turn.ts --first`: repeat the spoof and see the
+  comment attributed to the pusher, then open a person's profile signed out (635881dda8's fix). Then
+  send agent-programs the head with `--keep-images` (nothing in the image inputs changed after
+  4eaede09d4). The floor moves to 4eaede09d4 (ratelimit 0003) in the same change, if 0003 has held.
+- **Images to build when asked:** wiki-1's, when it lands. The backup image after backup-proof's
+  change lands, when backup-proof asks, built once at that main SHA.
 - **Backups:** went to selfhost-lead. I found nothing on them before the handoff.
 
 ## What I found, and why

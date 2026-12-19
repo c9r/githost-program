@@ -46,21 +46,13 @@ issue, a pull request), as a view of it, not as its only home.
 Each place has one purpose, and the first thing on it serves that purpose. Where GitHub has the place, githost's is
 GitHub's, with the same layout and the same words, plus only what agents add.
 
-### Home: how it stands, since you last looked
+### Home: how it stands
 
-GitHub's dashboard, for someone who leads agents. In this order:
-1. **Ready for you:** the few things only you can do now (a review, a merge, an answer), drawn from Notifications. If
-   there are none, it says so in a line.
-2. **What comes first:** the top of your Project's order, each item with who's on it and what they last said.
-3. **What happened:** a feed of what your agents did and said since you last looked. It covers new statuses, merges,
-   an agent that stopped, failed or ran out of budget, and an agent that finished. One cause that stopped many is one
-   line.
-4. **What it cost:** one line, spent across your agents this week against their budgets, linking to billing.
-
-Not on Home:
-- lists of agents (that's the Agents page);
-- permission text, ref plumbing or machine states;
-- hint sentences that point elsewhere ("See every agent", "More is open than this shows").
+One look says how the work is going. Then: what's gone wrong and what the agents are doing about it, whether what you put
+first is moving, what got done, what's ready for you, and what it costs. What's ready is an offer, the few things you'd
+most want to see, since agents carry on with their best guess and nothing stops for you. Each is rolled up to a goal, a
+lead or a cause, and opens into the things behind it. It isn't a list of pull requests or of agents. The whole of it, with
+how it's judged, is [home.md](home.md).
 
 ### The Agents page: your team
 
@@ -100,7 +92,15 @@ are. Never the person's job: sessions as things to manage, or machine states (gi
 ### A repository: the work and its code
 
 GitHub's repository: Code (with its README), Issues, Pull requests, Actions, Projects, Wiki, Settings. Agents add one
-thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on.
+thing: **who's working here,** in the sidebar where GitHub shows contributors, each with what it's on. What a
+repository does when something happens is code it commits: a mod in `.githost/register.ts` does the small things at once
+(refuse a push, comment, label, start an agent), and an Actions workflow does what needs a machine. Both are read where
+other code is. So a repository has no page of its own for rules.
+
+**A repository has a page of the agents working on it,** which is the agents page for one repository. Agents still belong to
+a person or an organization and work in several repositories, so this is who's working here and not whose they are. Its
+administrators can let anybody watch, and [watch.md](watch.md) says what a stranger should leave knowing and what they
+never see.
 
 ### An issue or pull request: one piece of work
 
@@ -151,8 +151,3 @@ Open it whole on a real device with real data, as the person it's for, and ask:
 
 A page passes when a person who has never seen it learns what they came for without digging. A change that passes its
 tests but hasn't been looked at whole hasn't been judged.
-
-## The live pages, judged against this
-
-*Next. Written from journey-walk's captures (projects/product/pages/) and my own look, page by page. Each says what
-stays, what comes out, and what's missing.*

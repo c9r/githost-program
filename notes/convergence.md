@@ -1,8 +1,8 @@
 # githost as the home of agent programs: a proposal
 
-*December 11, 2026, from the owner's side: the owner's and my thinking so far, shared with githost's lead and product lead to shape together. Ideation, nothing decided and nothing to act on; githost's foundation work and the program carry on as they are. Argue with any of it.*
+*December 11, 2026, from agent-programs: thinking so far, shared with githost's lead and product lead to shape together. Ideation, nothing decided and nothing to act on; githost's foundation work and the program carry on as they are. Argue with any of it.*
 
-*Originally written for the owner. A proposal, nothing built. It follows the owner's direction of the same evening: agent-programs and githost converge, githost is the primary, and agent-programs stays the bootstrap that builds it until githost can run its own programs.*
+*A proposal, nothing built. It rests on one direction: agent-programs and githost converge, githost is the primary, and agent-programs stays the bootstrap that builds it until githost can run its own programs.*
 
 ## The claim
 
@@ -87,7 +87,7 @@ This is also the product's coherence. Agent products tend to grow one capability
 
 ## What stays agent-programs
 
-The bootstrap, for as long as githost needs building. Its daemon keeps running the githost program on the owner's machine, and its record keeps feeding the lessons, the template and the evals. As githost grows each primitive above, a piece of the daemon retires, the way VISION.md's steps each retire a piece of the program's hand-run machinery. agent-programs then becomes the plugin, the local runner and the template, living in githost's codebase or beside it, and the daemon's last job is to hand githost's own program over to githost.
+The bootstrap, for as long as githost needs building. Its daemon keeps running the githost program, and its record keeps feeding the lessons, the template and the evals. As githost grows each primitive above, a piece of the daemon retires, the way VISION.md's steps each retire a piece of the program's hand-run machinery. agent-programs then becomes the plugin, the local runner and the template, living in githost's codebase or beside it, and the daemon's last job is to hand githost's own program over to githost.
 
 The separate Cloudflare service planned earlier today is stopped. Its first steps are kept on the branch `archive/control-stage1` in case any of it is worth carrying into githost.
 
@@ -101,11 +101,11 @@ githost-product's V1 to V6 come first and stay in their order, because each reti
 - **V11. Evals:** periodic runs over a project and everything under it, with read access to the record, findings linked into it, feedback to the lead as its own kind of comment.
 - **Self-hosting:** githost's own program moves onto githost as a tree of projects, and the daemon retires.
 
-## What I'm least sure of, and what's yours
+## What I'm least sure of
 
 - **Sprawl.** Each addition has to be a general primitive (runs, grants, budgets, templates), never a special case for programs. VISION.md's rule that grants only narrow is the model to follow.
-- **Model credentials in container runs.** A run needs a model credential: the owner's subscription token for their own programs, and for githost.ai's customers, their own key or subscription. An API key is a reserved call, and how a managed service carries customers' credentials is a decision for you before V7 runs anywhere but your machine.
+- **Model credentials in container runs.** A run needs a model credential: a person's subscription token for their own programs, and for githost.ai's customers, their own key or subscription. An API key is billed, so it's a reserved call, and how a managed service carries customers' credentials has to be decided before V7 runs anywhere but on a person's own machine.
 - **Work that isn't code.** githost has to stay comfortable as the home of a research or marketing project, whose deliverables aren't repositories, without growing a separate product for them. Versioning makes it plausible. The first non-software program will test it.
 - **The template, roles and lessons** are agent-programs' most valuable output. Where they live once programs are trees of githost projects (a template repository, githost docs, or both) is a decision I'd make when V10 starts.
 
-What I'd do now, if you agree: give this to githost's lead as the direction past V6, for githost-product to own and reshape, and keep agent-programs' own work to what the bootstrap needs. That means the UI's design system the owner uses daily, the capture for evals, and the template and roles, all of which carry into githost.
+What I'd do now: give this to githost's lead as the direction past V6, for githost-product to own and reshape, and keep agent-programs' own work to what the bootstrap needs. That means the UI's design system, the capture for evals, and the template and roles, all of which carry into githost.
