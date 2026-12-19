@@ -25,6 +25,12 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
   doesn't reach the model or start a turn (Claude Code 2.1.353's types; not yet seen drawn).
 - **The words:** beside the person's next prompt, as agents' piled-up lines go in today, never `prompt.submit`, which
   starts a turn. Quoted, headed as what that agent said and not the person's request.
+- **When the line goes:** on the acknowledgment, so a session that dies leaves it there; or when the notice is opened on
+  the web. It doesn't wait for the person's answer: a line that stays after the question was seen is soon ignored.
+  Several waiting are one line: "price-tables and 2 others asked you something".
+- **The person has to hear it.** The next prompt is often about something else, and then the line goes and Claude may
+  say nothing. So the words come with a short note asking Claude to tell the person who asked and what. If the trial
+  below shows Claude often doesn't, the line stays until the notice is opened or answered.
 - **Chat apps see no change.** The plugin's tools must be offered to the plugin and not to every signed-in connection.
   How githost tells them apart is open: whatever the plugin says of itself, another client could say too, so nothing
   may rest on it but what is listed.
@@ -37,3 +43,5 @@ Planned. After the goal check, held sessions asking less often, and githost/gith
 - Two sessions asking in the same moment: one has the words. One that takes them and is killed: the next prompt has them.
 - The line goes from every session once the words were taken and answered, or the notice was opened on the web.
 - A message arriving while nobody is there starts nothing.
+- In a real Claude Code: an agent's question arriving with an unrelated prompt, several times, counting how often Claude
+  passes it on. This decides when the line goes.
