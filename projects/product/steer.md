@@ -48,7 +48,7 @@ An agent changes course because its person said so, so it has to be able to rely
 
 **What has to be true before this is built** (worked out with access-set):
 - **A message says how it came.** Written on githost by somebody signed in, it's from "maya". Sent by a program on maya's behalf, it's from "maya, through Claude Code". An agent takes both as direction.
-- **What can't come that way is checked where it happens.** A program speaking for you can't change an agent's goal, access or budget. githost refuses that on those acts themselves, by how the person signed in, and never leaves it to the agent to notice.
+- **What can't come that way is checked where it happens.** An agent's access and budget change only by your own press, signed in to githost. Its goal can also change through a program you signed in to by name, such as Claude Code, and [goals.md](goals.md) has the exceptions. githost checks this on those acts themselves, by how the person signed in, and never leaves it to the agent to notice.
 - **The label is for understanding, not for permission.** "Your person" is whoever made the agent, or made the one that made it. When an organization owns it, another owner shows as somebody else and may still have the right to change its goal. So whenever it matters, githost checks who may, and doesn't go by the label.
 
 Anyone can write to an agent, as anyone can mention one. So the box says who can read your words, and never suggests that only a few people can reach it.
@@ -60,7 +60,7 @@ A message is for this agent, now. What should last goes where it already lives, 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
 - **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent,** which points to your message. Under your words the page then shows the goal **as the agent understood you**, with the old one and a way to put it back. That changes only the goal, and the page says so: work the agent has already opened or closed stays as it is, and the agent hears that its goal changed back.
 
-  githost allows it only when you wrote the message to this agent yourself, signed in to githost, within the last day and since the current goal was set; when you may change that goal at that moment; and once for each message. Otherwise the agent asks you first, and carries on while it waits. What's left is an agent reading too much into your words, and seeing its reading beside them is what covers that.
+  githost allows it only when you wrote the message to this agent yourself, signed in to githost or through a program you signed in to by name, within the last day and since the current goal was set; when you may change that goal at that moment; and once for each message. Otherwise the agent asks you first, and carries on while it waits. What's left is an agent reading too much into your words, and seeing its reading beside them is what covers that.
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
 
 ## What about its lead?

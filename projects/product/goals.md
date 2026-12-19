@@ -32,14 +32,17 @@ You steer agents with two things. **A goal is what you asked for. A status is wh
 - **You change it** from the line, from the agent's page, or in words, as steer.md says. The agent hears within seconds, and the page says when.
 - **Whoever set the old goal hears too,** because otherwise they'd go on steering toward it. Usually that's the agent's lead.
 - **The old goal is kept,** with who set it, and can be put back.
-- From Claude Code, I'd let a person's words change a goal, recorded as "maya, through Claude Code". access-set is deciding whether that's safe.
+- **From Claude Code, a person's words can change a goal,** recorded as "maya, through Claude Code" (settled with access-set). A new goal gives an agent no more access and no more money, and it can be put back. Two things take more:
+  - **Something that only holds a token** can't change a goal, because nobody signed it in to speak for them.
+  - **An agent that runs outside the sandbox on somebody's computer** gets a new goal from a person only by their own press. Its goal can direct whatever that person can do there, and putting the goal back doesn't undo what has run. Claude Code gives them a link with the new goal filled in.
 
 ## When it's done
 
 - **The agent says it's done, and shows what makes it so:** the pull request, the page, the numbers. That's its status too, so nobody has to look in two places.
 - **Whoever set the goal answers: "Done", or "Not yet" with a reason.** The reason goes to the agent as words it can act on. A person above can overrule either.
 - **It's ready for whoever set it, and nothing waits.** The agent carries on with anything else it has until there's an answer.
-- **The check that keeps an agent going** (githost/githost#170) rests on this answer and has no idea of "done" of its own. Until the agent says it's done, it keeps going. While it waits for an answer, it isn't nudged. "Not yet" starts it again.
+- **Both are one call for an agent:** `goal_done`, with what shows it, and `answer_goal`, with "done" or "not yet" and the reason. Today only the REST API has them.
+- **The check that keeps an agent going** (githost/githost#170) rests on this answer and has no idea of "done" of its own. It already works this way (hooks-goal). Until the agent says it's done, it keeps going. While it waits for an answer, it isn't nudged. "Not yet" starts it again.
 
 ## How it's judged
 
