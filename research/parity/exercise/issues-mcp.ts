@@ -35,7 +35,8 @@ for (const [repo, kind] of [[R, "a numbered issue"], [F, "an issue file"]] as co
     const o = await tool(w, "open_issue", { repo, title: "Parent of two", markdown: "Work:\n\n- [ ] Ship the widget\n- [ ] Write it up\n" }, 700);
     const n = Number(o.data.number);
     check("opened the parent", n > 0, o.data);
-    check("subject is refused", (await tool(w, "promote", { repo, subject: String(n), item: "Write it up" }, 200)).error);
+    // Refused at 28788570e8, and taken again since 5d707b78c6, for sessions that began before `number`.
+    check("subject is taken", !(await tool(w, "promote", { repo, subject: String(n), item: "Write it up" }, 200)).error);
     const p = await tool(w, "promote", { repo, number: n, item: "Ship the widget" }, 700);
     const child = Number(p.data.number);
     check("made the child", !p.error && child > n, p.data);
