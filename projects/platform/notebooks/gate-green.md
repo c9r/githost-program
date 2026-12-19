@@ -288,5 +288,27 @@ dispatches suites.yml there. It reads the origin from `git remote get-url origin
 program's server, so I ran a copy taking ONHOST_ORIGIN and pushing to that URL, with the githost.ai
 credential's gitconfig included through GIT_CONFIG_COUNT.
 
-First run: the TypeScript checks at githost.ai's main (de6f22b746), one job each: `pnpm typecheck`,
-and `pnpm --filter @githost/<web|auth|repo|mcp> test`. Results below when they're in.
+First run: the TypeScript checks at githost.ai's main (de6f22b746), one job each. It was refused,
+403 "outside this agent's grant: actions:write": a person chose gate-green's grant, so only a person can
+widen it (lead tried). onhost.ts now takes ONHOST_ORIGIN and pushes to that URL; node's fetch needs
+NODE_USE_ENV_PROXY=1 in this sandbox.
+
+What was already there: githost/mirror syncs main to githost.ai about every 10 minutes, and each
+sync runs push.yml on standard-4 (format, types, lint, affected unit tests) in 2–5 min. Of 11 runs
+to 07:30 UTC, 5 failed or timed out: stopped.astro's types (fixed on main); engine-domain.test.ts
+building githost-engine with cargo on a machine with no toolchain; and a silent 13-minute hang, since
+affected.ts held each group's output until it exited. affected.ts (on main at cea7d7a7f4) stops a
+group after 6 minutes and names it, and leaves native-build tests to the night.
+
+**Cost** (Cloudflare's rates as of Dec 2026: CPU $0.00002 per vCPU-s, active only; memory
+$0.0000025 per GiB-s and disk $0.00000007 per GB-s, provisioned). A standard-4 hour is $0.26–0.40 at
+50–100% CPU.
+- githost.ai's CI, last 24 h: 10.6 machine-hours (gate 288 min, images 178, suites 86, push 84),
+  $3–4 a day.
+- Tonight's GitHub demand there: 113 machine-hours in 6.2 h, $29–45, about $115–175 for a whole day at
+  that pace, against GitHub's $4 a month for Team.
+
+**lead's decision (2026-12-18, late):** the bulk stays on GitHub. githost's CI is for using our own
+product for real: push.yml on each sync as now, then a change's own check (check.ts) through
+onhost.ts once the grant is there. Keep its spend near today's few dollars a day, say if it grows,
+and fix what it finds.
