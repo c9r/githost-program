@@ -27,10 +27,10 @@ been used again on a later main.
 | Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
 | Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 89 | 80 | 2 | 2 | 0 | 2 | 3 |
+| People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 438 | 371 | 28 | 9 | 0 | 4 | 26 |
+| **All** | | 438 | 372 | 27 | 9 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -42,7 +42,6 @@ was last read at the baseline, so check main before building from it. Older unla
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| The list of your organization memberships (`/user/memberships/orgs`) still includes ones where you only collaborate on a repository, though the single read says 404. Your organizations, on the page and at `/user/orgs`, is right at `1474a8b77c` | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
