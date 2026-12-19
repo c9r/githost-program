@@ -122,7 +122,7 @@ export default async function walk(w: any): Promise<void> {
       const offered = (await link.count()) > 0;
       say("Sign in again is offered", offered);
       if (offered) {
-        await link.click({ force: engine === "WebKit" });
+        await (engine === "WebKit" ? link.tap() : link.click());
         await p.waitForURL((u: URL) => u.pathname === "/signin");
         say("the sign-in page says the session ended", /session .*ended/i.test(await read("body")), (await read("body")).slice(0, 200));
         await shot("sign-in-again");
@@ -130,10 +130,11 @@ export default async function walk(w: any): Promise<void> {
         // Not offered: signing in by hand, and where it leads.
         await p.goto(`${base}/signin?next=${encodeURIComponent(from)}`);
       }
-      await p.getByRole("button", { name: `Continue with ${sso}` }).click({ force: engine === "WebKit" });
+      const provider = p.getByRole("button", { name: `Continue with ${sso}` });
+      await (engine === "WebKit" ? provider.tap() : provider.click());
       // The mock provider asks whom to continue as only the first time.
       const as = p.getByRole("button", { name: `Continue as ${who}` });
-      if (await as.waitFor({ timeout: 15_000 }).then(() => true, () => false)) await as.click({ force: engine === "WebKit" });
+      if (await as.waitFor({ timeout: 15_000 }).then(() => true, () => false)) await (engine === "WebKit" ? as.tap() : as.click());
       await p.waitForURL((u: URL) => u.href.startsWith(base) && !u.pathname.startsWith("/signin"));
       const back = p.url().replace(base, "");
       say("signing in comes back to the board", back === from, { from, back });
@@ -158,7 +159,8 @@ export default async function walk(w: any): Promise<void> {
     await ended(page, k, "Chrome", true);
   }
 
-  // One browser at a time where the machine is shared.
+  // Headless WebKit on a Mac puts a mouse click somewhere else (a Playwright bug), so WebKit taps: its
+  // context has touch, at desktop size. One browser at a time where the machine is shared.
   await w.beforeWebkit?.();
   const webkit = w.webkit ?? (await import("playwright-core")).webkit;
   const endpoint = process.env.PROGRAM_WEBKIT ?? "";
@@ -170,7 +172,7 @@ export default async function walk(w: any): Promise<void> {
   }
   try {
     for (const k of KINDS) {
-      const context = await safari.newContext({ viewport: { width: 1440, height: 900 } });
+      const context = await safari.newContext({ viewport: { width: 1440, height: 900 }, hasTouch: true });
       await fresh(context);
       const p = await context.newPage();
       p.setDefaultTimeout(30_000);
