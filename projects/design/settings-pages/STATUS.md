@@ -16,24 +16,27 @@ that page has a page test. Seen on the unit-test stand-ins, not yet on a running
 page, an agent's Tokens and Runners pages, org General, Member privileges, People, Teams, a team, the audit log, the org's page, Access.
 
 At fec11e76ff: a settings form that comes without a field it sets says so and changes nothing, in seven
-forms. A checkbox still has the gap, since an unticked one isn't sent.
+forms.
 
-In flight, in the order they merge:
+In flight:
 
-1. fix/own-agents-access, which holds fix/old-tab-access too. A change to someone's access carries what
-   its form showed (`permission_was`, `patterns_was`, `paths_was`), and the Tenant settles it inside the
-   write. And an organization's own agent can't be given a role on that organization's repositories,
-   where it would do nothing. Tenant and page tests pass.
-2. fix/245-removing-a-computer: the confirmation says who has a session there and what work would be left.
-   Newest sessions first, biggest folders first. Page test passes.
-3. fix/audit-log-sentences: grants, suspensions and retirements in words, not raw JSON and numbers.
-4. fix/missing-checkbox: a checkbox a form didn't have changes nothing (`BoxWas.astro`, `lib/form-fields.ts`).
-5. feat/rename-repository: Rename on a repository's General. It worked only over REST. Page test passes.
-6. choose-model-form (githost/githost#234): the model and effort on Start, Renew and New agent, after
-   runner/model-choice-1 (#232). Seen on the unit-test stand-ins, closed and open, at both widths.
+1. **feat/settings-batch**, merging now: access an old tab can't undo, an organization's own agent refused
+   on Access, what removing a computer leaves behind (githost/githost#245), the audit log in words,
+   checkboxes a form didn't have, Rename on a repository's General, and joining an organization said on its
+   page with waiting invitations on /orgs. All but the last used signed in (below).
+2. **choose-model-form** (githost/githost#234): the model and effort on Start, Renew and New agent, on main's
+   own list. It also teaches auth's start that null chooses nothing. Its walk is waiting at GitHub.
+3. **fix/settings-words**, on 1: the sentences in githost/program#125 and what's left of #126. Not yet
+   typechecked or seen.
 
-walk/settings-all is 1 to 5 together, for one signed-in walk; it's never merged.
-proposal/settings-pages/audit-train1 goes once platform/train-1 is on main.
+Then: a form for an agent's grant at its settings, `?edit=<setting>` with the grant's own names, opened from
+"What it may do" on agent-page's page, in the words of its may-do.ts. A save sends the grant's `version`;
+access-set reads it before it merges, and githost/githost#198 will change what it holds about repositories.
+And the web side of githost/githost#278, once floor-schema has routes: the warning where a person is revoked,
+naming an owner for an organization nobody can run, an owner who can't sign in marked on People, and "some
+may be missing" wherever an answer isn't complete.
+
+walk/settings-all is for walks only; it's never merged.
 
 ## What the signed-in walk found
 
@@ -42,6 +45,11 @@ cache's walks/). The layouts hold at both widths. Worked: who can start agents o
 removed; a team given a repository, shown on Access, deleted; a profile saved. Found, and fixed on the
 branches above: access that did nothing, raw data in the audit log, oldest sessions first. A team takes
 only the organization's members, so an agent that isn't one is refused.
+
+A second walk, 141 pictures, used the batch: a repository renamed and reached by its old name, a taken name
+refused with the words kept, an organization's own agent refused, a checkbox that stays off, the audit log with
+no raw data, and a computer removed after it said who had sessions there. The old tab hasn't been tried signed
+in yet: the walk couldn't make a person's agent over REST with a session (401). The next one uses the form.
 
 Billing hasn't been seen: it's 404 on a githost without plans, as it should be. It needs one with plans.
 
@@ -87,7 +95,8 @@ Billing hasn't been seen: it's 404 on a githost without plans, as it should be. 
 - **An organization's own agent is refused on Access, and the page says why.** Its grant alone decides in
   that organization's repositories (GRANTED_HERE in reach-sql.ts), and a limit stored here is ignored once
   the grant gives write. Saying yes made a fence that wasn't there. Letting a shut-out agent back in still
-  goes through, since a role does that. The REST call looks to have the same gap, by reading and not tried.
+  goes through, since a role does that. REST and MCP still accept one and say nothing: access-set's decision,
+  since #198 makes being a collaborator the way an agent gets a repository.
 - **Rename says "already has, or had one deleted in the last 90 days",** since a deleted repository keeps
   its name while it can be restored.
 - **Nested teams are missing.** The Tenant keeps a parent only for imported teams and can't set one.
@@ -105,7 +114,11 @@ Billing hasn't been seen: it's 404 on a githost without plans, as it should be. 
 ## Worth knowing
 
 - A clone that borrows another's node_modules reads that clone's shared packages too, so types can fail
-  on a main you haven't merged. Merge main before believing them.
+  on a main you haven't merged. Give each clone its own install, and unlink the borrowed folders first:
+  pnpm writes through them and rewires the other clone.
+- A page shows a `done=` message only with the cookie githost's own redirect set (lib/flash.ts), so a test has
+  to follow the redirect.
+- A platform restart ends a merge partway. Run it again: nothing is half merged.
 - Two away.ts or look.ts runs started together in one clone can collide on the fetch; start the second
   a few seconds later.
 - look.ts --mine needs scripts/look.ts in the commit. Main has it from 2bf9d1f787.
