@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Read what your agent did on your own computer, once you've agreed to share it
 
