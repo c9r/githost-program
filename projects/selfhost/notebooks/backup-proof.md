@@ -4,13 +4,15 @@
 and image tags are named beside them. An image tag hashes file contents, so a rewrite doesn't change it.)*
 
 ## Where it stands
-*(12-19, 03:05Z)*
-- **No good backup since 12-18 21:15Z.** The 02:17Z run on 12-19 didn't start (below). The start fix, githost main
-  aa993a6396, is live on every Worker since about 02:53Z, and the 03:17Z tick is its first real test. The engine and backup images are the ones from the 02:03Z deploy, which hold every fix listed next.
+*(12-19, 04:34Z)*
+- **A run started at 03:17Z on 12-19, on aa993a6396,** so the start fix works on githost.ai. No line about its end has been
+  read yet, and the Workers changed under it twice. The newest backup known to be good is 12-18 21:15Z's.
 - **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
-  (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9).
-- **In review:** fix/backup-cut-off-downloads (cut-off downloads asked for again; a run that ended unseen judged by its
-  report; `storeDamaged` in the report) and feat/export-tenant-project-tables (githost/githost#190, first step).
+  (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9), a failed start said and tried again.
+- **On main, needing a new engine and backup image together:** 90c1955a97. A cut-off download is asked for again, a run that
+  ended unseen is judged by its report, `storeDamaged` in the report, and published log lines name no account or team.
+- **githost/githost#190:** every Tenant and Project table is sorted, and a test fails on a new one (09e503a8de). Projects out
+  and back are on feat/190-projects-in-backup, with the suites still to pass.
 - **Good runs read from the engine's log:** 14:17Z → 15:21Z and 20:17Z → 21:15Z on 12-18. Their reports weren't read.
 - **Next:**
   1. A run on the live images with 0 failed, its read-back whole, and the next one starting on schedule. Then row #32, and
@@ -62,6 +64,25 @@ and image tags are named beside them. An image tag hashes file contents, so a re
   inside `items.facts`. Field, option, iteration, item and view ids stay as they are, `item_ids.last` with them. A Project is
   whole only with its directory rows (`projects`, `project_numbers`, `project_links`) and each repository's `project_items`
   and `folder_projects`.
+
+## Projects out of a backup and back (githost/githost#190, 2026-12-19)
+- **Where they sit:** `_projects/<owner>/<number>/` in a backup, in the shape of a repository's export, so one check reads
+  both. No login starts with an underscore. Backed up and restored after the repositories whose issues they hold.
+- **Who may export one:** a site administrator, the scheduled backup, and a backup token; not the Project's own admins.
+  The token's list names the exact paths with digits for ids, and each export it starts is in its administrator's audit
+  log as `{project}`. Tests hold the token off every ordinary Project route, GraphQL and the restore.
+- **An issue's text isn't in a Project's export,** going out or coming back, since the repository's own backup has it and
+  its readers may be fewer. Only a draft's body is the Project's. Dropping it on the way in covers older backups too.
+- **Back as private,** whatever it was, like a restored repository: nothing is published before someone has looked.
+- **Ids of repositories that aren't back are moved up by 2^40,** so one can't be taken for another repository that has that id on
+  the new instance. Such an item shows as one nobody may read. Rests on directory ids staying far below 2^40.
+- **People come back by login,** live accounts only; anyone else gets no role, and what they did shows the ghost. Rests on a
+  login meaning the same person on both instances, as a repository's restore does.
+- **A mention's copied sentence:** main 7568aca9c3 clears those out of old mentions. Older backups still hold them. A restore
+  puts rows in at the export's migrations and then migrates forward, so they should be cleared again; from reading
+  restore-sql.ts, not a test. restore-proof checks it in the whole restore.
+- **A test that posted GraphQL an empty body got 200,** not 403: GraphQL answers "a query is required" before it reads the
+  credential. With a real query the token is refused. Worth knowing before calling it a hole.
 
 ## The gap on 12-17 was the schedule, not a fault
 No backup ran for over 11 hours after 13:07Z. `GET /api/admin/backup` and the engine's logs say why:
