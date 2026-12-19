@@ -198,3 +198,10 @@ Built on `feat/235-what-ran`, waiting for settings-pages' `choose-model-form` to
 
 Not yet: the walk's rows (away.ts keeps only failed runs' logs, and GitHub's log isn't reachable from
 the sandbox), subagents' lines, and real Claude Code on this branch.
+
+**When it counts as used (runner-lead, approving the githostd half):** a real agent on githost.ai, after
+the new image, shows a `ran` that isn't null, and one started at an effort its model can't run shows what
+really ran. Every field `harness::ran` reads is Claude Code's own and undocumented, and only the stand-in
+has written them so far. Because a missing field gives a null `ran`, not a wrong one, it fails safe but
+also fails silently. So look at this first once the image is live and record it in #235's row. If `ran`
+stays null, find which field moved before building anything on it.
