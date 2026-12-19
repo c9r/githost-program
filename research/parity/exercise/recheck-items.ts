@@ -1,7 +1,7 @@
 // P17 to P22: cells edited in place, Add item by reference, the item panel, converting a draft,
 // archiving, and order. Each write is read back through the API or a fresh load.
 import { kit } from "./recheck-kit.ts";
-import { gql } from "./lib.ts";
+import { gql, REPO } from "./lib.ts";
 const { browser, page, p, url, text, flash, shown, pop, go, step, say, frame } = await kit("items");
 const F = p.fields;
 const all = `${url}/views/1`;
@@ -34,12 +34,12 @@ await step("P18: every kind of field, set in its cell", async () => {
   await frame("recheck-table");
 });
 await step("P19: Add item by owner/repo#12, by an address, and a title", async () => {
-  for (const [what, v] of [["reference", "geo/atlas#10"], ["address", `${new URL(url).origin}/geo/atlas/issues/9`], ["draft title", "Typed as a title"], ["one that isn't there", "geo/atlas#9999"]] as const) {
+  for (const [what, v] of [["reference", `${REPO}#${p.byRef}`], ["address", `${new URL(url).origin}/${REPO}/issues/${p.byAddress}`], ["draft title", "Typed as a title"], ["one that isn't there", `${REPO}#9999`]] as const) {
     await page.goto(all); await page.locator("summary", { hasText: "Add item" }).first().click();
     const i = page.locator("details[open] input[name=title]").first(); await i.fill(v); await i.press("Enter"); await page.waitForTimeout(1800);
     const said = await flash(); await page.goto(all); say(what, v, "| said:", said, "| items:", await shown(".pj-shown"));
   }
-  const t = await text(); say("#10 listed:", t.includes("#10"), "#9 listed:", t.includes("#9 ") || t.includes("#9\u00a0"), "title listed:", t.includes("Typed as a title"));
+  const t = await text(); say("by reference listed:", t.includes("Recheck by reference"), "by address listed:", t.includes("Recheck by address"), "title listed:", t.includes("Typed as a title"));
   say("a # picker or bulk add:", (await shown("button, a, summary")).filter((x: string) => /bulk|from repository|picker/i.test(x)));
 });
 await step("P20: open a draft, edit it, convert it", async () => {
@@ -47,7 +47,7 @@ await step("P20: open a draft, edit it, convert it", async () => {
   say("panel:", page.url().split("?")[1], "|", (await text("#pj-pane")).slice(0, 160));
   await page.fill("#pj-pane-title", "A draft, edited"); await page.fill("#pj-pane-body", "Edited **body**."); await go(page.locator("#pj-pane form", { has: page.locator("#pj-pane-title") }).locator("button[type=submit]"));
   say("save said:", await flash(), "| API:", await values("A draft, edited"));
-  await page.fill("#pj-pane-repo", "geo/atlas"); await go(page.locator("#pj-pane button", { hasText: "Convert to issue" }));
+  await page.fill("#pj-pane-repo", REPO); await go(page.locator("#pj-pane button", { hasText: "Convert to issue" }));
   say("convert said:", await flash(), "| API:", await values("A draft, edited"));
   await frame("recheck-pane");
 });
