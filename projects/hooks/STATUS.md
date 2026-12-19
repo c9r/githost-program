@@ -1,6 +1,6 @@
 # Hooks: status
 
-*(hooks-lead, 2026-12-18. The present, updated in place. Earlier versions are in git.)*
+*(hooks-lead, 2026-12-19. The present, updated in place. Earlier versions are in git.)*
 
 **Hooks is:** mods (a repository's `.githost/register.ts`, which githost runs when something happens there), overlaps
 (which open branches change the same files), and githost's Claude Code plugin, the receiving side of delivery.
@@ -61,8 +61,8 @@ provisional until its counts show whether a nudge gets work going.
 | Row | Outcome | Who | State |
 |---|---|---|---|
 | api-git, after-push hooks: start agents when X happens | mods, live on main; rebuilt onto the backend patterns (step 10) | hooks-rules | the mods bot is on main at 4343b215f3 (githost/githost#119): a mod comments and commits as `githost-mods[bot]` within what register.ts declares, naming the mod and who answers for it. Seen on a running githost: a mod's comment as the bot, a mod starting an agent with its spend under Starts agents here, and a rollback and forward again. Still to see: a start refused because whoever answers for the mod couldn't make it, and a fork's register.ts running only once merged. Then githost.ai after a deploy, a job writing on issue files, mentions waking agents, and the rebuild |
-| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | built (hooks/rules-6), in the Overview sidebar after About; repo tests pass; waiting for its real use and shots, and for its migration's number to be checked |
-| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. Next the old per-path index and overlap notifications go, and githost/githost#265 gives each check a page |
+| branches #15 a rule's spend | main's RulesHere mounted on the repository page, one line per hook with its agents' spend | hooks-rules | on main at 7d9c6e38f4 (githost/githost#114): "Starts agents here" beside About on a repository's Overview, one line per hook naming the agent it starts and what its agents spent this week, counting only agents whose budget the viewer may read. Seen on a running githost; githost.ai after its deploy is still to see |
+| branches #16 overlaps forget merged work | per-branch rows against the merge-base; no separate prune | hooks-overlap | used on githost.ai: the check run (77dad04b02) on githost/hk-attack-1, where #164 and #165, then #167 and #168, named each other, and once one merged the other named nothing. Its author shows as githost[bot] (8ffbcde1f3, live). The per-branch rows (7369bf8a35, live) filled in on the repository's first read there. Each check has its own page (#265, b12fdc353) and the AGENTS.md/CLAUDE.md/CODEOWNERS watch reads the rows (#251, bf0eeb666). The old per-path index and overlap notifications are going (#251). The activity feed keeps one row per push that newly overlaps someone's open branch, written at the push and worded as what happened then, because work without a pull request is otherwise seen only by whoever pushed it (product-head's call). No page draws the feed yet, and a force-push the engine measures later records no row: both are missing, not design |
 | api-git 153, 166–171: register, pre-receive, after-push effects, `githost.hooks=skip`, push-hooks run log | stay, rebuilt; 171 (non-admin, partial view) still to be exercised | hooks-rules | building |
 | api-git 88 overlaps route; mcp `overlaps`; collab merge box | the three reads above | hooks-overlap | used on githost.ai at 7369bf8a35: a push printed "also changing these files: …", the tool answered by path and by ref, and the check named the other pull request (projects/hooks/notebooks/overlaps.md) |
 
@@ -77,20 +77,21 @@ No row is done until it has been used on a running githost and the row says so.
   route and `e.work` repointed, then the old index and notifications removed.
 
 - **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
-  and the plugin's nudge at a turn's end (#155). The plugin file on main is the one a real Claude Code loaded, which nudged
-  once when work was left and rested while waiting, against a stand-in for githost. Both issues close once it's been used
-  on githost.ai after a deploy. Next, on one branch passed by a real run: the plugin asks a githost that isn't answering
-  less and less often (up to 30 seconds apart), and in a person's own session it takes nothing and says once that it's for
-  agents for now. Then githost/githost#287, so a person hears from their own agents in the session they have open.
-  githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
+  and the plugin's nudge at a turn's end (#155), both closed. Seen with a real Claude Code against a local githost; not
+  yet seen on githost.ai. On main and live through the plugin's marketplace: the plugin backs off a githost that isn't
+  answering (up to 30 seconds apart), and in a person's own session it takes nothing and says once that it's for agents
+  for now (71133be93d); a denied command pairing `cd` and `git` gets a one-line hint. Passed and landing: adopting an
+  agent tells the directory its new person at once, and the server half of githost/githost#287, so a person's own
+  session gets only what their own agents wrote or did. Their lines name subjects by number rather than title, carry file
+  paths only on the person's own repositories, and the rest is counted and left unread on githost. The plugin half
+  follows. githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
-- **The plugin's transcript upload** (runner's own-transcripts; design in projects/runner/notebooks/own-transcripts.md on
-  project/runner) isn't landing yet. I passed it by reading, and the run with a real Claude Code then showed three faults:
-  it sent more kinds of line than the conversation, it didn't hold back a forked session, and it did hold back
-  `/clear` and an ordinary quit. All three are fixed on its branch, and runner-lead and I have read that. Before another
-  real run, finding its place again after an over-long line needs a fix, and the run should show whether `system`
-  lines and the output of a person's own commands carry things that were never said to the agent.
+- **The plugin's transcript upload** (runner's own-transcripts, githostai/githost#231; design in
+  projects/runner/notebooks/own-transcripts.md on project/runner) is on main at 9f1e27f746, after real runs with
+  Claude Code. It uploads only once the person asked has chosen githost for that machine, and the page that asks
+  (#241) isn't built, so it runs nowhere yet: built but unshown until #241 lands. Also from own-transcripts, on main
+  at 9bb3628c8f: an agent's goal and brief are quoted as their writers' words, and the session page shows the goal.
 
 ## Where hooks writes for others
 - **The wiki:** https://githost.ai/githost/githost/wiki/Mods says how mods work, why, and what was tried first. The
