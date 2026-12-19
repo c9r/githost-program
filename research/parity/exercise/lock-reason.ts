@@ -1,9 +1,9 @@
 // A lock's reason (main 1474a8b77c or later): an issue and a pull request carry active_lock_reason while
 // locked and null once unlocked, over REST; and whether GraphQL's activeLockReason and gh's lock and unlock
-// work. ines owns a public repository. Tokens for ines come first (agent-kit.ts); gh through
+// work, and what MCP's `issue` says of it. ines owns a public repository. Tokens for ines come first (agent-kit.ts); gh through
 // $TMPDIR/use/gh.sh. `NAME=` names the run.
 import { execFileSync } from "node:child_process";
-import { check, done, gql, part, rest, short } from "./agent-kit.ts";
+import { check, done, gql, part, rest, say, short, tool } from "./agent-kit.ts";
 
 const N = process.env.NAME ?? `pf-lock-${Math.floor(Date.now() / 1000) % 100000}`;
 const R = `ines/${N}`;
@@ -39,6 +39,17 @@ await part("REST", async () => {
     const u = await rest("ines", "DELETE", `/api/v3/repos/${R}/issues/${n}/lock`);
     const j = (await rest("ines", "GET", `/api/v3/repos/${R}/issues/${n}`)).json;
     check(`${what}, unlocked: null again`, u.status === 204 && j.locked === false && j.active_lock_reason === null, { status: u.status, locked: j.locked, reason: j.active_lock_reason });
+  }
+  // Each of GitHub's four reasons, on the issue, read over REST and MCP.
+  for (const reason of ["off-topic", "too heated", "resolved", "spam"]) {
+    await rest("ines", "PUT", `/api/v3/repos/${R}/issues/1/lock`, { lock_reason: reason });
+    const i = (await rest("ines", "GET", `/api/v3/repos/${R}/issues/1`)).json;
+    const m = await tool("ines", "issue", { repo: R, number: 1 }, 10);
+    const d = JSON.stringify(m.data);
+    const fields = d.match(/"(locked|active_lock_reason|lock_reason|lock)":[^,}]*/g) ?? [];
+    check(`"${reason}": REST says it`, i.active_lock_reason === reason, i.active_lock_reason);
+    check(`"${reason}": MCP's issue says it`, d.includes(`"${reason}"`), fields);
+    await rest("ines", "DELETE", `/api/v3/repos/${R}/issues/1/lock`);
   }
   const bad = await rest("ines", "PUT", `/api/v3/repos/${R}/issues/1/lock`, { lock_reason: "boring" });
   check("a reason that isn't one of GitHub's four is refused (422)", bad.status === 422, short(bad.json, 200));
