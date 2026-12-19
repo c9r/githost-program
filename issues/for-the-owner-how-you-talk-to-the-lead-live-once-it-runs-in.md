@@ -1,6 +1,6 @@
 ---
-state: done
-labels: [runner]
+state: todo
+labels: [runner, for-owner]
 ---
 # How a person talks to the lead live once it runs in a container
 
