@@ -631,6 +631,16 @@ row names the owner); all but one repository, for an agent and for those it make
 | Withdraw a repository from an agent and its subtree: the act | ≤ 10 | ≤ 6 |
 | …then per agent below, once, in pages | ≤ 5 | ≤ 4 |
 | Mint or revoke a token | ≤ 5 | ≤ 4 |
+| An agent's repository count (administrators' list of agents): the change that gives or takes one repository adjusts it | ≤ 5 | ≤ 2 |
+| …a change whose effect on it can't be known (a team, an org, "all of"): recounted on the Tenant's queue, per page of 100 repositories | ≤ 110 | ≤ 2 |
+| …the queued write of a page of changed counts (≤ 50 agents) | ≤ 20 + 10 an agent | ≤ 2 an agent |
+
+**An agent's repository count is kept, never counted on a grant change.** As built (views/agent-reach), every change that
+marks an agent recounts everything it reaches: its own access, its teams' grants and grants it received, with a
+shut-out lookup each, so at least a row per repository, about 1,000 for an agent that reaches 1,000. The count becomes a
+column. The act that gives or takes one repository adjusts it by one. A change that can't say by how much is recounted on
+the queue a page at a time. The message is priced per page of 50 agents (main, row-meter), which holds only once the
+count is kept.
 
 No credential use writes (no "last used" row per request); last use, where shown, is recorded at most once an hour.
 A path is one shared encoding (`packages/lib` `creator-path.ts`: owner first, then the chain root first, then the agent,
