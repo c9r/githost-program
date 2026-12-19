@@ -91,8 +91,19 @@ own, at the harness's edge, not Claude Code's `/goal` loop:
     supervisor's own supervisor, once; a stopped, spent or retired supervisor's calls pass up the chain at once, as its other
     asks do (§1). The person at the top can always call it. Only a gone supervisor shows as going wrong; a slow one is information.
   - **Goals that never finish** are never called done; the supervisor changes them.
-  - **Landed work is the evidence,** put in front of the supervisor with the claim; it never decides. An agent that finds
-    its goal impossible says so in its status, the goal stays, and its supervisor sees it.
+  - **Landed work is the evidence,** put in front of the supervisor with the claim; it never decides.
+  - **The agent offers a new goal; it never sets one** (product-head, goals.md). When a message changes what it's for, or the
+    goal turns out impossible or wrong, the agent makes one act, `offer_goal`: the goal it proposes (or none, to stop), why,
+    and the message it answers if there is one. It follows the message at once; only the goal waits. Its chain sees the
+    offer with the message itself beside it, never only the agent's account of it, and the whole brief before the press.
+    Whoever may set that goal answers: **accepting** is setting it, with the same check (the rule for an agent outside the
+    sandbox included), and they become its setter; **keeping the old one** reaches the agent with its reason, as "not yet"
+    does. One offer at a time, kept beside the goal: a newer one replaces it, a goal set or cleared any other way closes it,
+    and accepting one that's been replaced is refused. While it's open the agent rests on it (a fact githost holds), with no
+    nudge toward the old goal, and the offer is in its context after a compaction too. It's answered as a claim is, and
+    goes up the chain the same way if nobody does within the hour. A claim and an offer open together are answered as
+    one: *done* closes both, *not yet* keeps the old goal and so closes the offer, and accepting replaces the claim's goal.
+    The person whose message led to it hears when it's accepted, and when the goal is called done.
 - **At each turn's end, continue or rest, on facts only** (product-head's rule, requirements.md §1). The harness edge
   (githost's plugin as a Stop hook; githostd for any other harness) reads githost:
   - the goal was called done → it's cleared, and the session hears the reason;
@@ -180,6 +191,8 @@ issue on the listing row.
 | Idle on its goal: the chain told once | ≤ 5 | ≤ 1 + one notification |
 | A stall: status and the chain's notification | ≤ 5 | ≤ 6 + one notification |
 | Claim done (goal state, the supervisor's notification) | ≤ 15 | ≤ 4 + one notification + the listing row's ≤ 5 |
+| Offer a goal, or keep the old one (the offer row, a history row, the setter's notification) | ≤ 15 | ≤ 5 + one notification + the listing row's ≤ 5 |
+| Accept an offer | as setting a goal, plus ≤ 2 | as setting a goal, plus ≤ 2 |
 | A call: done or not yet, or an overrule (history row with evidence, goal, push to the session; plus a comment and close when it names an issue) | ≤ 30 | ≤ 8 + the listing row's ≤ 5 (+ ≤ 12 for the comment when it names an issue) |
 | A claim uncalled after the hour: one scheduled check, one notification up | ≤ 5 | ≤ 4 + one notification |
 | Push a change into a running session, and its ack | ≤ 5 | ≤ 2 |
