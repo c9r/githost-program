@@ -5,8 +5,8 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Where it stands
 
-- Branch `runner/githostd-edge-1` on githost (:7711), ready at ceb9df4b8d: suite and walk passed, code read by
-  runner-lead. Not landed: land.ts's Rust check builds on the shared machine, whose disk is nearly full. The walk is tests/runner/githostd-edge.ts: a counting
+- Branch `runner/githostd-edge-1` on githost (:7711), ready at e09f45a126: suite and walk passed, code read by
+  runner-lead. Not landed: it follows runner/model-choice-1 and runner/stuck-cause. The walk is tests/runner/githostd-edge.ts: a counting
   serve:system, githostd native, and the fake `claude` with two new script fields (`busyLines`, `answer`). It checks
   transcript uploads, an idle runner sending no report, the budget hold and funding as its wake, the limit hold and its
   wake at the reset or a minute later if that has passed, and a renewal githostd hasn't answered. It prints rows per use, by route.
@@ -62,8 +62,25 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   - Budget hold, 23 more written: a sleep with a reason has its maker told (Inbox `/deliver`, 16) where one without
     tells the agent's inbox it's asleep (`/asleep` and an alarm, 9), and the account and tenant write 16 more. That's how
     main treats a sleep with a reason, and what finding it again on funding costs today.
-  - Renewal, 61 more: 42 are the account's alarm, which ran twice in the window instead of once. What it did the second
-    time isn't traced.
+  - Renewal, 61 more: 42 are the account's alarm, which ran twice in the window instead of once. The fifth walk, on
+    newer code, was back to one run and 225 rows, so that part varies with what falls inside the window. The other rise
+    stayed: RunnerQueue's `/report` writes 13 where it wrote 4. Not traced.
+- **Fifth walk (2026-12-18, GitHub's Linux machine): all six passed** on the stack that lands: main 9065fe39f1,
+  runner/model-choice-1, runner/stuck-cause and this branch at e09f45a126. The whole workspace's clippy, with no lint
+  allowed, and its Rust tests passed in the same run.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 140 | 58,070 | 380 |
+  | idle runner, 30 s | 3 | 602 | 1 |
+  | wake, a turn held at the budget, asleep | 52 | 17,209 | 193 |
+  | wake, a turn ended on a limit, asleep | 61 | 21,854 | 161 |
+  | renewal answered: old ended, new running | 49 | 21,382 | 225 |
+
+- **A test that counts any report as a sleep is flaky.** Three did: a slow start has githostd report that the plugin
+  never connected, and that came first. They now ask for a report that says `asleep`.
+- **Clippy differs by system.** `openpty` takes a `*mut` size on macOS and a `*const` on Linux, so `&mut` fails there
+  and `&` here; `&raw mut` passes on Linux. runner/stuck-cause carries the fix.
 - **Remote Control** waits on codespaces' `remote-control-stays-up`, which sets `idle_timeout_minutes` to 0 under it.
   Until that's on main, such a session still sleeps at the default. It lands after this branch and after codespaces'
   walk of the two in a real container: idle past the timeout it stays up, the same agent without Remote Control sleeps
