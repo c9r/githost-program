@@ -159,8 +159,10 @@ restores and releases both rows together, and a repository being purged tells it
 - A wiki that had a deletion of its own, from when one could be deleted by itself, is purged too, its own
   window ended (access-set).
 - **Checked:** wiki-pages' access check on a running githost, 114 ok, a new repository under the old name
-  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. **Not yet:** that the
-  stored packs go on a running githost, and an instance backup after a delete (restore-proof has that test).
+  included; wiki-follows.test.ts for the packs, object and rows, with a faked engine. On a running
+  githost (2026-12-18, GitHub's machine), a repository deleted and purged and its wiki kept their packs
+  through the 15 minutes' grace and had none at 901 s; another repository and its wiki kept theirs, and a new
+  repository by the same name got a wiki of its own. It's live.
 - **Rows since the once-a-wake schema check,** fresh, then after 24 more pushes, issues and saves: index 60 →
   200, state 24 → 135, make 24 → 135, save 222 → 397. Most is the scans of the waiting queue. To be measured
   again after floor-queue's change. rows.json that doesn't parse is read as empty, and every known growth then
