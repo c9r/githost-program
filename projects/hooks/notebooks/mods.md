@@ -529,6 +529,12 @@ and pre-receive. What the rebuild builds on:
    wake for what a workflow job wrote was dropped, with anyone else's it named. Fixed by itself in githost
    `fix/job-mention-wakes`, to land first.
 
+6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
+   one registration row (an event no hook matches writes nothing), one run row per hook that ran,
+   the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
+   measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
+   per-branch rows.
+
 ### Real use on a serve, 2026-12-19 (GitHub machines; `scripts/try/try-mods.ts` on githost `try/mods-3`, never to land)
 
 The bot, rules-6, the job-files fix and mentions together on `scripts/demo-team.ts`, driven over the API as mara and
@@ -550,6 +556,7 @@ the team's runner, with Chrome screenshots kept in the run's `web-logs` artifact
 - **The workflow** ran and failed: the local runner's job sandbox has no network, so `curl` to the API can't work there.
   A job's writes to issue files need another way to try them (a runner with network, or githost.ai).
 - Lessons for the script: wait for the engine before the first write (the web answers 15 s before it does), and run
+  the script from outside the checkout so a rollback doesn't remove it.
 
 Landed 2026-12-19: the bot (main 4343b215f3), Starts agents here (7d9c6e38f4), a CI job's writes to issue files
 (27aa6caac5), and RulesHere drawing nothing when its read fails (7741f16fd4, from repo-actions' walk: an island that
@@ -585,9 +592,21 @@ mods asked for should raise. So the wake is lost before the Inbox decides. Suspe
    commit's actor, which may be read as no one.
 The unit tests that pass wake on numbered issues. A test of a mod's comment on an issue file that wakes an asleep agent
 would settle it. Earlier tries, before `fix/job-mention-wakes`, dropped every id below zero (now fixed on main).
-  the script from outside the checkout so a rollback doesn't remove it.
-6. **Backend patterns and rows per use**: pushhooks as aspects, matching held in memory against the
-   one registration row (an event no hook matches writes nothing), one run row per hook that ran,
-   the newest 10,000 runs kept, one alarm per repository with schedules, ceilings in routes.ts, and
-   measured under serve:system. `work: true` stays in the hook API, reading hooks-overlap's
-   per-branch rows.
+
+**Why nothing reached the wake queue (2026-12-19, later).** Not the change, and not the record:
+- A unit test now on `feat/mod-mentions` (record-writes, "asks the agent a mod's comment on an issue file names to look
+  now") writes a mod's comment on an issue file through RecordWrites.comment as the bot, then runs the record pass. The
+  stored reach keeps `{"<agent>":"now","*":"send"}` and the pass tells the agent `mention, now`, with the issue's
+  assignee told without one. Both for an agent id given now (2^30 and up, which JSON puts before `"*"`) and one given
+  before (2^40 and up, which it puts after). So suspect 1 is cleared.
+- The cause is the try: the Inbox wakes only an agent whose Inbox has been listened to (wake-ops' `check`: no wake row
+  or no `took_at` → "none", before even the `cover` ask). A real session's harness takes as it starts, which marks the
+  listen. The try's fake runner never did: it reported usage and set the session asleep. A runner's `asleep`
+  (WakeSql.slept) only updates a row that's already there, so it doesn't count as a listen either. The other agents'
+  "gone" lines in the log were agents that had listened.
+- The try now has the agent take once (`GET /api/v3/notifications?wait=1` with its session's token) before it sleeps,
+  as a harness does (try/mods-4).
+- For the Inbox's owners (githost/delivery and own-transcripts last changed wake-sql.ts): a session whose runner says
+  it's asleep before its harness ever took is never woken, because `slept` doesn't create the row. With the plugin that
+  can't happen today, but a harness without it, or one that dies before its first take, would be unwakeable. Making
+  `slept` an upsert would close it. I haven't changed it: it's their rule, and mentions don't need it.
