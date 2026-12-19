@@ -132,6 +132,13 @@ From the container test with choosing, the container fix and `feat/unknown-model
 Not checked: this was `claude -p`. githostd runs sessions in the background, and whether those files have
 `api-request` lines is the first thing to look at.
 
+Held to, when it's built (runner-lead):
+
+- Reported only when it changes, and read from the main conversation's own turns: Claude Code's own small
+  calls and its subagents can use other models, and neither means the agent changed.
+- Where the file doesn't say, githost shows only what was chosen. "This model has no effort setting" (a
+  request with no effort in it) must not read the same as "we couldn't tell" (no request line).
+
 ## For the cap
 
 - It's two values beside the choice: what the agent may give, and the bound it was started under. They
