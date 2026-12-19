@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Goals: an agent that stops early is nudged to go on
 
