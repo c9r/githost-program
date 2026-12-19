@@ -513,74 +513,24 @@ The second run started at 03:17:52 on 549d5b5ae, the hold on deploys kept, and i
 
 Found while answering platform-lead. Every half hour gh-repo logs `packs: job … (scan) of r23 refused: no report by its deadline`, at :04:05.093 and :34:05.093. The scan itself takes 8–122 s in the engine. Its report is the problem: one row per pack, 304 KB at ~2,600 packs and 398 KB at ~2,900. That exceeds a Queues message's 128 KB, and EngineDomain's alarm logs `message length of … exceeds limit of 128000 bytes (10204)` every 8–16 s until the deadline passes (engine-domain.ts:957). So r23 is never repacked or reclaimed, and its pack count climbs: 2,195 → 2,606 → 2,874 in an hour. plat-md is writing the fix: a report over ~100 KB goes to R2 by job id and the message carries the key. rev-eng's conditions are deletion, put before send, and checking every other report that grows with the repository. The scan-deadline change is harmless, but it doesn't fix this.
 
-## A restore runs in a Container beside the instance (selfhost-lead, 2026-12-19)
+## How a restore runs (selfhost-lead, with lead, 2026-12-19)
 
-lead decided that restoring from somebody's computer is the wrong design and is going: a restore is the worst day
-we'll have, and a computer brings a slow link, a lid that closes and credentials on a disk to the one job that most
-needs none of them. It runs where the data is. What follows is how, decided here; whoever builds it decides the code.
+This replaces every earlier way of restoring in this file.
 
-**Where it runs.** The same shape as the scheduled backup, and one path for both:
-- A `RestoreDomain` object on the engine starts a Container from the backup image, running the restore.
-- Its calls to githost go through the backup's egress, to api by service binding with backup-proof's typed client,
-  sealed per call for the purpose `instance-restore`, acting for the administrator who started it. api takes that
-  purpose only on the restore's own routes: making accounts and repositories, a repository's or a Project's restore,
-  grants. Nothing else.
-- It reads the backup through the engine's bucket binding, under the host the backup came from, which may not be this
-  instance's own. It writes nothing to the bucket.
-- The local `pnpm backup restore` and `restore-all` stay, for a builder's local copy and for tests. The Container
-  runs the same code, so they test it. They are not the way back for a live instance.
+- **A restore never runs remotely, and nothing ever downloads a backup to restore it.** The backup is in R2. A
+  restore is a Container beside the instance, reading that R2 through its binding and writing to githost through
+  service bindings with typed clients. It's the backup's shape, with the same egress and client.
+- **An administrator starts it,** naming a backup, and the instance reports its progress in counts and tells them
+  when it's done. Everything comes back private, and publishing is a separate step, by name.
+- **A brand-new instance:** deploy it, claim it with the login you had in the backup, keep joining closed, start the
+  restore, then publish and let people in.
+- **If the account is lost,** the copy already sits in the second account's R2 (githost/githost#301, the owner's to
+  set up), and a Container in a new instance there restores from it the same way.
+- **In tests,** workerd runs the Container's code locally, standing in for the Container, as it does for the
+  backup.
+- **What doesn't come back:** the acceptance interface's own accounts and repositories, its test fixtures, which a
+  new instance makes for itself. They're counted as left out.
 
-**How it's started.** A site administrator names a backup, by host and folder, with `POST /api/admin/restore`, or
-from the site administration page, which runs the same request. `--only` works as it does today. It refuses while a
-backup or another restore is running, and the backup schedule waits while a restore runs, because a backup taken
-halfway through would look whole and isn't. When the restore ends, a backup starts at once.
-
-**How it reports.**
-- The object keeps the progress in counts: accounts, repositories and wikis n of N, Projects, failures. It's shown on
-  the administration page and through `GET /api/admin/restore`. The log says counts only.
-- The full report, which names accounts and repositories, is for site administrators, as the backup's is.
-- When it ends, whoever started it gets a notification, with what failed and the list of repositories that were
-  public.
-- Publishing stays separate and by name, after someone has looked, with the rule it has now.
-
-**It carries on.** A Container that stops (a deploy, a crash, the platform) is started again by the object, and the
-restore picks up where it was. Every step is safe to repeat: a repository already restored is skipped, and one
-half-staged is dropped and restored again. A restore that can't carry on says why, and stops.
-
-**A brand-new instance.**
-1. Deploy githost from main with `pnpm selfhost` (a restore takes an older export).
-2. Claim it, as the first administrator. Use the login you had in the backup: an account that's already there is
-   kept, so you keep your roles, and the backup's account doesn't come back beside it.
-3. Joining stays closed until the restore ends, so nobody makes an account the backup will want.
-4. Name the backup and start. If the backup is in another account, see below.
-5. When it's done and checked, publish, then let people in.
-
-**Where a copy lives, for the day the account is lost (platform-head's case).** Today every backup is in the same
-Cloudflare account as the instance. If that account is suspended, locked or deleted, the backups go with it, and a
-new instance in another account has nothing to read. So a second copy is needed outside the account:
-- **Recommended:** a bucket in a second Cloudflare account that only the owner controls. The instance's engine
-  holds a key that can write to it and not delete, and the bucket locks objects as the first one does. After a
-  backup's read-back passes, the same run copies it there and reads that copy back too. A new instance is told of it
-  by a key that can read it, set as a secret at deploy, and the restore reads through the egress.
-- **Stronger:** a store with another provider, which also covers Cloudflare being down. It costs the same work and
-  one more kind of key.
-- Either is billed to an account of the owner's, so **the choice is the owner's** (a reserved call). lead is asking
-  the owner for a second Cloudflare account, and the plan is written as if it exists. Until then the only copies
-  outside the account are the private ones on this machine, which aren't kept on purpose.
-
-**Losing the whole account.** Its own case, end to end: in the second account, deploy a new instance from main, claim
-it as above, and give its engine the key that reads the copy there. The restore Container reads that copy, not the
-lost account's bucket, and everything else is the same. Proving it is a drill in its own right: a throwaway instance in
-the second account, restored from the copy alone.
-
-**When it can't run on Cloudflare.** A githost restore needs a githost, so it runs on Cloudflare. The case outside it
-is getting at the code when no githost can run at all: a backup's packs are plain git packs, so a repository can be
-cloned from them by hand. That isn't a restore, and it doesn't need building.
-
-**Decided later the same night (selfhost-lead, with lead):**
-- **No restore of a live instance from a computer.** One way back, the Container, so that's the one tested. The
-  script stays only as the Container's code, run as a local process where no Container runs (tests, local
-  development), and for a builder's local copy onto their own local githost. The docs stop offering the rest.
-- **The acceptance interface's own accounts and repositories don't come back** (27 accounts and 21 repositories in
-  the 12-19 backup). They're its test fixtures, and a new instance's interface makes its own. A restore counts them as
-  left out, with the reason, not as failures. "Every account and repository" means everyone else's.
+The proof is githost/githost#300: a restore run this way on a second instance, with every account and repository
+back and checked. Tonight's local drill from a downloaded copy shows what a backup holds and nothing more, and its
+copy is deleted when it ends.
