@@ -399,3 +399,24 @@ rest tests, types, lint, format), and the three reds were main's (the web gate's
 config's "one writer" for packages/rest/src/notifications.ts), all sent to gate-green. Two things the away check caught
 that local runs hadn't: MCP's test fixture of an issue lacked the new field, and export.test.ts wants every new table
 classified (apps/repo/src/export/export-tables.ts).
+
+## REST ruleset ids unique across githost (on main at 98dd9b730f, 2026-12-19)
+
+platform-head placed it here (unlanded-gateway found two repositories' first rulesets both answering 1974450045). An
+id was FNV-1a of the pattern, the same in every repository, and nothing stored it (the web rules page and REST
+computed it). Now each protected pattern keeps a number in its repository (protection migration 3: `protection.number`,
+backfilled in rowid order, and `protection_numbers.next`, which only grows, so a number is never used again), and the
+id is `pairId(repoId, number)` as issue ids are (rest branches.ts `rulesetId`, `ruleById`). A change of a ruleset's
+pattern (PUT with new conditions) is one Repo write, `from` in the protection PUT body, keeping the number and so the
+id: before, it was a delete and a put, two calls, and the id followed the pattern. An old hash id or another
+repository's is 404. Not yet re-walked on :8811 (unlanded-gateway has it).
+
+## #206 on githost.ai, first try (2026-12-19)
+
+Live at e0d60709ce. githost/program keeps its issues as files, which can't be sub-issues yet, and githost/githost is
+the only numbered-issues repository my grant reaches, so a link across couldn't be made live. platform-head: walk it on
+a local serve now, and do the live walk program ↔ githost once comment-author's file issues (ordinary rows, a file's
+parent able to name another repository's issue) land. Found: listing an issue file's sub-issues answered 500 (the
+file branch left out `order`), fixed on fix/206-file-sub-issues. Also found: closing an issue file with
+state_reason=not_planned closes it as completed (comment-author's). gh with GH_HOST=githost.ai takes the token as
+GH_ENTERPRISE_TOKEN; GH_TOKEN is for github.com only.
