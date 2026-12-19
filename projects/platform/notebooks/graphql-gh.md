@@ -139,3 +139,38 @@ Decisions, and what they rest on:
 - Only a first page counts matches, so a search's cursor carries the total: gh overwrites its total with each page's.
 - A list gives check counts, never each check: `gh pr list --json statusCheckRollup` stays refused, and says why.
 - reviewDecision is null where the rule requires no review. From memory of GitHub's behavior, not checked.
+
+## Issue dependencies (2026-12-18)
+
+Branch `issue-dependencies` on githost. Landing 1 is links within one repository; landing 2 is links
+between repositories.
+
+**What GitHub documents, and what it doesn't.** REST has blocked_by (list, add, remove) and blocking
+(list only); GraphQL has the fields, the summary and two mutations; a webhook, `issue_dependencies`,
+has four actions. At most 50 each way, the Blocked icon on boards and the Issues list, and four search
+filters (`is:blocked`, `is:blocking`, `blocked-by:`, `blocking:`) are in the August 2025 changelog
+post, which work-pages read; the search docs page doesn't list the filters. Nothing says who may add
+one, what happens with a loop, or what a reader who can't see the blocker gets.
+
+**Decided, and why:**
+- Adding and removing take triage, as sub-issues do. Assumed, not GitHub's documented rule.
+- A loop is allowed, since GitHub documents no check for one.
+- Counts (open and total, each way) are kept on the issue's row, moved by the same update that closes
+  or reopens an issue, so a list's read counts nothing. Blocked is `blockedBy > 0`.
+- An issue whose only open blocker the reader can't see still reads "Blocked", by something they can't
+  see (platform-head). So blocked is one fact for every reader, and a Project's copy can keep it.
+- One Repo route changes several blockers, all or none, because an MCP tool may make at most 7 calls.
+  GitHub's one-at-a-time routes use the same code.
+
+**What didn't work:** a Repo read of its own for GraphQL's `blockedBy` and `blocking`. `gh issue view`
+asks for the parent, the sub-issues and both lists in one query, which then planned 11 subrequests
+against a bound of 10. They're answered by the `family` read instead. The recorded-query test in
+apps/api/test/graphql.test.ts caught it.
+
+**Landing 2, on access-set's terms:** keep only the other repository's id, the issue's number and its
+state, never its title, which is read at the time, as the reader, from a fixed number of repositories
+an answer. Count the 50 on `blockedBy` alone and page `blocking`, or a stranger could use up a public
+issue's limit. Someone with triage on the blocker can remove the link too. A blocker that doesn't
+exist and one the caller can't read get the same answer. No webhook, notification or timeline entry
+names a private repository on the other side. The fact is sent again when a blocker elsewhere closes,
+reopens or is deleted.
