@@ -170,9 +170,9 @@ restores and releases both rows together, and a repository being purged tells it
 
 ## Known gaps, not in this landing
 
-- `/repos/o/x.wiki` answers as a repository over REST, where GitHub answers 404. The web and MCP read it as a
-  repository on purpose (the code client, read_file). Hiding it from REST means `GET /repos` refusing
-  `wiki_of` rows. Small; next.
+- REST answers 404 for `/repos/o/x.wiki`, as GitHub does (landed 2026-12-19 in merge 4adaba61c9, not live yet). The
+  web, MCP and git still read a wiki as a repository. `scripts/backup.ts` doesn't ask REST about a wiki: an
+  administrator's restore makes it, and an owner who isn't one is told only an administrator can.
 - Backup exports a wiki as an ordinary `x.wiki` (`instanceRepos` doesn't filter `wiki_of`), and restore can't
   make one yet: the ordinary create refuses the name. restore-proof takes it, through `make`.
 - Wiki pages in the repository's search: wiki-pages is building it (feat/395-wiki-search).
