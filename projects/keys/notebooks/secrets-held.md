@@ -17,10 +17,10 @@ of 572f83eb78 is asked for.
 | /4, login-choice | The gateway asks with the agent's id: a login kept but not for this agent is a refusal, never the old key. The Remote Control login always reads "all agents" and takes no choice or place (one login per instance, used only by Remote Control's own process) | main, 572f83eb78 |
 | /5 | A repository's export carries its Codespaces secrets, still sealed to the engine (`codespaces/0003` adds one nullable column, drops nothing). A person's and an organization's stay out of every backup | written so that only a site administrator's restore brings them back: where each may go comes from the export's file, so the file has to be the operator's own. `proposal/secrets-held/5`, with keys-lead for review. Its tests and the whole backup suite pass on GitHub |
 | model login | A new `ANTHROPIC_API_KEY` or `CLAUDE_CODE_OAUTH_TOKEN` starts held back to Anthropic's API at every level that takes it, as a person's already does; its setter can say otherwise, and kept secrets stay as they are. A refused use names the call and who can allow it | `fix/model-login-held-back`, tested on GitHub, with keys-lead for review. It stands on `fix/held-back-place`. `ClaudeKey`'s removal waits for it. Known cost: the place takes model calls only, so a repository's own app using that key for batches or files is refused until `held_back` allows them |
-| who sets, and where it goes | A repository's administrators set and delete its Codespaces secrets; its writers see the names. At every level, a held-back secret's place can be narrowed without its value; anything wider takes the value again (422 `value-needed`) | `fix/held-back-place`, tested on GitHub, with keys-lead for review; the first to land |
-| saved keys' rows | What a saved key's use, its pages and an agent's start cost (below) | `fix/saved-key-use-rows`, being tested on GitHub |
+| who sets, and where it goes | A repository's administrators set and delete its Codespaces secrets; its writers see the names. At every level, a held-back secret's place can be narrowed without its value; anything wider takes the value again (422 `value-needed`) | `fix/held-back-place`, tested on GitHub and read by access-set; waits for keys-lead's word, and is the first to land |
+| saved keys' rows | What a saved key's use, its pages and an agent's start cost (below) | `fix/saved-key-use-rows`, tested on GitHub, with keys-lead for review; architect says to land it as it is |
 | sealed-put | Only GitHub's sealed PUT is taken | waits for secrets-pages/1; then rebased, and /4's and /5's tests seal their values |
-| rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | `proposal/secrets-held/rows` at 45fc7af2e4, read by keys-lead and landing |
+| rows | `tests/system/rows-actions.ts` prices a held-back use on a miss, object by object | main, 84343504c1 |
 
 **A miss, measured** (2026-12-18, `rows-actions.ts` at 45fc7af2e4 on a counting serve, objects awake, mean of 3).
 It writes nothing. It reads 2,080 rows for a repository's secret and 2,076 for a person's. §9's table says ≤ 70: it
@@ -38,9 +38,10 @@ githost request pays today:
 | keys object, `/codespaces/use` | 4, 5 | 3 | 1, 2 |
 | all | 2,080, 2,076 | 2,017 | 63, 59 |
 
-`platform/train-1` checks the schema once per wake, in all these objects, so it takes the first part away. What's left
-is inside the ceiling, with the Tenant's role query over half of it. "What's left" is a subtraction: run the script
-again once the train is on main, and tell architect if it's over 70. The local serve runs no agent containers, so the script starts the agent on
+**Measured again with the schema checked once per wake** (githost main at 84343504c1, on a GitHub machine): **58 rows for
+a repository's secret and 59 for a person's, none written,** inside the 70. Tenant's role query is 34 of them, the
+agent's Account 12, the owner's 7, the Repo 4 and the keys object 1 or 2. To run it:
+`ACTIONS=held-back node tests/system/rows-actions.ts`. The local serve runs no agent containers, so the script starts the agent on
 `githost` (which makes its container's runner row) and then holds a session open on a computer. The row counts come from
 an almost empty instance: one person, one private repository, a few agents.
 
