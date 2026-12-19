@@ -17,7 +17,8 @@ open branch changes the same files. Every read answers from the same rows, one p
 
 - **The check run** (first piece): on main at 77dad04b02, and live on githost.ai. Two pull requests there
   named each other, and after one merged the other said nothing overlaps.
-- **Rows, reads and backfill** (second piece): on main at 7369bf8a35, not yet deployed. A push's line,
+- **Rows, reads and backfill** (second piece): on main at 7369bf8a35, live on githost.ai since the deploy of
+  85d5f77732 (2026-12-19), and used there (below). A push's line,
   commit_files, the MCP tool, the REST route and a mod's e.work all read the rows; the old `overlap:` line is gone.
   Its whole run passed on GitHub: the change's 47 test files, types, lint and the Rust checks, the overlap,
   watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
@@ -84,13 +85,29 @@ run after it.
   `RefsSql.selectMany` gave SQLite two lower bounds on the name, and it seeks with one, the prefix, so each page
   read every earlier one again. Every ref listing by name used it. fix/refs-page-reads makes the bounds one.
 
+## Used on githost.ai (2026-12-19, githost/hk-attack-1)
+
+- **The backfill:** the repository's first read after the deploy, the tool by path on `overlap-try.txt`, already
+  had a row for the branch open before rows were kept (try-overlap-first). Its push time and pusher were empty
+  (`pushed_at: null`): the ref log held no move for that branch, so the sweep set 0. Unknown counts as old, so
+  without a pull request a push doesn't name it unasked. That's by design (othersWork). Once the branch had a pull
+  request, its row showed who last pushed it.
+- **A push prints the line:** a first commit_files on a new branch changing the same file printed nothing, as
+  above. After a pull request was opened from each branch (#167, #168), a second commit_files answered
+  "also changing these files: try-overlap-first (#167), by githost/hooks-lead, pushed 3 h ago: overlap-try.txt",
+  with the link to #167's files.
+- **The tool:** by ref, the new branch named try-overlap-first; by path, both branches, newest push first.
+- **The check:** #167's said "Overlaps #168 on overlap-try.txt" and #168's "Overlaps #167 on overlap-try.txt",
+  both neutral. #167 couldn't merge (it conflicts with main), so #168 merged. #167's check, the same check run
+  updated, then said "No other open branch changes these files", and the tool by path named only try-overlap-first.
+
 ## Next
 
-1. Once deployed, use it on githost.ai: a push prints the line, and the tool answers by path.
-2. Move the AGENTS.md watch, and see it tell a real agent on githost.ai, before the index goes.
-3. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
-4. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs.
-5. `rows` ceilings: on main with the queue policies' field (fe2ea1bdd9). Per message, read / written: check 250 / 60, sweep 250 / 40,
+1. Move the AGENTS.md watch, and see it tell a real agent on githost.ai, before the index goes.
+2. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
+3. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs
+   and what was used above.
+4. `rows` ceilings: on main with the queue policies' field (fe2ea1bdd9). Per message, read / written: check 250 / 60, sweep 250 / 40,
    measure 250 / 80, pulls 250 / 100. Check and sweep are about twice the 500-branch means per step; measure and pulls
    are estimates from the code (25 branches or pull requests a step), to be measured by the rows suite.
 
