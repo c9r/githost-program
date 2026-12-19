@@ -6,7 +6,7 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; lands after `runner/model-choice-1` | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
+| #35 stuck CI fails with its cause | On githost main at 514b634e18. Walked on the branch (below); the walk on main itself is running | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes. Then githost.ai, after a deploy with a new engine image |
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
 | #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. Walked: first act 7.2 s before, 3.4 s after, nothing missing after a kill (below). In review | Land, then measure on githost.ai, where the target counts; decide the snapshot row |
 
@@ -33,11 +33,7 @@ column is read. So ci/0031 became `job-cause/1`, an aspect of its own that chang
 
 ## 2026-12-18, later: what each piece waits for
 
-- **`runner/stuck-cause`** isn't on main. It lands after `runner/model-choice-1`, which is merged into it, on a GitHub
-  run of clippy and the Rust tests while this machine's disk is short. CI tests after the merge: 101 of 102; the other timed out at
-  60 s under a load above 200 and passed alone. It also carries two clippy fixes main needs:
-  `crates/engine/src/evict.rs` on macOS, and githostd's `openpty` call on Linux. Each passes on the other system, so a check on
-  one of them misses the other's. The runner's tests haven't run on Linux since that merge: clippy failed first.
+- **`runner/stuck-cause`** landed on the evening of the 18th (514b634e18). What held it up is under "landing on a main that moves".
 - **`runner/pulse-more`**: runner tests pass (33 lib, 13 e2e, 4 ignored) and 78 CI tests. Its stuck-job walk hasn't finished here: the
   serve never came up under the load. It still has the migration as 30, so it moves onto main once `runner/stuck-cause` lands.
 - **Cold-start walks** have their numbers (above). Each failure on the way was the walk or its stand-in, not the restore. Pushing 300 MB at once
@@ -135,6 +131,19 @@ The first version (cd7c650b62) was walked and quick, and still wrong wherever so
 **Not tested:** a disk that really fills during the restore. The code reads os error 28 and the free space; the
 missing-pack test takes the same path from there on. The times in the table above are from before this rework; it hasn't
 been walked since.
+
+## 2026-12-18, evening: landing on a main that moves
+
+Main took a commit every few minutes, so a check long enough to be worth running was out of date by its end. What worked:
+run the long checks, then fetch, merge and push in one command, stopping by itself if main had touched the same files.
+Things that cost time:
+
+- **`away.ts --ref <branch>` takes the local branch of that name.** An old one in a second clone was tested for 6 minutes as if it
+  were the pushed one. Pass a commit, or delete local branches once pushed.
+- **A script that goes on after a failed merge** committed conflict markers (never pushed). Merge, look, then commit.
+- **A job that stops must not be answered.** An end cut off as its container stopped said `ok: false`, "for the next container".
+  githost takes any answer as the last: the agent would have been retired, and its saved folder deleted 30 days later with its
+  unpushed work. runner-lead found it by reading `finish`; I had assumed a failed answer is asked again.
 
 ## 2026-12-18, evening: landing order
 
