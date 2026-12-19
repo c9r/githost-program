@@ -41,6 +41,10 @@ serve:system); runner uses it rather than building another.
 
 ## Where each row stands
 
+On githost.ai's Roadmap each piece is a sub-issue in githost/githost: #223 to #245, under #163 (the cloud limit), #164 (your own
+computer and the cloud), #165 (there when you need it), #166 (model and effort) and #167 (your own transcripts). When one
+lands, close its issue with what was used, and send lead its row for Project 3, which runner-lead has no tool to write.
+
 Each worker writes its rows' outcomes in its notebook here.
 
 - **Landed:** the demo's seeded runners report `budgets: true` (githost main 7232af8f62). Budgeted and agent-made
@@ -48,28 +52,30 @@ Each worker writes its rows' outcomes in its notebook here.
   then goal, renew, wake and stop (accounts.md on audit/parity).
 - **The same trap for real users:** githostd's computer config leaves `plugin_dir` unset and nothing fills it.
   own-runner fixes it after runs-on.
-- **Reviewed and landing now, in this order.** None was on githost main at cd510deb43. For the Rust, a passing GitHub run
+- **Reviewed and landing now, in this order.** For the Rust, a passing GitHub run
   of clippy and the tests counts. When main's `crates/` has moved since, and someone has read that the two changes don't
   meet, the crate that moved is checked again on the merged tree; when they do meet, the whole run is.
-  - runner/stuck-cause: a stuck CI job ends failed with its cause. Its row closes when the walk passes on main. It needs a
-    new engine image. Its migration is an aspect of its own, `job-cause`: ci's next number may already be recorded on a
-    live repository, which would then skip it. Free on main doesn't mean free on the live site; floor-schema knows which.
-  - runner/githostd-edge-1: reports on change, transcript at turn ends beside the 30 s live upload, holds put to sleep
-    and reported waiting/<cause>. Its walk passed, with funding alone waking an agent the model gateway had refused. A
-    small branch follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
+  - runner/stuck-cause is on githost main at 514b634e18: a CI job with no progress for 20 minutes ends failed with its cause.
+    #226 closes when the walk passes on main. It needs a new engine image and adds the migration job-cause/1, an aspect of
+    its own: ci's next number may already be recorded on a live repository, which would then skip it.
+  - runner/githostd-edge-1 is on githost main at e383332ad5: reports on change, transcript at turn ends beside the 30 s live
+    upload, holds put to sleep and reported waiting/<cause>. Its walk passed on the landed code,
+    and funding alone wakes an agent the model gateway had refused, on a test githost with a stand-in for Claude.
+    #228 closes once a real agent on githost.ai has done it. fix/cause-names
+    follows once agent-life's one-causes-table is on main: githostd takes the table's names for causes.
   - fix/claude-daemon-own-folder: Claude Code's daemon is looked for only in its own folder, so githostd's own tests, run
     by an agent in a container, can't end that agent's session; and an error names the right setting.
-  - runner/model-choice-1: choosing a model and effort. Main's new goal and stop code conflicts with it, so it's being
-    merged, checked and walked again.
-  - runner/own-drop, with own-socket in it: a person's computer holds a socket, jobs come down it, a silent death is
-    seen. Its walk passed with the connection silenced and then cut. It's walked again on main.
-  - On their own: runner/own-transcripts-server-flat, the server half of own-machine transcripts (its walk passed);
-    feat/job-exit-reason, after stuck-cause (a CI job whose machine ends says why at once), then
+  - Next under crates/githostd, in this order: runner/model-choice-1, runner/owed-answers, runner/cold-start. Each lands on
+    Clippy and githostd's suite with main merged in, and its walk may finish on main.
+  - runner/model-choice-1: choosing a model and effort. Merged with main; its last run is going.
+  - runner/owed-answers (githostd-edge) holds two pieces. own-drop: a person's computer holds a socket, jobs come down it, a
+    silent death is seen. owed-answers: one mechanism for answers githost never heard. It also ends a start nobody takes,
+    which waits for ever on main today. Read and right; own-runner walks it on main.
+  - feat/job-exit-reason is on main at 088752b6fe (a CI job whose machine ends says why at once). Then
     feat/unisolated-annotation (a job that ran without isolation says so on its check run). Nobody has yet killed a real
     job's container to see the first: nothing here runs one, so it waits for githost.ai.
 - **Then:**
-  - runner/owed-answers (githostd-edge): one mechanism for answers githost never heard. own-runner reads it; its full e2e
-    suite runs; it lands after githostd-edge-1 and own-drop. Then the renewal: githost puts the old session in `stopping`
+  - After owed-answers, the renewal: githost puts the old session in `stopping`
     when a renewal is asked, and nothing brings it back if the runner never answers. #35's renewal row waits for that.
   - runner/own-online (own-runner): an owner's Account is told when a computer connects or is gone. Reviewed, not walked.
     While a computer is idle its queue looks at the socket every 15 minutes, or a laptop closed while idle would read as
@@ -91,10 +97,20 @@ Each worker writes its rows' outcomes in its notebook here.
     at the limit, ten minutes to finish the turn, then save and sleep with that as the cause. It counts running time at
     githost's own hourly rate for each size, so it needs nothing from githostd for that. Prices, rates and what isn't
     checked: notebooks/cloud-money-limit.md.
-- **Agents on a person's own computer are kept apart** (own-runner, fix/own-computer-reads, ahead of its other work):
-  githostd let an agent there read githostd's own folder, with the computer's credential and the other agents' folders.
-  Containers aren't affected, by reading. walls.yml proves the fix with a real Claude Code on Linux and a Mac; it merges
-  when both pass. Then githostd sends its version, so githost can say which computers need updating.
+- **Agents on a person's own computer are kept apart:** on githost main at 29aade1454 (own-runner; crates/githostd/src/walls.rs).
+  An agent there could read githostd's own folder, with the computer's credential and the other agents' folders. A real
+  Claude Code on Linux and a Mac now tries 80 ways and none gets out (walls.yml). Containers weren't affected.
+  - #244 closes when it's used on a computer joined to a running githost, with own-drop's walk.
+  - A link swapped between the guard's check and the read: 200 tries on each system, none gave another agent's file.
+  - A repository that brings its own hooks, MCP server or skill, by clone or by pull: none of them ran, on either system.
+    That's for a session that starts one folder above its clones, as githostd's do.
+  - On main at 99a0dcaf1f: a clone in the making is left out of an agent's saved memory, and one cut short is cleared at
+    githostd's next start.
+  - live-ops is building the next agent image, from 99a0dcaf1f or later. Until it's live, agents
+    in githost's containers run the older githostd, without the budget, usage limit and idle timeout changes.
+  - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
+    the site. Warning at the remove button is #245, design-chief's.
+  - Then githostd sends its version, so githost can say which computers need updating.
 - **A start finds out at once that a computer is gone** (own-runner, after own-online; design in MECHANISMS §8). The queue
   says so when a start reaches a silent socket, and the agent's own queue (`tellPrepare` in auth) picks another.
   - First, another of the owner's computers, at most 3 handovers in all. The session's row and the owner's placement move
@@ -108,9 +124,10 @@ Each worker writes its rows' outcomes in its notebook here.
   online. The page must read the socket before the report can go.
 - **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
   629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
-  fake harness; a kill mid-restore lost nothing. It goes back for changes first: by reading, a stop or retire that wakes
-  the container finds no clones yet and calls their unpushed work kept, and an agent whose own folder is a repository has
-  all of it moved aside. #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
+  fake harness; a kill mid-restore lost nothing. Reviewed. A retire cut off by
+  its container stopping is now left unanswered, so the next container is given it and no unpushed work is lost. It
+  lands after owed-answers.
+  #6 stays open until it's timed on githost.ai, last measured there at 35.9 and 46.7 s.
 - **Model and effort (first among new work):** whoever starts an agent matches it to the work: hard thinking where it's
   needed, a cheaper model where it isn't. model-choice. Choosing (MCP, REST, renew, role file, githostd) is reviewed and
   waits to land. The form on Start, Renew and New agent is settings-pages' (design), on choose-model-form: written, not yet
@@ -130,7 +147,9 @@ Each worker writes its rows' outcomes in its notebook here.
 - **Own-machine transcripts:** own-transcripts, to product-head's consent requirement (requirements.md §7). Order: the
   server part, which refuses every upload until the person says yes; the plugin; then the web answer, the only way to
   say yes, held until transcript-guard is live on githost.ai.
-  - Server part (runner/own-transcripts-server-flat): reviewed by runner-lead and agent-life, fixes made, landing.
+  - Server part: on githost main at 77ccfa47b3. The person is asked at every upload, and anything but a yes is refused. It
+    was used with every part together before the merge; still to see on main's own build: an upload refused, nothing stored.
+    Nobody can use it until the plugin and the page are in.
   - Ending a run when its machine goes (runner/own-transcripts-gone): the agent's Inbox tells auth once nothing has
     listened for five minutes, and the run sleeps until something listens again. Reviewed; lands once its tests pass, and
     before any plugin can begin a session.
@@ -145,7 +164,9 @@ Each worker writes its rows' outcomes in its notebook here.
 How runner lands: platform-head handed runner's landings to runner-lead. A worker sends the branch once it has walked,
 runner-lead reviews it, and the worker lands it with land.ts. Plugin changes go to hooks-lead. Landing waits for what the
 change could break and for the thing being used, not for a full run: gate-green runs the full suites on main, and a bug
-there is fixed there. Run your own checks with the shared `node $CARGO_HOME/../away.ts -- '<command>'`, never a copy: an
+there is fixed there. When something people or agents would
+notice lands, runner-lead tells lead the SHA and what was used, and tells whats-new in one plain sentence what they can now
+do. Run your own checks with the shared `node $CARGO_HOME/../away.ts -- '<command>'`, never a copy: an
 older copy skips the line. Stored data and who can read or do what get more care, since a later fix doesn't undo those.
 
 Branches on githost: one per change, named by kind, issue number if there is one, and a few words (fix/142-login-redirect),
@@ -154,4 +175,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $30.
+$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $45.

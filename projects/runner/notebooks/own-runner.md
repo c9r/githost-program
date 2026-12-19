@@ -175,3 +175,57 @@ reaches it after that. The computer's page should say so at the button. No owner
 
 It's an aspect of its own, `runner-left`, from 1: several unlanded branches had taken the next number on `runner-queue`.
 own-online's become `runner-told` and `runner-link` the same way (floor-schema's advice).
+
+## 2026-12-18: the walls are on main (githost 29aade1454)
+
+The proof (`crates/githostd/tests/walls.rs`, 80 steps with a real Claude Code 2.1.348 and githost's
+plugin) passes on Linux and on a Mac, with the crate's tests and Clippy, in one GitHub run (50433179316)
+on the merged code. `walls.yml` runs it when main gains a change to githostd, the plugin or itself, and
+by hand on a branch (`gh workflow run walls.yml --ref <branch>`) — gate-green narrowed it from every
+branch on 2026-12-18, because five walls runs at once (each a Mac and an Ubuntu) were starving the shared
+GitHub line. Whoever changes walls.rs, how githostd starts a session, or the plugin's hooks runs it by
+hand before merging.
+
+**What a Mac's sandbox does with a set in a path pattern** (macOS 26.7.3, tried one by one with
+`sandbox-exec` on GitHub's Mac; a 20-second job that says more than a whole proof does):
+- A set that ends in `-` (`[AC-Zac-z0-9._-]`) matches every letter, the one left out included. With `-`
+  first (`[-._0-9AC-Zac-z]`) it's right, for each of the letters a name can have, in both cases.
+- A set that lists its letters one by one isn't taken at all: `sandbox_apply: Invalid argument`, with one
+  rule. Claude Code explains that as "the lists of paths are probably too long", which it wasn't.
+- 200 rules with ranges are fine. Letters match in either case, whichever is written.
+
+My first explanation, that ranges take in letters that aren't in them, was a guess that fitted one
+failure, and it cost a round. The small job settled it.
+
+**Next for this:** githostd says its version, and a computer's page says when it needs updating.
+
+## 2026-12-18: the proof widened, and what each way showed (githost main 99a0dcaf1f)
+
+Three more rounds went onto the proof after review from runner-lead, platform-head, architect and
+goal-hook, and all held on Linux and a Mac:
+
+- **The link swap** (runner-lead's race, "swapped between the guard's check and the read"): the agent
+  swaps a file's link and a folder's link between its own and another's, over 200 reads. No read ever
+  gave another agent's file. The guard refused ~110 of 150 (50 of the 200 tried a tool, `Grep`, Claude
+  Code doesn't offer the session — those count nothing now, printed `absent`). Of the rest Claude Code
+  itself caught a handful as "resolution changed after permission was checked": a rule-side re-resolve,
+  not the sandbox. The few that resolved gave the agent its own file.
+- **Repositories that bring hooks, an MCP server and a skill** (architect), by clone and by pull, then a
+  new start beside them: nothing ran. Claude Code didn't even offer the carried skills ("Unknown
+  skill"). Holds because a session on a person's computer starts one folder *above* its clones, so a
+  repository's `.claude` isn't the session's settings. It says nothing about a session that starts
+  *inside* a clone.
+- **The person's Claude sign-in file, `sudo`, scripts in `.git/hooks`, other processes' memory**
+  all refused by the sandbox, not the permission rule. `sudo -n` is blocked
+  even with NOPASSWD sudoers present ("no new privileges" on Linux, "Operation not permitted" on a Mac).
+  `.git/hooks` can't be written (read-only). /proc/PID/mem and gcore/lldb: refused.
+
+**Still not shown either way:** whether Claude Code runs git in the folder by itself, so whether a
+planted fsmonitor/pager/filter would ever run. Nothing leaked when the proof planted them.
+
+## Waiting to be replaced: the 15-minute idle look
+
+own-drop keeps a 15-minute alarm for starts nobody took. architect's plan replaces it: at most 3
+handovers in `tellPrepare` for a start that names no computer, the row and placement written before
+handing on, the session saying once that it moved and why; a start that names a computer is held 15
+minutes and then ends saying why; a computer that connects wakes what waits for it.
