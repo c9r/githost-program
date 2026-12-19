@@ -180,7 +180,15 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 - **The plugin follows `/clear`, `/resume` and `/branch`** at the new conversation's first prompt, since Claude Code
   raises no session.start for it. A begin that couldn't reach githost is tried again at each turn's end.
 
+- **Open as two agents at once, neither vouches for more** (`fix/transcript-two-agents`, to fold in after the real run):
+  each would have vouched for what the other just wrote. It stays so once the second has closed.
+
 ## Gaps, said as gaps
+
+- **A known limit, unless the real run's lines say who wrote them:** the same conversation open twice at once, the
+  second time by someone with no record here (a person's own session, or an agent whose run hasn't begun). The agent's
+  next reading vouches for those lines too. They're that one person's own words on that one computer. If nothing in
+  the lines tells them apart, product-head should know, so the question a person reads doesn't promise more.
 
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
   question a person is asked names only its chain, so the question waits for that change to be live.
