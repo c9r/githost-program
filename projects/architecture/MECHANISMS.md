@@ -798,12 +798,23 @@ project/platform, measured on githost/githost's shape):
     queries find now must be live in the list or in the log, and every live entry must be found or explained by the
     log. If not, the swap is refused, an error is logged, the list is built again and the rewrite runs again. The old pack
     never left, so its commits read throughout. This comes before the swap and not before the deletion because then
-    nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs one read of every
-    root per swap that goes ahead (to be measured). It runs in pages before the swap's transaction, since anything that
+    nothing has to be recovered, and what someone asked to have removed isn't kept any longer. It costs about 3 R a
+    root per rewrite checked (measured in workerd: 55,000–60,000 R and 40–45 ms at 20,000 roots, 552,000–602,000 R and
+    670–716 ms at 200,000). It runs in pages before the swap's transaction, since anything that
     changes meanwhile is logged; in one step it would hold every request to the repository (668 ms at 200,000 refs for the
-    comparison it replaces, githost/program#192). Each page reads each root query by its own column's index, so the cost
+    comparison it replaces, githost/program#192; in pages, no request waited longer than 15 ms). Each page reads each root query by its own column's index, so the cost
     a root stays the same however many there are. A list found wrong is built again, and its rewrite waits 10 minutes, so a
     fault in the queries themselves can't start a job every minute.
+  - **What the check costs a day, and what still has to bound it.** githost/githost completed 82 swaps in a day, 38 in its
+    busiest hour (from logs, so perhaps more; whether that counts only rewrites isn't confirmed, and only they are
+    checked). At about 10,000 roots that's an estimated 2.5 million R a day. Spread over the reference program's 600
+    agent-hours a day it's about 4,000 R each, which fits; the busiest hour alone is about 45,000 each, which doesn't. Roots
+    include every pull's head, so the cost grows with history. Two changes cut it, neither built:
+    - a rewrite that will be refused anyway (the engine failed, its pack left the list) isn't checked;
+    - a rewrite that left out nothing unreachable isn't checked, since a root missing from the list can lose a commit only
+      through what was left out as unreachable. The engine has to report that count, over the whole rewrite and not only its
+      last collect; with no count, it's checked.
+    What's left then follows deletions and forced updates, but still reads every root each time.
   - **A new kind of root is logged, or seeded again.** Each table a root query reads has its triggers, joined tables
     too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
     the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
@@ -827,7 +838,7 @@ project/platform, measured on githost/githost's shape):
 | Push: overlap row for its branch | ≤ 3 | ≤ 2 |
 | Fetch, clone, ref listing | ≤ 50 + 1 per pack | 0 |
 | Upkeep, per step (with the roots log; measured 1,200–1,700 per rewrite) | ≤ 2,000 | ≤ 200, plus one row per listed pack on a scan (bounded by repack) |
-| …checking the whole list before a swap that goes ahead | about 5 a root, from pack-upkeep's estimate; to be measured | 0 |
+| …checking the whole list before a rewrite's swap | about 3 a root, measured; grows with history (above) | 0 |
 | …a new base: every root read once, one R2 put; changed rows marked | ≤ 8 per change since the last, amortized | ≤ 1 per change since the last |
 | …the first sync, once per repository, per step of 4,096 roots | ≤ 25,000 | ≤ 12,500 |
 | Upkeep, amortized per push | | ≤ 25 |

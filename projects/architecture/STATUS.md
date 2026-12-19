@@ -44,8 +44,8 @@ approval counts; the wiki's copy is the only one. This session can't sign in the
   (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
 - secrets-held: what a held-back secret's use reads once schemas are checked per wake, and the three changes to saved
   keys in §9, measured before and after.
-- pack-upkeep: step 2b, read twice and ready to merge once one query is fixed and its tests pass; then its measured
-  rows (the comparison per root, swaps an hour, the longest wait) go into §5.
+- pack-upkeep: step 2b, read twice; it merges once its Repo suite and its walk with a root taken off pass. Its measurements are
+  in §5. Still to come: how many of githost/githost's swaps are rewrites, and the two changes that cut the check's reads.
 - goal-hook: the open question that decides whether a codespace its person signs in to is built (§8,
   githost/program#474).
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
