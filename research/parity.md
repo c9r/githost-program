@@ -43,7 +43,6 @@ was last read at the baseline, so check main before building from it. Older unla
 | What | Where it's written | Who has it |
 |---|---|---|
 | Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
-| An organization's invitation doesn't reach the person invited, in Notifications or the Inbox. A fix landed at `931a75128c`, and at `348f41ea5b` it still didn't arrive | accounts.md | access-set |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |

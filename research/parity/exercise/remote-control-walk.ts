@@ -63,16 +63,26 @@ export default async function walk(w: any): Promise<void> {
     await call(runnerToken, "POST", `/api/runner/jobs/${first.id}/ack`, { ok: true, native_id: "rc-1" });
     live.push({ session: first.session, agent: A, state: "asleep", native_id: "rc-1" });
     await report();
-    // Asleep, then something addressed to it: the wake carries the same.
-    await tool("send", { to: [A], text: "Are you there?" });
+    // Asleep, then woken by the person who started it: the wake carries the same. (A message wakes only an
+    // agent that has listened to its inbox, and only after a quiet minute, so the walk asks for the wake.)
+    const asked = await call(mara, "POST", `/api/v3/users/${A}/sessions/${first.session}/wake`, {});
+    check("asked to wake it", asked.status === 202, asked.status);
     const wake = await take();
     check("its wake carries idle_timeout_minutes: 0", wake?.kind === "wake" && wake?.idle_timeout_minutes === 0, short({ kind: wake?.kind, idle_timeout_minutes: wake?.idle_timeout_minutes }));
     if (wake !== null) await call(runnerToken, "POST", `/api/runner/jobs/${wake.id}/ack`, { ok: true, native_id: "rc-1" });
+    // Its session ended, so the next start is a new one.
+    await call(mara, "POST", `/api/v3/users/${A}/sessions/${first.session}/cancel`, {});
+    const stop = await take();
+    if (stop?.kind === "stop") await call(runnerToken, "POST", `/api/runner/jobs/${stop.id}/ack`, { ok: true, kept: [] });
+    live.length = 0;
+    live.push({ session: first.session, agent: A, state: "ended", native_id: "rc-1", why: "stopped" });
+    await report();
+    live.length = 0;
   }
 
-  // Renewed with Remote Control off: the fresh start carries none, so githostd's default holds.
-  const off = await tool("start_agent", { agent: A, runner, fresh: true, remote_control: false });
-  check("renewed with remote_control: false", !off.error, off.text);
+  // Started again with Remote Control off: the start carries none, so githostd's default holds.
+  const off = await tool("start_agent", { agent: A, runner, goal: { text: "Wait to be talked to" }, remote_control: false });
+  check("started again with remote_control: false", !off.error, off.text);
   let fresh: any = null;
   for (let i = 0; i < 3 && fresh === null; i++) {
     const j = await take();
