@@ -757,9 +757,9 @@ one row, read in one step.
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
 | Add a draft item to a Project | ≤ 30 (measured 27 whole, the same at 100 items) | ≤ 15 (measured 6) |
-| Add items in a batch, per item (the Project and the Repo) | ≤ 20 | ≤ 8 |
+| Add items in a batch, per item (the Project and the Repo) | ≤ 20 (measured 89 for 3, ids taken once a batch; githost 48d8ff271e) | ≤ 8 (measured 23 for 3) |
 | Save a Project view (its layout, filter, sort, order) | ≤ 20 (measured 15) | ≤ 8 (measured 6) |
-| A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake | 0 |
+| A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake. Measured exactly that: 20 over a warm request with 19 such rows (githost 99ac060d90) | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
 | Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97. The files are read once however many projects they're in, githost 3d6a5640b6; before that, 1,000 files in 200 projects read 204,501); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
