@@ -5,8 +5,8 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Where it stands
 
-- Branch `runner/githostd-edge-1` on githost (:7711), ready at e09f45a126: suite and walk passed, code read by
-  runner-lead. Not landed: it follows runner/model-choice-1 and runner/stuck-cause. The walk is tests/runner/githostd-edge.ts: a counting
+- **On githost's main at e383332ad5** (2026-12-18), merged with own-runner's walls. Workspace clippy and githostd's suite
+  passed on those crates. The walk passed on the branch before that merge, and not yet on main. The walk is tests/runner/githostd-edge.ts: a counting
   serve:system, githostd native, and the fake `claude` with two new script fields (`busyLines`, `answer`). It checks
   transcript uploads, an idle runner sending no report, the budget hold and funding as its wake, the limit hold and its
   wake at the reset or a minute later if that has passed, and a renewal githostd hasn't answered. It prints rows per use, by route.
@@ -85,7 +85,8 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   this branch. Their walk of the two passed in real containers (GitHub run 50423318088; idle timeout 10 s): without
   Remote Control the container was gone in 25 s; under it, still up after 150 s; stopped, gone in 26 s; its process
   killed, gone in 25 s. The Claude app reaching an idle agent needs a real login and is still to do.
-- `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
+- **What follows**, each on main already and pushed: `fix/claude-daemon-own-folder`, then `fix/cause-names` once
+  agent-life's one-causes-table is on main, then `runner/owed-answers` after own-drop.
 
 ## Decisions
 
@@ -133,6 +134,10 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   running, and the answer has no `ended` (null would say the old session wasn't on this machine, which githost counts
   as renewed); a start that fails after the end still says `ended` (runner-reliable/renewal's fix).
   Server side (only `renewed` once the new one runs) is agent-life's.
+
+- **Evidence goes out of date while it waits.** This branch passed four full runs, and main's Rust moved each time
+  before its turn came. What ended it: run only the crates that moved when their change doesn't meet yours, push in the same
+  command as the last fetch, and leave the walk for main when the branch has walked already.
 
 ## Next landings
 
