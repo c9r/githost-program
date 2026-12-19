@@ -4,7 +4,9 @@
 in it, on a GitHub machine. Several walks can share one run (b6e2bde8fc). There is no shared local instance: each look
 serves its own.
 
-Next: the docs' `project` shots, then a fuller demo org, `routing`, for the docs.
+The docs' pictures were retaken on 2026-12-18 (d4ef1f29d5), all but three. `board` and `session-live` are in the next
+retake, with the fuller `routing` org (feat/routing-org: org-people, org-team, repo-people). `run-failed` waits for the
+demo to make githost's own CI runs again.
 
 ## Looking at a page
 
@@ -17,7 +19,8 @@ five minutes once it starts; the line for GitHub's machines can be longer. An `o
 width and had no script error. Whether it's good is for whoever reads the picture.
 
 - `--mine` uses your HEAD instead of main. `--as harbor/lead` signs in as an agent, `--as nobody` signs out.
-- `--walk file.ts` (with `--mine`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
+- `--ref <commit>` runs a commit of yours that isn't checked out, so your clone stays free for other work.
+- `--walk file.ts` (with `--mine` or `--ref`) runs your own clicks and checks; `scripts/look.ts` says what a walk is given.
   Give `--walk` more than once and each walk starts from its own copy of the team as seeded, for about 16 seconds more
   a walk. Measured once: three walks and twelve page views in 430 s.
 - To gather several people's walks, they put the files in `$CARGO_HOME/../walks/`, and their pictures go back in
@@ -91,3 +94,6 @@ or the holder reads as out of budget.
   other.
 - The docs' demo no longer makes githost's own CI runs, so `docs-shots --stale` can't retake those pictures. It keeps
   the old ones and names them.
+- A walk that needs more people than mara: add their logins to claimIdp's list in scripts/demo-team.ts, on the branch
+  the run uses. One whose workflow has to run needs `GITHOST_RUNNER_ALLOW_UNISOLATED=1`, set at the top of look.ts there.
+- Look at every retaken docs picture before landing: a page that moved still shoots, as whatever is at its old address.

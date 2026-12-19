@@ -8,6 +8,7 @@
 // pictures in $TMPDIR/look/<when>/. Read them; a line that says ok says only that the page loaded and fits.
 //
 // --mine            your HEAD instead of main (commit first; the branch and the log are public)
+// --ref <commit>    a commit of yours that isn't checked out
 // --as harbor/lead  signed in as that agent; --as nobody for signed out
 // --walk <file.ts>  with --mine: your own clicks and checks, after the paths (scripts/look.ts says how)
 // --widths, --themes  fewer views: --widths 390 --themes dark
@@ -24,7 +25,9 @@ const REPO = "githostai/githost";
 const GITHOST = "http://127.0.0.1:7711/git/githost.git";
 const args = process.argv.slice(2);
 const mine = args.includes("--mine");
-const pass = args.filter((a) => a !== "--mine");
+const refAt = args.indexOf("--ref");
+const given = refAt < 0 ? undefined : args[refAt + 1];
+const pass = args.filter((a, i) => a !== "--mine" && (refAt < 0 || (i !== refAt && i !== refAt + 1)));
 if (pass.length === 0) {
   console.error("usage: node look.ts [--mine] [--as who] [--walk file.ts] <path>...");
   process.exit(1);
@@ -37,15 +40,15 @@ const sh = (cmd: string, a: readonly string[]): string => {
   }
   return r.stdout.trim();
 };
-let ref = "HEAD";
-if (!mine) {
+let ref = given ?? "HEAD";
+if (!mine && given === undefined) {
   sh("git", ["fetch", "-q", GITHOST, "+refs/heads/main:refs/look/main"]);
   ref = "refs/look/main";
 }
 // By commit, so away.ts doesn't take it for a newer run of the branch you're on.
 const sha = sh("git", ["rev-parse", `${ref}^{commit}`]);
 const quoted = pass.map((a) => `'${a.replaceAll("'", `'\\''`)}'`).join(" ");
-console.log(`look: ${sha.slice(0, 10)} ${mine ? "(yours)" : "(main)"}`);
+console.log(`look: ${sha.slice(0, 10)} ${mine || given !== undefined ? "(yours)" : "(main)"}`);
 
 const away = join(dirname(fileURLToPath(import.meta.url)), "away.ts");
 const child = spawn(process.execPath, [away, "--ref", sha, "--", `node scripts/look.ts ${quoted}`], {
