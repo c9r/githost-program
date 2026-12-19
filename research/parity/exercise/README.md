@@ -31,6 +31,7 @@ Most of them write. Use a throwaway instance, and run them in this order on a fr
 | `agents-mcp.ts` | suspending and retiring agents, and who hears of their work | mcp.md |
 | `sessions-mcp.ts` | canceling and suspending a live session, on a runner the script plays | mcp.md |
 | `lifecycle-rows.ts` | an issue assigned to an agent that isn't running, a report's spend and funding, a named token, user status, an agent taken off a repository | branches.md, rows 2, 4, 8, 10, 11, 13, 18, 30 |
+| `statuses-and-dependencies.ts` | who reads an agent's statuses, and issues that block each other; on main `931a75128c` or later, with a token for pat too | branches.md row 12, mcp.md |
 | `connector-mcp.ts` | a connected app's project view and Mark seen, with no session | mcp.md |
 | `watch-lists.ts` | lists of watches and mutes after access ends and a rename | mcp.md, collab.md |
 | `recheck-setup.ts` | five Projects of geo's for the recheck scripts, one each; run it first | P1–P29 |
