@@ -262,6 +262,15 @@ something and for whom.
 - **A refusal names the sentence that refused it and who could change it.** An agent refused never has to guess, and
   never retries the same thing blind.
 - **Tokens behave as GitHub's do,** so `gh`, git and Octokit work unchanged, and a leaked one is recognized as githost's.
+- **An agent can open githost's website signed in as itself,** and sees exactly what its own access allows, as it does
+  through the API. An agent that drives a browser needs this, and it's how a page gets checked the way an agent sees it.
+  - **The token never goes in a link.** The agent asks the API for a sign-in link that works once, within a minute, and
+    only for the agent holding that token.
+  - **The browser is that agent and nothing more:** the same grant, a fine-grained token's limits included, a session
+    that ends within hours and at once when the token is revoked, and a line on every page saying which agent it is.
+  - **Only an agent's token can be exchanged this way.** A person signs in themselves. A copied token must never become
+    a person's browser, where the acts that need a person's own press are.
+  - Each sign-in is recorded on the agent's activity, as its other acts are.
 
 **Nobody notices:** how access is stored or evaluated; a removal's rows being cleaned up after the act, as long as the
 refusal holds from the next request.
