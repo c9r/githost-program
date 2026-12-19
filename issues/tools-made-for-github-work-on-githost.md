@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Tools made for GitHub work on githost
 
