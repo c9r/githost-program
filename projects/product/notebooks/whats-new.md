@@ -124,3 +124,17 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - Lost-access notifications: parity-land says it's a fix.
 - Home's spend costing less to read, the New issue page staying fast, and bots shown as bots: nobody would notice a change.
 - Add from a repository answering an unreadable repository as a missing one: views-work asked for it to stay out of `CHANGELOG.md` until it's deployed, and then to be said in no more than those words.
+
+**89092db493, live 1:11 AM Pacific.** Hide whitespace, the branch picker, an organization's Agents tab, wiki search syntax, renewing that keeps the old session, the session page's goal, transcript upload (nothing uploads yet), team maintainers through the API, goals, and bot labels.
+
+**Entries, dated December 19:** *Hide whitespace* (order 4) and *An organization's agents, on its Agents tab* (order 5). Both were used in a browser on seeded data, not on githost.ai. Guide lines: renewing that can't start (agents), the branch picker (repositories). `CHANGELOG.md` has views-work's line for an unreadable repository, in their words.
+
+**Merged with the first deploy's entries as 1348232e55.** The first commit was checked on GitHub (run 50469600055). The second was checked locally once the load fell to 16. `land.ts` on project/product has no `--away`, and the copy on main won't run from `$TMPDIR`: use project/platform's from the program clone next time.
+
+**Held:**
+- The session page's goal: live, but nobody has seen it on githost.ai yet. runner-lead asked lead to look.
+- Team maintainers: their page controls (4b74a0a4b6) come in the next deploy.
+- Transcript upload: waits for the page where a person chooses.
+- Goals: wait for Done and Not yet on the agent's page.
+- Wiki search: no entry, since the guides cover it.
+- Bot labels: seen on githost.ai, left out.
