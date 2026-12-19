@@ -31,15 +31,19 @@ In the order they go in. "Read" means keys-lead read the code and agreed.
 | secrets-held/5 | a repository's Codespaces secrets in its export, still sealed, back only in a site administrator's restore | read at 43d55bd3a1; access-set's read. A secret restored once and not set again is left out of the next restore. A person's and an organization's stay out of the accounts backup: an account is restored by login name, so a restore could hand a model login to whoever holds the name next |
 | push-scan/1 | GH013 refusals, bypasses, `security_and_analysis` | read at b5184426f2, changed since. Its last run on GitHub, then push-scan lands it |
 | secrets-held/sealed-put | GitHub's sealed PUT only | the pages on main, which seal in the browser |
-| secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the counts below and a Remote Control session seen on githost.ai, since any deploy of main would drop the table |
-| secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the counts below, and for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
+| secrets-fold/2 | auth's old login store goes | tests and walk pass. Waits for the three answers below, since any deploy of main would drop the table |
+| secrets-fold/4 | auth's Claude key goes | tests pass. Waits for the start on a secret and the pages to be used on githost.ai. It also removes the route the row measurement (84343504c1, on main) sets its key by, so it moves that to the ANTHROPIC_API_KEY secret |
 
 Also secrets-held's, small: 97042d8d47 (an agent refused at Codespaces secrets is told so in those words) and 079109af3d
 (comments on the key door's props).
 
-**The counts, asked of agent-programs, who alone can read them:** accounts whose only copy of a login is in the old login store;
-accounts whose only Claude key is the old one; and whether the account the operator's token is for keeps a secret of its
-own. An account that has nothing else sets its secret before the drop, because nothing moves it.
+**Before the old Claude key goes (/4):** no account may depend on an old key alone, the operator's token account included.
+Checked on githost.ai on December 18 and it holds; agent-programs checks it once more just before /4 lands.
+
+**Before the old login store goes (/2),** asked of agent-programs: everyone with Remote Control on for an agent whose account
+has a login there keeps REMOTE_CONTROL_CREDENTIALS_JSON themselves, a session has run on it, and the owner says the old
+login can go. Zero rows isn't the test: a person's own secret is used first, so a row beside it is never moved or deleted
+(secrets-fold). A start by someone with no secret would move the old login into theirs, so nobody starts one to clear a row.
 
 Revoking a held-back secret takes 10 s at most rather than §9's 60: within seconds is the promise, a cached answer costs
 no rows, and a miss reads at most 3.
