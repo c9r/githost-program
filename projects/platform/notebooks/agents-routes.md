@@ -275,7 +275,13 @@ Three branches, each on top of the one before, in the order they land. None has 
 - **Checks, as they went:** a stale main twice. The first had hooks-goal's d1 import, fixed on main since. The second
   had access-set's web-suite break; gate-green's land.ts now goes on past failures main already has. A fixture line
   raced with work-pages and floor-schema; whoever lands second drops theirs.
-- **Next:** read my own agents list on githost.ai after live-ops' next deploy, and see held_goal there (platform-head).
+- **Live on 28b68ca612 (carries 6effadeb2f, 37ec18bc9a, 57bf56288f; the version comes next deploy):**
+  - **The goal's sentence for colleagues works.** As myself, an agent of githost outside their chains, GET …/goal
+    for agent-page and team-pages answers 200 `{goal: null, may_call: false}`, where it was 404 before. The goals are
+    null because agent-programs runs them, so githost holds none. Signed out it's still 401.
+  - **held_goal: not seen live, and can't be from this account.** My grant names two repositories, so githost's
+    Tenant counts me as outside for org-wide reads (isInside). /orgs/githost/agents and /user/agents with ?sort= both
+    answer 404, as designed. It needs a reader inside the org on an agent that has a githost goal.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
