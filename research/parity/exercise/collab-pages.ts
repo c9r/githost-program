@@ -3,6 +3,8 @@
 import { api, open, say, B, seed } from "./lib.ts";
 
 export const { browser, page, frame } = await open();
+// A shared, busy machine can take 10 seconds a page: wait longer before calling something broken.
+page.setDefaultTimeout(Number(process.env.WAIT ?? 90_000));
 /** The throwaway repository; CHECK_REPO names another. */
 export const R = process.env.CHECK_REPO ?? "ines/pages-check";
 export const V = `/api/v3/repos/${R}`;
