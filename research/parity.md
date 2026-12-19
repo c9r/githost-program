@@ -57,7 +57,7 @@ being gone through again row by row. Older unlanded work, entry by entry, is in 
 | What | Who has it |
 |---|---|
 | **Wiki:** on main, and every piece used. Recent edits doesn't offer to undo an edit or bring a page back; a page could be named `.md` (fixed on main `143f982ea1`, not used yet); results of a search show raw Markdown; a name over 255 bytes breaks cloning; an unchanged save makes a commit | wiki-pages, wiki-platform |
-| **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | design-chief, to place |
+| **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | project-tools, after charts, auto-add and who has access |
 | **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
