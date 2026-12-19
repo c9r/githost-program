@@ -69,6 +69,20 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   for the idle timeout. Asleep on one, a session with a timeout of 0 could wait for good, since only something sent
   through githost would wake it. So with a timeout of 0, those two are still never reported. It counts **only from a turn since the last wake**. A wake with nothing to say takes
   no turn, so the old error is still the conversation's last word, and the session would sleep again 5 s later.
+- **Sleeping on a hold is right only if something wakes it, so the wake is what to test** (2026-12-18). The third walk
+  passed with two holds that nothing would have woken, because it woke the agent itself:
+  - *The gateway's refusal.* The model gateway refuses with a little of the budget left, so githost's own count never
+    reads "spent". Auth's `waitsOnBudget` then finds what funding wakes by "budget is spent" in the old `why`
+    (githost#126), and the typed reports had stopped sending a `why` for this hold. Now githostd sends it for the
+    gateway's refusal, in its own words and never the harness's. The plugin's own refusal still sends none.
+  - *A reset already past.* Auth's `waitOf` schedules no wake for a time gone by, on main as well. githostd now says a
+    minute from now at the earliest, which also keeps it from looping.
+  - The walk now funds the agent, and has a limit whose reset has passed; githost alone has to wake both.
+  - **Known gap:** the plugin refuses on its own count while it can't reach githost, and its last use is never settled.
+    githost's count then isn't spent and no reason was sent, so funding may not wake the agent. A message or a wake
+    does. Reporting that use once githost is back would close it; `runner/owed-answers` may be the place.
+  - Read in the code, not used: under Remote Control the conversation goes from the app while it's held. The agent's
+    page says why.
 - **Reports on change**, with a keepalive of 240 s: RunnerQueue's untaken-start deadline counts a computer in touch
   only if it reported within 5 min. The keepalive goes for computers once their job socket (`runner/own-1`) says
   who's online.
@@ -104,6 +118,13 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
    session whose container ended, and tells it so (boot/cut-ops.ts), but it goes by the state `running`, so an agent
    that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
+
+3. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
+   `helper` named in the error. Goes ahead of the renewal. Not built yet.
+4. `feat/machine-door-digest`. By reading, main's check of a codespace page's digest works in neither direction: each
+   hop between the Worker and the machine drops `content-digest`, the door doesn't look for it, and `digestHolds` is
+   true when there's none. The branch passes it on at every hop, both ways. To be used with an upload damaged on
+   purpose, which should get the 422 and be sent again. Not built yet.
 
 ## Carrying the branches over a history rewrite
 
