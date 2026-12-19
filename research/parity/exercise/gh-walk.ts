@@ -60,6 +60,15 @@ export default async function walk(w: Walk): Promise<void> {
     check("signed out, a private repository's pull requests are 404", r.status === 404, r.status);
   });
 
+  await part("a push to a pull request's head on its timeline", async () => {
+    const now = await call("GET", `${R}/contents/shared.txt?ref=side`);
+    const pushed = await call("PUT", `${R}/contents/shared.txt`, { message: "Second push", content: b64("side, again\n"), sha: now.json?.sha, branch: "side" });
+    await pause(3000);
+    const tl = await call("GET", `${R}/issues/${n}/timeline?per_page=100`);
+    const ev = Array.isArray(tl.json) ? tl.json.filter((e: any) => /head_ref/.test(String(e.event))) : [];
+    check("the timeline has a head_ref_pushed event with before and after", ev.some((e: any) => e.event === "head_ref_pushed" && e.before !== undefined && e.after !== undefined), [pushed.status, ev]);
+  });
+
   await part("gh", async () => {
     // githost's checkout: the first folder up from here that has tests/gh, wherever the walk was copied.
     let root = import.meta.dirname;
