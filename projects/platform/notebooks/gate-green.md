@@ -393,3 +393,22 @@ straight to them). I run it every three hours (a session cron, lost on restart: 
   a directory module: d8248472f7.
 - issue dependencies' `side-err` (work-pages, b25ee9e08c); the person's archive page never requested (projects-list,
   32abbdd309).
+
+## Which web checks a change to authentication runs (2026-12-19, decided)
+
+access-set's 09f657993a (apps/auth/src/goal/goal-ops.ts, session-ops.ts) refused POST /agents and /runners to
+token-opened sessions, which is how the web suite signs in, and broke three pages. land.ts ran no web check for it: web
+checks are chosen by the pages a change's files reach through imports, and nothing in apps/web imports apps/auth's
+server code. The web app reaches it over a service binding, which the import graph can't see.
+
+**Decided: a change to apps/auth/src runs the whole web suite.**
+- Why whole: auth decides who may do what on every signed-in page, and a rule anywhere in it (goal-ops held this one,
+  not session/ or signin/) can refuse what any page does. No narrower map exists without recording, per check, which
+  auth routes it calls through the web Worker. That would need the web app to pass the check's name on; not worth it
+  while the whole suite takes about 6.5 minutes on one machine.
+- Cost, measured: over the last day ~120 changes landed on main, and commits touching apps/auth/src outnumber them, so most
+  landings will add one whole-web machine. It runs beside the change's check, so it adds no waiting. GitHub minutes on
+  the public mirror are free. The limit is 20 machines at once, and this adds well under one on average.
+- What still isn't caught at the change: apps/api, apps/repo and packages/rest route code the pages reach over HTTP.
+  Those are covered by web-watch's whole run on main every three hours, with failures sent to the pages' owners. If
+  they break main often, they get the same rule.
