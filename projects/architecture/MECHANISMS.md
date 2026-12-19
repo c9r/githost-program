@@ -774,6 +774,8 @@ one row, read in one step.
 | A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake. Measured exactly that: 20 over a warm request with 19 such rows (githost 99ac060d90) | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
+| An owner's Projects, a page of 30 in any order (number, updated, created, title), from the directory's index for that order (githost e5a189255f) | ≤ 50 (measured 38–42; 332–361 before for the orders an index didn't give) | 0 |
+| …its total and closed counts: kept on the owner's directory row, moved by creating, closing, reopening and deleting a Project | ≤ 2 (not built: counted today, 200 rows at 200 Projects) | ≤ 2 a change |
 | Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97. The files are read once however many projects they're in, githost 3d6a5640b6; before that, 1,000 files in 200 projects read 204,501); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
 
 **A Project's fields and views are read once per wake, not on every request** (githost main f60c146ce7). The Project's
