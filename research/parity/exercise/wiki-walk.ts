@@ -6,6 +6,9 @@
 // The demo's stand-in identity provider has only mara, so the commit that carries this file also adds wren
 // and teo to claimIdp's list in scripts/demo-team.ts. It makes its own repository and changes nothing else.
 // The same steps against a shared instance of the geo story: wiki-pages.ts.
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -230,6 +233,150 @@ export default async function walk(w: any): Promise<void> {
       const after = await edits();
       await go(mara, W);
       check(`${who}: a save and an undo sent anyway change nothing`, after.length === all.length && !(await text(mara, BODY)).includes("may not"), { sent, edits: [all.length, after.length] });
+    }
+  });
+
+  await part("rename", async () => {
+    await go(mara, `${W}/Second-Page/_edit`);
+    await mara.fill("input[name=name]", "Field Guide");
+    const at = await press(mara, SAVE);
+    check("rename: goes to the new address, and says so", at.startsWith(`${W}/Field-Guide`), { at, says: (await text(mara, "article")).slice(0, 200) });
+    await w.shot("wiki-renamed");
+    const old = await go(visitor, `${W}/Second-Page`);
+    check("rename: the old address leads to the new page", old.status === 200 && old.at === `${W}/Field-Guide`, old);
+    await go(mara, W);
+    // Going back to the first version put Home's link to "Second Page" back, under its old name.
+    const link = await press(mara, `${BODY} a:has-text("Second Page")`);
+    check("rename: another page's link to the old name leads there too", link === `${W}/Field-Guide`, link);
+    await go(mara, `${W}/Field-Guide/_history`);
+    const said = await text(mara, "article");
+    check("rename: the history says what it was called", said.includes("Renamed from Second Page"), said.slice(0, 400));
+    const earlier = await press(mara, ".wk-before a");
+    check("rename: and leads to its earlier edits", (await text(mara, "article")).includes("Create Second Page"), { earlier, says: (await text(mara, "article")).slice(0, 300) });
+    await go(mara, `${W}/Field-Guide/_edit`);
+    await mara.fill("input[name=name]", "Home");
+    await press(mara, SAVE);
+    check("rename: to a name that's taken is refused, the page kept", (await text(mara, "article")).includes("already a page called Home") && (await go(visitor, `${W}/Field-Guide`)).status === 200);
+  });
+
+  await part("sidebar and footer", async () => {
+    await go(mara, W);
+    const at = await press(mara, 'a:visible:has-text("Add a custom sidebar")');
+    const draft = await mara.inputValue("#wk-body");
+    check("sidebar: starts with every page in it", draft.includes("[[Home]]") && draft.includes("[[Field Guide]]"), { at, draft });
+    await mara.fill("#wk-body", "## Start here\n\n- [[Home]]\n\n## In the field\n\n- [[Field Guide]]\n");
+    await press(mara, SAVE);
+    await go(visitor, W);
+    const nav = await text(visitor, "nav.wk-nav:visible");
+    check("sidebar: every reader sees it, with its groups", /start here/i.test(nav) && /in the field/i.test(nav) && nav.includes("Field Guide"), nav);
+    await go(mara, W);
+    await press(mara, 'a:visible:has-text("Add a custom footer")');
+    await mara.fill("#wk-body", "Kept by the field team.\n");
+    await press(mara, SAVE);
+    await go(visitor, `${W}/Field-Guide`);
+    check("footer: shows on every page", (await text(visitor, "article")).includes("Kept by the field team."));
+    await go(mara, W);
+    await w.shot("wiki-sidebar", true);
+    await go(mara, `${W}/Field-Guide/_edit`);
+    await mara.fill("input[name=name]", "Field Handbook");
+    await press(mara, SAVE);
+    await go(visitor, W);
+    check("sidebar: a rename changes its link", (await text(visitor, "nav.wk-nav:visible")).includes("Field Handbook"));
+    check("rename, twice: the first address still leads on", (await go(visitor, `${W}/Second-Page`)).at === `${W}/Field-Handbook`);
+  });
+
+  await part("delete and bring back", async () => {
+    await go(mara, `${W}/_new`);
+    await mara.fill("input[name=name]", "Packing List");
+    await mara.fill("#wk-body", "Tent, stove, map.\n");
+    await press(mara, SAVE);
+    await go(mara, `${W}/Packing-List/_edit`);
+    await mara.locator(".wk-remove summary").click();
+    await w.shot("wiki-delete", true);
+    const at = await press(mara, "button[value=delete]");
+    const says = await text(mara, "article");
+    check("delete: lands on its history, saying how to bring it back", at.includes("/Packing-List/_history") && /bring the page back/i.test(says), { at, says: says.slice(0, 300) });
+    const gone = await go(visitor, `${W}/Packing-List`);
+    check("delete: a reader no longer gets the page", !(await text(visitor, "article")).includes("stove"), gone);
+    // As docs/using/wikis.md says: from Recent edits, the edit that deleted it.
+    await go(mara, `${W}/_history`);
+    const edit = await press(mara, 'a.wk-msg:has-text("Delete Packing List")');
+    const offered = await mara.locator('button:has-text("Bring this page back")').count();
+    check("bring back: offered on the edit that deleted it, reached from Recent edits", offered === 1, { edit, says: (await text(mara, "main")).slice(0, 300) });
+    await w.shot("wiki-deleted-edit");
+    if (offered === 0) {
+      await go(mara, `${W}/Packing-List/_history`);
+      await press(mara, 'a.wk-msg:has-text("Delete Packing List")');
+    }
+    const back = await press(mara, 'button:has-text("Bring this page back")');
+    const read = await go(visitor, `${W}/Packing-List`);
+    check("bring back: the page reads again", read.status === 200 && (await text(visitor, BODY)).includes("stove"), { back, read });
+  });
+
+  await part("files that aren't pages", async () => {
+    // Pushed with git, as a wiki brought from elsewhere would have them.
+    const dir = mkdtempSync(join(tmpdir(), "wiki-"));
+    const url = new URL(`/${R}.wiki.git`, base);
+    url.username = "mara";
+    url.password = seed.token;
+    const git = (...args: string[]) => {
+      try {
+        execFileSync("git", ["-C", dir, "-c", "user.name=mara", "-c", "user.email=mara@harbor.example", ...args], { stdio: "pipe" });
+      } catch {
+        // git's own words would hold the address, with the demo's token in it.
+        throw new Error(`git ${args[0]} failed`);
+      }
+    };
+    git("clone", "-q", url.href, ".");
+    writeFileSync(join(dir, "Old-Notes.textile"), "h1. Old notes\n");
+    git("add", ".");
+    git("commit", "-qm", "Bring the old notes");
+    git("push", "-q");
+    await go(mara, `${W}/_pages`);
+    const says = await text(mara, "article");
+    check("all pages: lists a file it can't show as a page, apart", says.includes("Old-Notes.textile") && /1 file not shown/i.test(says), says.slice(0, 400));
+    await w.shot("wiki-pages");
+    const file = await press(mara, 'a.wk-msg:has-text("Old-Notes.textile")');
+    check("all pages: and its link opens the file", (await text(mara, "main")).includes("Old notes"), file);
+  });
+
+  await part("who may only read: rename, delete, sidebar", async () => {
+    await go(mara, `${W}/_history`);
+    const total = await mara.locator("a.wk-msg").count();
+    const deletion = sha((await mara.locator('a.wk-msg:has-text("Delete Packing List")').first().getAttribute("href")) ?? "");
+    await go(mara, `${W}/Packing-List/_edit`);
+    const held = await mara.locator(".wk-form input[name=base]").inputValue();
+    for (const [who, p] of [["a reader", teo], ["a visitor", visitor]] as const) {
+      const offered: string[] = [];
+      for (const path of [W, `${W}/Packing-List`, `${W}/Packing-List/_history`, `${W}/Packing-List/_compare/${deletion}`, `${W}/_pages`, `${W}/_history`]) {
+        await go(p, path);
+        for (const a of await p.locator("a, button, summary").allInnerTexts()) if (/^(edit\b|add a custom|new page|delete|bring this|revert)/i.test(a.trim())) offered.push(`${path}: ${a.trim()}`);
+      }
+      check(`${who}: is offered none of it`, offered.length === 0, offered);
+      for (const own of ["_Sidebar", "_Footer"]) await go(p, `${W}/${own}/_edit`);
+      check(`${who}: the sidebar's address doesn't open an editor`, (await p.locator("#wk-body").count()) === 0);
+      await go(p, W);
+      const sent = await p.evaluate(
+        async ([u, blob, e]: string[]) => {
+          const out: unknown[] = [];
+          for (const [page, form] of [
+            ["Packing-List", { action: "save", name: "Taken Over", content: "taken over", base: blob!, message: "x" }],
+            ["Packing-List", { action: "delete", base: blob! }],
+            ["Packing-List", { action: "undo", edit: e! }],
+            ["_Sidebar", { action: "save", content: "- taken over", base: "", message: "x" }],
+          ] as [string, Record<string, string>][]) {
+            const r = await fetch(`${u}/${page}/_edit`, { method: "POST", body: new URLSearchParams(form) });
+            out.push([form.action, page, r.status, new URL(r.url).pathname]);
+          }
+          return out;
+        },
+        [W, held, deletion],
+      );
+      await go(mara, `${W}/_history`);
+      const now = await mara.locator("a.wk-msg").count();
+      const still = (await go(visitor, `${W}/Packing-List`)).status === 200 && (await text(visitor, BODY)).includes("stove");
+      const nav = await text(visitor, "nav.wk-nav:visible");
+      check(`${who}: a rename, a delete, a revert and a sidebar sent anyway change nothing`, now === total && still && !nav.includes("taken over"), { sent, edits: [total, now] });
     }
   });
 
