@@ -738,7 +738,7 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
-| Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values; 146 at 50 when read three times, being fixed) | ≤ 2 + 2 for each value set (a value's row and its index) |
+| Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 36) | ≤ 6 (measured 4) |
 | Add a draft item to a Project | ≤ 30 | ≤ 15 |
 | Save a Project view (its layout, filter, sort, order) | ≤ 20 | ≤ 8 |
