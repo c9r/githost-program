@@ -281,3 +281,12 @@ Also on main this stretch:
 - **0ca95f2ae0:** a late grant changes nothing.
 - **600936c045:** the web suite's person works in a session she signed in to herself. Main's whole web run was green after it.
 - **The access docs paragraph:** says an organization's own agent holds what its grant gives, and teams don't reach it (landing). The full rewrite comes with access-1.
+
+## The first live pass, and a page cut to 25 pairs (2026-12-19)
+
+- First pass on githost.ai (205fb04135): `{"run":1,"tenants":3,"unanswered":1,"pairs":441,"roles":0,"reviews":0,"limits":0}`, no differs. t4 (the githost org) didn't answer three runs in a row; its line carried no status. floor-schema's replay on t4 shows it wasn't wedged or upgrading, so the cause is still unknown.
+- /reach/compare had no `rows:` and turned main's rows-declared red; my first fix never ran (preflight refused an `as unknown as` cast in the test). Landing now as one: a page is 25 pairs and 25 agents, declared {read 2500, written 0}; measured 2,116 at most a page, 93.6 a pair (the agent's own reads shared over fewer pairs). 77 a pair at 200 a page: both rules' rank over the whole chain, whose review counts, and which branch limits hold, each a few indexed reads per account in the chain.
+- The same landing logs an unanswered Tenant's status, type and message, and sets RUN = 2, so deploying it starts the second pass. access-1 waits on a pass with every Tenant answered and none differing.
+- The org-agents "outlast" test expected a token-opened web session to make a token and an agent; agent-life's refusal of both landed apart from it. The test now expects 403 for both.
+- t4 keeps ≥38 refused account events on legacy agent accounts (seqs 6, 8, 9), "authority: replay by hand". None replayed until a site admin lists their type and why (GET /api/v3/admin/accounts/githost/refused); asked platform-head.
+- Goal-sentence fix (42ffc3e5b4) live in 3c02c8eb3b. agents-routes checked it there as themselves (200, goal null; 401 signed out); no githost-held goal has an issue yet, so the issue cases rest on page.test.ts. Not walked by me on githost.ai: it needs a colleague who can't read the goal's issue.
