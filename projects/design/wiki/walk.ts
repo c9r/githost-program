@@ -255,6 +255,8 @@ for (const theme of ["light", "dark"] as const)
       for (let i = 0; i < 40 && (await page.locator(".sr-hit").count()) === 0; i++) { if (i === 0) await shot("33-search-first"); await page.waitForTimeout(1000); await page.reload(); }
       must((await page.locator(".sr-hit mark").count()) > 0 && !(await page.locator(".sr-sheet").innerText()).includes("_Sidebar") && !/\*\*|\]\(|\[\[/.test(await page.locator(".sr-sheet").innerText()), `${v} the wiki's search finds ${(await page.locator(".sr-hit h3").allInnerTexts()).join(", ")}`);
       await shot("34-search");
+      const hits = await page.locator(".sr-hit h3").allInnerTexts();
+      must(new Set(hits).size === hits.length, `${v} each page is found once: ${hits.join(" | ")}`);
       await page.locator(".sr-hit h3 a").first().click();
       await page.waitForURL(/\/wiki\/./, T);
       must((await page.locator("main").innerText()).toLowerCase().includes("gazetteer"), `${v} what it found opens as the page, "${await h1()}"`);
