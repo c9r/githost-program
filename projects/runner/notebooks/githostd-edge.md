@@ -112,7 +112,7 @@ traced, so it's not put down to this change.
 | budget-hold | Done. A refusal at the budget is a wait, the agent sleeps, and funding wakes it. The cause is `budget-spent` until `fix/cause-names` | this walk; tests/system/agents.test.ts for the funding |
 | renewal | **Part.** The old session isn't ended before githostd has answered. When githostd never answers, putting it back is `runner/renewal-unanswered`, not on main | this walk, the first half only |
 | idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
-| rc-awake | **Part.** githostd obeys the timeout a job carries. The rule that sets none under Remote Control is codespaces' `remote-control-stays-up`, not on main yet | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
+| rc-awake | Done in code: githostd obeys the timeout a job carries, and every job for an agent under Remote Control carries 0 (codespaces' ef431ac124, main 138f0ffa59). Not yet checked with the real Claude app on githost.ai | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
 
 **Walked again with the save fix and owed-answers** (run 50438007159): all 6 checks, and all 14 of
 tests/runner/githostd.ts. An idle computer wrote nothing in 30 s, where the run above counted 1: the asking for work over
@@ -126,6 +126,30 @@ HTTP is gone. Its report every 4 minutes can still write, and falls outside that
 | a renewal answered | 1,662 | 210 |
 
 The whole transcript isn't only written at turn ends: while someone may be watching, it still goes up every 30 s.
+
+### What a person sees under Remote Control (githost/githost#238)
+
+Nobody will be asked to try this with the real Claude app. It gets checked when someone uses Remote Control on
+githost.ai for their own reasons, so the agent's page has to tell the story by itself then. What it shows on main today,
+read from the code, not tried:
+
+| What happens | What the page shows | Enough to tell us? |
+|---|---|---|
+| All goes right: the machine stays up, and a message from the app is answered | running, with its Remote Control link; the turn in its transcript | yes |
+| The machine goes down for idleness anyway (an old image, a job without the 0) | asleep, no cause, the time it slept | **no**: it reads like an ordinary sleep |
+| The machine stops for anything else (a crash, a deploy) | for a container: woken again, "its machine stopped" | mostly: no time for the machine itself |
+| A message from the app while the machine is down | nothing: the app talks to Claude's servers, and githost never hears it | **no**, and githost can't know it |
+
+githostd already reports the machine's moves (`machine`: Starting, Available, ShuttingDown, with the idle timeout it ran
+under), but nothing on the server reads them. What's needed, after the restart work: keep the machine's last move and
+its time on the session, and say it on the page, as "its machine shut down at 3:12 PM after 5 minutes idle (under
+Remote Control it shouldn't)", or "its machine stopped at 3:12 PM". codespaces has this under way as the base of #471 (RunnerQueue notes `machine`, the Account keeps its last move, the
+Tenant's `listing-machine` serves lists and the page). The page's words are machine-page's. Mine: read their branch against
+what githostd means. That is: `ShuttingDown` is said only for idleness, so a container stop without it was the machine going
+away. A computer's shutdown is its socket's `left_how`. A `ShuttingDown` under Remote Control, timeout 0, is #238's fault,
+and the page should say so. agent-life: an idle shutdown while asleep is detail on the asleep line, not a cause. githost can't see a message the app sent while the
+machine was down. The page can give the times the machine was up and down, so a person can match them to when they
+wrote.
 
 ## Decisions
 

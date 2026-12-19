@@ -164,3 +164,26 @@ Nothing here is built. The code comes after the first release, where `join` take
 - **`leave` stops the agents, saves their unpushed work to githost, then takes the computer off.** If a save fails it stops and
   names what's unsaved and where. A second, explicit command takes the rest off and leaves those folders. It says githost still
   lists the computer, where to remove it there, and that the credential stays good until then.
+
+## 2026-12-19: Windows, and how a copy already installed gets updated
+
+**Windows: through WSL 2, with the Linux program. No native Windows build.**
+
+- Claude Code's sandbox runs on macOS, Linux and WSL 2. On native Windows its commands run unsandboxed (read, in a search of
+  its documentation). The walls between agents on one computer are half that sandbox and half githostd's guard, so there
+  an agent's shell could read the runner's credential and every other agent's folder.
+- githostd itself also leans on Unix in fourteen of its source files (sockets, signals, file modes). That's work, not the reason.
+- What would change it: Claude Code's sandbox on native Windows.
+- **Not tried:** any of it under WSL 2. Open there: whether Claude Code's daemon and a systemd user service live on when the last
+  WSL window closes.
+
+**Updates: Homebrew does it, or running the install script again. The program never replaces itself** (proposed to runner-lead
+and own-runner).
+
+- Homebrew wouldn't know about a copy that changed itself. And a program that fetches and runs new code unasked is a lot to
+  trust on someone's own computer.
+- The upgrade fix is what makes this safe while agents work.
+- So the person has to hear of it. Today githostd has no `--version` and tells githost nothing about itself. **The half that
+  belongs in the first release:** `--version`, and `User-Agent: <program>/<version>` on every request, because a copy that
+  doesn't say its version can never be told it's old. The other half, githost keeping it and showing "update available" with
+  the command on the computer's page, can come after.
