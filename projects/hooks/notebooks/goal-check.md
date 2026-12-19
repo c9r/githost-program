@@ -8,10 +8,12 @@ projects/runner/notebooks/goal-hook.md. This page holds how it's built, why, and
 On githost `hooks/goal-1`, not landed:
 - **The plugin's half:** a `classic.Stop` hook in `plugins/githost/hooks/register.ts` (`GoalCheck`, `continueOrRest`).
   The 34 scored endings replay to exactly 28 (`plugins/githost/test/goal.test.ts`), missing 11, 16, 17, 26, 32 and 34.
-- **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Typechecked;
-  its tests and its row count have not run yet (queued in the local line).
+- **The home's half:** `GET /waiting` at the agent's home Tenant (`apps/repo/src/tenant/waiting/`). Its test passes, and
+  reads 15 rows (5 pull requests, 8 messages, 2 mentions) against a budget of 30. The test's first run found the route
+  answering 501: the table gave it an aspect the dispatch didn't know. Types and lint had both passed.
 - **The tools between them:** `turn_end` and `turn_rest` (`apps/mcp/src/tools/goal-check-tools.ts`), over agent-life's
-  goal routes on `agent-goal-rest`, which this branch sits on and which must land first. Tests not run yet either.
+  goal routes on `agent-goal-rest`, which this branch sits on and which must land first. Tested against stand-ins for the Account and the home, never yet
+  on a running githost.
 - **Not to land** until a real Claude Code has been seen to load the module: one refused line takes down budgets,
   deliveries and wakes with it. `tools/goal-real/run.ts` is that run; it's with agent-programs.
 
