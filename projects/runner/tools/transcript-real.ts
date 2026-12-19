@@ -202,7 +202,12 @@ interface How {
   model?: string;
 }
 
-/** What a `!` command prints: made up, and found nowhere else. */
+/**
+ * A `!` command, and what it prints: made up, and found nowhere else. The shell works out the
+ * number, so what it prints is never in what was typed. `-p` runs no `!` command (it goes to the
+ * model as words, with no <bash-input> line): only a run at a terminal shows one.
+ */
+const COMMAND_TYPED = "made-up-output-$((7700+31))-wren";
 const COMMAND_OUTPUT = "made-up-output-" + "7731-wren";
 /** How long a person's own command is given to end in a `result`. */
 const COMMAND_WAIT_MS = 30_000;
@@ -362,7 +367,7 @@ try {
       const m = randomUUID();
       // `!` runs a command for the person, whose output was theirs: COMMAND_OUTPUT must never be sent.
       await claude("commands", m, ["--session-id", m], {
-        say: ["Reply with the one word robin.", "/status", "/no-such-command", "!echo " + COMMAND_OUTPUT, "Reply with the one word finch."],
+        say: ["Reply with the one word robin.", "/status", "/no-such-command", "!echo " + COMMAND_TYPED, "Reply with the one word finch."],
       });
     },
     compacted: async () => {
