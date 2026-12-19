@@ -237,6 +237,9 @@ settles 512 rows a transaction, and nothing folds or starts a job until it's don
 14–22 ms over five runs, where one of two runs before had 282 ms. 20,000 roots: ten steps instead of five, at most 12,297
 rows written in one (30,884 before); the step that stores the list reads 105,944.
 
+**Backup (2026-12-18).** The backup check failed twice on 2b ("table acts: 4 rows read, the snapshot has 5"). It passes on
+GitHub at 7784328284, which has main's own fix for a table's row 0 merged in. Local restores and the walk are still to do.
+
 Next after 2b, agreed with architect: the delta as its own R2 object, in the full list's order, paged out of
 `pack_roots_delta`, so the engine merges two streams and holds neither. The bound can then stay at an eighth of the roots
 at every size.
@@ -254,6 +257,9 @@ Order: 2b, commit-cold, tail-stream, prewarm, crypto, 2c.
 
 Unchecked: none of them has been built against today's main, and "merges cleanly" is git's word, not the tests'. What
 prewarming saves is only the time between a push's discovery and its POST; measure it before keeping it.
+
+commit-cold, checked by reading: main's check on what a reader may see by id (readable.rs) came after the branch, and it runs
+before by_range.rs picks an action, so a commit page read by range is refused the same way as a filled one.
 
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
