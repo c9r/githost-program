@@ -5,7 +5,7 @@
 ## Where it stands
 
 *2026-12-18*
-- **On githost main**, newest f68abfb9ed: the two pages; a stop reads with who and why, from auth's listing row; "hasn't heard you" is attention and only real stops count as stopped; mentions are quoted; Going wrong's buttons name their act.
+- **On githost main**, newest 8245a0f637: the two pages; a stop reads with who and why, from auth's listing row; "hasn't heard you" is attention and only real stops count as stopped; mentions are quoted; Going wrong's buttons name their act.
 - **Also on main, since 77c435aeb0:**
   - each list shows its newest five, with Show all N;
   - the team column shows who has something going on, under those that started them, and counts the rest, so a hundred idle agents read in a few lines;
@@ -15,7 +15,7 @@
   - a failed pull request read says so on the page;
   - "Ask to rebase" on a conflicting pull request comments on it, mentioning the agent.
 - **Checked:** the web suite passed on all of that before the merge, and both pages' ui tests pass on f68abfb9ed, "Ask to rebase" included: the form posts its comment and comes back to /agents saying so. Nobody has used these on a running githost yet. No suite runs `apps/astro-check`, so a type error inside an .astro file passes unseen unless it's run by hand.
-- **Wrong on main:** /agents lists a stop someone chose ("mara stopped it") under Going wrong, since 1c5f4a50e1. It's a state, not a fault (home.md), and leaves with step 2 below.
+- **A stop someone chose** is a state, not a fault (home.md), since 8245a0f637: it isn't under Going wrong, the team column and the tree say who stopped it and why in a quiet color, and the counts say "N stopped by choice". Every stop on auth's listing row has someone who made it, so `Condition.chosen` is exactly that row's `stop`. Checked by both pages' ui tests, typecheck and the Astro check; not yet looked at on a running githost.
 - **A direction for Home** is drawn in projects/design/home-directions/team-pages/: a sentence that answers "can I leave it?", then what's wrong with who's on it and the one act beside it, and the Project and spend at the side. It's a drawing to be judged, not a build.
 - **Next, in order:**
   1. Use both pages signed in on the seeded team with its ~90 idle agents, at 390 and 1440, light and dark. Shots go under projects/design/team-pages/.
