@@ -1508,8 +1508,9 @@ owners it left out, and the page's first line says so and doesn't say all is wel
      failed commits, and does at most 20 lookups for short ids and 20 for runs. Text that names nothing reads 1 row, a
      match writes 1. An issue naming a failed commit older than the newest 20 isn't found.
    - **Turning writes nothing to the links.** They're kept, and "who's on it" reads only those written since it turned.
-     The old ones are removed at most 100 a step by the existing prune, never all at once when the branch turns. (As
-     landed, turning deleted every link in one go, which grew with how many issues named the failure; the change is next.)
+     The Repo keeps the 50 newest links, so a new one past 50 removes the oldest, and earlier stretches' links go first.
+     Only a switch to another default branch clears them, at most 50 rows. (As landed, turning deleted the links, up to
+     50; the fix lands before the next deploy.)
 4. **What's ready for them** is an offer: a few things worth opening, from two places.
    - **What someone meant for them:** Notifications' asked-of-you set (§6), which is a review request (by name, by team,
      or as a code owner), a mention, an assignment, a run to approve or a key. githost doesn't work out that someone is
