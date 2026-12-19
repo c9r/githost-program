@@ -1,10 +1,10 @@
 // A person acting through a named token (githost/githost#112, main 8d2291de8a or later; branches.md row 10):
 // what ines writes with a token named "build-bot" says "ines via build-bot", as GitHub's
-// performed_via_github_app, on an issue, a comment and a review, over REST, GraphQL and the page; what she
+// performed_via_github_app, on an issue, a comment, a review and a message, over REST, GraphQL and the page; what she
 // writes with gh's device-flow token, which is her own hands, says nothing; and a token's name is refused
 // with a "/", over 100 characters, or with an invisible character. Tokens for ines (a web session) come first
 // (agent-kit.ts). `NAME=` names the run.
-import { B, check, done, part, rest, say, short, tokenOf } from "./agent-kit.ts";
+import { B, check, done, part, rest, say, short, tokenOf, tool } from "./agent-kit.ts";
 
 const N = process.env.NAME ?? `pf-via-${Math.floor(Date.now() / 1000) % 100000}`;
 const R = `ines/${N}`;
@@ -33,6 +33,8 @@ await part("setup", async () => {
   const took = await (await fetch(`${B}/login/oauth/access_token`, { method: "POST", headers: { accept: "application/json", "content-type": "application/x-www-form-urlencoded" }, body: form({ client_id: "178c6fc778ccc68e1d6a", device_code: String(code.device_code), grant_type: "urn:ietf:params:oauth:grant-type:device_code" }) })).json();
   device = String(took.access_token ?? "");
   check("gh's device flow gave a token", device !== "", { approved: approve.status, error: took.error, user_code: code.user_code !== undefined });
+  const ag = await rest("ines", "POST", "/api/v3/user/agents", { name: `${N}-agent`, grant: { permissions: { issues: "read" }, repositories: [R] } });
+  check("made an agent to message", ag.status === 201, ag.status);
   const main = (await rest("ines", "GET", `/api/v3/repos/${R}/git/ref/heads/main`)).json?.object?.sha;
   await rest("ines", "POST", `/api/v3/repos/${R}/git/refs`, { ref: "refs/heads/change", sha: main });
   await rest("ines", "PUT", `/api/v3/repos/${R}/contents/NOTE.md`, { message: "A note", content: Buffer.from("A note.\n").toString("base64"), branch: "change" });
@@ -52,6 +54,12 @@ for (const [who, token, expect] of [["the named token", () => named, true], ["gh
       if (expect) check(`REST: the ${what} carries performed_via_github_app named "${VIA}", owned by ines`, [200, 201].includes(r.status) && app?.name === VIA && app?.owner?.login === "ines", { made: r.status, app: short(app && { id: app.id, slug: app.slug, name: app.name, owner: app.owner?.login, permissions: app.permissions }, 300) });
       else check(`REST: the ${what} carries no performed_via_github_app`, [200, 201].includes(r.status) && (app === null || app === undefined), { made: r.status, app: short(app, 200) });
     }
+    const words = `A message through ${who}, ${Date.now()}.`;
+    const m = await as(t, "POST", `/api/v3/users/ines/${N}-agent/messages`, { text: words });
+    const tl = (await rest("ines", "GET", `/api/v3/users/ines/${N}-agent/timeline?kinds=message`)).json;
+    const ev = (tl?.events ?? []).find((e: any) => e.text === words);
+    if (expect) check(`the message, in the agent's timeline, says via "${VIA}"`, m.status === 201 && ev?.via === VIA, { sent: m.status, from: ev?.from?.login, via: ev?.via });
+    else check("the message, in the agent's timeline, has no via", m.status === 201 && ev !== undefined && (ev.via === null || ev.via === undefined), { sent: m.status, from: ev?.from?.login, via: ev?.via });
     const p = await page(`/${R}/issues/${i.json?.number}`);
     const line = p.match(/ines (via [^ ]+ )?opened this/)?.[0] ?? p.match(/.{0,40}ines via .{0,60}/)?.[0] ?? "";
     if (expect) check(`the page says "ines via ${VIA}"`, p.includes(`ines via ${VIA}`), short(line, 200));
@@ -79,6 +87,7 @@ await part("a token's name", async () => {
 await part("cleanup", async () => {
   const list = (await rest("ines", "GET", "/api/v3/user/tokens")).json;
   for (const t of Array.isArray(list) ? list.filter((t: any) => t.name === VIA) : []) await rest("ines", "DELETE", `/api/v3/user/tokens/${t.id}`);
-  say("  the named token revoked; the device token ends on its own");
+  await tool("ines", "retire_agent", { agent: `ines/${N}-agent` }, 80);
+  say("  the named token revoked, the agent retired; the device token ends on its own");
 });
 done();
