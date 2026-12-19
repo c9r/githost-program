@@ -5,15 +5,54 @@ projects/product/access.md. Where things stand is at the top; the reasoning unde
 
 ## Where it stands
 
-- Plan written (below). access-1 in progress on githost `platform/access-1` (pushed, typechecks, untested):
-  reach 0022 (paths, `agent_all`, `withdrawals`, conversion of org grants and chain-inherited roles), the agent
-  rank by its own rows capped by marks (`reach-sql.ts` agentRank; chain walk, GRANT_RANK and shut_out no longer
-  rank), `access-set-sql.ts`/`access-set-ops.ts` (path, mark, paged cascade `reach/withdrawn`), removal and
-  lowering cascade in `reach-ops.ts`. Next: "all of" routes, tests (rank, cascade, conversion), rows measured,
-  then hand to platform-head.
-- Took parity rows #12 (statuses readable by everyone the agent works with) and #13 (shut-out list goes) from
-  parity-land. Their branches to read: proposal/plat-actors/shutout-gone-1, remove-role-1, statuses-open-1.
-- Path encoding: `packages/lib/src/creator-path.ts` (agents-routes, on main a848110eef), shared with the listing row.
+*2026-12-18, evening.* Two fixes found along the way came first; the access set itself (access-1) hasn't landed.
+
+- **On main: a commit githost makes on someone's work is held to their limits too** (867488d8e5, docs 59dfe1fb0a). See
+  "CI secrets and githost's own commits".
+- **Ready, landing after floor-schema's train: who gave an agent its role** (migration `role-givers/1`). See "Whose
+  review it is". After it's live: count the roles with no recorded giver, and have the repository's access page say
+  "given by: not recorded" on those. A null `giver_root` doesn't tell them apart from a person's; the audit log does.
+- **Wiki fix reviewed** (fix/wiki-follows-repository, d184d8d83e): yes. What's left open is in the wiki notebook.
+- **Next:** `proposal/plat-fetch/known-keys-1` as it is; ended rows (`proposal/plat-actors/ended-rows-1`), reproduced
+  first; then access-1.
+- **access-1** is on githost `platform/access-1`: the agent's own rows capped by withdrawal marks, the cascade, the "all
+  of an owner's repositories" row. Its new tests have never run. Before it lands: its migration moves from
+  `reach/0022` to an aspect of its own, `access-set` version 1; `users()` lists from `agent_all`; before-and-after on
+  random Tenants and on a copy of real data; rows per use; a walk; the case "lets a removed agent back in through its
+  maker". Then access-2 (refusing a role the agent's person doesn't hold), access-3, the statuses row (#12), access-4.
+
+## CI secrets and githost's own commits
+
+A run is judged by whoever last brought its commit. A suggestion or a file written here is a new commit by whoever
+asked for it, and it still carries everything under it, so judging it by the asker alone was wrong. The rule now:
+such a commit is held to the limits of both, through any number of them. `Refs.Write.addsToHead` marks one; the ref
+log and the proposal's revision record the act as narrowed. Not narrowed: a git push (the pusher answers for all of
+it), a new branch, a merge (the merger's decision), the default branch. Update branch has to set the mark.
+
+**A walk that proved nothing.** Its first run on GitHub failed two steps, and the two that passed were no better: it
+looked for `<p class="small muted">`, where Astro writes an attribute after the class on any page with its own styles,
+and it read "no match" as "has the secrets". A check for something's absence has to know first that it's on the right
+page and could have seen it.
+
+## Whose review it is
+
+An agent made by an agent counts as its maker in a required review until it has a role of its own. "Of its own" now
+means given by a person, or by an agent outside its tree; `access.giver_root` keeps the first agent of the giver's
+tree, null for a person. Roles that stood are filled in from the audit log. The entry keeps the giver's chain as it
+was, so that's read first, then `accounts.chain`, then the giver alone.
+
+- **Stored data:** live-ops read the SQL of all 61 gh-repo versions Cloudflare keeps: the columns the migration reads
+  are in every one that could have left a Tenant, and nothing else used `giver_root` or `role-givers`. `reach/0020`
+  already reads `accounts.chain` and the log. One test writes each shape a row can have (12) and shows that no role or
+  limit changes.
+- **What it leaves:** where the log names no giver, or one with no chain anywhere, the agent counts as itself, as
+  before. Giving the role again closes it.
+
+## Landing without this machine
+
+With the disk full, both were tested by `away.ts` on GitHub (the walk too, its script packed into the command), then
+pushed to main as a fast-forward after reading what had come in. Landing by hand, run `scripts/parity-repoint.ts` and
+`scripts/sources.ts` first: both need only node, and moving lines breaks the parity record.
 
 ## Today's machinery (survey of githost cf10d9646b)
 
