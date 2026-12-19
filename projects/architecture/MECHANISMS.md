@@ -1461,7 +1461,7 @@ tool-using model calls, named for the GitHub act it performs.
 | Use | R | W |
 |---|---|---|
 | A start page (Agents, an agent, a repository, an issue, a pull request, Notifications) | ≤ 500 | 0 |
-| Home: its six reads (below) and the top of the order, the whole first screen at 4 owners | ≤ 650 | 0 |
+| Home: its six reads (below) and the top of the order, the whole first screen at 3 owners | ≤ 650 | 0 |
 | Any page or API read | its routes' declared R | 0 |
 
 **Home** (projects/product/home.md). Home answers "how is the work going?" for someone who answers for 2 agents
@@ -1469,7 +1469,7 @@ or 500, so what it counts is kept as things change and never added up when the p
 charge: agents carry on with their best guess, so nothing it reads says what a person is holding up, how long something
 has been there for them, or how many things they haven't looked at. It adds no mechanism: each read is a total beside rows
 another mechanism already writes. "Everyone they answer for" is the person's
-own agents and those of the organizations they own, one call per owner, at most 4 owners. Past that the answer names the
+own agents and those of the organizations they own, one call per owner, at most 3 owners (the person and two organizations). Past that the answer names the
 owners it left out, and the page's first line says so and doesn't say all is well.
 
 1. **What stopped, by cause.** When an agent's listing row (§1) goes into or out of a stop nobody chose, the same act
@@ -1562,7 +1562,7 @@ Names and titles are asked for as the page is read, with the reader's role, from
 owners in one call each. The route that answers drops whatever the reader has no role on, words included, before anything
 leaves githost, so a page, an agent and the API get the same checked answer. **A read that fails is a failure:** each part answers with its own "as of", or says it couldn't be
 read, and is never zero. The page then names the part and doesn't say all is well. The first screen is two rounds of calls side
-by side: the owners (at most 4: reads 1, 2 and 6), the Inbox (4 and 5) and the top of the order; then the repositories'
+by side: the owners (at most 3: reads 1, 2 and 6), the Inbox (4 and 5) and the top of the order; then the repositories'
 owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 
 | Use | R | W |
@@ -1584,14 +1584,18 @@ owners (at most 10) for names and read 3. That's a fixed number, at most 17.
 | What landed: 20 outcomes, at most 7 days back, and the total: one row each, holding its 9 days | ≤ 25 an owner | 0 |
 | …a landing | ≤ 5 | ≤ 3 |
 
-**Home's page is held to 650 rows as a whole, at 4 owners.** It's the page people open most, so it's measured as one
+**Home's page is held to 650 rows as a whole, at 3 owners.** It's the page people open most, so it's measured as one
 page, every call included, in a world where every agent is a lead with spend on all 9 days (300 agents, githost's size).
 Per owner that leaves about 90: incidents 45, spend 20, what landed 25. Then default branches 40, what's ready 60, the
 last visit 2, and the top of the order 20 a repository, at most 2. A row per agent or outcome per day made spend
 alone read 182 an owner and what landed up to 180. So each keeps one row per agent and per outcome, holding its 9 days of
 quarter hours, rolled forward in place by the write that already happens. Rows are what's billed and read, and a row
 holding 864 numbers is still one row. The 15 leads shown are the 15 that spent most in the 9 days, by a column kept on
-that row and an index on it, never by reading every lead.
+that row and an index on it, never by reading every lead. A 9-day total only stays true while its row is rolled forward, so
+after midnight UTC the 5-minute step also rolls the rows not yet on today, a bounded number a run, found by an index on
+the day each was rolled to. Until then, the page rolls the 15 it shows in memory, so no number shown is stale, and only
+their order can be off for those minutes. That's one write a day for an agent that has stopped spending, for at most 9
+days, after which its total is zero and nothing writes.
 
 **Who builds it:** agents-routes has 1 and 2 (agreeing the incident's key with agent-life), events-log 4 and 5, floor-schema 3,
 beside the page and without waiting for each other. events-log then has 6, by issue first and by goal once agent-life's goal
