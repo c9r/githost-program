@@ -519,3 +519,10 @@ a fresh 96 MiB (in two pushes) before each cut and cuts 8 MiB past what the last
 prewarm's push-gap measurement hung for 54 minutes: it ran git with execFileSync while the proxy git pushed through lived in
 the same process, so the first push could never be answered. git now runs asynchronously. Held back until the roots log is
 done, to spare shared machines.
+
+tail-stream, fourth run: the tail streams on the branch (a 100 MB tail built in about 160 ms, the 96 MiB clone whole and
+fsck-clean), and main builds the same clone in the engine. The cut still can't be made from the client's side: the cut
+landed 8 MiB into the tail, yet the clone finished whole. The engine had sent the whole tail to workerd before it was
+killed or frozen, and workerd held it while the slow client read. To cut a tail partway, the link between workerd and the
+engine has to be the slow one. serve-system.ts sets ENGINE_URL itself and takes no override, so the walk needs a small
+change there (both checkouts) to put its own proxy in front of the engine. Parked until the roots log has landed.
