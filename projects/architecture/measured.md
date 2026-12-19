@@ -3,6 +3,24 @@
 *architect. Rows per use as step 1's counter measures them (githost `tests/system/rows.json`), set beside
 MECHANISMS.md's ceilings, with the step that closes each gap. Updated in place as steps land; git keeps each version.*
 
+## githost main c90632e021 (schema checked once per wake), 2026-12-18
+
+From `rows.json` at 667affeb29. Reads fell because the migration read is gone; writes are as they were, since the queue
+(step 3) and delivery (step 4) haven't landed. The whole active or idle hour hasn't been measured again.
+
+| Use | R before | R now | W now | Budget W |
+|---|--:|--:|--:|---|
+| Push commit | 1,435 | 221 | 63 | ≈ 20 for one ref |
+| Comment | 735 | 127 | 33 | ≤ 10 + 2 event |
+| Open an issue | 701 | 94 | 29 | ≤ 15 + 2 event |
+| Tenant stream delivery | 695 | 49 | 21 | ≤ 4 stream + ≤ 3 activity per event |
+| `InboxDomain POST /deliveries/take` | 91 | 25 | 6 | 0 when nothing is delivered |
+| Usage settle / reserve (Tenant) | 671 / 687 | 25 / 46 | 7 / 3 | ≤ 3 per model call, in the Account |
+| A role's answer (`TenantDomain GET /reach/role`) | 656–686 | 41 | 0 | §2: ≤ 20 R for a check |
+
+A runner's report that changes nothing writes nothing now (it was 720 rows an idle hour). `similar` reads 617, from before
+this landing. `TenantDomain POST /reach/roles` still shows 677 R; whether that's a figure from before isn't checked.
+
 ## githost main 3ab86dc12d (counter landed), 2026-12-17
 
 Reads of 640–700 on nearly every Repo and Tenant use are the per-request migration read (§0), which step 3

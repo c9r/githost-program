@@ -40,7 +40,6 @@ question (how the Workers and objects are built).
   (MECHANISMS.md, "Home"). Stops and spend are on githost main (ce17401d4a).
 - secrets-held: what a held-back secret's use reads once schemas are checked per wake, and the three changes to saved
   keys in §9, measured before and after.
-- api-green: the rows `similar` reads (§4).
 - access-set: tests for a role in one repository overriding "all of <owner>'s" (§2), and the before-and-after on a copy
   of real data. Then, as its own step, an organization's agent no longer capped by who made it.
 - row-meter: the rows check's walk, then how many routes the other suites' traces reach (56 of 775 are held now).
