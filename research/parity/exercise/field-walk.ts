@@ -6,7 +6,7 @@
 // one, a select with no options). Then the page: the roadmap offers the new date field, and the table shows
 // the values. Every write is read back through GraphQL or a fresh load.
 export default async function walk(w: any) {
-  const B: string = w.base, T: string = w.seed.token;
+  const B: string = w.base, T: string = w.seed.token, ORG = process.env.WALK_ORG ?? "harbor";
   const say = (...a: unknown[]) => console.log("field-walk:", ...a.map((x) => (typeof x === "string" ? x : JSON.stringify(x))));
   const gql = async (query: string, variables: Record<string, unknown> = {}) => (await (await fetch(`${B}/api/graphql`, { method: "POST", headers: { authorization: `Bearer ${T}`, "content-type": "application/json" }, body: JSON.stringify({ query, variables }) })).json()) as any;
   let sid: string | null = null, id = 0;
@@ -25,11 +25,11 @@ export default async function walk(w: any) {
   if (!tool) return;
 
   // A Project of harbor's with one draft.
-  const org = (await gql(`{organization(login:"harbor"){id}}`)).data?.organization?.id;
+  const org = (await gql(`{organization(login:"${ORG}"){id}}`)).data?.organization?.id;
   const made = await gql(`mutation($o:ID!){createProjectV2(input:{ownerId:$o,title:"Fields by an agent"}){projectV2{id number}}}`, { o: org });
   const p = made.data?.createProjectV2?.projectV2; w.check("a Project was made for the walk", !!p, made.errors);
   if (!p) return;
-  const at = { owner: "harbor", number: p.number };
+  const at = { owner: ORG, number: p.number };
   const draft = await call("project_add_item", { ...at, title: "Ship the field tool" });
   const item = Number(draft.text.match(/"item"\s*:\s*(\d+)/)?.[1] ?? draft.text.match(/item[^0-9]{0,12}(\d+)/i)?.[1]);
   w.check("a draft was added", draft.ok && item > 0, draft.text.slice(0, 200));
@@ -51,7 +51,7 @@ export default async function walk(w: any) {
     ["options on a date", { ...at, name: "Due", type: "date", options: ["x"] }],
     ["a single select with no options", { ...at, name: "Size", type: "single_select" }],
     ["a type that isn't one", { ...at, name: "Sprint", type: "iteration" }],
-    ["a Project that doesn't exist", { owner: "harbor", number: 9999, name: "X", type: "text" }],
+    ["a Project that doesn't exist", { owner: ORG, number: 9999, name: "X", type: "text" }],
   ] as const) { const r = await call("project_add_field", args); w.check(`refused: ${what}, with a reason`, !r.ok && r.text.length > 10, r.text.slice(0, 200)); }
   w.check("the refusals made no field", (await fields()).length === f.length);
 
@@ -66,11 +66,11 @@ export default async function walk(w: any) {
 
   // The page: the roadmap offers the field, and the table shows the values.
   const { page } = w;
-  await page.goto(`${B}/orgs/harbor/projects/${p.number}/views/1?layout=roadmap`, { timeout: 60_000 });
+  await page.goto(`${B}/orgs/${ORG}/projects/${p.number}/views/1?layout=roadmap`, { timeout: 60_000 });
   const rm = (await page.innerText("main")).replace(/\s+/g, " ");
   w.check("the roadmap no longer says the Project has no date fields", !/has no date fields/.test(rm), rm.slice(0, 300));
   await w.shot("field-walk-roadmap");
-  await page.goto(`${B}/orgs/harbor/projects/${p.number}/views/1`, { timeout: 60_000 });
+  await page.goto(`${B}/orgs/${ORG}/projects/${p.number}/views/1`, { timeout: 60_000 });
   const plus = page.locator('main button[aria-label*="field" i], main [popovertarget*="field" i]').first();
   if (await plus.count()) { await plus.click().catch(() => {}); await page.waitForTimeout(500); }
   const tb = (await page.innerText("main")).replace(/\s+/g, " ");
