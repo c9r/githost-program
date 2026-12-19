@@ -271,3 +271,38 @@ that lands.
 **An API run's failures were lost to `tail -250`.** Print every FAIL line first, then the end of the log.
 
 **`git add -A` after a merge that stopped commits its conflict markers.** Look at `git diff --name-only --diff-filter=U` first.
+
+## 2026-12-19: Home's "what merged", reshaped to Home's row budget (settled, builds after the event log)
+
+architect set Home's first screen at 650 rows for 4 owners, and "what merged" gets at most 25 an owner. The branch keeps
+a row per outcome with its nine days of quarter hours, which fits. Its read doesn't: 41 outcomes to find 20 the reader
+sees, a repository row each for the total, a rank check per repository (json_each counts its rows too), and a title
+read per outcome. That's well over 100, estimated, not measured.
+
+Settled with architect, design-chief, home-feed and platform-head:
+- **An owner the reader owns** (always Home's case; Home reads only owners the person owns, `whose.ts`): the owner's
+  total row plus the newest 10 outcomes straight from the index, whether there are more, and each title kept on its
+  row, written by the rename event. About 1 + 11 + a few rows.
+- **A member's Home:** what their own agents merged in that organization, at most 10, and whether there are more.
+  Nothing else of the organization's, and no total. "Their own agents" are the ones Home already reads for that
+  organization (the Tenant's creatorId read, keyed as the listing's creator read is), and "what they merged" means
+  pulls they authored, not whoever merged them, which is often a person or the queue. An index on the outcome rows by
+  (author, newest): 10 rows a read, one more index entry a merge. A member's organization counts toward Home's 3 owners.
+- **Anyone else reading the route:** a total over the repositories they can see, at most 10 of them. At the cap it
+  says "in 10 of the 30 repositories you can see", counted from what they see.
+- **No `partial`.** The branch's flag was set when more of the owner's repositories had merges than one read covers,
+  hidden ones included, so it revealed activity in repositories the reader can't see. It goes.
+- "Merged", never "landed", wherever people read it.
+
+## 2026-12-19: the event log's checks before it lands
+
+- **The gate refuses `as unknown as`** (scripts/sources.ts). The branch-rule webhook had two; it now checks the recorded
+  rule's shape.
+- **Every queued message type the rows round reaches declares `rows`.** The fan-out's: 60 read, 40 written, from what a
+  step can do at most (33 log rows, the cursor, the repository, 20 destinations behind).
+- **`collab`'s repository events check missed one quick review request, twice.** `api/2` passes on main. floor-queue
+  proved the queue keeps a rerun asked for while a message runs (`queue-rerun-requests.test.ts`), so that isn't it. The
+  fan-out now reads where the log ends after its calls, not from its page, and a test writes mid-call. A probe is
+  timing when the review events show.
+- **A script run under `bash -e` quits on the first failure.** `away.ts` runs commands that way, so print the failures
+  before the command that fails, or start with `set +e`. And `away.ts` keeps a log only of a job that fails.
