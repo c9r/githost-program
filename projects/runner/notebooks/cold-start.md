@@ -8,7 +8,23 @@
 |---|---|---|
 | #35 stuck CI fails with its cause | On githost main: the limit (514b634e18, live), the lost machine (088752b6fe, live), and long transfers counted as progress with the unisolated note (d268327691, needs a runner image). Walked on that code: ended failed 82.6 s after it stalled, with a limit of 75 s | On githost.ai, by a branch of its own in githost/githost: a healthy job quiet for 25 minutes has to pass, and a job that loses its container has to say so. The row closes on the first |
 | api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
-| #6 cold start | githost `runner/cold-start`: approved, clippy and githostd's suite pass, merged with main. The walk of the reworked restore is in GitHub's line; the numbers below are from before it | Land when the walk passes. Then time a cold start on githost.ai, where the target counts, and decide the snapshot row |
+| #6 cold start | On githost main at b9c692c7e5: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 4.1, 3.7, 3.8 s from message to first act (7.2 s before). Needs an agent image rebuilt for githost.ai (live-ops told) | When that image is live, time a cold start on githost.ai, where the target counts (last measured there: 35.9 s and 46.7 s). Then decide the snapshot row |
+
+## 2026-12-18, night: the reworked restore, walked and landed
+
+The final `runner/cold-start` (the review's fixes plus main) on GitHub, run 50447873515, WAKES=3, the same 629 MB clone.
+
+| wake | message to first act |
+|---|---|
+| 1 | 4.1 s |
+| 2 | 3.7 s |
+| 3 | 3.8 s |
+
+- The clone was back 4.4 to 4.8 s after the message, and its restore took about 2.2 s.
+- Killed mid-restore: 90 files held before, 67 in the clone; 0 missing, 0 changed; one conversation, whole.
+- Slightly slower than the first walk's 3.4 and 3.6 s. These are single runs on shared machines, so I read it as the same.
+- Landed at b9c692c7e5. Between the walk and the landing, main's only githostd change was a test comment, so the walk counts.
+  The branches are deleted.
 
 ## 2026-12-18: the cold start, before and after
 
