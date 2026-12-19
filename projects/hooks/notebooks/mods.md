@@ -610,3 +610,6 @@ would settle it. Earlier tries, before `fix/job-mention-wakes`, dropped every id
   it's asleep before its harness ever took is never woken, because `slept` doesn't create the row. With the plugin that
   can't happen today, but a harness without it, or one that dies before its first take, would be unwakeable. Making
   `slept` an upsert would close it. I haven't changed it: it's their rule, and mentions don't need it.
+  delivery took it (fix/wake-one-asleep-before-it-listened): the upsert, with a new row's last listen 0 so what
+  already waited counts. A real session reaches this when it ends before its first take succeeds. The try keeps its
+  own take either way.
