@@ -15,17 +15,13 @@ open branch changes the same files. Every read answers from the same rows, one p
 
 ## Where it stands
 
-- **The check run** (first piece): on githost `hooks/land`, being landed by hooks-lead. Not on main yet.
-- **Rows, reads and backfill** (second piece): githost `hooks/overlap-2`, one commit on the first.
-  Every read above uses the rows; the path index's `overlap:` push line is gone.
-  - Run whole on GitHub (run 50428873686). Passed: types, 642 of 643 apps/repo tests in the suites it touches,
-    the MCP tools' 114, the overlap API checks, and tests/system/overlaps.test.ts. On a running githost the push
-    line and commit_files name the other branch, two pull requests' checks name each other, the tool answers by
-    path, and after one merges the other's check stops naming it.
-  - Its two failures: a lint error in the refs test, already right on fix/refs-page-reads, and merge.test.ts's
-    list of what a push to the default branch queues, which now has the sweep. The list is corrected; that test
-    hasn't been rerun.
-  - It lands after the check run is on main, rebased onto it.
+- **The check run** (first piece): on main at 77dad04b02, and live on githost.ai. Two pull requests there
+  named each other, and after one merged the other said nothing overlaps.
+- **Rows, reads and backfill** (second piece): on main at 7369bf8a35, not yet deployed. A push's line,
+  commit_files, the MCP tool, the REST route and a mod's e.work all read the rows; the old `overlap:` line is gone.
+  Its whole run passed on GitHub: the change's 47 test files, types, lint and the Rust checks, the overlap,
+  watch and GraphQL API tests, and tests/system/overlaps.test.ts (real use, and 500 branches open).
+- **The refs paging fix** it needed: on main at 3595db0460.
 - **Removing the path index** (third piece): not started in code.
 
 ## How it works
@@ -90,13 +86,16 @@ run after it.
 
 ## Next
 
-1. Read the test results, then hand the second piece over.
-2. Move the AGENTS.md watch, and see it tell a real agent on a running githost, before the index goes.
+1. Once deployed, use it on githost.ai: a push prints the line, and the tool answers by path.
+2. Move the AGENTS.md watch, and see it tell a real agent on githost.ai, before the index goes.
 3. Remove the index: its list moves to `retired-migrations.ts`, ending in a drop.
-4. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88) once there are main commits to cite.
+4. Audit rows (branches.md #16, collab.md, mcp.md, api-git.md row 88): hooks-lead updates them from the main SHAs.
+5. `rows` ceilings for overlaps/check and overlaps/sweep, once the queue policies have the field.
 
 ## Worth knowing
 
 - A new table must be classified in `export-tables.ts` under its real name, or every export refuses to start.
   A new aspect must be added to `EVER` in `retired-aspects.test.ts`. Both caught this work.
+- Two of main's API tests counted a pull request's checks; the `overlaps` check, which comes a moment after
+  the pull request opens, changed their counts. A test that counts checks should leave it out by name or wait for it.
 - `away.ts` has no `--help`: any argument it doesn't know starts a default run.
