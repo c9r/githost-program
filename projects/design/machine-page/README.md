@@ -72,12 +72,11 @@ asked. Not covered: a Container's own start, image and network.
 Before that, `tools/door-proxy.ts` and `tools/look.ts` served the page from a door directly, skipping auth, repo and the
 engine. `REFUSE=403:machine-login-person-only` and the like show refusals the walk doesn't reach.
 
-**Before merging a change to these pages:** the change gate doesn't run the web suite, so merge main into the branch and
-run the touched pages' named web checks on GitHub too (away.ts with `WEB_ONLY` set to the checks' names), including the
-pages that share a changed component: for the codespace, the agent page and its stream; for the repository's Agents
-page, AgentStatus' other users (/agents, an organization's Agents tab). When the machine is loaded (`uptime` past about
-60), merge with `node ../program/projects/platform/tools/land.ts --away` from the githost clone: it checks the exact
-merged commit on GitHub and pushes only if that passes. It doesn't run tests/web, so the named web checks still come first.
+**Merging a change to these pages:** `node ../program/projects/platform/tools/land.ts --away` from the githost clone
+checks the exact merged commit on GitHub and pushes only if it passes. Since main 3413f2945b it also runs the web checks
+of every page the change reaches through imports (the whole web suite past 40 pages), so sharing a component like
+AgentStatus is covered without naming checks. A check that fails alone but passes in the full suite leans on another's
+setup: tell gate-green which.
 
 ## What it rests on that I haven't checked
 
