@@ -10,6 +10,25 @@
 | api-git "Jobs run on the runner" | Works: a plain job ran to success on the real runner beside the stuck one, its log read back, on a GitHub machine | Nothing here; it was this machine's sandbox that refused it |
 | #6 cold start | On githost main at b9c692c7e5, live on githost.ai since 85d5f77732: the first act no longer waits for the clones, and a restore killed partway loses nothing. Walked on GitHub against a test githost: 4.1, 3.7, 3.8 s from message to first act (7.2 s before). **Not yet timed on githost.ai** | Waits like #228, for the owner: a probe's turns are real Claude turns in githost's containers, on the owner's own Claude secret (lead, tonight). If the owner agrees, with the grant (agents: write, about $3), a probe woken three times on standard-1. Without one, nothing can be read there: the org's agent list answers 403 to githost/cold-start, and I don't borrow anyone's agent. Then the snapshot row |
 
+
+## 2026-12-19: "deploys kill CI" was a false line of mine
+
+live-ops saw "The job's machine stopped before the job ended: its runner exited without report", then "its end went
+unsaid (403)", for jobs running at each deploy that uploaded gh-engine.
+
+- **Deploys don't stop job containers.** Every githost Container class uses the durable_object scheduling policy
+  (config/worker-config.ts), and Cloudflare's rollouts replace instances only under the default policy. A deploy restarts
+  JobDomain, whose constructor sets the inactivity timeout again and watches the container again.
+- **What happened:** a job's own runner exits 0 right after its last report. If that beats repo's /stop to JobDomain,
+  lost() fired, logged the loss first, and sent a machine-lost report. repo refused it with 403 "job N isn't running",
+  because the job was over with its own conclusion. Deploys slow /stop, so the lines bunched up around them. And the
+  images workflow is what runs at a deploy, so the correlation ran backwards.
+- **Checked on githost.ai:** every job named (3004, 3006, 3008, 2986, 2980) ended with its own conclusion; none machine-lost.
+  The refusal writes nothing, so the words were the only harm, plus one wasted subrequest.
+- **Fixed on main at 16d7d85bd0:** lost() logs only once githost has taken the report, stays quiet on "isn't running",
+  and says why otherwise. Landed with land.ts --away, its first real landing. runner-lead's remark for later: a 409 from
+  runningJob for "already ended" would say it without matching words.
+
 ## 2026-12-18, night: the reworked restore, walked and landed
 
 The final `runner/cold-start` (the review's fixes plus main) on GitHub, run 50447873515, WAKES=3, the same 629 MB clone.
