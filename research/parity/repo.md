@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-82 rows: **67 work, 3 partial, 0 missing, 3 on main and not used yet, 7 never landed, 2 removed.**
+82 rows: **66 work, 4 partial, 0 missing, 3 on main and not used yet, 7 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -21,7 +21,7 @@ to a test receiver, but no row here depends on either.
   diagnostic (removed: no operator sees it; it is machinery that lets forks share packs).
 - **Several capabilities are new since the old path** and work: renaming a repository (the old path
   refused it), archiving it, and the git data API's writes (blobs, trees, commits, refs, tags).
-- **The partial rows:** rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
+- **The partial rows:** a rule that requires pull requests also stops a matching branch from being made; rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
   couldn't be pushed through from here.
 - **On main since, and not used here yet:** editing, creating and uploading files from the pages
   (4a6091c89d). Creating, deleting and restoring branches there works (838f2d859e).
@@ -105,7 +105,7 @@ to a test receiver, but no row here depends on either.
 | Deleting a branch from the page | never on the old path | works | The branches page has no delete control, then or now. Over the API, `DELETE git/refs/heads/<b>` 204, and deleting the default branch is refused (422). **At 28788570e8:** still none. Delete and Restore on the Branches page landed after that build, at 838f2d859e. **At 49e7c5cc9c**, on a GitHub machine: Delete took a branch away and the page listed it under Deleted branches, with who deleted it and until when it's kept; Restore asked where to, and brought it back. A branch with an open pull request asks first. The default branch has no Delete. At 390 all of it fits. | | design (repo-actions) |
 | Tags page, with each tag's commit, date, release and downloads | `tags` page | works | v0.1 and v0.2 listed with zip and tar.gz links. | | design |
 | The ref log: every ref update with who made it, kept tips, restore and remove-for-good from it | `log` page | works | Fourteen updates with my agent and ines attributed; the deleted branch's row offered "Restore…" and "Remove tip…". | | design |
-| Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | works | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". | | code |
+| Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | partial | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". **At 28788570e8:** with a rule on `release/*` that requires a pull request, making the branch `release/1` at main's own commit was refused (403, "protected: merge a pull request instead"). | Stricter than GitHub's docs describe, where stopping a matching branch from being created is a choice of its own. So nobody held to the rule can start a release branch. Decided and not built yet (api-green): new rules let one be created, `block_creations` refuses it and shows on the page, and rules already stored keep refusing. | code |
 | Branch protection on the page (Settings › Branches): list rules, add a rule by pattern, set approvals, required checks, strict, merge queue | `settings/branches` | works | Changed main's rule to "a pull request with 2 approvals", saved ("Done. Saved."), and it held across a reload and in the API. Adding `release/*` opened its rule unprotected until saved, as the page says. | | design |
 | Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. **At 28788570e8:** made a rule on my own repository; `rulesets` 200, and the `html` link it gives, opened in the browser, is a 404. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. "Coming from GitHub" says since 5c01587d06 that one for a single pattern works. The link is to open Settings › Branches, with an answer for someone who can read the rules and not the settings. | code (repo-pages) |
 
