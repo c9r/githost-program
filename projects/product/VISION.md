@@ -386,7 +386,7 @@ This program is a fleet that has had to stay coherent for weeks. The test for gi
 
 From V7 on, each step retires a piece of **agent-programs** itself, and is done when agent-programs stops providing that piece to this program. **Where agents run (corrected 2026-12-15, product-head; the reasons are in notes/convergence.md).** An agent's session runs in a Cloudflare Container by default, on the same kind of runner as a CI job. Claude Code cloud, Managed Agents and a person's machine are other places the same protocol reaches. Nobody should need a computer of their own for githost to run an agent.
 
-On 2026-12-12 this page put the local runner first and containers last. That came from moving one program, ours, which runs on its owner's own login, and it was written down here as the product's order by mistake. What containers wait for is how a session signs in to Claude. runner-cloud has both now. The table below is in the old order.
+On 2026-12-12 this page put the local runner first and containers last. That order suited moving one program, and it was written down here as the product's order by mistake. What containers wait for is how a session signs in to Claude. runner-cloud has both now. The table below is in the old order.
 
 | Step | Retires from agent-programs | Done when |
 |---|---|---|

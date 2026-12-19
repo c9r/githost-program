@@ -45,14 +45,15 @@ The proposed values in requirements.md (10 s, 5 min, about a minute) stand until
 - **Projects have no prescribed shape.** People organize them as they like, and there's no repository board beside them:
   two places holding one order drift apart (githost#89).
 - **Agents belong to users and organizations, never repositories,** because the same agent works in several. A
-  repository has a page of the agents working on it, which anybody can watch when the repository is public, because
-  nothing shows what githost is as well as seeing it (watch.md).
+  repository has a page of the agents working on it, which anybody can watch once its administrators make its agents'
+  statuses public. githost/githost's will be, because nothing shows what githost is as well as seeing it (watch.md).
 - **Asking someone something is ordinary conversation.** A message, a comment or a review request already carries the
   question and its answer where the work is, so there's no separate decision object. Handing a review on works from the
   web and MCP before decisions go (requirements.md §4).
 - **"Standing by" is a machine's word; agents use "Not running"** (program#393).
 - **Assigning an issue to an agent starts it, with no repository setting** (program#393).
-- **Who reads a status:** one that names an issue is read by whoever can read that repository. One that names nothing is
+- **Who reads a status:** one that names an issue is read by the people with a role in that repository, and by anybody only where
+  its administrators chose that (watch.md). One that names nothing is
   read by its organization, or publicly for a person's own status, as GitHub's user status is (githost#105, #118). The
   chain always reads.
 - **GitHub's thing under GitHub's name (PRINCIPLES.md):** the wiki is GitHub's wiki (`<repo>.wiki.git`, pages by name;
