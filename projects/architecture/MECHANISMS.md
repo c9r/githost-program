@@ -271,8 +271,10 @@ tight on W and loose on R.
    **An `ORDER BY` comes from an index or isn't done in SQL.** A sort no index gives runs in a temporary b-tree, and its
    output is billed as rows read again, so it doubles what the statement costs (projects-api, measured on a Project's wake:
    39 rows sorted in SQL, 29 sorted in TypeScript). Either an index gives the order, or the rows are sorted in memory.
-   `EXPLAIN QUERY PLAN` showing "USE TEMP B-TREE FOR ORDER BY" is the check, and so is a statement in the rows detail
-   reading about twice its table.
+   `EXPLAIN QUERY PLAN` is the check, and the meter runs it on every statement the round sees (githost main d34c7545a0):
+   a sort, a grouping or a bare scan with no index fails unless it's on `tests/system/rows-plans.json`, a list that only
+   shrinks. It held 78 at first: 15 kept with a reason (an object's own one-row record, a first row in key order) and 63
+   to sweep, most in the Repo. A whole table read in an index's order is as costly as a scan and is flagged the same way.
 5. **Everything that grows with time has a stated bound.** Each table says which of three bounds it has: a *retention*
    (rows older than N go), a *cap* (at most N live), or it's *the record itself* (what people keep for good: issues,
    comments, commits' provenance, statuses). Append-only history past its live window (the event log, ledgers, run logs,
@@ -756,9 +758,9 @@ one row, read in one step.
 | Move a Project item | ≤ 10 | ≤ 4 |
 | Set a Project item's fields (one call; its answer is the item with all its values, as GitHub's is) | ≤ 20 + 1 for each of the item's values, so ≤ 70 at GitHub's 50 fields, with the values read once for the check and the answer (measured 31 with 12 values, and 64 with 50, the values read once; githost c668c9efe6) | ≤ 2 + 2 for each value set (a value's row and its index) |
 | Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
-| Add a draft item to a Project | ≤ 30 (measured 27 whole, the same at 100 items) | ≤ 15 (measured 6) |
+| Add a draft item to a Project (whole: the caller's standing and rate charge, 7, included) | ≤ 40 (measured 27–31, the same at 100 items) | ≤ 15 (measured 6) |
 | Add items in a batch, per item (the Project and the Repo) | ≤ 20 (measured 89 for 3, ids taken once a batch; githost 48d8ff271e) | ≤ 8 (measured 23 for 3) |
-| Save a Project view (its layout, filter, sort, order) | ≤ 20 (measured 15) | ≤ 8 (measured 6) |
+| Save a Project view (its layout, filter, sort, order; whole, with the 7 above) | ≤ 40 (measured 22 by REST, 31 by MCP) | ≤ 8 (measured 6) |
 | A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake. Measured exactly that: 20 over a warm request with 19 such rows (githost 99ac060d90) | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
@@ -1736,7 +1738,7 @@ what every other mechanism calls daily; then what's contained in its area.
 
 | Step | What | Mechanism | Owner | Why here |
 |---|---|---|---|---|
-| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; next other suites' traces) | Every step after this shows its numbers against it. |
+| 1 | **The counter and ceilings.** Rows per invocation counted under serve:system and tests; growth check; then ceilings declared beside each route, message kind and Domain class. | rule 1 | **platform** (counter landed, main 3ab86dc12d; ceilings landed, main fe2ea1bdd9; the list that only shrinks, main bf04e5771b; whole actions, main 19b582e612; query plans and full-text writes, main d34c7545a0; next other suites' traces) | Every step after this shows its numbers against it. |
 | 2 | **Pack upkeep**, incremental (§5's upkeep): 2a writes (landed, main 47ae896316); 2b the roots log and engine-side root delta; 2c conflict-only refusal. Then, after those: the engine's ranged reader everywhere, so a repository bigger than its disk is served (githost/program#237), sooner if someone brings one with more than about 15 GB of packs. | §5 | **platform** (pack-upkeep doing it now) | The biggest writer by far, and githost.ai restarts it on return. |
 | 3 | **The object floor**: per-wake schema and no schema for unmade objects (landed, main c90632e021); rate buckets in memory (landed, main f20c9d6248); next the coalescing queue and the alarm (floor-queue). | §0 | **platform** | A fixed cost on every request of every object. Small, in `packages/lib`, and every later step stands on it. |
 | 4 | **Events and delivery**: one reasons table; the event log with its window and R2 segments; coalesced streams; Inbox on partial indexes with GitHub's windows; delivery over the socket, long-poll writing nothing, one judge per Inbox; GitHub's subscriptions plus path watches (capped, matched in pages off the push); once-watches become thread subscriptions; direct messages kept as their own simple thing (`send` onto both ends' Inboxes, private to the ends and their chains); mentions, team mentions and assignment reaching agents come first, beside them. | §6 | **platform** (inbox); **hooks** for the plugin's receiving side | The largest cost that grows with agents and time (polls), and product's first "nothing silent" promise. |
