@@ -92,12 +92,22 @@ export default async function walk(w: any): Promise<void> {
       const c = await card.boundingBox();
       const t = await p.locator(`${k.board} ${k.list}`).nth(to).evaluateHandle((e: any, box: string) => e.closest(box) ?? e, k.box).then((h: any) => h.asElement().boundingBox());
       if (c === null || t === null) throw new Error("no box for the card or the column beside it");
-      await p.mouse.move(c.x + 20, c.y + c.height / 2);
-      await p.mouse.down();
-      await p.mouse.move(c.x + 50, c.y + c.height / 2 + 8, { steps: 5 });
-      await p.mouse.move(t.x + t.width / 2, t.y + 60, { steps: 15 });
-      const held = await where();
-      await p.mouse.up();
+      let held: string | null;
+      if (engine === "WebKit") {
+        // Playwright's mouse in WebKit didn't lift a card here: the boards' keyboard drag, a person's way too.
+        await card.locator(".pj-card-t, .board-card-t").first().focus();
+        await p.keyboard.press("Space");
+        await p.keyboard.press("ArrowRight");
+        held = await where();
+        await p.keyboard.press("Space");
+      } else {
+        await p.mouse.move(c.x + 20, c.y + c.height / 2);
+        await p.mouse.down();
+        await p.mouse.move(c.x + 50, c.y + c.height / 2 + 8, { steps: 5 });
+        await p.mouse.move(t.x + t.width / 2, t.y + 60, { steps: 15 });
+        held = await where();
+        await p.mouse.up();
+      }
       await p.waitForTimeout(4000);
       const flash = await read(k.flash);
       const aloud = tidy((await p.locator(k.live).first().textContent()) ?? "");
@@ -112,7 +122,7 @@ export default async function walk(w: any): Promise<void> {
       const offered = (await link.count()) > 0;
       say("Sign in again is offered", offered);
       if (offered) {
-        await link.click();
+        await link.click({ force: engine === "WebKit" });
         await p.waitForURL((u: URL) => u.pathname === "/signin");
         say("the sign-in page says the session ended", /session .*ended/i.test(await read("body")), (await read("body")).slice(0, 200));
         await shot("sign-in-again");
@@ -120,10 +130,10 @@ export default async function walk(w: any): Promise<void> {
         // Not offered: signing in by hand, and where it leads.
         await p.goto(`${base}/signin?next=${encodeURIComponent(from)}`);
       }
-      await p.getByRole("button", { name: `Continue with ${sso}` }).click();
+      await p.getByRole("button", { name: `Continue with ${sso}` }).click({ force: engine === "WebKit" });
       // The mock provider asks whom to continue as only the first time.
       const as = p.getByRole("button", { name: `Continue as ${who}` });
-      if (await as.waitFor({ timeout: 15_000 }).then(() => true, () => false)) await as.click();
+      if (await as.waitFor({ timeout: 15_000 }).then(() => true, () => false)) await as.click({ force: engine === "WebKit" });
       await p.waitForURL((u: URL) => u.href.startsWith(base) && !u.pathname.startsWith("/signin"));
       const back = p.url().replace(base, "");
       say("signing in comes back to the board", back === from, { from, back });
