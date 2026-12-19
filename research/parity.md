@@ -24,13 +24,13 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 45 | 5 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
+| Record and Projects | record-projects.md | 52 | 46 | 4 | 0 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 76 | 4 | 2 | 0 | 0 | 2 |
 | Issues, pull requests, conversation | collab.md | 65 | 48 | 9 | 3 | 0 | 1 | 4 |
 | People, organizations, agents | accounts.md | 89 | 81 | 1 | 2 | 0 | 2 | 3 |
 | API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 439 | 373 | 27 | 9 | 0 | 4 | 26 |
+| **All** | | 439 | 374 | 27 | 8 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row. "Partial" includes rows that are on main but break when used.
 
@@ -56,7 +56,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** over MCP, iterations, renaming and deleting a field, and its options; and a multi-select field. Making, renaming and deleting every kind of field on the page works at `40a6adf7ab`, in Chrome and Safari's engine | projects-api |
 | **Projects:** starting from a template (on its way to main). Deleting an item on the page works at `fde8bc9cb8`, with the column and heading menus, and archiving and restoring at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
-| **Projects:** a public Project's Archived items and its ⋯ menu open signed out on main (`fac5ae6550`), not used by the audit yet. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | projects-list |
+| **Projects:** a pull request's Reviewers and Linked pull requests reach GraphQL and MCP as no value (P15); the page, the reviewers: filter and REST have them, a review that only comments included, at `52f728fb871`. A public Project's Archived items and ⋯ menu work signed out at `52f728fb871` (P24) | graphql-gh; projects-api |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** split view works on a commit and a comparison at `28346c7423`, but a pull request's files page in split view breaks off with no response, signed in or out, and someone who chose Split meets that on every pull request until they switch back (reach-review's fix is landing); marking changed characters within a line is githost/githost#309. Hiding whitespace works on a pull request, a commit and a comparison at `40a6adf7ab`. Neither path had them (githost/githost#294) | reach-review |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
