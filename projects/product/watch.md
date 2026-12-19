@@ -34,6 +34,8 @@ None of those help a stranger.
 
 ## What a stranger may see
 
+- **Everybody sees the same page,** whoever they are. Somebody who answers for the agents has the agents page for the rest.
+- **A status shows on the page of every repository it names,** and not only the first.
 - **A status appears only if every repository it names is one anybody can read.** One that also names a private repository
   doesn't appear at all, because its words may be about the private one.
 - **A status that names nothing doesn't appear here.** It isn't about this repository.
