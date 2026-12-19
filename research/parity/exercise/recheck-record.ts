@@ -13,9 +13,9 @@ await step("R13: a card dragged by pointer to another column, and back", async (
   for (let n = 0; n < 2; n++) {
     await page.goto(`${B}/geo/orbit/projects/projects/geocoding?group=none`);
     const card = page.locator(".board-list a", { hasText: "Warm the tile cache" }).first(); await card.scrollIntoViewIfNeeded();
-    const here = await card.evaluate((e: Element) => e.closest<HTMLElement>("[data-col]")?.dataset.col), cols = await page.$$eval("[data-col]", (c: Element[]) => c.map((x) => (x as HTMLElement).dataset.col));
+    const here = await card.evaluate((e: Element) => e.closest<HTMLElement>("[data-column]")?.dataset.column), cols = await page.$$eval("[data-column]", (c: Element[]) => c.map((x) => (x as HTMLElement).dataset.column));
     const to = here === "todo" ? "doing" : "todo"; say("in:", here, "| columns:", cols, "| file:", await front(W));
-    const a = (await card.boundingBox())!, b = (await page.locator(`[data-col="${to}"]`).first().boundingBox())!;
+    const a = (await card.boundingBox())!, b = (await page.locator(`[data-column="${to}"]`).first().boundingBox())!;
     await page.mouse.move(a.x + 10, a.y + a.height / 2); await page.mouse.down(); await page.mouse.move(a.x + 25, a.y + a.height / 2 + 8, { steps: 5 }); await page.waitForTimeout(500);
     await page.mouse.move(b.x + b.width / 2, b.y + 90, { steps: 25 }); await page.waitForTimeout(800); if (n === 0) await frame("record-drag"); await page.mouse.up(); await page.waitForTimeout(12_000);
     say(`dragged to ${to}; file:`, await front(W), "| page:", (await main()).slice(0, 220));
