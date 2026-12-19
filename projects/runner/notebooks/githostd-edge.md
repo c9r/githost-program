@@ -5,10 +5,11 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Where it stands
 
-- Branch `runner/githostd-edge-1` on githost (:7711), not landed. The walk is tests/runner/githostd-edge.ts: a counting
+- Branch `runner/githostd-edge-1` on githost (:7711), ready at e09f45a126: suite and walk passed, code read by
+  runner-lead. Not landed: it follows runner/model-choice-1 and runner/stuck-cause. The walk is tests/runner/githostd-edge.ts: a counting
   serve:system, githostd native, and the fake `claude` with two new script fields (`busyLines`, `answer`). It checks
-  transcript uploads, an idle runner sending no report, the budget hold, the limit hold and its wake at the reset, and
-  a renewal githostd hasn't answered. It prints rows per use, by route.
+  transcript uploads, an idle runner sending no report, the budget hold and funding as its wake, the limit hold and its
+  wake at the reset or a minute later if that has passed, and a renewal githostd hasn't answered. It prints rows per use, by route.
 - **First walk (2026-12-18, GitHub's Linux machine): four of four checks failed.** Two were the check's own mistake, one
   was a missing record in githostd, and one is a gap in githost's server:
   - transcript: with no `watched` from githost, the live view's first upload goes at once, then every 30 s;
@@ -32,8 +33,58 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
   A transcript upload writes 3 rows (`POST /transcripts/:session`), over the ceiling of 2. Main hasn't been measured the
   same way, so there's no "before" for any of these.
-- Until `platform/codespaces-2` lands (it sets `idle_timeout_minutes`, 0 under Remote Control), a Remote Control session
-  still sleeps at the default, as on main. The two merge clean and the field matches.
+- **Third walk (2026-12-18, GitHub's Linux machine): all five passed**, with githostd's own suite.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 138 | 55,101 | 360 |
+  | of which the transcript: 2 uploads, 26 reads by the walk | 28 | 9,894 | 7 |
+  | idle runner, 30 s | 3 | 584 | 1 |
+  | wake, a turn held at the budget, asleep | 51 | 15,346 | 151 |
+  | wake, a turn ended on a limit, asleep | 65 | 21,172 | 186 |
+  | renewal answered: old ended, new running | 47 | 20,080 | 209 |
+
+  The harness is a fake, so this shows githostd and githost, not how Claude Code itself ends a turn. The upload's rows
+  (3, and 4 for a session's first) are the server's, which this branch doesn't change; agent-life has them.
+- **Fourth walk (2026-12-18, GitHub's Linux machine, ceb9df4b8d): all six passed**, with githostd's own suite (106 unit,
+  22 end to end). Funding alone woke the agent the gateway had refused; the one whose reset had passed was woken 60 s
+  after it slept.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 138 | 55,129 | 360 |
+  | idle runner, 30 s | 3 | 584 | 1 |
+  | wake, a turn held at the budget, asleep | 51 | 15,978 | 174 |
+  | wake, a turn ended on a limit, asleep | 62 | 20,906 | 158 |
+  | renewal answered: old ended, new running | 50 | 21,197 | 270 |
+
+  Against the third walk, by route:
+  - Budget hold, 23 more written: a sleep with a reason has its maker told (Inbox `/deliver`, 16) where one without
+    tells the agent's inbox it's asleep (`/asleep` and an alarm, 9), and the account and tenant write 16 more. That's how
+    main treats a sleep with a reason, and what finding it again on funding costs today.
+  - Renewal, 61 more: 42 are the account's alarm, which ran twice in the window instead of once. The fifth walk, on
+    newer code, was back to one run and 225 rows, so that part varies with what falls inside the window. The other rise
+    stayed: RunnerQueue's `/report` writes 13 where it wrote 4. Not traced.
+- **Fifth walk (2026-12-18, GitHub's Linux machine): all six passed** on the stack that lands: main 9065fe39f1,
+  runner/model-choice-1, runner/stuck-cause and this branch at e09f45a126. The whole workspace's clippy, with no lint
+  allowed, and its Rust tests passed in the same run.
+
+  | Whole flow, every route | Invocations | Rows read | Rows written |
+  | --- | --- | --- | --- |
+  | start, one long turn, its transcript | 140 | 58,070 | 380 |
+  | idle runner, 30 s | 3 | 602 | 1 |
+  | wake, a turn held at the budget, asleep | 52 | 17,209 | 193 |
+  | wake, a turn ended on a limit, asleep | 61 | 21,854 | 161 |
+  | renewal answered: old ended, new running | 49 | 21,382 | 225 |
+
+- **A test that counts any report as a sleep is flaky.** Three did: a slow start has githostd report that the plugin
+  never connected, and that came first. They now ask for a report that says `asleep`.
+- **Clippy differs by system.** `openpty` takes a `*mut` size on macOS and a `*const` on Linux, so `&mut` fails there
+  and `&` here; `&raw mut` passes on Linux. runner/stuck-cause carries the fix.
+- **Remote Control**: codespaces' `remote-control-stays-up` sets `idle_timeout_minutes` to 0 under it, and lands after
+  this branch. Their walk of the two passed in real containers (GitHub run 50423318088; idle timeout 10 s): without
+  Remote Control the container was gone in 25 s; under it, still up after 150 s; stopped, gone in 26 s; its process
+  killed, gone in 25 s. The Claude app reaching an idle agent needs a real login and is still to do.
 - `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
 
 ## Decisions
@@ -56,6 +107,20 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   for the idle timeout. Asleep on one, a session with a timeout of 0 could wait for good, since only something sent
   through githost would wake it. So with a timeout of 0, those two are still never reported. It counts **only from a turn since the last wake**. A wake with nothing to say takes
   no turn, so the old error is still the conversation's last word, and the session would sleep again 5 s later.
+- **Sleeping on a hold is right only if something wakes it, so the wake is what to test** (2026-12-18). The third walk
+  passed with two holds that nothing would have woken, because it woke the agent itself:
+  - *The gateway's refusal.* The model gateway refuses with a little of the budget left, so githost's own count never
+    reads "spent". Auth's `waitsOnBudget` then finds what funding wakes by "budget is spent" in the old `why`
+    (githost#126), and the typed reports had stopped sending a `why` for this hold. Now githostd sends it for the
+    gateway's refusal, in its own words and never the harness's. The plugin's own refusal still sends none.
+  - *A reset already past.* Auth's `waitOf` schedules no wake for a time gone by, on main as well. githostd now says a
+    minute from now at the earliest, which also keeps it from looping.
+  - The walk now funds the agent, and has a limit whose reset has passed; githost alone has to wake both.
+  - **Known gap:** the plugin refuses on its own count while it can't reach githost, and its last use is never settled.
+    githost's count then isn't spent and no reason was sent, so funding may not wake the agent. A message or a wake
+    does. Reporting that use once githost is back would close it; `runner/owed-answers` may be the place.
+  - Read in the code, not used: under Remote Control the conversation goes from the app while it's held. The agent's
+    page says why.
 - **Reports on change**, with a keepalive of 240 s: RunnerQueue's untaken-start deadline counts a computer in touch
   only if it reported within 5 min. The keepalive goes for computers once their job socket (`runner/own-1`) says
   who's online.
@@ -71,18 +136,44 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
 
 ## Next landings
 
-1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/githostd-edge-1`). githostd
-   sent the answer to a job once. Lost, the job went unanswered, and after 20 min githost counts it as never done. It's
-   now kept in state.json and given again before any more work is asked for; githost refusing it settles it.
+1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/own-socket` and
+   `runner/githostd-edge-1`). githostd sent the answer to a job once. Lost, the job went unanswered, and after 20 min
+   githost counts it as never done. It's now kept in state.json and given again before any more work is asked for;
+   githost refusing it settles it. It replaces own-socket's `ack_until`, which a restart of githostd forgot.
+   - Over HTTP, an answer githost never heard holds up the next take, since the take is when githost gives up on an old job.
+     One githost put off (5xx, 429) is tried again later while other work goes on.
+   - On a socket, githost hands what it holds unanswered as soon as it accepts. So jobs with an owed answer are in the
+     list of answered jobs before the socket opens, or a restart would run them twice.
+   - Tested with a job handed at that moment, at start and on a reconnect. The first version of the test passed with
+     that list left empty: it counted answers, and the second run's came too late to be counted. It now counts runs, in
+     githostd's own record, and fails without the list.
+   - tiny_http gives an upgrade request the whole connection as its body, so a fake that reads the body first hangs.
+   - A job that saves before it answers now has its answer owed *before* that save and given after it. Otherwise a
+     container killed once its answer was lost left a saved memory with the session ended and nothing owed, and the
+     next one said "not running on this runner" (cold-start found it). Its container test is on `runner/cold-start`.
+   - It also keeps a job from being run twice when its lease (2 min) lapses while it's at work, on main today for any
+     longer stop.
    The renewal's server half has to come with this or after it. Alone, it would make a lost answer worse: githost
    would mark the new session ended and the old one running, and the next report would stop the new one.
-   Not covered: a container that renewed, ended, and can't boot again before githost gives up. own-runner's socket
-   has to give what's owed before it takes jobs, too.
+   Not covered: a container that renewed, ended, and can't boot again before githost gives up.
    Then `runner/renewal-unanswered`, the server half of `runner-reliable/renewal`: the old session goes back to running
    when the runner never answers.
 2. Carry on after a restart. A turn cut off by a restart leaves its agent idle with the work unfinished. Main wakes a
    session whose container ended, and tells it so (boot/cut-ops.ts), but it goes by the state `running`, so an agent
    that was resting is woken too. On a computer nothing is sent. It should go by whether a turn was cut off, on both.
+
+3. `fix/claude-daemon-own-folder`: the fix from proposal/runner-cloud/daemon-lock, unchanged, with runner-cloud/next's
+   `helper` named in the error. Goes ahead of the renewal. Not built yet.
+4. `feat/machine-door-digest`. By reading, main's check of a codespace page's digest works in neither direction: each
+   hop between the Worker and the machine drops `content-digest`, the door doesn't look for it, and `digestHolds` is
+   true when there's none. The branch passes it on at every hop, both ways. To be used with an upload damaged on
+   purpose, which should get the 422 and be sent again. Not built yet.
+
+5. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
+   main), one rule on one clock.
+6. After the renewal: a session whose process died by itself says so (`harness-failed`), where today it's a plain sleep.
+   Under Remote Control nothing would wake it, so githost is to wake it once (agent-life). To find out first: whether a
+   person ending the session from the app looks the same, since a wake would undo that.
 
 ## Carrying the branches over a history rewrite
 

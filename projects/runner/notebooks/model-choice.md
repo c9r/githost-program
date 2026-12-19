@@ -10,8 +10,51 @@ schema or a runner's job carried either.
 
 ## Where it stands
 
-Choosing is written on `runner/model-choice-1` and isn't on main yet. It's waiting for its test runs
-and its walk (below). Next: the New agent form and the agent's page, then the cap.
+Choosing (`runner/model-choice-1`) is reviewed and not on main yet. At 0898bf6458, with main d81d653eb7
+merged, the walk and the auth, mcp and lib suites pass; api has one failure, the retire test main fails too
+(run 50425200239). It lands after stuck-cause, githostd-edge-1 and the daemon fix, with a new Rust run and
+walk on that merge.
+
+After it, in order: `offered-models` (the models and levels a form offers, in lib),
+`fix/container-start-id` (container-test.md), the `account/model` fact with one function that
+`POST /session/retell` can call (agents-routes), reporting the model and effort that ran (below), and the
+cap on `feat/model-limit`.
+The New agent form is settings-pages' (`choose-model-form`), and the
+agent page's line is agent-page's.
+
+## The walk
+
+tests/system/walk-model.ts serves githost, runs githostd with a stand-in for Claude Code that writes down
+what it was given, and starts agents as a person and as a lead from its own session. It passes in full at 4ef9ff98b1:
+
+| Agent | Who chose | Ran on |
+|---|---|---|
+| the first | nobody | Opus 5.5 at medium, the default |
+| the lead | the person | at high |
+| `follows` | nobody | Opus 5.5 at high, its maker's |
+| `cheaper` | the lead | Sonnet 5.5 at medium |
+| `scout` | its role file | Haiku 5.5 at low |
+
+The harness was given the same each time. Choosing again starts nothing and leaves the live session as it
+is; the next renew takes it. A stop and start on another model resumed the same conversation. A word that
+reads as a flag is a 422 saying so; a role file's bad effort ended the session, naming the file and word.
+
+The walk's check that the maker is told looked in `/api/v3/notifications`, which is GitHub's list and
+holds only threads with a repository. Ones without are in `/api/v3/user/notices`.
+
+Rows at the agent's Account in that walk:
+
+| Use | Uses | Read, mean | Read, most | Written, mean | Written, most |
+|---|--:|--:|--:|--:|--:|
+| `POST /session` | 8 | 695 | 704 | 25 | 33 |
+| message `session/prepare` | 8 | 18 | 52 | 4 | 13 |
+| `PUT /session/model` | 1 | 502 | 502 | 17 | 17 |
+| `GET /session/list` | 23 | 357 | 365 | 0 | 1 |
+| `GET /session/runs-on` | 1 | 351 | 351 | 0 | 0 |
+
+About 350 of each request is the floor every Account request pays (platform's notebooks/rows.md); a
+queued message skips it. I didn't measure `POST /session` on main beside it, so what choosing adds to a
+start isn't shown here, and I didn't break down the 150 or so `PUT /session/model` reads above the floor.
 
 ## What was decided, and why
 
@@ -50,11 +93,70 @@ and its walk (below). Next: the New agent form and the agent's page, then the ca
   took Claude Code's own setting there.
 - A role file's front matter is no longer part of the guide its agents read.
 
-## Not checked yet
+**The migration is an aspect of its own,** `model-choice/1`, listed after `session`. As session/14 it clashed
+with two other branches, and a number free on main can still be recorded on githost.ai from a deploy that
+was rolled back (floor-schema, live-ops). An Account that skipped it would fail on every start.
 
-- Whether the real Claude Code takes a new model and effort when it resumes a conversation. A step in
-  tests/runner/container/run.ts asks it, with the real Claude Code and a stand-in for the API.
-- What Claude Code does with a model it doesn't know, or an effort its model doesn't have.
+## With the real Claude Code
+
+From the container test with choosing, the container fix and `feat/unknown-model` together (run
+50412994796, with a stand-in for the API):
+
+- A conversation resumed on another model and effort goes on with those, and so does its next wake.
+- **A model that doesn't exist** ends its first turn, and the session sleeps saying "its last turn
+  failed: There's an issue with the selected model (claude-opus-55). It may not exist or you may not have
+  access to it. Run /model to pick a different model." It names the model, but its advice is for a
+  terminal, so the agent's page should say what to do there (runner-lead).
+- **An effort that doesn't exist** (`hihg`) runs at medium, and nothing says so, while githost shows
+  `hihg`. That's the quiet fallback this design rules out, and it's a change of its own after choosing.
+
+**What to do about effort: record what ran, and don't check names.** From Claude Code's docs
+(code.claude.com/docs/en, model-config, hooks and statusline, read 2026-12-18 through a summary):
+
+- A real level that a model lacks also falls back, to the highest one it has at or below it (`xhigh` runs
+  as `high` on Opus 4.6). So checking names would miss half of this.
+- They give no machine-readable list of levels, so refusing would need a list kept in githost, which would
+  go stale and refuse a level that works.
+- Hooks with a tool or a turn's end (`PreToolUse`, `PostToolUse`, `Stop`) are given `effort.level`, and the
+  docs say it's the level that ran when the model lacks the one asked for. githost's plugin already has
+  hooks, so it can report it, and githost can show it wherever it differs from what was chosen.
+
+**Probed** with Claude Code 2.1.348 in githostd's image and the stand-in API (run 50416412641):
+
+| Asked | Sent to the API | `effort.level` in hooks |
+|---|---|---|
+| Opus 5.5, `xhigh` | `xhigh` | `xhigh` |
+| Opus 5.5, `hihg` | `medium` | `medium` |
+| Opus 4.6, `xhigh` | `high` | `high` |
+| Haiku 4.5, `high` | none | absent |
+
+- `effort.level` is what ran, for a name that doesn't exist too. `SessionStart` and `UserPromptSubmit`
+  don't carry it; `PreToolUse`, `PostToolUse` and `Stop` do.
+- For `hihg`, Claude Code also warns on stderr, naming the valid values. For a level the model lacks it
+  says nothing.
+- The conversation file has all of it: each `api-request` line has the model and effort sent, and each
+  `assistant` line has `requestedModel` beside `message.model`, the model that answered. With a reply from
+  Sonnet 5.5 to a request for Opus 5.5, only `message.model` showed it; the hooks named Opus.
+- githostd already reads that file when a turn ends, so it can report both, with no change to the plugin.
+  The file's format isn't documented, though, and the hooks' is.
+
+**Background sessions have the same lines** (the container test printing them under githostd, run
+50417618643), and they say which to read:
+
+- A request of the main conversation has `querySource: repl_main_thread`. Every request in these files did,
+  so Claude Code's own small calls, such as its state summary, aren't in them. No subagent ran here, so
+  what one's lines look like isn't checked.
+- A resumed conversation's file starts with the old answers copied in, without their requests. So an answer
+  counts only when the request its `requestRef` names is in the same file. Reading the last answer alone
+  would report the model from before the change.
+- What Claude Code writes itself is an answer from `<synthetic>`, with no `requestRef`: skipped.
+
+Held to, when it's built (runner-lead):
+
+- Reported only when it changes, and read from the main conversation's own turns: Claude Code's own small
+  calls and its subagents can use other models, and neither means the agent changed.
+- Where the file doesn't say, githost shows only what was chosen. "This model has no effort setting" (a
+  request with no effort in it) must not read the same as "we couldn't tell" (no request line).
 
 ## For the cap
 
@@ -71,9 +173,3 @@ and its walk (below). Next: the New agent form and the agent's page, then the ca
   once that event exists.
 - Carrying the model in an agent's claims, so a start could read its starter's for free: claims carry no
   authority or settings on purpose, and one fixed read was enough.
-
-## Branches, for the move to the rewritten history
-
-Both githost branches are my own commits on `main` at e84288eca4, with no merge of main in them:
-`runner/model-choice-1` (choosing) and `runner/model-choice-form-1` (the forms, on top of it). After the
-move: `git rebase --onto origin/main e84288eca4 <branch>`, the second onto the first.
