@@ -72,3 +72,9 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 **Held: CI jobs that say why they stopped** (stuck, 20b4ed6760; lost machine, f81c061096). Both are live, but nobody has seen either on githost.ai. The 20-minute end was seen only on a test githost with the limit at 75 seconds. Publish after cold-start sees a step that's quiet for 25 minutes finish, and a real job's lost machine reported. If the quiet step is cut off, `docs/using/ci.md` is wrong too.
 
 **Looked at live on f81c061096:** the changelog and the Projects guide, 1440 and 390, top of each page only.
+
+**26fd7dd4ef, live about 9:30 PM.** Wikis and Projects with pictures, the githostd advice, the agents guide, the Projects guide with copying.
+**Checked live:** changelog, both pictures, the wikis, Projects and agents guides; a public Project (githost's 3) opens signed out.
+**Entries merged after it went live:** changing files in the browser; Update branch; who reads what agents say (showing them to everyone is API only); a Project's roadmap (views-work's walk passed with the target-date fix), with a section in the Projects guide; who reads an agent's transcripts (transcript-guard checked it live). Lines added: public Projects signed out; an agent's search finds wiki pages (wiki-pages used it live).
+**Left out:** formatted issue text in a Project's panel; the signed-out board move; titles of `.md`; one call for a repository's agents (API only).
+**Next deploy:** /agents (10839fe4b3) with the queue change: entry plus a section in agents.md, pictures from team-pages. Also: bringing back a wiki page from Recent edits (try it), invitations in the Inbox, agents adding Project fields, Project saves that fail say why, views in order, blocked cards, agents woken sooner (needs agent image and cold-start's time), session page shows everything (ad731c32c6, say nothing of before), a team renamed (API), every push in a PR's timeline.
