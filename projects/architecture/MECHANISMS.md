@@ -766,8 +766,9 @@ one row, read in one step.
 | Add a Project field | ≤ 40 (measured 22 whole at 100 items, githost 6bfb701f7b) | ≤ 6 (measured 4) |
 | Add a draft item to a Project (whole: the caller's standing and rate charge, 7, included) | ≤ 40 (measured 27–31, the same at 100 items) | ≤ 15 (measured 6) |
 | Add items in a batch, per item (the Project and the Repo) | ≤ 20 (measured 89 for 3, ids taken once a batch; githost 48d8ff271e) | ≤ 8 (measured 23 for 3) |
-| A Project's open items and their values, first read in a wake for a filtered or field-sorted view, the grid, roadmap, insights or auto-archive: one copy, kept current by single-item writes | 2 an open item + 1 a value, once (measured 40,000 at 10,000 open items, 281 ms; githost f4ba859c76) | 0 |
+| A Project's open items and their values, first read in a wake for a filtered or field-sorted view, the grid, roadmap, insights or auto-archive: one copy, kept current by single-item writes | 2 an open item + 1 a value, once, for Projects up to 10,000 open items (measured 70,000 rows, 192 ms, 12 MB at 10,000 with real facts; 3.5 s and about 60 MB at 50,000, so not past 10,000) | 0 |
 | A view's page in the Project's order, or from the copy once it's filled | ≤ 100 (measured 8 warm) | 0 |
+| …a Project past 10,000 open items: views in the Project's order (and a board grouped by status, a seek a column) work at any size; a filtered, field-sorted or summed view, or auto-archive, says plainly that the Project is too large for it until the stored index (field, value, item) exists, which is its own step, not built | 0 | 0 |
 | Save a Project view (its layout, filter, sort, order; whole, with the 7 above) | ≤ 40 (measured 22 by REST, 31 by MCP) | ≤ 8 (measured 6) |
 | A Project's first request after it wakes: its fields, options, active and upcoming iterations, and views kept for the wake | ≤ 1 + one per field, option, iteration and view: GitHub's caps (50 fields, 50 options a field, 50 views) put it at most about 2,700, once a wake. Measured exactly that: 20 over a warm request with 19 such rows (githost 99ac060d90) | 0 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
