@@ -722,20 +722,20 @@ one row, read in one step.
 | Assign, label, request review | ≤ 20 | ≤ 6 + its event |
 | Set a status | ≤ 10 | ≤ 6 + its event |
 | Move a Project item | ≤ 10 | ≤ 4 |
-| Add a Project field | ≤ 20 | ≤ 6 |
+| Set a Project item's fields (one call; the item's own values, the item, the Project and its people) | ≤ 40 (measured 31 for two fields) | ≤ 6 (measured 4) |
+| Add a Project field | ≤ 40 (measured 36) | ≤ 6 (measured 4) |
 | Add a draft item to a Project | ≤ 30 | ≤ 15 |
 | Save a Project view (its layout, filter, sort, order) | ≤ 20 | ≤ 8 |
 | Read an issue or pull request (first page of its timeline) | ≤ 100 | 0 |
 | A list (issues, a Project view), per page | ≤ 100 | 0 |
 | Open titles like a new one's: the newest 500 open issues and pull requests, and the issue files among the repository's newest 1,000 numbers, scored in memory, the best 5 | ≤ 6,000 with issue files (measured 5,501 with both limits full and one project, the same at 2,000 and 8,000 numbers; githost db20c3bc97); ≤ 1,000 with none (617 on a new repository). Asked once per new issue by an agent, and by the page after each 400 ms pause in typing a title | 0 |
 
-**A Project's fields and views are read once per wake, not on every request.** Measured whole on githost main
-(row-meter, rows-actions): setting two fields on an item reads 231 rows, a view's first page 126, saving a view 274 to 446
-and reordering views 602, against the figures above. Almost all of it is the Project's own object reading its fields and
-views whole on every request (about 100 to 150 rows, before any work), which rule 2 rules out: a fixed cost is paid once
-per wake. They change only through this object, so they're kept in memory for the wake, and the write that changes one
-updates them. That brings these uses under the figures above. Until it lands, the round holds each at what it costs
-today, about a fifth more, and lists the gap on every run.
+**A Project's fields and views are read once per wake, not on every request** (githost main f60c146ce7). The Project's
+object keeps them in memory while it's awake, and a write updates or drops only what it changes. Before this, every request
+read them whole, about 100 to 150 rows before any work. Measured with the Projects rows actions, before → after: a view's
+page 119 → 7, setting two fields 224 → 31, archiving then restoring 474 → 60, adding a field 195 → 36, adding a draft 207 → 30,
+saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. What setting fields still
+reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
 person's. Reading an issue (the page, `GET /repos/…/issues/{n}` with GitHub's sub-issue parent, MCP `issue`) returns its
