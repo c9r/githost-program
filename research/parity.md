@@ -24,54 +24,54 @@ been used again on a later main.
 
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
-| Record and Projects | record-projects.md | 52 | 40 | 8 | 2 | 0 | 0 | 2 |
-| Repositories | repo.md | 82 | 65 | 3 | 7 | 5 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 62 | 43 | 10 | 4 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 77 | 4 | 2 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 67 | 7 | 4 | 3 | 1 | 9 |
-| MCP | mcp.md | 58 | 48 | 4 | 0 | 0 | 0 | 6 |
-| **All** | | 433 | 340 | 36 | 19 | 8 | 4 | 26 |
+| Record and Projects | record-projects.md | 52 | 42 | 7 | 1 | 0 | 0 | 2 |
+| Repositories | repo.md | 84 | 73 | 3 | 6 | 0 | 0 | 2 |
+| Issues, pull requests, conversation | collab.md | 63 | 45 | 9 | 4 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 88 | 78 | 3 | 2 | 0 | 2 | 3 |
+| API and git | api-git.md | 91 | 71 | 7 | 3 | 0 | 1 | 9 |
+| MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
+| **All** | | 436 | 358 | 32 | 16 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
-Work that was built on branches and wasn't on main at the baseline is in `branches.md` (39 capabilities). Its "On main?"
-column was mostly read at the baseline and a lot has landed since, so check main before building from a "No" there. It's
-being gone through again row by row. Older unlanded work, entry by entry, is in `unlanded/`.
+Work that was built on branches and wasn't on main at the baseline is in `branches.md` (39 capabilities). Much of it has
+landed since, and each row says what's on main now and whether that was read or used. A row that still gives a bare "No"
+was last read at the baseline, so check main before building from it. Older unlanded work, entry by entry, is in `unlanded/`.
 
 ## What people had and still don't
 
 | What | Where it's written | Who has it |
 |---|---|---|
-| An organization's invitation never reaches the person invited, in Notifications or on their organizations page | accounts.md | access-set; settings-pages for the page |
-| Asking for issues by `org:` or `user:`, which `gh search issues --owner` sends, is refused | api-git.md | graphql-gh |
+| Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
+| An organization's invitation doesn't reach the person invited, in Notifications or the Inbox. A fix landed at `931a75128c`, and at `348f41ea5b` it still didn't arrive | accounts.md | access-set |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
-| Reading a public repository's pull requests over REST without signing in. Fixed on main (`7c05fdc3a4`); not on githost.ai yet, which answered 401 on 2026-12-18 | api-git.md | api-green; to use once it's deployed |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
-| Rebuilding a repository's search index. It goes if a damaged index repairs itself, which is being tried | api-git.md, removals.md | platform-head |
+| Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist | repo.md | design-chief, to place |
 
 ## What works only in part, or isn't there yet
 
 | What | Who has it |
 |---|---|
-| **Wiki:** on main, and every piece used. Recent edits doesn't offer to undo an edit or bring a page back; a page can be named `.md`; a name over 255 bytes breaks cloning; an unchanged save makes a commit | wiki-pages, wiki-platform |
+| **Wiki:** on main, and every piece used. Bringing a page back from Recent edits, refusing the title `.md`, and plain words in search results are fixed on main (`df49797ccc`) and not used by the audit yet. Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit | wiki-platform |
+| **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | project-tools, after charts, auto-add and who has access |
 | **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
-| **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
-| **Pull requests:** an administrator the branch's rule doesn't include is told "All requirements are met" when they aren't, and isn't offered Update branch | work-pages |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
+| **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
-| **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
-| **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
-| **`gh`:** `repo list`, `release list`, `pr status`, `--search`, `repo create` for an organization, `issue lock` | graphql-gh |
+| **Repositories:** editing, creating and uploading files work at `348f41ea5b`; a new Markdown file has no Preview (fixed on a branch) | repo-actions |
+| **Repositories:** releases from the page (built, not landed), a fork's page, moving to another owner, topics. Renaming from the page works at `348f41ea5b` | repo-actions, repo-pages, platform |
+| **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
-| **Teams:** renaming one, and joining as a maintainer, over REST | api-green |
+| **Teams:** renaming one works at `348f41ea5b`. Maintainers are refused until the role exists; api-green would build it, waiting on platform-head | api-green |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
+| **The outside watch of githost.ai:** GitHub starts its runs hours apart instead of every 5 minutes, so an outage could go unseen for hours | outside-watch |
 | **Plans and billing:** off where the audit runs, so not exercised | platform |
 
 ## Closed and re-checked
@@ -80,6 +80,6 @@ Rows in the area files carry their own evidence. These are in `branches.md`, whe
 
 | Row | Outcome | Landed | Owner's walk | The audit's check |
 |---|---|---|---|---|
-| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. Open: a board card moved after the session has ended |
+| #26, the door: sign-in, an ended session, refusals, the error page | on main | `77c435aeb0` | ui-green, GitHub run 50433005967 | Log and pictures read: works. "githost is updating" is seen only in tests, since normal deploys are ordered to avoid it. A card moved after the session has ended: used at `348f41ea5b` on both kinds of board, in Chrome and by keyboard in Safari's engine. **Done** |
 | #34, a merge is one event | on main, by another route: the close is the one PullRequestEvent, `closed` with `merged: true` | `7c14194049` | outside-watch, on githost.ai at `3ee493d6ce`: one event for a merge, and no second | Not used yet |
 | #11, a status is plain words | on main | `df7bea78ae` | none reported | Used on githost.ai: parity-audit posted one, and the answer said who can read it. GitHub's own user status is still to land |

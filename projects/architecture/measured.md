@@ -19,7 +19,7 @@ From `rows.json` at 667affeb29. Reads fell because the migration read is gone; w
 | A role's answer (`TenantDomain GET /reach/role`) | 656–686 | 41 | 0 | §2: ≤ 20 R for a check |
 
 A runner's report that changes nothing writes nothing now (it was 720 rows an idle hour). `similar` reads 617, from before
-this landing. `TenantDomain POST /reach/roles` still shows 677 R; whether that's a figure from before isn't checked.
+this landing. `TenantDomain POST /reach/roles` shows 677 R in rows.json, which is the mean of every call in the rows test, many repositories and accounts each. One repository costs 5 R for an owner and 6 for a member or an agent (tenant-domain.test.ts, "reads few rows for each repository a list asks about").
 
 ## githost main 3ab86dc12d (counter landed), 2026-12-17
 
