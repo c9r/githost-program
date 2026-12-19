@@ -1,23 +1,23 @@
 # projects-list: status
 
-*2026-12-18.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
-Projects tab), unlinking, and reading a public Project signed out. The archive is being merged. Deleting an item, both menus, and linked
-pull requests are written and being checked together.
+*2026-12-19.* On githost main: the lists of database Projects (`/orgs/<org>/projects`, `/users/<user>/projects`, the repository's
+Projects tab), unlinking, reading a public Project signed out, the archive, deleting an item, a board column's menu, a table heading's
+menu, and linked pull requests and reviewers. The heading menu's links to a field's settings are being merged.
 
 ## Where it stands
 
-The branches stack in this order, each on the one above it.
-
-| Piece | Branch on githost | State |
+| Piece | Where | State |
 | --- | --- | --- |
-| The three lists, New project, linking, unlinking | on main | Live. Walked in a browser on small, tidy data |
-| Public Projects for a visitor, signed out | on main (49e7c5cc9c) | Walked. Close githost/program#445 once it's been seen signed out on githost.ai |
-| Archive: one item, several, Archived items, bringing back | `feat/project-archive` | Web checks and the walk pass. Being merged |
-| Delete from project, asked first (P21) | `feat/project-item-delete` | Web check passes. Not seen in a browser |
-| A board column's menu (#104) | `feat/board-column-menu` | Domain test passes. Its web check hasn't been reached. Not seen in a browser |
-| A table heading's menu (#109) | `feat/table-heading-menu` | Its first web run failed on a fault in the check itself, now fixed. Not seen in a browser |
-| Linked pull requests and Reviewers (#105) | `feat/project-linked-pulls` | Domain tests pass (34). Not seen in a browser |
-| Templates in New project, `is:template` (P27) | `feat/project-templates`, on an older archive | Directory tests pass (10). Needs rebasing and its web check. The settings page must say templates are offered again when this lands |
+| The three lists, New project, linking, unlinking | on main | Live. Walked in a browser |
+| Public Projects for a visitor, signed out | on main | Seen on githost.ai signed out; githost/program#445 closed |
+| Archive: one item, several, Archived items, bringing back | on main (ed410c53bd; its index 19386c8e12) | Walked. A person's archive is requested by the web suite too (32abbdd309) |
+| Delete from project, asked first (P21) | on main (06b13f9087, 3c784a96f8) | Walked. The Domain's DELETE answers the item as it was, so deleting from the archive stays at 4 subrequests |
+| A board column's menu (githost/program#104) | on main (bb9f8c660e, c4bb3ed20c, d1c0d52f58) | Walked; issue closed |
+| A table heading's menu (githost/program#109) | on main (535da16277) | Walked; issue closed |
+| Linked pull requests and Reviewers (githost/program#105) | on main (c1753a92d6) | Walked; issue closed. Migrations issues/0022 (an index) and project-items/0005 (one facts message per item) |
+| Field settings and Delete field from a heading; an empty select keeps its dot's room; docs for both menus | `feat/heading-field-links` | Being merged |
+| The archive list for signed-out visitors | not started | Next: middleware.ts projectRead, with a web check |
+| Templates in New project, `is:template` (P27) | `feat/project-templates`, on an older archive | Needs rebasing and its web check. Put back the settings page's wording that templates are offered |
 | The Deployments pages | not started | The API is on main. Source: the web half of `feat/deployments-whole-commit-id` |
 
 **The walk** is `tests/ui/projects-lists-walk.ts` on the branch `walk/projects-tip`, which isn't for merging. It starts its own githost and
@@ -54,6 +54,12 @@ long names, other scripts, and a Project of 260 items. It prints `ok` or `FAIL` 
 
 ## Decided, and what it rests on
 
+
+- **An index on another aspect's table goes in that aspect's migrations.** A restore rebuilds a table with its owner's migrations
+  only (restore-sql.ts `changers`), so the cross-reference source index lives in issues/0022, not in project-items. A migration that
+  writes to the queue writes in its current shape (lib's actor/0003-coalesced.sql: `messageId`, keyed by type and payload).
+- **A write answers what it changed.** The Domain's `DELETE /items/:id` answers the item as it was, so the web says what went
+  without reading it first: one call, not two, and no gap between the read and the delete.
 - An org's private Projects show to its members (readOrg's viewerRole). The repository tab
   asks the Tenant's standing instead, which also counts outside collaborators. If that difference matters,
   the org list can ask standing for +1.
