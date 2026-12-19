@@ -11,7 +11,8 @@
 1. **The wiki.** Reading, starting, editing, history and undo are live on githost.ai. Renaming, deleting and the sidebar editor are on main (63fd798bb4) and go out with the next deploy. Finding a wiki's pages from search is built and being tested. A page renamed with git or an agent's tool doesn't lead on from its old address yet. Don't delete a repository on githost.ai that has a wiki until d76c0cac9b is live: by wiki-platform's reading of the code, later backups would count as failed.
 2. **Projects, whole, with the Roadmap.** See below.
 3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. It's built ([agents-page/](agents-page/) has the design) and nobody has looked at it yet: two signed-in runs on the 206-agent team are waiting for GitHub's machines. It merges after agents-routes' reads and status-prose's links, when team-pages judges it good.
-4. Everything else. Finished work keeps merging to main, whatever it is.
+4. **Watching a repository's agents at work, live** (githost/githost#256). Anyone can open a public repository's page without signing in, and the front page will link to githost/githost's once it's worth arriving at. Product-head's `projects/product/watch.md` (project/product) says what a visitor should leave knowing. It's built from the new /agents' parts, so there's one design, and /agents doesn't wait for it. The page should be the same for every reader, from one answer per repository: then no per-reader rule can go wrong in public, and the cost doesn't grow with the crowd. That read is platform-head's to decide. machine-page has the repository's page (#257); team-pages has the organization's (#258), after /agents.
+5. Everything else. Finished work keeps merging to main, whatever it is.
 
 ### Projects
 
@@ -41,7 +42,7 @@ On main: the three lists, New project, linking; table, board and Roadmap; the vi
 | Notifications | inbox-page | failed reads say so; two small tap targets at 390 |
 | Settings, org People and Teams | settings-pages | walk waiting on GitHub; an old tab overwriting Access or the default branch; what removing a computer leaves behind (githost/githost#245); then model and effort (#234), after runner's #232 |
 | Wiki | wiki-pages | above |
-| An agent's machine; then a repository's Agents tab | machine-page | the file digest made real, or taken out |
+| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) | machine-page | the machine's walk is waiting on GitHub, then two fixes and the digest check; the Agents page started |
 | Issues and pull requests | work-pages | no form loses what's typed; readers not offered Approve until the API takes it; then blocked by and blocking (githost/githost#182) |
 | Repository pages | repo-pages | three branches to check and merge: pickers, folded files, Activity |
 | Branches, files, releases and Actions runs | repo-actions | creating and deleting branches, then editing and uploading files |
