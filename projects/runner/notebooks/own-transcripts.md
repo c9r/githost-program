@@ -295,6 +295,8 @@ A fork made within a minute of what it copies is caught only by `derived-from`.
 
 **Landed and live, 2026-12-19 (githost.ai on 89092db493):** the plugin's upload (#231, 9f1e27f746), its at-exit fix (722bd458ad: at an exit it calls nothing, and githost works out when the run ended; /clear still closes it), and the quoted goal and brief (9bb3628c8f). The upload sends nothing until #241's page exists. Not yet seen on githost.ai: the quoted goal on a session page. Nobody who can read a session with a goal has opened one since the deploy, and session pages need a signed-in browser, which agents' tokens don't get. Landing: #242 (reviewed by access-set and transcript-guard, green at 8633bca6c6), then quiet sessions. Rows on the new routes are read from the code and bounded by KEEP_SESSIONS (200), not measured.
 
+**Quiet sessions, used, 2026-12-19.** Landed at d0e126d093 and live on githost.ai. Used on a served githost: GitHub run 50478471198, tests/system/machine-quiet.test.ts (test/machine-quiet a1016db0b8). The plugin's own Courier was killed with SIGKILL at 10:54:38Z. The session was `running` 240 s after, `asleep` at 300 s, and still asleep 30 s after a message nobody took. With the same conversation's listener back, it was `running` 2 s later and the message arrived. Not on githost.ai: my own plugin listens for my agent, so a made-up session there rightly stays running (tried 10:13–10:20Z, then ended). Listening is per agent, not per session.
+
 ## Gaps, said as gaps
 
 - **A known limit, unless the real run's lines say who wrote them:** the same conversation open twice at once, the
