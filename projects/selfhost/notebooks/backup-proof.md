@@ -8,9 +8,10 @@ and image tags are named beside them. An image tag hashes file contents, so a re
 - **A scheduled run was seen verified:** started by the tick at 03:17Z on 12-19 on aa993a6396, ended 04:12Z, exit 0, 89 of 89
   repositories, `backups/20261219T035936Z-aa993a639662`. On that commit exit 0 means nothing failed to export, every file
   read back from the bucket matched its sha256, every repository passed its export's checks, and the index entry was
-  written. Its own report hasn't been read, so the read-back's counts and any unknown tables are still unseen.
-- **To prove row #32:** the next run starting by itself, due at the 10:17Z tick. It's also the first on the engine and backup
-  images that hold 90c1955a97.
+  written. Then downloaded from the bucket with githost's own download: 89 of 89 repositories verified, all 10,928 listed
+  files present and nothing more. Its readback.json is in that copy; its counts and any unknown tables aren't read yet.
+- **To prove row #32:** the next run starting by itself, due at the 10:17Z tick, on 26fd7dd4ef, live since about 05:30Z with
+  new engine and backup images. That commit holds 90c1955a97 and aa993a6396.
 - **Live:** checksums on every write, the read-back, every 6 hours, row zero (4e02e04ddc), tables githost doesn't know
   (ddbeb925ed), packs reused between repeat backups (3fa2d059d3), wikis (365798ddc9), a failed start said and tried again.
 - **On main, needing a new engine and backup image together:** 90c1955a97. A cut-off download is asked for again, a run that
