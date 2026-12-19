@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Run agents on your own computer, and in the cloud when it's off or full
 
