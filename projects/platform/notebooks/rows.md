@@ -261,7 +261,7 @@ On githost main: the undeclared list at bf04e5771b, the round's writers unthrott
 
 ## Plans read, FTS5's own rows counted, Projects at their new cost (2026-12-19, morning)
 
-On the branch landing through land.ts as I write (plan check, FTS5 count, the list and ceilings).
+Landed on githost main at d34c7545a0 (plan check, FTS5 count, the list and ceilings).
 - **The meter reads each statement's plan** (`EXPLAIN QUERY PLAN`, the same bindings, the unpatched exec) the first
   time its class runs it. It costs 0 R / 0 W in workerd (Miniflare 5 probe). lib query-plan.ts names `sort` (temp
   b-tree for ORDER BY: billed about twice what it reads), `group` (GROUP BY or DISTINCT) and `scan` (`SCAN t`, bare,
@@ -315,6 +315,9 @@ still queued; with none queued it's 13, and 15 the first time an actor's name is
 3. The coalesced queue (floor-queue) takes one more row from the Account's write: 7 → 6.
 
 ## Not measured yet
+- `SCAN t USING INDEX` (a whole table in an index's order) as a fourth plan kind: agreed with platform-head, to add
+  once floor-queue's sweep of rows-plans.json (63 to sweep at d34c7545a0) is well along, so the list doesn't jump
+  while it's being worked.
 - How often the plugin reports usage (per turn: turns per hour isn't in the record), and how often a transcript is
   appended. Both are assumed above.
 - Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
