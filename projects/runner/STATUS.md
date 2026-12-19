@@ -154,7 +154,7 @@ Each worker writes its rows' outcomes in its notebook here.
     under the old name. Unsigned, `brew install` and the script both worked on GitHub's Mac with no question or warning, so
     the first release needn't wait for signing. No browser download until it's signed, since macOS blocks those. Still to
     show: `join` and an agent's session from an installed copy. notebooks/download.md.
-  - The rename is runner-download's, after owed-answers and cold-start: crates/runner gives up the name first, then
+  - The rename is runner-download's: crates/runner gave up the name (githost-job-runner, main 0775b1932d); next
     githostd takes it. Moving ~/.githostd may lose conversations, which Claude Code files by folder, so it's tried first.
   - Sessions are now given the path that goes on leading to the installed version, so the guard's and the credential
     helper's arguments have to work across versions.
@@ -170,7 +170,7 @@ Each worker writes its rows' outcomes in its notebook here.
   - Taking a computer off in the order that saves work first is runner-download's too. Its server half is on main at
     e5d0d78a65: a computer removes itself on its own credential, and the list of computers shows those removed in the
     last 30 days and by whom. The queue fix is on main at dfd46127c2: a removed computer's queue hands it nothing and
-    refuses its socket. Used in tests only; `leave`'s walk uses both on a served githost. `brew uninstall` only deletes
+    refuses its socket. `githostd leave` is on main at 5b4456b655 and used all of it against a served githost (18/18): work saved first, the computer refused afterwards, its folders kept. `brew uninstall` only deletes
     files, so a command of ours has to stop the agents and save their work before it.
   - If githost can't be reached, that command stops and names the unsaved work; a second, explicit one takes the rest off
     and leaves those folders where they are.
