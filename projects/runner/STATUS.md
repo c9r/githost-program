@@ -106,7 +106,7 @@ Each worker writes its rows' outcomes in its notebook here.
     That's for a session that starts one folder above its clones, as githostd's do.
   - On main at 99a0dcaf1f: a clone in the making is left out of an agent's saved memory, and one cut short is cleared at
     githostd's next start.
-  - live-ops is building the next agent image, from 99a0dcaf1f or later. Until it's live, agents
+  - live-ops is deploying the new agent image, built from aa4b6afd5f. Until it's live, agents
     in githost's containers run the older githostd, without the budget, usage limit and idle timeout changes.
   - People have to rebuild githostd and restart their sessions: whats-new publishes the notice (drafts/), live-ops deploys
     the site. Warning at the remove button is #245, design-chief's.
@@ -122,6 +122,12 @@ Each worker writes its rows' outcomes in its notebook here.
   - The list of someone's computers asks each one's queue, at most 10 a page. Then the 15-minute look goes.
 - **An idle computer isn't free yet:** it reports every few minutes, and the settings page reads that report to show it
   online. The page must read the socket before the report can go.
+- **Starting with githost from Claude Code** (githost/githost#267, product-head's; the draft is projects/product/start.md on
+  project/product). Ours: githostd as a download (#269, runner-download), then starting it when the person signs in to
+  the computer, an agent going on after its computer restarted or slept mid-turn, and taking a computer off in the order
+  that saves work first. None of the last three has an owner yet.
+- **An agent that runs outside the sandbox on a person's own computer,** by that person's choice: own-runner designs it,
+  access-set reads the design before it's built.
 - **Cold start:** runner/cold-start puts back the conversation first and the clones after, while the agent works. With a
   629 MB clone, from message to first act took 3.4 to 3.6 s, against 7.2 to 7.3 s before, on one GitHub machine with a
   fake harness; a kill mid-restore lost nothing. Reviewed. A retire cut off by
@@ -175,4 +181,4 @@ names until they land; what's on one isn't on main.
 
 ## Budget
 
-$549. own-runner $80, own-transcripts $70, cold-start $65, githostd-edge $55, model-choice $45, goal-hook $45.
+$549. own-runner $80,$1goal-hook $45, runner-download $30.
