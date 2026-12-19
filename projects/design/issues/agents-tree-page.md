@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: []
 labels: [ui, page]
 ---
