@@ -1,5 +1,5 @@
 ---
-state: doing
+state: done
 assignees: [githost/design-chief]
 parent: ../projects/design/issues/projects-views.md
 start: 2026-12-17
