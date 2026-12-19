@@ -76,7 +76,9 @@ const PERSONAL: Record<string, (t: string) => boolean> = {
   gitName: (t) => gitName !== "" && t.includes(gitName),
   homeFolder: (t) => t.includes(homedir()),
   claudeAi: (t) => t.includes("claude.ai/"),
-  commandOutput: (t) => t.includes("<local-command-stdout>"),
+  commandOutput: (t) => /<(local-command-stdout|local-command-stderr)>|<(bash-stdout|bash-stderr)>(?!<\/)/.test(t),
+  // The tags alone, whether or not anything is in them.
+  typedCommand: (t) => /<bash-(input|stdout|stderr)>/.test(t),
   // Claude Code adds these inside tools' answers too, which go whole.
   reminder: (t) => t.includes("<system-reminder>"),
   reminderWithPersonal: (t) =>
@@ -307,7 +309,7 @@ try {
   await claude("cleared", c, ["--session-id", c], { say: ["Reply with the one word robin.", "/clear", "Reply with the one word finch."] });
   // What the person's own commands print, which was said to them and not to the agent.
   const m = randomUUID();
-  await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "Reply with the one word finch."] });
+  await claude("commands", m, ["--session-id", m], { say: ["Reply with the one word robin.", "/status", "/usage", "/no-such-command", "!echo heron", "Reply with the one word finch."] });
   // Summarized once opened again. Held would mean Claude Code writes older lines again, with their old times.
   await claude("compacted", m, ["--resume", m], { say: ["/compact", "Reply with the one word wren."] });
   // A call to Claude that fails: what Claude Code writes of it.
