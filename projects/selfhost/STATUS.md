@@ -53,10 +53,11 @@ break, with more care where it touches stored data; full runs happen on main.
 - **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
   mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
   15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
-  the schedule, not a wait for a machine. proposal/outside-watch/3 has each run start the next, through a GitHub
-  environment, `watch-clock`, with a 5-minute wait timer. It lands once agent-programs has made that environment. Then
-  outside-watch times how long each link waits for one of the program's shared machines. If that wait is long, the
-  watch needs a repository under an account that doesn't share the limit. The drill hasn't run.
+  the schedule, not a wait for a machine. The fix has each run start the next, and the wait between checks has
+  to be in the workflow itself: the GitHub environment it was designed around (`watch-clock`) won't be made, because the
+  mirror's settings are left alone. That holds one of the program's shared machines all the time. outside-watch is
+  reworking it, and nothing else holds it up. Until it lands, agent-programs has a watch on its own computer.
+  The drill hasn't run.
 - **Deploys:** without a recent backup a deploy warns and goes on, and that's how it stays; the docs now say so. On main
   at f8d59af55b: stopping `pnpm selfhost --ref` stops the deploy it started (tried with signals, not with a Ctrl-C in a
   real terminal), and with a check repository set, a deploy pushes to it before and after and says what to do if that
