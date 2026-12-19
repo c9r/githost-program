@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 ---
 # Nothing lost in the move to the new backend
 
