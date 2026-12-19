@@ -175,3 +175,33 @@ reaches it after that. The computer's page should say so at the button. No owner
 
 It's an aspect of its own, `runner-left`, from 1: several unlanded branches had taken the next number on `runner-queue`.
 own-online's become `runner-told` and `runner-link` the same way (floor-schema's advice).
+
+## 2026-12-18: the walls are on main (githost 29aade1454)
+
+The proof (`crates/githostd/tests/walls.rs`, 80 steps with a real Claude Code 2.1.348 and githost's
+plugin) passes on Linux and on a Mac, with the crate's tests and Clippy, in one GitHub run (50433179316)
+on the merged code. `walls.yml` runs it again on every push to GitHub that touches githostd or the plugin.
+
+**What a Mac's sandbox does with a set in a path pattern** (macOS 26.7.3, tried one by one with
+`sandbox-exec` on GitHub's Mac; a 20-second job that says more than a whole proof does):
+- A set that ends in `-` (`[AC-Zac-z0-9._-]`) matches every letter, the one left out included. With `-`
+  first (`[-._0-9AC-Zac-z]`) it's right, for each of the letters a name can have, in both cases.
+- A set that lists its letters one by one isn't taken at all: `sandbox_apply: Invalid argument`, with one
+  rule. Claude Code explains that as "the lists of paths are probably too long", which it wasn't.
+- 200 rules with ranges are fine. Letters match in either case, whichever is written.
+
+My first explanation, that ranges take in letters that aren't in them, was a guess that fitted one
+failure, and it cost a round. The small job settled it.
+
+**Not tried:** swapping a link between the guard's check and the read.
+**Not shown either way:** whether Claude Code ran git in the folder with a git configuration an agent
+wrote there. Nothing leaked when the proof tried it.
+
+Next for this: githostd says its version, and a computer's page says when it needs updating.
+
+## Waiting to be replaced: the 15-minute idle look
+
+own-drop keeps a 15-minute alarm for starts nobody took. architect's plan replaces it: at most 3
+handovers in `tellPrepare` for a start that names no computer, the row and placement written before
+handing on, the session saying once that it moved and why; a start that names a computer is held 15
+minutes and then ends saying why; a computer that connects wakes what waits for it.
