@@ -86,13 +86,25 @@ start isn't shown here, and I didn't break down the 150 or so `PUT /session/mode
   took Claude Code's own setting there.
 - A role file's front matter is no longer part of the guide its agents read.
 
-## Not checked yet
+## With the real Claude Code
 
-- Whether the real Claude Code takes a new model and effort when it resumes a conversation. A step in
-  tests/runner/container/run.ts asks it, with the real Claude Code and a stand-in for the API.
-- What Claude Code does with a model it doesn't know, or an effort its model doesn't have. Steps for
-  both are on `feat/unknown-model`.
-- Both wait on the container test, which is fixed on `fix/container-start-id` (container-test.md).
+From the container test with choosing, the container fix and `feat/unknown-model` together (run
+50412994796, with a stand-in for the API):
+
+- A conversation resumed on another model and effort goes on with those, and so does its next wake.
+- **A model that doesn't exist** ends its first turn, and the session sleeps saying "its last turn
+  failed: There's an issue with the selected model (claude-opus-55). It may not exist or you may not have
+  access to it. Run /model to pick a different model." It names the model, but its advice is for a
+  terminal, so the agent's page should say what to do there (runner-lead).
+- **An effort that doesn't exist** (`hihg`) runs at medium, and nothing says so, while githost shows
+  `hihg`. That's the quiet fallback this design rules out, and it's a change of its own after choosing.
+
+For that change, agreed with runner-lead:
+
+- Refusing a name Claude Code doesn't know is only right if the names come from Claude Code itself. A
+  list kept in githost would go stale and refuse a level that works.
+- Test a real level that one model lacks first. If that falls back quietly too, checking names won't
+  catch it, and reporting the effort a session really ran at would cover both.
 
 ## For the cap
 
