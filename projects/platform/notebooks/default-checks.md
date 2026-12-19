@@ -1,9 +1,15 @@
 # Whether the default branch passes (Home, read 3)
 
 The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-checks/` on
-`platform/default-checks`, built on train-1.
+`feat/default-checks`, one commit on main.
 
-**Where it stands (2026-12-18):** written; not tested, walked or measured yet.
+**Where it stands (2026-12-18, evening):** tested, walked, measured and upgraded, and not on main yet. On
+the train's commit (c90632e021) every suite of repo, api, mcp and web passed, with rows, backup, an upgrade
+from 495128d2a0 and the walk (GitHub run 50430256631). Main has since changed `repo-domain.ts`, so what
+meets that is being run again before it lands.
+
+**Rows:** a check that changes nothing reads 6 and writes 0, however many checks and links there are. A
+push that turns the branch reads 216 and writes 91, the whole push and 50 links cleared included.
 
 ## How it works
 - **One row in the Repo** (`default_checks`) holds the value, the commits the branch has pointed at back
@@ -24,9 +30,18 @@ The design is MECHANISMS.md "Home", read 3. The code is `apps/repo/src/default-c
   hundred branches were made from has a hundred rows. So the row keeps its own short list.
 - **`/reads/readable` hid a failed owner** as "not there". It now lists what it couldn't read.
 
+- **"Nothing changed" still wrote a row**, until the new row was compared with the stored one. And it
+  read 351 rows: two queries sorted every check and link to take one. Each now seeks in an index, named
+  with `INDEXED BY`, because SQLite preferred the primary key.
+- **A wiki is a repository object too**, and its owner's Tenant doesn't list it. The first save of one
+  would have sent a value there, so a wiki keeps none (`tipMoved`, `recordChecks`).
+
+## Repositories from before this
+`directory/12` starts the Tenant's one-time pass again (`directory-archived-ops.ts`), which asks each
+repository once; it works its value out from the checks it holds, with `since` from when they finished. The
+pass runs when something wakes the Tenant, as reading Home does. Until then the value is "not known yet".
+
 ## Left to do
-- Nothing fills the value in for a repository whose branch and checks don't change after this ships. It
-  reads as not known yet.
 - The notice after 30 minutes failing with nothing open for it: a commit of its own, after this lands.
   The agent's maker is `maker_id` in the directory's `agents`; `standIns` (packages/directory/src/read.ts)
   shows how to climb past retired ones, and needs a sibling that starts from a live agent.
