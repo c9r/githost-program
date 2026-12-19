@@ -80,14 +80,18 @@ changes it.
 - **Saved keys' refusal of api.anthropic.com** points to the Codespaces secret, since the Claude key's page goes.
 - **Not yet:** rebasing onto `fix/start-form-secret`, squashing its commits into one, and moving the notice that an agent
   can't use its Claude login (auth's `session-ops.ts` CLAUDE_LOGIN_PAGE): it opens `/settings/runners#claude`, the section
-  this removes, so it goes to the person's Codespaces secrets.
-- **What an operator takes off, once its deploy has held:**
-  - The engine's secret CLAUDE_KEYS. Not before: code from before this needs it, so deleting it ends the way back, and
-    ClaudeKey's rows are dropped by then anyway. Also the engine's CLAUDE_TOKEN, where it's set.
-  - CLAUDE_TOKEN_ACCOUNT, CLAUDE_PUBLIC_KEYS and auth's CLAUDE_API, from the instance's own config if it names them. They're
-    plain settings that no Worker declares any more, so the deploy leaves them off by itself. The engine's CLAUDE_API stays.
-- **CLAUDE_TOKEN_ACCOUNT with no CLAUDE_TOKEN** only does harm: a start says yes on a token that isn't there. Blank it
-  without waiting for this.
+  this removes, so it goes to the person's Codespaces
+  secrets, or for an organization's agent, to the organization's.
+- **What an operator takes off:**
+  - The engine's secret CLAUDE_KEYS, only once both /2 and /4 are deployed and have held. It opens what's sealed in both old
+    stores: ClaudeKey's keys, and ClaudeLogin's logins (the engine's `agent-login.ts` on main). Deleting it can't be undone,
+    and keys-lead says when.
+  - CLAUDE_TOKEN_ACCOUNT: blank now, as `""` in the instance's config. With no CLAUDE_TOKEN it only does harm: a start says
+    yes on a token that isn't there. The line stays until /4's deploy has held, because `--keep-live` keeps the live value
+    of any setting a Worker still declares and the config doesn't name (`scripts/selfhost-system.ts`). /4 stops declaring it
+    in both Workers, so after that the line can go.
+  - CLAUDE_PUBLIC_KEYS and auth's CLAUDE_API: nothing to do unless the config names them. /4 stops declaring them, so its
+    deploy leaves them off. The engine's CLAUDE_API stays.
 
 ### Landing order
 
