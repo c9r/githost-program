@@ -537,7 +537,9 @@ own or another's run; a program's workflows.
   - **The person asked is the one whose machine it is:** whoever connected it. Where githost doesn't know that, it's the
     person the agent answers to, at the top of its chain. That holds for an organization's agent too, because what goes up
     came off that person's computer, and an organization's owners can't answer for it. The question then also says that the
-    organization's owners can't read it unless they're in the agent's chain.
+    organization's owners can't read it unless they're in the agent's chain. The person asked can read what came from their
+    own computer, even when they aren't in the agent's chain: it's on that computer already, and they're answering for
+    it. That's only sessions from that computer, and it ends if they leave the organization.
   - **If that person leaves the organization,** their answer ends with them: nothing more uploads from that machine. What
     was already uploaded stays, as the organization's record of its own agent's work, read by whoever is left in the
     agent's chain. With nobody left, nobody new reads it until an owner adopts the agent.
