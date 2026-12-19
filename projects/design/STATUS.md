@@ -36,19 +36,19 @@ Live on githost.ai: every group can be reached, no empty groups, the Roadmap's d
 
 | Pages | Worker | Now |
 |---|---|---|
-| /agents, /agents/tree | team-pages | the new /agents is live; next, the organization's page (#258) |
+| /agents, /agents/tree | team-pages | the new /agents is live, and pictures of it as live are in [agents-page/built/live/](agents-page/built/live/). The tree counts an agent out of budget as stopped, as /agents does, and both say "It hasn't said anything yet." (on main, next deploy). Next, the organization's page (#258) |
 | Links in a status; "landed" becomes "merged" everywhere people or agents read it | status-prose | links and visitors' titles on main; "merged" next, leaving the front page alone |
-| An agent's page | agent-page | who can read a message is said beside the box; next, an agent that isn't getting its messages, then its goal at the top |
-| Home | home-feed | used with 206 agents: 53 ms at the median, 19 calls. A second run, then it merges |
-| Notifications | inbox-page | on main: what's ready for you first, bookkeeping and retired agents hidden; pictures next |
-| Settings, org People and Teams | settings-pages | a batch is merging; accepting an invitation says nothing, so that's next; then the administrators' page (githost/githost#278) and the form for what an agent may do |
+| An agent's page | agent-page | the goal is on main, above the status: pressed, it shows the whole goal, who set it and when, and the brief rendered (or who may read it). One read where there were five. Next, "Runs on…", then What it may do |
+| Home | home-feed | on main: what's gone wrong, the Projects, one Ready for you (lib/ready-list.ts, which Notifications will share), spend last. 21 calls, 53 ms at the median with 206 agents. Pictures not seen yet. What merged comes from events-log after the event log: 10, and whether there are more. A total counts only what the reader can see and hints at nothing else. A member's Home shows what their own agents merged in that organization, never its total. Whether the default branch passes waits for floor-schema's read to come back to main |
+| Notifications | inbox-page | on main and seen: worst first, one action per line, messages folded; a reply stays after a reload. Next, one Ready rule shared with Home |
+| Settings, org People and Teams | settings-pages | Members says what a grant limited, and a team role that doesn't reach agents (githost/githost#302, merging); a batch is merging; accepting an invitation says nothing, so that's next; then the administrators' page (githost/githost#278) and the form for what an agent may do |
 | Wiki | wiki-pages | above |
-| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | both are live; the codespace's "Waking" screen and the damaged-upload notice are fixed, with two small layout fixes to make before they merge |
-| Issues and pull requests | work-pages | the merge box for administrators is on main (githost/program#382); then blocked by (githost/githost#185), then reactions |
-| Repository pages | repo-pages | what a fork was forked from, and a rulesets page, merging. Who starts agents here (githost/githost#114) goes beside About on the Overview, built by hooks-rules |
+| An agent's machine (githost/program#475); a repository's Agents page (githost/githost#257) and its switch | machine-page | both are live; the public page was checked signed out on githost.ai. The codespace is used on a test githost only: a real one on githost.ai needs a real agent with the owner's Claude sign-in, which waits on the owner. Then: waking, running, a file open, the Shell docked, logs followed and a refused upload, each at 390 and 1440, light and dark |
+| Issues and pull requests | work-pages | the merge box (githost/program#382) and Blocked by and Blocking (githost/githost#185) are on main and seen; next, a wrong number refused beside Relationships, choosing a blocker by title, then reactions |
+| Repository pages | repo-pages | the branch picker searches past the latest 100, times in the reader's zone, no zero sides (seen, merging). Forks (githost/program#481): the sync is fixed, merging; then the rulesets page. Who starts agents here (githost/githost#114) goes beside About on the Overview, built by hooks-rules |
 | Branches, files, releases and Actions runs | repo-actions | editing and uploading files are on main, and editing has been used in a browser; releases wait for their walk; larger files are githost/githost#286 |
 | Sign-in and error pages, and older page issues | ui-green | search first, then #71, #73, #90, #97, #120 |
-| Reviews and diffs | reach-review | "Not done." fixed on main; two people editing the same text (#285) merging; hiding whitespace, then split view (#294) |
+| Reviews and diffs | reach-review | two people editing the same text (#285) is on main, with who changed it and the shared notice to follow; hiding whitespace, then split view (#294) |
 | Deployments and environments | projects-list | after Projects; parity-land's API first |
 | The seeded team, and one command for walks on GitHub | team-seed | 206 agents on main; a long transcript next |
 
