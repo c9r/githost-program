@@ -124,12 +124,24 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
 - **Its cost was not bounded at first.** The files were joined whole and sorted before the limit, and the
   projects listed by walking every issue file. It now goes down the newest 1,000 numbers by their key and
   finds each file by its path; a test holds the rows read equal at 1,000 and 4,000 of each.
+- **SQLite chose the wrong index, and the plan showed it.** A `SELECT DISTINCT project` was answered from
+  the index on kind, which walks every issue file; `+f.kind` keeps it off that index. The first guess, the
+  join's order, was wrong: ask for the query plan before guessing.
+- **A test with one project hid a second growth.** Each file was matched against the list of all projects, so
+  1,000 files in 200 projects read 204,501 rows where one project read 5,501. The architect asked; nothing
+  measured it. Each file is now matched to its own project in memory.
 - The web's New issue hint uses it on both forms, and `GET /record/similar`, which knew files only, is gone.
   The index `record_files_changed` then has no reader.
 
 ## MCP: naming work by number
 
 - On main: promote by number (e5aca0dd0c), Mark seen without a stored view (96b3202303), `similar` (e203fee141).
+- **An argument that's renamed still has to work under its old name.** A session that is open keeps the tool
+  list it started with, so `promote` refusing `subject` broke agents mid-work. `older` in the tool's
+  definition takes the old name, and any whole number is taken as text, since some clients send "111".
+- **Promoting from a numbered issue makes a sub-issue**, in the same transaction. Where it can't be one
+  (8 levels, 100 children) the issue still opens and the answer says why. From an issue file it can't: a
+  sub-issue link joins two numbered issues, and a file isn't one.
 - `POST /record/promote` stays: the issue page's own button posts to it. Only the tool changed.
 - mcp's `view_binding` table has no use left; a later migration can drop it.
 
@@ -168,3 +180,37 @@ on main bfcdcf7f04 plus api-green-1: 15 failures in these areas (one more, witne
   Corrected on main (e77fdd791d). Parity row A-484 says why it's declined.
 - Decided, so not to be reopened: a new base dismisses every approval (an approval was given to what the pull
   changed on its old base), and whoever merges needn't be an approver.
+
+## Reads with no account behind them
+
+- The pull request API asks which repositories its caller may read, to say whether a fork is private. That
+  read refused anyone with no account, so a public repository's pulls were 401 signed out, and every
+  repository's were 401 to a CI job's own token. Both now rank as the public there.
+- A job's own private repository isn't listed for it in that read: the repository answers for itself, and a
+  reader's standing there would be a second way in.
+
+## A push in the timeline
+
+- `head_ref_pushed` is githost's own. GitHub lists a `committed` for each commit; here the write that moves
+  the head can't read commit messages, so a push is one line, with the head before and after.
+
+## Two API tests that failed on timing
+
+- A page of `/api/events` leaves out events GitHub has no name for **after** it's read, so a page back can be
+  empty while `older` goes on. A reader follows `older` until it's null.
+- githost's `overlaps` check joins a pull request a moment after it opens. A test that counts checks leaves
+  it out by name, or waits for it.
+
+## Teams
+
+- Renaming was there in the organization's object and not in REST. Members, grants and branch rules hold the
+  team's id, so they stay; a CODEOWNERS file names the slug, so it has to be edited, as on GitHub.
+- There's no team maintainer. Asking for one used to make a plain member; it's refused now and says who
+  manages teams. Whether to have the role is open.
+
+## Working here
+
+- Landing: several green branches picked onto main's tip and pushed at once beat landing each, since main
+  moves every few minutes. Parity rows conflict on line numbers only: take main's side and re-point.
+- Two `away.ts` started in the same second collide on a git lock and one never runs. Start them apart.
+- A restart of the platform drops runs still waiting in GitHub's line.

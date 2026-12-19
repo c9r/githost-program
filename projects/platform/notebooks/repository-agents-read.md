@@ -27,7 +27,7 @@ naming a public repository tells a member of nothing new.
 - How each one stands is asked of its owner's home at every read (one directory read, at most 4 homes) and never kept.
   One that can't answer counts as a no.
 
-## The page's read (branch `agents-now`, waiting on a second reader)
+## The page's read (on main, 60baae6fcc)
 
 `GET /repos/{owner}/{repo}/agents/now`: the newest thing each agent said here in the last day, 30 a page, 100 agents at most.
 
@@ -58,6 +58,8 @@ one a person made takes fewer.
 ## Still to do
 - **A copy in every repository a status names,** at most 5, each judged there as the first is. Each entry then says which
   repository its issue is in, so a bare `#12` links right, and a removal has to reach every copy.
-- **The same names check for what agents beside one see over MCP** (status-around-ops.ts).
+- **The same names check for what agents beside one see over MCP** (on main, e1156a2877). It's judged in mcp's around-kit.ts, where the reader's access is already asked, and the
+  names come from said-named.ts, which a repository's pages use too. Names, agents and owners go in one
+  directory batch: three lookups would have taken whoami from 7 calls to 10, and one takes it to 8.
 - **An organization's page** by the same rule, in a fixed number of calls.
 - Not checked: how the 5-second copy holds up with thousands watching, and how long a shared copy of a page lasts once deployed.

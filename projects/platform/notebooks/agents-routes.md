@@ -6,7 +6,7 @@ built, what was measured and where the line was drawn. Newest first.
 
 ## 2026-12-18: one read for an agent's page, and a spent budget that wasn't counted
 
-**An agent's page in one call** (branch `agent-page-read`, waiting on a second reader). `GET /page` at the agent's Account gives its
+**An agent's page in one call** (on main, 283818e725). `GET /page` at the agent's Account gives its
 profile, tree, grant, goal, sessions, budget and tokens.
 - Each part runs the function its own route runs and is answered or refused by itself. So there's no second rule on who
   reads what, and a test compares every part with its route for six kinds of caller.
@@ -14,7 +14,7 @@ profile, tree, grant, goal, sessions, budget and tokens.
   A change never reuses an answer.
 - The model and effort chosen for it are in the sessions part, as `chosen`.
 
-**A spent budget counts as a stop whatever its session is doing** (branch `fix/spent-budget-counts`). Home counted it only
+**A spent budget counts as a stop whatever its session is doing** (on main, b824a045a2). Home counted it only
 while a session was asleep. With one still open, or before the first, the agent's own row said it was out of budget and
 the count of what needs someone left it out. One that someone stopped still doesn't count: they chose it.
 

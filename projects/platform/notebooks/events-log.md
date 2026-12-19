@@ -232,3 +232,42 @@ so its hints had lost who reported a check and who owns the code. The blocker ca
 
 **A git clean-up replaced this clone's shared pack with private copies of 2.8 GB.** `gc.auto 0` and a `.keep` beside the
 shared pack prevent it. `cp -c` of the shared pack, then `git repack -a -d -k`, undoes it.
+
+## 2026-12-18, night: restores, the queue's rows, and collaborators' webhook
+
+**A restore and the log.** The log is now the outbox too, so a repository restored from a backup must not send again what it
+had sent, and must not lose what it hadn't.
+- What hasn't gone out is held before the restored rows are written (`ReplicationOps.holdUnsent`, in restore-ops.ts).
+- An export leaves out what each event was going to send, and a restored event has no payer of its own.
+- The log's numbers go on from the highest ever used, the old outbox's included. A destination accepts a gap in them and
+  refuses a number it has seen.
+
+**Rows read/written, measured on GitHub by the `rows` suite** with the event log and the cheaper queue together, against the
+queue alone:
+
+| | queue alone | with the event log |
+| --- | --- | --- |
+| a comment | 70 / 30 | 56 / 11 |
+| an issue | 57 / 27 | 50 / 14 |
+| a push's commit | 108 / 47 | 110 / 42 |
+| `record/compute` | 49 / 15 | 38 / 7 |
+| the Inbox's settle | 27 / 11 | 17 / 5 |
+| sending (`replication/deliver`, now `replication/fanout`) | 27 / 9 | 9 / 3 |
+
+**The upgrade walk** kills a running githost with deliveries still owed, starts the new code on the same storage, and looks
+for them. Four were owed, and none were left after. It ran on an earlier merge of both changes, so it runs again on the one
+that lands.
+
+**`member`, GitHub's webhook for collaborators** (`feat/member-webhook`).
+- The Tenant owns who collaborates, and a webhook goes out from its repository. So the Tenant queues a message in the
+  same transaction as the change, and it makes one call to the Repo, which records one event.
+- The Tenant repeats a call whose answer was lost, so the Repo looks for the same change in its newest 100 events. Past
+  that, a webhook could come twice, as GitHub's may.
+- It goes to no feed. Who collaborates is for people with a role in the repository, and a feed reaches more than them.
+- An invitation sends nothing until it's accepted.
+- `tests/api/repo-hooks.ts` sends `label`, `milestone`, `branch_protection_rule` and `member` to a receiver and checks each.
+  It was written tonight and hasn't run yet.
+
+**An API run's failures were lost to `tail -250`.** Print every FAIL line first, then the end of the log.
+
+**`git add -A` after a merge that stopped commits its conflict markers.** Look at `git diff --name-only --diff-filter=U` first.

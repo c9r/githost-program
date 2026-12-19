@@ -193,7 +193,7 @@ secret commit.
 Walks run well on GitHub's machines when this one is short of disk: put the script on a throwaway commit (`git commit-tree`
 on the commit to walk) and pass it to away.ts with `--ref`.
 
-## Step 2b: the roots log (2026-12-18, not landed yet)
+## Step 2b: the roots log (2026-12-18, not landed yet; held, see below)
 
 Branch proposal/pack-upkeep/2. 2a stopped writing every root for every job; each job still read them all. 2b reads only
 what changed.
@@ -329,6 +329,58 @@ rewrites that drop nothing unreachable was considered and dropped: a root on the
 
 **Not closed:** a repository whose branches move without any new pack runs no pack job, so its log still grows.
 
+**Walked again with the check in place** (2026-12-18, a running githost on real data from the live version): passed. The
+first push after the upgrade took 114 ms and later ones 80 to 91. A removed secret was split out 68 s after. Then a root was
+taken off the list by hand: the check caught it before the swap, logged the error and kept the old pack listed. The same
+rewrite ran again 602 s later and replaced it. The branch was cloned 280 times over that time without a failure, a full clone
+holds it, and fsck is clean. At the end: 2,507 roots, none left unfolded.
+
+### What the roots log needs before it lands (2026-12-19, agreed with platform-head and architect)
+
+**The fault, found by asking what the first hour could delete.** Clean-up sends the engine a stored list of
+roots and the changes since. The engine Worker live today doesn't know the changes and drops them without an
+error. If the two Workers run different versions (during a deploy, or after rolling back only the engine),
+clean-up walks an outdated list and can drop recent pushes. The check before the swap can't see it: it compares
+the list with the database, not with what the engine read. Both readings missed it, mine and architect's, and
+architect's approval is withdrawn until the new commit is read.
+
+**The other gap: a mistake the checks share with today's code.** The list, the check and today's code all decide
+what's in use with the same root queries. Nothing in them can catch a query that leaves something out. Only the
+old pack can help then, and today it's deleted 15 minutes after the swap.
+
+The list as agreed, and why each:
+
+1. **The Repo object decides what the engine worked from.** The job sends its roots in a form the engine Worker
+   live today refuses, so clean-up waits and tries again. The engine Worker reports the base list it read, a
+   hash of the changes it applied, and how many roots it sent; the swap compares all three with what it sent,
+   and replaces nothing without them. A count alone can match by accident (one added, one removed), so the hash
+   is the check and the count the second. The decision sits in the code that deletes, not in how old code behaves.
+2. **The first replacement in each repository that exists at the update waits a day** (not 10 minutes: nobody
+   reads a log line in time at night). It records the pack and what it would drop, readable from the admin API.
+   live-ops reads githost/githost's and githost/program's in that day.
+3. **Every pack listed at the update is compared with what today's code judged.** The update copies, for each
+   pack, the last scan's unreachable and duplicated bytes (that scan was made by today's code). A replacement of
+   one of those packs that would drop clearly more is held with an error until a person lets it go. Branches
+   deleted or force-pushed since that scan add to what may go, by an amount nobody can compute, so the record
+   says how many there were, for a person to judge.
+4. **Every pack listed at the update is kept a week after it's first replaced** (architect: by pack, not by
+   repository, since each pack's turn repeats the mistake; platform-head: a week, since a lost commit may not be
+   missed until after a weekend). Packs made later keep the usual 15 minutes. The total is bounded by what was
+   stored at the update, once.
+5. **A removal someone asked for isn't held.** It neither waits the day nor is held for a week, and when it's
+   asked during the week, the packs being kept go on time too, so what someone asked to have removed doesn't stay
+   in storage for days. Each case gets its own test.
+6. **A tested command puts an old pack back** while it's kept, and stops clean-up in that repository until a
+   person restarts it, or the next run would drop the same commits again. It refuses a pack that may hold
+   something removed on request; since a removal sends the kept packs on their way, a pack still kept had no
+   removal after it.
+7. **An independent check in the walk,** using neither the root queries nor the list: on a copy of githost's own
+   history, after replacements, every branch and tag `git ls-remote` shows and the head of every pull request,
+   open and closed, still clones and opens. Plus both mixes of versions (a new Repo with an old engine Worker,
+   and the reverse), each with a push landing between the stored list and the job.
+
+It goes on main only after the queue change is live and platform-head says so.
+
 ## Four branches from the old gateway (2026-12-18, judged by reading)
 
 | Branch | Verdict | Why |
@@ -369,6 +421,14 @@ the gain on Cloudflare is still to be seen):
 The text is the same, and every line main colors has the same colors on the branch. The branch colors more in the end: one
 answer highlights at most 512 KB, main keeps that answer for a day, and the branch keeps only the one that finished. The price
 is plain code on the first view, and a second view slower than main's.
+
+Landed as 7e3cb6147b (2026-12-18, githost/githost#284). Not deployed yet, so the gain on githost.ai isn't measured. The
+machine's tests ran before the last merge of main; main had changed none of its files but the changelog and one parity line.
+
+**Landing on a main that moves every few minutes:** three pushes were refused before one landed. Fetch, merge, check the
+overlap and push in one command. Run `node scripts/parity-repoint.ts` after every merge: a change to the engine moved a line
+the parity record names, which no test of mine covers and main's gate would have failed on. And zsh doesn't split `$files`
+into paths, so `git diff -- $files` shows no overlap whatever there is. Run such a check in bash or sh.
 
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should

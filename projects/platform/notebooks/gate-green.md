@@ -218,3 +218,23 @@ stopped before checking anything. `away.ts` now sends the list with it. Checked 
 **The web and API reds since 6303000807 were all tests behind the product:** the `overlaps` check joins every pull request
 a moment after it opens, so a test that counts checks leaves it out by name or waits for it. "ada-helper's activity"
 passed both times it ran again.
+
+## Why views-work's change couldn't land for two and a half hours (2026-12-18)
+
+Three causes, one on top of another:
+- Its earlier runs were of a `land.ts` that checked again every time main moved.
+- Its later ones checked again once, as meant, but a platform restart stopped each during that, and the next began
+  from nothing.
+- The second check "without the tests" still ran three of the Repo's test files and the wasm build, which waits for a
+  lock others hold: 645 to 797 s.
+
+Now the second look is at the types alone (`check.ts --types`: 113 s for that change's files at the same load), only
+where main changed a file the change did too, and once. What passed is remembered for a day, so a stopped run goes on
+from there. Tried against a throwaway server whose hook moved main under each push: three moves took one look and
+landed; a run killed during the look was finished by the next without the first check again.
+
+Assumption: changes that only import each other's files seldom break each other's types. The check of each push to
+main looks at every type, and finds those that do.
+
+`away.ts` keeps the place of an ask stopped while in line, for an hour, and nobody waits behind it meanwhile. Not yet
+seen across a real restart.
