@@ -521,8 +521,9 @@ own or another's run; a program's workflows.
   - **Nothing uploads until the person has seen it and chosen.** An agent often first connects headless, or
     started by another agent, with nobody watching, so a message printed in a terminal doesn't count. The first time
     any of a person's agents connects from a machine, "Transcripts from <machine>" is ready for them on githost, saying
-    plainly what goes up (the conversation, including what the agent read and what its commands printed), that known
-    kinds of keys and email addresses are masked first but a secret can still get through, who can read
+    plainly what goes up (what the session's page shows: what the agent was told, what it said and thought, and each tool
+    it used with the answer, so what it read and what its commands printed), that known kinds of keys, email addresses
+    and the home folder's name are masked first but a secret, or the person's name in a file, can still get through, who can read
     it (the person and the chain above the agent, never anyone else, on any surface), how long it's kept (for good, like
     the commits it explains, until they delete it), and two choices: keep them on githost, or only on the machine.
     It also says what githost has already: that a session began there, and the computer's name. It never promises "only
