@@ -261,6 +261,11 @@ tight on W and loose on R.
    per wake. **An idle agent costs 0 W per hour,** whatever it's listening to.
 4. **Every read is indexed and paged.** No statement visits rows by history. A query for live state ("due", "ready",
    "unacknowledged", "open") reads a partial index over live rows only, so its cost tracks live state, not the table's age.
+   **An `ORDER BY` comes from an index or isn't done in SQL.** A sort no index gives runs in a temporary b-tree, and its
+   output is billed as rows read again, so it doubles what the statement costs (projects-api, measured on a Project's wake:
+   39 rows sorted in SQL, 29 sorted in TypeScript). Either an index gives the order, or the rows are sorted in memory.
+   `EXPLAIN QUERY PLAN` showing "USE TEMP B-TREE FOR ORDER BY" is the check, and so is a statement in the rows detail
+   reading about twice its table.
 5. **Everything that grows with time has a stated bound.** Each table says which of three bounds it has: a *retention*
    (rows older than N go), a *cap* (at most N live), or it's *the record itself* (what people keep for good: issues,
    comments, commits' provenance, statuses). Append-only history past its live window (the event log, ledgers, run logs,
