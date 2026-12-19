@@ -58,8 +58,7 @@ one a person made takes fewer.
 ## Still to do
 - **A copy in every repository a status names,** at most 5, each judged there as the first is. Each entry then says which
   repository its issue is in, so a bare `#12` links right, and a removal has to reach every copy.
-- **The same names check for what agents beside one see over MCP** (branch `feat/around-names-check`, being
-  tested and read). It's judged in mcp's around-kit.ts, where the reader's access is already asked, and the
+- **The same names check for what agents beside one see over MCP** (on main, e1156a2877). It's judged in mcp's around-kit.ts, where the reader's access is already asked, and the
   names come from said-named.ts, which a repository's pages use too. Names, agents and owners go in one
   directory batch: three lookups would have taken whoami from 7 calls to 10, and one takes it to 8.
 - **An organization's page** by the same rule, in a fixed number of calls.
