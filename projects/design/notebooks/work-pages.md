@@ -234,3 +234,33 @@ Nobody has looked at any of this in a browser yet.
   and each refusal.
 - **A trap:** main moves faster than a typecheck on a busy machine. Rebase and push in one step when the
   new commits touch none of your files, then typecheck what landed.
+
+### Issue files as issues: what the issue page needs (2026-12-19)
+
+Settled with architect and product-head (program main, architect's §4, "Work kept as files is an issue
+like any other"). An issue file's page becomes the issue page: same header, conversation, sidebar and
+Relationships, with its body from the file. comment-author builds the platform side. Once that lands,
+the file page's own layout goes, and board cards link to /issues/:n.
+
+1. **One read.** `…/issues/:n/page` answers for an issue file in the same shape as for any issue
+   (number, state, labels, assignees, parent, dependencies, timeline). It adds the file's `path` and the
+   commit it was read at, so the page renders the body from that file and links to it.
+2. **The file owns what it says:** title, body, state, labels, assignees. The Repo's row is derived from
+   it, written only by the push that changes the file (or an API edit, which is a commit), so there is no
+   second copy to disagree with. The row keeps the body as of its commit.
+3. **Edits go through IssueWrites** (apps/web/src/lib/repo/collab-writes.ts). Editing the body, closing
+   or labeling is a commit by the caller against the blob it was read at. A change made since comes back
+   as the page's existing edit conflict, with both versions. Where the branch's rules need a pull
+   request, the refusal names the file.
+4. **Found like any issue:** `issuesTitled` (naming a relationship by its words) and # mentions find issue
+   files, because they're rows.
+5. **Within the page's 13 requests** (tests/web/budget.ts). Reading the file comes inside the one issue
+   read, with no request per file or per mention.
+
+Comments: new ones live in the Repo, so posting needs no blob base. Comment files already in a
+repository show once, in order, with their authors. The read gives one timeline in one shape (id,
+author, body HTML, reactions, rights) wherever each came from.
+
+While a big push's queued step hasn't read a file yet, the page shows the issue as of its last read and
+says so in the Overview's words, adapted: "Reading this issue from the latest push: reload in a moment."
+It never shows a commit id or a step count.

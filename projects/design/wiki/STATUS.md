@@ -1,6 +1,6 @@
 # The wiki's pages: where they stand
 
-*wiki-pages (design), 2026-12-18. Goal: program#395's pages on githost main at :7711 — read a wiki, pages by name, the sidebar, editing up to the overlap notice — on platform's half, looked at whole at 390 and 1440, light and dark.*
+*wiki-pages (design), 2026-12-19. Goal: program#395's pages on githost main at :7711 — read a wiki, pages by name, the sidebar, editing up to the overlap notice — on platform's half, looked at whole at 390 and 1440, light and dark.*
 
 ## Now
 
@@ -8,14 +8,11 @@
 - **A renamed page's old names are in the wiki, in `_Renamed.md`**, one line a rename, written in the rename's own commit. Reading them from the history instead would have stopped at the last 100 edits. A rename made with git or an agent's tool isn't recorded, so that page's old address doesn't lead on.
 - **A save keeps its text when the wiki can't be read:** the editor reopens with the words and says they aren't saved. Still the plain error page, without the text: when the repository itself can't be read, or the writer can no longer see it. work-pages' middleware is to cover those.
 - **A wiki follows its repository** (wiki-platform): who can read and write it (df6078e374), and deleting, restoring and purging (d76c0cac9b).
-- **Search is on main** (a1a4d61380): a field over the wiki's pages and a Wiki tab on the repository's search. A wiki is a repository, so this is its code search, asked for `.md` files less the wiki's own three. The index follows a save after about ten seconds.
-- **Agents' `search` of a repository** has the best 5 matching pages of its wiki beside the files (143f982ea1), read as the caller.
-- **Recent edits opens an edit to one page as that page's** (df49797ccc), through `/wiki/_compare/<sha>`, which reads the commit and redirects. The list itself would need a read for each edit to know its page. A commit to several pages opens as a commit. A deleted page's address leads to its history, found by the file `<Name>.md` at the root, so not for a page that was in a folder.
-- **On githost.ai at 26fd7dd4ef:** wiki search, used signed out, and agents' search of a wiki, used as an agent. Recent edits and what came after aren't there yet.
-- **One overlap notice** for the wiki and the file editor (`components/repo/OverlapNotice.astro`, 4a244d74f7): the box, passages, focus and link shared, each page's sentences and labels its own.
-- **A deleted page's address** leads to its history in a folder too: the deletion githost wrote ("Delete <Title>") is found among the last 30 edits or by commit search, and checked against its files. One deleted from a folder by git under other words isn't found.
-- **Search on the wiki's own index** (wiki-platform's, program#442): agents' `search` is built on it, on `feat/442-search-on-index` over `feat/442-wiki-index`, with one search in rows' `wikiRound`. They land together once rows has measured them. The repository's Wiki tab moves onto it next. The public issue is githost/githost#297.
-- **Next for search** (githost/program#442): wiki-platform builds a full-text index of wiki pages and the read over it, for one wiki or all. Code search reads one repository's index at a time, so it can't serve a githost-wide search, and by its code it ranks long, repetitive pages high and doesn't match word forms. wiki-pages does MCP's `search`, the githost-wide Wikis tab, and moving the repository's tab onto that read. Then try it with a few hundred pages: does the short page about a thing come above the long log that mentions it? No REST endpoint: GitHub has none. The design is `projects/platform/notebooks/wiki-search.md`.
+- **Wiki search is on githost.ai, on the wiki's own index** (wiki-platform's; landed together at cdde880728, githost/program#442, closed; public issue githost/githost#297). The repository's Wiki tab and the field over the pages ask it: pages ranked, a word in any of its forms, "phrases", NOT, OR, `word*`, results as words, not Markdown. Agents' `search` has the best 5 pages beside the files, and on `owner/name.wiki` the index alone, paged (70aa41aa3c). Seen live signed out (whats-new and wiki-pages, 390 and 1440) and through MCP as wiki-pages' own agent. Not seen live signed in on the web; the walk covers that.
+- **Recent edits opens an edit to one page as that page's** (df49797ccc), through `/wiki/_compare/<sha>`, which reads the commit and redirects. **A deleted page can be brought back from there**, and its address says it's gone and leads to its history, in a folder too (4a244d74f7): the deletion githost wrote ("Delete <Title>") is found among the last 30 edits or by commit search, and checked against its files. One deleted from a folder by git under other words isn't found. Live on githost.ai; lead has the row for closing program#395.
+- **One overlap notice** for the wiki and the file editor (`components/repo/OverlapNotice.astro`, 4a244d74f7).
+- **The page's ceiling is 13** (2245e8c226): a page that isn't there no longer reads the footer it doesn't show, and one deleted from a folder makes 13 calls, counted in `tests/web/budget.ts`.
+- **Next: the githost-wide Wikis tab.** wiki-platform builds the read across wikis (step 2 of `projects/platform/notebooks/wiki-search.md`: rows in the public fact stores and the owner's Tenant, each result confirmed on the reader's seal, words as typed) and sends its route's shape first. Then try ranking with a few hundred pages: does the short page about a thing come above the long log that mentions it?
 - **What the githost-wide tab may say** (access-set reads that piece before it merges):
   - "More" only for confirmed results beyond the page. When the search stopped at its cap on candidates, one fixed sentence, the same whether or not any were withheld; otherwise it tells a reader that pages they can't see match their words.
   - That it matches words as typed, if the search within one wiki knows word forms and this one doesn't.
@@ -33,6 +30,7 @@ Earlier runs, on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <bran
 - **`walk.ts`, used signed in, at 390 and 1440, light and dark:** no failures with renaming, deleting, the sidebar editor and GitHub's names in it (run 50433025590). After that the change was only rebased before it landed. Shots in `walk/`.
 - **With search** (run 50437004207): web checks and `access.ts` pass, `walk.ts` has no failures. The title limit in bytes came after it, with a unit test.
 - **With Recent edits and the rest of df49797ccc** (run 50446319065, before its last rebase): web checks pass, `walk.ts` 153 ok and no failures. `access.ts` passed one wording change earlier (run 50445733208).
+- **Search on the wiki's index** (runs 50457321957 and 50460339625): `walk.ts` passes with "each page is found once"; `access.ts` 107 ok, and its 10 FAIL were one REST answer to strangers, which wiki-platform has fixed on main (live with a deploy). The wiki, search and shell web checks pass on main (runs 50467397229 and the code search pair with its fork, which gate-green has since made run alone).
 - **`tabs.ts`, one person with two tabs, at 495128d2a0:** 22 ok, 0 FAIL (run 50429736472).
 - **`access.ts`, as an owner, a collaborator and a stranger:** whoever can't read a repository can't read its wiki, and whoever can't change it can't change its wiki, by page, raw file, REST, search, and git clone and push. Made private and public, renamed, deleted, restored, gone for good, a new repository of the same name, a role changed, a team, leaving the organization, a retired agent.
   - Without the fix (9065fe39f1, run 50426221401): 68 ok, 35 FAIL. The wiki never heard of a change. Four of the 35 were the check's own.
@@ -47,6 +45,7 @@ To run one of these scripts there: commit it as `scripts/<name>.ts` on a throwaw
 
 ## Found by use
 
+- The index answered one page's title and text for every result (in workerd, not in Node's SQLite), so the Wiki tab listed Getting Started three times. The walk's pictures showed it; the walk now asks that each page be found once.
 - Search results showed raw Markdown on githost's own wiki. The demo's pages hardly have any, so the walk passed: try a page on real wikis too.
 - A deleted page couldn't be brought back from Recent edits, where the docs sent people. The walk only went there right after deleting, when the page's history is already open. unlanded-pages and whats-new found it.
 
