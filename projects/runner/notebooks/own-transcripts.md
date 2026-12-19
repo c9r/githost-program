@@ -165,6 +165,15 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 - **No goal carried into a machine session:** it was started by its person by hand; carrying an old run's goal
   into the system prompt would change what the agent does unasked.
 
+- **A session vouches for its own file, and only that much is ever sent** (2026-12-18, from hooks-lead's review). The
+  store held one record per transcript, which whoever sent it read once and wrote back whole: a session catching up
+  another's undid a data rule that came into force there meanwhile, and sent the text under it. Now there are two.
+  The session's own (its rules, and how many bytes the file had when it last read that none applies) is written by
+  that session alone; how far the file has gone is written by whoever sends. A sender reads the first fresh before each
+  piece and stops at those bytes. So what a session wrote after its last reading, dying mid-turn, isn't sent, and
+  opened again that conversation is held. Records now stay as long as the file does, since a conversation with none is
+  held. A session whose person opened another conversation in it doesn't vouch for the one it began on.
+
 ## Gaps, said as gaps
 
 - **Until transcript-guard's change to `requireReader` is on main, a site administrator can read any transcript.** The
@@ -174,10 +183,14 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
   its transcripts stay on the machine.
 - The names of a JSON line's keys are scrubbed only with the whole line: where masking the line would break its JSON,
   only its string values are.
-- A conversation forked from one a data rule held gets a new id and a copy of its history, and the plugin doesn't know
-  the two are related. Not checked whether the rules can differ between them in practice.
-- `packages/lib/src/leaked.ts` misses a githost token right after a terminal color code or an escaped newline. The
-  plugin's copy finds those; githost's own doesn't yet.
+- **A fork is held whole**, and so is a conversation begun before the plugin was there, or while githost couldn't be
+  reached at its start: its file begins with text no session here vouched for. From memory, not checked, Claude Code
+  marks a fork's lines with where they came from; if the real run shows it, a fork could take its origin's word.
+- **Which lines Claude Code writes after a session's end, and before anything is said, isn't checked.** The plugin
+  knows two harmless types (`mode`, `permission-mode`); any other line it didn't vouch for holds the conversation. So
+  it may hold more than it should when one is opened again, never less. `tools/transcript-real.ts` shows which types.
+- **githost isn't told when the plugin holds a transcript.** The plugin's log says it and why; the agent's page can't
+  yet, so there it reads as kept on its machine.
 - Not checked against the real thing: what Claude Code's own `redact` masks in a raw JSON line (the tests use a
   stand-in), and how long a session's start waits on the plugin.
 
@@ -196,6 +209,9 @@ Not shown by it: Claude Code's real `redact`, its real data rules, or how long i
 
 ## Log
 
+- 2026-12-18: the store race closed on `runner/own-transcripts-plugin`, its test failing when the record is read once
+  instead of fresh; 105 plugin tests, types and lint pass. `tools/transcript-real.ts` is the run a real Claude Code
+  has to do; tried only against a made-up `claude` so far.
 - 2026-12-18: `inbox-domain.test.ts` fails one test now and then on a heavily loaded machine. Main's own code does too
   (its week-old one); 12 runs on GitHub's machine, half on main, failed none.
 - 2026-12-18: the plugin rewritten after hooks-lead's review, its 100 tests passing; begin_session also answers whose

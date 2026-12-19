@@ -102,7 +102,8 @@ host.fs.read = async (p: string, o: { offset: number; length: number }) => {
   const n = readSync(openSync(p, "r"), b, 0, o.length, o.offset);
   return { base64: b.subarray(0, n).toString("base64") };
 };
-host.session.id = async () => crypto.randomUUID();
+const conversation = crypto.randomUUID();
+host.session.id = async () => conversation;
 host.session.info = async () => ({ transcriptPath: path, dataRules: [] });
 host.session.redact = async (t: string) => t.replace(/("password":\s*")[^"\\]+/g, "$1[REDACTED]").replace(/password=\S+/g, "password=[REDACTED]");
 
@@ -128,10 +129,13 @@ const turn = (type: "user" | "assistant", text: string): Json => ({
   timestamp: new Date().toISOString(),
   message: { role: type, content: type === "user" ? text : [{ type: "text", text }] },
 });
+// As the session starts, before anything is said.
+const start = await plugin.startHere(host);
+assert.equal(start?.size, 0);
 write(turn("user", `${MARK} token ${SECRET}`));
 write(turn("assistant", `${MARK} said back`));
 write({ turn: 2, login: { password: "hunter2" } });
-const here = await step("begin", async () => await plugin.beginHere(host));
+const here = await step("begin", async () => await plugin.beginHere(host, start));
 assert.ok(here !== undefined, "begun");
 const { shipper, nativeId } = here;
 for (const u of await rows.readRows(base))
@@ -229,7 +233,8 @@ await step("the session's end", async () => {
   await shipper.ended(nativeId);
   await shipper.ship(nativeId);
 });
-if ((await shipper.kept(nativeId)) !== undefined) wrong.push("the end: not closed and let go");
+const own = await shipper.kept(nativeId);
+if (own === undefined || !(await shipper.sent(nativeId, own)).done) wrong.push("the end: not closed");
 console.log("rows written, by use");
 console.log(JSON.stringify(measured, null, 1));
 await client.close();
