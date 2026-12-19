@@ -426,7 +426,7 @@ export default async function walk(w: any): Promise<void> {
     await press(wren, SAVE);
     await swap(mara, "gamma", "gamma, says mara");
     const at = await press(mara, SAVE);
-    const notice = await text(mara, ".wk-moved");
+    const notice = await text(mara, ".overlap, .wk-moved");
     check("same line: the second save stops, showing both", notice.includes("says wren") && notice.includes("says mara"), { at, notice: notice.slice(0, 500) });
     check("same line: the writer's own words are still in the editor", (await mara.inputValue("#wk-body")).includes("says mara"));
     await w.shot("wiki-overlap", true);
@@ -465,7 +465,7 @@ export default async function walk(w: any): Promise<void> {
     await go(mara, overlapped.href);
     check("undo, overlapped: the edit is wren's on the same line", (await text(mara, "article")).includes("says wren"));
     const stopped = await press(mara, "article button[value=undo]");
-    const notice = (await mara.locator(".wk-moved").count()) > 0 ? await text(mara, ".wk-moved") : "";
+    const notice = (await mara.locator(".overlap, .wk-moved").count()) > 0 ? await text(mara, ".overlap, .wk-moved") : "";
     check("undo, overlapped: stops and shows both", notice !== "", { stopped, notice: notice.slice(0, 500) });
     await w.shot("wiki-undo-overlap", true);
     await go(visitor, W);
