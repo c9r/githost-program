@@ -64,11 +64,11 @@ in").
 ## Next, in order (2026-12-18)
 
 1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
-2. **Activity page** (githost feat/repository-activity-page): the ref log at `/<owner>/<repo>/activity`,
-   the address GitHub uses and the REST route already has. Main's page (log.astro) already shows
-   branches and tags by default. What has to come across whole: restore a replaced tip, remove a kept
-   tip, the way in to Remove a commit, one ref's own history, "Show all refs", and paging by `before`.
-   Old `/log` addresses redirect, query included. The branch itself hasn't been read yet.
+2. **Activity page** (githost feat/repository-activity, not landed): the ref log at
+   `/<owner>/<repo>/activity`, the address GitHub uses and the REST route already has. Restoring a replaced
+   tip, removing one for good, Remove a commit, one ref's history, "Show all refs" and paging by `before`
+   are all on it. `/log` and the pages under it redirect, query kept, because pushes' messages and comments
+   link there. feat/repository-activity-page is work-pages' earlier version, left as it was.
 3. **Places to look at 390** from design-system's second pass (ee8cc56ce6), read against main
    77c435aeb0 by its code only; look before changing any:
    - Actions: do the status tabs wrap onto a second line? Is a filtered branch name cut in its field?
@@ -78,12 +78,20 @@ in").
    - Already on main: a settings sheet's foot note on its own line, no second ring on a confirm, and
      New repository's owner / name on one line (main's own version of it).
 
-4. **A folded file sends no lines** (795e0b4ee9): its head, its count and Load diff, filled in place.
-   Keep main's folding rules and wrapped-line indents; without script, Load diff is a plain link.
-5. **Lists show what's current first, and say when they stop.** Read in the code, not yet tried with
-   hundreds of rows: Commits, Actions and Branches page newest first. The branch picker takes the first
-   100 refs by name, so in a repository with many agents' branches the current ones can be missing from
-   it. Branches and Tags sort by date only within the first 5,000 by name.
+4. **A folded file sends no lines** (githost fix/folded-diffs-load, not landed): it says why it's folded and
+   offers Load diff, filled in place from the page that shows that file alone; without script it's a plain
+   link. Files folded only for room load one at a time as they near the screen. The first automatic load that
+   fails stops the rest and leaves the links, because each load is a page view and a stranger has 60 a
+   minute; only a load somebody asked for may move them to another page.
+5. **Lists show what's current first, and say when they stop** (githost fix/picker-recent-branches, not
+   landed). The pickers took the first 100 refs by name, and Branches and Tags the first 5,000, without
+   saying so. Now `GET /refs?order=recent` gives the default branch, then refs moved in the newest 1,000 ref
+   log rows, then the rest by name: a bounded read, where sorting every branch by its last push would cost
+   more with each branch. Typing in a picker whose list is short offers a search of every branch. A repository whose last 1,000
+   log rows don't reach a branch still lists it by name, so a quiet branch can be past the cut. Commits and
+   Actions page newest first (read in the code, not tried with hundreds of rows).
+
+These three are on one stack for their tests. None has been used in a browser.
 
 ## What's planned on these pages, and why (repo-pages, 2026-12-18)
 
