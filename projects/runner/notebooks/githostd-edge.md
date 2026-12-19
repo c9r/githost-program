@@ -81,11 +81,10 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
   never connected, and that came first. They now ask for a report that says `asleep`.
 - **Clippy differs by system.** `openpty` takes a `*mut` size on macOS and a `*const` on Linux, so `&mut` fails there
   and `&` here; `&raw mut` passes on Linux. runner/stuck-cause carries the fix.
-- **Remote Control** waits on codespaces' `remote-control-stays-up`, which sets `idle_timeout_minutes` to 0 under it.
-  Until that's on main, such a session still sleeps at the default. It lands after this branch and after codespaces'
-  walk of the two in a real container: idle past the timeout it stays up, the same agent without Remote Control sleeps
-  and its container stops, and a stop lets the container go. By reading, 0 can't keep a container whose session has
-  ended: its exit looks at what's running and never at the timeout. The Claude app reaching the agent needs a real login.
+- **Remote Control**: codespaces' `remote-control-stays-up` sets `idle_timeout_minutes` to 0 under it, and lands after
+  this branch. Their walk of the two passed in real containers (GitHub run 50423318088; idle timeout 10 s): without
+  Remote Control the container was gone in 25 s; under it, still up after 150 s; stopped, gone in 26 s; its process
+  killed, gone in 25 s. The Claude app reaching an idle agent needs a real login and is still to do.
 - `runner/own-1` conflicts with this branch in runner.rs, once; whichever lands second rebases.
 
 ## Decisions
@@ -149,6 +148,11 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
      that list left empty: it counted answers, and the second run's came too late to be counted. It now counts runs, in
      githostd's own record, and fails without the list.
    - tiny_http gives an upgrade request the whole connection as its body, so a fake that reads the body first hangs.
+   - A job that saves before it answers now has its answer owed *before* that save and given after it. Otherwise a
+     container killed once its answer was lost left a saved memory with the session ended and nothing owed, and the
+     next one said "not running on this runner" (cold-start found it). Its container test is on `runner/cold-start`.
+   - It also keeps a job from being run twice when its lease (2 min) lapses while it's at work, on main today for any
+     longer stop.
    The renewal's server half has to come with this or after it. Alone, it would make a lost answer worse: githost
    would mark the new session ended and the old one running, and the next report would stop the new one.
    Not covered: a container that renewed, ended, and can't boot again before githost gives up.
@@ -164,6 +168,12 @@ side: agent-life (platform), projects/platform/notebooks/agent-life.md. Newest f
    hop between the Worker and the machine drops `content-digest`, the door doesn't look for it, and `digestHolds` is
    true when there's none. The branch passes it on at every hop, both ways. To be used with an upload damaged on
    purpose, which should get the 422 and be sent again. Not built yet.
+
+5. `wakes_at` comes out of githostd: auth's `waitOf` now takes a reset already past as a minute from now (c075ab9452 on
+   main), one rule on one clock.
+6. After the renewal: a session whose process died by itself says so (`harness-failed`), where today it's a plain sleep.
+   Under Remote Control nothing would wake it, so githost is to wake it once (agent-life). To find out first: whether a
+   person ending the session from the app looks the same, since a wake would undo that.
 
 ## Carrying the branches over a history rewrite
 
