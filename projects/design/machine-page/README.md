@@ -14,23 +14,23 @@ Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
 - test:system: the reclaim tests (kept tips), which also failed in two other runs of the same hour (50198562102,
   50198451792). Not traced to a cause, and not run on main alone.
 
-**Two defects found by reading, fixed on githost `proposal/machine-page/4`, not on main yet:**
+**Two defects found by reading, fixed and merged at 37f443223b:**
 - *An agent on someone's own computer.* The agent page offered its codespace, and the codespace page told the agent's
   owner it wasn't theirs to open, because the runner's queue answers 404 for a computer. The queue now answers auth
   409 `own-computer`, the page says the files are on that computer, and the button is left out where the owner's
   runner list names the runner (the list holds computers only, so a container is never in it).
-- *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer has, and nothing on main
-  read its `?draft=`. WriteBox takes an optional `draft` (agent-page agreed), and the link is `?draft=…#write`.
+- *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer had. WriteBox takes an
+  optional `draft`, and the link is `?draft=…#write`.
 
-**The digest check, on the same branch, written and not yet run.** The page has always sent and checked a
+**The digest check, on githost `proposal/machine-page/4`, not merged.** The page has always sent and checked a
 `Content-Digest`, and main drops the header on the way, so nothing is checked there. The branch carries it through auth,
-repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. Each hop has a test
-meant to fail when the header is dropped; a run on GitHub deletes the header at each hop in turn to see that it does.
+repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. On GitHub (run
+50432324291) deleting the header at each of the four hops made a test fail naming the digest. Clippy failed on Linux, on
+lines this change didn't write, so githostd's own Rust tests haven't run.
 
-**Next:** the run above, and a signed-in walk (githost branch `look/machine-page`, for looking only); fix what they show;
-merge main again once runner/stuck-cause and runner/githostd-edge-1 are on it, with clippy and the Rust tests; runner-lead
-reads the githostd part; merge; tell codespaces, whose branch edits the same relays; send design-chief and parity-audit
-the SHA and shots. Then the repository's Agents tab.
+**Next:** the signed-in walk (waiting for one of GitHub's machines), then fix what it shows. For the digest: the clippy
+error in `machine_door.rs`, main again once runner/stuck-cause and runner/githostd-edge-1 are on it, the Rust tests,
+runner-lead's read, merge, tell codespaces. Then design-chief and parity-audit get the SHA and shots.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a
@@ -41,17 +41,7 @@ the SHA and shots. Then the repository's Agents tab.
 - **Visits on the stream:** the timeline reads acts of chosen `what`s (`what=machine`), which machines/2 added to
   repo; profile.ts reads them folded into visits, and Stream.astro shows one quiet line per visit, with its times.
 
-## A repository's Agents tab (started, nothing merged)
-
-`/<owner>/<repo>/agents`, on githost `feat/repo-agents-tab`. Written so far: which agents belong
-(`apps/web/src/lib/repo/agents-here.ts`, unit tested); no page yet, so nothing can be opened.
-- **Who belongs:** an agent whose newest words name an issue in the repository, or who acted in it in the last 7 days.
-  Having access isn't enough: most agents reach every repository their owner has. 7 days is a guess; look at it with a
-  real team.
-- **Newest to speak first,** 100 agents read at a time, with a cursor for the rest.
-- **Who reads it:** the owner's owners see every agent of theirs; anyone else sees those they made. An agent of another
-  owner at work here isn't listed, since its words are kept at its own owner's.
-- **The row** is team-pages' `components/agents/AgentStatus.astro`, which /agents uses too, not AgentTreeList.
+The repository's Agents page is its own piece: projects/design/watch.
 
 ## Decisions, and why
 
