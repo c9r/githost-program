@@ -6,48 +6,47 @@
 
 | Row | State | Next |
 |---|---|---|
-| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; being landed | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
+| #35 stuck CI fails with its cause | Walked on githost `runner/stuck-cause` (below): a stuck job ended failed, its cause and sentence on its page. Approved; waiting to land on 15 GiB of free disk | `runner/pulse-more`: the runner's long transfers beat the pulse too, and last-heard written every 5 minutes; then the walk once on main |
 | api-git "Jobs run on the runner" | The same walk runs a real runner, sandboxed by bubblewrap, on a GitHub machine: what this machine's sandbox refuses works there | The walk on `runner/pulse-more` adds a plain job that has to succeed, its log read back |
 | #6 cold start | githost `runner/cold-start`: two-phase restore; githostd lib 101/101. `tests/system/walk-cold-start.ts` running on away.ts, before and after the change | Time to first act before and after, and nothing missing after a kill mid-restore; then review and land |
 
 ## 2026-12-18, later: what each piece waits for
 
-- **`runner/stuck-cause`** isn't on main. It needs one `land.ts` run, held while this machine is overloaded. Merged with main, its
+- **`runner/stuck-cause`** isn't on main. It needs one `land.ts` run, held until this machine has 15 GiB free. Merged with main, its
   migration is ci **31** (main's 30 records why a run was canceled). CI tests after the merge: 101 of 102; the other timed out at
-  60 s under a load above 200 and passed alone. It also carries a clippy fix for `crates/engine/src/evict.rs` on macOS.
+  60 s under a load above 200 and passed alone. It also carries two clippy fixes main needs:
+  `crates/engine/src/evict.rs` on macOS, and githostd's `openpty` call on Linux. Each passes on the other system, so a check on
+  one of them misses the other's. The runner's tests haven't run on Linux since that merge: clippy failed first.
 - **`runner/pulse-more`**: runner tests pass (33 lib, 13 e2e, 4 ignored) and 78 CI tests. Its stuck-job walk hasn't finished here: the
   serve never came up under the load. It still has the migration as 30, so it moves onto main once `runner/stuck-cause` lands.
 - **Cold-start walks: no numbers yet.** Each failure so far was the walk or its stand-in, not the restore. Pushing 300 MB at once
   (a push is at most 100 MB); a goal with a repository has to name an issue or a file; the first baseline branch was on a
   snapshot whose auth read a column it didn't have; the Docker stand-in deleted its own scratch folder at startup, so no
-  container started (fix committed, not yet run).
+  container started; and the fake harness never ran, because in the agent's image `claude` is a link to `claude.exe`, and Node
+  refuses to load that extension. It's now a shell script that writes the fake out under another name, checked in the Node image.
+- **githostd kept the fake's error to `} / / Node.js v24.24.0`**, the last lines of Node's output. A real harness that dies at start
+  would say as little. Keeping the first line that names the error would have saved two walks; not changed yet.
+- The walk's agent had a grant and no role. A grant only bounds an agent, so it also needs to be a collaborator to clone
+  (codespaces found this). Fixed in the walk; not yet reached by a run.
 - The baseline is now the same tree as the "after" side with main's `crates/githostd`, so the two differ only in the restore.
 - A lesson: one clone can't hold a running check and a branch switch. Build the other side with a temporary index instead.
 
 ## 2026-12-18: next after `runner/stuck-cause`, in order
 
 1. **A job whose container ends says why at once** (from `proposal/runner-box/job-exit`, b5f7d620d7; branch `feat/job-exit-reason`).
-   It merges cleanly. Read against the causes, two things to change, neither run yet:
+   It merges cleanly. Read against the causes, three things to change:
    - Its report carries no `cause`. Without one, repo writes no words on the check run and the job page shows no banner, only an
      annotation. It should say `machine-lost`, as the 15-minute silence does: the same thing, known sooner and with the exit code.
    - Its report carries no steps, and repo then keeps them as they were, so a job that's over still has a step "in progress". The
      pump's own ends (lost, never reported) do the same. repo should close a running step whenever a job ends without saying.
    - Its 137 advice names `standard-4`; check that size is still offered.
+   Built on `feat/job-exit-reason`: the cause, the steps closed, and the 137 advice (standard-4 is the largest). Tests also show that
+   a finished job keeps its own end, a job told to stop ends cancelled when its machine goes first, and a lost job's end is written
+   once whichever of exit and silence comes first. Not yet seen on a real container: the local runner isn't one.
 2. **A job run without isolation says so on its check** (from `proposal/plat-actors/unisolated-shown-1`, e00f5cbfc0; branch
    `feat/unisolated-annotation`). Changes the count in `a_long_checkout_is_heard`; a stuck job's last report replaces annotations.
 
 Delete each old branch once its change is on main.
-
-## Carrying the branches over a rewrite of githost's history
-
-Each with `git rebase --onto origin/main <base> <branch>`, then `git log origin/main..<branch>` to see only its own commits.
-
-| Branch | What's its own | Base on the old main |
-|---|---|---|
-| `runner/stuck-cause` | the stuck job's end, cause, page and walk (has merges of main) | faed1e75d0 |
-| `runner/pulse-more` | on top of `runner/stuck-cause` as reviewed: the last three commits (the pulse and 5 minutes, and two to the walk) | 1c5f4a50e1 |
-| `runner/cold-start` | the two-phase restore, 2 commits, no merges | 7232af8f62 |
-| `runner/cold-start-walk`, `-walk-b` | only `tests/system/walk-cold-start.ts`; the rest is the agent-container stand-in and merges | take the file, not the branch |
 
 ## 2026-12-18: the stuck job, walked
 
