@@ -153,7 +153,7 @@ export default async function walk(w: any): Promise<void> {
     await go(mara, `${W}/Field-Guide/_edit`);
     await mara.fill("input[name=name]", "Home");
     await press(mara, SAVE);
-    check("rename: to a name that's taken is refused, the page kept", (await text(mara, "article")).includes("already a page called Home") && (await go(visitor, `${W}/Field-Guide`)).status === 200);
+    check("rename: to a name that's taken is refused, the page kept", (await text(mara)).includes("already a page called Home") && (await go(visitor, `${W}/Field-Guide`)).status === 200);
   });
 
   await part("sidebar and footer", async () => {
@@ -247,7 +247,8 @@ export default async function walk(w: any): Promise<void> {
       const offered: string[] = [];
       for (const path of [W, `${W}/Packing-List`, `${W}/Packing-List/_history`, `${W}/Packing-List/_compare/${deletion}`, `${W}/_pages`, `${W}/_history`]) {
         await go(p, path);
-        for (const a of await p.locator("a, button, summary").allInnerTexts()) if (/^(edit\b|add a custom|new page|delete|bring this|revert)/i.test(a.trim())) offered.push(`${path}: ${a.trim()}`);
+        // Not the edits' own titles, such as "Delete Packing List".
+        for (const a of await p.locator("a:not(.wk-msg), button, summary").allInnerTexts()) if (/^(edit\b|add a custom|new page|delete|bring this|revert)/i.test(a.trim())) offered.push(`${path}: ${a.trim()}`);
       }
       check(`${who}: is offered none of it`, offered.length === 0, offered);
       for (const own of ["_Sidebar", "_Footer"]) await go(p, `${W}/${own}/_edit`);
