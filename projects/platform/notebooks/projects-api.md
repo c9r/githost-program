@@ -227,3 +227,19 @@ text as written. A draft is drawn with the simpler formatting Body gives text wi
 (paragraphs, code, mentions), because the engine renders inside a repository and a draft has none.
 Only someone who can't edit the draft sees that; lists and tables stay raw there. Missing: a render
 that needs no repository.
+
+## 2026-12-18, night: if older code ever runs again on stored data
+
+outside-watch ran older code on data main had migrated, then main's code again. Everyday reads and
+writes worked, but the older code stored text again that the migrations had taken out: the sentence a
+mention was written in, in the events, the issue's timeline and the feed. Going forward again doesn't
+remove it, because a migration runs once.
+
+So after any rollback past 7568aca9c3, the same clean-up is needed again, as **new migrations with
+new numbers** that repeat what these did: events/3, issues/21, feed/7 and views/14. After one past
+130724550f, projects/0007 too. Assumed, not tested: that older code puts an issue's text back into a
+Project's items as well; outside-watch's report names only the mention's copies. Check both before
+writing the migrations.
+
+A test that posts a form by hand has to send every field the form sends. The check for converting a
+draft sent only the repository, and failed once the panel's form carried the title and text too.
