@@ -8,14 +8,16 @@
 
 ## The order
 
-1. **The wiki.** Reading, starting and editing are on main. It's going to githost.ai with the fix that makes a wiki ask its repository who may read it (0fa2519e1f). History and undo, comparing versions and the page list aren't built; wiki-pages has them next, undo first.
+1. **The wiki.** Reading, starting, editing, history and undo are live on githost.ai (495128d2a0), and the docs are on main. Renaming, deleting and editing the sidebar in the browser are built and being checked. Finding a wiki's pages from search comes after. Don't delete a repository on githost.ai that has a wiki until wiki-platform's change is live: by its reading of the code, later backups would count as failed.
 2. **Projects, whole, with the Roadmap.** See below.
-3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. A picture with made-up statuses from a team of about 200 comes before anything merges.
+3. **/agents, rebuilt around what each agent says it's doing,** in its own words, newest first, with when it said it. The design is drawn ([agents-page/](agents-page/)), and team-pages is building it. It merges when team-pages has used it with a team of about 200 and judges it good.
 4. Everything else. Finished work keeps merging to main, whatever it is.
 
 ### Projects
 
-On main: the three lists, New project, linking; table, board and Roadmap; the view menu; group, sort, slice, sums; editing fields in place. projects-api walked the Roadmap signed in and it works. **The other pages haven't been used in a browser yet,** so the walks come before new building.
+**The Roadmap, and everything else in Projects, works the way GitHub's does.** People arrive knowing GitHub's, so a difference is a fault unless there's a reason for it. An empty Roadmap means a Project has no dates, not that the view needs redesigning. "Blocked" shows on issues, in lists and on boards, where GitHub's docs show it, and not on the Roadmap. If the reader can't see what's blocking, it still says "Blocked", by something they can't see.
+
+On main: the three lists, New project, linking; table, board and Roadmap; the view menu; group, sort, slice, sums; editing fields in place. projects-api walked the Roadmap signed in and it works. So have the lists, New project and linking, on small, tidy data. Settings, workflows and copying are still to be used in a browser, so the walks come before new building.
 
 | Still to do | Worker |
 |---|---|
@@ -52,11 +54,13 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 - Each worker decides what its change could break, runs only that, and merges. Changes to stored data, or to who can read or do what, get the test that covers them.
 - **Builds, servers, browsers and tests run on GitHub's machines** (`away.ts --keep`), not here: this computer's disk filled twice. A walk starts the seeded githost there, signs in, does what the page is for and takes pictures, and its worker looks at them. tests/system/projects-walk.ts on branch projects-walk is an example. The logs are public, so only made-up data.
 - **The signed-out front page stays as it is live.** Its pictures use the app's own parts, so a change to those keeps the front page's pictures as they are, with an override in components/front/. Its "merged" wording goes out separately, once a picture has been approved.
+- **Whoever owns a change merges it when they judge it ready,** with `land.ts`, which takes about two minutes for a small one. live-ops deploys main whenever there's something worth having live. Nobody in design can sign in to githost.ai as a person, so pages are used signed in only on GitHub's machines (`look.ts`), never on real data.
+- **No form loses what someone typed.** One fix in the middleware covers a refused save and being signed out, for every form (work-pages). A page that already shows itself again with the text keeps doing that. When two people edit the same thing, the form carries the text it started from in `<field>_was`, and a conflict shows both versions (reach-review).
 - **Check that workers hear you.** Seven had no messaging from about 3:25 to 5:40 PM on December 18 and still read as "working". `lastActed` in `status` and the log's `inbox.delivered` events show it; stopping and resuming fixes it and keeps their memory.
 
 ### The front page, compared with the live one
 
-9065fe39f1 against the live page, in WebKit, light: no pixel differs at 390 or 1210. At 744 the Limit, Status and Overlap pictures are identical, and the whole page differs only by sub-pixel amounts nobody can see (measured on 91641b23e5). Dark, 1440 and Chrome weren't compared.
+After both deploys of December 18 (0fa2519e1f, then 495128d2a0), githost.ai's front page is identical, pixel for pixel, to the one before them at 390 and 1210. At 744 the three product pictures are identical, and the page differs only in tiny text edges. That's Safari's engine, in light mode; dark mode and Chrome weren't compared.
 
 ## What the pages are built around
 
@@ -70,6 +74,7 @@ The API halves are platform's: projects-api for Projects, agents-routes for the 
 
 ## Open
 
+- The work under way has issues in githost/program on githost.ai, #406 to #418. They move under product-head's top lines when those have numbers.
 - Pull requests in archived repositories still show in Ready for you until the review index carries `archived` (platform).
 - Goal state, "Said to it" and how far a change got (merged, deployed) wait for platform's routes.
 - A team inside a team waits for a way to set a parent team.
