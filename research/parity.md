@@ -64,7 +64,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
 | **Pull requests:** an administrator the branch's rule doesn't include is told "All requirements are met" when they aren't, and isn't offered Update branch | work-pages |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
-| **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them | design-chief, to place |
+| **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
 | **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
