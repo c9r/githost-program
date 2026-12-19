@@ -1052,9 +1052,11 @@ adds because people and agents would miss it.
   Tenant that doesn't answer holds its lines back, and they're tried again in 30 seconds. A public issue elsewhere that
   referenced the thread is checked the same way, and its words are left out when its repository can't be read now.
   Nothing is named unchecked.
-  - **Next: the notifications list leaves out what its reader can't read now,** as GitHub's does once access is lost:
-    the thread, its title and what was said, not only the repository's name. A thread whose owner's Tenant didn't
-    answer is shown as not checked yet, with nothing from it.
+  - **The notifications list leaves out what its reader can't read now** (githost main 1b94dca9fa, deployed), as GitHub's
+    does once access is lost: the thread, its title and what was said. Asked for by itself, such a thread is not found,
+    and it's marked done, so the unread count follows without asking anyone. A read marks at most 10 such threads,
+    so the count can lag for someone who lost many repositories at once. A thread whose owner's Tenant didn't answer
+    shows its type and times only, "not checked yet", and is asked about again on the next read.
   - **Fixed calls, however many owners:** a settle's offer asks at most 6 Tenants a round, 8 calls with the directory and
     its own check, so it stays within the Inbox alarm's budget. What a round doesn't reach waits for the next. Taking
     deliveries, the socket's channel and letting a session in ask at most 10.
