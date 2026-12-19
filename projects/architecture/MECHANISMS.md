@@ -770,8 +770,10 @@ read them whole, about 100 to 150 rows before any work. Measured with the Projec
 page 119 → 7, setting two fields 224 → 31, archiving then restoring 474 → 60, adding a field 195 → 36, adding a draft 207 → 30,
 saving a view 291 → 15, reading the views 145 → 5, an archived page 105 → 9. Writes didn't change. A Project's item counts
 (open and all) are columns on its row (githost 6bfb701f7b), changed by the add, archive, restore or delete that changes them, never counted on
-an add. Counting them read every item, so adding an item grew with the Project. Completed iterations aren't kept for the
-wake, since they grow with time; one a value names is read by its id. What setting fields still
+an add. Counting them read every item, so adding an item grew with the Project. Iterations grow with time, so the wake keeps a window
+of each iteration field (githost 58a988447f): the active ones, the next 50 upcoming and the last 3 completed, by an index
+on start date. An older one a response's items name is read by id in one statement. An edit replaces only the
+iterations its client was shown, so one it couldn't see is never dropped. The full history is a paged read, not built yet. What setting fields still
 reads is the item's own values and row, so it's priced above at what that costs, not at a move's 10.
 
 **Reading an issue brings its parents.** An agent's issue is often a sub-issue of a lead's, which is a sub-issue of the
