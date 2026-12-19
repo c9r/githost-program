@@ -263,7 +263,7 @@ supervisors calling goals met is how the program judges work.
 - **State:** `asleep-says-why`, `goal-listing` with `one-causes-table`, and `retired-schedules` are pushed and waiting for
   GitHub's machines. None has passed yet, and none has been looked at on a running githost.
 
-## An agent that runs but isn't getting its messages: telling someone (2026-12-18; designed, not built)
+## An agent that runs but isn't getting its messages: telling someone (2026-12-18; designed, the log landed)
 
 Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes after `one-causes-table` and
 `retired-schedules`. Read from the code on main; nothing here has been run.
@@ -291,7 +291,7 @@ Auth's wakeCheck marks such a session (`unheardAt`) and nobody is told. It comes
   `waiting` stay `state_change`. A person's stay `account`. Nobody knows of a reason these were left not waking.
 - A lost machine should cost each supervisor one wake, however many reports were on it. Lines that settle together make one
   wake; one that settles later can make another, a minute or more after. Test reports ending at once, and over some minutes.
-- No logs kept how long sessions go unheard. Branch `unheard-lengths` logs the length as the mark clears, and whether a listen
+- No logs kept how long sessions go unheard. githost f6d7b7df1c logs the length ("session/unheard: cleared") as the mark clears, and whether a listen
   or a change of state cleared it. live-ops will send the spread once it has been live a while.
 
 ## Faults in cancel and retire, found over MCP by unlanded-platform (2026-12-18; none fixed yet)
@@ -303,8 +303,8 @@ Scripts that show 1, 2 and the notice's count: agents-mcp.ts and sessions-mcp.ts
 3. A review asked for in the same second its reviewer retired stayed on the retired agent (seen once; path not read yet).
 4. The handover notice counts a review request that was dropped, not handed over.
 
-**Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run `git fetch -q --depth=3 origin "$GITHUB_SHA"`
-first. Start several away.ts runs a few seconds apart, or their fetches collide.
+**Runs on GitHub's machines have one commit.** `GATE_BASE=HEAD~1` fails there: run
+`git fetch -q --depth=3 origin "$(git rev-parse HEAD)"` first (`$GITHUB_SHA` isn't the commit checked out). Start several away.ts runs a few seconds apart, or their fetches collide.
 
 **Waking a canceled agent: the design (from reading; not built).** Its session has ended, so a wake is a new session that resumes
 the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` is the precedent for a start no person asks for.
@@ -332,3 +332,24 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
   (`session-canceled`), since its end can come up to an hour later. An agent whose suspension was lifted is woken the same way.
 
 **Order (platform-head):** this first, then the unheard notice, then the review left on a retired agent, then the other two.
+- **Who can undo a cancel, narrowed after access-set's review:** the agent's owner or someone in its chain, and nobody else. The
+  first version took any person's message, so a stranger could have started a canceled agent on a public issue. It's checked
+  in the Inbox and again in auth, with a test for each.
+
+## 2026-12-18, night: goals by tool, and a wake that never went out
+
+- **Opening a sleeping agent's page never woke it.** The form has a hidden field named `action`, and a field hides the form's own
+  property of that name, so `form.action` was the field and the script posted to the wrong address, silently. Use
+  `form.getAttribute("action")`. I searched the whole web app: no other script has the mistake. A browser walk found it; no test could.
+- **Goals by tool** (`feat/goal-tools`). auth's goal aspect already had set, claim and call, so the tools are thin:
+  `set_goal` now goes to the agent's own goal (no session needed), and `goal_done` and `answer_goal` are the claim and the call.
+  - `set_goal` keeps the shape `start_agent` takes (`goal` with `text`, and `message` as the brief): two shapes for one thing would be worse
+    than names that differ a little from REST's `sentence` and `body`.
+  - Clearing a goal with a `message` is refused rather than dropping the words: `send` says them.
+  - `goal_done` requires `evidence`, though an empty list is allowed, so an agent has to think about what shows it.
+  - Unchecked: whether agents say "done" at the right time. The run of forty will show it.
+- **Still to do for goals:** who may set one by which kind of connection (access-set reads it); readers off the session's copy; carry over
+  goals only a session has; then drop the copy, a release later.
+- **The cause for a machine that stopped in the middle of a turn is `machine-stopped`** (agreed name, githostd-edge adds the row): it
+  waits, since its session is kept. `machine-lost` then means only that the session is gone. Not `cut-off`, which the
+  agent page uses for signing an agent out.
