@@ -329,6 +329,12 @@ rewrites that drop nothing unreachable was considered and dropped: a root on the
 
 **Not closed:** a repository whose branches move without any new pack runs no pack job, so its log still grows.
 
+**Walked again with the check in place** (2026-12-18, a running githost on real data from the live version): passed. The
+first push after the upgrade took 114 ms and later ones 80 to 91. A removed secret was split out 68 s after. Then a root was
+taken off the list by hand: the check caught it before the swap, logged the error and kept the old pack listed. The same
+rewrite ran again 602 s later and replaced it. The branch was cloned 280 times over that time without a failure, a full clone
+holds it, and fsck is clean. At the end: 2,507 roots, none left unfolded.
+
 ## Four branches from the old gateway (2026-12-18, judged by reading)
 
 | Branch | Verdict | Why |
@@ -369,6 +375,14 @@ the gain on Cloudflare is still to be seen):
 The text is the same, and every line main colors has the same colors on the branch. The branch colors more in the end: one
 answer highlights at most 512 KB, main keeps that answer for a day, and the branch keeps only the one that finished. The price
 is plain code on the first view, and a second view slower than main's.
+
+Landed as 7e3cb6147b (2026-12-18, githost/githost#284). Not deployed yet, so the gain on githost.ai isn't measured. The
+machine's tests ran before the last merge of main; main had changed none of its files but the changelog and one parity line.
+
+**Landing on a main that moves every few minutes:** three pushes were refused before one landed. Fetch, merge, check the
+overlap and push in one command. Run `node scripts/parity-repoint.ts` after every merge: a change to the engine moved a line
+the parity record names, which no test of mine covers and main's gate would have failed on. And zsh doesn't split `$files`
+into paths, so `git diff -- $files` shows no overlap whatever there is. Run such a check in bash or sh.
 
 Agreed with lead, with two conditions. tail-stream: before it lands, cut a tail partway on a running githost, then clone
 again and fsck (git doesn't retry a clone itself; the engine builds a new tail for each clone, so a second try should
