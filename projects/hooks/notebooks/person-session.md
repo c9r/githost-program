@@ -4,7 +4,19 @@ hooks-goal, begun 2026-12-18. The issue says how it should work. This is the pla
 
 ## Where it stands
 
-Planned. After the goal check, held sessions asking less often, and githost/githost#155's real session.
+Building, in two landings (2026-12-19).
+- **Server half, written, its own check on GitHub** (githost `feat/287-person-hears`): for a reader who isn't an
+  agent, `namedDelivery` (packages/rest/src/notifications.ts) asks the directory, on the primary, which of the
+  delivery's senders answer to them now (`answeringToQuery`, beside `answersFor`), by the ids the Inbox stored. A line
+  is kept only when its actor and every author it quotes are among them; the rest is counted in `elsewhere {count,
+  id}`, its id to acknowledge when nothing came. One query more: take_delivery 2→3. Applies to REST's `?wait=` too, and
+  to a person's own token, by the same rule. A signed-in connection may call `take_delivery` and `ack_delivery` without
+  their being listed (`PLUGIN_ONLY`), so chat apps' lists don't change. access-set asked to review the query.
+- **Adopting first tells the directory** (`fix/adopt-directory-first`), its own check on GitHub.
+- **Plugin half, not started.** Open: the line in *every* session needs a read that doesn't lease, of what's waiting
+  from the person's own agents; take_delivery leases, so only one session would see it. Likely a third unlisted tool
+  over the Inbox's unread threads, filtered by the same query. Then: the words beside the next prompt (a take with
+  `turn`), acknowledged on `turn.complete`, the line via `$.ui.status`.
 
 ## First design
 
