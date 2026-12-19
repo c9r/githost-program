@@ -57,7 +57,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Wiki:** on main, and every piece used. Bringing a page back from Recent edits, refusing the title `.md`, and plain words in search results are fixed on main (`df49797ccc`) and not used by the audit yet. Still open: a name over 255 bytes breaks cloning, and an unchanged save makes a commit | wiki-platform |
 | **Projects:** making, renaming or deleting a field on the page (githost/githost#293). MCP makes fields and sets values by name at `348f41ea5b`; iterations, renaming and deleting are GraphQL's only | project-tools |
 | **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
-| **Projects:** auto-archive, and a chart over time. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
+| **Projects:** a chart over time. Auto-archive is on main (`e686acca1d`), not used by the audit yet. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** clicking an issue opens its own page, never the side panel; only drafts open there. Listing archived items over MCP or REST | projects-api |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
