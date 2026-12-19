@@ -142,14 +142,32 @@ included, and a retired one answers only that, dated the day it retired.
 - The parity record cites session-ops.ts by line, so a change that moves its lines runs `node scripts/parity-repoint.ts`
   before landing. apps/web/test/gaps.test.ts fails without it, and it needs no installed packages.
 
+## 2026-12-18: agents by when each last spoke (built, not on main yet)
+
+Three branches, each on top of the one before, in the order they land. None has passed its checks yet.
+
+1. **`agents-by-status`: `?sort=status` and `creator=`.** `said_at` on the row is the newest status's time, or when the
+   agent was made. A status moves `said_at` and no longer `changed_at`. `creator=` lists the live agents one agent made, and
+   `created` (`agents_count`) counts the live ones only, so it's that list's total.
+2. **`home-statuses`: `GET /user/home/statuses`,** the same over every owner a person answers for. Each owner's Tenant is
+   already in this order, so one `time.id` cursor goes to all of them and a page is the newest of their pages: at most 6
+   calls. An owner that can't be read is in `left_out`. The same branch fixes `creator`, which was null for an agent made by
+   another agent: the rows looked creators up among accounts, which hold no agents.
+3. **`retired-words`: retired agents that said something,** in the same order, with `retired_at`. Retiring deletes the
+   listing row but leaves the account and the statuses, so `agent_retired` keeps only the order (id, status, time) and a
+   page reads three rows for each agent shown. Keeping the listing row and marking it would have made every other order
+   and count skip it. Who reads the words is unchanged, because the chain that decides it is kept.
+   - Its migration fills in those retired before it in one statement: 1,000 agents took under 5 ms in plain SQLite, so
+     there's no paged fill to run or to wait for.
+   - `creator=` still lists only the live ones.
+   - `created_at` is null for a retired agent: that was on the row retiring deletes.
+
 ## Queued after landing 2
-- **A creator's own agents, newest first** (agent-page, team-pages): `creator=` on the listing, with the total and
-  without revoked agents, so "Agents it started" isn't the first 20 by name. It needs an index, so a migration. "Newest"
-  is to be agreed with both: `changed_at` should be what both pages order by.
-- **Who reads a status.** product's rule is that a status naming no issue is read by the agent's organization. An older
-  branch builds it, and isn't to land as it is: it opens statuses already stored, which were said for fewer readers, and
-  it opens a person's agents to each other. Rebuild it with each status keeping who it was said for, every existing one
-  narrow, for organizations' agents only. Assumed: a person's agents stay as they are now (asked product-head).
+- **Who reads a status** (product's rule). An organization's agents' statuses open to the organization. One naming an
+  issue or pull request is read by whoever reads that repository, a person's agents' too when the agent has a role there.
+  Among agents another agent made, each reads the others' statuses; among those a person made directly, only the name.
+  All of it for new statuses only: each keeps who it was said for, and every one already stored stays narrow, since it
+  was said for fewer readers. The answer says who will read it, before and after.
 - "Said to it": GET /agents/{owner}/{name}/notifications?per_page≤10 from the agent's Inbox, gated by the chain, 404
   outside it. Needs events-log's REASONS (events-1).
 - Goal calls on the row: agent-life's account/goal fact (projects/platform/notebooks/agent-life.md). Indexes
