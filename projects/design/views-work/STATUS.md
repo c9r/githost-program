@@ -21,13 +21,15 @@ On main, for the next deploy: the order of views, dragged or by Move left and Mo
 board card while its issue is open and blocked; iteration names on their own line in the roadmap's ruler; a table
 shown as a roadmap stays one after a date field is added. The whole walk (79 checks) passed against main.
 
+Also on main since (9ee9e49bab): Add item's `#` picker (a repository, then its issues by part of a title or a
+number; the issue search's new `prefix=1` narrowing, sent by the picker alone); Previous on pages of groups; roadmap
+titles cut with an ellipsis and never under an edge chip; Then by, a view's second sort; a parent's new title sent to
+its sub-issues' items at once.
+
 ## Written, not on main
 
-1. **The `#` picker in Add item:** `#` lists the repositories you read, part of a name narrows them, choosing one
-   lists its issues and pull requests, words narrow them by title and a number finds one. It reads through
-   `/-/read/pick`, at most two subrequests. It needed nothing new from projects-api.
-2. **Previous** on a view's pages of groups, and roadmap titles that no longer collide with a short bar's chip or run
-   to the chart's edge (design-chief's look at the walk's pictures).
+Nothing. **Waiting on projects-api:** `POST /items/batch` on the Project ({repoId, owner, repo, numbers ≤50, values}
+→ {added, already, unreadable}, two calls whatever the count), for GitHub's "Add item from repository" dialog.
 
 ## Decided, and why
 
@@ -42,11 +44,11 @@ shown as a roadmap stays one after a date field is added. The whole walk (79 che
 
 ## Next
 
-1. A second sort; changing the slice's field from its panel; "Add item from repository" (choose several at once).
-2. A parent's title goes stale in the Parent issue column and its group headings until the child next changes.
-3. Send parity-audit each P row with its SHA and pictures.
-4. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
-5. The file-backed board goes when the P rows are re-checked, what it did is in the database Project, the MCP tools
+1. "Add item from repository" (choose several at once), once the batch add is on main; changing the slice's field
+   from its panel.
+2. Send parity-audit each P row with its SHA and pictures.
+3. Link the roadmap's Date fields menu to project-tools' new-field page once it's on main.
+4. The file-backed board goes when the P rows are re-checked, what it did is in the database Project, the MCP tools
    work there, and boards already stored have carried over.
 
 ## Tools

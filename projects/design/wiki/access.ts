@@ -146,7 +146,8 @@ await step("public made private", async () => {
   // Found while it's public, so finding nothing once it's private means something.
   const ways = ["wiki search", "named from another repository"]; let found: string[] = [];
   for (let i = 0; i < 12 && ways.some((k) => !found.includes(k)); i++) { await sleep(5000); found = showing(await probe(stranger, repo, word)); }
-  must(ways.every((k) => found.includes(k)), `public: search finds it, by ${found.filter((k) => /search|named/.test(k)).join(", ") || "nothing"}`);
+  const last = await probe(stranger, repo, word);
+  must(ways.every((k) => found.includes(k)), `public: search finds it, by ${found.filter((k) => /search|named/.test(k)).join(", ") || "nothing"}${ways.filter((k) => !found.includes(k)).map((k) => ` (not by ${k}: ${last[k]!.status})`).join("")}`);
   const told = showing(await probe(sam, repo, word)); must(told.includes("MCP search") && told.includes("MCP search of the wiki by name"), `public: an agent's search of the repository finds its wiki's page (${told.filter((k) => /MCP/.test(k)).join(", ") || "nothing"})`);
   await write(stranger, repo, false, "public"); await write(sam, repo, false, "public"); await write(rhea, repo, true, "public");
   const made = await change(repo, { private: true }, "made private");
