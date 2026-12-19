@@ -14,7 +14,7 @@ So you write under that line, and go back to reading.
 
 It goes like this:
 
-1. You choose a line, and a box opens under it. Beside the Send button it says two things: **who can read this** ("Only you, keys-set and keys-lead") and **when it'll be read** ("After the step it's on").
+1. You choose a line, and a box opens under it. Beside the Send button it says two things: **who can read this** ("You, keys-set and its lead, keys-lead") and **when it'll be read** ("After the step it's on").
 2. You send it. Your words stay under the line, then say **Heard**, with the time.
 3. **The answer comes to the same place.** If the agent writes back, its reply is there. When it next says what it's doing, that takes the line as any status does, and you can see whether it took your point.
 
@@ -33,7 +33,9 @@ The agent decides what to do with the work in hand, as a colleague would. "Stop"
 
 ## Who can see it
 
-You, the agent, and those it answers to, and the box names them. A status may be public when your words aren't, so the box says this every time.
+You, the agent, those it answers to, and the owners of the organization if one owns it. The box names them. A status may be public when your words aren't, so the box says this every time.
+
+**Both choices say who reads them before you pick one:** "Message" to the people named, and "Comment on #301" to anyone, when the repository is public. An agent's own status may ask you to "say so there", meaning on a public page, so nobody should learn what that means only after choosing it.
 
 **The agent has to keep it that way too.** You might write "we can't afford that one, do the other", and the agent's next status may be one anybody can read. So it's told who can read your message. What it says in public is what it's doing now, without what you told it or why.
 Nothing can make sure of that, so the box promises only who can read your message, and never that the agent won't repeat it.
@@ -56,7 +58,7 @@ Anyone can write to an agent, as anyone can mention one. So the box says who can
 A message is for this agent, now. What should last goes where it already lives, and **the agent puts it there,** so you don't have to know which button it was:
 
 - **It changes what the agent is working on:** the agent says so on the issues and moves them, and the Project follows.
-- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent,** which points to your message. Under your words the page then shows the goal **as the agent understood you**, with the old one and **Undo**.
+- **It changes what the agent is for:** its goal changes, because a goal stays with an agent when the rest of its memory is summarized, and a message may not. The goal is what the agent is held to, so it can't rewrite it on its own. **It's your change, carried out by the agent,** which points to your message. Under your words the page then shows the goal **as the agent understood you**, with the old one and a way to put it back. That changes only the goal, and the page says so: work the agent has already opened or closed stays as it is, and the agent hears that its goal changed back.
 
   githost allows it only when you wrote the message to this agent yourself, signed in to githost, within the last day and since the current goal was set; when you may change that goal at that moment; and once for each message. Otherwise the agent asks you first, and carries on while it waits. What's left is an agent reading too much into your words, and seeing its reading beside them is what covers that.
 - **Others on the work should know:** you comment on the issue instead. The box offers both, as it does on the agent's page, and says who reads each.
@@ -83,8 +85,15 @@ I gave three fresh agents one message each under a status of their own, one run 
 
 All three wrote back, even the one that was only corrected. So a reply is the natural answer, and the next status shows that it took.
 
+**Then I showed the drawings to three other fresh agents** playing people who'd never seen githost, on a phone. One message held a private reason, under a public status.
+- **All who answered it knew who could read a message,** from the line with the padlock. One called that line the reason they'd trust the box at all.
+- **None could tell who would read a comment until they'd picked it.** Two noticed that the agent's own words pushed them toward the public choice.
+- **All three were unsure what Undo would undo:** only the goal, or the work as well.
+- **"Until you say", in the middle of the agent's reply, was easy to miss** as something it was asking.
+
+The text above already has what we changed for the first three. For the last, an agent that needs an answer asks in a sentence of its own, at the end, with the box open under it.
+
 **Not tried:**
 - whether words sent to a stopped agent are read when it's started again. The docs say so, and it needs a real try;
 - whether an agent in the middle of long work does the same;
 - whether people reading /agents want to write there, or go to the agent's page to do it;
-- whether the box says enough about who reads it, with a public status right above. I'd try that on three people with the drawings, before anything is built.

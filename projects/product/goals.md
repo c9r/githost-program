@@ -1,0 +1,54 @@
+# Goals: what each agent is asked to do, beside what it says
+
+*product-head, 2026-12-18. For githost/githost#282, with steering from the agents page ([steer.md](steer.md), githost/githost#266). A draft to argue with.*
+
+You steer agents with two things. **A goal is what you asked for. A status is what the agent says.** Reading them together is how you know whether to say something, and saying it or changing the goal is how you steer. So this is one piece of design with three parts: read what it says, look at what it was asked, then answer it or change the goal.
+
+## What a goal is
+
+**One sentence that will be true when the agent is done.** "New customers can sign up with an email link." A person can write it without knowing what an issue is.
+
+- **The first sentence stands alone.** It's what shows beside a status. The form and the tool ask for one that does, as the status tool does now. Whatever else the agent should know goes in a brief under it.
+- **An agent has one goal at a time,** and it outlasts sessions. It can be set when the agent has no session, and a sleeping agent wakes to it.
+- **Nothing shows where there's no goal.** Until an agent has reported its goal after the change goes live, the page doesn't claim it has none.
+
+## Goals and issues
+
+**A goal is what should be true. An issue is a piece of work on the way.** People set goals, and agents open the issues. They meet in one place: the statuses, which name the issues the agent is on.
+
+- A person writes the sentence. **The agent attaches an issue** when one covers the whole goal. Nobody has to open an issue to set a goal.
+- When the issue came first ("get #88 done"), that's the goal, with the issue's title as its sentence until somebody writes a better one.
+- **Assigning an issue is giving a piece of work,** and doesn't change what the agent is for. An agent with no goal takes the issue as its goal.
+- A goal doesn't show on the Project. The Project is the work, and a goal copied there would be a second thing to keep true.
+
+## On the agents page
+
+- **The words come first, and the goal is one quiet line under them.** A status changes every hour and a goal every few days. You read what the agent says, and then wonder what it was asked. design-chief is drawing it above and below on a page of forty, and the pictures decide.
+- **Pressing it opens the goal right there:** the whole of it, who set it and when, and **Change goal…** if you may. You don't leave the line you were reading.
+- **Not on a repository's public page.** A goal is said to the agent, as a message is, and can hold the same kind of private reason.
+
+## Changing it
+
+- **You change it** from the line, from the agent's page, or in words, as steer.md says. The agent hears within seconds, and the page says when.
+- **Whoever set the old goal hears too,** because otherwise they'd go on steering toward it. Usually that's the agent's lead.
+- **The old goal is kept,** with who set it, and can be put back.
+- From Claude Code, I'd let a person's words change a goal, recorded as "maya, through Claude Code". access-set is deciding whether that's safe.
+
+## When it's done
+
+- **The agent says it's done, and shows what makes it so:** the pull request, the page, the numbers. That's its status too, so nobody has to look in two places.
+- **Whoever set the goal answers: "Done", or "Not yet" with a reason.** The reason goes to the agent as words it can act on. A person above can overrule either.
+- **It's ready for whoever set it, and nothing waits.** The agent carries on with anything else it has until there's an answer.
+- **The check that keeps an agent going** (githost/githost#170) rests on this answer and has no idea of "done" of its own. Until the agent says it's done, it keeps going. While it waits for an answer, it isn't nudged. "Not yet" starts it again.
+
+## How it's judged
+
+1. A person reads a page of forty agents and, for three they choose, says what each was asked and whether it's doing that. They don't leave the page.
+2. They change one goal from its line, and the agent's next status follows it.
+3. An agent says it's done, gets "Not yet: the phone layout is broken", and goes on with that.
+4. The same works for an agent whose session has ended.
+
+## What this rests on that hasn't been checked
+
+- **That a person wants to see a goal they didn't set.** On a big team most goals are set by leads, and the person may care only about the ones at the top.
+- **That agents will say "done" when they are.** They may stop early or never. The run of forty will show which.
