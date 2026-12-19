@@ -114,6 +114,17 @@ traced, so it's not put down to this change.
 | idle-truth | Done. A turn's end is read as one, and the idle timeout counts from it; reports go on change, with a keepalive of 240 s | this walk |
 | rc-awake | **Part.** githostd obeys the timeout a job carries. The rule that sets none under Remote Control is codespaces' `remote-control-stays-up`, not on main yet | codespaces' joint walk, with a fake: up after 150 s under Remote Control, gone after 25 s without |
 
+**Walked again with the save fix and owed-answers** (run 50438007159): all 6 checks, and all 14 of
+tests/runner/githostd.ts. An idle computer wrote nothing in 30 s, where the run above counted 1: the asking for work over
+HTTP is gone. Its report every 4 minutes can still write, and falls outside that window.
+
+| Use | Read | Written |
+|---|---|---|
+| start, one long turn, its transcript | 2,256 | 358 |
+| a wake, its turn held at the budget, asleep | 847 | 160 |
+| a wake, its turn ended on a limit, asleep | 1,083 | 148 |
+| a renewal answered | 1,662 | 210 |
+
 The whole transcript isn't only written at turn ends: while someone may be watching, it still goes up every 30 s.
 
 ## Decisions
@@ -169,8 +180,7 @@ The whole transcript isn't only written at turn ends: while someone may be watch
 
 ## Next landings
 
-1. **An answer is owed until githost has it** (`runner/owed-answers`, on top of `runner/own-socket` and
-   `runner/githostd-edge-1`). githostd sent the answer to a job once. Lost, the job went unanswered, and after 20 min
+1. **An answer is owed until githost has it.** On main at 6d56363657, with own-socket. githostd sent the answer to a job once. Lost, the job went unanswered, and after 20 min
    githost counts it as never done. It's now kept in state.json and given again before any more work is asked for;
    githost refusing it settles it. It replaces own-socket's `ack_until`, which a restart of githostd forgot.
    - Over HTTP, an answer githost never heard holds up the next take, since the take is when githost gives up on an old job.
@@ -209,7 +219,7 @@ The whole transcript isn't only written at turn ends: while someone may be watch
 
 Each branch's own commits start after its base on main: `runner/githostd-edge-1` and `runner/owed-answers` after
 ac02cbff4b ("Merge platform/gate-green-10: unit's reach follows the package dependencies"), `runner/renewal-unanswered`
-after 4893d3dc58. `runner/owed-answers` holds the edge branch's two commits and one of its own. None has a merge in it.
+after 4893d3dc58. The first two have since landed.
 
 ## Open
 
