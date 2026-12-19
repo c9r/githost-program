@@ -1,74 +1,112 @@
-// Home used signed in, on the seeded team (scripts/demo-team.ts): serves and seeds it, makes the Project
-// "Harbor launch" (harbor-launch.ts, beside this), then opens Home as mara at 390 and 1440, light and dark,
-// follows its links, and takes pictures. For a GitHub machine: commit this and harbor-launch.ts as scripts/ on
-// a throwaway commit, then `node $CARGO_HOME/../away.ts --keep -- 'node scripts/home-walk.ts'`. The workflow
-// keeps .web-logs/ only from a job that failed, so it always ends red: read its "walk:" line, and fetch the
-// pictures with `gh run download <run> -n web-logs-0`.
-import { spawn, spawnSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { createInterface } from "node:readline";
-import { chromium, type Page } from "playwright-core";
-import { signInAgain } from "../tests/signin/claim.ts";
-import { capture } from "../tests/ui/capture.ts";
+// Home used signed in on the seeded team: a walk for scripts/look.ts. It makes the Project "Harbor launch"
+// (harbor-launch.ts, beside this; the seed has none), waits for the day's spend to be summed, times Home against
+// /agents, takes the pictures at 1440 and 390 in light and dark, and follows every link on the page.
+//
+// Commit this and harbor-launch.ts as scripts/ on a throwaway commit of your branch, then
+//   node $CARGO_HOME/../look.ts --mine --walk scripts/home-walk.ts
+import { spawnSync } from "node:child_process";
+import type { Walk } from "./look.ts";
 
-const PORT = "8797";
-const BASE = `http://127.0.0.1:${PORT}`;
-const OUT = ".web-logs/home";
-mkdirSync(OUT, { recursive: true });
-const notes: string[] = [];
-let bad = 0;
-const note = (s: string): void => { notes.push(s); console.log(s); };
-const must = (ok: boolean, s: string): void => { if (!ok) bad++; note(`${ok ? "ok  " : "FAIL"} ${s}`); };
+export default async function walk({
+  page,
+  context,
+  base,
+  shot,
+  check,
+}: Walk): Promise<void> {
+  const session =
+    (await context.cookies()).find((c) => c.name === "githost_session")
+      ?.value ?? "";
+  const made = spawnSync(process.execPath, ["scripts/harbor-launch.ts", base], {
+    env: { ...process.env, SESSION: session },
+    encoding: "utf8",
+  });
+  check(
+    "Harbor launch is made",
+    made.status === 0,
+    (made.stdout + made.stderr).trim().slice(0, 600),
+  );
 
-const demo = spawn(process.execPath, ["scripts/demo-team.ts", "/tmp/team"], { env: { ...process.env, PORT }, stdio: ["ignore", "pipe", "inherit"] });
-await new Promise<void>((ready, fail) => {
-  demo.on("exit", (c) => { fail(new Error(`demo-team exited ${String(c)}`)); });
-  createInterface({ input: demo.stdout }).on("line", (l) => { console.log(l); if (l.includes("is seeded")) ready(); });
-});
-try {
-  const session = await signInAgain(BASE, "mara");
-  const made = spawnSync(process.execPath, ["scripts/harbor-launch.ts", BASE], { env: { ...process.env, SESSION: session }, encoding: "utf8" });
-  must(made.status === 0, `Harbor launch: ${(made.stdout + made.stderr).trim().slice(0, 600)}`);
-  const browser = await chromium.launch({ channel: "chrome" });
-  const look = async (page: Page, name: string, full = true): Promise<void> => {
-    const over = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
-    must(over <= 0, `${name}: ${over > 0 ? `${String(over)}px too wide` : "fits its width"}`);
-    writeFileSync(`${OUT}/${name}.png`, await capture(page, { full }));
-  };
-  for (const [width, height] of [[390, 844], [1440, 900]] as const)
-    for (const colorScheme of ["light", "dark"] as const) {
-      const v = `${String(width)}.${colorScheme}`;
-      const ctx = await browser.newContext({ viewport: { width, height }, colorScheme, timezoneId: "America/Los_Angeles" });
-      await ctx.addCookies([{ name: "githost_session", value: session, url: BASE }]);
-      const page = await ctx.newPage();
-      page.setDefaultTimeout(60_000);
-      page.on("pageerror", (e) => { must(false, `${v} script error: ${e.message}`); });
-      await page.goto(`${BASE}/`);
-      await look(page, `home.${v}.first`, false);
-      await look(page, `home.${v}`);
-      if (v === "1440.light") {
-        note(`Home says:\n${await page.locator("main").innerText()}`);
-        const hrefs = await page.locator("main a[href]").evaluateAll((as) => [...new Set(as.map((a) => (a as HTMLAnchorElement).href))]);
-        for (const href of hrefs) {
-          if (!href.startsWith(BASE)) { note(`     leaves githost: ${href}`); continue; }
-          const r = await page.request.get(href);
-          must(r.ok(), `${String(r.status())} ${href.slice(BASE.length)}`);
-        }
-      }
-      await page.goto(`${BASE}/?ready=all`);
-      await look(page, `ready-all.${v}`);
-      await page.goto(`${BASE}/agents`);
-      await look(page, `agents.${v}`, false);
-      if (v === "1440.light") note(`/agents says:\n${(await page.locator("main").innerText()).slice(0, 5000)}`);
-      await ctx.close();
+  // Home's own sum of the day's spend runs every 5 minutes.
+  const spend = async (): Promise<string> =>
+    await page
+      .locator("section[aria-labelledby=spend-h]")
+      .innerText()
+      .catch(() => "no spend section");
+  await page.goto(`${base}/`);
+  for (let i = 0; i < 12 && !/\$(?!0\.00)\d/.test(await spend()); i++) {
+    await page.waitForTimeout(30_000);
+    await page.reload();
+  }
+  check(
+    "the day's spend is summed",
+    /\$(?!0\.00)\d/.test(await spend()),
+    await spend(),
+  );
+
+  for (const path of ["/", "/agents"]) {
+    const ms: number[] = [];
+    let calls = "";
+    for (let i = 0; i < 12; i++) {
+      const at = performance.now();
+      const r = await page.request.get(base + path);
+      ms.push(Math.round(performance.now() - at));
+      calls = r.headers()["x-githost-web-subrequests"] ?? "?";
     }
-  await browser.close();
-} catch (e) {
-  must(false, `stopped: ${String((e as Error).stack).slice(0, 1500)}`);
-} finally {
-  demo.kill("SIGTERM");
+    const sorted = [...ms].sort((a, b) => a - b);
+    check(
+      `${path} answers in under a second (median ${String(sorted[6])} ms, ${calls} calls)`,
+      (sorted[6] ?? 9999) < 1000,
+      ms.join(" "),
+    );
+  }
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const)
+    for (const colorScheme of ["light", "dark"] as const) {
+      const v = `${String(width)}-${colorScheme}`;
+      await page.setViewportSize({ width, height });
+      await page.emulateMedia({ colorScheme });
+      await page.goto(`${base}/`);
+      await shot(`home-${v}-first`);
+      await shot(`home-${v}`, true);
+      const over = await page.evaluate<number>(
+        "document.documentElement.scrollWidth - innerWidth",
+      );
+      check(`Home fits at ${v}`, over <= 0, over);
+      if (colorScheme === "dark") continue;
+      await page.goto(`${base}/?ready=all`);
+      await shot(`ready-all-${v}`, true);
+      await page.goto(`${base}/agents`);
+      await shot(`agents-${v}`);
+    }
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${base}/agents`);
+  console.log(
+    `/agents says:\n${(await page.locator("main").innerText()).slice(0, 3000)}`,
+  );
+  await page.goto(`${base}/`);
+  console.log(`Home says:\n${await page.locator("main").innerText()}`);
+  const hrefs = await page.evaluate<string[]>(
+    "[...new Set([...document.querySelectorAll('main a[href]')].map((a) => a.href))]",
+  );
+  for (const href of hrefs.filter((h) => h.startsWith(base))) {
+    const r = await page.request.get(href);
+    check(`${String(r.status())} ${href.slice(base.length)}`, r.ok());
+  }
+
+  // Caught up: the words go, and nothing else does.
+  await page.getByRole("button", { name: "I'm caught up" }).click();
+  await page.waitForLoadState();
+  if (new URL(page.url()).pathname !== "/") await page.goto(`${base}/`);
+  check(
+    "caught up, Home says nothing is new from the agents",
+    (await page.locator("main").innerText()).includes(
+      "Nothing new from your agents",
+    ),
+    await page.locator(".hm-head").innerText(),
+  );
+  await shot("home-1440-light-caught-up", true);
 }
-note(bad === 0 ? "walk: passed" : `walk: ${String(bad)} failed`);
-writeFileSync(`${OUT}/notes.txt`, notes.join("\n"));
-// Red on purpose: only a failed job keeps its pictures.
-setTimeout(() => process.exit(1), 5000);
