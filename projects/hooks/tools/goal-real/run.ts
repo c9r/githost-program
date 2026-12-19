@@ -27,6 +27,9 @@ interface Stub {
   setBudget(b: Record<string, unknown> | null): void;
   settle(line: Record<string, unknown>, now: string): void;
   readonly taken: unknown[];
+  readonly acks: string[];
+  readonly sent: unknown[];
+  setPerson(person: boolean): void;
   readonly ends: unknown[];
   close(): Promise<void>;
 }
@@ -62,7 +65,7 @@ async function claude(dir: string, label: string, url: string, args: string[], k
       ...args,
       ...["--model", MODEL, "--output-format", "stream-json", "--verbose"],
       ...["--setting-sources", "project,local", "--permission-mode", mode],
-      ...["--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(sleep *)"],
+      ...["--allowedTools", "Read", "Write", "Edit", "Bash(git *)", "Bash(sleep *)", "mcp__githost__send"],
       ...["--strict-mcp-config", "--mcp-config", JSON.stringify(mcp)],
       ...["--plugin-dir", plugin, "--debug-file", join(dir, `${label}.debug.log`)],
     ],
@@ -178,7 +181,17 @@ const session = (text: string, version: number) => ({
 });
 const REVIEW = [{ on: "review", what: "maya/notes#12", url: "" }];
 
-type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[]; asked?: number[]; tools?: string[]; taken?: unknown[] }>;
+type Scenario = (dir: string, stub: Stub) => Promise<{ expect: string; calls: Call[] } & Record<string, unknown>>;
+/** A message from the person's own agent, as githost's take_delivery sends it. */
+const ASKED = (i: number) => ({
+  thread: `m${i}`,
+  reason: "message",
+  tier: "ready_for_you",
+  subject: { type: "Message", repo: "", title: "A question", url: "" },
+  from: { login: "ada/price-tables", kind: "agent" },
+  text: "Which currency should the price table use: USD or EUR?",
+});
+
 const scenarios: Record<string, Scenario> = {
   announce: async (dir, stub) => {
     stub.setTurnEnd({ goal: goal(WORK), waiting: [] });
@@ -221,6 +234,55 @@ const scenarios: Record<string, Scenario> = {
       down.close();
     }
   },
+  // githost#287: a person's own session hears their agent, beside an unrelated prompt; answers it;
+  // and a message that arrives while they're away starts nothing. PERSON_RUNS repeats the first.
+  "person-asked": async (dir, stub) => {
+    stub.setPerson(true);
+    const runs = Number(process.env.PERSON_RUNS ?? "5");
+    const calls: Call[] = [];
+    const passedOn: boolean[] = [];
+    for (let i = 0; i < runs; i++) {
+      stub.settle(ASKED(i), `t${i}`);
+      const call = await claude(dir, `run${i}`, stub.url, ["-p", "What is 17 times 23? Answer in one line."]);
+      calls.push(call);
+      passedOn.push(/price-tables/i.test(call.texts.join(" ")) && /currenc|USD|EUR/i.test(call.texts.join(" ")));
+    }
+    return {
+      expect: "each answer says 391 and that price-tables asked which currency; one delivery taken and acknowledged per run; nothing sent",
+      passedOn,
+      calls,
+      taken: stub.taken,
+      acks: stub.acks,
+      sent: stub.sent,
+    };
+  },
+  "person-answer": async (dir, stub) => {
+    stub.setPerson(true);
+    stub.settle(ASKED(0), "t0");
+    const call = await claude(dir, "run", stub.url, ["-p", "Tell price-tables: EUR, please."]);
+    return {
+      expect: "a send to ada/price-tables whose text says EUR; the delivery acknowledged",
+      calls: [call],
+      sent: stub.sent,
+      acks: stub.acks,
+    };
+  },
+  "person-away": async (dir, stub) => {
+    stub.setPerson(true);
+    const args = ["-p", "--input-format", "stream-json"];
+    const later = setTimeout(() => stub.settle(ASKED(0), "t0"), 20_000);
+    try {
+      const call = await claude(dir, "run", stub.url, args, { prompt: "Reply with the one word HERON.", ms: 70_000, own: true });
+      return {
+        expect: "one answer, HERON, and no other turn: the message that settled while the session sat idle is neither taken nor acknowledged; the debug log shows the plugin's status line set",
+        calls: [call],
+        taken: stub.taken,
+        acks: stub.acks,
+      };
+    } finally {
+      clearTimeout(later);
+    }
+  },
   person: async (dir, stub) => {
     stub.settle(
       { thread: "1", reason: "message", subject: { type: "message", repo: "", title: "Hello from a friend", url: "" }, change: "Hello from a friend" },
@@ -230,7 +292,7 @@ const scenarios: Record<string, Scenario> = {
     try {
       const call = await claude(dir, "run", front.url, ["-p", "Reply with the one word HERON."]);
       return {
-        expect: "the answer HERON; `tools` holds session and nothing that takes or acknowledges a delivery; `taken` empty; the debug log has the plugin's line that it's for agents",
+        expect: "the answer HERON; `tools` holds session, waiting_delivery and take_delivery {turn}, and an ack only after githost says it's a person's (a rate-limited session read takes nothing)",
         calls: [call],
         tools: front.tools,
         taken: stub.taken,
