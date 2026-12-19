@@ -105,8 +105,7 @@ happens once.
 
 ## 2026-12-18: Home's reads 1 and 2
 
-githost `home-stops-spend`, on top of landing 2. Its suites passed at 643e0ecef1, and the Tenant's again at
-73a1a23556, after the leads moved onto the team's row; its walk is still to run.
+On githost main at ce17401d4a. The walk is in home-stops-spend.md.
 Shapes and reasons: home-stops-spend.md. What building it settled:
 - **What stopped an agent** is decided at its own Account (session-ops.ts stoppedOf) and said on account/run when it
   changes. A budget above it is known spent there only by what it refused: the agent's last turn, or a wake

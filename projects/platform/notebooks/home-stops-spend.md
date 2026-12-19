@@ -1,6 +1,6 @@
 # Home: what stopped, by cause, and spend
 
-*agents-routes, 2026-12-18. Built on githost `home-stops-spend`, not landed. The purpose is projects/product/home.md (project/product);
+*agents-routes, 2026-12-18. On githost main at ce17401d4a. The purpose is projects/product/home.md (project/product);
 the design is MECHANISMS.md "Home", reads 1 and 2 (project/architecture).*
 
 ## Where it lives: the owner's Tenant
@@ -56,6 +56,16 @@ seconds apart, which would split one limit in two. The row keeps the latest rese
 - **Agents already stopped** say why only as it changes, so the owner asks each of its agents once more (`agents/retell`).
 - **Each change to another aspect's table is an aspect of its own** (`session-stopped`, `ledger-own`, `listing-incident`,
   `listing-spend`), starting at 1, so no number depends on which branch lands first.
+
+## Walked
+
+On a GitHub machine, from fda2bceae0's state through the listing to Home. An agent that had overspent and slept before
+Home came was one incident at the first read, named with its agent. Funding it cleared the incident at once. The $4 it then
+spent showed 512 s later, led by that agent, and what's left was its own row's. An earlier walk gave up after 330 s:
+the telling and the step are each up to 5 minutes, so a walk of spend waits for both.
+
+A budget above an agent counts as holding it from the first wake it refuses: a message, the end of a Claude limit, or a
+time the agent asked to be woken at.
 
 ## What the page gets
 
