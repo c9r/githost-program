@@ -105,6 +105,13 @@ console.error(
   `away: ${sha.slice(0, 10)} changes ${String(changed.length)} file${changed.length === 1 ? "" : "s"} since it left main ` +
     `(main ${must("git", "rev-parse", "--short=10", MAIN)} from ${MAIN_URL}, base ${must("git", "merge-base", MAIN, sha).slice(0, 10)})`,
 );
+// A run reports on the commit it tested, whatever GitHub's own list shows as its head: a branch far behind
+// main is tested as it is, and what fails there may be long fixed on main.
+const behind = Number(must("git", "rev-list", "--count", `${sha}..${MAIN}`));
+if (behind > 20)
+  console.error(
+    `away: ${sha.slice(0, 10)} is ${String(behind)} commits behind main; a failure may be one main has fixed. Merge main first to test what would land.`,
+  );
 
 /** --gate: githost's own gate, as its `--plan` cuts it into machines, for what this commit reaches. */
 function gatePlan(gateArgs: readonly string[]): string[] {
