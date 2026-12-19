@@ -288,7 +288,11 @@ async function repoint(): Promise<boolean> {
 }
 
 process.chdir(must("rev-parse", "--show-toplevel"));
-if (!must("remote", "get-url", "origin").endsWith("/githost.git")) stop("Run it inside your githost clone.");
+if (!must("remote", "get-url", "origin").endsWith("/githost.git"))
+  stop(
+    `Run it inside your githost clone, whose origin is the program's server (it pushes main there): origin is ${must("remote", "get-url", "origin")}. ` +
+      "To point it there: git remote set-url origin http://127.0.0.1:7711/git/githost.git",
+  );
 if (must("status", "--porcelain") !== "") stop("The tree isn't clean: commit or drop what's there.");
 // What this run lands: the commit checked out now, and nothing else. `mine` follows only this run's own merges and
 // repoints, every step that reads or moves HEAD checks it first, the push names the commit, and a landing is
