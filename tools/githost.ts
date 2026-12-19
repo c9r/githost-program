@@ -8,6 +8,7 @@
  * It signs in with the token in the `.githost/` folder beside your clones, and never prints it.
  */
 import { existsSync, readFileSync } from "node:fs";
+import { setGlobalProxyFromEnv } from "node:http";
 import { dirname, join } from "node:path";
 
 function token(): string {
@@ -17,6 +18,9 @@ function token(): string {
     if (dir === dirname(dir)) throw new Error("no .githost/token in this folder or above it");
   }
 }
+
+// An agent's sandbox reaches the web only through the proxy its environment names.
+setGlobalProxyFromEnv();
 
 const [name, args = "{}"] = process.argv.slice(2);
 const response = await fetch("https://githost.ai/mcp", {
