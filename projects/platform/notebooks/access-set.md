@@ -214,3 +214,41 @@ Tenants answer counts only, to S(auth, role-compare). All of it goes when the ne
 
 Not checked: real Tenants' shapes the generator doesn't make; how long a real Tenant's page takes (it's
 bounded by pairs, 200, not time).
+
+## access-1 green on GitHub; what it waits on (2026-12-19)
+
+- **feat/access-set at 46331005a9 passed its own check on GitHub** (TYPES, LINT, FMT, SOURCES, GAPS, the repo tests). Fixes since the last run:
+  - A repository an organization's own agent makes gives it what its grant gives (`AccessSetOps.madeRole`: admin at rank 5, write at 3 or more, read at 1 or more, else nothing). A person's agent gets admin as before.
+  - The export lists `agent_all` and `withdrawals`.
+  - Four tests now read the access set rather than the old rule: keys-domain (the lead's role deleted refuses the agent), tenant-domain membership (an org agent's role after a team rename is null), listing (made agents hold an `access` write row) and agent-makes.
+- **Rows declared, not yet measured.** The rows-declared test needs every route and message to declare its rows. These are ceilings worked out from page sizes:
+
+  | route or message | read | written |
+  |---|---|---|
+  | POST /reach/agents/:id/like | 150 | 220 |
+  | GET …/all | 4 | 0 |
+  | PUT …/all | 40 | 16 |
+  | DELETE …/all | 40 | 16 |
+  | reach/withdrawn (CASCADE_PAGE 50) | 200 | 420 |
+  | reach/made-copy (COPY_PAGE 25) | 150 | 220 |
+
+  Measuring them is still owed before landing.
+- **Measured:** the Agents page's role check reads 8 rows per agent however deep the chain (240 for 30 agents, 800 for 100, 800 for 100 agents 4 deep). The route declares at most 10 per agent and 1,000 a page. architect's target was 5 per agent plus 15 per distinct chain.
+- **access-1 lands only after all of these:**
+  - the comparison has landed and every Tenant has answered with no difference;
+  - backup-proof's export carries the effective state: access rows a live withdrawal covers are left out, capped rows go out at the capped role, and `giver_root` is carried for access and agent_all rows;
+  - the rows above are measured.
+- **backup-proof is writing the export and restore for access-1, and I review it.** That covers the Tenant's effective-role read, the agent_all read, and the admin-only writes, which are added to #300's RESTORE_CALLS. Two conditions I set:
+  - the effective role is read through the rank's own SQL, not a second copy of the rule;
+  - a restored `giverRoot` must be in the agent's own chain, else 422. An unrelated one would let it approve its maker's work.
+- **A gap on main, before access-1:** the backup didn't carry `access.giver_root` (role-givers/0001), so a restored agent counted as itself in required reviews. backup-proof is fixing it now. An older backup restores narrower or the same: nothing on main has giver_root outside role-givers' rows. It does reopen this one gap, so the restore notes say to re-check required reviews for agents restored from a backup made before the fix.
+- **To walk before landing:** agent-programs makes the program's agents with POST /api/v3/orgs/githost/agents and a grant. Under access-1 that call has to keep giving those agents the same repositories.
+- **Removed:** the stale branch platform/access-1 (31 hours old, `copied` column, reach/0022) misled a reader. feat/access-set is access-1.
+
+## A late grant changes nothing (landing, 2026-12-19)
+
+ReachOps.putGrant already skipped the row and `AccessSetOps.regranted` for an older version. A late revocation still deleted the agent's list of repositories it had made. fix/stale-grant-end gates that on the version too, and agent-makes has a case that fails without it. floor-schema reviewed it, and it's landing through land.ts --away.
+
+Left as is: a revocation redelivered at the *same* version reruns the deletion and writes a fresh `endedAt`. That's harmless, since nothing is restored by it.
+
+So the administrator's replay route needs no change for grants, and grants don't need to join STATES. floor-schema's replay on wake applies only an allowlist of types that can't widen reach. I reviewed it and said yes.
