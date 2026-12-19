@@ -25,12 +25,12 @@ been used again on a later main.
 | Area | File | Rows | Works | Partial | Missing | On main, not used yet | Not exercised | Gone |
 |---|---|---|---|---|---|---|---|---|
 | Record and Projects | record-projects.md | 52 | 44 | 6 | 0 | 0 | 0 | 2 |
-| Repositories | repo.md | 84 | 74 | 3 | 5 | 0 | 0 | 2 |
-| Issues, pull requests, conversation | collab.md | 63 | 46 | 9 | 3 | 0 | 1 | 4 |
-| People, organizations, agents | accounts.md | 88 | 79 | 3 | 1 | 0 | 2 | 3 |
-| API and git | api-git.md | 91 | 73 | 6 | 2 | 0 | 1 | 9 |
+| Repositories | repo.md | 84 | 76 | 3 | 3 | 0 | 0 | 2 |
+| Issues, pull requests, conversation | collab.md | 64 | 47 | 9 | 3 | 0 | 1 | 4 |
+| People, organizations, agents | accounts.md | 88 | 80 | 2 | 1 | 0 | 2 | 3 |
+| API and git | api-git.md | 91 | 74 | 6 | 1 | 0 | 1 | 9 |
 | MCP | mcp.md | 58 | 49 | 3 | 0 | 0 | 0 | 6 |
-| **All** | | 436 | 365 | 30 | 11 | 0 | 4 | 26 |
+| **All** | | 437 | 370 | 29 | 8 | 0 | 4 | 26 |
 
 Counted by `node research/parity/count.ts`. "Works" includes rows that work with a smaller fault, named in the row.
 
@@ -45,7 +45,6 @@ was last read at the baseline, so check main before building from it. Older unla
 | Your organizations lists ones where you only collaborate on a repository, as a member, over the API and on the page. Fixed on a branch | accounts.md | api-green |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed over REST. Reading one thread's subscription works at `89092db493` | api-git.md | events-log |
-| An administrator naming an owner for an organization that has none who can act. On main (`b6f540a05b`, githost/githost#278), not used by the audit yet | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
 | A ruleset's link leads to a page that doesn't exist. The rules page is on main (`042b467822`), not used by the audit yet | repo.md | repo-pages |
@@ -56,7 +55,7 @@ was last read at the baseline, so check main before building from it. Older unla
 |---|---|
 | **Wiki:** on main, and every piece used, wiki-pages' last fixes too at `348f41ea5b` (bringing a page back from Recent edits, refusing `.md`, plain words in search). The whole browser walk passed again at `61dc267b6a`. A name over 255 bytes is refused and an unchanged save makes no commit at `61dc267b6a`. Still open: a push that adds a name over 255 bytes is taken; it will be refused once receive checks names, as commits made here are (in progress) | wiki-platform; push-scan |
 | **Projects:** over MCP, iterations, renaming and deleting a field, and its options; and a multi-select field. Making, renaming and deleting every kind of field on the page works at `40a6adf7ab`, in Chrome and Safari's engine | projects-api |
-| **Projects:** starting from a template. Deleting an item on the page is on main (`c1753a92d6`), not used by the audit yet; archiving and restoring work at `348f41ea5b` | projects-list |
+| **Projects:** starting from a template. Deleting an item on the page works at `fde8bc9cb8`, with the column and heading menus, and archiving and restoring at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive works at `4829581567`, archiving a closed item within a minute; auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do at `61dc267b6a`, where a private Project's answer as a missing one's | design-chief |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
