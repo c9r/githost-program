@@ -293,8 +293,9 @@ Three branches, each on top of the one before, in the order they land. None has 
   reason as before: my grant names two repositories, so the org listings answer 404. Nobody's githost goal
   has changed since this deploy, so a row reads `version: null` until its goal next changes. A reader inside the org
   sees it on the first goal set after this. Covered by the listing and home tests.
-- **A colleague's sentence leaves out the goal issue's reference** (branch fix/goal-colleague-issue; access-set second
-  reader, agreed with product-head and agent-page):
+- **A colleague's sentence leaves out the goal issue's reference** (githost main 42ffc3e5b4, live on 3c02c8eb3b; access-set
+  second reader, agreed with product-head and agent-page). Live, the colleague read still answers 200 and signed out 401;
+  no githost-held goal with an issue exists to see the new case, so the tests stand for it:
   - **Where it comes from:** a goal set as an issue alone has the issue's reference for its sentence. A session's goal
     `{repo, number}` says `goalKey`, so an assignment's goal does too.
   - **What a colleague gets:** the colleague branch of GET /goal takes the reference off the front (case-folded, and
