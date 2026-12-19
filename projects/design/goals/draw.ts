@@ -37,11 +37,15 @@ const withGoals = (place: "above" | "below", opened = "") => html
   .replace("</style>", `
 .goal { display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 0; border: 0; background: none; color: var(--fg-muted); font-size: var(--text-sm); line-height: 1.4; text-align: left; } .goal svg { flex: none; width: 14px; height: 14px; } .goal span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .above { margin-bottom: 4px; } .below { margin-top: 8px; }
-.panel { margin-bottom: 14px; padding: 14px; border-radius: var(--radius-container); background: var(--bg-subtle); font-size: var(--text-body); line-height: 1.5; } .panel h3 { font-size: var(--text-sm); font-weight: 600; display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .panel h3 svg { width: 14px; height: 14px; } .panel .by { color: var(--fg-muted); font-size: var(--text-meta); margin-top: 8px; } .panel .acts { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; } .panel .acts p { color: var(--fg-muted); flex: 1; min-width: 14em; } .edit { border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--bg-canvas); padding: 10px 12px; } .go { background: var(--fg-default); color: var(--bg-canvas); border-color: transparent; }
+.panel { margin-top: 14px; padding: 14px; border-radius: var(--radius-container); background: var(--bg-subtle); font-size: var(--text-body); line-height: 1.5; } .panel h3 { font-size: var(--text-sm); font-weight: 600; display: flex; gap: 8px; align-items: center; margin-bottom: 6px; } .panel h3 svg { width: 14px; height: 14px; } .panel .by { color: var(--fg-muted); font-size: var(--text-meta); margin-top: 8px; } .panel .acts { display: flex; gap: 10px; align-items: center; margin-top: 12px; flex-wrap: wrap; } .panel .acts p { color: var(--fg-muted); flex: 1; min-width: 14em; } .edit { border: 1px solid var(--border-control); border-radius: var(--radius-control); background: var(--bg-canvas); padding: 10px 12px; } .go { background: var(--fg-default); color: var(--bg-canvas); border-color: transparent; }
 @media (max-width: 760px) { .goal { min-height: 28px; } .panel .btn { min-height: 44px; } }
 </style>`)
-  .replace(/(<li class="row" id="([^"]+)">[\s\S]*?<div class="said">)(<div class="words">[\s\S]*?)(<\/div>\n  )/g, (all, head: string, who: string, words: string, tail: string) => {
-    if (who === opened) return head + opened_(who) + words + tail;
+  .replace(/<li class="row" id="([^"]+)">[\s\S]*?\n<\/li>/g, (all, who: string) => {
+    const at = all.indexOf('<div class="said">') + '<div class="said">'.length;
+    const end = all.search(/<\/div>\n  (?=<ul class="things"|\n<\/li>)/);
+    if (at < 18 || end < 0) throw new Error("no words in " + who);
+    const [head, words, tail] = [all.slice(0, at), all.slice(at, end), all.slice(end)];
+    if (who === opened) return head + words + opened_(who) + tail;
     if (GOALS[who] === undefined) return all;
     return place === "above" ? `${head}<div class="above">${line(who)}</div>${words}${tail}` : `${head}${words}<div class="below">${line(who)}</div>${tail}`;
   });
@@ -53,7 +57,7 @@ const opened_ = (who: string) => `<div class="panel"><h3>${target}Its goal</h3>$
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "above.html"), withGoals("above"));
 writeFileSync(join(out, "below.html"), withGoals("below"));
-writeFileSync(join(out, "open.html"), withGoals("above", "price-tables"));
+writeFileSync(join(out, "open.html"), withGoals("below", "price-tables"));
 state = "change";
-writeFileSync(join(out, "open-change.html"), withGoals("above", "price-tables"));
+writeFileSync(join(out, "open-change.html"), withGoals("below", "price-tables"));
 console.log("drew 4");
