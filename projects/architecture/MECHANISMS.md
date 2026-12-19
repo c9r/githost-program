@@ -762,8 +762,8 @@ step is the worked case.
 **A repository bigger than an engine's disk** (githost/program#237). The largest disk is 20 GB, and past about 15 GB of packs a
 merge's inputs and output can run it out. *Today*, from the code and not tried at that size: a push, a file at a commit, a page
 of history and a fetch from a client that has part of it read packs in R2 by range, so they need only the indexes. What still
-downloads whole packs: a directory listing, a file's history, a clone the engine has to build, and reclaim, whose scan and
-rewrite need every listed pack. The way through is that one ranged reader everywhere, not a second cache:
+downloads whole packs: a directory listing, a file's history, a clone the engine has to build, building search's index, and
+reclaim, whose scan and rewrite need every listed pack. The way through is that one ranged reader everywhere, not a second cache:
 - **Reads** that walk history go through it, a round of gets at a time; past its cap on gets the answer is an error that says
   so, not a download that can't fit.
 - **A scan** needs every pack's index, commits and trees, never a blob's bytes, and git writes a pack's commits together and
