@@ -8,10 +8,20 @@ webhooks, page), loops refused (`de6f22b746`), ids unique across githost and Gra
 githost/githost#187 blocked by #206 was made there and stays (it's true).
 **Used on a running build:** `gh pr view --json commits` (`b746b627a2`): unlanded-gateway walked it on :8811 (row 153),
 both commits with their authors, matching REST.
-**On main at `667c05648f`, not yet used live:** sub-issues across repositories of one owner (#206): Repo, REST,
-GraphQL's three mutations; access-set read it and agreed. See "Sub-issues across repositories: as built". The gh walk has
-a check for it (tests/gh/cmd-issue.ts) that hasn't run yet. **Next:** REST ruleset ids unique across githost
-(platform-head placed it here, before #187), then GraphQL reads, MCP and timeline/webhooks for links across, then #187.
+**On main and live (e0d60709ce):** sub-issues across repositories of one owner (#206). Walked locally on 2026-12-19
+with `node tests/gh/run.ts --serve --only issue`: `gh issue edit --add-sub-issue` with the other repository's URL, REST
+by id, one order across both, a reader who can't open the other repository sees only the one here. The live walk
+between githost/program and githost/githost waits on comment-author's file issues.
+**REST ruleset ids unique across githost** (98dd9b730f, live at 28b68ca612). unlanded-gateway re-walked it on :8811
+at 1474a8b77c: rules made before the move came across renumbered with bypass lists, patterns and links, old ids 404,
+two repositories' first rules got different ids, a PUT changing the pattern kept the id.
+**On main at `3c02c8eb3b`, not yet deployed:** blockers across repositories (#187), read by access-set. See
+"Blockers across repositories: as built". The local gh walk passes a check across two repositories.
+**On main at `2075472996`:** GraphQL `activeLockReason` (Lockable on Issue and PullRequest), `lockLockable`,
+`unlockLockable`, for `gh issue lock`/`unlock` (unlanded-platform's find). Payloads leave out `actor`. Not yet run
+with gh; unlanded-platform reruns exercise/lock-reason.ts.
+**Next:** #187's timeline and webhook entries, GraphQL `blockedBy`/`blocking` (and #206's `subIssues`/`parent`) reads
+across, MCP across; then live use of #187 once deployed.
 **Still open, smaller:** row ceilings for the dependency routes (the loop walk reads up to ~200×50 rows; they're in
 test/rows-undeclared.json); GraphQL `commits` on a list of pulls answers the head only; the gh walk doesn't run
 `--json commits`.
@@ -459,3 +469,26 @@ webhooks), GraphQL reads, MCP.
 - **A blocker's repository turning private:** its end of each link to another owner's issue (marked `other_owner` at
   write time; the API knows both owners) stops sending state at once (the close/reopen sender skips them while the
   repository is private) and is dropped a page at a time from the queue, each blocked end told. Tested.
+
+## Blockers across repositories: as built (on main at 3c02c8eb3b, 2026-12-19)
+
+- Table `issue_dependencies_elsewhere(number, side, repo_id, other, open, other_owner, added_at)`
+  (migration issue-links/2). Each end is counted in the issue's blocked_by_*/blocking_* columns, so
+  `issue_dependencies_summary` and "Blocked" include it for every reader.
+- apps/repo/src/issues/issues-deps-away.ts: `addAway` (PUT …/dependencies-elsewhere), `dropAway` (DELETE, or told),
+  `toldState`, and three queue messages: `issues/dep-tell` (one call to the other end, ids and state only),
+  `issues/dep-state` (the fan-out at a close or reopen, enqueued from IssuesSql.update so every path is covered;
+  it reads the state at step time) and `issues/deps-private` (20 ends with other owners dropped a step, each told,
+  and nothing is sent to those ends while the repository isn't public).
+- Write order (IssuesClient.addBlockedByElsewhere): the blocker's end first (it refuses another owner's issue unless
+  its own repository is public, answering 404, and the direct loop), then the blocked end, told the blocker's state
+  and with `told: true`; if the blocked issue closed between the two, it tells the blocker's end again. The first end
+  is undone if the second refuses. A race left open: the blocker closing between the two writes sends its
+  dep-tell before the blocked end exists, and that tell is lost, so the blocked end keeps it open until the next
+  close or reopen. Rare. Documented here, not fixed.
+- Longer loops through other repositories aren't refused (walking them costs a call per repository).
+- REST: listDependencies (3 + up to 4 other repositories read as the reader), addBlockedBy (5), removeBlockedBy (3,
+  dropped at the blocked end). GraphQL changeBlockedBy, cost 4.
+- Seals: the elsewhere routes take the caller's seal as REST forwards it (rest-ops depsFor), so they can't be
+  front-only. `otherOwner` is trusted because every body is built from the directory in packages/rest or
+  graphql-data, never forwarded from a caller (access-set agreed; a comment on the route says so).
