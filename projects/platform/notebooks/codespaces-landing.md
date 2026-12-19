@@ -6,14 +6,15 @@ runner lead to pick up. Earlier history: `codespaces.md` (plat-codespaces' noteb
 
 ## Where it stands
 
-Four branches on githost, each on main fda2bceae0 and holding only its own change. Nothing has landed yet.
+Five branches on githost, each holding only its own change. Nothing has landed yet.
 
 | Branch | What it is | Passed | Still to pass |
 |---|---|---|---|
-| `devcontainer-on-start` | Landing 1, row #3: the devcontainer reader | typechecks; lib's 12 tests | repo's record and runner-queue tests and auth's claude.test.ts on this base; the walk |
-| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for local walks, and the walk script | typechecks | any walk: none has reached Docker |
-| `codespaces-rest` (on landing 1) | Row #2: the API, the recorded state, tunnel tokens, and the idle timeout set as a job is taken | typechecks; REST 14 tests; engine 38 | the repo, auth and api Workers tests, including rows; a walk with `gh codespace` |
-| `codespace-ssh` (on `codespaces-rest`) | githostd's tunnel for `gh codespace ssh` and `cp` | its lock file matches | everything else: it has never been compiled here |
+| `remote-control-stays-up` (on main) | The idle timeout set as a job is taken: never shut down for idleness under Remote Control | repo's typecheck and runner-queue tests | a real use, which needs githostd-edge's side too; platform-head's word on landing it before that |
+| `devcontainer-on-start` | Landing 1, row #3: the devcontainer reader | typechecks; lib's 12 tests; repo's record and runner-queue tests; auth's claude.test.ts | the walk |
+| `agent-container-stand-in` (on landing 1) | Runs an agent's container under Docker for local walks, and the walk script | a container starts, and githostd takes its job in it | the clone inside it, so the whole walk |
+| `codespaces-rest` (on landing 1) | Row #2: the API, the recorded state, tunnel tokens, and the same idle timeout commit | typechecks; REST 14 tests; engine 38; 87 of the runner queue's 88 tests (the other expected the wrong status; corrected, running again) | the auth and api Workers tests, including rows; a walk with `gh codespace` |
+| `codespace-ssh` (on `codespaces-rest`) | githostd's tunnel for `gh codespace ssh` and `cp` | compiles; githostd's tunnel and machine door tests | a walk with `gh codespace ssh` and `cp` |
 
 - **Before landing:** rebase onto main once the train is on it. On `codespaces-rest`, run `scripts/parity-repoint.ts` and
   reword the idle timeout's commit message; on `codespace-ssh`, reword the first commit's.
@@ -113,9 +114,21 @@ leave the codespace saying `Available` until its next start.
 - Second try, on GitHub (run 50208824106): start_agent answered `state: starting`, but the machine door answered 409
   `not-running` and the container host never logged a container, so the boot never reached Docker. Why isn't known: the
   script kept no serve log. It now prints the last 200 lines when a walk fails.
-- Third try: local, waiting in the turn queue. A one-minute walk on a stock image shows first whether a boot reaches
-  Docker, and the whole walk runs only if it does.
+- Why no boot reached Docker (found by cold-start): the stand-in's host made its scratch folder, then deleted it while
+  clearing up before it listened, so every start failed writing the container's environment. Fixed. The host also logs a
+  failed call now, and removes only its own checkout's containers, where before it removed every walk's on the machine.
+- Third try, on GitHub (run 50412599805): the container started and githostd took the job, then its clone of the repository
+  was refused within a second, so the devcontainer wasn't applied. Why isn't known yet. githostd keeps reasons out of its
+  output, which counts as published, and in `~/.githostd/records.jsonl`; a failed walk now copies that file and the
+  creation log out of the container. Not the cause: githostd's git allows plain `http`.
 - Landing 1 waits for a walk to pass.
+
+## After these landings
+
+- **The common devcontainers bases** (proposal/runner-box/devcontainers): taken on here. It builds and pins five images.
+  Nothing on it picks one at a start, and `devcontainer.ts` has an empty table waiting for them.
+- **Snapshots** (proposal/runner-kit/codespace-snapshot): the next start restores a container already set up. Worth it only
+  if it makes a start noticeably faster, so measure first. Who builds it is to settle with runner-lead.
 
 ## Seams agreed
 
