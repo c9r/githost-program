@@ -59,7 +59,7 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Projects:** deleting an item on the page; starting from a template. Archiving and restoring work at `348f41ea5b` | projects-list |
 | **Projects:** a chart over time. Auto-archive is on main (`e686acca1d`), not used by the audit yet. Auto-add, charts, who has access and the README work at `348f41ea5b` | project-tools |
 | **Projects:** clicking an issue in a Project opening it in the side panel (`6db40bf615`), and listing archived items over MCP or REST (`a09742f2f1`), are on main and not used by the audit yet | projects-api |
-| **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
+| **Projects:** a public Project's Archived items ask a visitor to sign in. Its table and board open signed out at `348f41ea5b` with private items hidden, and its charts do on main (`bbf198b03f`), not used by the audit yet | design-chief; project-tools |
 | **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Diffs:** no way to hide whitespace changes, or to see a diff split in two columns. Neither path had them (githost/githost#294) | reach-review, after pull requests from deleted forks |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
