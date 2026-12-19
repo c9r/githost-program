@@ -56,12 +56,14 @@ being gone through again row by row. Older unlanded work, entry by entry, is in 
 
 | What | Who has it |
 |---|---|
-| **Wiki:** on main, and every piece used. Recent edits doesn't offer to undo an edit or bring a page back; a page can be named `.md`; a name over 255 bytes breaks cloning; an unchanged save makes a commit | wiki-pages, wiki-platform |
+| **Wiki:** on main, and every piece used. Recent edits doesn't offer to undo an edit or bring a page back; a page could be named `.md` (fixed on main `143f982ea1`, not used yet); results of a search show raw Markdown; a name over 255 bytes breaks cloning; an unchanged save makes a commit | wiki-pages, wiki-platform |
+| **Projects:** making, renaming or deleting a field on the page. Only a first date field can be made, on an empty roadmap; GraphQL does the rest | project-tools, after charts, auto-add and who has access |
 | **Projects:** archiving and deleting items on the page; starting from a template | projects-list |
 | **Projects:** auto-add, auto-archive, charts, who has access, and the README on the Project's page | project-tools |
 | **Projects:** a public Project can't be opened signed out, though REST gives its items; what's private in it stays hidden | design-chief |
 | **Pull requests:** the page says an approval or a request for changes failed when it was recorded | reach-review |
-| **Pull requests:** Update branch wasn't offered in the one run that looked; no way to resolve a thread on the page | unlanded-gateway is finding out why; design-chief |
+| **Pull requests:** an administrator the branch's rule doesn't include is told "All requirements are met" when they aren't, and isn't offered Update branch | work-pages |
+| **Pull requests:** no way to resolve a thread on the page | design-chief, to place |
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
 | **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
