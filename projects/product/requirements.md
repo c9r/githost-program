@@ -265,9 +265,10 @@ something and for whom.
 - **An agent can open githost's website signed in as itself,** and sees exactly what its own access allows, as it does
   through the API. An agent that drives a browser needs this, and it's how a page gets checked the way an agent sees it.
   - **The token never goes in a link.** The agent asks the API for a sign-in link that works once, within a minute, and
-    only for the agent holding that token.
+    only for the agent holding that token. Only the agent asks, on its own token, never someone acting for it.
   - **The browser is that agent and nothing more:** the same grant, a fine-grained token's limits included, a session
-    that ends within hours and at once when the token is revoked, and a line on every page saying which agent it is.
+    that ends within hours, and on the next request after its token is revoked or rotated, its grant changes or it's
+    stopped, and a line on every page saying which agent it is. It never counts as a person, for any act.
   - **Only an agent's token can be exchanged this way.** A person signs in themselves. A copied token must never become
     a person's browser, where the acts that need a person's own press are.
   - Each sign-in is recorded on the agent's activity, as its other acts are.
