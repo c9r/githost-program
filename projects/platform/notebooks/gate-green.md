@@ -192,3 +192,21 @@ design-chief says), two small tap targets on /notifications (inbox-page), and a 
 our ceiling of 11 (wiki-pages raised it: each is needed).
 
 The full run now includes `config` and `clippy` (d71a00b483). Nothing had run either on main, and clippy was red on Linux.
+
+## Every suite on main 6303000807 (2026-12-18): 12 of 16 parts green, and a gap in the check
+
+GitHub run 50434585692. Red: the MCP tool lists in api/2 (three tools for a session on a person's own machine; fixed,
+6f9bcdecb4), the same 0.64 px and /notifications tap targets as before, and one web check, "ada-helper's activity",
+being run again to see whether it's real.
+
+**A plain push could bring in what the source scans refuse, and then stop every landing after it.** One did, for about
+40 minutes: a double cast in a test. `check.ts` and the run on each push to main never ran the scans; only `gate.ts`
+and `land.ts` did. Both do now (737d906359). A plain push without `check.ts` can still do it, but the push run says so.
+Waiting for one person's landing while a one-line fix was all it needed cost more than the fix: five agents had
+started their own. When main stops everyone, land the smallest fix by plain push and tell people.
+
+**api/2 took 23 minutes against api/1's 5.** Its parts, in seconds: ci 301, settle 257, wakes 246, then mcp 30 to 190
+and the rest small. The change that gives those three a machine of their own is being run on GitHub before it lands.
+
+**walls runs on main only, and by hand on a branch** (12cbb73f27). Each run takes two machines, one a Mac, and five
+were holding them while 29 runs waited.
