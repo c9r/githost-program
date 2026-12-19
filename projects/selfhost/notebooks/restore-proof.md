@@ -11,15 +11,17 @@
 - **Also on main** (38c0761780, b556818661, be413543e7): retired agents keep their names. transcript-guard
   read the auth part: only a site administrator can make a placeholder, and one can't be revived or replaced.
   The backup round trip passed on it.
-- **Wikis:** `feat/395-restore-wikis` brings them back with their repositories. Written; its tests haven't
-  passed yet.
+- **Wikis and publishing:** `feat/395-publish-restored` brings wikis back with their repositories, and lets
+  an administrator make restored repositories public again by name. The full round trip passed with both in
+  it, a repository deleted with its wiki included. It has been rebased since and is being run once more.
 - **Waits for the whole restore:** `pnpm demo:system <workdir> --empty`, a claimed, empty instance to restore
   onto, on `proposal/restore-proof/2`. It lands once the restore has used it for real.
 - **The real restore** has no result yet. Its check is written: every repository exported again and compared
   row by row, then cloned and fscked, and a small fork network restored with its sources deleted. It runs on
-  the next good githost.ai backup, taken by the new backup code.
-- **Then:** githost/selfhost-check from the first backup on the new backup code, an option to publish
-  what a backup says was public, and row #33 on audit/parity.
+  the next good githost.ai backup, taken by the new backup code. Also to check there: no mention quotes a
+  stored sentence afterwards. Backups from before main 7568aca9c3 still hold those sentences, and the
+  migration that clears them should run on the restored rows (read in restore-sql.ts, not seen).
+- **Then:** githost/selfhost-check from the first backup on the new backup code and row #33 on audit/parity.
 
 ## What 12-17 showed, and why
 
@@ -122,7 +124,7 @@ backup knows only what was public when it was taken, and publishing a repository
 taken back, while one left private is fixed in a minute.
 
 **Publishing again is asked for by name, and stops once anyone has worked in the repository**
-(`feat/395-publish-restored`, not landed). restore-all lists what the backup had public;
+(`feat/395-publish-restored`). restore-all lists what the backup had public;
 `backup publish <dir> --only …` publishes those named. The instance decides, not the script, and refuses:
 - one the backup didn't have public, or that its owner made and the restore only filled;
 - one anyone has acted in since. *Changed:* at first only a change of visibility or owner stopped it, so a
