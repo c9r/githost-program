@@ -508,3 +508,13 @@ webhooks), GraphQL reads, MCP.
 GraphQL reads across (blockedBy/blocking/subIssues/parent) wait: the plan opens repositories up front, and a
 family read across would be ~10 calls per issue node, multiplied over lists. It needs its own design (perhaps
 across only where one issue is asked, or the plan bounding nodes).
+
+### Landed: timeline and webhooks across (githost main 46f208852e, 2026-12-19)
+
+As decided above, with one stricter choice: webhooks give the other end null always (naming it when public needs
+the other repository's visibility at delivery; the hooks body makes no such call yet). The issue page says "an issue
+in another repository" without its number (EventRow.astro, lib/repo/collab.ts); before, it would have linked
+this repository's issue of the same number. Rows measured in apps/repo/test/issue-deps-away.test.ts: an end's
+write 47 read/16 written, a told drop 41/16, a close's fan-out to 50 ends 152/100, a private-turn page of 20
+764/363; ceilings set with margin. REST events/timeline bound: caller + 8.
+Not yet tested: the webhook body for a link across (typed, not exercised).
