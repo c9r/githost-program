@@ -226,6 +226,39 @@ On main at fe2ea1bdd9 (githost/githost#220), measured on main with floor-queue's
   "the seal has expired"), and all passed alone. Rerun quietly before blaming the change.
 - 83 of 856 routes declare rows.
 
+## Every route listed, actions held whole, and the round measuring again (2026-12-19)
+
+On githost main: the undeclared list at bf04e5771b, the round's writers unthrottled at bf55c4f83f, whole actions at
+19b582e612. agent-reach priced per page at d84392d22f.
+- **A route with no `rows` fails its own package's unit tests** unless it's on that package's
+  `test/rows-undeclared.json`, which only shrinks. 768 routes and 127 message kinds on it at landing; 109 of them had
+  arrived in the day before. It caught `AccountDomain POST /connector/revoke` while I rebased, and floor-schema's
+  `/facts/backfill` the next hour. It needs no serve, so it runs with every change.
+- **Whole actions.** An action in rows-world.ts may declare `rows` (and `design`, the figure where it's over today).
+  The suite warms it, measures it alone three times on the grown repository, and holds the cheapest run. A
+  repository's pack job, on its own timer, landed in about one run in three and made a GET write 8 rows: one run
+  isn't enough. Held today: the two held-back secret uses (43 and 44 R of §9's 70) and 15 Projects actions.
+- **The grown repository isn't rows-actions.ts's fresh one.** By the time the suite holds actions, the round has added
+  a dozen date fields and 30-odd items to the Project: setting an item read 61 there, 38 in rows-actions. Set a
+  whole-action ceiling from the suite's own run.
+- **The round stopped on a 429 for a day.** The person's Projects writes went past auth's secondary limit (80 writes
+  a minute) on a quiet GitHub machine. Fixed by lifting the round's three writers' caps through the admin route
+  (tests/api/unthrottle.ts), as the web suite does. The batch add's issue pool also ran dry after four uses.
+- **A ceiling set from one run of a batched message fails on another machine.** `views/agent-reach` (15 → 42 R) and
+  `packs/commits` (written 24 → 34) both batch what coalesced in a window, so their rows follow the machine's timing.
+  Priced per page by construction instead: agent-reach 520/100 (50 agents); packs/commits per commit (§5: ≤ 4 R / 5 W a
+  commit, 500 a step, pack-upkeep's). agent-reach's count reads every grant an agent has, so 1,000 repositories is
+  1,000+ rows a count; floor-queue is making it a kept column (§2).
+- **ProjectDomain read its fields and views whole on every request** (100–150 rows before doing anything); kept in
+  memory since projects-api's f60c146ce7, a tenth of what it was. Then item counts on the row (6bfb701f7b).
+- **The wiki save's 409** (`base: not a blob of this wiki's pages`) was a race: a small pack merge folding a fresh pack
+  into a judged one hides its objects from reads by id until the next scan (pack-upkeep's, being fixed).
+- **One-time migration after the next deploy:** listing-spend-row/2 reads ~2,700 and writes ~900 rows in the first
+  request that wakes a Tenant of ~300 agents (agents-routes). A high first request after the deploy is that.
+- **The meter and FTS:** cursors are what Cloudflare bills, and writes to a virtual table count. Whether FTS5's
+  flush at commit, outside any statement, is billed isn't documented; pack-upkeep forces it inside the step
+  (`'merge'`), so the meter sees it.
+
 ## What an audited act writes, and who reads it (2026-12-18)
 
 Measured statement by statement in an Account object (workerd, `cursor.rowsWritten`, the lib's own functions and
@@ -260,4 +293,5 @@ still queued; with none queued it's 13, and 15 the first time an actor's name is
 - Whether the log's working/idle changes (31/h) map one to one onto githost's asleep/running.
 - The per-hour estimate's denominator: a measured per-agent active-hour sum from the working/idle events.
 - How many routes the other system suites reach. Their serves count already, so their traces can go through
-  `findCeilings`; that's the next way to widen what's measured, after ceilings for the costliest routes above.
+  `findCeilings`; that's the next way to widen what's measured.
+- The Projects whole-action ceilings after 6bfb701f7b: set before it, so most can come down to §4's figures.
