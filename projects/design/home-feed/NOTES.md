@@ -6,9 +6,13 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-- **Nothing is on githost main yet.** Everything is on githost's `feat/home-answer`: ended/*
-  branches out of the feeds; the route for which Projects issues are on; Home on one list with honest failed
-  reads; and the pieces below. It replaces `proposal/home-feed/1`.
+- **On githost main at 372031ad25 (2026-12-19).** It holds ended/* branches out of the feeds, the route for which
+  Projects issues are on, and Home with one Ready list and honest failed reads, with the pieces below. It isn't
+  deployed yet; live-ops' next deploy takes it. It was merged on its own GitHub check (away.ts) and land.ts's check, without
+  local suites, because the machine's load was 40–150. `feat/home-answer` and `proposal/home-feed/1` are deleted.
+- **Rows declared (70f5cbebc9):** GET /project-items/projects 240/0, now LIMITed to 200 memberships; the Tenant's
+  GET /agents/home 260/0. Measured on the tests' data with apps/repo/test/rows-of.ts: 6 and 15 read. A new route
+  declares `rows` from its first commit, or rows-declared fails every apps/repo change.
 - **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
   (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
 - **Built:** the opening line, what's gone wrong and spend.
@@ -30,8 +34,19 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 - **An agent whose own budget is spent counts as stopped whatever its session is doing** (agents-routes, b824a045a2),
   so the seed keeps two that are out of budget and still running. If Home misses them, that read is where to look.
 - **Not checked:** how fast it is on githost.ai, where calls cross a network.
-- **Next:** read that walk, fix what it shows, merge with land.ts, then send design-chief and product-head the
-  pictures, team-pages the SHA, and parity-audit row #20.
+- **Next:**
+  1. Pictures of main's Home once the load is under about 20: look.ts walk with tools/home-walk.ts, onto an orphan
+     branch `shots/home-feed` here (at most 12). They go to design-chief and product-head (bad days first), and to
+     whats-new (the top of Home in light and dark, for the changelog and docs/using/overview.md).
+  2. A failing default branch on Home, once floor-schema's read 3 is back on main. It was reverted at 8de9329a62 for
+     a links fix; see projects/platform/notebooks/default-checks.md. It goes in the POST /reads/readable call
+     Home already makes. "Not known yet" shows nothing. A failing branch shows its failing checks and the issue naming it.
+  3. inbox-page extends lib/ready-list.ts into the whole rule, Notifications' too. No notification reason covers
+     "ready to merge, you approved it", so Notifications reads it the way Home does. Then Home shows the first few,
+     worst first, and links to /notifications.
+- **Calls are a ceiling, the same for 6 agents as for 206:** at most 3 owners (HOME_OWNERS), 2 repositories for
+  what comes first (ORDER_REPOS), 20 issues' Projects, and one readable call for up to 100 repositories. Someone
+  answering for agents under more than 3 owners has only the first 3 in the totals. That's untested against real accounts.
 
 ## What the new Home still waits for
 
@@ -65,8 +80,8 @@ never that all is well: it doesn't know about a failing branch.
   agent you answer for), then open items someone else wrote that mention you; each once, the longest waiting
   first. Stuck agents aren't in it: one is something gone wrong, so it has its own part, "What's gone wrong",
   absent when there are none. What's ready is an offer, so nothing counts it.
-  Home shows the whole list; /agents shows it narrowed to its team ("21 of your 30"), so the two can
-  differ only by a named filter. Home said 30 and /agents 21 for one person because they were two rules:
+  Home shows the whole list. /agents on main no longer shows one (it's what each agent last said), so the
+  two can't disagree. Home said 30 and /agents 21 for one person because they were two rules:
   main's Home offered every PR you could review.
 - **Why an agent stopped, in one place: `lib/account/cause-words.ts`,** which /agents reads too. `momentWords` says it
   from an agent's newest session moment, for Home's rows. The earlier `stuck.ts` is gone.

@@ -4,47 +4,29 @@
 
 ## Where it stands
 
-**Merged to githost main at 3e70a2d37c, and used signed in on December 18: it works, and the pictures showed faults now
-being fixed.** It's the codespace page from
-`proposal/machines/2` (and /1), ported onto today's main and judged against the redesigned agent page.
+**Merged to githost main: the page at 3e70a2d37c, its fixes and the file-digest check at 69c6dd13cb, and the
+notice and Shell bar fixes at 7921889efb (December 18).** githost.ai runs 403172c620, which includes 69c6dd13cb, so
+the deployed agent image checks uploads; 7921889efb goes out in the next deploy.
 
-**Suites:** `away.ts --all` (GitHub run 50198748668) ran on the commit before the last rebase, and wasn't all green.
-Passed: engine, test:web, cargo, the API group, repo shard 1. Failed:
-- web unit: the parity record's line anchors, the same 14 lines on main without this change;
-- repo shard 2: an agent-listing test main has since fixed (23d2492b3e);
-- test:system: the reclaim tests (kept tips), which also failed in two other runs of the same hour (50198562102,
-  50198451792). Not traced to a cause, and not run on main alone.
+**Used on a test githost only.** Every walk ran signed in against a real githostd with a stand-in for the
+Container. Looking at a real agent's codespace on githost.ai means running a real agent there on the owner's
+Claude credential, which waits on the owner (as githost/githost#228 does). So it isn't looked at there yet, by
+decision. If that changes, the states to look at, each at 390 and 1440 in light and dark: waking, running (the
+folder), a file open, the Shell docked saying whom it acts as, a log followed, an upload refused as damaged.
 
-**Two defects found by reading, fixed and merged at 37f443223b:**
-- *An agent on someone's own computer.* The agent page offered its codespace, and the codespace page told the agent's
-  owner it wasn't theirs to open, because the runner's queue answers 404 for a computer. The queue now answers auth
-  409 `own-computer`, the page says the files are on that computer, and the button is left out where the owner's
-  runner list names the runner (the list holds computers only, so a container is never in it).
-- *"Tell it…" after putting a file in.* It linked to a write box the agent page no longer had. WriteBox takes an
-  optional `draft`, and the link is `?draft=…#write`.
+**What the last walk showed** (GitHub run 50451760305, 46 pictures; `shots/` holds twelve):
+- Every check passed but one: "it says it's waking while it waits". The stand-in woke within five seconds, before
+  the walk's four pictures were taken. The waking page shows at once when pressed, and that check passed.
+- The digest end to end. A damaged upload is refused 422 at the door and at the page, then sent again and kept. One
+  damaged three times is said, and nothing is kept. A damaged read is read again; one damaged twice is said, not shown.
+- Only a log says "writing now". Lately says what changed in the folder. The line at the top says only what's kept.
+- The shell beside the files opens at the foot and takes less than half the screen, so the file stays readable.
+- Waking says so as soon as it's pressed, and stops saying so after three minutes if the wake never comes.
 
-**The signed-in walk passed** (GitHub run 50438894016, 43 pictures, the digest included; the Container played by a
-stand-in): the way in, the folder, Markdown, a log that follows, a shell that answers, files put in and taken out, the visit
-on the agent's page, asleep and woken, and an agent on someone's own computer. Pictures: `shots/`. What they showed, fixed on
-`fix/codespace-seen`, which the second walk is checking:
-- Any file changed in the last 30 seconds said "writing now", one you'd just put in included. Only a log says it now.
-- "What the agent changed" listed the visitor's files too. It says what changed in the folder.
-- The line at the top said opening a file shows on the agent's page. Only arriving, the shell, and files in or out are kept.
-- The shell beside the files opened below the screen.
-- An upload damaged every time didn't say it wasn't put in. On a phone, a short file name broke over two lines.
-- Not seen yet: the page while it wakes. The stand-in woke too fast to picture; it's slower in the second walk.
+**Suites:** web tests and types on the merge. Clippy and githostd's tests passed on the digest commits (GitHub run
+50446153409) before they were put on current main; runner-lead agreed to the githostd part.
 
-**The digest check, on githost `proposal/machine-page/4`, not merged.** The page has always sent and checked a
-`Content-Digest`, and main drops the header on the way, so nothing is checked there. The branch carries it through auth,
-repo and the engine, and githostd's door checks writes (422 `damaged`) and sends one with each read. On GitHub (run
-50432324291) deleting the header at each of the four hops made a test fail naming the digest. In the walk, a damaged upload
-was refused with a 422, sent again and kept; one damaged three times was kept nowhere; a damaged read was read again, and
-one damaged twice was said and not shown. It's rebased on main with both runner branches in. runner-lead has
-read the githostd part and agrees, once Clippy and githostd's own tests pass; both are waiting for a machine.
-
-**Next:** the second walk and the Rust run; merge both; tell codespaces, githostd-edge, cold-start and whats-new; ask
-live-ops for the agent image, since uploads aren't checked on githost.ai until it's live; send parity-audit the SHA and shots. After a deploy, someone opens a real agent's codespace once on githost.ai,
-since the stand-in isn't a Container.
+**Next:** whats-new's entry and guide (it says what was used on a test githost only); parity-audit has the row.
 
 - **The way in:** "Open its codespace" in AgentHeader's `acts` slot beside Change goal (agent-page agreed, and keeps
   that slot for it). Shown to a signed-in person who may steer the agent, not revoked or stopped, while it has a

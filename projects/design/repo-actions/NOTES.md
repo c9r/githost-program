@@ -4,11 +4,12 @@ What a person does to a repository from its pages. Where each piece stands:
 
 | Piece | On githost main | Used in a browser |
 | --- | --- | --- |
-| A run's page moves while it's open | 58e6d549ac | Yes, on a made-up run with a failing job, four sizes and themes; not yet on githost.ai |
-| Archiving | 77c435aeb0 | No |
+| A run's page moves while it's open | 58e6d549ac; a finished run stops asking, 96926d3f5e | Yes, and a live run on githost.ai at four sizes and themes |
+| Archiving | 77c435aeb0 | Yes, in the walk |
 | Branches: make, delete, restore | 838f2d859e | Yes, as a writer and a reader |
-| Edit and create files; upload | next, `feat/edit-files` | Yes, before its last fixes |
-| Releases: draft, edit, publish, delete | `walk/next`, type-checked | No |
+| Edit and create files; upload | 4a6091c89d | Yes |
+| Releases: draft, edit, publish, delete; a new file's Preview | 30c0596262 | Yes |
+| Wrapping, quieter branch rows, upload names who changed a file, Target as a branch picker | next, `fix/editor-branches-look` | Yes, in the walk |
 
 ## Using the pages: the walk
 
@@ -51,21 +52,27 @@ While a run is queued or running, its open page asks for itself every 5 seconds 
 - **What isn't committed is kept in the tab** (lib/edit-draft.ts), for a reload, a followed link or a session that ended, which
   the middleware's kept words can't see. It's the writer's alone: gone once committed or discarded, gone in every tab on
   signing out, and gone when another account opens a page. Only the file editor has it.
-- 1 MiB per commit (POST /commits' limit). GitHub takes 25 MB a file on upload: a gap.
+- 1 MiB per commit (`MAX_BYTES`, apps/repo/src/commits/commits.ts), and the page says so. GitHub takes 25 MB a file on upload:
+  a gap, githost/githost#286. The body and the commit are both held in the Durable Object's 128 MB, so a 25 MB commit would need
+  about 130 MB (arithmetic, not measured). The plan there: each file streamed to storage as a blob, the commit only naming them.
+- A new file's tabs and its message follow its name: Preview only for Markdown, and "Create docs/x.md" as the offered message.
+- Markdown wraps in the editor; code doesn't (`wrap="off"`), so a long line keeps its shape and scrolls.
 
 ## Upload
 
 The form carries the commit its folder was read at, and the post reads each file's blob there as its `base`, so a file changed
 since is refused and named, and the next commit replaces it on purpose. With JavaScript the post is a fetch: a refusal that loaded a new
-page would lose the chosen files, which no page can put back.
+page would lose the chosen files, which no page can put back. A refusal names who changed the file and when, with a link to it,
+read from that one path's newest commit (one more subrequest: upload's ceiling is 12).
 
 ## Releases
 
 `<field>_was` beside each field, as every edit form here: only what changed is sent, and repo refuses (409) a
 field that someone else changed. `neverLatest` is on a release's value so a draft's "latest" box reads back as it was left.
-Still to do: attaching files to a release from the page.
+Target is a picker of branches (plus the current target when it isn't one), not free text: a tag made from a mistyped ref
+was the likeliest mistake. `shortTarget` compares `refs/heads/x` and `x` as the same. Still to do: attaching files to a release.
 
 ## Next
 
-Share the editor's overlap notice and repo's merge with the wiki (both sides agreed); attach files to a release; watch a real
-run on githost.ai.
+Land `fix/editor-branches-look`; then larger uploads (githost/githost#286); attach files to a release. The overlap notice is
+shared with the wiki on main (4a244d74f7).
