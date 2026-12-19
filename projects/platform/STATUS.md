@@ -33,10 +33,10 @@ where they are now (floor-schema builds the check), and githost.ai deploys list 
   exceptions to an agent's "all of" row. An agent's role is capped by what the person at its chain's root holds now.
 
 ## Next onto main
-**The wiki is on main** (5ab708221e). githost.ai's next deploy is **9065fe39f1**: the wiki, the front page's fixes, why a
+**The wiki is on main** (5ab708221e). githost.ai's next deploy is **9065fe39f1** (or 7d87607ca1, which also backs wikis up): the wiki, the front page's fixes, why a
 run was canceled, and the agents' listing rows, with 12 migrations that drop nothing. live-ops has asked for it
-(notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there. Fixes deployed before the
-next whole release are built on that commit.
+(notebooks/live-ops.md) and says when it's live; wiki-platform then uses the wiki there. After it, githost.ai
+is deployed from main, so a fix lands when it's tested and goes out with the next pick.
 
 Then, in this order:
 - **The rest of Projects** (`project-views-api`, projects-api and views-work): the deploy after.
