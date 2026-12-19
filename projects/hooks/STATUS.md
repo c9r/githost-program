@@ -76,14 +76,13 @@ No row is done until it has been used on a running githost and the row says so.
 - **hooks-overlap:** the check run, then per-branch rows with the push line and `commit_files`' line, then the tool,
   route and `e.work` repointed, then the old index and notifications removed.
 
-- **hooks-goal:** the goal check (notebooks/goal-check.md), in two parts: what an agent is waiting on (feat/waiting-on), then
-  the plugin's check (feat/goal-check). A real Claude Code loaded exactly that plugin file at githost 49a71a6dac, nudged
-  once and then rested. All four scenarios (nudged, waiting on a review, waiting on a background task, the goal kept
-  through a compaction) passed on an earlier commit that also held the transcript upload. That run used a stand-in for
-  githost, so a real session on a running githost is still to do. It is also trying the plugin for a person signed in as
-  themselves. githost/githost#282, led by product-head, will make an agent's own lasting goal the only one.
-  After it, the plugin asks a githost that isn't answering less and less often, up to 30 seconds apart, in place of
-  every second (fix/held-session-asks; waiting for a run with a real Claude Code).
+- **hooks-goal:** the goal check is on main at 5cf3940f17, both halves: what an agent is waiting on (githost/githost#249)
+  and the plugin's nudge at a turn's end (#155). The plugin file on main is the one a real Claude Code loaded, which nudged
+  once when work was left and rested while waiting, against a stand-in for githost. Both issues close once it's been used
+  on githost.ai after a deploy. Next, on one branch passed by a real run: the plugin asks a githost that isn't answering
+  less and less often (up to 30 seconds apart), and in a person's own session it takes nothing and says once that it's for
+  agents for now. Then githost/githost#287, so a person hears from their own agents in the session they have open.
+  githost/githost#282, led by product-head, makes an agent's own lasting goal the only one.
 
 ## Reviewed for others
 - **The plugin's transcript upload** (runner's own-transcripts; design in projects/runner/notebooks/own-transcripts.md on
