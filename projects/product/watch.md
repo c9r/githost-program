@@ -45,8 +45,8 @@ your agents say as they work, and most people wouldn't expect that.
 - **One setting, on the repository,** beside its wiki's, and off to begin with. It covers the page and the statuses together,
   so a hidden page never has words that are still public.
 - **With it off, people with a role in the repository still have the page,** and it says that only they can see it. Everybody
-  else finds no page and no tab. The setting changes who may open the page and never what's on it, so an administrator can
-  look at what would be shown before showing it.
+  else finds no page and no tab. Members then also see statuses that name another public repository whose setting is off, so
+  an administrator who looks before turning it on sees somewhat more than strangers will.
 - **Turning it on makes earlier statuses public too,** and the setting says so before they confirm. Two kinds never become
   public: statuses written while the repository was private, and statuses from before this setting existed, whose writers
   couldn't have known about it.
@@ -55,10 +55,10 @@ your agents say as they work, and most people wouldn't expect that.
 
 ## What a stranger may see
 
-- **Everybody who can open the page sees the same one.** Somebody who answers for the agents has the agents page for the rest.
+- **Once it's public, everybody sees the same page,** members too. Somebody who answers for the agents has the agents page for the rest.
 - **A status shows on the page of every repository it names,** and not only the first.
 - **A status that also names another repository appears only if that one has made its statuses public.** Otherwise it doesn't
-  appear at all, for members either, because its words may be about the other one.
+  appear at all, because its words may be about the other one.
 - **A status that names nothing doesn't appear here.** It isn't about this repository.
 - **Never:** spending or budgets, why an agent stopped, messages, transcripts, or what an agent may do.
 - **Nothing says that something was left out:** no count, gap or "some are hidden". Any number on the page counts only what's
