@@ -275,3 +275,21 @@ Found by the walk: **gh sends a non-github.com host `GH_ENTERPRISE_TOKEN`, never
 got 401 on every `gh codespace` call. docs/api/codespaces.md said `GH_TOKEN`, so anyone following it would have
 had the same 401; it now says `GH_HOST` and `GH_ENTERPRISE_TOKEN`. `gh api` asks `GH_HOST` over https, so the
 walk's start (an http serve) is the same POST sent directly.
+
+### #472 walked: `gh codespace ssh` and `cp` (2026-12-19)
+
+#472 (githostd's tunnel and vendored russh) was rebuilt on main as one commit, with its message saying what it is
+(the old one was titled "Merge…" over a single parent). Cargo.lock: main's, plus only #472's crates added. It
+passed clippy with no warnings.
+
+The walk (`tests/system/walk-codespaces.ts`, on branch `codespaces-ssh-walk` = main + the container stand-in +
+#472) adds ssh and cp after `view`, against a serve with a real container on GitHub's Linux machines:
+- `gh codespace ssh -c <name> -- 'echo walked-in; pwd; whoami'`: `walked-in`, `/home/agent`, `agent`.
+- `gh codespace cp -e` of a file to `remote:/tmp/walk-cp.txt`, then `ssh -- cat` it: `carried across`.
+- `cp -e` back: the same bytes.
+Passed first time. The walk script lands with the container stand-in, which it needs.
+
+Also on main since #471: start and stop answer 404 when there's no codespace, as a read does (parity-audit's
+finding: stop said 409 agent-working for an agent at work elsewhere). Each call checks the machine rule once, so
+start and stop make 3 subrequests, from 5. A read checks no codespace up front: its own answer finds the
+machine, and checking twice read 13 rows against the 12 declared.
