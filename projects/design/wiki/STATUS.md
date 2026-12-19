@@ -6,7 +6,7 @@
 
 - **Nothing on main yet**, of the pages or platform's half. The pages call platform's wiki API, so `repository-wikis` lands first and the pages right behind it.
 - **`proposal/wiki-pages/2` (githost at :7711)**, three commits on repository-wikis 86d57015e0: reading a wiki (pages by name, the sidebar, the demo seed's wiki on geo/atlas); editing (a new page, preview, merged saves, the overlap notice); the switch in Settings. `/1` is the first commit alone.
-- **Checks pass** on the same changes over platform's previous base (Actions run 50417730974); typecheck passes on this one. To run them again, `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
+- **Checks pass** on the same changes over platform's previous base (Actions run 50417730974); typecheck passes on this one except `apps/api`, where a test stand-in lacked a field; main has that fix (b81ca58873), this base doesn't yet. To run them again, `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
   - `WEB_ONLY="sign-in with a human,wiki" pnpm test:web` (without the sign-in check, the wiki's setup is redirected to sign-in);
   - `node tests/ui/run.ts --serve --rule all --every-page --only wiki,wiki-page,wiki-edit,wiki-new,wiki-missing,repo-settings`;
   - `pnpm --filter @githost/web test`.
