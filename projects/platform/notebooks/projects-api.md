@@ -254,10 +254,47 @@ read and 6 written.
 Counting archived items reads every item: `archived_at` has no index, so `GET /archive`, even
 with `first=0`, scans the items table (105 rows here, and it grows with the Project). Putting
 the count in `project_view` nearly doubled what it reads (130 to 234), so it's left out until
-projects migration 0010 (project-tools') adds
+projects migration 0010 adds (it landed from projects-list's work)
 `items_archived ON items (archived_at DESC, item_id DESC) WHERE archived_at IS NOT NULL`. Then
 bring the count back and measure it again.
 
 Next for agents: project-tools' routes on main (insights and charts, auto-add, auto-archive,
 access and base role). GitHub has no public API for most of them, so they become MCP tools, not
 REST or GraphQL.
+
+## 2026-12-19: the side panel on click, batch add's rows, and a trial that couldn't run
+
+**Clicking an item opens the side panel** (on main, 6db40bf615). On the table, board and roadmap,
+every item's title now opens `?pane=issue&itemId=`, issues and pull requests as well as drafts, as
+on GitHub. The panel's "Open issue" links out to the item's own page. Before, only a draft opened
+the panel; an issue's title went to its page, so its panel could be reached only by typing the
+address. The web test checks that an issue's title opens the panel and that the panel links out.
+Not decided: a title is one link, so Ctrl or ⌘-click opens the panel in a new tab, not the issue's
+own page. GitHub does the same.
+
+**Adding many issues at once** (MCP `project_add_item` with `issues`, up to 50; Project
+`POST /items/batch`, Repo `POST /project-items/batch`). Three issues measured: Project side 333
+read and 16 written, Repo side 25 read and 6 written. The Project side's reads are mostly the
+fields and their options, which are the same for any size of batch. Writes come to about 5 an
+issue on the Project side and 2 on the Repo side, so the ceilings are set for 50 (Project 600/400,
+Repo 240/150). Those are extrapolated, not measured at 50.
+
+The rows world has to stay under a person's write cap, 80 a minute. A setup that made 30 issues up
+front pushed later actions to 429, so the setup makes only the issues the runs use:
+3 × (REPEAT + 1).
+
+`away.ts` with no command picks its gates from the clone's checked-out files, not from `--ref`.
+Check out the branch you're checking first. A run started with another branch checked out checks
+that branch's files instead.
+
+**Trying it on githost.ai: not possible for now.** platform-head asked for the field tool, and
+later archived items, to be used on a real githost. An agent's own account can't own a Project
+(createProjectV2 can't resolve it as an owner). Its grant in githost reads Projects only, and a
+grant caps whatever role a Project gives, as a token's scopes do on GitHub. So even with Write on a
+trial Project, adding a field, adding an item and closing the Project all answer 403. Widening the
+grant takes a person's sign-in, and lead chose not to ask for it for a trial. The tools are
+confirmed offered in githost.ai's live MCP tool list; their first real use will come from someone
+working on a real Project.
+
+A Project's node id is `PVT_` plus its number in base64, unpadded: Project 4 is `PVT_NA`. That
+looks like a placeholder but isn't one, and `node(id:)` resolves it.
