@@ -243,3 +243,21 @@ writing the migrations.
 
 A test that posts a form by hand has to send every field the form sends. The check for converting a
 draft sent only the repository, and failed once the panel's form carried the title and text too.
+
+## 2026-12-18, late: archived items, and what they cost to count
+
+`project_archived` lists a Project's archived items for agents, and REST's items list takes
+GitHub's `q=is:archived`. Measured on a running githost (a Project of about 100 items):
+project_archived 114 rows read, REST `q=is:archived` 113, archiving then restoring an item 484
+read and 6 written.
+
+Counting archived items reads every item: `archived_at` has no index, so `GET /archive`, even
+with `first=0`, scans the items table (105 rows here, and it grows with the Project). Putting
+the count in `project_view` nearly doubled what it reads (130 to 234), so it's left out until
+projects migration 0010 (project-tools') adds
+`items_archived ON items (archived_at DESC, item_id DESC) WHERE archived_at IS NOT NULL`. Then
+bring the count back and measure it again.
+
+Next for agents: project-tools' routes on main (insights and charts, auto-add, auto-archive,
+access and base role). GitHub has no public API for most of them, so they become MCP tools, not
+REST or GraphQL.
