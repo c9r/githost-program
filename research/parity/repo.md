@@ -13,7 +13,7 @@ to a test receiver, but no row here depends on either.
 
 ## What it found
 
-84 rows: **66 work, 4 partial, 0 missing, 3 on main and not used yet, 9 never landed, 2 removed.**
+84 rows: **66 work, 4 partial, 0 missing, 4 on main and not used yet, 8 never landed, 2 removed.**
 
 - **Nothing in this area that worked on the old path is gone.** Every repository page the old path
   served is still there and answers with its content, and every old REST route a person or agent
@@ -24,8 +24,8 @@ to a test receiver, but no row here depends on either.
 - **The partial rows:** a rule that requires pull requests also stops a matching branch from being made; rulesets link to a page that doesn't exist; `gh repo create` can't make a repository in an organization; the mirror
   couldn't be pushed through from here.
 - **On main since, and not used here yet:** editing, creating and uploading files from the pages
-  (4a6091c89d). Creating, deleting and restoring branches there works (838f2d859e).
-- **Never landed, on either path:** you can't draft a release, rename, or fork from a page, and a
+  (4a6091c89d), and renaming from Settings (a819db3ea5). Creating, deleting and restoring branches there works (838f2d859e).
+- **Never landed, on either path:** you can't draft a release or fork from a page, and a
   fork's page doesn't say what it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
   or `releases` connection. Transfer and topics also never landed. A diff can't hide
   whitespace changes or show the two sides beside each other.
@@ -143,7 +143,7 @@ to a test receiver, but no row here depends on either.
 | Visibility from the page | `settings` page | works | "Make it public": public, and then readable signed out. | | design |
 | Editing settings by API: description, homepage, default branch, merge options, visibility (`PATCH repos/:o/:r`) | `api/v3-repos.ts` | works | 200 for each; visibility public 202 then public. | | platform |
 | Renaming a repository by API and `gh repo rename`; the old name redirects | old path refused it ("rename not supported yet") | works | Renamed by API: the old name's API 301s to `/repositories/:id`, its page 301s to the new name, and git still answers at the old URL. `gh repo rename` worked too. New since the old path. | | platform |
-| Renaming from the page | never on the old path | never landed | Settings › General shows the name with no control to change it. **At 28788570e8:** the same. Over REST a rename works, and the old name still clones. | A rename control on Settings › General. | design (settings-pages) |
+| Renaming from the page | never on the old path | on main, not used by the audit yet | Settings › General shows the name with no control to change it. **At 28788570e8:** the same. Over REST a rename works, and the old name still clones. **On main at a819db3ea5** (settings-pages): a Rename field on Settings › General. A taken or invalid name is refused with what was typed kept, and the old name leads to the new one. Walked by its owner, signed in at 390 and 1440, light and dark. | The audit's use: rename-walk.ts, in team-seed's next shared run. It tries a taken and an invalid name, then a rename, then the old name's page, API, clone and push. | design (settings-pages) |
 | Archiving a repository (`archived: true`) | not on the old path | works | `PATCH {archived: true}` 200, and a push is then refused ("Repository was archived so is read-only"). **At 28788570e8:** the repository's pages now say so: a "Private archive" badge by the name and a banner, "This repository has been archived by the owner. It is now read-only." Settings has "Archive this repository…" and "Unarchive this repository…" under Danger zone. Archived and unarchived over REST, with pushes refused and then taken again. Then the same with the page's own buttons, on an organization's repository: each asks first, saying what stops and that it can be undone, and did it; the badge and banner came and went. **At 49e7c5cc9c**, on a GitHub machine: the banner stands clear of what's under it (96926d3f5e). | | design |
 | Moving a repository to another owner (`POST transfer`) | never on either path | never landed | 404. The docs list it as missing. **At 28788570e8:** still 404. | The transfer route and a Settings control. | platform |
 | Topics (`GET`/`PUT topics`) | never on either path | never landed | 404. The docs list topics as missing. **At 28788570e8:** `GET topics` still 404. | Topics on the API and pages. | platform |
