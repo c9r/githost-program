@@ -372,3 +372,26 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **The goal offer** is agreed (MECHANISMS.md, "The goal"; design-chief's steer drawing; product-head's goals.md): kept beside
   the goal, not a state; `/goal/turn` says `offered`; accepting is setting, with the same check; it may name an issue or
   none; "not yet" closes it; built after #280, page presses first, tokens after `person-acts-through`.
+
+## 2026-12-19, early: the goal tools on main, and the notice's rows
+
+- **On githost main at 5a252b4fad:** goal listing (the owner's listing row holds `held`: each agent's goal, claim and
+  last call), the causes table (packages/lib/src/causes.ts: each cause's asked, next, GitHub conclusion and whether it's
+  audited; auth's endings and the audit reasons read it), and the tools `set_goal` (a report's goal, session or not),
+  `goal_done`, `answer_goal`. Rows per act as above (set and call 26 R / 14 W, claim 14 R / 6 W, from 19/12 and 7/4).
+  `machine-stopped` isn't in the table yet: githostd-edge adds it as a `waits` cause.
+- **A failed `tsc` with nothing in the log tail:** the gate's step is `tsc` (`node scripts/gate.ts --list`), not
+  `types`; `--only types` ran nothing. The error was the web mock's `started()` row lacking `held`.
+- **Migration order after a rebase:** main added `chain-since` 0001 to the agents list; ours (agents 0016) goes after it,
+  appended, never between.
+- **#280's failure after the rebase** was `rows-declared.test.ts`: a new queued type must declare `rows`. The notice's test
+  now meters each look's cursors through a proxy on `context.sql` and holds them to the policy: 3 R, 0 W measured;
+  declared 6 R / 4 W for the queue's own delete and a retry's enqueue.
+- **Reading a failing suite on GitHub:** a grep capped with `head` fills with logged noise (`HttpError … budget isn't
+  set up`) before vitest's summary; filter for `FAIL|×|AssertionError|Test Files` and drop `HttpError`.
+- **The person's answer to a claim** is Inbox + API only: the agent page's GoalLine shows the goal, with no presses.
+  Done / Not yet presses on that line come with the offer; whats-new holds one entry for the goal check and the tools
+  until then.
+- **Landing at high load:** `projects/platform/tools/land.ts --away` (gate-green) runs the change's checks on GitHub
+  against the merged commit and pushes only if they pass. The program clone's copy must be current to have `--away`.
+- zsh: `"$b:refs/…"` reads `:r` as a modifier; write `"${b}:refs/…"`.
