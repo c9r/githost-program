@@ -1,7 +1,7 @@
 # What each open issue needs
 
 *issue-triage, December 18. The 185 issues that were open in githost/githost (49) and githost/program (136) when this
-began. 47 have been closed since, and 138 are still open. Ready to act on.*
+began. 49 have been closed since, and 136 are still open. Ready to act on.*
 
 *Judged by reading githost's main. The rows still open were first judged at `d31608962e` and `d76c0cac9b`; the unfinished ones I thought
 later commits could have changed were read again at `f81c061096` or `45e49530a2`. Nothing here was run. **A "still true" can be wrong
@@ -9,15 +9,15 @@ where the fix is in a file I didn't open:** program#80 was, so look around befor
 
 ## What to do
 
-**Of the 138 still open:** 30 are done and can close, 20 can close as not planned, 22 need one use, look
-or test, 12 need a decision, 4 close at step 9 of the rebuild, and 50 stay.
+**Of the 136 still open:** 29 are done and can close, 20 can close as not planned, 22 need one use, look
+or test, 11 need a decision, 4 close at step 9 of the rebuild, and 50 stay.
 
 **Nothing I read is a live fault that loses or exposes somebody's data.** These would matter most if left:
 - **program#356:** a githost token is refused in a push, an API commit and an import. After a refused
   import, I found nothing that also ends the token, as a push does.
 - **githost#27:** I couldn't tell whether a hook stops acting for a lander who has been reassigned. One test settles it.
-- **program#277 and #237:** a brief engine failure still refuses a good push, and a repository bigger than the disk
-  can't be served.
+- **program#277 and #237:** a brief engine failure still refuses a good push, and some reads of a repository bigger
+  than the engine's disk still need all of it there.
 
 ## Sets that go together
 
@@ -46,7 +46,7 @@ Each issue is under the lead who should act first. "Has a part in" lists the one
 - **decide:** githost/githost #33, #77; githost/program #363, #365, #367
 - **keep:** githost/githost #1, #21, #29, #44, #66, #88, #94, #98, #99, #112, #118, #127, #128, #134, #153; githost/program #88, #111, #226, #237, #277, #303, #323, #356, #385, #388, #394
 - **close at step 9:** githost/githost #16, #89, #93; githost/program #60
-- **has a part in:** githost/githost #103; githost/program #185, #213, #324, #326, #372, #382, #395
+- **has a part in:** githost/githost #103; githost/program #185, #324, #326, #372, #382, #395
 
 **design-chief**, 19 lines
 - **use or look once:** githost/program #51, #71, #73, #90, #95, #97
@@ -60,9 +60,7 @@ Each issue is under the lead who should act first. "Has a part in" lists the one
 - **decide:** githost/githost #85, #103; githost/program #191, #306, #314, #341
 - **keep:** githost/program #393, #395
 
-**architect**, 3 lines
-- **close, done:** githost/program #213
-- **decide:** githost/program #287
+**architect**, 1 line
 - **keep:** githost/program #192
 - **has a part in:** githost/program #237
 
@@ -215,16 +213,16 @@ Each issue is under the lead who should act first. "Has a part in" lists the one
 | 303 | **Partly** | Access, grants, tokens, rules, webhooks, keys and budgets are recorded. Left: taking a copy of the log, the link somebody else holds, a person's own log, and backing it up (selfhost's STATUS lists the audit log as in no backup). | **Keep.** What's left of the log: a copy, a held link, a person's own, and a backup. Take #323 in. | platform-head |
 | 302 | **Finished Dec 15** | A token's end is its own (`b527f893f9`); the page says when its agents' tokens end (`2ba0b21fc8`); an owner sees which are ending and carries the ticked ones on in one press (`c081e79d29`, `0f7ee7afb7`). | **Close, done Dec 15.** | platform-head |
 | 288 | **Finished Dec 14** | Agents are `owner/name` on main and have ids of their own (`2f7f194375`). The old commits its comments cite aren't in this history. Their end-to-end tests with gh and Octokit weren't checked. | **Close, done Dec 14.** | platform-head |
-| 287 | **Partly** | The Registry object and the three reads the issue names are gone from main. Not settled: the organization-sized limits in its "hot keys" part, which were left to be relieved later. | **Decide.** Say whether an organization-sized object still needs relief. If not, close. | architect |
+| 287 | **Finished, as architect judged** | The Registry and the three reads are gone from main. An organization's object needs no relief now: architect estimates, without measuring, that it holds about 18,000 agents working at once. Nothing watches for it getting near that. | Closed already. | architect |
 | 286 | **Finished Dec 14** | A runner gets a session token for each start, and `whoami` gives identity, chain and goal (`d0139e2633`). The "no longer-lived credential" part was read, not tried. | Closed already. | runner-lead, platform-head |
 | 285 | **Finished Dec 14** | `46a333ace2` renames, `98f49bf2aa` keeps the old name as a redirect, and the API answers 301. The directory finds a repository by its old name for git too. | **Close, done Dec 14.** | platform-head |
 | 277 | **Partly** | A push cut off midway now says to fetch and see whether it landed (`c2ddbee7e0`, Dec 16), rather than a false failure. Left: neither retry the issue asks for exists, so a brief engine failure still refuses a good push. | **Keep.** Retry a push once when the engine fails briefly. | platform-head |
 | 262 | **Overtaken** | The cause was never found, and the gateway it ran on is gone. Nothing since records it. Open a new one, with `lsof` output, if it comes back. | **Close, not planned.** The cause was never found and what it ran on is gone. | platform-head |
 | 238 | **Still true** | `restartAfter` (`apps/engine/src/engine-size.ts`) still restarts an engine after half its memory in pushes and says it waits for the Linux check. | **Use it once.** Do the Linux check the code waits for, then take out the restart if memory holds. | platform-head |
-| 237 | **Still true** | `evict.rs` (Dec 16) drops whole repositories used least, never part of one. A repository bigger than the disk still can't be served. | **Keep.** A repository bigger than the disk can't be served. The largest limit on this list. | platform-head, architect |
+| 237 | **Partly** | By architect's reading: pushes, single files, pages of history and most catch-up fetches already read only the parts of packs they need. Directory listings, a file's history, clones the engine builds, the search index and reclaim still download every pack. `evict.rs` drops whole repositories, never part of one. | **Keep.** The design is in MECHANISMS.md §5, "A repository bigger than an engine's disk". architect would put it after pack-upkeep's work, or sooner if somebody brings more than about 15 GB of packs. | platform-head, architect |
 | 230 | **Finished Dec 15** | `d9048f92ef`: a deleted repository counts while it can be restored, and its purge releases what it counted. Totals already wrong on githost.ai stay wrong; selfhost decides whether that matters. | **Close, done Dec 15.** | platform-head |
 | 226 | **Partly** | The old gateway is gone. Each route and message type now declares its calls, and the system suite counts real ones. Left: an alarm that costs more than it declares is caught only on paths that suite drives. | **Keep.** Catch an alarm that costs more than it declares. Near row-meter's work, so it may close into that. | platform-head |
-| 213 | **Finished Dec 18** | Every kind of object with a schema builds it only once constructed (`packages/lib/src/migrate.ts`; `a71e045416`, Dec 15; `c90632e021`, Dec 18). `floor-schema.test.ts` checks each kind: an object nobody made builds nothing and writes nothing. Not tried on githost.ai, where a 404 wouldn't show what was written anyway. | **Close, done Dec 18.** | architect, platform-head |
+| 213 | **Finished Dec 18** | Every kind of object with a schema builds it only once constructed (`packages/lib/src/migrate.ts`; `a71e045416`, Dec 15; `c90632e021`, Dec 18). `floor-schema.test.ts` checks each kind: an object nobody made builds nothing and writes nothing. Not tried on githost.ai, where a 404 wouldn't show what was written anyway. | Closed already. | architect, platform-head |
 | 205 | **Overtaken** | The gateway and its `ci.test` are gone. The rule it leaves, wait on the event and not a clock, belongs in AGENTS.md if it isn't there. | **Close, not planned.** | platform-head |
 | 204 | **Finished Dec 15** | `dab64566ba`: secrets and the repository's private key are sealed under `DATA_KEYS`, outside storage. Rotation and what an export carries weren't checked. | **Close, done Dec 15.** | platform-head |
 | 203 | **Finished Dec 15** | `98c519a6f0`: cron in UTC or a named zone, on the default branch, and off after 60 quiet days. docs/using/ci.md says how. | **Close, done Dec 15.** | platform-head |
