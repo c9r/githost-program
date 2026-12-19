@@ -2,31 +2,73 @@
 
 *reach-review, from 2026-12-17. Under design-chief.*
 
-## Where it stands
+## Where it stands (2026-12-19)
 
-- **On githost main** (in 77c435aeb0), and not yet used in a browser:
-  - e727c8ac0c: the line under the review note, the line comment and the reply, and the marks on reviews and
-    line comments.
-  - 2333b48f66: "Woken by ines ‹time›" on a session page, from auth's wokenBy and wokenAt.
-- **The line shows for agents** since c4528dc0df, by its tests; nobody has seen it in a browser. Before that it showed for
-  none, under any comment box, for two reasons:
-  - The page asked api's `/api/v3/users/:agent/reach`, which reads no session cookie. It asks web's own
-    `GET /-/read/reach` now, which shares one read with api (`@githost/rest/reach`).
-  - The mention pattern stopped at a slash, so `@owner/name` read nothing. The unit tests only named agents
-    without an owner, so they passed. They name agents by the whole name first now.
-- **Who is told how an agent stands** changed with it, for api too. It told anyone signed in about any live
-  agent, named against any repository they could read: its state, its owner, and whose budget it spends. Now it
-  tells only someone who reads the repository, of an agent that was given a role there or whose sessions they may
-  read. Anyone else gets the 404 a made-up name gets. access-set agreed the rule from a read of the code.
-  - auth's `GET /session/reach` says `sees`, judged as `GET /session/list` is.
-  - The Tenant answers a new `GET /reach/mentioned` with two facts and no role. `POST /reach/roles` couldn't: it
-    drops other people's roles for a plain reader, rightly, and one call can't count a public repository's
-    openness for the viewer and leave it out for the agent.
-- **Next:**
-  1. In a deploy, the Tenant's and auth's Workers go before api's and web's: the read needs both.
-  2. On the shared demo, signed in, at 390 and 1440, light and dark: send a review that mentions an agent, reply on a
-     line thread, wake an asleep session by hand.
-  3. Add "from her comment on ‹title›" to the session line, when the session read carries what woke it.
+- **On githost main:**
+  - The reach line under every review box and the marks on reviews and line comments (77c435aeb0, with
+    e727c8ac0c and 2333b48f66); the line shows for agents since c4528dc0df. Seen in a browser (walk below): the
+    comment box in five cases, the line-comment and reply boxes, every mark. Not seen: a reader outside the
+    organization on a public repository.
+  - An agent on its owner's own machine reads as `away`: "is asleep. It reads this when Claude Code is next opened
+    on its machine." (7a42eebe59). Not seen on a page: the seed has no such agent.
+  - A recorded review no longer says "Not done." (4db22a7ca4): the form sends `merge_request` only when the held
+    decision is a merge, and a refused one says "Your review was sent, but the merge request wasn't answered".
+    Seen all four ways (approve or request changes, direct or finishing a pending review). Not seen: a refused merge
+    request.
+- **Ready, landing next:**
+  - Two people editing one text (githost/githost#285), below. design-chief looked at the pictures and said land it.
+    Follow-ups: say who changed it and when ("mara changed this 2 minutes ago, while you were editing it"), and
+    use the shared OverlapNotice the file editor now has.
+  - Which comment woke a session: "Woken by ada 3m ago, from a comment on ‹title›". agent-life approved it and builds
+    its canceled-session wake on it, so the branch is merged with main, never rebased.
+  - A pull request from a deleted fork: "from an unknown repository" (GitHub's words), "from `main` in a fork"
+    while it's there, and the timeline's "deleted the repository this pull request came from ‹time›. Its commits are
+    kept here." When it's on main, unlanded-gateway hears, to mark its rows.
+- **Hiding whitespace in a diff (githost/githost#294),** below. The engine part goes to pack-upkeep for review.
+- **Row #36** stays open until it's all on main and design-chief has the shots.
+
+## Hiding whitespace (githost/githost#294)
+
+- **One line diff** (`crates/engine/src/linediff.rs`) for every diff the engine makes: a page's files, the
+  `.diff` text and a review comment's hunk. api.rs, rawdiff.rs and review.rs each set it up before, so an option
+  could be missed in one of them.
+- **How it hides:** lines are compared with all whitespace taken out (`git diff -w`), but what's printed is the
+  real lines. The printer takes unchanged lines from `before`, so with whitespace hidden each unchanged `before`
+  token is swapped for the `after` line it matched, and context reads as the file is now, as git prints it. Line
+  numbers on both sides are the real ones, so a comment made on the hidden view is on the same line of the ordinary
+  diff, and highlighting (code.rs `patch_hl`, which reads context from the new side) still matches.
+- **Slider heuristic:** the compared lines have no indentation, so each takes the indent of the first real line it
+  stands for.
+- **A file whose only change was whitespace** is still listed, `omitted: "whitespace"`, and the pages say "Only
+  whitespace changed in this file."
+- **What stays whitespace-shown:** a review comment's `diff_hunk` (GitHub's is the ordinary diff), the `.diff`
+  text, and a pull request's size.
+- **Caching:** the engine keeps no diffs (its highlight cache is by blob). The repository's code cache keys on a
+  hash of every parameter, and `ignoreWhitespace` is sent only when asked, so the ordinary diff's key is what it
+  was and the two can't share one. A test in apps/repo asks for both, each order, for diff, compare and commit.
+- **The pages:** GitHub's `?w=1`. What's drawn follows the address alone, never a cookie, since a stranger's page
+  is kept by its address. The reader's choice is remembered by the switch (POST `/-/diff-view` sets a cookie);
+  an address without `w` sends them on to `?w=1` when they chose to hide (a redirect, which the page cache never
+  keeps). Following someone's `?w=1` link doesn't change what you chose.
+- **Next:** split or unified, after this lands.
+
+## Two people editing one text (githost/githost#285)
+
+- **The convention:** the form carries `<field>_was` beside each field. The write leaves out fields equal to their
+  `_was` and sends the rest with `<field>Was`. The object that stores the text compares in its own transaction
+  and refuses (409) only if what's stored differs from both. The page then shows both versions with `_was` set to
+  what's stored, so saving again replaces it on purpose. Without `was`, writes behave as GitHub's API does.
+- **Covered:** issue and pull request titles and descriptions, comments, line comments and reviews.
+- **Not covered:** a comment edit on an issue file by number (`RecordNumbers.editComment` ignores `bodyWas`).
+
+## Walks, and what they taught
+
+- Walks run on GitHub (`look.ts --mine --walk`) from a branch that isn't for main. A failure is the walk's
+  as often as the page's. Each of these was the walk's: the review box hides its text box until a choice is
+  picked; a new organization repository is private; githost wakes only an agent that has listened once, 60 s after
+  it last listened; and the Files tab's conflict case typed the same words the box opened with.
+- Check `git merge-base --is-ancestor` before believing something landed: a restart can kill a landing halfway.
+- When main moves under a push, fetch, merge and push in one command with no gap (platform-head's loop).
 
 ## What the earlier work was, judged against main
 

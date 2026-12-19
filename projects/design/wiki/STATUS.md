@@ -4,15 +4,17 @@
 
 ## Now
 
-- **On githost main at df49797ccc**: reading a wiki; editing it, to the overlap notice; its history, with reverting an edit, going back to a version and comparing two; renaming, deleting and bringing back a page; writing the sidebar and footer in the browser. Addresses are GitHub's (`_history`, `_compare`, `<page>/<sha>`, `_pages`), and so are the names on the controls (901821fdcd). `docs/using/wikis.md` describes it, and changes in the same merge as the pages.
+- **On githost main at 4a244d74f7**: reading a wiki; editing it, to the overlap notice; its history, with reverting an edit, going back to a version and comparing two; renaming, deleting and bringing back a page; writing the sidebar and footer in the browser. Addresses are GitHub's (`_history`, `_compare`, `<page>/<sha>`, `_pages`), and so are the names on the controls (901821fdcd). `docs/using/wikis.md` describes it, and changes in the same merge as the pages.
 - **A renamed page's old names are in the wiki, in `_Renamed.md`**, one line a rename, written in the rename's own commit. Reading them from the history instead would have stopped at the last 100 edits. A rename made with git or an agent's tool isn't recorded, so that page's old address doesn't lead on.
 - **A save keeps its text when the wiki can't be read:** the editor reopens with the words and says they aren't saved. Still the plain error page, without the text: when the repository itself can't be read, or the writer can no longer see it. work-pages' middleware is to cover those.
 - **A wiki follows its repository** (wiki-platform): who can read and write it (df6078e374), and deleting, restoring and purging (d76c0cac9b).
 - **Search is on main** (a1a4d61380): a field over the wiki's pages and a Wiki tab on the repository's search. A wiki is a repository, so this is its code search, asked for `.md` files less the wiki's own three. The index follows a save after about ten seconds.
 - **Agents' `search` of a repository** has the best 5 matching pages of its wiki beside the files (143f982ea1), read as the caller.
 - **Recent edits opens an edit to one page as that page's** (df49797ccc), through `/wiki/_compare/<sha>`, which reads the commit and redirects. The list itself would need a read for each edit to know its page. A commit to several pages opens as a commit. A deleted page's address leads to its history, found by the file `<Name>.md` at the root, so not for a page that was in a folder.
-- **On githost.ai at f81c061096:** wiki search, used signed out. The two above aren't there yet.
-- **Next: one overlap notice** for the wiki and the file editor (repo-actions' `OverlapNotice.astro`): the box, passages and link shared, each page's sentences its own.
+- **On githost.ai at 26fd7dd4ef:** wiki search, used signed out, and agents' search of a wiki, used as an agent. Recent edits and what came after aren't there yet.
+- **One overlap notice** for the wiki and the file editor (`components/repo/OverlapNotice.astro`, 4a244d74f7): the box, passages, focus and link shared, each page's sentences and labels its own.
+- **A deleted page's address** leads to its history in a folder too: the deletion githost wrote ("Delete <Title>") is found among the last 30 edits or by commit search, and checked against its files. One deleted from a folder by git under other words isn't found.
+- **Search on the wiki's own index** (wiki-platform's, program#442): agents' `search` is built on it, on `feat/442-search-on-index` over `feat/442-wiki-index`, with one search in rows' `wikiRound`. They land together once rows has measured them. The repository's Wiki tab moves onto it next. The public issue is githost/githost#297.
 - **Next for search** (githost/program#442): wiki-platform builds a full-text index of wiki pages and the read over it, for one wiki or all. Code search reads one repository's index at a time, so it can't serve a githost-wide search, and by its code it ranks long, repetitive pages high and doesn't match word forms. wiki-pages does MCP's `search`, the githost-wide Wikis tab, and moving the repository's tab onto that read. Then try it with a few hundred pages: does the short page about a thing come above the long log that mentions it? No REST endpoint: GitHub has none. The design is `projects/platform/notebooks/wiki-search.md`.
 - **What the githost-wide tab may say** (access-set reads that piece before it merges):
   - "More" only for confirmed results beyond the page. When the search stopped at its cap on candidates, one fixed sentence, the same whether or not any were withheld; otherwise it tells a reader that pages they can't see match their words.
@@ -23,7 +25,9 @@
 
 ## Checks
 
-Run on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
+How a change is checked now: `bash runs.sh <branch>` runs `away.ts` with no command (the checks the change reaches) and the walk, signed in with pictures. `ACCESS=1` adds `access.ts`, only for a change to who reads or writes a wiki. GitHub's machines are shared, so whole packages and suites run only with a reason the change's own checks can't cover.
+
+Earlier runs, on GitHub's machines with `node $CARGO_HOME/../away.ts --ref <branch> -- '<command>' ...`:
 
 - `WEB_ONLY="sign-in with a human,wiki" pnpm test:web` (without the sign-in check, the wiki's setup is redirected to sign-in), `pnpm --filter @githost/web test`, `pnpm typecheck`, and `node tests/ui/run.ts --serve --rule all --every-page --only wiki,wiki-page,wiki-edit,wiki-new,wiki-missing,wiki-history,wiki-recent,wiki-pages`. All four passed on history and the kept-text fix together, on a main a few commits before they landed (run 50426649048).
 - **`walk.ts`, used signed in, at 390 and 1440, light and dark:** no failures with renaming, deleting, the sidebar editor and GitHub's names in it (run 50433025590). After that the change was only rebased before it landed. Shots in `walk/`.
