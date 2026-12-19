@@ -28,8 +28,6 @@ to a test receiver, but no row here depends on either.
   delete a branch, draft a release, rename, or fork from a page, and a fork's page doesn't say what
   it's forked from. Nor do `gh repo list` and `gh release list` work: GraphQL has no `repositories`
   or `releases` connection. Transfer and topics also never landed.
-- **Docs are behind the code in one place:** "Coming from GitHub" says creating a branch or building
-  a commit over REST is missing, and it works.
 
 ## How the inventory was made
 
@@ -92,7 +90,7 @@ to a test receiver, but no row here depends on either.
 | `PUT contents`: create, update with `sha`, on another branch; a stale `sha` refused | `code/files.ts` | works | As my agent: 201 create, 200 update, 201 on `feature`; the stale `sha` got 409 "does not match". | | code |
 | `DELETE contents` | `code/files.ts` | works | 200, a commit removing the file on `feature`. | | code |
 | `POST /files`: several edits in one commit, each with the blob it read (githost's own, used by the record and board) | `code/files.ts` | works | 201 with two new files in one commit. The body is `edits`, not `files`; a `files` body gets 422 "edits must be a non-empty list". Kept rather than marked remove, though not clear-cut: GitHub's `createCommitOnBranch` (with the head it expects) and the git data API cover a multi-file commit, but neither lets two agents commit to different files of the same branch without one of them rebasing, which a per-file `base` does. | | code |
-| Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. The docs' "Coming from GitHub" still lists creating a branch or building a commit over REST as missing; it's now there, so that page is wrong. | Docs only: corrected on platform/docs-from-github, not on main. | platform |
+| Git data API writes: `POST git/blobs`, `git/trees`, `git/commits`, `git/refs`, `git/tags`; `PATCH git/refs` | not on the old path | works | All 201/200: blob, tree on a base tree, commit, a new branch, main fast-forwarded to it, an annotated tag and its ref. "Coming from GitHub" used to call this missing; since 5c01587d06 it says it works. parity-land's served run on GitHub (50412356694) passed 6 of 6: a branch made over REST, then an open pull request moved onto it. | Open until one branch and one commit are made over REST again on a current main. | platform |
 | Editing or creating a file from its page (GitHub's pencil, "Add file") | never on the old path | never landed | No edit control on the file or tree pages, then or now. | The whole capability: an editor on the file page that commits as the signed-in person, to the branch or a new one. | design |
 
 ### Branches and tags
@@ -107,7 +105,7 @@ to a test receiver, but no row here depends on either.
 | The ref log: every ref update with who made it, kept tips, restore and remove-for-good from it | `log` page | works | Fourteen updates with my agent and ines attributed; the deleted branch's row offered "Restore…" and "Remove tip…". | | design |
 | Branch protection by API (`PUT`/`GET`/`DELETE branches/:b/protection`) | old protection routes | works | Set one required approval: 200; read back; `branches/main` showed `protected: true`; my agent's direct push to main was then refused ("protected: merge a pull request instead"); DELETE 204, then GET 404 "main isn't protected". | | code |
 | Branch protection on the page (Settings › Branches): list rules, add a rule by pattern, set approvals, required checks, strict, merge queue | `settings/branches` | works | Changed main's rule to "a pull request with 2 approvals", saved ("Done. Saved."), and it held across a reload and in the API. Adding `release/*` opened its rule unprotected until saved, as the page says. | | design |
-| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. The docs page "Coming from GitHub" still says rulesets can only be read (corrected on platform/docs-from-github, not on main). | code |
+| Rulesets read (`GET rulesets`, `rules/branches/:b`) | old rules routes | partial | Both 200, reflecting the protection rule. | Each ruleset's `html` link points at `/<owner>/<repo>/rules/<id>`, which is a 404: no such page, then or now. Creating one over REST works: collab.md's merge-queue rows ran on a ruleset made that way. Each covers one pattern and is always active. "Coming from GitHub" says since 5c01587d06 that one for a single pattern works. | code |
 
 ### Releases
 
