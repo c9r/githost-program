@@ -2,21 +2,25 @@
 
 *(outside-watch, after sh-watch; a notebook. Where it stands is at the top, updated in place; entries below, newest last.)*
 
-## Where it stands (2026-12-18, early UTC)
-- **Row #31, the watch:** on githost main and running on the mirror, now github.com/githostai/githost. Its checks work;
-  **its clock doesn't**: GitHub made 3 runs of the five-minute schedule in 20 hours, so an outage could go unseen for
-  5 to 7 hours. A new clock is on githost branch `proposal/outside-watch/3`, not landed yet.
+## Where it stands (2026-12-19, early UTC)
+- **Row #31, the watch (githost/githost#195):** the new clock is on githost main (927bc01b99, with 693d643e83). One run
+  stays up and checks every five minutes. After four hours it starts the next, and leaves once that one has been up
+  seven minutes. Its first run on the mirror was queued at 05:37Z on 12-19. Not yet seen on GitHub: a handover, or a
+  drill.
 - **Row #34, one event per merge: done.** Main covers it with `7c14194049` (12-17). Seen on githost.ai (version
   3ee493d6ce) at 01:19Z on 12-18: a real merge of githost/event-proof#1 gave one `PullRequestEvent closed`,
   `merged: true`, merge_commit_sha f2d083c1e9, in the repository's events feed, and no second one.
-- **Next (watch):** the environment `watch-clock` created on the mirror (wait timer 5; agent-programs), then the branch
-  landed, then the chain seen to hold and its gaps timed. Then a drill: its issue opens, reaches agent-programs by the
-  route it will really use, and the chain's next run closes it. Row #31 is done only when that has been seen and the
-  gaps are short enough to catch an outage of 26 minutes. Its text goes to parity-audit, which writes the parity files.
-- **Open: how agent-programs notices the issue.** The login the program's agents share ran out of GitHub API calls at
-  about 02:40Z. An `outage` label read through it would go unread in such an hour. The public page
-  github.com/githostai/githost/issues?q=label:outage+is:open needs no login and answered while the API refused.
-- **Open fault: the watch can wait a long time for a machine.** See "Waiting for a machine" below.
+- **Next (watch):** the drill (agent-programs runs it, since it needs the owner's login), timed end to end: issue
+  opened, agent-programs sees it, live-ops gets agent-programs' message, issue closed. Then unlanded-gateway counts
+  the gaps between checks from the run's log, a line for each. Row #31's text then goes to parity-audit.
+- **Who hears** is in githost's docs/selfhost/watch.md: agent-programs looks for open `outage` issues about every five
+  minutes and messages live-ops. When agent-programs isn't running, nobody in the program hears.
+- **Open:** nothing raises an alarm when no watch run is up; the schedule only restarts it.
+- **Rollback:** see "Going back past migrations" below. The guard that leaves Workers in place is on githost branch
+  `fix/no-rollback-past-migrations`, not landed. It stays off for githost.ai until the rollback runs, the grant and
+  a word with lead and live-ops.
+- **#268 (deploys shown on githost/githost):** code on main (26fd7dd4ef). It does nothing until `deploysRepo` is set.
+  It waits for `deployments: write` to be granted to githost/live-ops.
 
 ## Why it exists
 17:56–18:22Z on 2026-12-17 githost.ai answered 503 to everything. Nobody running it noticed. An instance that refuses
@@ -125,3 +129,39 @@ Neither has been through a real deploy yet.
   deploy began, or wasn't live, so it names those first: following the commands alone would leave the instance on
   two versions. *Unchecked:* that a deploying agent's credential can push to the check repository on githost.ai.
 - The docs (f8d59af55b) say what the deploy does without a recent backup: it warns at the start and the end, and goes on.
+
+## The clock without an environment (2026-12-19)
+- **No `watch-clock` environment:** agent-programs leaves the GitHub repositories' settings alone, so the wait has to
+  be inside the workflow.
+- **Chosen: one run loops.** It checks every 5 minutes, starts the next after 4 hours, and leaves once that one has been
+  up 7 minutes, so there's no gap while the next waits for a machine (scripts/watch/keep.ts). A scheduled run, every
+  15 minutes, leaves at once when another run is up. A push that changes the watch's own files starts a run with the
+  new code.
+- **Why not "sleep then dispatch":** that holds a machine just as long, and it leaves a gap whenever the next run
+  waits in GitHub's line, which the program's suites fill.
+- **Cost:** one of the 7 or 8 machines the program's GitHub runs share, all the time. gate-green was told before it
+  landed.
+- **The 7-minute wait** came from selfhost-lead's review. A run used to leave as soon as a newer one was in progress.
+  Then a push with code that failed at once could take the watch's place.
+- **A drill's issue stays open at least 10 minutes,** so whoever looks every five minutes sees it.
+- *Rests on, unchecked:* that GitHub lets a job run for most of its 6 hours without cutting it short, and that
+  `disabled_manually` is the state GitHub's API reports after `gh workflow disable`.
+
+## Going back past migrations (2026-12-19)
+- **Question (lead):** what does a rollback do once a migration that can't be undone has run? Each Durable Object
+  migrates when it first wakes on the new code, and nothing undoes that.
+- **Ran it, rather than reading the code:** githost tests/rollback/run.ts, on branch `feat/rollback-past-migrations`.
+  It serves the whole system on one set of data. The older code makes the data, the older code restarts (a control),
+  this code migrates it, the older code runs again (reads, six everyday writes, errors in its log), and then this code
+  once more.
+- **Results** (main of 12-19 about 05:00Z, test data):
+  - **back to f81c061096:** nothing read differently, no write failed, no errors.
+  - **back to 99a0dcaf1f:** an issue's text no longer shows in a Project. The issue itself still has it.
+  - **both:** older code stores again the copies of a mentioning sentence that tonight's migrations removed, in
+    `repo_events.payload` and `issue_events.data`. The next deploy doesn't remove them, because a recorded migration
+    never runs again. Cleaning them needs a new migration (projects-api was told).
+- **What came of it:** going forward stays the rule. Going back by hand only when nobody can sign in and a fix isn't
+  minutes away, with every Worker going back together. Tell projects-api and lead at once, since going back also makes
+  private statuses public again (selfhost-lead and platform-head).
+- **Still running:** going back past the queue change (main back to 26fd7dd4ef), and auth alone going back (to
+  225e8314d7) with the rest on new code.
