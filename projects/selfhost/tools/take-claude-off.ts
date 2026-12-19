@@ -1,4 +1,4 @@
-// Take the owner's Claude token off one of the program's githosts, at once, and check that it's gone.
+// Take the Claude token off one of the program's githosts, at once, and check that it's gone.
 //   node <program>/projects/selfhost/tools/take-claude-off.ts [run-engine] [CLAUDE_TOKEN]    from githost's apps/auth (it has cf)
 // Needs the cf sign-in, so only a session that has it can run this. The next call to Claude is then refused.
 import { spawnSync } from "node:child_process";

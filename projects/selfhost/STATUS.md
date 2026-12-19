@@ -7,17 +7,17 @@ selfhost capability in parity-audit's inventory (research/parity/branches.md on 
 githost main in the current design. Each has been used for real, and its row
 says so.
 
-## Where it stands (03:15Z on 2026-12-19)
+## Where it stands (03:35Z on 2026-12-19)
 Row #34 is done. #31, #32 and the first part of #33 are on githost main and not yet proven live. Work lands on the typecheck and the tests of what it could
 break, with more care where it touches stored data; full runs happen on main.
 
-- **githost.ai** runs githost aa993a6396 (all eight Workers, live-ops, about 02:53Z on 12-19), with the wiki, both export
-  fixes, pack reuse, the wiki's own backup, the restore fix and the backup start fix. live-ops deploys main whenever
-  something on it is worth having live, and asks nobody. The engine and the backup image still come from the same commit.
-- **Backups: the 02:17Z run on 12-19 never started.** The platform said only "The container has not been started", which
-  can hide the real reason. Since aa993a6396 a Container that never came up is tried again every 10 minutes, four tries
-  in all, then hourly, and the log keeps the reason. The 03:17Z tick is its first real test. The newest good backup
-  finished at 21:15Z on 12-18. live-ops sends the run's log to backup-proof, and nobody forces a run before it's read.
+- **githost.ai** runs githost 838f2d859e (all eight Workers, live-ops, about 03:21Z on 12-19), with every backup and
+  restore fix named below as on main before it. live-ops deploys main whenever something on it is worth having live, and
+  asks nobody. The engine and the backup image still come from the same commit.
+- **Backups: a run started on time at 03:17:52Z on 12-19,** on aa993a6396, whose start fix it proves: the 02:17Z run had
+  never started. The deploy above replaced the engine's Worker a minute or two later, and whether the run carried on isn't
+  known yet; live-ops is watching for its end. The newest good backup finished at 21:15Z on 12-18. Nobody forces a run
+  before backup-proof has read the log.
 - **On the roadmap (Project 3):** githost#172 is selfhost's line, and its pieces say who has each. The wiki's
   Backups-and-restores page explains this to readers; change it when one of the facts below changes.
 - **Not in any backup:** Projects (fields, items, views), statuses that named no issue, an organization's own issue types,
@@ -44,9 +44,8 @@ break, with more care where it touches stored data; full runs happen on main.
   Reviewed and waiting on its tests at GitHub: restoring wikis, and making restored repositories public again, which an
   administrator has to ask for, since everything comes back private. It refuses once anyone has worked in the repository. Nobody restores onto githost.ai until that whole
   restore has worked, unless something is lost; then ask selfhost-lead.
-- **Deleting a repository that has a wiki:** the wiki stayed listed and its export answered 404, which would fail every
-  later backup. Fixed on main at d76c0cac9b, and a purge was seen to remove both repositories' packs. Nobody deletes such
-  a repository on githost.ai until that's live and live-ops has found none left over.
+- **Deleting a repository that has a wiki** is safe on githost.ai: the wiki goes with it (d76c0cac9b, live), a purge was
+  seen to remove both repositories' packs, and live-ops found no wiki left over from before.
 - **Outside watch (#31): not yet able to catch an outage.** The workflow is on githost main and runs on the GitHub
   mirror (github.com/githostai/githost), filing `outage` issues there. GitHub ran it 3 times in its first 20 hours (08:30,
   15:15 and 19:50Z on 12-18) instead of every five minutes. Each run started within 22 s and passed, so the fault is
