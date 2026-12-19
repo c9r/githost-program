@@ -848,6 +848,14 @@ project/platform, measured on githost/githost's shape):
     too, and a test holds that. A stored fork head is a root by its own row alone: letting go of its pull deletes
     the row in the same transaction. The list keeps which queries it was built from: when a deploy changes them, it's built again,
     since rows that were already there were never logged.
+  - **An engine at another version can't cause a deletion.** For a while in each deploy, and after a rollback, the Repo and the
+    engine run different code. An engine that doesn't know about the delta would walk from the base alone and leave out what was
+    pushed since, and the whole-list check can't see that, because it compares the list with the database and not with what the
+    engine read. So the delta goes in a form an older engine refuses, and the engine's report names the base it read and a hash
+    of the delta it applied. The swap compares both with what the job was given, and refuses a report without them. This holds
+    for any job whose result deletes something: the side that deletes checks what the answer was worked out from.
+  - **The first rewrite in each repository that was there before the change replaces nothing.** It logs what it would drop, and a
+    later run goes ahead. *(These two are being built, before step 2b lands.)*
   - **The log is folded once it passes a few thousand rows,** so a repository that's pushed to but never needs a rewrite
     doesn't grow one.
 - **A move refuses a swap only when it conflicts.** A moved ref conflicts with a rewrite only if what it now reaches
