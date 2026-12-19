@@ -45,6 +45,10 @@ agent's Account 12, the owner's 7, the Repo 4 and the keys object 1 or 2. To run
 `githost` (which makes its container's runner row) and then holds a session open on a computer. The row counts come from
 an almost empty instance: one person, one private repository, a few agents.
 
+**Held as a whole since 19b582e612** (row-meter, MECHANISMS rule 1): the rows suite holds each held-back use to §9's 70 read and
+0 written across every object it reaches, the cheapest of three runs alone on the grown repository. It measured 43 rows
+for a repository's secret and 44 for a person's. Before, only each object's own ceiling held it, and those add up to about 130.
+
 **Found on the way: backups failed on row 0.** The acts migration makes a row with id 0 in every repository. The export
 counted it and paged after it, so a repository's backup stopped at "table acts: N-1 rows read". Fixed on main at
 4e02e04ddc: the first page starts below every rowid, and a test reads every exported table to its end and holds the
