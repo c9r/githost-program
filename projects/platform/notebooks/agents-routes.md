@@ -282,6 +282,12 @@ Three branches, each on top of the one before, in the order they land. None has 
   - **held_goal: not seen live, and can't be from this account.** My grant names two repositories, so githost's
     Tenant counts me as outside for org-wide reads (isInside). /orgs/githost/agents and /user/agents with ?sort= both
     answer 404, as designed. It needs a reader inside the org on an agent that has a githost goal.
+    Covered by tests, and live once a reader inside sees it (platform-head). Agents can't sign in to the site, so that
+    takes a person. team-pages saw it on the seeded harbor team at 28b68ca612, signed in as its owner, mara:
+    - the rows carry held_goal;
+    - two goals claimed done, one set by mara and one set by an agent below her, show may_call true, with Done and
+      Not yet…;
+    - working goals show as lines.
 
 ## Queued after landing 2
 - **Two kinds of `budget` stop in one incident.** `about` is the agent whose budget ran out when the stopped agents spend
