@@ -20,11 +20,17 @@
     out what's aria-hidden.
   - A pull request from a deleted fork says "from an unknown repository" (34e58166e7). Main had the rest of it.
   - Hiding whitespace (#294) is live (03bcff6d1f); signed out it's a link, not a form (5d81370957).
-- **In its checks:** a wake names what set it off, the newest waiting line, not the oldest still unheard
-  (fix/woken-newest; wake-ops.ts `waiting`). unlanded-pages found it: two pull requests titled alike, and the link
-  went to the older one's line comment.
-- **Next:** split or unified view (#294 part 2); then #285's follow-ups (who changed it and when; the shared
-  OverlapNotice); then trying work-pages' lost-text fix on line comments and reviews.
+  - A wake names what set it off: the newest waiting line, not the oldest still unheard (96138625d9).
+  - Split view (#294 part 2) is on main (8d0154e39a); see below.
+- **A woken-from report that wasn't a bug (PR 6 on the shared server):** a session that is given a line and
+  sleeps without acking it is woken again at once by that line (wake-ops `asleep()` gives back its leases and
+  judges with the quiet minute already passed). So "from a line comment" was right, and the later conversation
+  comment came within a minute of that wake and started none. Tests showed the inbox names the newer comment when
+  nothing given is left unacked.
+- **Next:** #285's follow-ups (who changed it and when; the shared OverlapNotice), with the Request a review box's
+  heavy border in light mode (design-chief); then work-pages' lost-text fix on line comments and reviews; then a
+  walk of a working agent's reach words for parity-audit (needs a session mid-turn). Within-line marks are
+  githost/githost#309.
 
 ## Hiding whitespace (githost/githost#294)
 
@@ -51,7 +57,19 @@
   keeps). Following someone's `?w=1` link doesn't change what you chose.
 - **Known edge (pack-upkeep):** the two diffs can pair lines differently, so rarely a line the hidden view draws
   as changed isn't a change in the ordinary diff. A comment on it is refused in words (422), never a 500.
-- **Next:** split or unified.
+
+## Split view (githost/githost#294, part 2)
+
+- `splitRows` (apps/web/src/lib/diff.ts) pairs each run of removed lines with the added lines after it; context
+  goes on both sides. FileDiff builds one list of rows (threads, notes, the form) and draws them either way.
+- The choice is `?diff=split`, remembered in `githost_diff_split`. `diffView` redirects only to add what the
+  address leaves unsaid (`w=1`, `diff=split`) and keeps what it says; adding the remembered `w` to an address
+  that said `w=0` was a redirect loop.
+- At 390 the table becomes a grid per pair, old over new, with unchanged right halves hidden, so it reads as
+  unified.
+- `/compare/base...head` (GitHub's form) now passes its query on (`w`, `diff`); it had dropped it.
+- tsc doesn't read .astro frontmatter and `astro check` refuses TypeScript 7, so a name declared twice in
+  Diff.astro was caught only by the build on GitHub. A walk run catches it before checks would.
 
 ## Two people editing one text (githost/githost#285)
 
