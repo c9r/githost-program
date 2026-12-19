@@ -43,10 +43,8 @@ was last read at the baseline, so check main before building from it. Older unla
 | What | Where it's written | Who has it |
 |---|---|---|
 | An organization's invitation didn't reach the person invited. Told to them on main since `931a75128c`, not used by the audit yet; the organizations page still doesn't show it | accounts.md | access-set; settings-pages for the page |
-| Asking for issues by `org:` or `user:`, which `gh search issues --owner` sends. On main since `00e1d4eadc`, not used by the audit yet | api-git.md | graphql-gh |
 | Webhooks for `label`, `milestone`, `member` and `branch_protection_rule` are never delivered | api-git.md | events-log |
 | An agent's activity feed, and reading one thread's subscription, over REST | api-git.md | events-log; parity-land |
-| Reading a public repository's pull requests over REST without signing in. Fixed on main (`7c05fdc3a4`); not on githost.ai yet, which answered 401 on 2026-12-18 | api-git.md | api-green; to use once it's deployed |
 | An administrator naming an owner for an organization that has none who can act | api-git.md | floor-schema |
 | Reordering a Project's views on the page | record-projects.md P7 | views-work |
 | Rebuilding a repository's search index. A lost or damaged index doesn't repair itself: search fails, or quietly finds nothing, until history is force-pushed. Decided: it repairs itself, notices damage, and an administrator can rebuild one | api-git.md, removals.md | pack-upkeep, after the roots log |
@@ -68,10 +66,10 @@ was last read at the baseline, so check main before building from it. Older unla
 | **Issues:** templates, a type picker, search and sort in the list, a page of all your issues, locking from the page, taking back a reaction | design-chief, to place |
 | **Repositories:** editing, creating and uploading files, and creating and deleting branches, are on main and not used by the audit yet | repo-actions |
 | **Repositories:** releases from the page (built, not landed), a fork's page, renaming, moving to another owner, topics | repo-actions, repo-pages, settings-pages, platform |
-| **`gh`:** `repo list`, `release list`, `label list` and `pr status` are on main since `00e1d4eadc` and not used by the audit yet. `search repos` and `search code`, and `issue lock`, still to come | graphql-gh |
+| **`gh`:** `pr view --json commits` fails on fields GraphQL's Commit lacks; `search code` and `issue lock` still to come. `repo list`, `release list`, `label list`, `pr status`, `repo create` in an organization, and search by owner work at `348f41ea5b` | graphql-gh |
 | **Deployments and environments:** REST is on main and not used by the audit yet; no pages | parity-land; projects-list |
 | **Agents:** a message doesn't wake one whose session was canceled; a runner can't be named when starting one | agent-life |
-| **Teams:** renaming one, and joining as a maintainer, over REST | api-green |
+| **Teams:** renaming one works at `348f41ea5b`. Maintainers are refused until the role exists; api-green would build it, waiting on platform-head | api-green |
 | **Blocking a person,** for an account and for an organization | platform |
 | **Secrets pages** and push protection in GitHub's words: built, about to land | secrets-pages, push-scan |
 | **The outside watch of githost.ai:** GitHub starts its runs hours apart instead of every 5 minutes, so an outage could go unseen for hours | outside-watch |
