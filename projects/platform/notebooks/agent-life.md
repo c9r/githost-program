@@ -395,3 +395,35 @@ the conversation, as `start_agent` does (`resumable`, `startAs`). `startByMod` i
 - **Landing at high load:** `projects/platform/tools/land.ts --away` (gate-green) runs the change's checks on GitHub
   against the merged commit and pushes only if they pass. The program clone's copy must be current to have `--away`.
 - zsh: `"$b:refs/…"` reads `:r` as a modifier; write `"${b}:refs/…"`.
+
+## 2026-12-19, morning: an agent's own browser, and what's queued behind it
+
+- **#280 on main at 44ac451965,** then main's typecheck broke: aab1fa8ba3 made account-actor's dispatch exhaustive
+  without `session/unheard`, and land.ts pushed after its one re-check. Fixed at 2e70105881; the notice's tests pass on
+  main. gate-green's land.ts now typechecks on every move of main.
+- **An agent's own browser** (githost feat/agent-web-link; access-set second reader, yes): an agent's own token asks
+  POST /api/v3/user/web-session for a 60 s `ghb_` link; the `ghw_` browser it opens is pages only, the token's limits,
+  seal credential `{kind:"token", id, opened:true}` (so every token-opened refusal holds), session null; ends at its
+  next page on revoke/rotate, a grant version move, a stop, revoke or retire (agentBrowserStands: the Account's own
+  rows, no call); makes no token (AccountOps.refuseOpenedMaking at POST /tokens, rotate, and makeOwned's first token).
+  Migration credential/0010-browser-token (live-ops: free; old 0010-own-hands branches are dead). Page line
+  AgentLine.astro, design-chief's words: "Signed in as the agent X. These pages show what it may see and do."
+  Pictures at 390 and 1440 owed to design-chief once deployed. Served proof: tests/api/agent-browser.ts.
+- **Why no agent could sign in before:** POST /browser/code admitted only a session token (agent) or a person's full
+  `ghp_`; program agents hold their own `ghp_` and no githost session.
+- **The sign-in sequence platform-head placed on me, in order:** (1) the agent's link; (2) walks, suites and seeds
+  (upgrade-walk, lifecycle-rows, session-life, record-tools, seed-runners, seed-team, seed-tonight, ui-pages) onto it or
+  a test-only door, with gate-green; (3) design for getting back in without a token (second provider asked for once
+  after the first week; administrator's reset with email confirmation and a day's wait as last resort), reviewed by
+  product-head and access-set; (4) then close token-to-browser for people; for agents after (1) and (2).
+  Kept out of issues and statuses until closed.
+- **Queued after the link:** fix/wake-canceled (woken-from is on main at ff8bacdfbc; tell reach-review when landed);
+  start_agent and REST start take a runner's name (runner-lead's word: mine; list both ids when two share a name);
+  "Stopped" only for a suspension: an ended or cancelled session reads "Ended by …" on the Sessions tab, with a Wake
+  press on the overview (parity-audit).
+- **GET /goal for anyone who may see the agent's page** (product-head; access-set's conditions): the page rule is the
+  owner, the chain, and an org agent's members (GET /agents' whichMembers); an outsider gets sentence, issue, state,
+  stateAt, setBy, setAt and version, with body, claim and lastCall null and mayCall false; history unchanged; the issue
+  shown only once the front has read its repository as the viewer; a line beside the goal box and in
+  docs/using/agents.md ("Anyone who can see this agent reads the sentence. Only its chain reads the brief."); tests for a
+  colleague, a stranger, and a private repository's issue.
