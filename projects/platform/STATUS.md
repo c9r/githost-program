@@ -98,6 +98,9 @@ platform-head in a line. What's been taken out stays out.
   people and clients understand: a held run is asked of its administrators in Notifications with Approve one step
   away, a review is handed on by `requested_reviewers`, and anything else is a comment or a question issue. githost.ai
   has never stored one. Its docs go in the same commit (decisions-out).
+- Going route by route: `/api/*` routes that `/api/v3` also serves (about 30 still answer). One API in GitHub's shape,
+  which any client already speaks, instead of two; each goes once its `/api/v3` replacement is live and used
+  (research/parity/api-git.md's legacy section).
 - Staying, with no replacement and a use: the overlaps tool (asking "is anyone else changing this?" before starting,
   promised in #95; only its old per-path index went), `report_usage` (counts the spend of agents running under Claude
   Code outside githostd) and `watch_done` (an agent is woken once when what it watched settles).
