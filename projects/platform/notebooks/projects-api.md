@@ -398,3 +398,37 @@ the reason; today it was `a - b || c` in a sort, which it rejects as a number us
   review. The order isn't on any index today: `issues.board_rank` is TEXT compared as a number
   when it looks numeric, and issue files keep their rank in front matter. A LIMIT read needs a
   stored numeric sort key with an index.
+
+**Iterations finished, the archive's repositories, and where things stand (2026-12-19, evening).**
+
+- 37e3689bb4 (Project migration 0013, an index on `field_iterations (field_id, title COLLATE
+  NOCASE)`). architect and platform-head asked for two of the recorded limits to be fixed rather
+  than recorded:
+  - The active iterations are now their own read: what started in the last 98 days, LIMIT 100.
+    An iteration is capped at 98 days, like the field; one stored before the cap keeps its length.
+    Without overlaps that's at most 98 rows, so the LIMIT can't cut it.
+  - A filter's iteration titles resolve by point lookups wherever a filter is compiled.
+  - docs/api/projects-v2.md says completedIterations doesn't list the full history yet.
+- 4efeeaad17 (Project migration 0014, a partial index `items_archived_repo`). The archive's
+  repository list is a recursive skip down that index: 5 rows for 12 archived items in one
+  repository, against every archived item read and sorted before.
+- 2f49e07fc: tests/api/mcp.ts's tool list gained `project_archived`, which a09742f2f1 had left out.
+  api/2's remaining failure ("anonymous: got 404, want 401") isn't ours.
+- The file-board carry-over was proposed and then called off by design-chief and lead: the file
+  board stays, and `board` stays as it is. For the record, an issue file's number isn't a Repo
+  issue. The Project refuses it until it's imported (project-items-http.ts, `RecordNumbers.fileAt`).
+- Delegating a build to a fresh subagent, with a brief that names files, rules and checks, worked
+  twice today at a fraction of this session's per-turn cost. Review its diff: the first one left
+  the wake reading a whole field.
+
+**State now.** Every Project statement row-meter's plan check would flag is fixed. §4's figures
+hold, and the wake is 1 + F + O + I + V with I bounded.
+
+**Next, in order:**
+1. Review home-feed's top-of-order route for Home's "What comes first": expression indexes on the
+   board rank, ≤ 20 a repository.
+2. Agent tools for project-tools' routes: insights and charts, auto-add, auto-archive, access,
+   base role.
+3. Move GraphQL `projectsV2` and the REST lists onto `listedProjects`.
+4. Field rename, options and delete over MCP.
+5. P17 multi-select, last.
