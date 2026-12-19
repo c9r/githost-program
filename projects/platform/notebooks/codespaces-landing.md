@@ -256,3 +256,22 @@ githostd-edge's review of the report side:
 - **Known edge, left as it is:** a take sent just before a kill but handled after onStop leaves a gone machine
   showing Starting until its next start. A take doesn't name its container, so catching this would cost a
   ContainerDomain call per take. If it ever matters, githostd should send its boot's id with each take.
+
+### #471 walked with the real gh (2026-12-19)
+
+`tests/system/walk-codespaces.ts` (branch `codespaces-walk`, on top of the container stand-in, so it lands with that) runs
+pinned gh 2.107.0 against a serve with agents' containers on, on GitHub's Linux machines through away.ts. A person
+starts an agent on `rhea/shop`; then, as gh printed it:
+
+- `gh codespace list` before any start: `[]`.
+- After the start: one codespace, Available, `repository: rhea/shop`, `machineName: standard-1`. Listing by the
+  repository's id finds it too.
+- `gh codespace view`: reads it (`idleTimeoutMinutes: 0` while its agent works).
+- `gh codespace stop` while the agent works: 409 "Its agent is working in it: stop the agent to stop its machine".
+- `suspend_agent`: gh lists it Shutdown within one 5 s poll after the next (about 20 s), and its container is gone.
+- A start afterwards: 409 `no-machine`.
+
+Found by the walk: **gh sends a non-github.com host `GH_ENTERPRISE_TOKEN`, never `GH_TOKEN`.** The first walk
+got 401 on every `gh codespace` call. docs/api/codespaces.md said `GH_TOKEN`, so anyone following it would have
+had the same 401; it now says `GH_HOST` and `GH_ENTERPRISE_TOKEN`. `gh api` asks `GH_HOST` over https, so the
+walk's start (an http serve) is the same POST sent directly.
