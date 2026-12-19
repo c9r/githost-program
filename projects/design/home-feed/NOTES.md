@@ -6,20 +6,25 @@ empty or a read failed, and agrees with /agents rather than duplicating it.*
 
 ## Where it stands
 
-- **Nothing is on githost main yet.** Everything is on githost's `feat/home-answer`, four commits: ended/*
+- **Nothing is on githost main yet.** Everything is on githost's `feat/home-answer`: ended/*
   branches out of the feeds; the route for which Projects issues are on; Home on one list with honest failed
-  reads; and the two pieces below. It replaces `proposal/home-feed/1`.
+  reads; and the pieces below. It replaces `proposal/home-feed/1`.
 - **The direction is design-chief's** (../home-directions/design-chief), as product-head judged it
   (projects/product/notebooks/home-judging.md). It's built straight into the page, a piece at a time.
 - **Built:** the opening line, what's gone wrong and spend.
   - `GET /agents/home` on the Tenant and `home()` in @githost/rest answer both totals in one call an owner.
     Asked for separately they cost 12 calls of Home's 20.
   - The words are `apps/web/src/lib/home/answer.ts`, with tests. The parts are `components/home/`.
-  - web's subrequest budget is 24 for it. When `ready(services)` replaces Home's three review reads, and the
-    feed's read goes, it can come down again.
+  - Home makes 21 calls at most, the shell's 2 included. It no longer reads the activity feed: the direction has no
+    list of what each agent did. The words and the totals read the same owners, at most three, and the page
+    names the others.
+  - An issue an agent's words name shows only to someone who can read its repository.
+  - Home reads the 100 agents of an owner who spoke last. Where more spoke since the reader last looked, it says
+    so. A pull request by any agent of an owner they are is ready for them, whether or not its words were read.
 - **Checked:** the page's own tests, with a spent budget, a costly day, and an owner that can't be read. Looked at
   here on the test's made-up data at 390 and 1440. The repo's listing tests and the API's home tests pass.
-- **Not checked:** Home on the seeded team. `tools/home-walk.ts` does that on a GitHub machine, and is waiting for one.
+- **Not checked:** Home on the seeded team of 206 agents, how fast it answers there (the aim is under a second),
+  and web's whole suites on this code. One GitHub run does all three, with `tools/home-walk.ts`, and is waiting in line.
 - **Next:** read that walk, fix what it shows, merge with land.ts, then send design-chief and product-head the
   pictures, team-pages the SHA, and parity-audit row #20.
 
@@ -44,7 +49,7 @@ never that all is well: it doesn't know about a failing branch.
   again could read "a turn failed" while Ready for you didn't list it. It reads the list's answer now.
 - With the agents' read failed, What comes first said "None of your agents has said which issue it's
   on". It says it couldn't read.
-- A marker that couldn't be read passed as "never set". The feed now reads as unread.
+- A marker that couldn't be read passed as "never set". The page says it couldn't read when you last looked.
 - A pipe into `tail` in an away command hides its exit code, and a rebase can leave conflict markers in
   a second file after the first is resolved: `git grep -nE "^(<<<<<<<|>>>>>>>) "` before submitting.
 
@@ -76,14 +81,13 @@ never that all is well: it doesn't know about a failing branch.
   order; a repository with none on a Project falls back to its board's ranks.
 - **Failed reads say so (#135):** each section's read stands alone (`orUnread`); a failure shows
   CouldntRead in that section, never its empty state. A spent subrequest budget still fails the page
-  (a bug). "I'm caught up" isn't offered when the feed couldn't be read.
+  (a bug). "I'm caught up" isn't offered when the marker or some agents' words couldn't be read.
 - **Empty lists:** Ready for you says "Nothing new to look at."; What comes first says why it's empty (no agent
   named an issue / named issues on no Project).
 - **No decision cards on Home.** `readableRepos`/`decisionHref` stay exported only while at-work.ts
   uses them.
-- **Skipped from feeds/unread:** heard.ts (a repository's statuses for agents the Tenant didn't answer):
-  2 subrequests for agents Home now shows only by their acts. Kept: readsOf (a person reads owned orgs
-  whole and the agents they made elsewhere), which fixes "Hasn't said" for org members.
+- **Kept from feeds/unread:** readsOf (a person reads owned orgs whole and the agents they made elsewhere),
+  which fixes "Hasn't said" for org members.
 - **Merge-cleanly pills dropped from Ready rows:** everything there merges cleanly by the rule, so the
   pill said nothing. "Checks pass" stays: a pull request with no checks is listed too.
 
@@ -91,9 +95,7 @@ never that all is well: it doesn't know about a failing branch.
 
 - `projectHref` is in lib/format.ts for Home and in the Projects code for its own pages, so this branch merges
   cleanly with design's train, which moves it. Once both are on main, keep one.
-- Home's subrequests: 22 at most (2 shell + 3 review-index reads + events + marker + sources + up to 3 owners'
-  words + up to 4 owners' totals + their names + 2 projectsOf + 2 orders + people + repos; first run's 1
-  only when there are no agents). The feed's older page gives way. Measured only by the mock so far.
+- Home's 21 calls are counted in `lib/home/read.ts`. Measured only by the mock so far, which makes 16 at most.
 - Pull requests in trial repositories are by agents the viewer answers for, so the rule keeps them;
   only archiving drops them. `archived` isn't on the review index: floor-schema's platform/archived-reviews adds it and
   leaves archived repositories out of every list that spans repositories, so Home needs no change.
