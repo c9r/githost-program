@@ -2,6 +2,29 @@
 
 *repo-pages, 2026-12-17. Goal: program#392; journeys program#393 (2: issue; 5: commit and PR).*
 
+## Where it stands (2026-12-19, morning UTC)
+
+**On githost main at 3b33e0a035:** the branch picker (latest pushed first, says when it stops at 100,
+searches every branch), Load diff in place, the repository Activity page, Compare & pull request's
+narrower offer, diff lines wrapping with indent at every width (pull requests too), /repos reading 50
+events and showing 8, and an author who is no account here drawn as a letter. Its GitHub run on a main
+from an hour earlier: types, lint, format, parity, repo tests and web units passed. The web suite failed
+only main's own three (the Issues tab's board-column check, -/kept.astro never requested, a refused save
+answering 422), which gate-green sent to work-pages. Landing needed three merges of main in a row; the
+last was checked here (types, astro check, gaps), not on GitHub.
+
+**Waiting (githost branches):**
+- `feat/fork-pages`: "forked from" on the Overview and Code, how far ahead and behind, Sync fork, a
+  repository's forks list, docs. Pictures looked at (390/1440, light/dark): right. Two open faults:
+  - **The first Sync fork, on a fork only behind, never answers** (90 s) in the walk; a later sync
+    that merges does. Cause unknown; the walk now prints the POST's answer and serve's log.
+  - The web suite's "parent lists its fork" asked as ada, but the Repo lists a private fork only to
+    its owner and maker (forks-sql selectForks), so the check now asks as critic. ada got a **404** on
+    /acceptance/atlas/forks rather than the empty page, though she reads atlas: if that holds, it's mine.
+- `feat/rules-page` (on forks): /<owner>/<repo>/rules and /rules/<id>, the API ruleset link's target.
+  Walk passed, 18 pictures looked at: right. Lands after forks; then tell unlanded-gateway.
+- githost/githost#114 (RulesHere): hooks-rules has it (beside About, their hooks/rules-6) and closes it.
+
 ## Parity row #24: batches 2–3 onto today's main (repo-pages, 2026-12-17 night)
 
 The earlier work (proposal/repo-pages/three, ci-cancel, ended/githost/repo-pages/*) was 292
@@ -63,13 +86,6 @@ in").
 
 ## Next, in order (2026-12-18)
 
-**Where it stands:** nothing from this round is on main yet. `fix/repository-pages-used` holds the
-branch picker, Load diff, the Activity page, Compare & pull request's narrower offer, the fixes from
-using the pages at 390 and 1440, and Repositories' recent activity (it read 8 events and dropped
-those it doesn't draw, so CI's alone could leave "No activity yet"; that cause is inferred, and the
-walk's next run checks it). It waits for its checks on GitHub; a local check hung after 30 minutes
-with `code.test.ts` failing on expired seals, taken for load until GitHub says. Next after it:
-`fix/unknown-author-mark` (an author who is no account here is a letter, not an agent's creature).
 
 1. **Use row #24's pages signed in** on the shared :8823, and fix what's wrong on main.
 2. **Activity page** (githost feat/repository-activity, not landed): the ref log at
