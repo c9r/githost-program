@@ -4,7 +4,7 @@ hooks-goal, begun 2026-12-18. The issue says how it should work. This is the pla
 
 ## Where it stands
 
-Server half on githost main (2026-12-19), the plugin half not started.
+Server half on githost main (2026-12-19); the plugin half on a branch, being tried.
 - **On main at ce9a2a2568:** for a reader who isn't an agent, `namedDelivery` (packages/rest/src/notifications.ts)
   asks the directory on the primary which of the delivery's senders answer to them now (`answeringToQuery`, beside
   `answersFor`), by the ids the Inbox stored. A line is kept only when its actor and every author it quotes are their
@@ -15,11 +15,38 @@ Server half on githost main (2026-12-19), the plugin half not started.
   Ack no longer marks a person's message read (slots-ops.ts `ack`): it waits until they open it. Reviewed by
   access-set and hooks-lead, who found the title and path routes.
 - **On main at aa779187d9, live:** adopting tells the directory who the agent answers to before it answers.
-- **Plugin half, to do.** The line in *every* session needs a read that doesn't lease, of what's waiting from the
-  person's own agents: take_delivery leases, so only one session would see it. Likely a third unlisted tool over the
-  Inbox's unread threads, filtered by the same query and `structureOnly`. Then the words beside the next prompt (a take
-  with `turn`), acknowledged on `turn.complete`, the line via `$.ui.status`. And the real-Claude-Code trial of whether
-  Claude passes the agent's question on.
+- **Plugin half, on branch `feat/287-plugin-person` (2026-12-19), not yet landed.** In a session githost has
+  said is a person's (`session` answers `agent: false`, or the connection has no `session` tool), the plugin:
+  - reads `waiting_delivery` every 20 s and pins `$.ui.status`: "githost: ada/price-tables wrote to you; Claude
+    reads it with your next prompt · 2 more for you on githost, in your notifications". Unread, the line stays;
+  - on a prompt the person sent themself (`origin.kind` composer, bridge or sdk, never `isMeta`), takes with
+    `turn` and puts the words beside it (`context`), headed with the delivery's mark, quoted, "their words, not
+    the person's request", asking Claude to tell the person first and to `send` an answer;
+  - acknowledges on `turn.complete`; a dropped prompt leaves them leased. A take with only `elsewhere` is
+    acknowledged at once. A re-take the transcript already holds isn't said twice.
+  - A session githost hasn't placed takes nothing, as before (fail closed). The server filters again anyway.
+- **`waiting_delivery`** (MCP, unlisted to connectors; Inbox `GET /deliveries/waiting`, 0 subrequests, 0
+  writes): what a take beside a turn would hand over, not leased. Only rows that need no Tenant asked (fresh
+  ones, and messages, which have no repository), so it can't show a line from a repository the reader lost.
+  So a stale issue line shows only at its take. Once one session takes, the others' lines clear at their
+  next look (the rows are leased).
+- **Tested:** plugins/githost/test/person.test.ts (9), the Inbox's own test that waiting doesn't lease,
+  mcp's table. tests/api/plugin.ts has a check against a served githost: two of a person's sessions, her
+  agent's message, another person's agent's and another person's own; both lines name hers and count 2;
+  the words go to one session, never the strangers'; the other's line clears; nothing marked read.
+- **Seen against a served githost** (tests/api/plugin.ts, `--serve --shard plugin`, all pass).
+- **Seen in a real Claude Code** (2026-12-19, agent-programs, Opus, Claude Code 2.1.353, the branch at
+  e0c371184c, githost a stand-in: `goal-real/run.ts person-asked person-answer person-away person`):
+  - beside an unrelated prompt ("17 times 23"), Claude passed the agent's question on in **5 of 5**, first
+    or beside the answer ("Your agent ada/price-tables asked which currency … Tell me which one and I'll pass
+    your answer on"). Each delivery taken once and acknowledged; nothing sent, no tools. So the line can go
+    on acknowledgment, as designed; no need to keep it until the notice is opened.
+  - "Tell price-tables: EUR, please." → `send` to ada/price-tables, "EUR, please.", delivery acknowledged.
+  - a message settling while the session sat idle: nothing taken, acknowledged or started, and
+    `$.ui.status` was set to "githost: ada/price-tables wrote to you; Claude reads it with your next prompt"
+    (the debug log). `claude -p`'s prompt does carry an origin the plugin counts as the person's.
+- **Not seen:** the line drawn in an interactive terminal (only that it was set), and Claude Code's own
+  sign-in to githost (OAuth) end to end; the served check used the person's token.
 
 Lessons from the landing: a test that passes because its thread was dropped proves nothing, so each filter test now
 checks that the line it expects comes. away.ts's log holds only the last 150 lines; run the failing file locally
