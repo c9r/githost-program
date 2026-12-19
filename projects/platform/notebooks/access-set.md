@@ -252,3 +252,32 @@ ReachOps.putGrant already skipped the row and `AccessSetOps.regranted` for an ol
 Left as is: a revocation redelivered at the *same* version reruns the deletion and writes a fresh `endedAt`. That's harmless, since nothing is restored by it.
 
 So the administrator's replay route needs no change for grants, and grants don't need to join STATES. floor-schema's replay on wake applies only an allowlist of types that can't widen reach. I reviewed it and said yes.
+
+## The comparison is on main (4cfa93b920, 2026-12-19)
+
+The rule that decides is unchanged. Each Tenant answers GET /reach/compare, counts and a cursor only, on its own service purpose. auth's every-minute cron asks the directory's accounts in id order, `PAGES` = 3 a run, and logs:
+- each Tenant that differs (`role compare: t<id> differs {pairs, roles, reviews, limits}`);
+- each Tenant that never answers (after `MISSES` = 3 runs);
+- a last line when every account has been asked (`role compare: done, every account asked {...}`).
+
+live-ops watches the log and sends those lines here. access-1's rule lands only after a done line with no Tenant differing.
+
+**Subrequests in one cron run, fixed whatever the number of accounts:**
+
+| step | calls |
+|---|---|
+| where the run had got to (signin D1) | 1 |
+| the next accounts (directory) | 1 |
+| Tenants' pages, one call each | at most 3 |
+| the write of where it got to (signin D1) | 1 |
+| **the comparison** | **at most 6** (1 once it's done) |
+| the join sweep in the same handler | 2 |
+| the device-grant sweep in the same handler | 1 |
+| **the whole scheduled run** | **at most 9** |
+
+Each Tenant's compare route makes no subrequests of its own: it reads its own SQL. The table, the cron step, the Tenant route and its purpose all go when today's rule does.
+
+Also on main this stretch:
+- **0ca95f2ae0:** a late grant changes nothing.
+- **600936c045:** the web suite's person works in a session she signed in to herself. Main's whole web run was green after it.
+- **The access docs paragraph:** says an organization's own agent holds what its grant gives, and teams don't reach it (landing). The full rewrite comes with access-1.
