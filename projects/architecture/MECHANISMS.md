@@ -1211,6 +1211,18 @@ one call to the machine's object (≤ 4 W). On a person's own machine githost's 
 the harness's sandbox to apply the same list, and the setting says "asked of the sandbox on your machine, not enforced by
 githost".
 
+**A container reaches githost through its egress entrypoint, never through githost's public address.** Every githost
+container (engine, job, agent, backup) calls one internal host. Its object intercepts that host to an entrypoint from
+`ctx.exports`, and the entrypoint reaches the right Worker or object through a service binding and a typed client
+(backend-client), the same way one Worker reaches another. Going out to the public origin and back in would cost a
+subrequest at the front, put internal calls through the public limits and checks, and mean a deploy's internal routes
+have to be public. The engine already works this way: `gateway.internal` goes to EngineEgress, which makes one R2 call,
+and the container has no internet. **Not built:** the job's egress (JobEgress), the agent's (`/api/runner`) and the
+backup's still send to the public origin. They move to bindings once the backup's typed client lands, and runner-lead
+owns the job and agent ones. Two kinds of call are meant to go through the public address: a call an agent makes with
+its own token, since that's githost being used and it should meet the same checks a person does, and anything outside
+Cloudflare (githostd, a runner on a person's own computer). Mods have no way out at all (`globalOutbound: null`).
+
 **Not built: a codespace a person signs in to themselves, with an agent at work on it** (githost/program#474). What that person
 needs is met by a saved key: an agent in the cloud can run on it, and it stays at githost's egress, never on the machine (§9).
 
