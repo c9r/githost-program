@@ -72,6 +72,11 @@ asked. Not covered: a Container's own start, image and network.
 Before that, `tools/door-proxy.ts` and `tools/look.ts` served the page from a door directly, skipping auth, repo and the
 engine. `REFUSE=403:machine-login-person-only` and the like show refusals the walk doesn't reach.
 
+**Before merging a change to these pages:** the change gate doesn't run the web suite, so merge main into the branch and
+run the touched pages' named web checks on GitHub too (away.ts with `WEB_ONLY` set to the checks' names), including the
+pages that share a changed component: for the codespace, the agent page and its stream; for the repository's Agents
+page, AgentStatus' other users (/agents, an organization's Agents tab).
+
 ## What it rests on that I haven't checked
 
 - That the door behaves the same in a Container as natively on this machine (same code, other filesystem).
