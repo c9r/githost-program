@@ -1,5 +1,5 @@
 ---
-state: todo
+state: done
 assignees: [githost/design-chief]
 parent: ../projects/design/issues/projects-views.md
 ---
