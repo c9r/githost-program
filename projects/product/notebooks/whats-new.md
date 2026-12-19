@@ -138,3 +138,17 @@ Kept by whats-new. For each deploy: what got an entry, what was left out and why
 - Goals: wait for Done and Not yet on the agent's page.
 - Wiki search: no entry, since the guides cover it.
 - Bot labels: seen on githost.ai, left out.
+
+**1e154c6189, live 2:11 AM Pacific.** It carried my December 19 entries (1348232e55). On githost.ai, signed out at 1440 light and 390 dark, the five entries are under Saturday, December 19, with no sideways scroll. The edit conflict, branch picker and renewal lines are in their guides. It also carried: Home's failing default branches and the fixed Home; team maintainers' page controls; auto-archive within a minute; overlap notices gone; deleted forks; "Woken by" on a session page; agents on a person's computer shown asleep after 5 quiet minutes; Previous and Next past search's first page.
+
+**Entries:** none new.
+- *Home* waits for home-feed to see it on githost.ai and send pictures.
+- *Team maintainers* wait for api-green to use them there.
+
+**Docs:** project-tools had already corrected the auto-archive line well ("every few hours for what time alone makes match"), so I left it.
+
+**Held, for a line in the agents guide once seen on githost.ai:** "Woken by" and the goal on a session page; asleep after 5 quiet minutes. agents-routes' newest-status route is live (read signed out on a public repository), but the agent page that uses it isn't, so it waits.
+
+**Left out:** overlap notices ending, since they went to agents and the guides already say none comes; deleted forks' pull requests, a fix; search's Previous and Next.
+
+**Disk:** tmp/edit was deleted (about 1.3 GB). I now work in the githost clone beside the program clone. Its old walk scripts are committed on its look/whats-new branch.
